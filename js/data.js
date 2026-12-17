@@ -558,10 +558,10 @@ const REALMS=[{n:'炼气',cap:20,life:100},{n:'筑基',cap:40,life:220},{n:'金�
 
 /* ---- 妖兽 ---- */
 const MON=[
-{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:30,atk:4,def:0,spd:2.8,xp:12,gold:[1,4],drops:[['yd1',.25,1],['yaogu',.2,1],['yaorou',.3,1]],work:{herb:.1},wn:'采药 +10%'},
-{id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:70,atk:7,def:5,spd:2.6,xp:25,gold:[3,9],drops:[['yd1',.35,1],['yaopi',.3,1],['yaoxue',.2,1]],work:{burnRed:.5},wn:'炸炉 -50%',kw:{burn:1}},
-{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:130,atk:12,def:12,spd:2.4,xp:45,gold:[6,16],drops:[['yd1',.5,1],['yaogu',.4,1],['yaopi',.3,1],['yaorou',.4,1]],work:{wood:.1},wn:'伐木 +10%',kw:{combo:.2}},
-{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:450,atk:16,def:18,spd:2.2,xp:200,gold:[60,100],drops:[['yd1',1,3],['yaopi',1,2]],kw:{burn:2}},
+{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:45,atk:8,def:0,spd:2.8,xp:12,gold:[1,4],drops:[['yd1',.25,1],['yaogu',.2,1],['yaorou',.3,1]],work:{herb:.1},wn:'采药 +10%'},
+{id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:110,atk:13,def:5,spd:2.6,xp:25,gold:[3,9],drops:[['yd1',.35,1],['yaopi',.3,1],['yaoxue',.2,1]],work:{burnRed:.5},wn:'炸炉 -50%',kw:{burn:1}},
+{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:220,atk:20,def:12,spd:2.4,xp:45,gold:[6,16],drops:[['yd1',.5,1],['yaogu',.4,1],['yaopi',.3,1],['yaorou',.4,1]],work:{wood:.1},wn:'伐木 +10%',kw:{combo:.2}},
+{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:900,atk:30,def:18,spd:2.2,xp:200,gold:[60,100],drops:[['yd1',1,3],['yaopi',1,2]],kw:{burn:2}},
 {id:'skel',n:'白骨魔',sp:'skull',col:['#ece6d8','#ccc','#7ff0d0'],el:'金',hp:320,atk:22,def:28,spd:2.2,xp:90,gold:[20,45],drops:[['yd2',.3,1],['yaogu',.6,1],['yaohun',.2,1]],work:{lingjing:.5},wn:'灵晶几率 +50%',kw:{reflect:.1}},
 {id:'snake',n:'碧鳞蟒',sp:'snake',col:['#3f8a4a','#bfe8a0','#ffd23a'],el:'木',hp:420,atk:26,def:24,spd:2.4,xp:110,gold:[25,55],drops:[['yd2',.35,1],['yaopi',.5,1],['yaoxue',.4,1]],work:{farm:.2},wn:'灵田增产 20%',kw:{poison:1}},
 {id:'jiao',n:'黑水蛟',sp:'jiao',col:['#1f4a5a','#d8e4ea','#ffe07a'],el:'水',hp:600,atk:30,def:38,spd:2.6,xp:150,gold:[40,90],drops:[['yd2',.5,1],['yaoxue',.5,1],['yaorou',.5,1]],work:{mine:.1},wn:'采矿 +10%',kw:{freeze:.2}},
