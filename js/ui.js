@@ -364,7 +364,7 @@ dirty=false;force=false}
 function smoothBars(now){const e=Math.min(.15,Math.max(0,(now-lastTickAt)/1000));
 const w=(id,p)=>{const el=document.getElementById(id);if(el)el.style.width=clamp(p*100,0,100)+'%'};
 if(S.act&&S.act.sk!=='combat'){const a=ALLACT[S.act.id];if(a){const p=(S.prog+e)/dur(a);w('ap',p);w('np',p);w('abp',p)}}else w('abp',0);
-if(S.act&&S.act.sk==='combat'){w('pt',(C.pt+e)/PSPD);if(C.mon&&!(C.frozen>0||C.stun>0))w('mt',(C.mt+e)/C.mon.spd)}
+if(S.act&&S.act.sk==='combat'){if(!C.mon){w('pt',0);w('mt',0)}else{w('pt',(C.pt+e)/PSPD);if(!(C.frozen>0||C.stun>0))w('mt',(C.mt+e)/C.mon.spd)}}
 S.pups.forEach(p=>{if(p.job&&ALLACT[p.job])w('pj'+p.u,(p.prog+e)/dur(ALLACT[p.job]))})}
 function fast(){
 $('#gold').textContent=fmt(S.gold);{const g=$('#abGold');if(g)g.innerHTML=`<svg class="ic" viewBox="0 0 32 32" width="16" height="16"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/></svg>${fmt(S.gold)}`}
