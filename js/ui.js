@@ -356,7 +356,7 @@ function guideStep(){const g=S.meta.guide;if(!g||g.off)return null;while(g.i<GUI
 function guideBar(){const g=guideStep();if(!g)return '';
 if(g.i>=GUIDE.length)return g.done?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>你已筑基，正式踏入仙途</b></div><p>接下来可以加入宗门、开辟洞府、闯秘境，或者把百艺练上去。</p><div class="gda"><button class="chip on" data-gdone="1">好</button></div></div>`;
 const [pg,t,d,f,u]=GUIDE[g.i],[c,n]=f();return `<div class="gdb"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}</div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}<button class="chip" data-gskip="1">关闭引导</button></div></div>`}
-function render(){
+function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
 const v=S.view;
 if(S.dead){$('#view').innerHTML=vRebirth();$('#stage').hidden=true}
 else{$('#stage').hidden=false;if(v!=='opt'||force){$('#view').innerHTML=(v==='opt'?'':guideBar())+(!gateOk(v)?lockedView(v):(VIEWS[v]||(()=>vSkill(v)))());if(v==='opt')$('#exp').value=enc()}}
