@@ -1,7 +1,7 @@
 /* ===================== 界面 ===================== */
 const $=s=>document.querySelector(s);
 let sel=null,mOk=null,mCancel=null;
-function modal(html,ok,okL='确定',noL='取消',onNo){$('#mbody').innerHTML=html;mOk=ok||null;mCancel=onNo||null;$('#mbtn').innerHTML=ok?`<button class="btn" data-x="mno">${noL}</button><button class="btn pri" data-x="mok">${okL}</button>`:'<button class="btn pri" data-x="mclose">好</button>';$('#modal').hidden=false}
+function modal(html,ok,okL='确定',noL='取消',onNo){$('#mbody').innerHTML=html;mOk=ok||null;mCancel=onNo||null;const own=/class="(acts|sll2|eql)/.test(html),flow=/data-(palm|bodytest|bodyroll|rebody|reroll)=/.test(html);$('#mbtn').innerHTML=ok?`<button class="btn" data-x="mno">${noL}</button><button class="btn pri" data-x="mok">${okL}</button>`:own?'':'<button class="btn pri" data-x="mclose">好</button>';$('#mx').hidden=!!ok||!own||flow;$('#modal').hidden=false}
 const bar=(p,id,cls='')=>`<span class="bar ${cls}"><i ${id?`id="${id}"`:''} style="width:${clamp(p,0,100)}%"></i></span>`;
 const itn=(id,n)=>`${icon(ITEMS[id].ic,ITEMS[id].c)} ${ITEMS[id].n}${n?' ×'+fmt(n):''}`;
 const NAV=[['#','修行'],['cult'],['ti'],['fa'],['shen'],['#','采集'],['herb'],['wood'],['mine'],['farm'],['#','百艺'],['alch'],['forge'],['fu'],['zhen'],['kui'],['#','伙伴'],['yushou'],['#','天地'],['combat','历练','cross'],['dg','秘境','portal'],['sect','宗门','flag'],['dong','洞府','house'],['#','道途'],['gf','功法','book'],['zs','招式','sword'],['dao','道果','fruit'],['life','轮回','wheel'],['#','行囊'],['bank','储物袋','bag'],['gear','法宝囊','gear'],['shop','坊市','coin'],['ach','成就','codex'],['codex','图鉴','codex'],['opt','玉简','slip'],...(TESTMODE?[['test','测试','gear']]:[])];
@@ -523,7 +523,7 @@ ${[[120,92],[120,130],[120,170]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="
 <circle cx="120" cy="120" r="60" class="bglow" filter="url(#bblur)"/></svg>`}
 function bodyModal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele2">${boneSvg(false)}</div><label class="dh">以何心念运转灵力<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label>${BODYHINT()}${BODYODDS()}<div class="acts"><button class="btn pri" data-bodyroll="1">运转灵力，探查经脉</button></div>`)}
 function bodyReveal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele2">${boneSvg(true)}</div><div class="reveal dl">${S.daohao?`<p class="dhq">「${esc(S.daohao)}」</p><p class="tool dhb">${SECRET[S.daohao]?`<b class="tj">天机感应：${SECRET[S.daohao].msg}</b>`:biasTxt(S.daohao,'body')}</p>`:''}${bodyDesc()}</div>
-<div class="acts reveal dl">${canRe('rb')?`<button class="btn" data-rebody="1">重验体质（还剩 ${S.rb} 次）</button>`:''}</div><p class="tool reveal dl">目标：修炼至大圆满，一路突破到化神。</p>`)}
+<div class="acts reveal dl">${canRe('rb')?`<button class="btn" data-rebody="1">重验体质（还剩 ${S.rb} 次）</button>`:''}<button class="btn pri" data-x="mclose">踏上仙途</button></div><p class="tool reveal dl">目标：修炼至大圆满，一路突破到化神。</p>`)}
 
 /* ---------- 自绘下拉选单：替换浏览器自带的选择器（手机上是底部弹出面板，电脑上是贴着按钮的浮层） ---------- */
 function enhanceSelects(root=document){root.querySelectorAll('select:not([data-ui])').forEach(sel=>{sel.dataset.ui='1';
