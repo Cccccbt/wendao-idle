@@ -285,11 +285,12 @@ function vCodex(){const c=S.meta.codex,ni=Object.keys(ITEMS).length+Object.keys(
 const row=(n,a,b)=>`<div class="fig"><h3>${n}</h3><p>${a} / ${b}</p>${bar(a/b*100)}</div>`;
 return `<div class="sh"><span class="big">${icon('codex','#7fd0b8')}</span><div><h2>图鉴</h2><p>物品、妖兽、灵兽形态跨轮回保留；功法与道果按本世计。</p></div></div><div class="shop">${row('物品',hi,ni)}${row('妖兽',hm,nm)}${row('灵兽形态',hf,MON.length*3)}${row('功法（本世）',hg,ng)}${row('道果（本世）',hd,nd)}</div>
 <h4>妖兽录</h4><div class="mons">${MON.map(m=>`<div class="mon">${c.mons[m.id]?sprite(m):'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#0003"/></svg>'}<span><b>${c.mons[m.id]?m.n:'？？？'}</b><small>${c.mons[m.id]?`${m.el} · 已斩 ${fmt(S.kills[m.id]||0)}`:''}</small></span></div>`).join('')}</div>`}
-function vOpt(){return `<div class="fig"><h3>测试模式</h3><p>${TESTMODE?'正在测试模式中。测试存档和正式存档分开。':'用一份独立的测试存档，可以随意加资源、改等级、跳境界、调速度，不影响正式进度。'}</p><div class="acts"><button class="btn pri" data-x="${TESTMODE?'tquit':'tenter'}">${TESTMODE?'退出测试模式':'进入测试模式'}</button></div></div><div class="sh"><span class="big">${icon('slip','#7fd0b8')}</span><div><h2>玉简</h2><p>进度每 5 秒自动保存在这个浏览器里。换设备时，复制存档码过去导入即可。</p></div></div>
+function vOpt(){return `${TESTMODE?`<div class="fig"><h3>测试模式</h3><p>正在测试模式中。测试存档和正式存档分开。</p><div class="acts"><button class="btn pri" data-x="tquit">退出测试模式</button></div></div>`:''}<div class="sh"><button class="big yjk" data-yj="1" aria-label="玉简">${icon('slip','#7fd0b8')}</button><div><h2>玉简</h2><p>进度每 5 秒自动保存在这个浏览器里。换设备时，复制存档码过去导入即可。</p></div></div>
 <div class="fig"><h3>导出</h3><textarea id="exp" readonly></textarea><div><button class="btn pri" data-x="copy">复制存档码</button></div></div>
 <div class="fig"><h3>导入</h3><textarea id="imp" placeholder="粘贴存档码"></textarea><div class="acts"><button class="btn pri" data-x="load">读取存档</button><button class="btn" data-x="reset">彻底重来（连轮回也清空）</button></div></div>`}
 
 /* ---------- 测试模式：独立存档，随意改数值 ---------- */
+let YJ=[];const TPW='1bb0337c28ef167f897b6535a0b81200fc2b2b0506a0b6c07b10838493150265';
 function setMode(test){try{save();if(test)localStorage.setItem('wendao-mode','test');else localStorage.removeItem('wendao-mode')}catch(e){}NOSAVE=true;location.reload()}
 function vTest(){const sk=Object.keys(SK),mons=MON.filter(m=>!['sect_rival','zongzhu','xuehe'].includes(m.id));
 const b=(t,l,cls='')=>`<button class="btn ${cls}" data-t="${t}">${l}</button>`;
@@ -415,6 +416,8 @@ else if(d.gq){const g=readGoal();S.queue.push({id:d.gq,g});$('#modal').hidden=tr
 else if(d.qdel!==undefined){S.queue.splice(+d.qdel,1)}
 else if(d.qclear){S.queue=[]}
 else if(d.ctab)S.cfgTab=d.ctab;
+else if(d.yj){const now=Date.now();YJ=YJ.filter(t=>now-t<3000);YJ.push(now);if(YJ.length>=7){YJ=[];modal(`<h3>玉简微光</h3><p class="tool">玉简似乎在等一句话。</p><label class="dh"><input id="tpw" type="password" autocomplete="off"></label><div class="acts"><button class="btn pri" data-tpw="1">注入神识</button></div>`)}return}
+else if(d.tpw){const v=($('#tpw')?.value||'').trim();crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(h=>{const hex=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');if(hex===TPW)setMode(true);else{$('#modal').hidden=true;log('玉简毫无反应。','warn')}});return}
 else if(d.zsq){const n=spellSlots(),id=d.zsq;const e=Array.from({length:n},(_,i)=>i).find(i=>!S.spells[i]);if(e!==undefined)setSlot('sp',e,id);else{modal(`<h3>替换哪一格？</h3><div class="sll2">${Array.from({length:n},(_,i)=>slCard({...spCardO(S.spells[i]),attr:`data-slset="sp|${i}|${id}"`,right:'换下'})).join('')}</div>`);return}}
 else if(d.gradeinfo){const sc=rootScore(has(['zhuji','jinyuan','ningying'][S.bt]));const cap=REALMS[S.bt].cap;modal(`<h3>根基与品阶</h3><p>突破时按「根基分」决定品阶，品阶永久加成。当前 <b>${sc}</b> 分，可成 <b>${GRADE[S.bt+1].names[gradeOf(S.bt+1,sc)]}</b>：${gradeTxt(S.bt+1,gradeOf(S.bt+1,sc))}。</p><ul class="chk"><li>炼体、炼法、神识接近本境上限（${cap} 级）：最多 35 分</li><li>百艺里最高的两门接近上限：最多 15 分</li><li>灵根：天灵根 20 分，越杂越低；变异每系 +3，特殊体质 +5</li><li>突破时服用对应丹药 +10 分，护法 +5</li></ul><p class="tool">分档：${GRADE[S.bt+1].names.map((n,i)=>`${n}${i?' ≥'+GRADE[S.bt+1].cut[i-1]:''}`).join(' / ')}</p>`);return}
 else if(d.lawinfo){if(!S.law){modal(`<h3>参悟大道</h3><p>选一条大道。化神后修炼每提升 4 级多领悟一层，最多五层。选定后不可更改。</p><div class="sll2">${LAWS.map(l=>`<button class="slc" data-law="${l.id}"><span class="slic" style="--c:${l.c}">${l.n[0]}</span><span class="slb"><b>${l.n}<i>${l.d}</i></b><small>${l.nodes.map((n,i)=>`${i+1}. ${n.d}`).join('<br>')}</small></span><em>参悟</em></button>`).join('')}</div>`);return}
@@ -462,7 +465,7 @@ else if(d.x==='mok'){$('#modal').hidden=true;const f=mOk;mOk=null;if(f)f();dirty
 else if(d.x==='mno'){$('#modal').hidden=true;const f=mCancel;mCancel=null;if(f)f();dirty=force=true;return}
 else if(d.x==='copy'){const t=$('#exp');t.value=enc();navigator.clipboard.writeText(t.value).then(()=>log('存档码已复制','good')).catch(()=>{t.select();log('请手动复制')});return}
 else if(d.x==='load'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(o.v!==5)throw 0;S=o;recalc();resetC();save();log('存档已读取','good')}catch(err){log('存档码无效','warn')}}
-else if(d.x==='tenter'){setMode(true);return}else if(d.x==='tquit'){setMode(false);return}
+else if(d.x==='tquit'){setMode(false);return}
 else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度、轮回、道心、宗门都会清空，无法撤销。</p>',()=>{S=freshLife(freshMeta());applyRoot(rollFull());resetC();LOG=[];save();recalc();rootModal(true)});return}
 else return;
 dirty=true;force=true;save()});
@@ -473,13 +476,17 @@ else if(d.eqs){const sl=d.eqs;S.eq[sl]=v?+v:null;S.hp=Math.min(S.hp,maxHp());rec
 else if(d.gfs){const[sl,i]=d.gfs.split(':');if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][+i]=v;recalc()}
 else if(d.brole)setRole(+d.brole,v||'idle');else if(d.pjob)setJob(+d.pjob,v);else if(d.pseed&&v)plant(+d.pseed,v);
 else return;dirty=force=true;save()});
-const ROOTODDS=()=>{const n=(S.meta.perks.root||0);return `天灵根约 ${n?'更高':'5%'}、双灵根约 15%、三灵根约 40%、四灵根约 30%、五行伪灵根约 10%${n?'（灵根改良：取多次中最好）':''}；每系灵根 ${Math.round(MUT_P*100)}% 几率变异；${HUNDUN_P*100}% 几率是混沌灵根。`};
-const BODYODDS=()=>{const tot=TIZHI.reduce((a,t)=>a+t.w,0);return `${Math.round(TIZHI_P*100)}% 几率身具特殊体质：`+TIZHI.map(t=>`${t.n} ${(TIZHI_P*t.w/tot*100).toFixed(1)}%`).join('、')+`；其余为凡体。`};
+const ROOTODDS=()=>{const n=(S.meta.perks.root||0);return `<details class="dhint"><summary>几率</summary><div class="oddg">${[['天灵根','5%'],['双灵根','15%'],['三灵根','40%'],['四灵根','30%'],['五行伪灵根','10%'],['每系变异','3%'],['混沌灵根','0.5%']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}</div>${n?'<p class="tool">灵根改良：取多次中最好的一次。</p>':''}</details>`};
+const BODYODDS=()=>{const tot=TIZHI.reduce((a,t)=>a+t.w,0);return `<details class="dhint"><summary>几率</summary><div class="oddg">${TIZHI.map(t=>`<span style="color:${t.c}">${t.n}</span><b>${(TIZHI_P*t.w/tot*100).toFixed(1)}%</b>`).join('')}<span>凡体</span><b>${Math.round((1-TIZHI_P)*100)}%</b></div></details>`};
+const ROOTHINT=()=>`<details class="dhint"><summary>字义如何影响灵根</summary><div class="hintg">${ELS.map(e=>`<span class="el" style="background:${ELC[e]}">${e}</span><span>${HINT.el[e]}</span>`).join('')}</div>
+<div class="hintg">${ELS.map(e=>`<span class="el mu" style="background:${MUT[e].c}">${MUT[e].n}</span><span>${HINT.mut[e]}　<i>${e}灵根易变异</i></span>`).join('')}</div>
+<p class="tool">含哪一系的字，那一系越容易出现；只含一系意象则灵根更纯；含「混沌」「鸿蒙」「太初」等词，易得混沌灵根。同一段文字，结果永远相同。</p></details>`;
+const BODYHINT=()=>`<details class="dhint"><summary>字义如何影响体质</summary><div class="hintg">${TIZHI.map(t=>`<span class="tz" style="border-color:${t.c};color:${t.c}">${t.n}</span><span>${HINT.body[t.id]||'—'}</span>`).join('')}</div><p class="tool">字里的意象越多，越容易验出特殊体质。同一段文字，结果永远相同。</p></details>`;
 const canRe=k=>(S[k]||0)>0&&(TESTMODE||(S.bt===0&&S.time<600));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function rootDesc(){const lines=isHundun()?`所有技能经验 +${pct(RB[1])}`:S.root.map(e=>`${(S.mut||{})[e]?MUT[e].n:e}系（${ELEMSK[e].map(k=>SK[k].n).join('、')}）经验 +${pct(rootB(ELEMSK[e][0]))}`).join('<br>');
-return `<div class="rres">${rootHtml(true)}<b>${rootName()}</b></div><p>${lines}</p><p>同属性法术与法宝伤害 +30%。${S.root.length===1||isHundun()?'突破成功率 +10%。':''}</p>
-${Object.keys(S.mut||{}).map(e=>`<p><b style="color:${MUT[e].c}">${MUT[e].n}灵根</b>：${MUT[e].d}</p>`).join('')}${isHundun()?'<p>五行合一：五行伤害全部 +30%。</p>':''}`}
+function rootDesc(){const rows=isHundun()?`<div class="rline"><span class="el hd">${rootHtml(true).replace(/^<span class="el hd"[^>]*>|<\/span>$/g,'')}</span><span>所有技能</span><b>+${pct(RB[1])}</b></div>`:S.root.map(e=>{const m=(S.mut||{})[e];return `<div class="rline"><span class="el ${m?'mu':''}" style="background:${m?MUT[e].c:ELC[e]}">${m?MUT[e].n:e}</span><span>${ELEMSK[e].map(k=>SK[k].n).join('、')}</span><b>+${pct(rootB(ELEMSK[e][0]))}</b></div>`}).join('');
+const extra=[`同属性法术与法宝伤害 +30%`];if(S.root.length===1||isHundun())extra.push('突破成功率 +10%');if(isHundun())extra.push('五行伤害全部 +30%');
+return `<div class="rres">${rootHtml(true)}<b>${rootName()}</b></div><div class="rlines">${rows}</div><p class="tool rx">${extra.join(' · ')}</p>${Object.keys(S.mut||{}).map(e=>`<p class="rmut"><b style="color:${MUT[e].c}">${MUT[e].n}灵根</b>${MUT[e].d}</p>`).join('')}`}
 const bodyDesc=()=>S.body?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c};font-size:16px">${TIZHIM[S.body].n}</span></div><p>${TIZHIM[S.body].d}</p>`:'<div class="rres"><b>凡体</b></div><p>没有特殊体质，一切全凭后天修行。</p>';
 /* 测灵碑：玉碑 + 五行灵珠，按掌后灵光自下而上，命中的灵珠依次点亮 */
 const OPOS={土:[120,20],金:[34,96],木:[206,96],水:[198,200],火:[42,200]};const PENTA=ELS.map(e=>[e,...OPOS[e]]);
@@ -499,7 +506,7 @@ return `<svg viewBox="0 0 240 250" class="stl ${lit?'go':''}" aria-hidden="true"
 <g class="palm"><path d="M110 196q-2-14 2-22l2 10 1-16 3 16 2-17 3 17 2-14 2 14 3-9q2 12-4 21z" fill="#ffe9a8"/><circle cx="120" cy="190" r="16" fill="#ffe9a8" filter="url(#sblur)" class="ring"/></g>
 ${orbs}${lit&&isHundun()?`<circle cx="120" cy="120" r="100" fill="none" stroke="#6fe0c8" stroke-width="3" class="hdr"/>`:''}</svg>`}
 function rootModal(first){if(!first){modal(`<h3>灵根与体质</h3>${rootDesc()}${bodyDesc()}`);return}
-modal(`<h3>测灵碑 · 测灵根</h3><div class="stele2">${steleSvg(false)}</div><label class="dh">写下你的道号，或一句心念<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label><p class="tool">文字会引动天地：字里的五行意象让对应灵根更易出现（金剑铁、木林竹、水冰月、火炎日、土山石），雷冰风炎暗等字易生变异，只含一系意象则灵根更纯。同一段文字，结果永远相同。</p><p class="tool">${ROOTODDS()}</p><div class="acts"><button class="btn pri" data-palm="1">按下手掌</button></div>`)}
+modal(`<h3>测灵碑 · 测灵根</h3><div class="stele2">${steleSvg(false)}</div><label class="dh">写下你的道号，或一句心念<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label>${ROOTHINT()}${ROOTODDS()}<div class="acts"><button class="btn pri" data-palm="1">按下手掌</button></div>`)}
 function rootReveal(){modal(`<h3>测灵碑 · 测灵根</h3><div class="stele2">${steleSvg(true)}</div><div class="reveal dl">${S.daohao?`<p class="dhq">「${esc(S.daohao)}」</p><p class="tool dhb">${SECRET[S.daohao]?`<b class="tj">天机感应：${SECRET[S.daohao].msg}</b>`:biasTxt(S.daohao,'root')}</p>`:''}${rootDesc()}</div>
 <div class="acts reveal dl">${canRe('rr')?`<button class="btn" data-reroll="1">重测灵根（还剩 ${S.rr} 次）</button>`:''}<button class="btn pri" data-bodytest="1">前往验骨台 ›</button></div>`)}
 /* 验骨台：人形经脉图，灵力沿经脉游走，体质点亮周天 */
@@ -512,7 +519,7 @@ return `<svg viewBox="0 0 240 250" class="stl bone ${lit?'go':''}" style="--c:${
 ${mer.map((d,i)=>`<path d="${d}" class="mer" style="--d:${.4+i*.25}s" pathLength="1"/>`).join('')}
 ${[[120,92],[120,130],[120,170]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" class="dt" style="--d:${1.2+i*.3}s"/>`).join('')}
 <circle cx="120" cy="120" r="60" class="bglow" filter="url(#bblur)"/></svg>`}
-function bodyModal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele2">${boneSvg(false)}</div><label class="dh">以何心念运转灵力<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label><p class="tool">字里的意象会引出相应体质：剑→剑骨，丹药→丹心，眼瞳→灵瞳，力拳→天生神力，符阵→玲珑符心，阴寒→九阴绝脉，道玄真→先天道体。同一段文字，结果永远相同。</p><p class="tool">${BODYODDS()}</p><div class="acts"><button class="btn pri" data-bodyroll="1">运转灵力，探查经脉</button></div>`)}
+function bodyModal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele2">${boneSvg(false)}</div><label class="dh">以何心念运转灵力<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label>${BODYHINT()}${BODYODDS()}<div class="acts"><button class="btn pri" data-bodyroll="1">运转灵力，探查经脉</button></div>`)}
 function bodyReveal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele2">${boneSvg(true)}</div><div class="reveal dl">${S.daohao?`<p class="dhq">「${esc(S.daohao)}」</p><p class="tool dhb">${SECRET[S.daohao]?`<b class="tj">天机感应：${SECRET[S.daohao].msg}</b>`:biasTxt(S.daohao,'body')}</p>`:''}${bodyDesc()}</div>
 <div class="acts reveal dl">${canRe('rb')?`<button class="btn" data-rebody="1">重验体质（还剩 ${S.rb} 次）</button>`:''}</div><p class="tool reveal dl">目标：修炼至大圆满，一路突破到化神。</p>`)}
 
