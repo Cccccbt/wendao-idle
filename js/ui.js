@@ -61,14 +61,14 @@ function vZs(){const n=spellSlots();
 const src=x=>x.src==='start'?'开局自带':x.src==='evo'?`由「${SPL.find(y=>y.evo===x.id).n}」九层圆满进化`:x.src==='skill'?`${SK[x.sk].n} ${x.lv} 级必定悟出`:`秘籍 · ${x.from}（参悟需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级）`;
 const card=x=>{const own=S.spl.includes(x.id),lv=splLv(x.id),m=S.shm[x.id]||0,eq=S.spells.slice(0,n).includes(x.id),hide=!own&&x.demon&&!S.demon,wu=x.k==='wu';
 if(hide)return `<div class="fig"><h3>？？？</h3><p>只在煞气深重之时才会出现……</p></div>`;
-const cw=canwu(x.id);
+const cw=canwu(x.id);const qb=own&&!eq?`<div class="acts"><button class="chip on" data-zsq="${x.id}">装上</button></div>`:own&&eq?`<div class="acts"><span class="chip on" style="opacity:.7">已装备</span></div>`:'';
 return `<div class="fig ${eq?'on':''}"><h3 class="hi">${moveIcon(x)}${x.n}<span class="tool"> · ${wu?'武技':'法术 · '+x.el}${x.soul?' · 神魂':''}</span></h3>
 <p>${wu?`战意 ${x.zy}`:`灵力 ${x.cost}`} · 冷却 ${x.cd} 秒${KWS(x.kw)?' · '+KWS(x.kw):''}${x.wq?' · 吃兵器攻击':''}${x.d?' · '+x.d:''}</p>
-${own?`<p>${LAYERN[lv]}${x.dodge?'':` · 当前伤害约 ${fmt(splDmg(x))}`}${lv<9?`（熟练 ${fmt(m)}/${MOVEXP[lv+1]}）`:x.evo?' · 已进化':''}</p>${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}${x.evo&&lv<9?`<p class="tool">九层圆满后进化为「${SPLM[x.evo].n}」</p>`:''}`
+${own?`<p>${LAYERN[lv]}${x.dodge?'':` · 当前伤害约 ${fmt(splDmg(x))}`}${lv<9?`（熟练 ${fmt(m)}/${MOVEXP[lv+1]}）`:x.evo?' · 已进化':''}</p>${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}${x.evo&&lv<9?`<p class="tool">九层圆满后进化为「${SPLM[x.evo].n}」</p>`:''}${qb}`
 :`<p>获取：${src(x)}</p>${cw?`<div class="acts"><button class="btn pri" data-canwu="${x.id}" ${cw==='ok'?'':'disabled'}>${cw==='ok'?'参悟玉简':cw}</button></div>`:''}`}</div>`};
 const grp=(t,f)=>{const a=SPL.filter(f);return a.length?`<h4>${t}</h4><div class="shop">${a.map(card).join('')}</div>`:''};
 return `<div class="sh"><span class="big">${icon('sword','#7fd0b8')}</span><div><h2>招式</h2><p>法术耗灵力，威力看炼法；武技耗战意，威力看炼体。战意在战斗中积累：出手命中、挨打、闪避都会加，每场重新积累。招式越用越熟，三层冷却 -10%，六层消耗 -25%，九层伤害 ×1.3（法术附带本系关键词，武技暴击 +10%），基础招式九层圆满自动进化。</p></div></div>
-<div class="ctrl"><b>招式栏（${n} 格，随境界增加）</b>${shtSlotsHtml()}</div>
+<div class="zsbar"><div class="zshd"><b>招式栏</b><span>${n} / 6 格 · 战斗中冷却好了就依次出手</span></div><div class="slg">${Array.from({length:6},(_,i)=>{if(i>=n)return `<div class="slc emp lk"><span class="slic">${icon('star','#4f6360')}</span><span class="slb"><b>招式 ${i+1}</b><small>${REALMS[Math.min(4,i-1)].n}解锁</small></span></div>`;const id=S.spells[i];return slCard(id&&SPLM[id]?{...spCardO(id),attr:`data-slot="sp|${i}"`}:{n:`招式 ${i+1} · 空`,attr:`data-slot="sp|${i}"`})}).join('')}</div></div>
 ${grp('已习得 · 法术',x=>S.spl.includes(x.id)&&x.k==='fa')}${grp('已习得 · 武技',x=>S.spl.includes(x.id)&&x.k==='wu')}
 ${grp('未习得 · 法术',x=>!S.spl.includes(x.id)&&x.k==='fa'&&x.src!=='evo')}${grp('未习得 · 武技',x=>!S.spl.includes(x.id)&&x.k==='wu'&&x.src!=='evo')}`}
 /* 斗法配置：一处设好所有战斗相关选项，历练与秘境共用 */
@@ -412,6 +412,7 @@ else if(d.gq){const g=readGoal();S.queue.push({id:d.gq,g});$('#modal').hidden=tr
 else if(d.qdel!==undefined){S.queue.splice(+d.qdel,1)}
 else if(d.qclear){S.queue=[]}
 else if(d.ctab)S.cfgTab=d.ctab;
+else if(d.zsq){const n=spellSlots(),id=d.zsq;const e=Array.from({length:n},(_,i)=>i).find(i=>!S.spells[i]);if(e!==undefined)setSlot('sp',e,id);else{modal(`<h3>替换哪一格？</h3><div class="sll2">${Array.from({length:n},(_,i)=>slCard({...spCardO(S.spells[i]),attr:`data-slset="sp|${i}|${id}"`,right:'换下'})).join('')}</div>`);return}}
 else if(d.gradeinfo){const sc=rootScore(has(['zhuji','jinyuan','ningying'][S.bt]));const cap=REALMS[S.bt].cap;modal(`<h3>根基与品阶</h3><p>突破时按「根基分」决定品阶，品阶永久加成。当前 <b>${sc}</b> 分，可成 <b>${GRADE[S.bt+1].names[gradeOf(S.bt+1,sc)]}</b>：${gradeTxt(S.bt+1,gradeOf(S.bt+1,sc))}。</p><ul class="chk"><li>炼体、炼法、神识接近本境上限（${cap} 级）：最多 35 分</li><li>百艺里最高的两门接近上限：最多 15 分</li><li>灵根：天灵根 20 分，越杂越低；变异每系 +3，特殊体质 +5</li><li>突破时服用对应丹药 +10 分，护法 +5</li></ul><p class="tool">分档：${GRADE[S.bt+1].names.map((n,i)=>`${n}${i?' ≥'+GRADE[S.bt+1].cut[i-1]:''}`).join(' / ')}</p>`);return}
 else if(d.lawinfo){if(!S.law){modal(`<h3>参悟大道</h3><p>选一条大道。化神后修炼每提升 4 级多领悟一层，最多五层。选定后不可更改。</p><div class="sll2">${LAWS.map(l=>`<button class="slc" data-law="${l.id}"><span class="slic" style="--c:${l.c}">${l.n[0]}</span><span class="slb"><b>${l.n}<i>${l.d}</i></b><small>${l.nodes.map((n,i)=>`${i+1}. ${n.d}`).join('<br>')}</small></span><em>参悟</em></button>`).join('')}</div>`);return}
 const l=LAWM[S.law];modal(`<h3>${l.n}</h3><ul class="chk">${l.nodes.map((n,i)=>`<li class="${i<lawPts()?'ok':''}"><i>${i<lawPts()?'✓':''}</i>第 ${i+1} 层：${n.d}</li>`).join('')}</ul><p class="tool">化神后修炼每 4 级领悟一层。</p>`);return}
