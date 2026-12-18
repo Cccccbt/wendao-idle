@@ -364,22 +364,25 @@ const GUIDE=[
 ['ti','打熬肉身','「炼体」提高气血和减伤，以后渡劫全靠它。',()=>[L('ti'),5],'级'],
 ['zs','招式熟练','招式在战斗中用得越多越熟练，九层圆满会进阶。去「招式」页看看。',()=>[S.view==='zs'||Object.values(S.shm).some(x=>x>=MOVEXP[1])?1:0,1],''],
 ['cult','冲击筑基','修炼到 20 级大圆满，修炼页会出现「突破」按钮。备好筑基丹、护法符成功率更高。',()=>[L('cult')>=20?1:0,1],'']];
+function gOn(){const g=S.meta.guide;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<1&&!TESTMODE)}
+function gAllow(k){if(!gOn()||k==='opt')return true;return GUIDE.slice(0,S.meta.guide.i+1).some(st=>st[0]===k)}
 const gDone=st=>{const [c,n]=st[3]();return c>=n};
 const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀、战阵、本命法宝。',farm:'灵田：种下灵种，定时收获灵草。',fu:'制符：画符箓，战斗与渡劫都用得上。',yushou:'御兽：收服与培养灵兽，陪你出战或干活。',sect:'宗门：拜入青岚宗，接任务、换宝物、一路做到宗主。',dong:'洞府：开辟自己的洞府，建静室、丹房、灵泉。',zhen:'布阵：炼制阵盘，生活阵加经验，战阵助斗法。',dg:'秘境：一层层闯关，尽头有首领和宝箱。',dao:'道果：满足条件凝结道果，装配后永久加成。',kui:'傀儡术：炼制傀儡替你干活或出战。'};
 function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
-function guideStep(){const g=S.meta.guide;if(!g||g.off)return null;while(g.i<GUIDE.length&&(gDone(GUIDE[g.i])||(g.i===GUIDE.length-1&&S.bt>=1))){g.i++;if(g.i<GUIDE.length)log(`引导完成，下一步：${GUIDE[g.i][1]}`,'good')}return g}
+function guideStep(){const g=S.meta.guide;if(!g||g.off)return null;if(S.bt>=1&&g.i<GUIDE.length)g.i=GUIDE.length;while(g.i<GUIDE.length&&(gDone(GUIDE[g.i])||(g.i===GUIDE.length-1&&S.bt>=1))){g.i++;if(g.i<GUIDE.length)log(`引导完成，下一步：${GUIDE[g.i][1]}`,'good')}return g}
 function guideBar(){const g=guideStep();if(!g)return '';
 if(g.i>=GUIDE.length)return g.done?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>你已筑基，正式踏入仙途</b></div><p>接下来可以加入宗门、开辟洞府、闯秘境，或者把百艺练上去。</p><div class="gda"><button class="chip on" data-gdone="1">好</button></div></div>`;
-const [pg,t,d,f,u]=GUIDE[g.i],[c,n]=f();return `<div class="gdb"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}</div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}<button class="chip" data-gskip="1">关闭引导</button></div></div>`}
+const [pg,t,d,f,u]=GUIDE[g.i],[c,n]=f();return `<div class="gdb"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}</div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p>${gOn()?'<p class="gdl">入门期间跟着引导走，其余功能完成这一步后陆续开放。</p>':''}<div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}${TESTMODE?'<button class="chip" data-gskip="1">关闭引导</button>':''}</div></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
+guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.guide.i][0];
 const v=S.view;
 if(S.dead){$('#view').innerHTML=vRebirth();$('#stage').hidden=true}
 else{$('#stage').hidden=false;if(v!=='opt'||force){$('#view').innerHTML=(v==='opt'?'':guideBar())+(!gateOk(v)?lockedView(v):(VIEWS[v]||(()=>vSkill(v)))());if(v==='opt')$('#exp').value=enc()}}
 $('#navList').innerHTML=NAV.map(([k,n,ic])=>{if(k==='#')return `<h5>${n}</h5>`;
 const run=S.act&&(S.act.sk===k||(k==='dg'&&S.dgRun)),lock=(SK[k]&&SK[k].req&&S.bt<SK[k].req)||!gateOk(k);
 const lab=n||SK[k].n,lv=!gateOk(k)?`<i class="lc">${REALMS[GATE[k]].n}</i>`:SK[k]?`${L(k)}<i class="lc">/${lvCap(k)}</i>`:k==='combat'?power():k==='sect'&&inSect()?RANKS[S.sect.rank].n.slice(0,2):'';
-const gd=S.meta.guide&&!S.meta.guide.off&&S.meta.guide.i<GUIDE.length&&GUIDE[S.meta.guide.i][0]===k&&S.view!==k;
-return `<button data-go="${k}" class="${S.view===k?'on':''} ${run?'run':''} ${lock?'lk':''} ${gd?'gd':''}">${ic?icon(ic,'#7fd0b8'):icon(SK[k].ic,SK[k].c)}<span>${lab}</span><small>${lv}${run?' ●':''}</small></button>`}).join('');
+const gd=gOn()&&GUIDE[S.meta.guide.i][0]===k&&S.view!==k,gl=!gAllow(k);
+return `<button data-go="${k}" class="${S.view===k?'on':''} ${run?'run':''} ${lock||gl?'lk':''} ${gd?'gd':''}"${gl?' data-glk="1"':''}>${ic?icon(ic,'#7fd0b8'):icon(SK[k].ic,SK[k].c)}<span>${lab}</span><small>${lv}${run?' ●':''}</small></button>`}).join('');
 {const k=S.view,ent=NAV.find(x=>x[0]===k),nm=ent?(ent[1]||SK[k]?.n||''):'',ic=ent&&ent[2]?icon(ent[2],'#7fd0b8'):SK[k]?icon(SK[k].ic,SK[k].c):'';$('#abTitle').innerHTML=`${ic}<span>${nm}</span>${SK[k]?`<small>${L(k)}/${lvCap(k)}</small>`:''}`;placeStat()}
 $('#log').innerHTML=LOG.slice(0,10).map(l=>`<li class="${l.cls}">${l.m}</li>`).join('')||'<li>入门：先静坐吐纳；采凝露草、砍青竹炼回春丹；挖赤铜炼铜锭，打一柄青锋剑去青岚山。修为圆满即可突破，备好筑基丹、护法符能提高成功率。</li>';
 $('#realm').innerHTML=`${TESTMODE?'<b style="color:#f2b632">测试</b> · ':''}${S.meta.title?`「${S.meta.title}」`:''}<b>${realmName()}</b>`;
@@ -405,7 +408,7 @@ if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/CROPS[p.seed].t
 /* ---------- 交互 ---------- */
 document.addEventListener('click',e=>{
 const b=e.target.closest('button,a[data-go],g[data-cmap],g[data-go],g[data-stab],g[data-ttab],g[data-terr]');if(!b||b.disabled)return;const d=b.dataset;if(b.tagName==='A')e.preventDefault();
-if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;window.scrollTo({top:$('#view').offsetTop-60})}else if(d.go){closeDrawer();S.view=d.go;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
+if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;window.scrollTo({top:$('#view').offsetTop-60})}else if(d.go&&!gAllow(d.go)){log(`先跟着引导完成「${GUIDE[S.meta.guide.i][1]}」，这里稍后开放。`,'bad');closeDrawer();window.scrollTo({top:0});const gb=document.querySelector('.gdb');if(gb){gb.classList.remove('shake');void gb.offsetWidth;gb.classList.add('shake')}}else if(d.go){closeDrawer();S.view=d.go;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
 else if(d.start){S.goal=null;start(d.start)}else if(d.fight)fight(d.fight);else if(d.dg)enterDg(d.dg);else if(d.stop)stop();
 else if(d.bt){$('#modal').hidden=true;breakthrough()}else if(d.sel)sel=d.sel;else if(d.use)useItem(d.use);else if(d.zhen)placeZhen(d.zhen);
 else if(d.sell){const[k,q]=d.sell.split(':');const n=q==='all'?S.bank[k]:1;if(S.bank[k]>=n){S.gold+=ITEMS[k].v*n;add(k,-n)}}
