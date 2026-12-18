@@ -371,6 +371,27 @@ nav button.gd{position:relative}nav button.gd::after{content:'';position:absolut
 @keyframes btt{0%{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.btcut,.btcut .pillar,.btcut .btn2,.btcut .sub{animation-duration:1.2s}}
 .mvi{width:30px;height:30px;flex:none}h3.hi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.slic .mvi{width:34px;height:34px}.slic:has(.mvi){border:1px solid var(--line)}
+.stele2{display:flex;justify-content:center;margin:4px 0}.stl{width:min(240px,70vw);height:auto;overflow:visible}
+.stl text{font-family:"Ma Shan Zheng","Noto Serif SC",serif}.stl .sttl{font-size:20px;fill:#cfeee4;letter-spacing:2px}
+.stl .rn{font-size:13px;fill:#9fd8c8;opacity:.25;text-anchor:middle}.stl .beam{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);opacity:0}
+.stl .palm{opacity:.25}.stl .palm .ring{opacity:0;transform-box:fill-box;transform-origin:center}
+.stl .orb .ob{fill:#16262a;stroke:#3a5550;stroke-width:1.5}.stl .orb .oh{fill:var(--c);opacity:0;filter:blur(6px)}.stl .orb text{font-size:16px;fill:#4f6a64}
+.stl.go .palm{animation:spalm .6s ease-out forwards}.stl.go .palm .ring{animation:sring 1s ease-out .1s}
+.stl.go .beam{animation:sbeam 1.2s cubic-bezier(.3,.6,.3,1) .4s forwards}
+.stl.go .rn{animation:srune .5s ease-out var(--d) forwards}
+.stl.go .orb.on .ob{animation:sob .6s ease-out var(--d) forwards}.stl.go .orb.on .oh{animation:soh 1.6s ease-in-out var(--d) infinite alternate}.stl.go .orb.on text{animation:stx .6s ease-out var(--d) forwards}
+.stl.go .orb:not(.on){animation:sdim .6s ease-out 1.4s forwards}
+.stl .hdr{opacity:0;transform-box:fill-box;transform-origin:center;animation:shd 1s ease-out 2.3s forwards}
+@keyframes spalm{to{opacity:1}}@keyframes sring{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes sbeam{0%{opacity:0;transform:scaleY(0)}40%{opacity:1}100%{opacity:.55;transform:scaleY(1)}}
+@keyframes srune{to{opacity:1;fill:#ffe9a8}}@keyframes sob{to{fill:var(--c);stroke:#fff}}@keyframes soh{from{opacity:.35}to{opacity:.8}}@keyframes stx{to{fill:#10181a}}@keyframes sdim{to{opacity:.35}}
+@keyframes shd{0%{opacity:0;transform:scale(.6)}100%{opacity:.8;transform:scale(1)}}
+.stl.bone .mer{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.9}
+.stl.bone .dt{fill:#1f2f2d;stroke:var(--c);stroke-width:1.5}.stl.bone .bglow{fill:var(--c);opacity:0}.stl.bone .spin{transform-origin:120px 120px;animation:sspin 30s linear infinite}
+.stl.bone.go .mer{animation:smer .7s ease-out var(--d) forwards}.stl.bone.go .dt{animation:sdt .4s ease-out var(--d) forwards}.stl.bone.go .bglow{animation:sbg 1.2s ease-out 2s forwards}
+@keyframes smer{to{stroke-dashoffset:0}}@keyframes sdt{to{fill:var(--c)}}@keyframes sbg{to{opacity:.35}}@keyframes sspin{to{transform:rotate(360deg)}}
+.reveal.dl{opacity:0;animation:rvl .6s ease-out 2.4s forwards}
+@media(prefers-reduced-motion:reduce){.stl *{animation-duration:.01s!important;animation-delay:0s!important}.reveal.dl{animation:none;opacity:1}.stl .spin{animation:none}}
 </style>
 </body>
 </html>

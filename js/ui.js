@@ -473,18 +473,43 @@ const ROOTODDS=()=>{const n=(S.meta.perks.root||0);return `天灵根约 ${n?'更
 const BODYODDS=()=>{const tot=TIZHI.reduce((a,t)=>a+t.w,0);return `${Math.round(TIZHI_P*100)}% 几率身具特殊体质：`+TIZHI.map(t=>`${t.n} ${(TIZHI_P*t.w/tot*100).toFixed(1)}%`).join('、')+`；其余为凡体。`};
 const canRe=k=>(S[k]||0)>0&&(TESTMODE||(S.bt===0&&S.time<600));
 function rootDesc(){const lines=isHundun()?`所有技能经验 +${pct(RB[1])}`:S.root.map(e=>`${(S.mut||{})[e]?MUT[e].n:e}系（${ELEMSK[e].map(k=>SK[k].n).join('、')}）经验 +${pct(rootB(ELEMSK[e][0]))}`).join('<br>');
-return `<div class="rres">${rootHtml()}<b>${rootName()}</b></div><p>${lines}</p><p>同属性法术与法宝伤害 +30%。${S.root.length===1||isHundun()?'突破成功率 +10%。':''}</p>
+return `<div class="rres">${rootHtml(true)}<b>${rootName()}</b></div><p>${lines}</p><p>同属性法术与法宝伤害 +30%。${S.root.length===1||isHundun()?'突破成功率 +10%。':''}</p>
 ${Object.keys(S.mut||{}).map(e=>`<p><b style="color:${MUT[e].c}">${MUT[e].n}灵根</b>：${MUT[e].d}</p>`).join('')}${isHundun()?'<p>五行合一：五行伤害全部 +30%。</p>':''}`}
 const bodyDesc=()=>S.body?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c};font-size:16px">${TIZHIM[S.body].n}</span></div><p>${TIZHIM[S.body].d}</p>`:'<div class="rres"><b>凡体</b></div><p>没有特殊体质，一切全凭后天修行。</p>';
+/* 测灵碑：玉碑 + 五行灵珠，按掌后灵光自下而上，命中的灵珠依次点亮 */
+const OPOS={土:[120,20],金:[34,96],木:[206,96],水:[198,200],火:[42,200]};const PENTA=ELS.map(e=>[e,...OPOS[e]]);
+function steleSvg(lit){const on=e=>lit&&hasEl(e),col=e=>(S.mut||{})[e]&&!isHundun()?MUT[e].c:ELC[e];
+const orbs=PENTA.map(([e,x,y],i)=>`<g class="orb ${on(e)?'on':''}" style="--d:${1.5+i*.18}s;--c:${col(e)}"><circle cx="${x}" cy="${y}" r="17" class="ob"/><circle cx="${x}" cy="${y}" r="26" class="oh"/><text x="${x}" y="${y+6}" text-anchor="middle">${lit&&(S.mut||{})[e]&&!isHundun()?MUT[e].n:e}</text></g>`).join('');
+const runes=['天','地','玄','黄','宇','宙'].map((r,i)=>`<text x="${i%2?146:94}" y="${112+i*15}" class="rn" style="--d:${.7+i*.12}s">${r}</text>`).join('');
+return `<svg viewBox="0 0 240 250" class="stl ${lit?'go':''}" aria-hidden="true"><defs>
+<linearGradient id="sjade" x1="0" x2="1"><stop offset="0" stop-color="#1c3a36"/><stop offset=".5" stop-color="#2f5a52"/><stop offset="1" stop-color="#18302d"/></linearGradient>
+<linearGradient id="sbeam" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#7fe0c0" stop-opacity="0"/></linearGradient>
+<clipPath id="sclip"><path d="M80 214V86q40-38 80 0v128z"/></clipPath>
+<filter id="sblur"><feGaussianBlur stdDeviation="5"/></filter></defs>
+<ellipse cx="120" cy="222" rx="80" ry="12" fill="#0b1717"/><path d="M58 222q14-16 62-16t62 16" fill="#22403c"/>
+<path d="M80 214V86q40-38 80 0v128z" fill="url(#sjade)" stroke="#9fd8c8" stroke-width="2"/>
+<path d="M88 208V90q32-28 64 0v118z" fill="none" stroke="#9fd8c8" stroke-opacity=".35" stroke-dasharray="2 4"/>
+<text x="120" y="90" text-anchor="middle" class="sttl">测灵</text>${runes}
+<g clip-path="url(#sclip)"><rect class="beam" x="80" y="48" width="80" height="170" fill="url(#sbeam)"/></g>
+<g class="palm"><path d="M110 196q-2-14 2-22l2 10 1-16 3 16 2-17 3 17 2-14 2 14 3-9q2 12-4 21z" fill="#ffe9a8"/><circle cx="120" cy="190" r="16" fill="#ffe9a8" filter="url(#sblur)" class="ring"/></g>
+${orbs}${lit&&isHundun()?`<circle cx="120" cy="120" r="100" fill="none" stroke="#6fe0c8" stroke-width="3" class="hdr"/>`:''}</svg>`}
 function rootModal(first){if(!first){modal(`<h3>灵根与体质</h3>${rootDesc()}${bodyDesc()}`);return}
-modal(`<h3>测灵碑 · 测灵根</h3><div class="stele"><svg viewBox="0 0 120 150"><defs><linearGradient id="stg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a5a54"/><stop offset="1" stop-color="#1a2a28"/></linearGradient></defs><path d="M30 140V30q30-26 60 0v110z" fill="url(#stg)" stroke="#7fe0c0" stroke-width="2"/><text x="60" y="62" text-anchor="middle" font-size="16" fill="#9fe0c8" font-family="Ma Shan Zheng,serif">测灵</text><rect x="20" y="138" width="80" height="8" rx="3" fill="#2a3a38"/><circle class="glow" cx="60" cy="100" r="18" fill="#7fe0c0" opacity=".15"/><path d="M50 108q10-22 20 0" stroke="#9fe0c8" fill="none" stroke-width="2"/></svg></div>
-<p class="tool">${ROOTODDS()}</p><div class="acts"><button class="btn pri" data-palm="1">按下手掌</button></div>`)}
-function rootReveal(){modal(`<h3>测灵碑 · 测灵根</h3><div class="stele lit"><svg viewBox="0 0 120 150"><defs><filter id="stb"><feGaussianBlur stdDeviation="8"/></filter></defs><path d="M30 140V30q30-26 60 0v110z" fill="#1a2a28" stroke="#ffe07a" stroke-width="2"/><circle class="glow on" cx="60" cy="80" r="34" filter="url(#stb)" fill="${isHundun()?'#6fe0c8':S.root.length===1?'#ffe07a':'#7fe0c0'}"/></svg></div><div class="reveal">${rootDesc()}</div>
-<div class="acts">${canRe('rr')?`<button class="btn" data-reroll="1">重测灵根（还剩 ${S.rr} 次）</button>`:''}<button class="btn pri" data-bodytest="1">前往验骨台 ›</button></div>`)}
-function bodyModal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele"><svg viewBox="0 0 120 150"><ellipse cx="60" cy="128" rx="46" ry="12" fill="#2a3a38" stroke="#c890ff" stroke-width="2"/><path d="M60 40c-12 0-16 14-16 22s4 12 4 20-6 26-6 40h36c0-14-6-32-6-40s4-12 4-20-4-22-16-22z" fill="#1f2f2d" stroke="#c890ff" stroke-width="1.5"/><path d="M60 58v56M50 74h20M52 92h16" stroke="#c890ff" stroke-width="1.2" opacity=".6"/><circle class="glow" cx="60" cy="80" r="22" fill="#c890ff" opacity=".12"/></svg></div>
-<p class="tool">${BODYODDS()}</p><div class="acts"><button class="btn pri" data-bodyroll="1">运转灵力，探查经脉</button></div>`)}
-function bodyReveal(){const c=S.body?TIZHIM[S.body].c:'#8fb1a8';modal(`<h3>验骨台 · 验体质</h3><div class="stele lit"><svg viewBox="0 0 120 150"><defs><filter id="stb2"><feGaussianBlur stdDeviation="8"/></filter></defs><ellipse cx="60" cy="128" rx="46" ry="12" fill="#2a3a38" stroke="${c}" stroke-width="2"/><path d="M60 40c-12 0-16 14-16 22s4 12 4 20-6 26-6 40h36c0-14-6-32-6-40s4-12 4-20-4-22-16-22z" fill="#1f2f2d" stroke="${c}" stroke-width="1.5"/><circle class="glow on" cx="60" cy="80" r="30" filter="url(#stb2)" fill="${c}"/></svg></div><div class="reveal">${bodyDesc()}</div>
-<div class="acts">${canRe('rb')?`<button class="btn" data-rebody="1">重验体质（还剩 ${S.rb} 次）</button>`:''}</div><p class="tool">目标：修炼至大圆满，一路突破到化神。</p>`)}
+modal(`<h3>测灵碑 · 测灵根</h3><div class="stele2">${steleSvg(false)}</div><p class="tool">${ROOTODDS()}</p><div class="acts"><button class="btn pri" data-palm="1">按下手掌</button></div>`)}
+function rootReveal(){modal(`<h3>测灵碑 · 测灵根</h3><div class="stele2">${steleSvg(true)}</div><div class="reveal dl">${rootDesc()}</div>
+<div class="acts reveal dl">${canRe('rr')?`<button class="btn" data-reroll="1">重测灵根（还剩 ${S.rr} 次）</button>`:''}<button class="btn pri" data-bodytest="1">前往验骨台 ›</button></div>`)}
+/* 验骨台：人形经脉图，灵力沿经脉游走，体质点亮周天 */
+function boneSvg(lit){const c=lit&&S.body?TIZHIM[S.body].c:'#8fb1a8';
+const mer=['M120 58V170','M120 92L92 120 84 150','M120 92L148 120 156 150','M120 170L104 214','M120 170L136 214'];
+return `<svg viewBox="0 0 240 250" class="stl bone ${lit?'go':''}" style="--c:${c}" aria-hidden="true"><defs><filter id="bblur"><feGaussianBlur stdDeviation="6"/></filter></defs>
+<ellipse cx="120" cy="226" rx="86" ry="14" fill="#0b1717"/><ellipse cx="120" cy="222" rx="74" ry="11" fill="none" stroke="#c890ff" stroke-opacity=".5"/>
+<circle cx="120" cy="120" r="96" fill="none" stroke="#c890ff" stroke-opacity=".18" stroke-dasharray="3 6" class="spin"/>
+<circle cx="120" cy="46" r="15" fill="#1f2f2d" stroke="#9fb8b0"/><path d="M100 64h40l10 52-8 58-8 44h-28l-8-44-8-58z" fill="#1f2f2d" stroke="#9fb8b0"/><path d="M100 66l-22 50 6 40M140 66l22 50-6 40" stroke="#9fb8b0" stroke-width="10" fill="none" stroke-linecap="round" opacity=".5"/>
+${mer.map((d,i)=>`<path d="${d}" class="mer" style="--d:${.4+i*.25}s" pathLength="1"/>`).join('')}
+${[[120,92],[120,130],[120,170]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" class="dt" style="--d:${1.2+i*.3}s"/>`).join('')}
+<circle cx="120" cy="120" r="60" class="bglow" filter="url(#bblur)"/></svg>`}
+function bodyModal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele2">${boneSvg(false)}</div><p class="tool">${BODYODDS()}</p><div class="acts"><button class="btn pri" data-bodyroll="1">运转灵力，探查经脉</button></div>`)}
+function bodyReveal(){modal(`<h3>验骨台 · 验体质</h3><div class="stele2">${boneSvg(true)}</div><div class="reveal dl">${bodyDesc()}</div>
+<div class="acts reveal dl">${canRe('rb')?`<button class="btn" data-rebody="1">重验体质（还剩 ${S.rb} 次）</button>`:''}</div><p class="tool reveal dl">目标：修炼至大圆满，一路突破到化神。</p>`)}
 
 /* ---------- 自绘下拉选单：替换浏览器自带的选择器（手机上是底部弹出面板，电脑上是贴着按钮的浮层） ---------- */
 function enhanceSelects(root=document){root.querySelectorAll('select:not([data-ui])').forEach(sel=>{sel.dataset.ui='1';
