@@ -290,7 +290,7 @@ function vOpt(){return `${TESTMODE?`<div class="fig"><h3>测试模式</h3><p>正
 <div class="fig"><h3>导入</h3><textarea id="imp" placeholder="粘贴存档码"></textarea><div class="acts"><button class="btn pri" data-x="load">读取存档</button><button class="btn" data-x="reset">彻底重来（连轮回也清空）</button></div></div>`}
 
 /* ---------- 测试模式：独立存档，随意改数值 ---------- */
-let YJ=[];const TPW='1bb0337c28ef167f897b6535a0b81200fc2b2b0506a0b6c07b10838493150265';
+let YJ=[];const TPW='f6dfc7618739e57d26131b7dd925cfdf96d82fcc5268342dd639fab1530a02c6';
 function setMode(test){try{save();if(test)localStorage.setItem('wendao-mode','test');else localStorage.removeItem('wendao-mode')}catch(e){}NOSAVE=true;location.reload()}
 function vTest(){const sk=Object.keys(SK),mons=MON.filter(m=>!['sect_rival','zongzhu','xuehe'].includes(m.id));
 const b=(t,l,cls='')=>`<button class="btn ${cls}" data-t="${t}">${l}</button>`;
