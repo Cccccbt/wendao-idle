@@ -14,7 +14,7 @@ yaozha:{n:'药渣',ic:'grain',c:'#8a6a4a',v:1,d:'炼丹剩下的药渣，施进�
 zhu:{n:'青竹',ic:'log',c:'#6fae5a',v:2},wutong:{n:'梧桐木',ic:'log',c:'#b9874a',v:6},leiji:{n:'雷击木',ic:'log',c:'#5a5a7a',v:15},jianmu:{n:'建木枝',ic:'log',c:'#e0b040',v:35},
 // 矿石
 chitong:{n:'赤铜矿',ic:'ore',c:'#e08a4a',v:3},xuantie:{n:'玄铁矿',ic:'ore',c:'#2b3038',v:8},hanjing:{n:'寒晶',ic:'ore',c:'#a8e4ff',v:18},xingchen:{n:'星辰砂',ic:'ore',c:'#ffd76a',v:40},
-zhusha:{n:'朱砂',ic:'ore',c:'#d0303a',v:6,d:'采矿副产物，调制灵墨与阵纹'},lingjing:{n:'灵晶',ic:'gem',c:'#c890ff',v:60,d:'采矿时偶得，高阶炼器、炼丹、洗练都要用'},
+zhusha:{n:'朱砂',ic:'ore',c:'#d0303a',v:6,d:'掘灵矿副产物，调制灵墨与阵纹'},lingjing:{n:'灵晶',ic:'gem',c:'#c890ff',v:60,d:'掘矿时偶得，高阶炼器、炼丹、洗练都要用'},
 // 锭
 tongding:{n:'赤铜锭',ic:'ingot',c:'#e08a4a',v:9},tieding:{n:'玄铁锭',ic:'ingot',c:'#4a5260',v:29},handing:{n:'寒晶锭',ic:'ingot',c:'#a8e4ff',v:66},xingding:{n:'星辰锭',ic:'ingot',c:'#ffd76a',v:150},
 // 妖兽材料
@@ -34,7 +34,7 @@ xuedan:{n:'血丹',ic:'pill',c:'#8a1a1a',v:40,heal:200,demon:1,d:'魔道丹药�
 fuzhi:{n:'符纸',ic:'paper',c:'#6fae5a',v:5},lingmo:{n:'灵墨',ic:'blood',c:'#3a1a4a',v:14,d:'朱砂调妖血而成'},
 fu_huo:{n:'火弹符',ch:'火',ic:'fu',c:'#e2483a',v:14,fk:'atk',pw:30,el:'火'},fu_lei:{n:'雷火符',ic:'fu',c:'#7a5af0',v:62,fk:'atk',pw:110,el:'金'},fu_wl:{n:'五雷正法符',ic:'fu',c:'#3a6af0',v:120,fk:'atk',pw:420,el:'金'},
 fu_jin:{n:'金光符',ic:'fu',c:'#c58a00',v:25,fk:'def',pw:70},fu_xw:{n:'玄武符',ic:'fu',c:'#1f6a5a',v:96,fk:'def',pw:300},
-fu_xing:{n:'神行符',ic:'fu',c:'#2f8f7a',v:20,use:'buff',bf:'shenxing',sec:600,d:'10 分钟内采药、伐木、采矿速度 +25%'},fu_ling:{n:'聚灵符',ic:'fu',c:'#c890ff',v:36,use:'buff',bf:'juling',sec:600,d:'10 分钟内修炼与炼体经验 +25%'},
+fu_xing:{n:'神行符',ic:'fu',c:'#2f8f7a',v:20,use:'buff',bf:'shenxing',sec:600,d:'10 分钟内寻灵草、取灵木、掘灵矿速度 +25%'},fu_ling:{n:'聚灵符',ic:'fu',c:'#c890ff',v:36,use:'buff',bf:'juling',sec:600,d:'10 分钟内修炼与炼体经验 +25%'},
 fu_hufa:{n:'护法符',ic:'fu',c:'#f2b632',v:49,d:'筑基、金丹突破时自动使用，成功率 +5%'},fu_yushou:{n:'御兽符',ic:'fu',c:'#d9b07a',v:35,d:'历练中妖兽气血低于两成时有几率收服'},fu_pojin:{n:'破禁符',ic:'fu',c:'#9cc8ff',v:127,d:'进入有禁制的秘境'},
 // 阵
 zhenwen:{n:'核心阵纹',ic:'pan',c:'#d0303a',v:12,d:'阵盘与傀儡的核心部件'},
@@ -118,7 +118,7 @@ fu_dajl:{n:'大聚灵符',ic:'fu',c:'#c890ff',v:83,use:'buff',bf:'juling',sec:18
 fu_gengjin:{n:'庚金剑符',ic:'fu',c:'#f2e2a0',v:156,fk:'atk',pw:600,el:'金'},
 fu_taiyi:{n:'太乙护身符',ic:'fu',c:'#e8c56a',v:140,fk:'def',pw:700},
 fu_jiutian:{n:'九天雷符',ic:'fu',c:'#8a7aff',v:200,fk:'atk',pw:900,el:'金'},
-fu_dashen:{n:'大神行符',ic:'fu',c:'#2f8f7a',v:168,use:'buff',bf:'shenxing',sec:1800,d:'30 分钟内采药、伐木、采矿速度 +25%'},
+fu_dashen:{n:'大神行符',ic:'fu',c:'#2f8f7a',v:168,use:'buff',bf:'shenxing',sec:1800,d:'30 分钟内寻灵草、取灵木、掘灵矿速度 +25%'},
 fu_sanmei:{n:'三昧真火符',ic:'fu',c:'#ff6a3a',v:241,fk:'atk',pw:1500,el:'火'},
 fu_mingwang:{n:'不动明王符',ic:'fu',c:'#ffcf3a',v:251,fk:'def',pw:1600},
 fu_taishang:{n:'太上敕令符',ic:'fu',c:'#a8e4ff',v:683,fk:'atk',pw:2400,el:'金'},
@@ -135,7 +135,18 @@ z_bagua:{n:'先天八卦阵盘',ic:'pan',c:'#ffd76a',v:395,zl:'life',zb:{spd_alc
 z_zhuxian:{n:'诛仙剑阵盘',ic:'pan',c:'#ff4a4a',v:624,zl:'war',zb:{dmg:.8,steal:.05}},
 z_wanxiang:{n:'万象聚灵阵盘',ic:'pan',c:'#c890ff',v:879,zl:'life',zb:{xp_all:.15}},
 z_hunyuan:{n:'混元一气阵盘',ic:'pan',c:'#6fe0c8',v:681,zl:'war',zb:{dmg:.5,red:.15,eva:30}},
-z_tiandi:{n:'天地大阵盘',ic:'pan',c:'#ffe07a',v:1271,zl:'life',zb:{xp_all:.25}}
+z_tiandi:{n:'天地大阵盘',ic:'pan',c:'#ffe07a',v:1271,zl:'life',zb:{xp_all:.25}},
+xilingguo:{n:'洗灵果',ic:'pill',c:'#9fe0a0',v:3000,use:'xiling',d:'去掉一系灵根，灵根越少越精纯'},
+jin_jp:{n:'金之精魄',ic:'gem',c:'#f2e2a0',v:1500,use:'jingpo',el:'金',d:'提纯金灵根（最多三次）'},
+mu_jp:{n:'木之精魄',ic:'gem',c:'#7fcf7a',v:1500,use:'jingpo',el:'木',d:'提纯木灵根（最多三次）'},
+shui_jp:{n:'水之精魄',ic:'gem',c:'#7fb8f0',v:1500,use:'jingpo',el:'水',d:'提纯水灵根（最多三次）'},
+huo_jp:{n:'火之精魄',ic:'gem',c:'#ff7a5a',v:1500,use:'jingpo',el:'火',d:'提纯火灵根（最多三次）'},
+tu_jp:{n:'土之精魄',ic:'gem',c:'#d9b07a',v:1500,use:'jingpo',el:'土',d:'提纯土灵根（最多三次）'},
+leisui:{n:'雷霆灵髓',ic:'gem',c:'#a88aff',v:5000,use:'mutate',el:'金',d:'金灵根异变为雷灵根'},
+bingsui:{n:'玄冰灵髓',ic:'gem',c:'#bfe8ff',v:5000,use:'mutate',el:'水',d:'水灵根异变为冰灵根'},
+fengsui:{n:'青岚灵髓',ic:'gem',c:'#8fe0b0',v:5000,use:'mutate',el:'木',d:'木灵根异变为风灵根'},
+yansui:{n:'赤炎灵髓',ic:'gem',c:'#ff7a3a',v:5000,use:'mutate',el:'火',d:'火灵根异变为炎灵根'},
+ansui:{n:'幽冥灵髓',ic:'gem',c:'#8a6ab0',v:5000,use:'mutate',el:'土',d:'土灵根异变为暗灵根'}
 };
 
 /* ---- 法宝底材（实例化，带品质与词条） ---- */
@@ -182,12 +193,12 @@ const AFFIX=[
 /* ---- 技能 ---- */
 const SK={
 cult:{n:'修炼',ic:'lotus',c:'#f28aa0',g:'修行'},ti:{n:'炼体',ic:'body',c:'#d9a07a',g:'修行'},fa:{n:'炼法',ic:'flame',c:'#ff7a3a',g:'修行'},shen:{n:'神识',ic:'eye',c:'#c890ff',g:'修行'},
-herb:{n:'采药',ic:'herb',c:'#9fe0c8',g:'采集'},wood:{n:'伐木',ic:'log',c:'#6fae5a',g:'采集'},mine:{n:'采矿',ic:'ore',c:'#e08a4a',g:'采集'},farm:{n:'灵田',ic:'field',c:'#7fcf7a',g:'采集'},
+herb:{n:'寻灵草',ic:'herb',c:'#9fe0c8',g:'采集'},wood:{n:'取灵木',ic:'log',c:'#6fae5a',g:'采集'},mine:{n:'掘灵矿',ic:'ore',c:'#e08a4a',g:'采集'},farm:{n:'灵田',ic:'field',c:'#7fcf7a',g:'采集'},
 alch:{n:'炼丹',ic:'pill',c:'#f2b632',g:'百艺'},forge:{n:'炼器',ic:'sword',c:'#7fd0b8',g:'百艺'},fu:{n:'制符',ic:'fu',c:'#e2483a',g:'百艺'},zhen:{n:'布阵',ic:'pan',c:'#c890ff',g:'百艺'},kui:{n:'傀儡术',ic:'puppet',c:'#d9b07a',g:'百艺',req:3},
 yushou:{n:'御兽',ic:'paw',c:'#ffb03a',g:'伙伴'}};
 const GATHER=['herb','wood','mine'];
-const TOOLN={herb:['竹锄','铁药锄','玄铁药锄','寒晶药锄'],wood:['石斧','铁柴刀','玄铁柴刀','寒晶柴刀'],mine:['石镐','铁矿镐','玄铁矿镐','寒晶矿镐']};
-const TOOLIC={herb:'hoe',wood:'axe',mine:'pick'},TOOLC=['#9a8a6a','#e08a4a','#4a5260','#a8e4ff'];
+const TOOLN={herb:['寻灵罗盘','青玉灵盘','玄铁灵盘','寒晶灵盘'],wood:['竹木飞剑','青钢飞剑','玄铁飞剑','寒晶飞剑'],mine:['青石开山印','精铁开山印','玄铁开山印','寒晶开山印']};
+const TOOLIC={herb:'compass',wood:'sword',mine:'seal'},TOOLC=['#9a8a6a','#e08a4a','#4a5260','#a8e4ff'];
 
 /* 法术：dmg 基础伤害 cost 灵力 cd 冷却 el 五行 kw 关键词 */
 const ACT={
@@ -465,6 +476,8 @@ for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
 /* 数值：各技能经验倍率（相对原始数值） */
 const XPM={cult:.17,ti:.36,fa:.36,shen:.31,herb:.32,wood:.33,mine:.33,alch:.52,forge:1.2,fu:1.57,zhen:1.03,kui:.35,yushou:.24};
 for(const k in ACT)ACT[k].forEach(a=>{a.xp=Math.max(1,Math.round(a.xp*(XPM[k]||1)))});
+/* 高阶材料须亲自出手：60 级以上采集点，不能差遣，需神识感应 */
+for(const k of GATHER)ACT[k].forEach(x=>{if(x.lv>=60){x.self=1;x.shen=x.lv-30}});
 const ALLACT={};
 /* 法宝基础售价：炼制材料价值 ×1.2 */
 const GEARV={};for(const a of ACT.forge)if(a.gear){let v=0;for(const x in a.in||{})v+=ITEMS[x].v*a.in[x];GEARV[a.gear]=Math.round(v*1.2)}
@@ -558,26 +571,26 @@ const REALMS=[{n:'炼气',cap:20,life:100},{n:'筑基',cap:40,life:220},{n:'金�
 
 /* ---- 妖兽 ---- */
 const MON=[
-{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:45,atk:8,def:0,spd:2.8,xp:12,gold:[1,4],drops:[['yd1',.25,1],['yaogu',.2,1],['yaorou',.3,1]],work:{herb:.1},wn:'采药 +10%'},
+{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:45,atk:8,def:0,spd:2.8,xp:12,gold:[1,4],drops:[['yd1',.25,1],['yaogu',.2,1],['yaorou',.3,1]],work:{herb:.1},wn:'寻灵草 +10%'},
 {id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:110,atk:13,def:5,spd:2.6,xp:25,gold:[3,9],drops:[['yd1',.35,1],['yaopi',.3,1],['yaoxue',.2,1]],work:{burnRed:.5},wn:'炸炉 -50%',kw:{burn:1}},
-{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:220,atk:20,def:12,spd:2.4,xp:45,gold:[6,16],drops:[['yd1',.5,1],['yaogu',.4,1],['yaopi',.3,1],['yaorou',.4,1]],work:{wood:.1},wn:'伐木 +10%',kw:{combo:.2}},
-{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:900,atk:30,def:18,spd:2.2,xp:200,gold:[60,100],drops:[['yd1',1,3],['yaopi',1,2]],kw:{burn:2}},
+{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:220,atk:20,def:12,spd:2.4,xp:45,gold:[6,16],drops:[['yd1',.5,1],['yaogu',.4,1],['yaopi',.3,1],['yaorou',.4,1]],work:{wood:.1},wn:'取灵木 +10%',kw:{combo:.2}},
+{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:900,atk:30,def:18,spd:2.2,xp:200,gold:[60,100],drops:[['mu_jp',.05,1],['yd1',1,3],['yaopi',1,2]],kw:{burn:2}},
 {id:'skel',n:'白骨魔',sp:'skull',col:['#ece6d8','#ccc','#7ff0d0'],el:'金',hp:320,atk:22,def:28,spd:2.2,xp:90,gold:[20,45],drops:[['yd2',.3,1],['yaogu',.6,1],['yaohun',.2,1]],work:{lingjing:.5},wn:'灵晶几率 +50%',kw:{reflect:.1}},
 {id:'snake',n:'碧鳞蟒',sp:'snake',col:['#3f8a4a','#bfe8a0','#ffd23a'],el:'木',hp:420,atk:26,def:24,spd:2.4,xp:110,gold:[25,55],drops:[['yd2',.35,1],['yaopi',.5,1],['yaoxue',.4,1]],work:{farm:.2},wn:'灵田增产 20%',kw:{poison:1}},
-{id:'jiao',n:'黑水蛟',sp:'jiao',col:['#1f4a5a','#d8e4ea','#ffe07a'],el:'水',hp:600,atk:30,def:38,spd:2.6,xp:150,gold:[40,90],drops:[['yd2',.5,1],['yaoxue',.5,1],['yaorou',.5,1]],work:{mine:.1},wn:'采矿 +10%',kw:{freeze:.2}},
-{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:1800,atk:42,def:52,spd:2,xp:700,gold:[300,500],drops:[['yd2',1,3],['yaohun',1,2],['lingjing',1,1]],kw:{reflect:.15}},
+{id:'jiao',n:'黑水蛟',sp:'jiao',col:['#1f4a5a','#d8e4ea','#ffe07a'],el:'水',hp:600,atk:30,def:38,spd:2.6,xp:150,gold:[40,90],drops:[['yd2',.5,1],['yaoxue',.5,1],['yaorou',.5,1]],work:{mine:.1},wn:'掘灵矿 +10%',kw:{freeze:.2}},
+{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:1800,atk:42,def:52,spd:2,xp:700,gold:[300,500],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['yaohun',1,2],['lingjing',1,1]],kw:{reflect:.15}},
 {id:'huoling',n:'火灵',sp:'wisp',col:['#ff7a3a','#ffd23a','#fff'],el:'火',hp:1100,atk:55,def:60,spd:2.2,xp:300,gold:[60,120],drops:[['yd3',.3,1],['yaohun',.4,1]],work:{alch:.1},wn:'炼丹 +10%',kw:{burn:1}},
-{id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:1500,atk:60,def:80,spd:2.5,xp:360,gold:[70,140],drops:[['yd3',.35,1],['yaopi',.6,1],['yaogu',.5,1]],work:{mine:.15},wn:'采矿 +15%',kw:{reflect:.15}},
+{id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:1500,atk:60,def:80,spd:2.5,xp:360,gold:[70,140],drops:[['yd3',.35,1],['yaopi',.6,1],['yaogu',.5,1]],work:{mine:.15},wn:'掘灵矿 +15%',kw:{reflect:.15}},
 {id:'leiying',n:'雷鹰',sp:'bird',col:['#5a6af0','#2a3a8a','#ffe07a'],el:'金',hp:1300,atk:70,def:70,spd:2,xp:400,gold:[80,160],drops:[['yd3',.4,1],['yaoxue',.5,1]],kw:{thunder:1},work:{mount:1},wn:'适合当坐骑'},
-{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:6000,atk:95,def:110,spd:2.2,xp:2500,gold:[1200,2000],drops:[['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
+{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:6000,atk:95,def:110,spd:2.2,xp:2500,gold:[1200,2000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
 {id:'bingpo',n:'冰魄',sp:'wisp',col:['#bfe8ff','#ffffff','#3a6af0'],el:'水',hp:3500,atk:120,def:140,spd:2.2,xp:900,gold:[150,300],drops:[['yd4',.2,1],['yaohun',.5,1]],kw:{freeze:.25},work:{shen:.1},wn:'神识 +10%'},
 {id:'yinhun',n:'阴魂',sp:'wisp',col:['#4a3a6a','#8a7aaa','#7ff0d0'],el:'土',hp:3000,atk:130,def:120,spd:2,xp:950,gold:[150,300],drops:[['yaohun',.7,2],['yd4',.2,1]],kw:{stun:.15}},
 {id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:5000,atk:140,def:180,spd:2.8,xp:1100,gold:[200,380],drops:[['yd4',.3,1],['yaogu',.6,2]],kw:{reflect:.2},work:{cult:.1},wn:'修炼 +10%'},
-{id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:20000,atk:200,def:240,spd:2.4,xp:8000,gold:[4000,6000],drops:[['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
+{id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:20000,atk:200,def:240,spd:2.4,xp:8000,gold:[4000,6000],drops:[['shui_jp',.15,1],['bingsui',.05,1],['tu_jp',.1,1],['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
 {id:'tianmo',n:'天魔',sp:'demon',col:['#4a1a3a','#8a2a5a','#ff3a3a'],el:'金',hp:9000,atk:260,def:300,spd:2,xp:2600,gold:[400,700],drops:[['yd4',.4,1],['yaohun',.6,2]],kw:{steal:.1}},
 {id:'xingshou',n:'星兽',sp:'star',col:['#ffd76a','#fff','#3a3a8a'],el:'土',hp:12000,atk:280,def:340,spd:2.4,xp:3000,gold:[450,800],drops:[['yd4',.5,1],['yaogu',.7,2]],work:{forge:.15},wn:'炼器 +15%'},
 {id:'jinwu',n:'金乌',sp:'crow',col:['#1a1a1a','#3a2a1a','#ffd23a'],el:'火',hp:10000,atk:320,def:280,spd:2,xp:3200,gold:[500,900],drops:[['yd4',.5,1],['yaoxue',.6,2]],kw:{burn:2},work:{mount:1},wn:'适合当坐骑'},
-{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:60000,atk:420,def:420,spd:2,xp:20000,gold:[15000,25000],drops:[['yd4',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
+{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:60000,atk:420,def:420,spd:2,xp:20000,gold:[15000,25000],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd4',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
 {id:'xuehe',n:'血河老祖',sp:'demon',col:['#6a0a0a','#b3261e','#ffd23a'],boss:1,el:'水',hp:9000,atk:90,def:100,spd:2.2,xp:3000,gold:[2000,3000],drops:[['yd3',1,4],['leijie',.5,1]],kw:{steal:.15}},
 {id:'sect_rival',n:'宗门大比·首席',sp:'rival',col:['#2f6a8a','#fff','#bfe8ff'],boss:1,el:'金',hp:25000,atk:240,def:280,spd:2.2,xp:5000,gold:[0,0],drops:[]},
 {id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
@@ -617,7 +630,7 @@ const GF=[
 {id:'xuanming',n:'玄冥真经',slot:'main',src:'dungeon',dg:'hanyuan',p:{el_水:.05},a:{el_水:.4,kw_freeze:.1},d:'寒渊秘境首通'},
 {id:'taishang',n:'太上忘情',slot:'main',src:'dungeon',dg:'tianwai',p:{xp_all:.05},a:{xp_all:.25},d:'天外魔域首通'},
 {id:'qinglan',n:'青岚心经',slot:'aux',src:'dungeon',dg:'zudi',p:{xp_all:.03},a:{xp_all:.1,bt:.05},d:'青岚祖地首通'},
-{id:'caomu',n:'草木长生诀',slot:'aux',src:'insight',isk:'herb',need:800,p:{spd_herb:.05},a:{dbl_herb:.2,farm:.2},d:'采药感悟'},
+{id:'caomu',n:'草木长生诀',slot:'aux',src:'insight',isk:'herb',need:800,p:{spd_herb:.05},a:{dbl_herb:.2,farm:.2},d:'寻药感悟'},
 {id:'danhuo',n:'丹火炼心诀',slot:'aux',src:'insight',isk:'alch',need:600,p:{xp_alch:.05},a:{spd_alch:.2,burnRed:.5},d:'炼丹感悟'},
 {id:'tiangong',n:'天工开物',slot:'aux',src:'insight',isk:'forge',need:600,p:{xp_forge:.05},a:{quality:1,spd_forge:.1},d:'炼器感悟'},
 {id:'xingdou',n:'周天星斗图',slot:'aux',src:'insight',isk:'zhen',need:400,p:{xp_zhen:.05},a:{zch:.5,war:.3},d:'布阵感悟'},
@@ -687,5 +700,42 @@ const SHOP=[['mj_zhangxin',1,3000],['mj_jingang',1,2500],['huichun',10,100],['ju
 
 const XPT=[0];{let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*2**(l/7));XPT[l]=Math.floor(p/4)}}
 const lvl=xp=>{let l=1;while(l<99&&xp>=XPT[l])l++;return l};
+
+/* ---- 系统按境界解锁（数字 = 需要的境界序号：1 筑基、2 金丹、3 元婴、4 化神） ---- */
+const GATE={shen:1,farm:1,fu:1,yushou:1,sect:1,dong:1,zhen:2,dg:2,dao:2,kui:3};
+const gateOk=k=>!GATE[k]||S.bt>=GATE[k];
+
+/* ---- 突破品阶：每次突破按根基定品阶，永久加成 ---- */
+const GRADE={
+1:{n:'道基',names:['下品道基','中品道基','上品道基','天道筑基'],cut:[40,60,80],b:g=>({xp_all:[.02,.05,.08,.12][g],hpp:[0,.05,.1,.15][g]})},
+2:{n:'金丹',names:['九品金丹','八品金丹','七品金丹','六品金丹','五品金丹','四品金丹','三品金丹','二品金丹','一品金丹'],cut:[15,25,35,45,55,65,75,88],b:g=>({spell:.025*(g+1),dmg:.015*(g+1),bt:g>=8?.05:0})},
+3:{n:'元婴',names:['凡婴','灵婴','玄婴','圣婴'],cut:[40,60,80],b:g=>({red:[0,.03,.06,.1][g]}),eff:[.5,.65,.8,1]}};
+const LAWS=[
+{id:'jian',n:'剑道',c:'#f2e2a0',d:'近战与武技',nodes:[{d:'近战伤害 +10%',b:{melee:.1}},{d:'暴击 +5%',b:{crit:.05}},{d:'近战伤害再 +15%',b:{melee:.15}},{d:'武技附带破防',b:{kw_pierce:1}},{d:'剑意：所有伤害 +15%',b:{dmg:.15}}]},
+{id:'fa',n:'法道',c:'#7fb8f0',d:'法术与灵力',nodes:[{d:'法术威力 +10%',b:{spell:.1}},{d:'炼法经验 +20%',b:{xp_fa:.2}},{d:'法术威力再 +15%',b:{spell:.15}},{d:'五行伤害 +15%',b:{'el_金':.15,'el_木':.15,'el_水':.15,'el_火':.15,'el_土':.15}},{d:'法则加身：所有伤害 +15%',b:{dmg:.15}}]},
+{id:'ti',n:'体道',c:'#d9a07a',d:'肉身与生存',nodes:[{d:'气血 +10%',b:{hpp:.1}},{d:'炼体经验 +20%',b:{xp_ti:.2}},{d:'减伤 +5%',b:{red:.05}},{d:'吸血 +3%',b:{steal:.03}},{d:'不灭金身：气血再 +20%，天劫伤害 -20%',b:{hpp:.2,trib:.2}}]},
+{id:'dan',n:'丹道',c:'#ff9a5a',d:'炼丹与寻药',nodes:[{d:'炼丹经验 +15%',b:{xp_alch:.15}},{d:'炼丹速度 +10%',b:{spd_alch:.1}},{d:'寻灵草、灵田经验 +20%',b:{xp_herb:.2,xp_farm:.2}},{d:'炼丹双倍几率 +10%',b:{dbl_alch:.1}},{d:'丹成九转：炼丹经验再 +25%',b:{xp_alch:.25}}]},
+{id:'qi',n:'器道',c:'#a9b4c4',d:'炼器与掘矿',nodes:[{d:'炼器经验 +15%',b:{xp_forge:.15}},{d:'炼器速度 +10%',b:{spd_forge:.1}},{d:'掘灵矿、取灵木经验 +20%',b:{xp_mine:.2,xp_wood:.2}},{d:'炼器出品更好',b:{quality:.3}},{d:'器灵通神：炼器经验再 +25%',b:{xp_forge:.25}}]},
+{id:'zhen',n:'阵符道',c:'#c890ff',d:'制符与布阵',nodes:[{d:'制符、布阵经验 +15%',b:{xp_fu:.15,xp_zhen:.15}},{d:'符箓威力 +20%',b:{fu:.2}},{d:'制符、布阵速度 +10%',b:{spd_fu:.1,spd_zhen:.1}},{d:'神识经验 +20%',b:{xp_shen:.2}},{d:'阵符通玄：制符布阵经验再 +25%',b:{xp_fu:.25,xp_zhen:.25}}]}];
+const LAWM=Object.fromEntries(LAWS.map(l=>[l.id,l]));
+
+/* ---- 灵根扩充：变异灵根、特殊体质、天材地宝 ---- */
+const MUT={金:{n:'雷',c:'#a88aff',d:'法术附带麻痹，渡天劫伤害 -30%',b:{kw_thunder:1,trib:.3},aw:'扛过一次天劫时，有四成几率觉醒'},
+水:{n:'冰',c:'#bfe8ff',d:'攻击附带冰冻，水系伤害 +20%',b:{kw_freeze:1,'el_水':.2},aw:'在寒渊斩妖，偶有觉醒'},
+木:{n:'风',c:'#8fe0b0',d:'闪避 +8%，寻灵草、取灵木速度 +10%',b:{dodge:.08,spd_herb:.1,spd_wood:.1},aw:'身法闪避妖兽攻击时，偶有觉醒'},
+火:{n:'炎',c:'#ff7a3a',d:'攻击附带灼烧，炼丹炼器经验 +15%',b:{kw_burn:1,xp_alch:.15,xp_forge:.15},aw:'开炉炼丹时，偶有觉醒'},
+土:{n:'暗',c:'#8a6ab0',d:'吸血 +5%，炼体经验 +15%',b:{steal:.05,xp_ti:.15},aw:'堕入魔道时，有一半几率觉醒'}};
+const TIZHI=[
+{id:'jiangu',n:'剑骨',w:3,c:'#f2e2a0',d:'近战与武技伤害 +25%',b:{melee:.25}},
+{id:'danxin',n:'丹心',w:3,c:'#ff9a5a',d:'炼丹经验 +30%，炼丹速度 +10%',b:{xp_alch:.3,spd_alch:.1}},
+{id:'lingtong',n:'灵瞳',w:3,c:'#7fe0c0',d:'寻灵草、取灵木、掘灵矿经验 +25%',b:{xp_herb:.25,xp_wood:.25,xp_mine:.25}},
+{id:'shenli',n:'天生神力',w:3,c:'#d9a07a',d:'炼体经验 +30%，气血 +15%',b:{xp_ti:.3,hpp:.15}},
+{id:'fuxin',n:'玲珑符心',w:3,c:'#e8c56a',d:'制符、布阵经验 +25%',b:{xp_fu:.25,xp_zhen:.25}},
+{id:'jiuyin',n:'九阴绝脉',w:2,c:'#9fdcff',d:'水系伤害 +50%、攻击附带冰冻；但修炼经验 -10%',b:{'el_水':.5,kw_freeze:1,xp_cult:-.1}},
+{id:'daoti',n:'先天道体',w:1,c:'#ffe07a',d:'全部经验 +10%，突破成功率 +5%',b:{xp_all:.1,bt:.05}},
+{id:'hundun',n:'混沌灵根',w:.5,c:'#6fe0c8',d:'五行合一：所有技能都按天灵根加成，五行伤害全部 +30%',b:{}}];
+const TIZHIM=Object.fromEntries(TIZHI.map(t=>[t.id,t]));
+const TIZHI_P=.12; /* 测灵时出现特殊体质的几率 */
+const MUT_P=.03;   /* 每一系灵根变异的几率 */
 const RB={1:.4,2:.25,3:.15,4:.1,5:.06},RN={1:'天灵根',2:'双灵根',3:'三灵根',4:'四灵根',5:'五行伪灵根'};
 const ELEMSK={金:['forge'],木:['herb','wood','farm','zhen'],水:['cult','shen','fa'],火:['alch','fu'],土:['mine','ti','kui','yushou']};

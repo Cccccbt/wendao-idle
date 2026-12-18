@@ -7,7 +7,7 @@ function sideTick(){achT+=.1;if(achT>3){achT=0;checkAch()}
 if(S.sect.missionPay&&S.time>=S.sect.mission){S.sect.missionPay=0;const c=80+S.bt*40;addContrib(c);add('yd'+Math.min(4,S.bt+1),2);log(`带队任务归来：贡献 +${c}，妖丹 ×2`,'good')}
 if(S.time%30<.11)checkDao();
 }
-if(!S.root.length){S.root=rollRoot();save();rootModal()}
+if(!S.root.length){applyRoot(rollFull());save();rootModal(true)}
 else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60)}
 let lastT=performance.now(),saveT=0;
 setInterval(()=>{

@@ -353,6 +353,23 @@ body:has(.qp) main{padding-bottom:64px}
 nav button.gd{position:relative}nav button.gd::after{content:'';position:absolute;right:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#7fe0c0;box-shadow:0 0 0 0 #7fe0c0aa;animation:gdp 1.4s infinite}
 @keyframes gdp{0%{box-shadow:0 0 0 0 #7fe0c0aa}100%{box-shadow:0 0 0 8px #7fe0c000}}
 @media(prefers-reduced-motion:reduce){nav button.gd::after{animation:none}}
+.el.mu{box-shadow:0 0 6px currentColor;color:#10181a}.el.hd{background:linear-gradient(90deg,#f2e2a0,#7fcf7a,#7fb8f0,#ff7a5a,#d9b07a);color:#10181a}
+.el sup{font-size:9px;margin-left:1px}.tz{display:inline-block;border:1px solid;border-radius:4px;padding:0 5px;font-size:12px;margin-left:4px}
+.rootb{cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.rootb:hover{color:var(--hi)}
+.stele{display:flex;justify-content:center;margin:6px 0}.stele svg{width:120px;height:150px}.stele .glow{transition:opacity .6s}.stele .glow.on{animation:stg 1.6s ease-out}
+@keyframes stg{0%{opacity:0;r:4}60%{opacity:.8}100%{opacity:.25}}
+.reveal{animation:rvl .8s ease-out}.rres{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:16px;justify-content:center;margin-bottom:6px}
+@keyframes rvl{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.stele .glow.on,.reveal{animation:none}}
+.gt2{font-size:12px;border:1px solid #c58a00;color:#f2d36b;border-radius:4px;padding:0 6px}.grd{font-size:16px}.grd b{color:#f2d36b}
+.rlm.cmp select{max-width:220px}
+.btcut{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 0,#000a 70%);animation:btf 2.8s ease forwards}
+.btcut .pillar{position:absolute;left:50%;top:0;bottom:0;width:120px;margin-left:-60px;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.0;filter:blur(6px);animation:btp 2.8s ease forwards}
+.btcut .btn2{font-family:"Ma Shan Zheng","Noto Serif SC",serif;font-size:72px;color:#fff6d0;text-shadow:0 0 24px #ffd76a,0 0 48px #ffb030;animation:btt 2.8s ease forwards;position:relative}
+.btcut .sub{font-size:16px;letter-spacing:10px;color:#ffe9a8;position:relative;animation:btt 2.8s ease forwards}
+@keyframes btf{0%{opacity:0}10%{opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes btp{0%{opacity:0;transform:scaleX(.2)}25%{opacity:.9;transform:scaleX(1)}100%{opacity:0;transform:scaleX(2)}}
+@keyframes btt{0%{opacity:0;transform:scale(1.6)}30%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.btcut,.btcut .pillar,.btcut .btn2,.btcut .sub{animation-duration:1.2s}}
 </style>
 </body>
 </html>

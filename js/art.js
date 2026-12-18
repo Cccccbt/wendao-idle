@@ -18,6 +18,8 @@ meat:`<path d="M8 22c-4-8 2-16 10-16s12 8 8 14-12 8-18 2z" fill="${c}"/><path d=
 sword:`<path d="M27 3l2 2-17 17-2-2z" fill="${c}"/><path d="M27 3l2 2" stroke="#fff" stroke-width="1.2"/><path d="M8 18l6 6" stroke="#6a4a2a" stroke-width="2.5"/><path d="M11 21l-5 5" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/><path d="M6 26c-2 1-3 3-2 5" stroke="#e2483a" stroke-width="1.8" fill="none"/>`,
 robe:`<path d="M10 4h12l3 6 4 18H3l4-18z" fill="${c}"/><path d="M10 4l6 10 6-10" fill="#0002"/><path d="M5 19h22" stroke="#f2b632" stroke-width="2"/>`,
 gem:`<path d="M16 4l9 9-9 15-9-15z" fill="${c}"/><path d="M7 13h18M16 4l-4 9 4 15 4-15z" stroke="#fff6" stroke-width="1" fill="none"/>`,
+compass:`<circle cx="16" cy="16" r="12" fill="#2a3a38" stroke="${c}" stroke-width="2.5"/><circle cx="16" cy="16" r="7" fill="none" stroke="${c}" stroke-width="1" opacity=".6"/><path d="M16 6l3 10-3 10-3-10z" fill="${c}"/><circle cx="16" cy="16" r="2" fill="#fff"/>`,
+seal:`<rect x="7" y="14" width="18" height="14" rx="2" fill="${c}"/><path d="M11 14V9q5-6 10 0v5" fill="${c}" opacity=".8"/><path d="M11 19h10M11 23h10M16 17v9" stroke="#0006" stroke-width="1.5"/>`,
 hoe:`<path d="M6 28L22 8" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><path d="M19 5l9 3-2 7-9-5z" fill="${c}"/>`,
 axe:`<path d="M8 28L22 8" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><path d="M17 5c7-3 12 2 11 10l-9-3z" fill="${c}"/>`,
 pick:`<path d="M10 28L21 10" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><path d="M6 11q12-9 23 1l-4 1q-7-6-15 0z" fill="${c}"/>`,
