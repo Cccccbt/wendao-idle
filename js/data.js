@@ -486,6 +486,30 @@ for(const k of GATHER)ACT[k].forEach(x=>{if(x.lv>=60){x.self=1;x.shen=x.lv-30}})
 const ALLACT={};
 /* 法宝基础售价：炼制材料价值 ×1.2 */
 const GEARV={};for(const a of ACT.forge)if(a.gear){let v=0;for(const x in a.in||{})v+=ITEMS[x].v*a.in[x];GEARV[a.gear]=Math.round(v*1.2)}
+/* 妖宝：只能斩妖掉落，不能炼制、不能购买。from 掉落的怪物，p 掉率（受掉落加成影响），yb 装备时的独门效果 */
+const YB={
+yb_gubang:{n:'山魈骨棒',slot:'weapon',atk:7,el:'土',tier:1,from:'shanxiao',p:.015,yb:{kw_stun:.08,hpp:.05}},
+yb_huzhu:{n:'狐火珠',slot:'off',sp:.08,mp:15,tier:1,from:'fox',p:.015,yb:{'el_火':.1,kw_burn:.08}},
+yb_langya:{n:'狼牙护腕',slot:'hand',atk:4,crit:.03,tier:1,from:'wolf',p:.015,yb:{kw_combo:.08}},
+yb_huqiu:{n:'九尾狐裘',slot:'back',def:3,hp:40,tier:1,from:'huwang',p:.08,yb:{eva:4,xp_all:.03}},
+yb_guzhu:{n:'白骨念珠',slot:'neck',mp:45,sp:.05,tier:2,from:'skel',p:.015,yb:{soul:.15}},
+yb_manjia:{n:'蟒鳞软甲',slot:'armor',def:11,hp:80,tier:2,from:'snake',p:.015,yb:{kw_reflect:.08}},
+yb_jiaoxue:{n:'蛟筋靴',slot:'feet',def:4,dodge:.05,tier:2,from:'jiao',p:.015,yb:{kw_freeze:.06,'el_水':.1}},
+yb_gudao:{n:'魔将骨刀',slot:'weapon',atk:16,el:'土',tier:2,from:'gujiang',p:.08,yb:{bossDmg:.12,kw_pierce:.1}},
+yb_huoxin:{n:'火灵心',slot:'off',sp:.2,mp:50,tier:3,from:'huoling',p:.015,yb:{'el_火':.2}},
+yb_xiejia:{n:'石蜥甲',slot:'armor',def:20,hp:160,tier:3,from:'shixie',p:.015,yb:{red:.04}},
+yb_yingguan:{n:'雷鹰羽冠',slot:'head',def:10,hp:100,tier:3,from:'leiying',p:.015,yb:{kw_thunder:.1,eva:3}},
+yb_longjiao:{n:'炎龙角剑',slot:'weapon',atk:30,el:'火',tier:3,from:'yanlong',p:.08,yb:{dmg:.08,kw_burn:.15}},
+yb_bingjie:{n:'冰魄戒',slot:'ring',atk:12,mp:80,tier:4,from:'bingpo',p:.015,yb:{kw_freeze:.1,spell:.08}},
+yb_hunyu:{n:'阴魂玉',slot:'neck',mp:150,sp:.12,tier:4,from:'yinhun',p:.015,yb:{soul:.2,steal:.03}},
+yb_guibei:{n:'玄龟背甲',slot:'back',def:12,hp:200,tier:4,from:'haishou',p:.015,yb:{red:.05,hpp:.08}},
+yb_xuanwu:{n:'玄武真甲',slot:'armor',def:34,hp:320,tier:4,from:'xuanwu',p:.08,yb:{kw_reflect:.15,red:.05}},
+yb_mozhi:{n:'天魔指环',slot:'ring',atk:20,mp:130,tier:5,from:'tianmo',p:.015,yb:{dmg:.06,steal:.04}},
+yb_xingzhao:{n:'星兽爪',slot:'hand',atk:32,crit:.08,tier:5,from:'xingshou',p:.015,yb:{kw_combo:.12}},
+yb_wuyu:{n:'金乌羽衣',slot:'back',def:22,hp:320,tier:5,from:'jinwu',p:.015,yb:{'el_火':.25,kw_burn:.15}},
+yb_mozun:{n:'天魔尊冠',slot:'head',def:32,hp:360,tier:5,from:'tianmozun',p:.08,yb:{xp_all:.05,dmg:.1,bossDmg:.15}}};
+{const avg=t=>{const v=Object.keys(GEARV).filter(k=>GEAR[k]&&GEAR[k].tier===t).map(k=>GEARV[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:200*4**t};
+for(const id in YB){const y=YB[id];GEAR[id]={...y,c:'#ff9a3a'};GEARV[id]=Math.round(avg(y.tier)*3)}}
 const washCost=g=>100*GEAR[g.b].tier**2;for(const k in ACT)ACT[k].forEach(a=>ALLACT[a.id]=a);
 /* ---- 法术：先习得再研读。三条来源：法术技能等级(fa)、秘籍(book)、技能悟出(skill) ---- */
 const SPL=[
@@ -600,6 +624,7 @@ const MON=[
 {id:'sect_rival',n:'宗门大比·首席',sp:'rival',col:['#2f6a8a','#fff','#bfe8ff'],boss:1,el:'金',hp:25000,atk:240,def:280,spd:2.2,xp:5000,gold:[0,0],drops:[]},
 {id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
 const MONM={};MON.forEach(m=>MONM[m.id]=m);
+for(const id in YB){const m=MONM[YB[id].from];if(m)m.gd=[id,YB[id].p]}
 const MAPS=[
 {n:'青岚山',d:'炼气修士的历练之地',req:0,mons:['shanxiao','fox','wolf'],boss:'huwang'},
 {n:'落霞谷',d:'筑基修士方可深入',req:1,mons:['skel','snake','jiao'],boss:'gujiang'},
@@ -642,6 +667,11 @@ const GF=[
 {id:'wanshou',n:'万兽通灵篇',slot:'aux',src:'insight',isk:'yushou',need:500,p:{xp_yushou:.1},a:{beast:.3},d:'御兽感悟'},
 {id:'jinggang2',n:'铁骨铮铮',slot:'main',src:'insight',isk:'ti',need:1000,p:{hpp:.05},a:{melee:.3,red:.08},d:'炼体感悟'},
 {id:'xuehejing',n:'血河经',slot:'main',src:'demon',p:{sha2xp:1},a:{kw_devour:1,steal:.08,demonDmg:.2},d:'魔道传承'}];
+GF.push({id:'dingxin',n:'鼎心诀',slot:'aux',src:'master',m:'dd_dan',p:{xp_alch:.05},a:{dbl_alch:.15,spd_alch:.1},d:'丹鼎谷独门'},
+{id:'tianjian',n:'天剑诀',slot:'aux',src:'master',m:'tj_jian',p:{melee:.05},a:{melee:.3,kw_pierce:.1},d:'天剑阁独门'},
+{id:'wanfu',n:'万符真解',slot:'aux',src:'master',m:'wf_fu',p:{xp_fu:.05},a:{fu:.25,xp_zhen:.1},d:'万符门独门'},
+{id:'yuling',n:'御灵诀',slot:'aux',src:'master',m:'yl_shou',p:{xp_yushou:.05},a:{beast:.25,pupEff:.1},d:'御灵山独门'},
+{id:'xuesha',n:'血煞诀',slot:'aux',src:'master',m:'xh_xue',p:{steal:.02},a:{steal:.06,demonDmg:.15},d:'血河宗独门'});
 const GFM={};GF.forEach(g=>GFM[g.id]=g);
 const GFMAST=[0,100,300,800,2000,5000];
 const SLOTN={main:'主修',aux:'辅修',move:'身法'};
@@ -680,8 +710,24 @@ const DONGMAT=[['tongding','zhu'],['tieding','wutong'],['handing','leiji'],['xin
 
 /* ---- 宗门 ---- */
 const RANKS=[{n:'外门弟子',at:0,bt:0},{n:'内门弟子',at:200,bt:1},{n:'真传弟子',at:1000,bt:2},{n:'执事',at:3000,bt:3},{n:'长老',at:8000,bt:4},{n:'宗主'}];
-const MASTERS=[{id:'dan',n:'丹峰峰主',d:'炼丹经验 +15%，传《丹心诀》',b:{xp_alch:.15},gf:'danxin'},{id:'jian',n:'剑峰峰主',d:'近战伤害 +15%，传《青锋剑诀》',b:{melee:.15},gf:'jianjue'},{id:'zhen',n:'阵峰峰主',d:'布阵、制符经验 +15%，传《九宫阵诀》',b:{xp_zhen:.15,xp_fu:.15},gf:'jiugong'}];
+const MASTERS=[{id:'dan',sect:'ql',n:'丹峰峰主',d:'炼丹经验 +15%',b:{xp_alch:.15},gf:'danxin'},{id:'jian',sect:'ql',n:'剑峰峰主',d:'近战伤害 +15%',b:{melee:.15},gf:'jianjue'},{id:'zhen',sect:'ql',n:'阵峰峰主',d:'布阵、制符经验 +15%',b:{xp_zhen:.15,xp_fu:.15},gf:'jiugong'},
+{id:'dd_dan',sect:'dd',n:'丹王',b:{xp_alch:.2},gf:'dingxin'},{id:'dd_yao',sect:'dd',n:'药圃长老',b:{farm:.2,xp_herb:.1}},{id:'dd_huo',sect:'dd',n:'控火长老',b:{burnRed:.4,spd_alch:.08}},
+{id:'tj_jian',sect:'tj',n:'剑主',b:{melee:.2},gf:'tianjian'},{id:'tj_zhu',sect:'tj',n:'铸剑长老',b:{xp_forge:.15,quality:.3}},{id:'tj_ti',sect:'tj',n:'炼体长老',b:{xp_ti:.15,hpp:.05}},
+{id:'wf_fu',sect:'wf',n:'符祖',b:{xp_fu:.15,fu:.15},gf:'wanfu'},{id:'wf_zhen',sect:'wf',n:'阵堂首座',b:{xp_zhen:.15,zch:.3}},{id:'wf_shen',sect:'wf',n:'识海长老',b:{xp_shen:.15,soul:.1}},
+{id:'yl_shou',sect:'yl',n:'兽王',b:{xp_yushou:.15,beast:.15},gf:'yuling'},{id:'yl_kui',sect:'yl',n:'傀儡宗师',b:{xp_kui:.15,pupEff:.15}},{id:'yl_tian',sect:'yl',n:'灵田长老',b:{farm:.15,xp_herb:.1}},
+{id:'xh_xue',sect:'xh',n:'血使',b:{steal:.04,demonDmg:.1},gf:'xuesha'},{id:'xh_sha',sect:'xh',n:'煞长老',b:{xp_cult:.1}},{id:'xh_shi',sect:'xh',n:'炼尸长老',b:{pupEff:.15,xp_kui:.1}}];
+MASTERS.forEach(m=>{if(!m.d)m.d=''});
 const VAULT=[['mj_jianqi',600],['mj_tiangang',600],['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['wudao',80],['xisui',300],['qingxin',30],['fu_pojin',120],['lingmai',1500]];
+const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qingxin',30],['wudao',80]];
+/* 宗门：bt 入门境界；req 入门考核；el 亲和灵根（+3% 全部经验）；b 门人加成；gf 藏经阁可学；v 宝库特产；qs 任务偏向技艺；kq 斩妖任务占比 */
+const SECTS=[
+{id:'ql',n:'青岚宗',tag:'正道 · 百艺兼修',c:'#2f8f7a',el:'木',d:'东域第一大宗，丹剑阵三峰并立，什么都教，什么都不偏。',b:{xp_all:.03},gf:['changchun','hunyuan','jingang','shenxing','wuxing','duer'],v:[['mj_jianqi',600],['mj_tiangang',600],['xisui',300],['fu_pojin',120],['lingmai',1500]],kq:.4},
+{id:'dd',n:'丹鼎谷',tag:'正道 · 丹药灵植',c:'#e2783a',el:'火',d:'谷中地火千年不熄，门人人手一炉。突破丹药在这里最便宜。',req:{sk:'alch',lv:15},b:{xp_alch:.1,xp_herb:.05,farm:.1},gf:['changchun','duer'],v:[['zhuji',45],['jinyuan',190],['ningying',520],['huashen',1500],['xisui',220]],disc:1,qs:['herb','alch'],kq:.2},
+{id:'tj',n:'天剑阁',tag:'正道 · 剑修炼器',c:'#9cc8ff',el:'金',d:'阁中只论剑，不问出身。门人斩妖最多，炼器也一流。',req:{k:'kills',n:100},b:{melee:.08,xp_forge:.08,xp_ti:.05},gf:['hunyuan','jingang','shenxing'],v:[['mj_jianqi',450],['mj_tiangang',450],['lingjing',90],['xisui',300]],qs:['mine','forge'],kq:.65},
+{id:'wf',n:'万符门',tag:'正道 · 符阵神识',c:'#c9a6ff',el:'水',d:'以符入道，门中藏有上古阵图。神识修行之法冠绝一方。',req:{sk:'fa',lv:15},b:{xp_fu:.1,xp_zhen:.1,xp_shen:.05},gf:['wuxing','duer','changchun'],v:[['fu_pojin',80],['lingmai',1100],['lingjing',110]],qs:['fu','mine'],kq:.3},
+{id:'yl',n:'御灵山',tag:'正道 · 御兽傀儡',c:'#d9b07a',el:'土',d:'满山灵兽，弟子与兽同修。傀儡术也是此山一绝。',req:{sk:'cult',lv:25},b:{xp_yushou:.1,beast:.1,xp_kui:.08},gf:['changchun','shenxing','jingang'],v:[['shoudan',40],['fu_yushou',50],['leijie',600]],qs:['herb','wood'],kq:.5},
+{id:'xh',n:'血河宗',tag:'魔道 · 血炼煞修',c:'#c0303a',el:'',demon:1,d:'魔道巨擘。只收入了魔的修士，正道见之必诛。',b:{steal:.03,demonDmg:.1,xp_cult:.05},gf:['jingang','duer','hunyuan'],v:[['xuedan',20],['lingjing',100],['xisui',260]],kq:.7}];
+const SECTM={};SECTS.forEach(x=>SECTM[x.id]=x);
 const TOWNB=[
 {id:'juchu',n:'弟子居所',d:l=>`弟子上限 ${10+l*10}`},{id:'tianfeng',n:'灵田峰',d:l=>`每次结算产灵草 ${l*3}`,need:3},
 {id:'kuangmai',n:'矿脉',d:l=>`每次结算产矿石 ${l*3}`,need:3},{id:'linchang',n:'林场',d:l=>`每次结算产灵木 ${l*3}`,need:3},

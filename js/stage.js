@@ -89,7 +89,7 @@ if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
 else if(v==='combat')cap=S.dgRun?`${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${S.dgRun.i+1} 关`:['sect_rival','zongzhu'].includes(S.act.id)?'宗门大比':'历练 · '+MONM[S.act.id].n;
-else if(v==='mapidle')cap='历练 · 选一处地方';else if(v==='dgidle')cap='秘境 · 选一处秘境';else if(v==='sect')cap=S.sect.own&&S.meta.town?S.meta.town.name||'自家宗门':'青岚宗';else if(v==='dong')cap='洞府';
+else if(v==='mapidle')cap='历练 · 选一处地方';else if(v==='dgidle')cap='秘境 · 选一处秘境';else if(v==='sect')cap=sectName()==='宗门'?'拜山入宗':sectName();else if(v==='dong')cap='洞府';
 else cap=a&&a.sk===v?actName(a):(SK[v]?SK[v].n:'');
 const busy=!!S.act;
 if(v==='trib'){svg=`<rect width="640" height="220" fill="#0a0c14"/><g id="cloud">${Array.from({length:9},(_,i)=>`<ellipse cx="${30+i*75}" cy="${18+(i%2)*10}" rx="70" ry="26" fill="#1c2030"/>`).join('')}</g>${ground()}
