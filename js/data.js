@@ -18,6 +18,7 @@ zhusha:{n:'朱砂',ic:'ore',c:'#d0303a',v:6,d:'掘灵矿副产物，调制灵墨
 // 锭
 tongding:{n:'赤铜锭',ic:'ingot',c:'#e08a4a',v:9},tieding:{n:'玄铁锭',ic:'ingot',c:'#4a5260',v:29},handing:{n:'寒晶锭',ic:'ingot',c:'#a8e4ff',v:66},xingding:{n:'星辰锭',ic:'ingot',c:'#ffd76a',v:150},
 // 妖兽材料
+zixiadan:{n:'紫霞丹',ic:'pill',c:'#d08ae0',v:300,d:'服紫霞丹修炼时消耗'},xuepudan:{n:'血菩丹',ic:'pill',c:'#e2483a',v:1800,d:'服血菩丹修炼时消耗'},jiuqiaodan:{n:'九窍丹',ic:'pill',c:'#ffd76a',v:9000,d:'服九窍丹修炼时消耗'},
 yd5:{n:'五阶妖丹',ic:'core',c:'#ff5ac8',v:2400},yy1:{n:'一阶妖元丹',ic:'pill',c:'#e08060',v:60,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy2:{n:'二阶妖元丹',ic:'pill',c:'#a060e0',v:180,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy3:{n:'三阶妖元丹',ic:'pill',c:'#60a0e0',v:480,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy4:{n:'四阶妖元丹',ic:'pill',c:'#f2c050',v:2000,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy5:{n:'五阶妖元丹',ic:'pill',c:'#ff7ad8',v:5000,d:'以妖丹为主药炼成，炼化所得远胜生吞'},
 yd1:{n:'一阶妖丹',ic:'core',c:'#d0603a',v:15},yd2:{n:'二阶妖丹',ic:'core',c:'#8a3ad0',v:45},yd3:{n:'三阶妖丹',ic:'core',c:'#3a8ad0',v:120},yd4:{n:'四阶妖丹',ic:'core',c:'#f2b632',v:300},
 yaogu:{n:'妖骨',ic:'bone',c:'#efe6d2',v:10,d:'炼器与傀儡的材料'},yaoxue:{n:'妖血',ic:'blood',c:'#b3261e',v:10,d:'炼体、灵墨的材料'},yaopi:{n:'妖皮',ic:'skin',c:'#b9874a',v:8,d:'制御兽符的材料'},yaohun:{n:'妖魂',ic:'soul',c:'#c890ff',v:25,d:'炼化以涨神识'},yaorou:{n:'妖兽肉',ic:'meat',c:'#c86a5a',v:5,d:'灵兽饲料'},
@@ -206,7 +207,7 @@ const ACT={
 cult:[
 {id:'x1',lv:1,t:3,xp:10,n:'静坐吐纳',d:'引气入体，煞气 -1',sha:-1},
 {id:'x2',lv:5,t:4,xp:60,n:'炼化一阶妖丹',in:{yd1:1}},{id:'x3',lv:8,t:3,xp:35,n:'服丹炼气',in:{juqi:1}},
-{id:'x4',lv:18,t:5,xp:170,n:'炼化二阶妖丹',in:{yd2:1}},{id:'x5',lv:35,t:6,xp:450,n:'炼化三阶妖丹',in:{yd3:1}},{id:'x6',lv:55,t:7,xp:1100,n:'炼化四阶妖丹',in:{yd4:1}},{id:'x8',lv:80,t:8,xp:1,n:'炼化五阶妖丹',in:{yd5:1}},{id:'xy1',lv:8,t:4,xp:1,n:'服一阶妖元丹',in:{yy1:1}},{id:'xy2',lv:22,t:5,xp:1,n:'服二阶妖元丹',in:{yy2:1}},{id:'xy3',lv:40,t:6,xp:1,n:'服三阶妖元丹',in:{yy3:1}},{id:'xy4',lv:60,t:7,xp:1,n:'服四阶妖元丹',in:{yy4:1}},{id:'xy5',lv:84,t:8,xp:1,n:'服五阶妖元丹',in:{yy5:1}},
+{id:'x4',lv:18,t:5,xp:170,n:'炼化二阶妖丹',in:{yd2:1}},{id:'x5',lv:35,t:6,xp:450,n:'炼化三阶妖丹',in:{yd3:1}},{id:'x6',lv:55,t:7,xp:1100,n:'炼化四阶妖丹',in:{yd4:1}},{id:'x8',lv:80,t:8,xp:1,n:'炼化五阶妖丹',in:{yd5:1}},{id:'xp1',lv:38,t:4.8,xp:1,n:'服紫霞丹',in:{zixiadan:1}},{id:'xp2',lv:58,t:5.6,xp:1,n:'服血菩丹',in:{xuepudan:1}},{id:'xp3',lv:80,t:6.6,xp:1,n:'服九窍丹',in:{jiuqiaodan:1}},{id:'xy1',lv:5,t:4,xp:1,n:'服一阶妖元丹',in:{yy1:1}},{id:'xy2',lv:18,t:5,xp:1,n:'服二阶妖元丹',in:{yy2:1}},{id:'xy3',lv:35,t:6,xp:1,n:'服三阶妖元丹',in:{yy3:1}},{id:'xy4',lv:55,t:7,xp:1,n:'服四阶妖元丹',in:{yy4:1}},{id:'xy5',lv:80,t:8,xp:1,n:'服五阶妖元丹',in:{yy5:1}},
 {id:'x7',lv:5,t:3,xp:0,n:'血炼',d:'魔道：以煞气炼化修为（每次消耗 10 煞气）',demon:1,blood:1},
 {id:'xc0',lv:12,t:3.5,xp:55,n:'炼化青叶灵气',in:{qingye:3}},
 {id:'xc1',lv:25,t:4.1,xp:141,n:'服紫府丹',in:{zifu:1}},
@@ -349,7 +350,7 @@ alch:[
 {id:'ax13',lv:87,t:7.5,xp:5618,in:{jiuzhuan:2,youming:1},out:{jiuzhuandan:1}},
 {id:'ax14',lv:91,t:7.6,xp:7502,in:{daocao:2,tianxin:1},out:{taiqing:1}},
 {id:'ax15',lv:95,t:7.8,xp:10019,in:{xianling:2,daocao:1},out:{xianlingdan:1}},
-{id:'ax16',lv:98,t:8.0,xp:12447,in:{hundunlian:1,xianling:1,wannian:1},out:{jiuzhuanjin:1}},{id:'ay1',lv:6,t:5,xp:12,in:{yd1:2,ningl:2},out:{yy1:1}},{id:'ay2',lv:20,t:6,xp:40,in:{yd2:2,chiyan:2},out:{yy2:1}},{id:'ay3',lv:38,t:7,xp:120,in:{yd3:2,xuanbing:2},out:{yy3:1}},{id:'ay4',lv:58,t:8,xp:420,in:{yd4:2,xueputi:1},out:{yy4:1}},{id:'ay5',lv:82,t:9,xp:1400,in:{yd5:2,wannian:1},out:{yy5:1}}],
+{id:'ax16',lv:98,t:8.0,xp:12447,in:{hundunlian:1,xianling:1,wannian:1},out:{jiuzhuanjin:1}},{id:'ay1',lv:5,t:5,xp:12,in:{yd1:2,ningl:2},out:{yy1:1}},{id:'ay2',lv:18,t:6,xp:40,in:{yd2:2,chiyan:2},out:{yy2:1}},{id:'ay3',lv:35,t:7,xp:120,in:{yd3:2,xuanbing:2},out:{yy3:1}},{id:'ay4',lv:55,t:8,xp:420,in:{yd4:2,xueputi:1},out:{yy4:1}},{id:'ay5',lv:78,t:9,xp:1400,in:{yd5:2,wannian:1},out:{yy5:1}},{id:'ap1',lv:36,t:5,xp:110,in:{ziyun:2,xuelian:1},out:{zixiadan:1}},{id:'ap2',lv:56,t:5.8,xp:330,in:{xueputi:2,longxian:1},out:{xuepudan:1}},{id:'ap3',lv:78,t:6.8,xp:900,in:{jiuzhuan:1,wannian:1,tianxin:1},out:{jiuqiaodan:1}}],
 forge:[
 {id:'f1',lv:1,t:2.5,xp:8,in:{chitong:2,zhu:1},out:{tongding:1}},{id:'f2',lv:3,t:4,xp:30,in:{tongding:2,zhu:2},gear:'qingfeng'},{id:'f3',lv:5,t:4,xp:35,in:{tongding:2,zhu:3},gear:'qingyun'},
 {id:'f4',lv:12,t:3,xp:20,in:{xuantie:2,wutong:1},out:{tieding:1}},{id:'f5',lv:15,t:5,xp:70,in:{tieding:3,wutong:2,yaogu:2},gear:'xuanjian'},{id:'f6',lv:18,t:5,xp:85,in:{tieding:4,yaogu:3},gear:'xuangui'},
@@ -477,9 +478,9 @@ for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
 /* 数值：各技能经验倍率（相对原始数值） */
 const XPM={cult:.17,ti:.36,fa:.36,shen:.31,herb:.32,wood:.33,mine:.33,alch:.52,forge:1.2,fu:1.57,zhen:1.03,kui:.35,yushou:.24};
 for(const k in ACT)ACT[k].forEach(a=>{a.xp=Math.max(1,Math.round(a.xp*(XPM[k]||1)))});
-/* 修炼路线：打怪刷妖丹（加炼丹成妖元丹）快于采药服食；数字为每次炼化所得修为 */
-const YDXP={x2:18,x4:120,x5:480,x6:1600,x8:4500,xy1:56,xy2:380,xy3:1500,xy4:5000,xy5:14500};
-ACT.cult.forEach(a=>{if(YDXP[a.id])a.xp=YDXP[a.id];else if(/^xc/.test(a.id))a.xp=Math.max(1,Math.round(a.xp*.67))});
+/* 修炼路线：付出越多收益越大。每小时修为约为：采药生食 1 倍 < 采药+炼丹服丹 1.4 倍 < 打怪生吞妖丹 1.7 倍 < 打怪+炼丹妖元丹 2.3 倍（已计入采集、打怪、炼疗伤丹的耗时） */
+const CULTXP={"x2":35,"x3":24,"x4":124,"x5":582,"x6":2500,"x8":7083,"xp1":197,"xp2":737,"xp3":3187,"xy1":113,"xy2":388,"xy3":1808,"xy4":7228,"xy5":21032,"xc0":13,"xc1":94,"xc2":25,"xc3":71,"xc4":362,"xc5":145,"xc6":280,"xc7":1473,"xc8":534,"xc9":753,"xc10":1040,"xc11":1454,"xc12":2003,"xc13":5354};
+ACT.cult.forEach(a=>{if(CULTXP[a.id])a.xp=CULTXP[a.id]});
 /* 高阶材料须亲自出手：60 级以上采集点，不能差遣，需神识感应 */
 for(const k of GATHER)ACT[k].forEach(x=>{if(x.lv>=60){x.self=1;x.shen=x.lv-30}});
 const ALLACT={};
