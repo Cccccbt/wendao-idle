@@ -202,12 +202,20 @@ else if(it.use==='jingpo'){const e=it.el;if(!hasEl(e)){log(`你没有${e}灵根�
 else if(it.use==='mutate'){const e=it.el;if(isHundun()||!S.root.includes(e)||(S.mut||{})[e]){log(S.root.includes(e)?'这一系灵根已经异变过了。':`你没有${e}灵根。`,'warn');return}add(id,-1);tryAwaken(e)}
 else if(it.use==='lingmai'){if(S.dong.g>=3){log('洞府已是小世界，无需再迁','warn');return}add(id,-1);S.dong.g++;log(`按图迁居，洞府升为${DONGG[S.dong.g]}！`,'good')}
 force=true}
-function rollRoot(R=Math.random){const n0=()=>{const r=R();return r<.05?1:r<.2?2:r<.6?3:r<.9?4:5};let n=5;for(let i=0;i<=(S.meta.perks.root||0);i++)n=Math.min(n,n0());const a=[...ELS];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
 const actName=a=>a.n||(a.out?ITEMS[Object.keys(a.out)[0]].n:a.gear?GEAR[a.gear].n:a.tool?TOOLN[a.tool.sk][a.tool.t]:a.pup?(a.pup.kind==='avatar'?'身外化身':a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')):SK[a.sk].n);
 const rootHtml=(nb)=>(isHundun()?`<span class="el hd">混沌</span>`:S.root.map(e=>S.mut&&S.mut[e]?`<span class="el mu" style="background:${MUT[e].c}">${MUT[e].n}</span>`:`<span class="el" style="background:${ELC[e]}">${e}${(S.rootP||{})[e]?'<sup>'+'+'.repeat(S.rootP[e])+'</sup>':''}</span>`).join(''))+(S.body&&!nb?`<span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c}">${TIZHIM[S.body].n}</span>`:'');
 const rootName=()=>isHundun()?'混沌灵根':(Object.keys(S.mut||{}).length?'变异':'')+RN[S.root.length];
-function rollRootOnly(R=Math.random){if(R()<HUNDUN_P)return {root:[...ELS],mut:{},hd:true};const root=rollRoot(R),mut={};root.forEach(e=>{if(R()<MUT_P)mut[e]=1});return {root,mut,hd:false}}
-function rollBody(R=Math.random){if(R()>=TIZHI_P)return null;const tot=TIZHI.reduce((a,t)=>a+t.w,0);let r=R()*tot;for(const t of TIZHI){r-=t.w;if(r<=0)return t.id}return TIZHI[0].id}
+function textBias(t){const b={el:{},mut:{},body:{},hd:0,n:0};if(!t)return b;const cnt=str=>[...t].filter(c=>str.includes(c)).length;
+for(const e in HINT.el){b.el[e]=cnt(HINT.el[e]);b.n+=b.el[e]}for(const e in HINT.mut)b.mut[e]=cnt(HINT.mut[e]);for(const k in HINT.body)b.body[k]=cnt(HINT.body[k]);b.hd=HINT.hd.some(w=>t.includes(w))?1:0;
+b.pure=Object.values(b.el).filter(v=>v>0).length===1;return b}
+function rollRoot(R=Math.random,bias){const n0=()=>{const r=R();return r<.05?1:r<.2?2:r<.6?3:r<.9?4:5};let n=5;const tries=(S.meta.perks.root||0)+(bias&&bias.pure?1:0);for(let i=0;i<=tries;i++)n=Math.min(n,n0());
+const pool=[...ELS],out=[];for(let k=0;k<n;k++){const w=pool.map(e=>1+3*((bias&&bias.el[e])||0));let r=R()*w.reduce((a,b)=>a+b,0),idx=0;for(;idx<pool.length-1;idx++){r-=w[idx];if(r<=0)break}out.push(pool.splice(idx,1)[0])}return out}
+function rollRootOnly(R=Math.random,bias){if(R()<(bias&&bias.hd?.03:HUNDUN_P))return {root:[...ELS],mut:{},hd:true};const root=rollRoot(R,bias),mut={};root.forEach(e=>{if(R()<Math.min(.4,MUT_P+.12*((bias&&bias.mut[e])||0)))mut[e]=1});return {root,mut,hd:false}}
+function rollBody(R=Math.random,bias){const hits=bias?Object.values(bias.body).reduce((a,b)=>a+b,0):0;if(R()>=Math.min(.4,TIZHI_P+.08*hits))return null;const w=TIZHI.map(t=>t.w*(1+5*((bias&&bias.body[t.id])||0)));const tot=w.reduce((a,b)=>a+b,0);let r=R()*tot;for(let i=0;i<TIZHI.length;i++){r-=w[i];if(r<=0)return TIZHI[i].id}return TIZHI[0].id}
+const biasTxt=(t,kind)=>{const b=textBias(t);if(!t)return '';const o=[];
+if(kind==='root'){const es=ELS.filter(e=>b.el[e]);if(es.length)o.push(`偏向${es.join('、')}${b.pure?'（心念专一，灵根更纯）':''}`);const ms=ELS.filter(e=>b.mut[e]);if(ms.length)o.push(`易生${ms.map(e=>MUT[e].n).join('、')}变异`);if(b.hd)o.push('隐隐触动混沌');}
+else{const bs=TIZHI.filter(x=>b.body[x.id]);if(bs.length)o.push(`易成${bs.map(x=>x.n).join('、')}`)}
+return o.length?`心念感应：${o.join('；')}`:'心念平和，未引动天地异象'};
 /* 以文字为种：同一段文字永远测出同样的结果 */
 function seedRng(text,salt){let h1=0xdeadbeef^salt.length,h2=0x41c6ce57;const t=text+'|'+salt;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);let a=h1>>>0;
 return ()=>{a|=0;a=a+0x6D2B79F5|0;let t2=Math.imul(a^a>>>15,1|a);t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2;return((t2^t2>>>14)>>>0)/4294967296}}
