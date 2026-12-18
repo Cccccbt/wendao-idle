@@ -13,7 +13,7 @@ function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
 mast:{},pool:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
-pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'cult',presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,sha:0,demon:false,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
+pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'cult',presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,sha:0,demon:false,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
 farm:[],beasts:[],pups:[],uid:1,tame:false,
 gf:[],gfe:{main:[null],aux:[null,null],move:[null]},gfm:{},dao:[],daoe:[],
 dong:{g:0,b:{jingshi:0,danfang:0,qishi:0,fushi:0,zhentai:0,tian:0,shouyuan:0,kuifang:0,lingquan:0,chuwu:0}},
@@ -202,12 +202,15 @@ else if(it.use==='jingpo'){const e=it.el;if(!hasEl(e)){log(`你没有${e}灵根�
 else if(it.use==='mutate'){const e=it.el;if(isHundun()||!S.root.includes(e)||(S.mut||{})[e]){log(S.root.includes(e)?'这一系灵根已经异变过了。':`你没有${e}灵根。`,'warn');return}add(id,-1);tryAwaken(e)}
 else if(it.use==='lingmai'){if(S.dong.g>=3){log('洞府已是小世界，无需再迁','warn');return}add(id,-1);S.dong.g++;log(`按图迁居，洞府升为${DONGG[S.dong.g]}！`,'good')}
 force=true}
-function rollRoot(){const n0=()=>{const r=Math.random();return r<.05?1:r<.2?2:r<.6?3:r<.9?4:5};let n=5;for(let i=0;i<=(S.meta.perks.root||0);i++)n=Math.min(n,n0());return [...ELS].sort(()=>Math.random()-.5).slice(0,n)}
+function rollRoot(R=Math.random){const n0=()=>{const r=R();return r<.05?1:r<.2?2:r<.6?3:r<.9?4:5};let n=5;for(let i=0;i<=(S.meta.perks.root||0);i++)n=Math.min(n,n0());const a=[...ELS];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
 const actName=a=>a.n||(a.out?ITEMS[Object.keys(a.out)[0]].n:a.gear?GEAR[a.gear].n:a.tool?TOOLN[a.tool.sk][a.tool.t]:a.pup?(a.pup.kind==='avatar'?'身外化身':a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')):SK[a.sk].n);
 const rootHtml=(nb)=>(isHundun()?`<span class="el hd">混沌</span>`:S.root.map(e=>S.mut&&S.mut[e]?`<span class="el mu" style="background:${MUT[e].c}">${MUT[e].n}</span>`:`<span class="el" style="background:${ELC[e]}">${e}${(S.rootP||{})[e]?'<sup>'+'+'.repeat(S.rootP[e])+'</sup>':''}</span>`).join(''))+(S.body&&!nb?`<span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c}">${TIZHIM[S.body].n}</span>`:'');
 const rootName=()=>isHundun()?'混沌灵根':(Object.keys(S.mut||{}).length?'变异':'')+RN[S.root.length];
-function rollRootOnly(){if(Math.random()<HUNDUN_P)return {root:[...ELS],mut:{},hd:true};const root=rollRoot(),mut={};root.forEach(e=>{if(Math.random()<MUT_P)mut[e]=1});return {root,mut,hd:false}}
-function rollBody(){if(Math.random()>=TIZHI_P)return null;const tot=TIZHI.reduce((a,t)=>a+t.w,0);let r=Math.random()*tot;for(const t of TIZHI){r-=t.w;if(r<=0)return t.id}return TIZHI[0].id}
+function rollRootOnly(R=Math.random){if(R()<HUNDUN_P)return {root:[...ELS],mut:{},hd:true};const root=rollRoot(R),mut={};root.forEach(e=>{if(R()<MUT_P)mut[e]=1});return {root,mut,hd:false}}
+function rollBody(R=Math.random){if(R()>=TIZHI_P)return null;const tot=TIZHI.reduce((a,t)=>a+t.w,0);let r=R()*tot;for(const t of TIZHI){r-=t.w;if(r<=0)return t.id}return TIZHI[0].id}
+/* 以文字为种：同一段文字永远测出同样的结果 */
+function seedRng(text,salt){let h1=0xdeadbeef^salt.length,h2=0x41c6ce57;const t=text+'|'+salt;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);let a=h1>>>0;
+return ()=>{a|=0;a=a+0x6D2B79F5|0;let t2=Math.imul(a^a>>>15,1|a);t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2;return((t2^t2>>>14)>>>0)/4294967296}}
 function rollFull(){return {...rollRootOnly(),body:rollBody(),rootP:{}}}
 function applyRoot(o){S.root=o.root;S.mut=o.mut;S.hd=!!o.hd;S.rootP=o.rootP||{};if('body' in o)S.body=o.body;recalc()}
 function tryAwaken(el){if(isHundun()||!S.root.includes(el)||(S.mut||{})[el])return;S.mut=S.mut||{};S.mut[el]=1;recalc();log(`灵根异变！${el}灵根觉醒为${MUT[el].n}灵根。`,'good');modal(`<h3>灵根觉醒</h3><p>体内${el}灵根翻涌异变，化作<b style="color:${MUT[el].c}">${MUT[el].n}灵根</b>。</p><p>${MUT[el].d}；${SK[ELEMSK[el][0]].n}等同系技能加成提升一半。</p>`)}
