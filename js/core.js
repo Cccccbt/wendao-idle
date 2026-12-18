@@ -13,7 +13,7 @@ function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
 mast:{},pool:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
-pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'cult',presets:[null,null,null,null,null],mut:{},body:null,rootP:{},rr:2,grade:{},law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,sha:0,demon:false,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
+pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'cult',presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,sha:0,demon:false,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
 farm:[],beasts:[],pups:[],uid:1,tame:false,
 gf:[],gfe:{main:[null],aux:[null,null],move:[null]},gfm:{},dao:[],daoe:[],
 dong:{g:0,b:{jingshi:0,danfang:0,qishi:0,fushi:0,zhentai:0,tian:0,shouyuan:0,kuifang:0,lingquan:0,chuwu:0}},
@@ -26,7 +26,7 @@ warned:{},last:Date.now()};
 let S;
 try{const o=JSON.parse(localStorage.getItem(KEY));S=o&&o.v===5?o:null}catch(e){S=null}
 if(!S)S=freshLife(freshMeta());
-(function mend(){{const fm=freshMeta();if(S.meta)for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(S.meta)for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k]}const f=freshLife(S.meta||freshMeta());for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});})();
+(function mend(){{const fm=freshMeta();if(S.meta)for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(S.meta)for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k]}const f=freshLife(S.meta||freshMeta());for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});})();
 const save=()=>{if(NOSAVE)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- 基础取值 ---------- */
@@ -90,7 +90,7 @@ S.daoe.forEach(id=>{const d=DAO.find(x=>x.id===id);if(d)ad(d.b)});
 SRC='根基品阶';for(const bt in (S.grade||{}))if(GRADE[bt]&&S.grade[bt]>=0)ad(GRADE[bt].b(S.grade[bt]));
 SRC='法则';if(S.law&&LAWM[S.law])LAWM[S.law].nodes.slice(0,lawPts()).forEach(n=>ad(n.b));
 SRC='灵根';for(const e in (S.mut||{}))if(S.mut[e]&&MUT[e])ad(MUT[e].b);for(const e in (S.rootP||{}))ad({['el_'+e]:.1*S.rootP[e]});
-SRC='体质';if(S.body&&TIZHIM[S.body]){ad(TIZHIM[S.body].b);if(isHundun())ad({'el_金':.3,'el_木':.3,'el_水':.3,'el_火':.3,'el_土':.3})}
+SRC='体质';if(S.body&&TIZHIM[S.body])ad(TIZHIM[S.body].b);SRC='灵根';if(isHundun())ad({'el_金':.3,'el_木':.3,'el_水':.3,'el_火':.3,'el_土':.3});
 SRC='洞府';const db=S.dong.b;ad({xp_cult:db.jingshi*.05,xp_shen:db.jingshi*.05,spd_alch:db.danfang*.05,spd_forge:db.qishi*.05,spd_fu:db.fushi*.05,hp:db.lingquan*25,quality:db.qishi*.1});
 SRC='阵法';S.zl.forEach(z=>ad(ITEMS[z.id].zb));S.zc.forEach(z=>ad(ITEMS[z.id].zb,1+(B.war||0)));
 SRC='精通';for(const sk in SK){const p=poolPct(sk);if(p>=.1)ad({['xp_'+sk]:.05});if(p>=.25)ad({['spd_'+sk]:.05});if(p>=.5)ad({['dbl_'+sk]:.05});if(p>=.95)ad({['xp_'+sk]:.1,['spd_'+sk]:.05})}
@@ -105,7 +105,7 @@ if(S.buffs.shenxing>0)ad({spd_herb:.25,spd_wood:.25,spd_mine:.25});
 }
 const poolMax=sk=>Math.max(1,sk==='farm'?Object.keys(CROPS).length:(ACT[sk]||[]).length)*900;
 const poolPct=sk=>clamp((S.pool[sk]||0)/poolMax(sk),0,1);
-const isHundun=()=>S.body==='hundun';
+const isHundun=()=>!!S.hd;
 /* 根基分：突破时决定品阶（0~100） */
 function rootScore(usePill){const cap=REALMS[S.bt].cap,f=k=>Math.min(1,L(k)/cap);
 const core=(f('ti')+f('fa')+f('shen'))/3*35,craft=['alch','forge','fu','zhen','herb','wood','mine'].map(f).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)/2*15;
@@ -204,11 +204,12 @@ else if(it.use==='lingmai'){if(S.dong.g>=3){log('洞府已是小世界，无需�
 force=true}
 function rollRoot(){const n0=()=>{const r=Math.random();return r<.05?1:r<.2?2:r<.6?3:r<.9?4:5};let n=5;for(let i=0;i<=(S.meta.perks.root||0);i++)n=Math.min(n,n0());return [...ELS].sort(()=>Math.random()-.5).slice(0,n)}
 const actName=a=>a.n||(a.out?ITEMS[Object.keys(a.out)[0]].n:a.gear?GEAR[a.gear].n:a.tool?TOOLN[a.tool.sk][a.tool.t]:a.pup?(a.pup.kind==='avatar'?'身外化身':a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')):SK[a.sk].n);
-const rootHtml=()=>(isHundun()?`<span class="el hd">混沌</span>`:S.root.map(e=>S.mut&&S.mut[e]?`<span class="el mu" style="background:${MUT[e].c}">${MUT[e].n}</span>`:`<span class="el" style="background:${ELC[e]}">${e}${(S.rootP||{})[e]?'<sup>'+'+'.repeat(S.rootP[e])+'</sup>':''}</span>`).join(''))+(S.body&&!isHundun()?`<span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c}">${TIZHIM[S.body].n}</span>`:'');
+const rootHtml=()=>(isHundun()?`<span class="el hd">混沌</span>`:S.root.map(e=>S.mut&&S.mut[e]?`<span class="el mu" style="background:${MUT[e].c}">${MUT[e].n}</span>`:`<span class="el" style="background:${ELC[e]}">${e}${(S.rootP||{})[e]?'<sup>'+'+'.repeat(S.rootP[e])+'</sup>':''}</span>`).join(''))+(S.body?`<span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c}">${TIZHIM[S.body].n}</span>`:'');
 const rootName=()=>isHundun()?'混沌灵根':(Object.keys(S.mut||{}).length?'变异':'')+RN[S.root.length];
-function rollFull(){const root=rollRoot(),mut={};root.forEach(e=>{if(Math.random()<MUT_P)mut[e]=1});let body=null;if(Math.random()<TIZHI_P){const tot=TIZHI.reduce((a,t)=>a+t.w,0);let r=Math.random()*tot;for(const t of TIZHI){r-=t.w;if(r<=0){body=t.id;break}}}
-return {root:body==='hundun'?[...ELS]:root,mut:body==='hundun'?{}:mut,body,rootP:{}}}
-function applyRoot(o){S.root=o.root;S.mut=o.mut;S.body=o.body;S.rootP=o.rootP||{};recalc()}
+function rollRootOnly(){if(Math.random()<HUNDUN_P)return {root:[...ELS],mut:{},hd:true};const root=rollRoot(),mut={};root.forEach(e=>{if(Math.random()<MUT_P)mut[e]=1});return {root,mut,hd:false}}
+function rollBody(){if(Math.random()>=TIZHI_P)return null;const tot=TIZHI.reduce((a,t)=>a+t.w,0);let r=Math.random()*tot;for(const t of TIZHI){r-=t.w;if(r<=0)return t.id}return TIZHI[0].id}
+function rollFull(){return {...rollRootOnly(),body:rollBody(),rootP:{}}}
+function applyRoot(o){S.root=o.root;S.mut=o.mut;S.hd=!!o.hd;S.rootP=o.rootP||{};if('body' in o)S.body=o.body;recalc()}
 function tryAwaken(el){if(isHundun()||!S.root.includes(el)||(S.mut||{})[el])return;S.mut=S.mut||{};S.mut[el]=1;recalc();log(`灵根异变！${el}灵根觉醒为${MUT[el].n}灵根。`,'good');modal(`<h3>灵根觉醒</h3><p>体内${el}灵根翻涌异变，化作<b style="color:${MUT[el].c}">${MUT[el].n}灵根</b>。</p><p>${MUT[el].d}；${SK[ELEMSK[el][0]].n}等同系技能加成提升一半。</p>`)}
 
 /* ---------- 阵法 ---------- */

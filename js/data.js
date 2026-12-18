@@ -732,8 +732,8 @@ const TIZHI=[
 {id:'shenli',n:'天生神力',w:3,c:'#d9a07a',d:'炼体经验 +30%，气血 +15%',b:{xp_ti:.3,hpp:.15}},
 {id:'fuxin',n:'玲珑符心',w:3,c:'#e8c56a',d:'制符、布阵经验 +25%',b:{xp_fu:.25,xp_zhen:.25}},
 {id:'jiuyin',n:'九阴绝脉',w:2,c:'#9fdcff',d:'水系伤害 +50%、攻击附带冰冻；但修炼经验 -10%',b:{'el_水':.5,kw_freeze:1,xp_cult:-.1}},
-{id:'daoti',n:'先天道体',w:1,c:'#ffe07a',d:'全部经验 +10%，突破成功率 +5%',b:{xp_all:.1,bt:.05}},
-{id:'hundun',n:'混沌灵根',w:.5,c:'#6fe0c8',d:'五行合一：所有技能都按天灵根加成，五行伤害全部 +30%',b:{}}];
+{id:'daoti',n:'先天道体',w:1,c:'#ffe07a',d:'全部经验 +10%，突破成功率 +5%',b:{xp_all:.1,bt:.05}}];
+const HUNDUN_P=.005; /* 测灵时出现混沌灵根的几率 */
 const TIZHIM=Object.fromEntries(TIZHI.map(t=>[t.id,t]));
 const TIZHI_P=.12; /* 测灵时出现特殊体质的几率 */
 const MUT_P=.03;   /* 每一系灵根变异的几率 */

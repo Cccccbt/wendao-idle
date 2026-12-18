@@ -75,3 +75,31 @@ rival:`<path d="M18 62c0-16 6-24 14-24s14 8 14 24z" fill="${c1}"/><circle cx="32
 return (S[m.sp]||S.ape)+(m.boss?`<path d="M22 1l3 7 7-6 7 6 3-7v10H22z" fill="#f2b632" stroke="#8a5a00" stroke-width="1"/>`:'');
 }
 const sprite=m=>`<svg viewBox="0 0 64 64" aria-hidden="true">${sprBody(m)}</svg>`;
+
+/* 招式图标：按动画类型 + 五行配色 */
+const MVG={
+ball:c=>`<circle cx="18" cy="15" r="7" fill="${c}"/><path d="M12 18q-6 2-8 8 6-1 9-5" fill="${c}" opacity=".6"/><circle cx="20" cy="13" r="2.5" fill="#fff8"/>`,
+breath:c=>`<path d="M5 16q8-10 22-9-6 5-6 9t6 9q-14 1-22-9z" fill="${c}"/><path d="M9 16q7-4 13-4" stroke="#fff8" stroke-width="1.5" fill="none"/>`,
+shard:c=>`<path d="M8 26l4-14 3 14zM15 24l5-18 4 18zM23 26l3-10 3 10z" fill="${c}"/><path d="M20 8l1 8" stroke="#fff9" stroke-width="1"/>`,
+rain:c=>[6,13,20,26].map((x,i)=>`<path d="M${x} ${4+i*3}l2 7-2 3-2-3z" fill="${c}"/>`).join('')+`<path d="M4 27h24" stroke="${c}" stroke-width="2" opacity=".5"/>`,
+vine:c=>`<path d="M6 28q2-10 10-12t10-12" stroke="${c}" stroke-width="3" fill="none"/><path d="M12 18q-6-2-6-7 5 0 6 7zM20 12q6 0 7-5-6 0-7 5z" fill="${c}"/>`,
+rock:c=>`<path d="M5 24l4-10 8-5 8 4 3 11z" fill="${c}"/><path d="M9 14l6 4 10-5M15 18v6" stroke="#0005" stroke-width="1.5" fill="none"/>`,
+sword:c=>`<path d="M16 3l3 4v14h-6V7z" fill="${c}"/><path d="M10 21h12v2H10zM15 23h2v6h-2z" fill="${c}" opacity=".8"/><path d="M16 5v15" stroke="#fff9" stroke-width="1"/>`,
+thread:c=>`<path d="M4 8l6 6-4 4 8 6 4-6 8 6" stroke="${c}" stroke-width="2.5" fill="none"/><circle cx="26" cy="24" r="2.5" fill="${c}"/>`,
+bolt:c=>`<path d="M18 3L8 18h7l-3 11 12-16h-7l4-10z" fill="${c}"/>`,
+bolt5:c=>`<path d="M16 3l3.6 8.4 9 .8-6.9 6 2.1 8.8L16 22.3 8.2 27l2.1-8.8-6.9-6 9-.8z" fill="${c}"/><circle cx="16" cy="16" r="3" fill="#fff"/>`,
+soul:c=>`<path d="M10 26q-4-8 0-14t12-2 2 10-6 6-4-4-4 4z" fill="${c}" opacity=".85"/><circle cx="13" cy="15" r="1.6" fill="#10181a"/><circle cx="19" cy="15" r="1.6" fill="#10181a"/>`,
+blood:c=>`<path d="M16 4q9 11 9 16a9 9 0 0 1-18 0q0-5 9-16z" fill="${c}"/><path d="M12 20a4 4 0 0 0 4 4" stroke="#fff8" stroke-width="1.5" fill="none"/>`,
+circle:c=>`<circle cx="16" cy="16" r="11" stroke="${c}" stroke-width="2.5" fill="none"/><circle cx="16" cy="16" r="6" stroke="${c}" stroke-width="1.5" fill="none" stroke-dasharray="2 2"/><circle cx="16" cy="16" r="2" fill="${c}"/>`,
+ring:c=>`<circle cx="16" cy="16" r="10" stroke="${c}" stroke-width="4" fill="none"/>`,
+palm:c=>`<path d="M10 28V14l2-8 2 8 1-10 2 10 1-8 2 9 1-5 2 6-1 12z" fill="${c}"/>`,
+fist:c=>`<rect x="7" y="9" width="17" height="15" rx="5" fill="${c}"/><path d="M11 9v6M15 9v6M19 9v6" stroke="#0005" stroke-width="1.5"/><path d="M3 15h4M2 19h5" stroke="${c}" stroke-width="2" opacity=".6"/>`,
+slash:c=>`<path d="M5 26Q8 8 27 5q-14 7-17 21z" fill="${c}"/><path d="M8 24Q12 11 24 7" stroke="#fff8" stroke-width="1" fill="none"/>`,
+kick:c=>`<path d="M8 4h6l2 14 10 4v5H9z" fill="${c}"/><path d="M27 12q2 6-2 10" stroke="${c}" stroke-width="2" fill="none" opacity=".6"/>`,
+step:c=>`<ellipse cx="11" cy="22" rx="4" ry="6" fill="${c}"/><ellipse cx="21" cy="11" rx="4" ry="6" fill="${c}" opacity=".6"/><path d="M4 8h6M2 13h5" stroke="${c}" stroke-width="2" opacity=".5"/>`,
+claw:c=>`<path d="M7 6q4 10 2 22M14 4q4 12 2 24M21 6q4 10 2 22" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`};
+const WUC='#e8b06a';
+function moveIcon(x){const t=(typeof SPLFX!=='undefined'&&SPLFX[x.id])||(x.k==='wu'?'fist':'ball');const c=x.k==='wu'?WUC:(ELC[x.el]||'#c890ff');return `<svg viewBox="0 0 32 32" class="mvi">${(MVG[t]||MVG.ball)(c)}</svg>`}
+/* 功法图标：卷轴 + 首字，按主修/辅修/身法配色 */
+const GFC={main:'#f2b632',aux:'#7fb8f0',move:'#7fcf7a'};
+function gfIcon(g){const c=GFC[g.slot]||'#c890ff';return `<svg viewBox="0 0 32 32" class="mvi"><rect x="7" y="4" width="18" height="24" rx="2" fill="#f3ead2"/><rect x="5" y="3" width="22" height="4" rx="2" fill="${c}"/><rect x="5" y="25" width="22" height="4" rx="2" fill="${c}"/><text x="16" y="21" text-anchor="middle" font-size="12" fill="#2a1a10" font-family="Ma Shan Zheng,Noto Serif SC,serif">${g.n[0]}</text></svg>`}
