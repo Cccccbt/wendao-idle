@@ -50,7 +50,7 @@ ${gradeRow()}<div class="row"><button class="rootb" data-rootinfo="1">灵根 ${r
 ti:()=>{const i=bodyIdx(),nx=BODY[i+1];return `<div class="rlm cmp"><div class="row"><h3>${BODY[i].n}</h3><span>气血 +${L('ti')*8+i*30} · 减伤 ${pct(redT())} · 战意上限 ${zyMax()}${nx?` · 炼体 ${nx.lv} 级成${nx.n}`:''}</span></div><div class="steps">${BODY.map((b,j)=>`<span class="${j<i?'d':j===i?'c':''}">${b.n}</span>`).join('')}</div></div>`},
 fa:()=>{const i=faIdx(),nx=FABODY[i+1];return `<div class="rlm cmp"><div class="row"><h3>${FABODY[i].n}</h3><span>灵力上限 ${maxMp()} · 法术威力 +${pct(L('fa')*.03)}${FABODY.slice(1,i+1).filter(b=>b.d).map(b=>' · '+b.d).join('')}${nx?` · 炼法 ${nx.lv} 级成${nx.n}`:''}</span></div><div class="steps">${FABODY.map((b,j)=>`<span class="${j<i?'d':j===i?'c':''}">${b.n}</span>`).join('')}</div></div>`},
 shen:()=>`<div class="rlm cmp"><div class="row"><h3>神识 ${shenUsed()} / ${shenCap()}</h3><span>战傀、战阵、本命法宝占用 · 20 级、50 级悟出神魂法术</span></div></div>`,
-zhen:()=>zhenPanel(),kui:()=>S.bt<3?'<div class="rlm"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。部件（傀儡躯干、关节）在炼器里打造。</p></div></div>':'',
+zhen:()=>zhenPanel(),kui:()=>S.bt<3?'<div class="rlm cmp"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。部件（傀儡躯干、关节）在炼器里打造。</p></div></div>':'',
 forge:()=>`<p class="tool">炼出的法宝带随机品质与词条，在法宝囊里装备、洗练、祭炼本命。器室和《天工开物》能提高品质。</p>`,
 alch:()=>`<p class="tool">等级低时可能炸炉；炸炉与成丹都会产出药渣（灵田肥料）。</p>`};
 const KWS=k=>Object.keys(k||{}).map(x=>KWN[x]).join('、');
@@ -118,9 +118,12 @@ return `<div class="cfg bc"><div class="cfgh"><b>斗法配置</b><span>神识 ${
 <div class="psets">${S.presets.map((P,i)=>P?`<span class="pset"><button class="chip on" data-pload="${i}">${P.n}</button><button class="chip ic" data-pmenu="${i}" aria-label="方案选项">⋯</button></span>`:`<button class="chip dash" data-psave="${i}">＋存方案${i+1}</button>`).join('')}</div>
 <div class="tabs" role="tablist">${CFGT.map(([k,n])=>`<button role="tab" class="${tab===k?'on':''}" data-ctab="${k}">${n}</button>`).join('')}</div>
 <div class="tbody">${body}</div></div>`}
-function zhenPanel(){const pans=Object.keys(ITEMS).filter(k=>ITEMS[k].zl&&has(k));
-return `<div class="rlm"><div><p>生活阵（${S.zl.length}/${lifeSlots()}，每次行动耗 1 次）</p>${S.zl.map(z=>`<p>${ITEMS[z.id].n} · 余 ${z.ch} 次</p>`).join('')||'<p>未布阵</p>'}<p style="margin-top:8px">战斗阵（占 5 神识，每斩一妖耗 1 次）</p>${S.zc.map(z=>`<p>${ITEMS[z.id].n} · 余 ${z.ch} 次</p>`).join('')||'<p>未布阵</p>'}</div>
-<div><p>可布阵盘</p><p>${pans.map(k=>`<button class="btn gold sm" data-zhen="${k}">${ITEMS[k].n} ×${S.bank[k]}</button>`).join(' ')||'储物袋里没有阵盘'}</p></div></div>`}
+function zhenPanel(){const pans=Object.keys(ITEMS).filter(k=>ITEMS[k].zl&&has(k));const ls=lifeSlots();
+const chip=z=>`<span class="zchip" style="--c:${ITEMS[z.id].c}">${icon('pan',ITEMS[z.id].c)}${ITEMS[z.id].n}<i>余 ${z.ch}</i></span>`;
+const emp=t=>`<span class="zchip emp">${t}</span>`;
+return `<div class="rlm cmp zp"><div class="row"><b>生活阵</b><span class="tool">${S.zl.length}/${ls} · 每次行动耗 1 次</span></div><div class="zrow">${S.zl.map(chip).join('')}${Array.from({length:Math.max(0,ls-S.zl.length)},()=>emp('空阵位')).join('')}</div>
+<div class="row"><b>战斗阵</b><span class="tool">占 5 神识 · 每斩一妖耗 1 次</span></div><div class="zrow">${S.zc.map(chip).join('')||emp('未布阵')}</div>
+<div class="row"><b>可布阵盘</b></div><div class="zrow">${pans.map(k=>`<button class="chip on" data-zhen="${k}">布 ${ITEMS[k].n} ×${S.bank[k]}</button>`).join('')||'<span class="tool">储物袋里没有阵盘，先在下面炼制。</span>'}</div></div>`}
 function vSkill(k){
 if(k==='farm')return vFarm();if(k==='yushou')return vBeast();
 const acts=ACT[k].filter(a=>!a.demon||S.demon);
@@ -205,7 +208,7 @@ for(const [tab,nm,,,,,rk] of SECTLOC){if(rk&&s.rank<rk)continue;if(tab==='shanme
 
 if(tab==='dian'){h+=`<div class="ctrl">${s.rank<4?`<span>晋升${RANKS[s.rank+1].n}：累计贡献 ${fmt(RANKS[s.rank+1].at)}，境界${REALMS[RANKS[s.rank+1].bt].n}</span><button class="btn gold" data-promote="1" ${canPromote()?'':'disabled'}>晋升</button>`:'<span>你已是长老。</span>'}</div>`;
 if(s.rank>=3)h+=`<p class="tool">${s.rank>=4?'长老':'执事'}每 10 分钟自动得 ${s.rank>=4?50:20} 贡献。</p>`;
-if(s.rank>=4)h+=`<div class="rlm"><div><p>宗主之位</p><p>继任：累计贡献 15000 并在宗门大比中击败首席。</p><button class="btn gold" data-jiren="1" ${s.ctotal>=15000&&S.bt>=4?'':'disabled'}>挑战大比首席</button></div><div><p>篡位：拉拢 3 位长老（每位 1500 贡献，已拉拢 ${s.faction}），然后逼宫。</p><button class="btn" data-faction="1" ${s.contrib>=1500&&s.faction<3?'':'disabled'}>拉拢一位长老</button> <button class="btn pri" data-cuan="1" ${s.faction>=3?'':'disabled'}>逼宫</button></div></div>`;
+if(s.rank>=4)h+=`<div class="rlm cmp"><div><p>宗主之位</p><p>继任：累计贡献 15000 并在宗门大比中击败首席。</p><button class="btn gold" data-jiren="1" ${s.ctotal>=15000&&S.bt>=4?'':'disabled'}>挑战大比首席</button></div><div><p>篡位：拉拢 3 位长老（每位 1500 贡献，已拉拢 ${s.faction}），然后逼宫。</p><button class="btn" data-faction="1" ${s.contrib>=1500&&s.faction<3?'':'disabled'}>拉拢一位长老</button> <button class="btn pri" data-cuan="1" ${s.faction>=3?'':'disabled'}>逼宫</button></div></div>`;
 }
 if(tab==='renwu'){h+=`<div class="shop">${s.q.map((q,i)=>{const p=qProg(q),done=p>=q.n,isI=q.t==='item',nm=isI?ITEMS[q.id].n:MONM[q.id].n;return `<div class="fig"><h3>${isI?'上交':'斩杀'} ${nm} ×${q.n}</h3><span class="row">进度 ${fmt(Math.min(p,q.n))}/${q.n}</span>${bar(Math.min(1,p/q.n)*100)}<p>报酬：贡献 ${q.c} · 灵石 ${fmt(q.g)}</p><div class="acts"><button class="btn pri" data-q="${i}" ${done?'':'disabled'}>交付</button><button class="btn" data-qx="${i}">换一个（20 灵石）</button></div></div>`}).join('')}</div>`}
 if(tab==='baoku'){h+=`<div class="shop">${VAULT.map(([id,c])=>`<div class="fig"><h3>${itn(id)}</h3><p>${c} 贡献</p><div><button class="btn pri" data-vault="${id}" ${s.contrib>=c?'':'disabled'}>兑换</button></div></div>`).join('')}</div>`}
