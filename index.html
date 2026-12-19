@@ -226,12 +226,12 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 #mbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 </style>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden>×</button><div id="mbody"></div><div id="mbtn"></div></div></div>
-<script src="js/art.js?v=0.29.0"></script>
-<script src="js/data.js?v=0.29.0"></script>
-<script src="js/core.js?v=0.29.0"></script>
-<script src="js/stage.js?v=0.29.0"></script>
-<script src="js/ui.js?v=0.29.0"></script>
-<script src="js/main.js?v=0.29.0"></script>
+<script src="js/art.js?v=0.29.1"></script>
+<script src="js/data.js?v=0.29.1"></script>
+<script src="js/core.js?v=0.29.1"></script>
+<script src="js/stage.js?v=0.29.1"></script>
+<script src="js/ui.js?v=0.29.1"></script>
+<script src="js/main.js?v=0.29.1"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
@@ -428,6 +428,8 @@ nav button small{flex:none;white-space:nowrap}nav button span{min-width:0;overfl
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:12px;font-variant-numeric:tabular-nums;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.mgrid>span{display:flex;align-items:center;gap:4px;min-width:0}.mgrid i{font-style:normal;color:var(--mut)}.mgrid b{margin-left:auto;font-weight:600;display:inline-flex;align-items:center;gap:3px}
 .mon .mlb{font-size:11px;color:var(--mut);letter-spacing:.1em}.mons .dchs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}.mons .dch{min-width:0;padding:2px 6px 2px 3px}.mons .dch i{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mons .dch em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}.mons .dch.ybd{grid-column:1/-1;border:1px solid #ff9a3a66}.mon .mk{margin-top:auto;padding-top:2px}.mons .mon{container-type:inline-size}@container (max-width:250px){.mons .dchs{grid-template-columns:1fr}}
 @media(max-width:700px){.mons{grid-template-columns:1fr 1fr}}@media(max-width:480px){.mons{grid-template-columns:1fr}}
+.bankw{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}.bside{position:sticky;top:262px}.bside .det{flex-direction:column;align-items:stretch;position:relative;padding:14px}.bside .det>svg,.bside .det>.ic{width:44px;height:44px}.bside .det div{flex:none}.bside .det b{font-size:16px}.bside .det .btn{width:100%;margin-top:4px}.bside .det [class*=where],.bside .det .wh{grid-template-columns:1fr!important;display:grid;gap:6px}.bside .dnone{color:var(--mut);font-size:13px;border-style:dashed;text-align:center;padding:24px 14px}.bside .bx{position:absolute;top:8px;right:8px}
+@media(max-width:900px){.bankw{grid-template-columns:1fr}.bside{position:fixed;left:8px;right:8px;bottom:8px;top:auto;z-index:40;max-height:60vh;overflow:auto;display:none;box-shadow:0 -6px 24px #0009;border-radius:14px}.bside.open{display:block}}
 </style>
 </body>
 </html>
