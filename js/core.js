@@ -197,6 +197,7 @@ function canDo(a,noMat){if(a.sk==='cult'&&a.in&&capStop())return '修为已圆�
 function start(id){const a=ALLACT[id];if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
 function useLife(){if(!S.zl.length)return;S.zl.forEach(z=>z.ch--);const gone=S.zl.filter(z=>z.ch<=0);if(gone.length){S.zl=S.zl.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽，阵法消散`,'warn'));recalc();force=true}}
 function useWar(){if(!S.zc.length)return;S.zc.forEach(z=>z.ch--);const gone=S.zc.filter(z=>z.ch<=0);if(gone.length){S.zc=S.zc.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽`,'warn'));recalc();force=true}}
+const burnP=a=>Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0));
 function complete(a,w){if(a.sk==='alch'&&Math.random()<.0008)tryAwaken('火');
 const W=!!w;
 if(a.blood){if(S.sha<10){if(!W){log('煞气不足，无法血炼','warn');stop()}return false}S.sha-=10;gainXp('cult',80*(1+S.bt*1.5)*(W?.5:1));if(!W)FX.push({k:'done',sk:'cult'});return true}
@@ -207,7 +208,7 @@ S.mast[a.id]=(S.mast[a.id]||0)+1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W)gfEquipped().forEach(id=>S.gfm[id]=(S.gfm[id]||0)+1);
 checkInsight(a.sk);
-if(a.sk==='alch'){const fail=Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0));if(Math.random()<fail){S.st.burns++;gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;
+if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;
 if(Math.random()<.25)add('yaozha',1)}
 let got=null;const dbl=Math.random()<(B['dbl_'+a.sk]||0)?2:1;
 if(a.out)for(const o in a.out){add(o,a.out[o]*dbl);got=o}
@@ -551,6 +552,15 @@ function tribEst(){if(!TRIB[S.bt])return null;const a=tribSim(1),w=tribSim(1.1),
 const tribLeft=T=>Math.min(T.hp/T.hpMax,T.hasDx?T.dx/T.dxMax:1);
 const tribRate=T=>!T.ok?'渡劫失败':T.tot.hp===0&&tribLeft(T)>=.5?'毫发无伤':tribLeft(T)>=.5?'从容渡劫':tribLeft(T)>=.1?'有惊无险':'险象环生';
 /* 实战：开始 / 推进 / 结束 */
+/* 账簿：每 20 秒记一次快照，保留最近 15 分钟，用来算实测每小时收益 */
+let LED=[];function ledSnap(){LED.push({t:S.time,g:S.gold,xp:{...S.xp},b:{...S.bank},k:S.st.kills});const cut=S.time-900;while(LED.length>2&&LED[0].t<cut)LED.shift()}
+function ledRates(){if(LED.length<2)return null;const a=LED[0],z=LED[LED.length-1],h=(z.t-a.t)/3600;if(h<1/60)return null;const xp={},it={};
+for(const k in z.xp){const d=(z.xp[k]||0)-(a.xp[k]||0);if(d>0)xp[k]=d/h}const ks=new Set([...Object.keys(a.b),...Object.keys(z.b)]);ks.forEach(k=>{const d=(z.b[k]||0)-(a.b[k]||0);if(d)it[k]=d/h});
+return {min:(z.t-a.t)/60,gold:(z.g-a.g)/h,kills:(z.k-a.k)/h,xp,it}}
+/* 灵力收支（斗法中）：每秒回灵、法术耗灵、净变化、聚气占比、回灵丹能撑多久 */
+function mpBudget(){const mx=maxMp(),rg=mpRegen(true),cdx=1-(B.cdr||0);let sp=0;const ls=[];S.spells.slice(0,spellSlots()).forEach(id=>{const x=SPLM[id];if(!x||x.k==='wu'||!S.spl.includes(id))return;const c=spCost(x)*(splLv(id)>=6?.75:1),v=c/Math.max(.5,x.cd*cdx);sp+=v;ls.push([x.n,c,v])});
+const net=rg-sp;let act=Infinity,jq=0,pill=0;if(net<0){act=(mx*.6)/(-net);jq=(mx*.6)/(mx*.08+rg);if(S.mpFood&&has(S.mpFood))pill=S.bank[S.mpFood]*ITEMS[S.mpFood].mp/(-net)}
+return {mx,rg,sp,net,ls,first:net<0?mx/(-net):Infinity,act,jq,share:net<0?jq/(jq+act):0,pill}}
 let TRB=null;
 /* 渡劫中途关掉网页：退回阵盘和破境丹，当作没渡 */
 if(S.tribPend){if(S.tribPend.p)add(S.tribPend.p,1);if(S.tribPend.z)add('z_hufa',1);S.tribPend=null;setTimeout(()=>log('上次渡劫中途离开，劫云散去，阵盘与丹药已退回。','warn'),0)}

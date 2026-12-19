@@ -3,7 +3,8 @@ recalc();checkSpells();syncPlots();
 if(!S.orders.length)genOrders();
 while(S.sect.q.length<3)S.sect.q.push(genQuest());
 let achT=0;
-function sideTick(){achT+=.1;if(achT>3){achT=0;checkAch()}
+let ledT=0;
+function sideTick(){achT+=.1;if(achT>3){achT=0;checkAch()}ledT+=.1;if(ledT>=20){ledT=0;ledSnap()}
 if(S.sect.missionPay&&S.time>=S.sect.mission){S.sect.missionPay=0;const c=80+S.bt*40;addContrib(c);add('yd'+Math.min(4,S.bt+1),2);log(`带队任务归来：贡献 +${c}，妖丹 ×2`,'good')}
 if(S.time%30<.11)checkDao();
 }
@@ -24,7 +25,7 @@ saveT+=dt;if(saveT>5){saveT=0;save()}
 },100);
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-render();fast();
+ledSnap();render();fast();
 /* 悬停说明：替换浏览器自带的 title 提示，用游戏自己的样式显示 */
 (function(){const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);let cur=null,lp=null;
 const take=el=>{if(el.hasAttribute&&el.hasAttribute('title')){el.dataset.tip=el.getAttribute('title');el.removeAttribute('title')}const t=el.querySelector&&el.querySelector(':scope>title');if(t){el.dataset.tip=t.textContent;t.remove()}return el.dataset&&el.dataset.tip};
