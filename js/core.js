@@ -371,7 +371,7 @@ if(S.dgRun&&!m){dgHiddenChest();return}
 C.mon=m;C.zy=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.pt=0;C.mt=0;C.spt=[0,0,0,0];C.ft=0;C.bt={};C.kt=0;C.burn=0;C.poison=0;C.frozen=0;C.stun=0;C.dmgBy={};C.taken=0;C.sumT=0;dirty=true}return}
 if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*mpRegen(true));
 /* 自动聚气 */
-if(!C.jq){const mc=minSpCost();if(isFinite(mc)&&S.mp<mc&&!(S.mpFood&&has(S.mpFood))){C.jq=true;S.st.jq=(S.st.jq||0)+1;if(!gains)FX.push({k:'txt',who:'p',v:'聚气',c:'#7fb8f0'})}}
+if(!C.jq){const mc=minSpCost();if(isFinite(mc)&&S.mp<mc&&!mpFoodOk()){C.jq=true;S.st.jq=(S.st.jq||0)+1;if(!gains)FX.push({k:'txt',who:'p',v:'聚气',c:'#7fb8f0'})}}
 if(C.jq){S.mp=Math.min(mpx,S.mp+dt*mpx*.08);if(S.mp>=mpx*.6||(S.mpFood&&has(S.mpFood)))C.jq=false}
 // 持续伤害
 C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;const base=meleeMax()*.15;if(C.burn){const d=Math.round(base*C.burn);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=Math.round(base*.6*C.poison);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
@@ -430,11 +430,14 @@ if(C.sh>0){const a=Math.min(C.sh,d);C.sh-=a;d-=a}
 S.hp-=d;C.taken+=d;
 const rf=(B.kw_reflect||0)+aff('reflect');if(rf&&d>0)hitMon(d*rf*(C.sh>0?1.5:1)*3,'ti',{})}
 if(!gains){C.mAt=performance.now();FX.push({k:'dmg',who:'p',v:d,tag})}
-if(S.hp<maxHp()*.4)eat();if(S.mp<maxMp()*.3)drinkMp();
+if(S.hp<maxHp()*potC().hp/100)eat();if(S.mp<maxMp()*potC().mp/100)drinkMp();
 if(S.hp>0&&S.retreat&&S.hp/maxHp()<S.retreat){log(`气血低于 ${Math.round(S.retreat*100)}%，自动撤离。${S.dgRun?'这趟秘境到此为止，已得的东西都在。':''}`,'warn');stop();return}
 if(S.hp<=0){S.hp=maxHp();log(`你被${m.n}重创，遁回洞府疗伤。${S.dgRun?'这一趟秘境到此为止，已得的东西都在。':''}`,'warn');stop()}}
-function drinkMp(){const f=S.mpFood;if(!f||!has(f)||!ITEMS[f]||!ITEMS[f].mp)return;if((C.mpdT||0)>S.time)return;C.mpdT=S.time+2;add(f,-1);S.mp=Math.min(maxMp(),S.mp+ITEMS[f].mp);if(!gains)FX.push({k:'mpup',v:ITEMS[f].mp})}
-function eat(){const f=S.food;if(f&&has(f)){add(f,-1);S.hp=Math.min(maxHp(),S.hp+ITEMS[f].heal);if(ITEMS[f].demon)addSha(5);if(!gains)FX.push({k:'heal'})}}
+/* 丹药服用规则：阈值、保留颗数、回灵丹只在首领战用 */
+const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null)p.hp=40;if(p.mp==null)p.mp=30;if(p.hk==null)p.hk=0;if(p.mk==null)p.mk=0;if(p.mb==null)p.mb=false;return p};
+const mpFoodOk=()=>{const f=S.mpFood,p=potC();return !!(f&&ITEMS[f]&&ITEMS[f].mp&&(S.bank[f]||0)>p.mk&&(!p.mb||(C.mon&&C.mon.boss)))};
+function drinkMp(){const f=S.mpFood;if(!mpFoodOk())return;if((C.mpdT||0)>S.time)return;C.mpdT=S.time+2;add(f,-1);S.mp=Math.min(maxMp(),S.mp+ITEMS[f].mp);if(!gains)FX.push({k:'mpup',v:ITEMS[f].mp})}
+function eat(){const f=S.food;if(f&&(S.bank[f]||0)>potC().hk){add(f,-1);S.hp=Math.min(maxHp(),S.hp+ITEMS[f].heal);if(ITEMS[f].demon)addSha(5);if(!gains)FX.push({k:'heal'})}}
 function win(m){S.meta.st.kills++;if(MAPS[3]&&MAPS[3].mons.includes(m.id)&&Math.random()<.003)tryAwaken('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(1),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(gains)gains.gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0))){if(add(id,q)){got.push(ITEMS[id].n+(q>1?'×'+q:''));S.loot.it[id]=(S.loot.it[id]||0)+q;if(!gains)FX.push({k:'item',id})}}});
