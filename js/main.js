@@ -22,3 +22,15 @@ saveT+=dt;if(saveT>5){saveT=0;save()}
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 render();fast();
+/* 悬停说明：替换浏览器自带的 title 提示，用游戏自己的样式显示 */
+(function(){const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);let cur=null,lp=null;
+const take=el=>{if(el.hasAttribute&&el.hasAttribute('title')){el.dataset.tip=el.getAttribute('title');el.removeAttribute('title')}const t=el.querySelector&&el.querySelector(':scope>title');if(t){el.dataset.tip=t.textContent;t.remove()}return el.dataset&&el.dataset.tip};
+const find=n=>{for(let el=n;el&&el!==document.body;el=el.parentNode){if(!el.dataset&&!(el instanceof SVGElement))continue;if((el.dataset&&el.dataset.tip)||(el.hasAttribute&&el.hasAttribute('title'))||(el.querySelector&&el.querySelector(':scope>title')))return el}return null};
+const show=el=>{const s=take(el);if(!s){hide();return}cur=el;tip.textContent=s;tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth;let x=r.left+r.width/2-w/2,y=r.bottom+8;x=Math.max(6,Math.min(vw-w-6,x));if(y+h>innerHeight-6)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=Math.max(6,y)+'px';tip.classList.remove('on');void tip.offsetWidth;tip.classList.add('on')};
+const hide=()=>{cur=null;tip.hidden=true};
+document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur)return;el?show(el):hide()});
+document.addEventListener('focusin',e=>{const el=find(e.target);el?show(el):hide()});
+['scroll','mousedown','keydown'].forEach(k=>addEventListener(k,hide,true));
+document.addEventListener('touchstart',e=>{clearTimeout(lp);const el=find(e.target);if(el)lp=setTimeout(()=>{show(el);setTimeout(()=>{if(cur===el)hide()},2500)},450)},{passive:true});
+['touchend','touchmove'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
+setInterval(()=>{if(cur&&!cur.isConnected)hide()},250)})();
