@@ -128,7 +128,7 @@ const gradeTxt=(bt,g)=>fxText(GRADE[bt].b(g))+(bt===3?`；元婴分身效率 ${p
 const lawPts=()=>S.bt>=4?Math.min(5,1+Math.floor(Math.max(0,L('cult')-80)/4)):0;
 const rootB=k=>{if(isHundun())return RB[1];const e=S.root.find(e=>ELEMSK[e].includes(k));if(!e)return 0;return RB[S.root.length]*(S.mut&&S.mut[e]?1.5:1)+.05*((S.rootP||{})[e]||0)};
 const hasEl=el=>isHundun()||S.root.includes(el);
-function xpMul(k){let m=1+(B['xp_'+k]||0)+(B.xp_all||0)+rootB(k);if(k==='cult'&&!S.demon){if(S.sha>80)m-=.4;else if(S.sha>50)m-=.2}return Math.max(.1,m)*(S.buffs.wudao>0?1.5:1)}
+function xpMul(k){let m=1+(B['xp_'+k]||0)+(B.xp_all||0)+rootB(k);return Math.max(.1,m)*(S.buffs.wudao>0?1.5:1)}
 const mlv=id=>Math.min(30,Math.floor(Math.sqrt(S.mast[id]||0)));
 function dur(a){const sk=a.sk;return a.t*(1-((S.tools[sk]||0)*.1))*(1-mlv(a.id)*.005)/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')));
@@ -435,7 +435,7 @@ if(S.sha>=60&&Math.random()<.006)demonOffer('使者');else if(S.sha>=80&&Math.ra
 else if(S.sha>=50&&Math.random()<.01)log('坊间传闻：魔宗使者常在煞气浓重之人身边出没……')}
 function demonOffer(kind){
 const t={使者:'历练途中，一名黑袍人拦住了你：「道友煞气冲霄，何必拘于正道？我宗《血河经》，以煞养功，一日千里。」',心魔:'夜深人静，耳边响起低语：「杀了这么多，何不让煞气为你所用？」一部《血河经》浮现在识海。',传承:'血河秘境深处，一部《血河经》悬浮在血池之上，等你伸手。'}[kind];
-modal(`<h3>魔道蛊惑</h3><p>${t}</p><p>接受：习得《血河经》，入魔道。煞气不再拖慢修炼，可以血炼修为；但正道宗门与坊市不再对你开放。</p><p>拒绝：正道声望上升，得道果「道心坚定」。</p>`,()=>becomeDemon(),'接受','拒绝',()=>{S.st.refused++;if(inSect()){S.sect.contrib+=100;S.sect.ctotal+=100}log('你断然拒绝，道心更坚。','good');recalc()})}
+modal(`<h3>魔道蛊惑</h3><p>${t}</p><p>接受：习得《血河经》，入魔道，可以用煞气血炼修为；但正道宗门与坊市不再对你开放。</p><p>拒绝：正道声望上升，得道果「道心坚定」。</p>`,()=>becomeDemon(),'接受','拒绝',()=>{S.st.refused++;if(inSect()){S.sect.contrib+=100;S.sect.ctotal+=100}log('你断然拒绝，道心更坚。','good');recalc()})}
 function becomeDemon(){S.demon=true;{const x=curSect();if(x&&!x.demon&&!S.sect.own){S.sect.ex=[...(S.sect.ex||[]),x.id];Object.assign(S.sect,{id:null,rank:0,contrib:0,ctotal:0,master:null,faction:0,q:[]});log(`${x.n}将你逐出门墙。魔道之中，血河宗或许肯收你。`,'bad')}}if(Math.random()<.5)tryAwaken('土');learnGf('xuehejing','你习得了《血河经》，踏入魔道。');bookDrop(SPLM.xueshen,'魔种在识海里凝成一卷血色玉简');S.sect.master=null;recalc();log('从此正道视你为敌。','warn');force=true}
 function sanGong(){const lo=S.bt?XPT[REALMS[S.bt-1].cap]:0;S.xp.cult=lo;S.demon=false;S.sha=0;['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x==='xuehejing'?null:x));capLogged=false;recalc();log('你散去大半修为，重归正道。','warn');force=true}
 
