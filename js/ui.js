@@ -144,8 +144,8 @@ return `<div class="rlm cmp zp"><div class="row"><b>生活阵</b><span class="to
 <div class="row"><b>可布阵盘</b></div><div class="zrow">${pans.map(k=>`<button class="chip on" data-zhen="${k}">布 ${ITEMS[k].n} ×${S.bank[k]}</button>`).join('')||'<span class="tool">储物袋里没有阵盘，先在下面炼制。</span>'}</div></div>`}
 function vSkill(k){
 if(k==='farm')return vFarm();if(k==='yushou')return vBeast();
-const acts=ACT[k].filter(a=>!a.demon||S.demon);
-return `${queuePanel()}${(TOPS[k]||(()=>''))()}${skillHead(k)}${actList(k,acts)}${k==='kui'&&S.bt>=3?vPups():''}`}
+const allA=ACT[k].filter(a=>!a.demon||S.demon),acts=allA.filter(a=>a.lv<=lvCap(k)),hid=allA.length-acts.length;
+return `${queuePanel()}${(TOPS[k]||(()=>''))()}${skillHead(k)}${actList(k,acts)}${hid?`<p class="nxtr">突破到${NEXTN()}后，还有 ${hid} 项会陆续解锁。</p>`:''}${k==='kui'&&S.bt>=3?vPups():''}`}
 function vPups(){if(!S.pups.length)return '<p class="empty">还没有傀儡。</p>';
 return `<h4>傀儡（劳作/工匠 ${S.pups.filter(p=>p.job&&p.kind!=='avatar'&&p.kind!=='yy').length}/${pupCap()} · 神识 ${shenUsed()}/${shenCap()}）</h4><div class="shop">${S.pups.map(p=>{const jobs=pupJobs(p);return `<div class="fig"><div class="top">${icon('puppet','#d9b07a')}<div><h3>${pupName(p)}</h3><span class="row">${p.kind==='war'?`战力 ${Math.round(p.tier*20*(1+L('kui')*.03)*(p.corpse?1.5:1))}`:`效率 ${pct(pupEff(p))} · 耐久 ${Math.round(p.dur)}`}</span></div></div>
 ${p.kind==='war'?`<button class="btn ${p.fight?'pri':''}" data-pupfight="${p.u}">${p.fight?'随行中（点击撤回）':'随行出战'}</button>`:`<label>派工 <select data-pjob="${p.u}"><option value="">闲置</option>${jobs.map(a=>`<option value="${a.id}" ${p.job===a.id?'selected':''}>${SK[a.sk].n} · ${actName(a)}</option>`).join('')}</select></label>${p.job?bar(p.prog/dur(ALLACT[p.job])*100,'pj'+p.u):''}${p.kind!=='avatar'&&p.dur<100?`<button class="btn sm" data-repair="${p.u}">维修（玄铁锭 ×1）</button>`:''}`}</div>`}).join('')}</div><p class="tool">劳作傀儡每完成一次消耗与品阶相同的灵石，经验减半。</p>`}
@@ -209,7 +209,7 @@ function monCard(x,dis,inC){return `<button class="mon ${x.boss?'boss':''} ${inC
 function mapPick(inC){
 const cur=inC&&!S.dgRun?MAPS.findIndex(mp=>[...mp.mons,mp.boss].includes(S.act.id)):-1;
 const sel=S.cmap!=null?S.cmap:cur;
-if(sel<0||!MAPS[sel])return `<h4>选择地点</h4><div class="maps">${MAPS.map((mp,i)=>{const lock=S.bt<mp.req,all=[...mp.mons,mp.boss];return `<button class="mapc ${i===cur?'on':''}" data-cmap="${i}" ${lock?'disabled':''}><b>${mp.n}${i===cur?' · 历练中':''}</b><small>${lock?`需${REALMS[mp.req].n}境界`:mp.d}</small><span class="mini">${all.map(id=>sprite(MONM[id])).join('')}</span><small>妖兽 ${mp.mons.length} · 首领 ${MONM[mp.boss].n}${lock?'':` · 已斩 ${fmt(all.reduce((a,id)=>a+(S.kills[id]||0),0))}`}</small></button>`}).join('')}</div>`;
+if(sel<0||!MAPS[sel]){const hidM=MAPS.filter(mp=>mp.req>S.bt).length;return `<h4>选择地点</h4><div class="maps">${MAPS.map((mp,i)=>{if(mp.req>S.bt)return '';const lock=S.bt<mp.req,all=[...mp.mons,mp.boss];return `<button class="mapc ${i===cur?'on':''}" data-cmap="${i}" ${lock?'disabled':''}><b>${mp.n}${i===cur?' · 历练中':''}</b><small>${lock?`需${REALMS[mp.req].n}境界`:mp.d}</small><span class="mini">${all.map(id=>sprite(MONM[id])).join('')}</span><small>妖兽 ${mp.mons.length} · 首领 ${MONM[mp.boss].n}${lock?'':` · 已斩 ${fmt(all.reduce((a,id)=>a+(S.kills[id]||0),0))}`}</small></button>`}).join('')}</div>${hidM?`<p class="nxtr">突破到${NEXTN()}后，还有 ${hidM} 处历练之地开放。</p>`:''}`}
 const mp=MAPS[sel],lock=S.bt<mp.req;
 return `<div class="maphd"><button class="btn sm" data-cmap="-1">‹ 地点</button><h4>${mp.n}<span class="tool"> · ${lock?`需${REALMS[mp.req].n}境界`:mp.d}</span></h4></div>
 <div class="catbar"><button class="zchip ${cTab!=='boss'?'on':''}" data-mtab="mon">妖兽</button><button class="zchip ${cTab==='boss'?'on':''}" data-mtab="boss">首领挑战 <small>${bossOk(mp)?'已现身':Math.min(mapKills(mp),BOSSN)+'/'+BOSSN}</small></button></div>
@@ -220,7 +220,7 @@ return `<div class="arena"><div class="fig"><h3>你</h3><div class="row"><span>�
 function vDg(){const inC=S.act&&S.act.sk==='combat';
 return `<div class="sh"><span class="big">${icon('portal','#c890ff')}</span><div><h2>秘境</h2><ul class="tl"><li>连闯数关，最后是首领</li><li>中途倒下，已得的东西保留</li><li>神识够高能发现隐藏关卡；坐骑加快闯关</li></ul></div></div>
 ${S.dgRun?combatPanel(curMon(),C.mon)+lootBox()+`<div class="ctrl"><b>${DGS.find(d=>d.id===S.dgRun.id).n}</b><span>第 ${S.dgRun.i+1} 关</span><button class="btn pri" data-stop="1">撤离</button></div>`:''}${battleCfg()}${statsPanel()}${dpsPanel()}
-<div class="shop">${DGS.filter(d=>!d.clue||S.clue).map(d=>{const on=S.dgRun&&S.dgRun.id===d.id,lock=S.bt<d.req;return `<div class="fig ${on?'on':''}"><div class="top">${icon('portal',d.clue?'#b3261e':'#c890ff')}<div><h3>${d.n}</h3><span class="row">需${REALMS[d.req].n}${d.seal?' · 有禁制':''}${d.sect?' · 宗门秘境':''} · 已通关 ${S.dgc.clears[d.id]||0}</span></div></div>
+<div class="shop">${DGS.filter(d=>(!d.clue||S.clue)&&d.req<=S.bt).map(d=>{const on=S.dgRun&&S.dgRun.id===d.id,lock=S.bt<d.req;return `<div class="fig ${on?'on':''}"><div class="top">${icon('portal',d.clue?'#b3261e':'#c890ff')}<div><h3>${d.n}</h3><span class="row">需${REALMS[d.req].n}${d.seal?' · 有禁制':''}${d.sect?' · 宗门秘境':''} · 已通关 ${S.dgc.clears[d.id]||0}</span></div></div>
 <div class="waves">${d.list.map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</div>
 <ul class="tl">${d.afx.map(x=>`<li><b>${AFX[x].n}</b>${AFX[x].d}</li>`).join('')}</ul>
 <p>首通：${d.first.gf?`《${GFM[d.first.gf].n}》`:''}${S.dgc.firsts[d.id]?'（已得）':''} · 宝箱：${fmt(d.gold[0])}–${fmt(d.gold[1])} 灵石，${d.loot.map(l=>ITEMS[l[0]].n).join('、')}</p>
@@ -407,17 +407,20 @@ function gOn(){const g=S.meta.guide;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<
 function gAllow(k){if(!gOn()||['opt','bank','gear','shop','ach','codex'].includes(k))return true;return GUIDE.slice(0,S.meta.guide.i+1).some(st=>st[0]===k)}
 const gDone=st=>{const [c,n]=st[3]();return c>=n};
 const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀、战阵、本命法宝。',farm:'灵田：种下灵种，定时收获灵草。',fu:'制符：画符箓，战斗与渡劫都用得上。',yushou:'御兽：收服与培养灵兽，陪你出战或干活。',sect:'宗门：六大宗门任选其一，接任务、换宝物、一路做到宗主。',dong:'洞府：开辟自己的洞府，建静室、丹房、灵泉。',zhen:'布阵：炼制阵盘，生活阵加经验，战阵助斗法。',dg:'秘境：一层层闯关，尽头有首领和宝箱。',dao:'道果：满足条件凝结道果，装配后永久加成。',kui:'傀儡术：炼制傀儡替你干活或出战。'};
-function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。${SK[k]||k==='dg'||k==='sect'?'下面先给你看看有什么，暂时都不能操作。':''}</p></div>`}
+/* 只显示本境界能解锁的系统 */
+const navVis=k=>gateOk(k)&&!(SK[k]&&SK[k].req&&S.bt<SK[k].req);
+const NEXTN=()=>S.bt<4?REALMS[S.bt+1].n:'';
+function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
 function guideStep(){const g=S.meta.guide;if(!g||g.off)return null;if(S.bt>=1&&g.i<GUIDE.length)g.i=GUIDE.length;while(g.i<GUIDE.length&&(gDone(GUIDE[g.i])||(g.i===GUIDE.length-1&&S.bt>=1))){g.i++;if(g.i<GUIDE.length)log(`引导完成，下一步：${GUIDE[g.i][1]}`,'good')}return g}
 function guideBar(){const g=guideStep();if(!g)return '';
 if(g.i>=GUIDE.length)return g.done?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>你已筑基，正式踏入仙途</b></div><p>接下来可以加入宗门、开辟洞府、闯秘境，或者把百艺练上去。</p><div class="gda"><button class="chip on" data-gdone="1">好</button></div></div>`;
 const [pg,t,d,f,u]=GUIDE[g.i],[c,n]=f();return `<div class="gdb"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}</div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p>${gOn()?'<p class="gdl">入门期间跟着引导走，其余功能完成这一步后陆续开放。</p>':''}<div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}${TESTMODE?'<button class="chip" data-gskip="1">关闭引导</button>':''}</div></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
-guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.guide.i][0];
+guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.guide.i][0];if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
 const v=S.view;
 if(S.dead){$('#view').innerHTML=vRebirth();$('#stage').hidden=true}
-else{$('#stage').hidden=false;if(v!=='opt'||force){$('#view').innerHTML=(v==='opt'?'':guideBar())+(!gateOk(v)?(SK[v]||v==='dg'||v==='sect'?lockedView(v)+'<div class="lkprev">'+(VIEWS[v]||(()=>vSkill(v)))()+'</div>':lockedView(v)):(VIEWS[v]||(()=>vSkill(v)))());if(v==='opt')$('#exp').value=enc()}}
-$('#navList').innerHTML=NAV.map(([k,n,ic])=>{if(k==='#')return `<h5>${n}</h5>`;
+else{$('#stage').hidden=false;if(v!=='opt'||force){$('#view').innerHTML=(v==='opt'?'':guideBar())+(!gateOk(v)?lockedView(v):(VIEWS[v]||(()=>vSkill(v)))());if(v==='opt')$('#exp').value=enc()}}
+$('#navList').innerHTML=NAV.filter((e,i,A)=>{if(e[0]==='#'){let j=i+1;while(j<A.length&&A[j][0]!=='#'){if(navVis(A[j][0]))return true;j++}return false}return navVis(e[0])}).map(([k,n,ic])=>{if(k==='#')return `<h5>${n}</h5>`;
 const run=S.act&&(S.act.sk===k||(k==='dg'&&S.dgRun)),lock=(SK[k]&&SK[k].req&&S.bt<SK[k].req)||!gateOk(k);
 const lab=n||SK[k].n,lv=!gateOk(k)?`<i class="lc">${REALMS[GATE[k]].n}</i>`:SK[k]?`${L(k)}<i class="lc">/${lvCap(k)}</i>`:k==='combat'?power():k==='sect'&&inSect()?RANKS[S.sect.rank].n.slice(0,2):'';
 const gd=gOn()&&GUIDE[S.meta.guide.i][0]===k&&S.view!==k,gl=!gAllow(k);
@@ -447,7 +450,7 @@ if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/CROPS[p.seed].t
 /* ---------- 交互 ---------- */
 document.addEventListener('click',e=>{
 const b=e.target.closest('button,a[data-go],g[data-cmap],g[data-go],g[data-stab],g[data-ttab],g[data-terr]');if(!b||b.disabled)return;const d=b.dataset;if(b.tagName==='A')e.preventDefault();
-if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;window.scrollTo({top:$('#view').offsetTop-60})}else if(d.bankf){bankF=d.bankf;force=true}else if(d.actf){const [k,c]=d.actf.split(':');actF[k]=c;force=true}else if(d.go&&!gAllow(d.go)){log(`先跟着引导完成「${GUIDE[S.meta.guide.i][1]}」，这里稍后开放。`,'bad');closeDrawer();window.scrollTo({top:0});const gb=document.querySelector('.gdb');if(gb){gb.classList.remove('shake');void gb.offsetWidth;gb.classList.add('shake')}}else if(d.go){closeDrawer();S.view=d.go;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
+if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;window.scrollTo({top:$('#view').offsetTop-60})}else if(d.bankf){bankF=d.bankf;force=true}else if(d.actf){const [k,c]=d.actf.split(':');actF[k]=c;force=true}else if(d.go&&SK[d.go]&&!navVis(d.go)){log(`${SK[d.go].n}要到${REALMS[GATE[d.go]].n}才开放。`,'warn')}else if(d.go&&!gAllow(d.go)){log(`先跟着引导完成「${GUIDE[S.meta.guide.i][1]}」，这里稍后开放。`,'bad');closeDrawer();window.scrollTo({top:0});const gb=document.querySelector('.gdb');if(gb){gb.classList.remove('shake');void gb.offsetWidth;gb.classList.add('shake')}}else if(d.go){closeDrawer();S.view=d.go;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
 else if(d.start){S.goal=null;start(d.start)}else if(d.fight)fight(d.fight);else if(d.stc){S.meta.stc=!S.meta.stc;document.body.classList.toggle('stcol',!!S.meta.stc);const b=document.querySelector('.stc');if(b)b.textContent=S.meta.stc?'▾':'▴'}else if(d.rmt){S.meta.rm=!S.meta.rm;document.body.classList.toggle('rm',!!S.meta.rm);force=true}else if(d.mtab){cTab=d.mtab;force=true}else if(d.dg)enterDg(d.dg);else if(d.stop)stop();
 else if(d.bt){$('#modal').hidden=true;breakthrough()}else if(d.sel)sel=d.sel==='-'?null:d.sel;else if(d.use)useItem(d.use);else if(d.zhen)placeZhen(d.zhen);
 else if(d.sell){const[k,q]=d.sell.split(':');const n=q==='all'?S.bank[k]:1;if(S.bank[k]>=n){S.gold+=ITEMS[k].v*n;add(k,-n)}}
