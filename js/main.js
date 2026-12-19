@@ -9,6 +9,9 @@ if(S.time%30<.11)checkDao();
 }
 if(!S.root.length){applyRoot(rollFull());save();rootModal(true)}
 else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60)}
+/* 按住鼠标或手指时先不重绘，免得按钮在按下和松开之间被换掉、点击丢失 */
+let PDOWN=false;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#view,#modal'))PDOWN=true},true);
+['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>setTimeout(()=>PDOWN=false,0),true));
 let lastT=performance.now(),saveT=0;
 setInterval(()=>{
 const now=performance.now(),dt=(now-lastT)/1000;lastT=now;
@@ -16,7 +19,7 @@ if(!S.dead){if(dt>5)offline(dt,dt>60);else{for(let i=0;i<TSPD&&!S.dead;i++){tick
 if(S.dead&&!render.deadShown){render.deadShown=1;force=true;dirty=true}
 if(!S.dead)render.deadShown=0;
 lastTickAt=performance.now();
-if(dirty)render();fast();
+if(dirty&&!PDOWN)render();fast();
 saveT+=dt;if(saveT>5){saveT=0;save()}
 },100);
 addEventListener('pagehide',save);
@@ -36,3 +39,7 @@ document.addEventListener('touchstart',e=>{clearTimeout(lp);const el=find(e.targ
 setInterval(()=>{if(cur&&!cur.isConnected)hide()},250)})();
 
 {const v=document.getElementById('ver');if(v)v.textContent='v'+VERSION+(TESTMODE?' · 测试':'')}
+
+/* 场景：收起状态、减少动画、滚动时缩小 */
+document.body.classList.toggle('stcol',!!S.meta.stc);document.body.classList.toggle('rm',!!S.meta.rm);
+{let mini=false;addEventListener('scroll',()=>{const m=mini?scrollY>40:scrollY>260;if(m!==mini){mini=m;document.body.classList.toggle('stmini',m)}},{passive:true})}

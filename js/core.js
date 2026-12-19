@@ -163,7 +163,7 @@ const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);S.st.forged++;S.meta.codex.
 function autoEq(g){const sl=GEAR[g.b].slot;if(S.eq[sl]||(GEAR[g.b].demon&&!S.demon))return;S.eq[sl]=g.u;recalc();if(!gains)log(`${GSLOTN[sl]}空着，顺手穿上了「${gName(g)}」。`,'good')}
 function rollAff(n){const pool=[...AFFIX].sort(()=>Math.random()-.5);return pool.slice(0,n).map(a=>({k:a.k,v:rnd(a.r[0],a.r[1])}))}
 function dropYb(b,m){const r=Math.random(),q=r<.05?3:r<.2?2:r<.5?1:0;const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);autoEq(g);const nw=!S.meta.codex.items['g_'+b];S.meta.codex.items['g_'+b]=1;S.st.yb=(S.st.yb||0)+1;
-log(`★ ${m.n}遗下妖宝「${gName(g)}」！`,'good');if(!gains){FX.push({k:'insight'});if(nw)modal(`<h3>妖宝 · ${GEAR[b].n}</h3><p>${m.n}身死道消，留下一件妖宝。</p><ul class="tl"><li>${GSLOTN[GEAR[b].slot]} · ${gStatTxt(g)}</li><li><b>独门</b>${fxText(GEAR[b].yb)}</li>${g.af.length?`<li><b>词条</b>${g.af.map(affText).join('，')}</li>`:''}</ul><p class="tool">妖宝只能斩妖获得，品质随机。去「法宝囊」或斗法配置里穿上。</p>`)}force=true;return g}
+log(`★ ${m.n}遗下妖宝「${gName(g)}」！`,'good');if(!gains){FX.push({k:'yb',c:GEAR[b].c,n:GEAR[b].n});if(nw)modal(`<h3>妖宝 · ${GEAR[b].n}</h3><p>${m.n}身死道消，留下一件妖宝。</p><ul class="tl"><li>${GSLOTN[GEAR[b].slot]} · ${gStatTxt(g)}</li><li><b>独门</b>${fxText(GEAR[b].yb)}</li>${g.af.length?`<li><b>词条</b>${g.af.map(affText).join('，')}</li>`:''}</ul><p class="tool">妖宝只能斩妖获得，品质随机。去「法宝囊」或斗法配置里穿上。</p>`)}force=true;return g}
 const affText=a=>AFFIX.find(x=>x.k===a.k).n.replace('{v}',a.v);
 const gName=g=>`${QN[g.q]}·${GEAR[g.b].n}`;
 
@@ -316,7 +316,7 @@ function resetC(){Object.assign(C,{fd:{},ft:0,zy:0,dodgeT:0,mon:null,mhp:0,msh:0
 function hitMon(d,src,kw){
 const m=C.mon;if(!m||d<=0)return 0;
 kw=kw||{};
-if(Math.random()<(kw.crit||0)+(B.crit||0)+(src==='ti'?0:aff('crit')+gSum('crit'))){d*=1.8;C.crits=(C.crits||0)+1}
+if(Math.random()<(kw.crit||0)+(B.crit||0)+(src==='ti'?0:aff('crit')+gSum('crit'))){d*=1.8;C.crits=(C.crits||0)+1;C.wc=1}
 if(S.demon&&S.sha>=50)d*=1+(B.demonDmg||0);
 d*=1+(B.dmg||0)+(m.boss?(B.bossDmg||0):0);
 if(S.dgRun&&S.demon&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('yinsha'))d*=1.2;
@@ -345,10 +345,10 @@ C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;const base=meleeMax()*.15;if(C.burn){const d=
 if(C.mhp<=0){win(m);return}
 // 近战
 C.pt+=dt;if(C.pt>=PSPD){C.pt-=PSPD;const acc=L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10,ch=clamp(acc/(acc+m.def*.7),.1,.95);
-const k=meleeKw();let tot=0;
+const k=meleeKw();let tot=0;C.wc=0;
 const swing=()=>{if(Math.random()<ch){const d=(1+Math.random()*(meleeMax()-1))*elMult(wEl(),m);tot+=hitMon(d,'ti',k)}};
 swing();if(Math.random()<(k.combo||0)+aff('combo'))swing();if(tot>0)C.zy=Math.min(zyMax(),(C.zy||0)+10+bodyIdx()*2);
-C.lastEl=wEl();if(!gains){C.pAt=performance.now();FX.push({k:'dmg',who:'m',v:tot})}
+C.lastEl=wEl();if(!gains){C.pAt=performance.now();FX.push({k:'dmg',who:'m',v:tot,crit:C.wc})}
 if(C.mhp<=0){win(m);return}}
 // 法术
 const cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(1-(B.cdr||0));
@@ -365,8 +365,11 @@ else d=sp.dmg*(1+L('fa')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.spell||0)+gSum
 if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02;if(sid==='qiansi')d*=1+(B.war||0);if(sid==='shouhou')d*=1+(B.beast||0);if(sid==='lingbao')d*=mpr+.5;if(sid==='zhenshan')d+=maxHp()*.05;
 const kw={...(sp.kw||{})};if(!wu&&(lv>=9||faIdx()>=5))for(const x in ELKW[sp.el])kw[x]=(kw[x]||0)+ELKW[sp.el][x];
 if(wu&&lv>=9)kw.crit=(kw.crit||0)+.1;for(const x of ['burn','freeze','thunder','stun'])if(B['kw_'+x])kw[x]=(kw[x]||0)+B['kw_'+x];
+/* 法术不是必中：法修看炼法与神识，武技看修为与炼体；克制对方五行时更准 */
+C.wc=0;const sAcc=wu?L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10:L('fa')*2+L('shen')+S.bt*10+20,sCh=clamp(sAcc/(sAcc+m.def*.7)+(KE[sp.el]===m.el?.1:0),.15,.95);
+if(Math.random()>=sCh){C.lastEl=sp.el;if(wu&&!gains)C.pAt=performance.now();if(!gains)FX.push({k:'spell',v:0,miss:1,n:sp.n,el:sp.el,id:sid,wu});return}
 HITCAT=wu?'武技':'';let r=hitMon(d,wu?'ti':sp.soul?'shen':'fa',kw);if(wu&&Math.random()<(kw.combo||0))r+=hitMon(d*.6,'ti',kw);HITCAT='';
-C.lastEl=sp.el;if(wu&&!gains)C.pAt=performance.now();if(!gains)FX.push({k:'spell',v:r,n:sp.n,el:sp.el,id:sid,wu})});
+C.lastEl=sp.el;if(wu&&!gains)C.pAt=performance.now();if(!gains)FX.push({k:'spell',v:r,n:sp.n,el:sp.el,id:sid,wu,crit:C.wc})});
 if(C.mhp<=0){win(m);return}
 // 符
 if(S.fuA&&has(S.fuA)){C.ft+=dt;if(C.ft>=6&&S.mp>=5){C.ft=0;S.mp-=5;const it=ITEMS[S.fuA];add(S.fuA,-1);S.st.fuUsed++;

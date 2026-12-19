@@ -2,9 +2,16 @@
    规则：天地页（历练、秘境、宗门、洞府）点进去就切换舞台；其余页面舞台跟着「正在做的事」走。 */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 /* 人物外观跟着装备走：法衣决定衣色与纹饰，兵器决定手中/背上的兵刃，品质与本命带光 */
-function look(){const w=eqG('weapon'),a=eqG('armor'),wb=w&&GEAR[w.b],ab=a&&GEAR[a.b];
-return {robe:ab?ab.c:'#e8f1f4',trim:S.demon?'#b3261e':ab?(a.q>=2?QC[a.q]:'#2f8f7a'):'#2f8f7a',atier:ab?ab.tier:0,akey:a?a.b:'',
+function look(){const w=eqG('weapon'),a=eqG('armor'),wb=w&&GEAR[w.b],ab=a&&GEAR[a.b],hd=eqG('head'),bk=eqG('back'),sc=typeof curSect==='function'&&inSect()?curSect().c:'#2f8f7a';
+const yb=SLOTS.some(sl=>{const g=eqG(sl);return g&&GEAR[g.b].yb});
+return {hc:hd?GEAR[hd.b].c:'',hq:hd?hd.q:0,cape:bk?GEAR[bk.b].c:'',yb,sect:sc,robe:ab?ab.c:'#e8f1f4',trim:S.demon?'#b3261e':ab?(a.q>=2?QC[a.q]:sc):sc,atier:ab?ab.tier:0,akey:a?a.b:'',
 wkey:w?w.b:'',wc:wb?wb.c:'',wq:w?w.q:0,wtier:wb?wb.tier:0,bm:!!(w&&S.benming===w.u),banner:w&&w.b==='hunfan'}}
+/* 发冠：没戴就是一根金簪；戴了换成冠，品质高的带光 */
+function crownSvg(L,y){if(!L.hc)return `<path d="M-7 ${y}h14" stroke="#f2b632" stroke-width="2"/>`;return `${L.hq>=2?`<path d="M-8 ${y+2}l2-8 3 4 3-7 3 7 3-4 2 8z" fill="none" stroke="${QC[L.hq]}" stroke-width="3" opacity=".4"/>`:''}<path d="M-8 ${y+2}l2-8 3 4 3-7 3 7 3-4 2 8z" fill="${L.hc}" stroke="#0005" stroke-width=".6"/>`}
+/* 披风：画在身后 */
+function capeSvg(L,top,w=18){return L.cape?`<path d="M-9 ${top+3}Q-${w+2} ${top/2}-${w+3} 0H${w+3}Q${w+2} ${top/2} 9 ${top+3}z" fill="${L.cape}"/><path d="M-9 ${top+3}Q-${w+2} ${top/2}-${w+3} 0" stroke="#0003" stroke-width="2" fill="none"/>`:''}
+/* 穿着妖宝：一圈橙色妖气 */
+const ybAura=(L,cy)=>L.yb?`<ellipse class="yba" cx="0" cy="${cy}" rx="22" ry="34" fill="none" stroke="#ff9a3a" stroke-width="2" opacity=".5" stroke-dasharray="4 6"/>`:'';
 function robeExtra(L,top){let h='';if(L.atier>=2)h+=`<path d="M-15 ${top+4}h-6l3 8h5zM15 ${top+4}h6l-3 8h-5z" fill="${L.trim}"/>`;
 if(L.akey==='xingyi')h+=[[-6,top+14],[5,top+24],[-3,top+34],[7,top+40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#ffe07a"/>`).join('');
 if(L.akey==='bingcan')h+=`<path d="M-12 ${top+44}h24" stroke="#bfe8ff" stroke-width="2" opacity=".8"/>`;return h}
@@ -14,9 +21,9 @@ const len=34+L.wtier*7,glow=L.wq>=2?`<path d="M6 0H${len}" stroke="${QC[L.wq]}" 
 const body=L.banner?`<path d="M0 0H${len+6}" stroke="#4a2a1a" stroke-width="4"/><path d="M${len-14} 0l18 2v26l-9-6-9 6z" fill="${L.wc}" transform="rotate(90 ${len-14} 0) translate(0 -10)"/><circle cx="${len+6}" cy="0" r="4" fill="#e2483a"/>`
 :`${bm}${glow}<path d="M10 -2.5H${len}l6 2.5-6 2.5H10z" fill="${L.wc}" stroke="#fff6" stroke-width=".8"/><path d="M10 -6v12" stroke="#c9a640" stroke-width="3"/><path d="M0 0H10" stroke="#6a4a2a" stroke-width="5"/>`;
 return held?body:`<g transform="translate(-10 -50) rotate(62) scale(.8)">${body}</g>`}
-function hero(held){const L=look();return `${held?'':weaponSvg(L,false)}<path d="M-14 0l4-46h20l4 46z" fill="${L.robe}"/><path d="M-2 -46l-3 46M2 -46l3 46" stroke="${L.trim}" stroke-width="3"/>${robeExtra(L,-46)}<circle cx="0" cy="-58" r="11" fill="#f1c9a5"/><path d="M-11 -58c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/><circle cx="0" cy="-72" r="5" fill="#1d1d24"/><path d="M-7 -73h14" stroke="#f2b632" stroke-width="2"/><circle cx="4" cy="-58" r="1.4" fill="#222"/>`}
-function crouch(){const L=look();return `<path d="M-16 0c0-10 4-30 14-32h12c8 4 10 22 8 32z" fill="${L.robe}"/><path d="M0 -32l-2 32" stroke="${L.trim}" stroke-width="3"/><circle cx="6" cy="-42" r="11" fill="#f1c9a5"/><path d="M-5 -42c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/><circle cx="6" cy="-56" r="5" fill="#1d1d24"/><path d="M-1 -57h14" stroke="#f2b632" stroke-width="2"/><circle cx="10" cy="-42" r="1.4" fill="#222"/>`}
-const SITTER=c=>{const L=look(),t=L.akey?L.trim:c;return `${aura()}${weaponSvg(L,false).replace('translate(-10 -50)','translate(-14 -44)')}<path d="M-30 0c6-10 18-14 30-14s24 4 30 14z" fill="${L.akey?L.robe:'#d6e6ea'}" opacity="${L.akey?.85:1}"/><path d="M-20 -4c0-24 9-38 20-38s20 14 20 38z" fill="${L.robe}"/><path d="M0 -42l-6 36M0 -42l6 36" stroke="${t}" stroke-width="3"/>${robeExtra(L,-42)}<circle cx="0" cy="-52" r="11" fill="#f1c9a5"/><path d="M-11 -52c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/><circle cx="0" cy="-66" r="5" fill="#1d1d24"/><path d="M-7 -67h14" stroke="#f2b632" stroke-width="2"/><path d="M-5 -51q2 2 4 0M1 -51q2 2 4 0" stroke="#222" stroke-width="1.3" fill="none"/>`};
+function hero(held){const L=look();return `${ybAura(L,-36)}${capeSvg(L,-46)}${held?'':weaponSvg(L,false)}<path d="M-14 0l4-46h20l4 46z" fill="${L.robe}"/><path d="M-2 -46l-3 46M2 -46l3 46" stroke="${L.trim}" stroke-width="3"/>${robeExtra(L,-46)}<circle cx="0" cy="-58" r="11" fill="#f1c9a5"/><path d="M-11 -58c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/><circle cx="0" cy="-72" r="5" fill="#1d1d24"/>${crownSvg(L,-73)}<circle cx="4" cy="-58" r="1.4" fill="#222"/>`}
+function crouch(){const L=look();return `${capeSvg(L,-32,16)}<path d="M-16 0c0-10 4-30 14-32h12c8 4 10 22 8 32z" fill="${L.robe}"/><path d="M0 -32l-2 32" stroke="${L.trim}" stroke-width="3"/><circle cx="6" cy="-42" r="11" fill="#f1c9a5"/><path d="M-5 -42c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/><circle cx="6" cy="-56" r="5" fill="#1d1d24"/><g transform="translate(6 0)">${crownSvg(L,-57)}</g><circle cx="10" cy="-42" r="1.4" fill="#222"/>`}
+const SITTER=c=>{const L=look(),t=L.akey?L.trim:c;return `${aura()}${ybAura(L,-30)}${capeSvg(L,-42,20)}${weaponSvg(L,false).replace('translate(-10 -50)','translate(-14 -44)')}<path d="M-30 0c6-10 18-14 30-14s24 4 30 14z" fill="${L.akey?L.robe:'#d6e6ea'}" opacity="${L.akey?.85:1}"/><path d="M-20 -4c0-24 9-38 20-38s20 14 20 38z" fill="${L.robe}"/><path d="M0 -42l-6 36M0 -42l6 36" stroke="${t}" stroke-width="3"/>${robeExtra(L,-42)}<circle cx="0" cy="-52" r="11" fill="#f1c9a5"/><path d="M-11 -52c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/><circle cx="0" cy="-66" r="5" fill="#1d1d24"/>${crownSvg(L,-67)}<path d="M-5 -51q2 2 4 0M1 -51q2 2 4 0" stroke="#222" stroke-width="1.3" fill="none"/>`};
 const MINI=c=>`<path d="M-7 0l2-22h10l2 22z" fill="${c}"/><circle cx="0" cy="-28" r="6" fill="#f1c9a5"/><path d="M-6 -29c0-8 12-8 12 0z" fill="#1d1d24"/>`;
 const ELHEX={金:'#ffe07a',木:'#7fcf7a',水:'#9cc8ff',火:'#ff8a3a',土:'#d9b07a',魂:'#c890ff'};
 const MAPBG=[['#0e2b2c','#17423f'],['#2a1a22','#4a2a30'],['#2a1010','#4f1d14'],['#0c1e2e','#1d3d58'],['#120a22','#2a1648']];
@@ -51,9 +58,15 @@ function btCutscene(){const n=REALMS[S.bt].n;const d=document.createElement('div
 const GRC=[['#1f5550','#2f8f7a'],['#1f4658','#3a7a9a'],['#4a2626','#a0583a'],['#1c2046','#5a4ab0'],['#4a3a1a','#a07a20']];
 const ground=()=>{const g=GRC[Math.min(S.bt,4)];return `<rect y="176" width="640" height="44" fill="${g[0]}"/><path d="M0 176h640" stroke="${g[1]}" stroke-width="2"/>`};
 /* ---- 背景劳作：灵兽、傀儡在一旁干活 ---- */
-function workers(){const ws=[];S.beasts.filter(b=>b.role&&b.role.startsWith('work')).slice(0,2).forEach(b=>ws.push(`<g transform="scale(.5)">${sprBody(MONM[b.sp])}</g>`));
-S.pups.filter(p=>p.job&&p.kind!=='avatar').slice(0,2).forEach(p=>ws.push(`<g><rect x="-8" y="-30" width="16" height="14" rx="3" fill="#b9874a"/><rect x="-10" y="-16" width="20" height="16" rx="3" fill="#9a7040"/><circle cx="0" cy="-23" r="2.4" fill="#d0303a"/></g>`));
-const xs=[40,96,548,604];return ws.map((w,i)=>`<g id="wk${i}" data-x="${xs[i]}" transform="translate(${xs[i]} 176)"><g transform="translate(${i<2?-14:-14} ${ws[i].includes('scale(.5)')?-34:0})">${w}</g></g>`).join('')}
+function workers(){const ws=[];const jobIc=p=>{const a=p.job&&ALLACT[p.job.id||p.job];return a&&SK[a.sk]?`<g transform="translate(-7 -62) scale(.6)">${icon(SK[a.sk].ic,SK[a.sk].c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`:''};
+S.beasts.filter(b=>b.role&&b.role.startsWith('work')).slice(0,2).forEach(b=>ws.push(`<g transform="scale(.5)">${sprBody(MONM[b.sp])}</g>`));
+S.pups.filter(p=>p.job&&p.kind!=='avatar').slice(0,3).forEach(p=>{
+if(p.kind==='dz'){const c=typeof curSect==='function'&&inSect()?curSect().c:'#2f8f7a';ws.push(`<g transform="translate(14 0)">${MINI('#e8f1f4')}<path d="M-1 -22l-1 22M1 -22l1 22" stroke="${c}" stroke-width="2"/>${jobIc(p)}</g>`)}
+else if(p.kind==='yy'){ws.push(`<g transform="translate(14 0)" opacity=".75"><ellipse cx="0" cy="-16" rx="14" ry="22" fill="#ffd76a" opacity=".25"/>${MINI('#ffe9a8')}<path d="M-5 -35h10" stroke="#f2b632" stroke-width="2"/>${jobIc(p)}</g>`)}
+else ws.push(`<g><rect x="-8" y="-30" width="16" height="14" rx="3" fill="#b9874a"/><rect x="-10" y="-16" width="20" height="16" rx="3" fill="#9a7040"/><circle cx="0" cy="-23" r="2.4" fill="#d0303a"/><g transform="translate(14 8)">${jobIc(p)}</g></g>`)});
+/* 出战的灵兽平时跟在身边 */
+const fb=S.beasts.find(b=>b.role==='fight');const W=ws.slice(0,5);const xs=[40,96,548,604,152];if(fb){W.push(`<g transform="scale(.42)">${sprBody(MONM[fb.sp])}</g>`);xs[W.length-1]=262}
+return W.map((w,i)=>`<g id="wk${i}" data-x="${xs[i]}" transform="translate(${xs[i]} 176)"><g transform="translate(-14 ${w.includes('scale(.5)')?-34:w.includes('scale(.42)')?-28:0})">${w}</g></g>`).join('')}
 /* ---- 洞府随品阶与设施变化 ---- */
 function dongDeco(){const d=S.dong,g=d.g;let h='';
 if(g>=1)h+=`<path d="M200 176c0-70 50-110 120-110s120 40 120 110" fill="none" stroke="#0b1f20" stroke-width="16" opacity=".8"/>`;
@@ -81,10 +94,20 @@ if(S.act)return S.act.sk;if(SK[S.view])return S.view;return 'cult'}
 function combatBg(){if(S.dgRun){const c=DGBG[S.dgRun.id]||DGBG.luoxia;return BG(c[0],c[1],false)+`<g>${Array.from({length:10},(_,i)=>`<circle id="mote${i}" r="${1.5+i%3}" fill="${c[2]}" opacity=".6"/>`).join('')}</g>`}
 const id=S.act&&S.act.id;if(id==='sect_rival'||id==='zongzhu')return `${BG('#0e2b2c','#17423f')}<g fill="#0b1f20">${Array.from({length:26},(_,i)=>`<circle id="cw${i}" cx="${20+i*24}" cy="${150+(i%3)*5}" r="7"/>`).join('')}</g><rect x="90" y="166" width="460" height="12" fill="#7a5232"/>`;
 const mi=MAPS.findIndex(m=>m.mons.includes(id)||m.boss===id);const c=MAPBG[Math.max(0,mi)];return BG(c[0],c[1])}
+/* 昼夜：跟本机时间走 */
+const todPhase=()=>{const h=new Date().getHours();return h>=20||h<5?'night':h<7?'dawn':h>=17?'dusk':'day'};
+function todLayer(){const ph=todPhase();if(ph==='day')return '';if(ph==='night')return `<g class="tod" pointer-events="none"><rect width="640" height="220" fill="#0a1440" opacity=".32"/>${Array.from({length:14},(_,i)=>`<circle class="star" cx="${(i*97)%640}" cy="${8+(i*53)%70}" r="${1+i%2*.6}" fill="#fff" style="animation-delay:${(i*.37)%3}s"/>`).join('')}</g>`;return `<rect class="tod" width="640" height="220" fill="#ff8a3a" opacity=".12" pointer-events="none"/>`}
+/* 历练天气：寒渊下雪、焚天原火星、落霞谷薄雾、天外魔域紫光 */
+function weather(){if(S.dgRun)return '';const id=S.act&&S.act.id,mi=MAPS.findIndex(m=>m.mons.includes(id)||m.boss===id);const W={1:['mist','#ffffff'],2:['ember','#ff7a2a'],3:['snow','#eaf6ff'],4:['ember','#c890ff']}[mi];if(!W)return '';
+if(W[0]==='mist')return `<g class="wx mist" pointer-events="none">${[0,1,2].map(i=>`<ellipse cx="${100+i*220}" cy="${150+i*8}" rx="160" ry="16" fill="#fff" opacity=".08" style="animation-delay:${-i*3}s"/>`).join('')}</g>`;
+return `<g class="wx ${W[0]}" pointer-events="none">${Array.from({length:22},(_,i)=>`<circle cx="${(i*61)%640}" cy="0" r="${W[0]==='snow'?1.6+i%3*.6:1.2+i%2}" fill="${W[1]}" style="animation-delay:${-(i*.53)%6}s;animation-duration:${4+i%5}s"/>`).join('')}</g>`}
+/* 正在服用/炼化的东西，飘在人物前面 */
+function ingrFloat(a){if(!a||!a.in)return '';const i=Object.keys(a.in)[0],it=ITEMS[i];return it?`<g id="ingr" transform="translate(392 112)"><circle r="14" fill="${it.c}" opacity=".18"/><g transform="translate(-10 -10) scale(.84)">${icon(it.ic,it.c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`:''}
+const ALCHF=lv=>lv<20?['#ff8a3a','#ffd23a']:lv<40?['#ff4a2a','#ffb03a']:lv<60?['#3a8aff','#bfe8ff']:lv<80?['#a04aff','#e8c8ff']:['#fff0b0','#ffffff'];
 function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
-const key=[v,S.bt,S.act?S.act.id:'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,S.benming,S.demon,(eqG('weapon')||{}).q,(eqG('armor')||{}).q].join('|');
+const key=[todPhase(),SLOTS.map(sl=>S.eq[sl]||'').join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,S.benming,S.demon,(eqG('weapon')||{}).q,(eqG('armor')||{}).q].join('|');
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
@@ -98,7 +121,7 @@ if(v==='trib'){svg=`<rect width="640" height="220" fill="#0a0c14"/><g id="cloud"
 ${[0,1,2].map(i=>`<path id="lb${i}" d="" stroke="#e6f0ff" stroke-width="3" fill="none" opacity="0"/>`).join('')}<rect id="flash" width="640" height="220" fill="#fff" opacity="0"/><g id="fx"></g>`}
 else if(v==='cult'||v==='shen'){const c=v==='shen'?'#c890ff':'#7fe0c0';svg=`${BG()}<path d="M0 220V180c80-14 160-10 240 0s180 8 260-4 100 0 140 4v40z" fill="#1f5550"/>${dongDeco()}<path d="M230 220l24-44h132l26 44z" fill="#0b1f20"/>${workers()}
 <circle id="aura" cx="320" cy="150" r="40" fill="${c}" opacity=".15"/><circle id="ring" cx="320" cy="150" r="54" fill="none" stroke="${c}" stroke-width="1.5" opacity=".4"/>
-<g id="hero" transform="translate(320 176)">${SITTER(v==='shen'?'#8a5ad0':'#2f8f7a')}</g>
+<g id="hero" transform="translate(320 176)">${SITTER(v==='shen'?'#8a5ad0':'#2f8f7a')}</g>${ingrFloat(actOf(v))}
 <g>${Array.from({length:12},(_,i)=>`<circle id="q${i}" r="${2+i%3}" fill="${i%4===0?'#f2b632':c}"/>`).join('')}</g><g id="fx"></g>`}
 else if(v==='herb'){const col=outCol('herb');svg=`${scenery()}<g transform="translate(400 176)"><path d="M-40 0c10-20 20-24 30-10M40 0c-8-18-20-22-28-8" stroke="#3f8a63" stroke-width="3" fill="none"/></g>
 <path id="beam" d="M352 128L400 140" stroke="${col}" stroke-width="3" opacity=".0" stroke-linecap="round"/>
@@ -140,7 +163,7 @@ else if(id==='fa4')extra=`<ellipse cx="320" cy="186" rx="120" ry="16" fill="#7fb
 else if(id==='fa5')extra=`<g id="cloud">${[220,320,420].map(x=>`<ellipse cx="${x}" cy="22" rx="80" ry="20" fill="#1c2030"/>`).join('')}</g><path id="lb0" d="" stroke="#e6f0ff" stroke-width="3" fill="none"/><rect id="flash" width="640" height="220" fill="#fff" opacity="0"/>`;
 else extra=`<circle id="aura" cx="320" cy="150" r="50" fill="#b3261e" opacity=".2"/>`;
 svg=`${base}${extra}<g id="hero" transform="translate(320 176)">${SITTER('#5a7ad0')}</g><g id="fx"></g>`}
-else if(v==='alch'){const aa=actOf('alch'),pc=aa&&aa.out?ITEMS[Object.keys(aa.out)[0]].c:'#ffd23a';svg=`${scenery()}<g id="flame" transform="translate(320 180)"><path d="M-30 0c0-20 14-26 10-46 14 10 20 22 20 30 4-14 2-20 10-30 8 16 20 26 20 46z" fill="#ff8a3a"/><path d="M-14 0c0-12 8-16 6-28 8 6 12 14 12 18 2-8 2-12 6-18 4 10 10 16 10 28z" fill="#ffd23a"/></g>
+else if(v==='alch'){const aa=actOf('alch'),pc=aa&&aa.out?ITEMS[Object.keys(aa.out)[0]].c:'#ffd23a',fc=ALCHF(aa?aa.lv:1);svg=`${scenery()}<g id="flame" transform="translate(320 180)"><path d="M-30 0c0-20 14-26 10-46 14 10 20 22 20 30 4-14 2-20 10-30 8 16 20 26 20 46z" fill="${fc[0]}"/><path d="M-14 0c0-12 8-16 6-28 8 6 12 14 12 18 2-8 2-12 6-18 4 10 10 16 10 28z" fill="${fc[1]}"/></g>
 <g transform="translate(320 150)"><path d="M-52 -40h104l-10 56h-84z" fill="#b08a4a"/><path d="M-58 -46h116v10h-116z" fill="#8a6a32"/><path d="M-26 -60h52l-6 14h-40z" fill="#8a6a32"/><circle cx="0" cy="-64" r="7" fill="#f2b632"/><path d="M-44 16l-8 22M44 16l8 22" stroke="#6a4a22" stroke-width="6"/></g><circle id="glow" cx="320" cy="100" r="30" fill="${pc}" opacity="0"/><circle id="pill" cx="320" cy="86" r="7" fill="${pc}" opacity="0"/><g id="fx"></g>`}
 else if(v==='fu'){const fa=actOf('fu')||[...ACT.fu].reverse().find(x=>!canDo(x,1))||ACT.fu[1],o=fa.out?Object.keys(fa.out)[0]:'fu_huo',it=ITEMS[o];
 const desk=`<rect x="200" y="140" width="240" height="14" fill="#7a5232"/><path d="M220 154v22M420 154v22" stroke="#5a3a22" stroke-width="6"/>`;
@@ -157,7 +180,7 @@ else if(v==='farm'){syncPlots();const n=Math.min(8,S.farm.length);svg=`${BG()}<r
 else if(v==='yushou'){const b=S.beasts[0];svg=`${scenery()}<g transform="translate(250 176)">${hero()}</g>${b?`<g id="bst" transform="translate(380 176)"><g transform="translate(-40 -84) scale(1.25)">${sprBody(MONM[b.sp])}</g></g>`:''}<g id="fx"></g>`}
 else if(v==='combat'){svg=`${combatBg()}${ground()}<g id="portal" opacity="0" transform="translate(440 130)"><ellipse rx="34" ry="50" fill="none" stroke="${S.dgRun?(DGBG[S.dgRun.id]||DGBG.luoxia)[2]:'#c890ff'}" stroke-width="5"/><ellipse rx="22" ry="34" fill="#0008"/></g><g id="ph" transform="translate(200 176)">${hero(true)}<g id="pw" transform="translate(6 -40) rotate(-35)">${weaponSvg(look(),true)}</g></g><g id="pb" transform="translate(120 176)"></g><g id="mh" transform="translate(440 176)"></g>
 <rect x="160" y="40" width="80" height="6" rx="3" fill="#0008"/><rect id="phb" x="160" y="40" width="80" height="6" rx="3" fill="#e2483a"/><rect x="160" y="49" width="80" height="4" rx="2" fill="#0008"/><rect id="pmb" x="160" y="49" width="80" height="4" rx="2" fill="#7fb8f0"/><rect x="160" y="55" width="80" height="3" rx="1.5" fill="#0008"/><rect id="pzb" x="160" y="55" width="0" height="3" rx="1.5" fill="#f28a3a"/>
-<rect x="400" y="40" width="80" height="6" rx="3" fill="#0008"/><rect id="mhb" x="400" y="40" width="0" height="6" rx="3" fill="#e2483a"/><g id="fx"></g>`;C.shown=undefined;C.shownB=undefined;dgI=S.dgRun?S.dgRun.i:-1}
+<g id="bossv" opacity="0"><rect width="640" height="220" fill="url(#bvg)"/></g><defs><radialGradient id="bvg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#8a0a0a" stop-opacity=".75"/></radialGradient></defs><text id="mnm" x="440" y="68" text-anchor="middle" font-size="12" fill="#fff" stroke="#0009" stroke-width="3" paint-order="stroke"></text><rect x="400" y="40" width="80" height="6" rx="3" fill="#0008"/><rect id="mhb" x="400" y="40" width="0" height="6" rx="3" fill="#e2483a"/><rect x="400" y="49" width="80" height="3" rx="1.5" fill="#0008"/><rect id="mtb" x="400" y="49" width="0" height="3" rx="1.5" fill="#ffb03a"/><g id="fx"></g>`;C.shown=undefined;C.shownB=undefined;dgI=S.dgRun?S.dgRun.i:-1}
 else if(v==='mapidle'){const mi=Math.min(S.bt,4),c=MAPBG[mi];svg=`${BG(c[0],c[1])}${ground()}<g id="hero" transform="translate(300 176)">${hero(true)}<g transform="translate(6 -40) rotate(-60)">${weaponSvg(look(),true)}</g></g><path id="grass" d="M380 176q6-16 12 0q6-18 12 0q6-14 12 0" fill="#3f8a63"/><g id="fx"></g>`}
 else if(v==='dgidle'){svg=`${BG('#120a22','#2a1648')}${ground()}<g transform="translate(420 120)"><ellipse id="pt1" rx="40" ry="58" fill="none" stroke="#c890ff" stroke-width="5"/><ellipse id="pt2" rx="26" ry="40" fill="none" stroke="#7fe0c0" stroke-width="3"/><ellipse rx="22" ry="34" fill="#0009"/></g><g transform="translate(290 176)">${hero()}</g><g id="fx"></g>`}
 else if(v==='sect'){const t=S.meta.town,own=!!(t&&S.sect.own),n=own?Math.min(8,2+Math.floor(t.disc/5)):4,mission=S.sect.missionPay&&S.time<S.sect.mission;
@@ -170,9 +193,11 @@ svg=`<rect width="640" height="220" fill="#0c1716"/><path d="M0 0h640v40c-120 30
 <g transform="translate(320 176)">${SITTER('#2f8f7a')}</g><circle id="aura" cx="320" cy="150" r="40" fill="#7fe0c0" opacity=".12"/>
 ${F.map((f,i)=>{const x=i<5?60+i*48:400+(i-5)*48;return `<g transform="translate(${x} 170)"><circle r="16" fill="#132826" stroke="#2f8f7a"/><g transform="translate(-12 -12) scale(.75)">${icon(f.ic,'#7fd0b8').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><text y="30" font-size="10" fill="#93ada6" text-anchor="middle">${f.n}${d.b[f.id]}</text></g>`}).join('')}
 ${F.length?'':'<text x="320" y="60" font-size="13" fill="#93ada6" text-anchor="middle">洞府空空，去建些设施吧</text>'}<g id="fx"></g>`}
-el.innerHTML=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${svg}</svg><span class="cap">${v==='trib'?'':busy&&(a?a.sk===v:v==='combat')?'正在 · ':busy?'':'空闲 · '}${cap}</span>`;
+if(v==='combat')svg=svg.replace('<g id="fx"></g>',weather()+'<g id="fx"></g>');svg=svg.replace(/<g id="fx"><\/g>(?![\s\S]*<g id="fx">)/,todLayer()+'<g id="fx"></g>');
+el.innerHTML=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${svg}</svg><div class="shud" id="shud" hidden><span id="sht"></span><div class="shb"><i id="shf"></i></div></div><button class="stc" data-stc="1" aria-label="收起场景">${S.meta.stc?'▾':'▴'}</button><span class="cap">${v==='trib'?'':busy&&(a?a.sk===v:v==='combat')?'正在 · ':busy?'':'空闲 · '}${cap}</span>`;
 }
-function spawnText(x,y,txt,col){const st=document.getElementById('stage');if(!st||st.hidden)return;const d=document.createElement('div');d.className='dmg';d.textContent=txt;d.style.color=col;d.style.left=(x/640*100)+'%';d.style.top=(y/220*100)+'%';st.appendChild(d);setTimeout(()=>d.remove(),950)}
+function flashMon(reduce){const mh=document.getElementById('mh');if(!mh||reduce)return;mh.dataset.fl=1;mh.style.filter='brightness(2.2)';setTimeout(()=>{mh.style.filter='';delete mh.dataset.fl},80)}
+function spawnText(x,y,txt,col,cls){const st=document.getElementById('stage');if(!st||st.hidden)return;const d=document.createElement('div');d.className='dmg'+(cls?' '+cls:'');d.textContent=txt;d.style.color=col;d.style.left=(x/640*100)+'%';d.style.top=(y/220*100)+'%';st.appendChild(d);setTimeout(()=>d.remove(),950)}
 function spawnItem(id,x,y){const st=document.getElementById('stage');if(!st||!id)return;let ic=null;if(id.startsWith&&id.startsWith('g:')){const g=GEAR[id.slice(2)];ic=icon(g.slot==='weapon'?'sword':'robe',g.c)}else if(ITEMS[id])ic=icon(ITEMS[id].ic,ITEMS[id].c);if(!ic)return;const d=document.createElement('div');d.className='fly';d.innerHTML=ic;d.style.left=(x/640*100)+'%';d.style.top=(y/220*100)+'%';const r=st.getBoundingClientRect();d.style.setProperty('--fx',(r.width*.92-r.width*x/640)+'px');d.style.setProperty('--fy',(-r.height*y/220)+'px');st.appendChild(d);setTimeout(()=>d.remove(),950)}
 function burst(x,y,col,n=8){const g=document.getElementById('fx');if(!g)return;for(let i=0;i<n;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');const a=Math.random()*Math.PI*2,s=20+Math.random()*30;c.setAttribute('r',2+Math.random()*2.5);c.setAttribute('fill',col);c.setAttribute('cx',x);c.setAttribute('cy',y);c.style.transition='transform .6s ease-out, opacity .6s';g.appendChild(c);requestAnimationFrame(()=>{c.style.transform=`translate(${Math.cos(a)*s}px,${Math.sin(a)*s-10}px)`;c.style.opacity='0'});setTimeout(()=>c.remove(),650)}}
 const setA=(id,attr,val)=>{const e=document.getElementById(id);if(e)e.setAttribute(attr,val)};
@@ -220,21 +245,22 @@ let lastTickAt=performance.now();
 function frame(now){
 requestAnimationFrame(frame);if(typeof smoothBars!=='function')return;smoothBars(now);
 const st=document.getElementById('stage');if(document.hidden||!st||st.hidden)return;
-const reduce=RM.matches;
+const reduce=RM.matches||!!S.meta.rm;
 if(stTrib&&now-stTrib.at>3600){stTrib=null;stKey=''}
 if(stKey==='')stageSync();
 while(FX.length){const f=FX.shift();
 if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync()}continue}
 if(reduce)continue;
-if(f.k==='done'){if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(400,110,'#7fcf7a',10);spawnItem(f.id,400,120)}else if(stScene==='mine')spawnItem(f.id,430,120);else if(stScene==='forge'){spawnItem(f.id,400,110)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(320,90,'#ffd23a',14);spawnItem(f.id,320,80)}else if(stScene==='fu'||stScene==='zhen'||stScene==='kui'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
+if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(a.xp*xpMul(a.sk))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6');if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(400,110,'#7fcf7a',10);spawnItem(f.id,400,120)}else if(stScene==='mine')spawnItem(f.id,430,120);else if(stScene==='forge'){spawnItem(f.id,400,110)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(320,90,'#ffd23a',14);spawnItem(f.id,320,80)}else if(stScene==='fu'||stScene==='zhen'||stScene==='kui'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
 else if(f.k==='item')spawnItem(f.id,380,110);
 else if(f.k==='harvest'&&stScene==='farm'){burst(320,160,'#7fcf7a',12);spawnItem(f.id,320,150)}
 else if(f.k==='burn'&&stScene==='alch'){burst(320,90,'#333',16);spawnText(320,70,'炸炉','#ccc')}
 else if(f.k==='insight')spawnText(320,60,'顿悟','#f2b632');
 else if(stScene==='combat'){
-if(f.k==='dmg'){if(f.who==='m'){spawnText(440,80,f.v?'-'+f.v:'闪避','#ffd23a');if(f.v)burst(440,130,'#ffd23a',5)}else{spawnText(200,80,f.v?'-'+f.v:'闪避','#ff8a8a');if(f.v){st.style.transform='translate(3px,-2px)';setTimeout(()=>st.style.transform='',90)}}}
-else if(f.k==='spell'){const col=f.wu?'#ffe07a':ELHEX[f.el]||'#fff',d=playSpell(f.id,f.wu?'#ffe07a':null);if(SPLM[f.id]&&SPLM[f.id].dodge){spawnText(200,60,f.n,'#bfe8ff');continue}setTimeout(()=>{spawnText(440,60,`${f.n} -${f.v}`,col);burst(440,120,col,10);const mh=document.getElementById('mh');if(mh&&!reduce){mh.style.filter='brightness(1.8)';setTimeout(()=>mh.style.filter='',90)}},d)}
+if(f.k==='dmg'){if(f.who==='m'){if(f.crit&&f.v){spawnText(440,74,'暴击 -'+f.v,'#ff6a3a','big');burst(440,130,'#ff6a3a',12);if(!reduce){st.style.transform='translate(-4px,2px)';setTimeout(()=>st.style.transform='',110)}}else spawnText(440,80,f.v?'-'+f.v:'闪避','#ffd23a');if(f.v){burst(440,130,'#ffd23a',5);flashMon(reduce)}}else{spawnText(200,80,f.v?'-'+f.v:'闪避','#ff8a8a');if(f.v){st.style.transform='translate(3px,-2px)';setTimeout(()=>st.style.transform='',90)}}}
+else if(f.k==='spell'){const col=f.wu?'#ffe07a':ELHEX[f.el]||'#fff',d=playSpell(f.id,f.wu?'#ffe07a':null);if(SPLM[f.id]&&SPLM[f.id].dodge){spawnText(200,60,f.n,'#bfe8ff');continue}if(f.miss){setTimeout(()=>spawnText(440,60,`${f.n} · 未中`,'#9fb8b0'),d);continue}setTimeout(()=>{spawnText(440,60,`${f.crit?'暴击 · ':''}${f.n} -${f.v}`,f.crit?'#ff6a3a':col,f.crit?'big':'');burst(440,120,col,10);const mh=document.getElementById('mh');if(mh&&!reduce){mh.style.filter='brightness(1.8)';setTimeout(()=>mh.style.filter='',90)}},d)}
 else if(f.k==='fu'){const d=playTalisman(f.c||'#d0303a',f.el);setTimeout(()=>{spawnText(440,60,`${f.n} -${f.v}`,'#f2d36b');burst(440,120,f.c||'#f2d36b',10)},d)}
+else if(f.k==='yb'){if(!reduce){const fx=document.getElementById('fx');burst(440,120,'#ff9a3a',24);burst(440,120,'#fff2c0',12)}spawnText(440,50,'妖宝 · '+f.n,'#ff9a3a','big')}
 else if(f.k==='beast'){spawnText(430,100,'-'+f.v,'#ffb03a')}
 else if(f.k==='pup'){spawnText(430,110,'-'+f.v,'#d9b07a')}
 else if(f.k==='txt')spawnText(440,50,f.v,f.c);
@@ -246,8 +272,10 @@ const t=now/1000,act=S.act;
 st.querySelectorAll('.bm').forEach(e=>e.setAttribute('opacity',(.15+.2*Math.sin(t*4)).toFixed(2)));
 let p=0;const active=act&&act.sk===stScene&&act.sk!=='combat';
 if(active){const a=ALLACT[act.id];if(a)p=clamp((S.prog+(now-lastTickAt)/1000)/dur(a),0,1)}
+{const hud=document.getElementById('shud');if(hud){const a=act&&act.sk!=='combat'&&ALLACT[act.id];hud.hidden=!a;if(a){const d=dur(a);document.getElementById('shf').style.width=(p*100).toFixed(1)+'%';const o=a.out&&Object.keys(a.out)[0];const tx=`${a.n||(o?ITEMS[o].n:SK[a.sk].n)} · 还剩 ${Math.max(0,d*(1-p)).toFixed(1)} 秒 · 每次 +${Math.round(a.xp*xpMul(a.sk))} ${a.sk==='cult'?'修为':'经验'}`;const ht=document.getElementById('sht');if(ht.textContent!==tx)ht.textContent=tx}}}
+setA('ingr','transform',`translate(392 ${(112+Math.sin(t*2)*5).toFixed(1)})`);
 // 背景劳作的灵兽与傀儡
-for(let i=0;i<4;i++){const e=document.getElementById('wk'+i);if(e)e.setAttribute('transform',`translate(${+e.dataset.x+Math.sin(t*.8+i)*6} ${176-Math.abs(Math.sin(t*3+i))*4})`)}
+for(let i=0;i<6;i++){const e=document.getElementById('wk'+i);if(e)e.setAttribute('transform',`translate(${+e.dataset.x+Math.sin(t*.8+i)*6} ${176-Math.abs(Math.sin(t*3+i))*4})`)}
 setA('ban','d',`M60 -10h22l${-4+Math.sin(t*3)*2} 8 ${4+Math.sin(t*3)*2} 8h-22z`);
 if(stScene==='trib'){const e=now-stTrib.at;
 setA('cloud','transform',`translate(${Math.sin(t*2)*4} 0)`);
@@ -317,7 +345,7 @@ const mx=((t*30)%760)-60;setA('mar','transform',`translate(${mx.toFixed(1)} 176)
 else if(stScene==='dong'){setA('aura','r',(40+8*Math.sin(t*1.5)).toFixed(1));for(let i=0;i<5;i++)setA('cr'+i,'opacity',(.45+.35*Math.sin(t*2+i)).toFixed(2));setA('rip','rx',(10+((t*12)%34)).toFixed(1));setA('rip','opacity',(1-((t*12)%34)/34).toFixed(2))}
 else if(stScene==='combat'){
 const m=act&&act.sk==='combat'?C.mon:null;
-if(m!==C.shown){C.shown=m;const g=document.getElementById('mh');if(g)g.innerHTML=m?`<g transform="translate(-58 -116) scale(1.8)">${sprBody(m)}</g>`:''}
+if(m!==C.shown){if(C.shown&&!m&&!reduce){burst(440,130,'#fff',14);spawnText(440,100,'斩','#ffe07a')}C.shown=m;const g=document.getElementById('mh');if(g)g.innerHTML=m?`<g class="mspawn" transform="translate(-58 -116) scale(1.8)">${sprBody(m)}</g>`:'';const nm=document.getElementById('mnm');if(nm)nm.textContent=m?(m.boss?'首领 · ':'')+m.n:'';setA('bossv','opacity',m&&m.boss?1:0)}
 setA('portal','opacity',S.dgRun&&!m?(.6+.3*Math.sin(t*6)).toFixed(2):0);setA('portal','transform',`translate(440 130) rotate(${(t*30)%360})`);
 if(S.dgRun&&S.dgRun.i!==dgI){dgI=S.dgRun.i;if(!reduce){spawnText(320,40,`第 ${dgI+1} 关`,(DGBG[S.dgRun.id]||DGBG.luoxia)[2]);burst(440,130,(DGBG[S.dgRun.id]||DGBG.luoxia)[2],16)}const cp=st.querySelector('.cap');if(cp)cp.textContent=`正在 · ${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${dgI+1} 关`}
 for(let i=0;i<10;i++)setA('mote'+i,'cx',((i*67+t*(10+i*3))%660-10).toFixed(1)),setA('mote'+i,'cy',(40+((i*37+t*(6+i))%140)).toFixed(1));
@@ -328,6 +356,7 @@ setA('ph','transform',`translate(${200+lunge(C.pAt,1)} ${176+Math.sin(t*2)*1.5})
 setA('mh','transform',`translate(${440+lunge(C.mAt,-1)} ${176+Math.sin(t*2.4+1)*2})`);
 setA('pb','transform',`translate(120 ${176-Math.abs(Math.sin(t*3))*6})`);
 setA('phb','width',(80*clamp(S.hp/maxHp(),0,1)).toFixed(1));setA('pmb','width',(80*clamp(S.mp/maxMp(),0,1)).toFixed(1));setA('pzb','width',(80*clamp((C.zy||0)/zyMax(),0,1)).toFixed(1));
-setA('mhb','width',m?(80*clamp(C.mhp/m.hp,0,1)).toFixed(1):0)}
+setA('mhb','width',m?(80*clamp(C.mhp/m.hp,0,1)).toFixed(1):0);setA('mtb','width',m?(80*clamp((C.mt||0)/m.spd,0,1)).toFixed(1):0);if(m&&m.boss&&!reduce)setA('bossv','opacity',(.75+.25*Math.sin(t*3)).toFixed(2));
+/* 怪物蓄力：出手前身体发红 */const mh=document.getElementById('mh');if(mh&&m&&!reduce){const w=(C.mt||0)/m.spd;mh.style.filter=w>.8&&!mh.dataset.fl?`drop-shadow(0 0 ${((w-.8)*40).toFixed(0)}px #ff4a3a)`:mh.dataset.fl?mh.style.filter:''}}
 }
 requestAnimationFrame(frame);
