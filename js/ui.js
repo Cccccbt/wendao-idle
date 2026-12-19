@@ -662,9 +662,11 @@ SHOP.forEach(x=>P(src,x[0],{t:`坊市出售 ${fmt(x[2])} 灵石`,go:'shop'}));VA
 DGS.forEach(d=>(d.loot||[]).forEach(l=>P(src,l[0]||l,{t:`${d.n}宝箱`,go:'dg'})));
 SPL.filter(x=>x.src==='book').forEach(x=>{if(x.boss)P(src,'mj_'+x.id,{t:`${MONM[x.boss].n}几率掉落`,go:'combat'});if(x.dg)P(src,'mj_'+x.id,{t:`${DGS.find(d=>d.id===x.dg).n}（首通必得）`,go:'dg'});if(x.demon)P(src,'mj_'+x.id,{t:'入魔时得到',go:'cult'});P(use,'mj_'+x.id,{t:`参悟学会${x.n}`,go:'zs'})});
 SRCIDX={src,use}}
+const GOC={combat:'#e2786a',dg:'#c890ff',sect:'#2f8f7a',dong:'#d9b07a',gf:'#7fd0b8',zs:'#9cc8ff',dao:'#f2b632',life:'#c9a6ff',bank:'#2f8f7a',gear:'#7fd0b8',shop:'#f2b632'};
+function goIc(go){if(SK[go])return icon(SK[go].ic,SK[go].c);const n=NAV.find(e=>e[0]===go);return n&&n[2]?icon(n[2],GOC[go]||'#7fd0b8'):''}
 function whereBlock(id){if(!SRCIDX)buildIdx();const it=ITEMS[id],S1=SRCIDX.src[id]||[],U=SRCIDX.use[id]||[];
 if(it.heal)U.push({t:'战斗中自动服用（斗法配置）',go:'combat'});if(it.fk)U.push({t:'战斗中自动用符（斗法配置）',go:'combat'});if(it.zl)U.push({t:'布阵',go:'zhen'});if(it.use)U.push({t:'储物袋里直接使用',go:'bank'});
-const li=a=>a.slice(0,12).map(x=>`<a href="#" class="wl" data-go="${x.go}">${x.t}</a>`).join('')+(a.length>12?`<span class="tool">等 ${a.length} 处</span>`:'');
+const li=a=>a.slice(0,12).map(x=>`<a href="#" class="wl" data-go="${x.go}">${goIc(x.go)}<span>${x.t}</span></a>`).join('')+(a.length>12?`<span class="tool">等 ${a.length} 处</span>`:'');
 return `<div class="where"><div><p class="k">从哪来</p>${S1.length?li(S1):'<span class="tool">暂无固定来源</span>'}</div><div><p class="k">用在哪</p>${U.length?li(U):'<span class="tool">只能出售</span>'}</div></div>`}
 /* ---------- 成就与统计页 ---------- */
 function vAch(){const MS=S.meta.st,n=achN(),groups=[...new Set(ACH.map(a=>a[0]))];
