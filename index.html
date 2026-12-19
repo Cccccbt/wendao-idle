@@ -57,6 +57,27 @@ button{cursor:pointer}
 .warr{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}.warr span{min-width:118px}.warr .mbar{flex:1;margin:0}.evcard .mbar.a i{background:linear-gradient(90deg,#2f8f7a,#7fe0c0)}.evcard .mbar.b i{background:linear-gradient(90deg,#a8323a,#e0703c)}
 .wvs2{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0}.wrosl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:4px 0 8px}.wros{background:#0003;border:1px solid #fff2;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column}.wros.b{border-color:#c9a14a}.wros small{opacity:.75;font-size:11px}
 .mcn{font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
+
+.rmap{background:#c9b083;border:none;padding:0}
+.rmap .rmn{font-size:14px;font-weight:800;fill:#2e241a;font-family:"Noto Serif SC",serif}
+.rmap .rmn.big{fill:#f6eedc;font-size:15px}
+.rmap .rms{font-size:10.5px;fill:#6a5232}
+.rmap .rms.ok{fill:#2f7a5a;font-weight:700}
+.rmap .rms.lt{fill:#d9c9a0}
+.rmap .rmt{font-size:19px;fill:#2e241a;letter-spacing:3px;font-family:"Ma Shan Zheng","Noto Serif SC",serif}
+.rmap .rmseal{font-size:15px;fill:#b8262a;font-weight:900;font-family:"Ma Shan Zheng","Noto Serif SC",serif}
+.rmap .rmseal.w{fill:#f6eedc;font-size:14px}
+.rmap .rmlg text{font-size:11px;fill:#4a3a28}
+.rmap .wmn.lk{cursor:pointer}
+.rmap .wmn.lk .rmic{filter:grayscale(.85);opacity:.6}
+.rmap .wmn.lk .rmn{fill:#7a6a52}
+.rmap .rmn-g .rmic{transition:transform .2s;transform-box:fill-box;transform-origin:center bottom}
+.rmap .rmn-g:hover .rmic{transform:scale(1.12)}
+.rmap .pulse{animation:wmp 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.rmap .rmflag{animation:rmflag 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:left center}
+@keyframes rmflag{50%{transform:skewY(-6deg) scaleX(.92)}}
+.rmap .rmglow{animation:rmglow 2.2s ease-in-out infinite}
+@keyframes rmglow{50%{opacity:.75}}
 </style>
 </head>
 <body>
@@ -268,12 +289,12 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .mcn{font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
 </style>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden>×</button><div id="mbody"></div><div id="mbtn"></div></div></div>
-<script src="js/art.js?v=0.52.1"></script>
-<script src="js/data.js?v=0.52.1"></script>
-<script src="js/core.js?v=0.52.1"></script>
-<script src="js/stage.js?v=0.52.1"></script>
-<script src="js/ui.js?v=0.52.1"></script>
-<script src="js/main.js?v=0.52.1"></script>
+<script src="js/art.js?v=0.52.2"></script>
+<script src="js/data.js?v=0.52.2"></script>
+<script src="js/core.js?v=0.52.2"></script>
+<script src="js/stage.js?v=0.52.2"></script>
+<script src="js/ui.js?v=0.52.2"></script>
+<script src="js/main.js?v=0.52.2"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
