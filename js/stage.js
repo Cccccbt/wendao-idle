@@ -124,9 +124,9 @@ const piece=kind==='blade'?`<path d="M-34 0h56l10 -3-10-3h-56z" fill="${col}"/><
 :kind==='armor'?`<path d="M-22 -2l6-14h32l6 14-8 2-4-6v8h-20v-8l-4 6z" fill="${col}"/>`
 :kind==='banner'?`<path d="M-30 -2h50" stroke="#5a3a22" stroke-width="3"/><path d="M-26 -2l4-16h30l-4 16z" fill="${col}"/>`
 :kind==='ingot'?'':`<g transform="translate(-14 -24) scale(1.2)">${icon(ic,col).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
-if(kind==='ingot')svg=`${scenery()}<g transform="translate(400 176)"><path d="M-30 0c0-20 10-26 8-40 10 8 14 16 14 22 2-10 2-14 6-22 6 12 14 20 14 40z" fill="#ff8a3a" id="ffl"/><path d="M-34 -40h68l-8 22h-52z" fill="#5c6470"/><ellipse id="melt" cx="0" cy="-40" rx="30" ry="6" fill="#ff8a3a"/></g>
-<g transform="translate(480 176)"><rect x="-26" y="-14" width="52" height="14" fill="#3a3f48"/><rect id="ing" x="-20" y="-12" width="40" height="10" rx="2" fill="${col}" opacity="0"/></g><path id="pour" d="M430 136q24 0 40 26" stroke="#ff8a3a" stroke-width="5" fill="none" opacity="0"/>
-<g id="hero" transform="translate(320 176)">${hero()}<path d="M6 -40l28 -4" stroke="#f1c9a5" stroke-width="6" stroke-linecap="round"/><g id="tongs" transform="translate(34 -44)"><path d="M0 0l40 4" stroke="#4a5260" stroke-width="3"/></g></g><g id="fx"></g>`;
+if(kind==='ingot')svg=`${scenery()}<g transform="translate(400 176)"><ellipse cx="0" cy="-1" rx="26" ry="3" fill="#ff5a1a" opacity=".6"/><path d="M-18 -2l30 -6M-14 -8l30 6" stroke="#5a3a22" stroke-width="4" stroke-linecap="round"/><g id="ffl"><path d="M-20 -4c-4-8 0-14-1-22 6 4 8 9 8 13 1-7 4-12 8-18 4 7 6 12 5 18 2-4 5-7 8-9 2 8 0 14-3 18z" fill="#ff7a2a"/><path d="M-10 -4c-2-6 1-10 1-14 4 4 4 7 4 9 2-4 3-6 6-9 2 6 2 10-1 14z" fill="#ffd36a"/></g><rect x="-38" y="-32" width="9" height="32" rx="1" fill="#4a4f58"/><rect x="29" y="-32" width="9" height="32" rx="1" fill="#4a4f58"/><rect x="-42" y="-34" width="84" height="4" rx="1" fill="#3a3f48"/><path d="M-34 -56h68l-8 22h-52z" fill="#5c6470"/><ellipse id="melt" cx="0" cy="-56" rx="30" ry="6" fill="#ff8a3a"/></g>
+<g transform="translate(480 176)"><rect x="-26" y="-14" width="52" height="14" fill="#3a3f48"/><rect id="ing" x="-20" y="-12" width="40" height="10" rx="2" fill="${col}" opacity="0"/></g><path id="pour" d="M432 121q28 0 46 40" stroke="#ff8a3a" stroke-width="5" fill="none" opacity="0"/>
+<g id="hero" transform="translate(320 176)">${hero()}<path d="M6 -40l28 -4" stroke="#f1c9a5" stroke-width="6" stroke-linecap="round"/><g id="tongs" transform="translate(34 -44)"><path d="M0 0l40 -8" stroke="#4a5260" stroke-width="3"/></g></g><g id="fx"></g>`;
 else svg=`${scenery()}<g transform="translate(400 176)"><path d="M-46 -40h92l-12 14v26h-68v-26z" fill="#3a3f48"/><g id="hot" transform="translate(0 -42)">${piece}</g><rect id="heat" x="-40" y="-56" width="80" height="16" fill="#ff8a3a" opacity="0"/></g>
 <g transform="translate(500 176)"><path d="M-18 0l-4-30h44l-4 30z" fill="#5a6b78"/><ellipse cx="0" cy="-30" rx="22" ry="5" fill="#7fb8f0"/></g><ellipse id="steam" cx="500" cy="120" rx="20" ry="12" fill="#fff" opacity="0"/>
 <g id="hero" transform="translate(330 176)">${hero()}<g id="arm" transform="translate(6 -40) rotate(-20)">${toolSvg('forge',TOOLC[0])}</g></g><g id="fx"></g>`;stForge={kind,col}}
@@ -276,7 +276,7 @@ const ph=active&&!reduce?strikes(p,3,()=>{burst(420,120,'#ffe07a',7)}):.2;
 const y=active?(ph<.65?40-20*(ph/.65):20+80*((ph-.65)/.35)):50+Math.sin(t*1.5)*4;setA('seal','transform',`translate(425 ${y.toFixed(1)}) scale(${active?1.2:1})`);
 setA('tgt','transform',`translate(${410+(active&&ph>.85?Math.sin(now/15)*2:0)} 150)`)}
 else if(stScene==='forge'&&stForge.kind==='ingot'){// 熔矿、倒模、出锭
-setA('ffl','transform',`scale(${(1+Math.sin(t*12)*.05).toFixed(3)})`);setA('melt','fill',active?`hsl(${20+20*p},100%,${50+15*p}%)`:'#a0522d');
+setA('ffl','transform',`scale(${(1+Math.sin(t*12)*.04).toFixed(3)} ${(1+Math.sin(t*9)*.12+(active?.15:0)).toFixed(3)})`);setA('melt','fill',active?`hsl(${20+20*p},100%,${50+15*p}%)`:'#a0522d');
 const pour=active&&p>.55&&p<.85?1:0;setA('pour','opacity',pour);setA('tongs','transform',`translate(34 -44) rotate(${active&&p>.5&&p<.9?-18:0})`);
 setA('ing','opacity',active?clamp((p-.6)/.3,0,1).toFixed(2):.3);if(active&&p>.86&&strikeIdx!==9){strikeIdx=9;burst(480,160,stForge.col,8)}if(active&&p<.5)strikeIdx=-1}
 else if(stScene==='forge'){// 锤三下，火星四溅，最后淬火；砧上是正在炼的那件
