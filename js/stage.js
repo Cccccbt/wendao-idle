@@ -29,7 +29,7 @@ const ELHEX={金:'#ffe07a',木:'#7fcf7a',水:'#9cc8ff',火:'#ff8a3a',土:'#d9b07
 const MAPBG=[['#0e2b2c','#17423f'],['#2a1a22','#4a2a30'],['#2a1010','#4f1d14'],['#0c1e2e','#1d3d58'],['#120a22','#2a1648']];
 const DGBG={luoxia:['#3a1e2a','#7a3a3a','#f2a06a'],wangu:['#161b19','#2e3a33','#c8d0c0'],fentian:['#2a0e0a','#5a1a10','#ff6a2a'],hanyuan:['#0c1e2e','#1f4a66','#bfe8ff'],tianwai:['#0e0820','#2a1648','#c890ff'],zudi:['#0f2a26','#1f5a4a','#7fe0c0'],xuehe:['#1c0406','#4a0c10','#e2483a']};
 const TIANDI=['combat','dg','sect','dong'];
-let stKey='',stScene='',stTrib=null,strikeIdx=-1,lastP=0,dgI=-1,stForge={};
+let stYs='train',stKey='',stScene='',stTrib=null,strikeIdx=-1,lastP=0,dgI=-1,stForge={};
 const FUCH={fu_huo:'火',fu_lei:'雷',fu_wl:'敕',fu_jin:'金',fu_xw:'玄',fu_xing:'行',fu_ling:'灵',fu_hufa:'护',fu_yushou:'御',fu_pojin:'破'};
 const NS='http://www.w3.org/2000/svg';let ANIMS=[];
 
@@ -83,6 +83,7 @@ if(k==='wood')return `<path d="M-4 0H34l8 0-8 3H-4z" fill="#dfe8ee" stroke="${c}
 if(k==='mine')return `<rect x="-16" y="-14" width="32" height="24" rx="3" fill="${c}" stroke="#ffe07a" stroke-width="1.5"/><path d="M-9 -14v-8q9-10 18 0v8" fill="${c}" stroke="#ffe07a" stroke-width="1.5"/><path d="M-10 -4h20M-10 3h20M0 -10v18" stroke="#0007" stroke-width="2"/><rect x="-22" y="-18" width="44" height="32" rx="6" fill="none" stroke="#ffe07a" opacity=".35"/>`;
 return `<circle r="11" fill="#1f3330" stroke="${c}" stroke-width="2.5"/><circle r="6" fill="none" stroke="${c}" opacity=".6"/><path d="M0 -9l2.5 9L0 9l-2.5-9z" fill="${c}"/><circle r="15" fill="${c}" opacity=".15"/>`}
 const actOf=v=>S.act&&S.act.sk===v?ALLACT[S.act.id]:null;
+function outItem(v){const a=actOf(v)||[...(ACT[v]||[])].reverse().find(x=>!canDo(x,1));return a&&a.out?Object.keys(a.out)[0]:''}
 function outCol(v){const a=actOf(v)||[...(ACT[v]||[])].reverse().find(x=>!canDo(x,1));return a&&a.out?ITEMS[Object.keys(a.out)[0]].c:'#888'}
 
 /* ---- 场景选择 ---- */
@@ -107,6 +108,30 @@ const ALCHF=lv=>lv<20?['#ff8a3a','#ffd23a']:lv<40?['#ff4a2a','#ffb03a']:lv<60?['
 /* 炼体各项的画面：举重物、药浴、寒潭、引雷、打木桩、磨皮、火灼、服丹 */
 const TIK={t1:['load','rock','#6c7470'],tx0:['load','ding','#b08a4a'],tx4:['load','rock','#c9a650'],tx8:['load','block','#4a4f58'],tx10:['load','block','#2a3a5a'],tx12:['load','rainbow',''],tx13:['load','rock','#8a6a42'],
 t2:['bath','','#c88a3a'],t6:['bath','','#b3261e'],t5:['bath','','#7a1020'],t3:['pool','',''],t4:['thunder','','#e6f0ff'],tx9:['thunder','','#d8b0ff'],tx1:['post','',''],tx3:['grind','','#b07ae0'],tx7:['grind','','#ffd76a'],tx5:['fire','',''],tx2:['pill','',''],tx6:['pill','',''],tx11:['pill','','']};
+/* 炼法：每项归到五种画面之一，并用所耗材料着色 */
+const FAK={fa1:'fa1',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
+/* 神识：神游类是元神出窍 */
+const ASTRAL=['n4','nx5','nx12'];
+/* 御兽：驯、喂、炼、对练、巡山、操演 */
+const YSK={y1:'train',yx2:'spar',yx5:'patrol',yx10:'pack',yx14:'pack',yx3:'refine',yx4:'refine',yx7:'refine',yx18:'refine'};
+const inCol=a=>a&&a.in?(ITEMS[Object.keys(a.in)[0]]||{}).c:null;
+/* 灵草形态按名字：莲、芝、参、果、花、草 */
+function herbSvg(o,col){const n=(ITEMS[o]||{}).n||'';
+if(/莲/.test(n))return `<ellipse cx="0" cy="-2" rx="30" ry="6" fill="#3a7aa8" opacity=".6"/><ellipse cx="-14" cy="-4" rx="12" ry="4" fill="#3f8a63"/><path d="M0 -8c-12-4-16-16-10-26 4 8 8 12 10 14 2-2 6-6 10-14 6 10 2 22-10 26z" fill="${col}"/><path d="M0 -10c-4-8-2-18 0-24 2 6 4 16 0 24z" fill="#fff8"/>`;
+if(/芝|孢/.test(n))return `<path d="M-3 0v-22h6V0z" fill="#e8d8b0"/><path d="M-22 -20c0-16 44-16 44 0z" fill="${col}"/><path d="M-14 -24h28" stroke="#fff5" stroke-width="2"/>`;
+if(/参|还魂/.test(n))return `<path d="M0 0V-30" stroke="#3f8a63" stroke-width="3"/>${[-1,1].map(d=>`<path d="M0 -24c${d*14} -2 ${d*20}-10 ${d*20}-18-${d*10} 0-${d*18} 8-${d*20} 18z" fill="#5fae6a"/>`).join('')}<circle cx="-3" cy="-36" r="4" fill="${col}"/><circle cx="4" cy="-38" r="4" fill="${col}"/><circle cx="0" cy="-43" r="4" fill="${col}"/>`;
+if(/果|提/.test(n))return `<path d="M0 0V-26" stroke="#6a4a2a" stroke-width="4"/><circle cx="0" cy="-38" r="20" fill="#3f8a63"/>${[[-9,-36],[8,-42],[2,-28],[11,-30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="${col}"/>`).join('')}`;
+if(/花/.test(n))return `<path d="M0 0V-30" stroke="#3f8a63" stroke-width="3"/><path d="M0 -12c-14 0-20-9-20-18 11 0 20 7 20 18z" fill="#5fae6a"/>${[0,72,144,216,288].map(r=>`<ellipse cx="0" cy="-48" rx="5" ry="9" fill="${col}" transform="rotate(${r} 0 -40)"/>`).join('')}<circle cx="0" cy="-40" r="5" fill="#ffe07a"/>`;
+return `<path d="M0 0V-34" stroke="#3f8a63" stroke-width="3"/><path d="M0 -12c-14 0-20-9-20-18 11 0 20 7 20 18zM0 -20c14 0 20-9 20-18-11 0-20 7-20 18z" fill="#5fae6a"/><circle cx="0" cy="-40" r="10" fill="${col}"/><circle cx="-3" cy="-43" r="3" fill="#fff9"/>`}
+/* 灵木：竹类画竹子，雷击木焦黑带电，其余是树 */
+function treeSvg(o,col){const n=(ITEMS[o]||{}).n||'';
+if(/竹/.test(n))return [-14,0,14].map((x,k)=>`<path d="M${x} 0V-${110-k*12}" stroke="${col}" stroke-width="7"/>${[30,60,90].map(y=>`<path d="M${x-4} -${y}h8" stroke="#0003" stroke-width="2"/>`).join('')}<path d="M${x} -${90-k*10}l16 -10M${x} -${60-k*6}l-16 -8" stroke="#5fae6a" stroke-width="3"/>`).join('');
+if(/雷击/.test(n))return `<rect x="-10" y="-70" width="20" height="70" fill="#3a2a22"/><circle cx="0" cy="-92" r="30" fill="#2a3a2a"/><path d="M-6 -110l8 14-6 2 8 16" stroke="#e6f0ff" stroke-width="2" fill="none"/>`;
+const big=/建木|扶桑|不死/.test(n);return `<rect x="-${big?14:10}" y="-${big?80:70}" width="${big?28:20}" height="${big?80:70}" fill="#7a5232"/><circle cx="0" cy="-${big?104:92}" r="${big?40:34}" fill="${col}"/><circle cx="-24" cy="-72" r="20" fill="${col}"/><circle cx="24" cy="-74" r="22" fill="${col}"/>${big?`<circle cx="0" cy="-104" r="46" fill="${col}" opacity=".18"/>`:''}`}
+/* 矿：晶、砂、石画晶簇，其余是矿脉 */
+function oreSvg(o,col){const n=(ITEMS[o]||{}).n||'';
+if(/晶|砂|石|壤/.test(n))return [[-4,-26,16],[16,-40,12],[30,-18,10],[6,-8,8]].map(([x,y,h])=>`<path d="M${x} ${y-h}l${h*.45} ${h}-${h*.45} ${h*.6}-${h*.45}-${h*.6}z" fill="${col}" stroke="#fff6" stroke-width=".8"/>`).join('');
+return [[-6,-30,7],[14,-50,6],[22,-14,8],[40,-36,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join('')}
 function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
@@ -122,18 +147,18 @@ if(v==='trib'){svg=`<rect width="640" height="220" fill="#0a0c14"/><g id="cloud"
 <g id="xm" opacity="0">${[230,410].map(x=>`<g transform="translate(${x} 176)" opacity=".7"><path d="M-14 0l4-46h20l4 46z" fill="#2a0a14"/><circle cx="0" cy="-58" r="11" fill="#2a0a14"/><circle cx="-4" cy="-60" r="2" fill="#e2483a"/><circle cx="4" cy="-60" r="2" fill="#e2483a"/></g>`).join('')}</g>
 <g transform="translate(320 176)">${SITTER('#2f8f7a')}</g><circle id="shield" cx="320" cy="146" r="46" fill="none" stroke="#f2b632" stroke-width="2" opacity=".5"/>
 ${[0,1,2].map(i=>`<path id="lb${i}" d="" stroke="#e6f0ff" stroke-width="3" fill="none" opacity="0"/>`).join('')}<rect id="flash" width="640" height="220" fill="#fff" opacity="0"/><g id="fx"></g>`}
-else if(v==='cult'||v==='shen'){const c=v==='shen'?'#c890ff':'#7fe0c0';svg=`${BG()}<path d="M0 220V180c80-14 160-10 240 0s180 8 260-4 100 0 140 4v40z" fill="#1f5550"/>${dongDeco()}<path d="M230 220l24-44h132l26 44z" fill="#0b1f20"/>${workers()}
+else if(v==='cult'||v==='shen'){const ia=actOf(v),c=inCol(ia)||(ia&&ia.demon?'#c0303a':v==='shen'?'#c890ff':'#7fe0c0'),astral=v==='shen'&&ia&&ASTRAL.includes(ia.id);svg=`${BG()}<path d="M0 220V180c80-14 160-10 240 0s180 8 260-4 100 0 140 4v40z" fill="#1f5550"/>${dongDeco()}<path d="M230 220l24-44h132l26 44z" fill="#0b1f20"/>${workers()}
 <circle id="aura" cx="320" cy="150" r="40" fill="${c}" opacity=".15"/><circle id="ring" cx="320" cy="150" r="54" fill="none" stroke="${c}" stroke-width="1.5" opacity=".4"/>
-<g id="hero" transform="translate(320 176)">${SITTER(v==='shen'?'#8a5ad0':'#2f8f7a')}</g>${ingrFloat(actOf(v))}
+<g id="hero" transform="translate(320 176)">${SITTER(v==='shen'?'#8a5ad0':'#2f8f7a')}</g>${ingrFloat(ia)}${astral?`<g id="astral" opacity=".55"><g transform="scale(1.4)">${MINI('#e0c8ff')}</g></g>`:''}
 <g>${Array.from({length:12},(_,i)=>`<circle id="q${i}" r="${2+i%3}" fill="${i%4===0?'#f2b632':c}"/>`).join('')}</g><g id="fx"></g>`}
 else if(v==='herb'){const col=outCol('herb');svg=`${scenery()}<g transform="translate(400 176)"><path d="M-40 0c10-20 20-24 30-10M40 0c-8-18-20-22-28-8" stroke="#3f8a63" stroke-width="3" fill="none"/></g>
 <path id="beam" d="M352 128L400 140" stroke="${col}" stroke-width="3" opacity=".0" stroke-linecap="round"/>
-<g id="herb" transform="translate(400 176)"><circle cx="0" cy="-40" r="16" fill="${col}" opacity=".18"/><path d="M0 0V-34" stroke="#3f8a63" stroke-width="3"/><path d="M0 -12c-14 0-20-9-20-18 11 0 20 7 20 18zM0 -20c14 0 20-9 20-18-11 0-20 7-20 18z" fill="#5fae6a"/><circle cx="0" cy="-40" r="10" fill="${col}"/><circle cx="-3" cy="-43" r="3" fill="#fff9"/></g>
+<g id="herb" transform="translate(400 176)"><circle cx="0" cy="-40" r="16" fill="${col}" opacity=".18"/>${herbSvg(outItem('herb'),col)}</g>
 <g id="hero" transform="translate(320 176)">${hero(true)}<g id="arm" transform="translate(30 -48)">${toolSvg('herb',TOOLC[S.tools.herb||0])}</g></g><g id="fx"></g>`}
-else if(v==='wood'){const col=outCol('wood');svg=`${scenery()}<g id="tgt" transform="translate(440 176)"><rect x="-10" y="-70" width="20" height="70" fill="#7a5232"/><circle cx="0" cy="-92" r="34" fill="${col}"/><circle cx="-24" cy="-72" r="20" fill="${col}"/><circle cx="24" cy="-74" r="22" fill="${col}"/></g><path d="M428 176h24" stroke="#5a3a22" stroke-width="6"/>
+else if(v==='wood'){const col=outCol('wood');svg=`${scenery()}<g id="tgt" transform="translate(440 176)">${treeSvg(outItem('wood'),col)}</g><path d="M428 176h24" stroke="#5a3a22" stroke-width="6"/>
 <g id="hero" transform="translate(320 176)">${hero(true)}<path d="M14 -50l8 -10" stroke="#f1c9a5" stroke-width="4" stroke-linecap="round"/></g><g id="fsw" transform="translate(360 100)">${toolSvg('wood',TOOLC[S.tools.wood||0])}</g><g id="fx"></g>`}
 else if(v==='mine'){const col=outCol('mine');svg=`${BG('#0c1414','#1a2422')}<path d="M380 176l20-120 80-30 60 20 100 0v130z" fill="#3a403e"/><path d="M400 56l80-30 60 20" stroke="#fff2" stroke-width="2" fill="none"/>${ground()}${workers()}
-<g id="tgt" transform="translate(410 150)">${[[-6,-30,7],[14,-50,6],[22,-14,8],[40,-36,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`).join('')}</g>
+<g id="tgt" transform="translate(410 150)">${oreSvg(outItem('mine'),col)}</g>
 <g id="hero" transform="translate(320 176)">${hero(true)}<path d="M8 -56l4 -16" stroke="#f1c9a5" stroke-width="4" stroke-linecap="round"/></g><g id="seal" transform="translate(425 60)">${toolSvg('mine',TOOLC[S.tools.mine||0])}</g><g id="fx"></g>`}
 else if(v==='ti'){const id=a&&a.sk==='ti'?a.id:'t1',K=TIK[id]||TIK.t1,kind=K[0],col=K[2];
 if(kind==='load'){const obj=K[1]==='ding'?`<path d="M-30 -106h60l-6 28h-48z" fill="${col}"/><path d="M-38 -112h76v7h-76z" fill="#7a5a2a"/><path d="M-20 -78l-5 10M20 -78l5 10" stroke="${col}" stroke-width="5"/><circle cx="0" cy="-92" r="5" fill="#f2d36b"/>`
@@ -164,16 +189,16 @@ if(kind==='ingot')svg=`${scenery()}<g transform="translate(400 176)"><ellipse cx
 else svg=`${scenery()}<g transform="translate(400 176)"><path d="M-46 -40h92l-12 14v26h-68v-26z" fill="#3a3f48"/><g id="hot" transform="translate(0 -42)">${piece}</g><rect id="heat" x="-40" y="-56" width="80" height="16" fill="#ff8a3a" opacity="0"/></g>
 <g transform="translate(500 176)"><path d="M-18 0l-4-30h44l-4 30z" fill="#5a6b78"/><ellipse cx="0" cy="-30" rx="22" ry="5" fill="#7fb8f0"/></g><ellipse id="steam" cx="500" cy="120" rx="20" ry="12" fill="#fff" opacity="0"/>
 <g id="hero" transform="translate(330 176)">${hero()}<g id="arm" transform="translate(6 -40) rotate(-20)">${toolSvg('forge',TOOLC[0])}</g></g><g id="fx"></g>`;stForge={kind,col}}
-else if(v==='fa'){const id=a&&a.sk==='fa'?a.id:'fa1',C5=['#ffe07a','#7fcf7a','#9cc8ff','#ff8a3a','#d9b07a'];
+else if(v==='fa'){const fa0=a&&a.sk==='fa'?a:null,id=FAK[fa0?fa0.id:'fa1']||'fa1',tc=inCol(fa0),C5=['#ffe07a','#7fcf7a','#9cc8ff','#ff8a3a','#d9b07a'];
 const base=`${BG('#101a2a','#1b2c40')}<path d="M0 220V180c80-14 160-10 240 0s180 8 260-4 100 0 140 4v40z" fill="#1f5550"/>${workers()}`;
 let extra='';
-if(id==='fa1')extra=`<g id="mand" transform="translate(320 120)" opacity=".5">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M0 -46q8 20 0 34q-8-14 0-34z" fill="#c890ff" transform="rotate(${i*45})"/>`).join('')}<circle r="14" fill="none" stroke="#f2b632" stroke-width="2"/></g>`;
-else if(id==='fa2')extra=`<g>${Array.from({length:10},(_,i)=>`<circle id="dr${i}" r="4" fill="#9cc8ff"/>`).join('')}</g><circle id="core" cx="320" cy="132" r="6" fill="#bfe8ff"/>`;
+if(id==='fa1')extra=`<g id="mand" transform="translate(320 120)" opacity=".5">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M0 -46q8 20 0 34q-8-14 0-34z" fill="${tc||'#c890ff'}" transform="rotate(${i*45})"/>`).join('')}<circle r="14" fill="none" stroke="#f2b632" stroke-width="2"/></g>`;
+else if(id==='fa2')extra=`<g>${Array.from({length:10},(_,i)=>`<circle id="dr${i}" r="4" fill="${tc||'#9cc8ff'}"/>`).join('')}</g><circle id="core" cx="320" cy="132" r="6" fill="#bfe8ff"/>`;
 else if(id==='fa3')extra=`<g>${C5.map((c,i)=>`<circle id="eo${i}" r="9" fill="${c}"/>`).join('')}</g>`;
 else if(id==='fa4')extra=`<ellipse cx="320" cy="186" rx="120" ry="16" fill="#7fb8f0" opacity=".6"/><ellipse id="rip" cx="320" cy="186" rx="10" ry="2" fill="none" stroke="#e0f4ff" stroke-width="1.5"/><g id="veins" opacity=".7"><path d="M320 150v-30M306 150l-14-18M334 150l14-18" stroke="#9cc8ff" stroke-width="2" fill="none"/></g>`;
 else if(id==='fa5')extra=`<g id="cloud">${[220,320,420].map(x=>`<ellipse cx="${x}" cy="22" rx="80" ry="20" fill="#1c2030"/>`).join('')}</g><path id="lb0" d="" stroke="#e6f0ff" stroke-width="3" fill="none"/><rect id="flash" width="640" height="220" fill="#fff" opacity="0"/>`;
 else extra=`<circle id="aura" cx="320" cy="150" r="50" fill="#b3261e" opacity=".2"/>`;
-svg=`${base}${extra}<g id="hero" transform="translate(320 176)">${SITTER('#5a7ad0')}</g><g id="fx"></g>`}
+svg=`${base}${extra}<g id="hero" transform="translate(320 176)">${SITTER('#5a7ad0')}</g>${ingrFloat(fa0)}<g id="fx"></g>`}
 else if(v==='alch'){const aa=actOf('alch'),pc=aa&&aa.out?ITEMS[Object.keys(aa.out)[0]].c:'#ffd23a',fc=ALCHF(aa?aa.lv:1);svg=`${scenery()}<g id="flame" transform="translate(320 180)"><path d="M-30 0c0-20 14-26 10-46 14 10 20 22 20 30 4-14 2-20 10-30 8 16 20 26 20 46z" fill="${fc[0]}"/><path d="M-14 0c0-12 8-16 6-28 8 6 12 14 12 18 2-8 2-12 6-18 4 10 10 16 10 28z" fill="${fc[1]}"/></g>
 <g transform="translate(320 150)"><path d="M-52 -40h104l-10 56h-84z" fill="#b08a4a"/><path d="M-58 -46h116v10h-116z" fill="#8a6a32"/><path d="M-26 -60h52l-6 14h-40z" fill="#8a6a32"/><circle cx="0" cy="-64" r="7" fill="#f2b632"/><path d="M-44 16l-8 22M44 16l8 22" stroke="#6a4a22" stroke-width="6"/></g><circle id="glow" cx="320" cy="100" r="30" fill="${pc}" opacity="0"/><circle id="pill" cx="320" cy="86" r="7" fill="${pc}" opacity="0"/><g id="fx"></g>`}
 else if(v==='fu'){const fa=actOf('fu')||[...ACT.fu].reverse().find(x=>!canDo(x,1))||ACT.fu[1],o=fa.out?Object.keys(fa.out)[0]:'fu_huo',it=ITEMS[o];
@@ -186,9 +211,13 @@ svg=`${scenery()}${desk}<g transform="translate(320 104)"><rect x="-32" y="-46" 
 <path id="tail" d="M-14 30q14 8 28 0M0 26v14" stroke="${ink}" stroke-width="2" fill="none" stroke-dasharray="80" stroke-dashoffset="80"/></g>
 <g id="brush" transform="translate(340 80)"><path d="M0 0l20-40" stroke="#5a3a22" stroke-width="4"/><path d="M0 0l-3 6 6 0z" fill="#1a1a1a"/></g><circle id="seal" cx="320" cy="104" r="40" fill="${it.c}" opacity="0"/><g id="fx"></g>`}}
 else if(v==='zhen'){const za=actOf('zhen'),zc=za&&za.out?ITEMS[Object.keys(za.out)[0]].c:'#c890ff';svg=`${BG('#160f26','#251a3d')}<ellipse cx="320" cy="180" rx="200" ry="34" fill="#0b0716"/><g transform="translate(320 180) scale(1 .3)"><circle id="zc1" r="150" fill="none" stroke="${zc}" stroke-width="5" stroke-dasharray="943" stroke-dashoffset="943"/><circle id="zc2" r="100" fill="none" stroke="#7fe0c0" stroke-width="4" stroke-dasharray="629" stroke-dashoffset="629"/><path id="zc3" d="M0 -150L130 75H-130Z M0 150L130 -75H-130Z" fill="none" stroke="#f2b632" stroke-width="4" stroke-dasharray="1600" stroke-dashoffset="1600"/></g><g transform="translate(320 150)">${SITTER('#8a5ad0')}</g><g id="fx"></g>`}
-else if(v==='kui'){svg=`${scenery()}<rect x="250" y="150" width="140" height="10" fill="#7a5232"/><g transform="translate(320 150)"><rect id="kp1" x="-12" y="-70" width="24" height="20" rx="4" fill="#b9874a" opacity=".2"/><rect id="kp2" x="-16" y="-48" width="32" height="30" rx="4" fill="#b9874a" opacity=".2"/><path id="kp3" d="M-16 -44l-14 20M16 -44l14 20M-8 -18l-4 18M8 -18l4 18" stroke="#5c6470" stroke-width="6" stroke-linecap="round" opacity=".2"/><circle id="kp4" cx="0" cy="-34" r="5" fill="#d0303a" opacity=".2"/></g><g id="fx"></g>`}
+else if(v==='kui'){const ka=actOf('kui'),kc=ka&&ka.pup?(ka.pup.corpse?'#5a7a5a':['#b9874a','#b9874a','#7a8290','#a8e4ff','#ffd76a','#f2b632'][ka.pup.tier]):'#b9874a';svg=`${scenery()}<rect x="250" y="150" width="140" height="10" fill="#7a5232"/><g transform="translate(320 150)"><rect id="kp1" x="-12" y="-70" width="24" height="20" rx="4" fill="${kc}" opacity=".2"/><rect id="kp2" x="-16" y="-48" width="32" height="30" rx="4" fill="${kc}" opacity=".2"/><path id="kp3" d="M-16 -44l-14 20M16 -44l14 20M-8 -18l-4 18M8 -18l4 18" stroke="#5c6470" stroke-width="6" stroke-linecap="round" opacity=".2"/><circle id="kp4" cx="0" cy="-34" r="5" fill="#d0303a" opacity=".2"/></g><g id="fx"></g>`}
 else if(v==='farm'){syncPlots();const n=Math.min(8,S.farm.length);svg=`${BG()}<rect y="150" width="640" height="70" fill="#5a3a22"/>${S.farm.slice(0,n).map((p,i)=>{const x=60+i*(520/Math.max(1,n-1||1));return `<g transform="translate(${n===1?320:x} 190)"><ellipse rx="30" ry="8" fill="#3a2414"/><g id="crop${i}"></g></g>`}).join('')}<g id="fx"></g>`}
-else if(v==='yushou'){const b=S.beasts[0];svg=`${scenery()}<g transform="translate(250 176)">${hero()}</g>${b?`<g id="bst" transform="translate(380 176)"><g transform="translate(-40 -84) scale(1.25)">${sprBody(MONM[b.sp])}</g></g>`:''}<g id="fx"></g>`}
+else if(v==='yushou'){const b=S.beasts[0],ya=actOf('yushou'),yk=ya?(YSK[ya.id]||(ya.in?'feed':'train')):'train',spr=b?sprBody(MONM[b.sp]):'',bm=x=>`<g transform="translate(-40 -84) scale(1.25)">${x}</g>`;
+let ex='';if(yk==='feed'&&ya){const it=ITEMS[Object.keys(ya.in)[0]];ex=`<g transform="translate(338 176)"><path d="M-18 -10h36l-5 10h-26z" fill="#8a6a42"/><g transform="translate(-9 -24) scale(.75)">${icon(it.ic,it.c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`}
+else if(yk==='refine')ex=`<circle id="bring" cx="380" cy="130" r="50" fill="none" stroke="${inCol(ya)||'#c890ff'}" stroke-width="3" opacity=".5"/>`;
+const pack=yk==='pack'?S.beasts.slice(1,3).map((x,k)=>`<g id="bp${k}" transform="translate(${470+k*60} 176)"><g transform="translate(-24 -50) scale(.75)">${sprBody(MONM[x.sp])}</g></g>`).join(''):'';
+svg=`${scenery()}<g id="hero" transform="translate(250 176)">${hero()}${yk==='train'?'<path id="yarm" d="M8 -44l18 -16" stroke="#f1c9a5" stroke-width="5" stroke-linecap="round"/>':''}</g>${ex}${b?`<g id="bst" transform="translate(380 176)"><g id="bsf">${bm(spr)}</g></g>`:''}${pack}${yk==='refine'?ingrFloat(ya).replace('translate(392 112)','translate(380 60)'):''}<g id="fx"></g>`;stYs=yk}
 else if(v==='combat'){svg=`${combatBg()}${ground()}<g id="portal" opacity="0" transform="translate(440 130)"><ellipse rx="34" ry="50" fill="none" stroke="${S.dgRun?(DGBG[S.dgRun.id]||DGBG.luoxia)[2]:'#c890ff'}" stroke-width="5"/><ellipse rx="22" ry="34" fill="#0008"/></g><g id="ph" transform="translate(200 176)">${hero(true)}<g id="pw" transform="translate(6 -40) rotate(-35)">${weaponSvg(look(),true)}</g></g><g id="pb" transform="translate(120 176)"></g><ellipse id="mglow" cx="440" cy="128" rx="62" ry="58" fill="#ff4a3a" opacity="0"/><g id="mh" transform="translate(440 176)"></g>
 <rect x="160" y="40" width="80" height="6" rx="3" fill="#0008"/><rect id="phb" x="160" y="40" width="80" height="6" rx="3" fill="#e2483a"/><rect x="160" y="49" width="80" height="4" rx="2" fill="#0008"/><rect id="pmb" x="160" y="49" width="80" height="4" rx="2" fill="#7fb8f0"/><rect x="160" y="55" width="80" height="3" rx="1.5" fill="#0008"/><rect id="pzb" x="160" y="55" width="0" height="3" rx="1.5" fill="#f28a3a"/>
 <g id="bossv" opacity="0"><rect width="640" height="220" fill="url(#bvg)"/></g><defs><radialGradient id="bvg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#8a0a0a" stop-opacity=".75"/></radialGradient></defs><text id="mnm" x="440" y="68" text-anchor="middle" font-size="12" fill="#fff" stroke="#0009" stroke-width="3" paint-order="stroke"></text><rect x="400" y="40" width="80" height="6" rx="3" fill="#0008"/><rect id="mhb" x="400" y="40" width="0" height="6" rx="3" fill="#e2483a"/><rect x="400" y="49" width="80" height="3" rx="1.5" fill="#0008"/><rect id="mtb" x="400" y="49" width="0" height="3" rx="1.5" fill="#ffb03a"/><g id="fx"></g>`;C.shown=undefined;C.shownB=undefined;dgI=S.dgRun?S.dgRun.i:-1}
@@ -285,7 +314,7 @@ st.querySelectorAll('.bm').forEach(e=>e.setAttribute('opacity',(.15+.2*Math.sin(
 let p=0;const active=act&&act.sk===stScene&&act.sk!=='combat';
 if(active){const a=ALLACT[act.id];if(a)p=clamp((S.prog+(now-lastTickAt)/1000)/dur(a),0,1)}
 {const hud=document.getElementById('shud');if(hud){const a=act&&act.sk!=='combat'&&ALLACT[act.id];hud.hidden=!a;if(a){const d=dur(a);document.getElementById('shf').style.width=(p*100).toFixed(1)+'%';const o=a.out&&Object.keys(a.out)[0];const tx=`${a.n||(o?ITEMS[o].n:SK[a.sk].n)} · 还剩 ${Math.max(0,d*(1-p)).toFixed(1)} 秒 · 每次 +${Math.round(a.xp*xpMul(a.sk))} ${a.sk==='cult'?'修为':'经验'}`;const ht=document.getElementById('sht');if(ht.textContent!==tx)ht.textContent=tx}}}
-setA('ingr','transform',`translate(392 ${(112+Math.sin(t*2)*5).toFixed(1)})`);
+if(stScene!=='yushou')setA('ingr','transform',`translate(392 ${(112+Math.sin(t*2)*5).toFixed(1)})`);setA('astral','transform',`translate(320 ${(96+Math.sin(t*1.2)*10).toFixed(1)})`);
 // 背景劳作的灵兽与傀儡
 for(let i=0;i<6;i++){const e=document.getElementById('wk'+i);if(e)e.setAttribute('transform',`translate(${+e.dataset.x+Math.sin(t*.8+i)*6} ${176-Math.abs(Math.sin(t*3+i))*4})`)}
 setA('ban','d',`M60 -10h22l${-4+Math.sin(t*3)*2} 8 ${4+Math.sin(t*3)*2} 8h-22z`);
@@ -332,7 +361,7 @@ else if(kind==='grind'){const sp=active?2.4:.6;for(let k=0;k<4;k++){const an=t*s
 else if(kind==='fire'){for(let k=0;k<3;k++)setA('fl'+k,'transform',`translate(${320+(k-1)*34} 178) scale(${(1+Math.sin(t*9+k)*.08).toFixed(3)} ${(1+(active?.25:0)+Math.sin(t*7+k*2)*.14).toFixed(3)})`);setA('fglow','opacity',(active?.22+.12*Math.sin(t*6):.1).toFixed(2))}
 else if(kind==='pill'){setA('pring','r',(46+(active?p*14:0)+Math.sin(t*2)*2).toFixed(1));setA('pring','opacity',(active?.6-.4*p:.25).toFixed(2))}
 else{for(let i=0;i<4;i++){setA('st'+i,'opacity',(.2+.3*Math.sin(t*2+i)).toFixed(2));setA('st'+i,'transform',`translate(0 ${(-((t*14+i*7)%20)).toFixed(1)})`)}setA('hero','transform',`translate(0 ${((kind==='pool'?-8:-36)+Math.sin(t*1.5)*2).toFixed(1)})`)}}
-else if(stScene==='fa'){const id=act&&act.sk==='fa'?act.id:'fa1',sp=active?1:.3;
+else if(stScene==='fa'){const id=FAK[act&&act.sk==='fa'?act.id:'fa1']||'fa1',sp=active?1:.3;
 if(id==='fa1'){setA('mand','transform',`translate(320 120) rotate(${(t*20*sp)%360}) scale(${(1+.1*Math.sin(t*2)).toFixed(2)})`);setA('mand','opacity',(active?.35+.4*p:.25).toFixed(2))}
 else if(id==='fa2'){for(let i=0;i<10;i++){const f=((t*.4*sp)+i/10)%1,a=i*.63+t*.5,r=120*(1-f);setA('dr'+i,'cx',(320+Math.cos(a)*r).toFixed(1));setA('dr'+i,'cy',(132+Math.sin(a)*r*.5).toFixed(1));setA('dr'+i,'opacity',(f<.1?f*10:1).toFixed(2))}setA('core','r',(6+(active?p*8:0)).toFixed(1))}
 else if(id==='fa3'){for(let i=0;i<5;i++){const a=t*sp*1.2+i*1.2566;setA('eo'+i,'cx',(320+Math.cos(a)*80).toFixed(1));setA('eo'+i,'cy',(120+Math.sin(a)*30).toFixed(1));setA('eo'+i,'r',(7+2*Math.sin(t*3+i)).toFixed(1))}}
@@ -351,7 +380,13 @@ const bx=q<.2?296+28*Math.sin(q*30):q<.75?300+Math.sin(q*40)*16:310,by=q<.2?70+q
 else if(stScene==='zhen'){const q=active?p:0;setA('zc1','stroke-dashoffset',(943*(1-clamp(q*3,0,1))).toFixed(0));setA('zc2','stroke-dashoffset',(629*(1-clamp(q*3-1,0,1))).toFixed(0));setA('zc3','stroke-dashoffset',(1600*(1-clamp(q*3-2,0,1))).toFixed(0))}
 else if(stScene==='kui'){const q=active?p:0;['kp1','kp2','kp3','kp4'].forEach((id,i)=>setA(id,'opacity',(.2+.8*clamp(q*4-i,0,1)).toFixed(2)))}
 else if(stScene==='farm'){S.farm.slice(0,8).forEach((pl,i)=>{const g=document.getElementById('crop'+i);if(!g)return;if(!pl.seed){g.innerHTML='';return}const c=CROPS[pl.seed],f=clamp(pl.t/c.t,0,1),h=6+40*f,col=ITEMS[c.out].c;g.innerHTML=`<path d="M0 0V${-h}" stroke="#3f8a63" stroke-width="3"/><path d="M0 ${-h*.4}c-10 0-14-6-14-12 8 0 14 5 14 12zM0 ${-h*.6}c10 0 14-6 14-12-8 0-14 5-14 12z" fill="#5fae6a"/>${f>=1?`<circle cx="0" cy="${-h-6}" r="8" fill="${col}"/>`:''}`})}
-else if(stScene==='yushou'){setA('bst','transform',`translate(380 ${176-Math.abs(Math.sin(t*3))*(active?16:6)})`)}
+else if(stScene==='yushou'){const k=stYs;
+if(k==='feed'){const d=active?Math.max(0,Math.sin(t*5))*10:0;setA('bst','transform',`translate(${380-d*.6} ${176+d*.4}) rotate(${(-d*.8).toFixed(1)})`)}
+else if(k==='spar'){const ph=active&&!reduce?strikes(p,4,()=>burst(315,130,'#ffd76a',6)):.2;const L1=ph>.55&&ph<.85?Math.sin((ph-.55)/.3*Math.PI):0;setA('hero','transform',`translate(${250+L1*30} 176)`);setA('bst','transform',`translate(${380-(ph<.5?Math.sin(ph/.5*Math.PI)*36:0)} 176)`)}
+else if(k==='patrol'){const x=380+Math.sin(t*(active?.9:.4))*150,dir=Math.cos(t*(active?.9:.4))>0?1:-1;setA('bst','transform',`translate(${x.toFixed(1)} ${176-Math.abs(Math.sin(t*6))*4})`);setA('bsf','transform',`scale(${-dir} 1)`)}
+else if(k==='pack'){const j=active?12:4;setA('bst','transform',`translate(380 ${176-Math.abs(Math.sin(t*4))*j})`);for(let i=0;i<2;i++)setA('bp'+i,'transform',`translate(${470+i*60} ${176-Math.abs(Math.sin(t*4+1+i))*j})`)}
+else if(k==='refine'){setA('bst','transform',`translate(380 ${176-Math.sin(t*1.5)*4})`);setA('bring','r',(50+(active?p*16:0)+Math.sin(t*3)*3).toFixed(1));setA('bring','opacity',(active?.7-.5*p:.3).toFixed(2));setA('ingr','transform',`translate(380 ${(60+(active?p*50:0)).toFixed(1)})`)}
+else{setA('bst','transform',`translate(380 ${176-Math.abs(Math.sin(t*3))*(active?16:6)})`);setA('yarm','d',`M8 -44l18 ${(-16-Math.sin(t*4)*8).toFixed(1)}`)}}
 else if(stScene==='mapidle'){setA('hero','transform',`translate(${300+Math.sin(t*.7)*30} 176)`);setA('grass','transform',`skewX(${(Math.sin(t*2)*6).toFixed(1)})`)}
 else if(stScene==='dgidle'){setA('pt1','transform',`rotate(${(t*40)%360})`);setA('pt2','transform',`rotate(${(-t*60)%360})`);setA('pt1','rx',(40+Math.sin(t*2)*3).toFixed(1))}
 else if(stScene==='sect'){const own=S.sect.own&&S.meta.town;
