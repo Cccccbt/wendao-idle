@@ -189,13 +189,16 @@ const gName=g=>`${QN[g.q]}·${GEAR[g.b].n}`;
 
 /* ---------- 动作 ---------- */
 function stop(){S.act=null;S.prog=0;C.mon=null;S.dgRun=null;dirty=true;force=true}
-function canDo(a,noMat){if(a.demon&&!S.demon)return '仅魔修可用';if(!gateOk(a.sk))return `需${REALMS[GATE[a.sk]].n}境界`;if(a.shen&&L('shen')<a.shen)return `需神识 ${a.shen} 级感应`;if(SK[a.sk].req&&S.bt<SK[a.sk].req)return `需${REALMS[SK[a.sk].req].n}境界`;if(a.req&&S.bt<a.req)return `需${REALMS[a.req].n}境界`;if(L(a.sk)<a.lv)return `需要${SK[a.sk].n} ${a.lv} 级`;if(a.tool&&S.tools[a.tool.sk]>=a.tool.t)return '已拥有';if(a.sk==='yushou'&&!S.beasts.length)return '需要至少一只灵兽';if(a.dong&&!S.dong.b[a.dong])return '需要洞府灵泉';if(a.in&&!noMat)for(const k in a.in)if(!has(k,a.in[k]))return `缺少${ITEMS[k].n}`;if(a.blood&&S.sha<10)return '煞气不足（需 10）';return ''}
+/* 修为圆满时，耗材的修炼动作默认不再进行（玉简里可改） */
+const capStop=()=>S.xp.cult>=cultCap()&&!S.meta.capGo;
+function canDo(a,noMat){if(a.sk==='cult'&&a.in&&capStop())return '修为已圆满，不再耗材';if(a.demon&&!S.demon)return '仅魔修可用';if(!gateOk(a.sk))return `需${REALMS[GATE[a.sk]].n}境界`;if(a.shen&&L('shen')<a.shen)return `需神识 ${a.shen} 级感应`;if(SK[a.sk].req&&S.bt<SK[a.sk].req)return `需${REALMS[SK[a.sk].req].n}境界`;if(a.req&&S.bt<a.req)return `需${REALMS[a.req].n}境界`;if(L(a.sk)<a.lv)return `需要${SK[a.sk].n} ${a.lv} 级`;if(a.tool&&S.tools[a.tool.sk]>=a.tool.t)return '已拥有';if(a.sk==='yushou'&&!S.beasts.length)return '需要至少一只灵兽';if(a.dong&&!S.dong.b[a.dong])return '需要洞府灵泉';if(a.in&&!noMat)for(const k in a.in)if(!has(k,a.in[k]))return `缺少${ITEMS[k].n}`;if(a.blood&&S.sha<10)return '煞气不足（需 10）';return ''}
 function start(id){const a=ALLACT[id];if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
 function useLife(){if(!S.zl.length)return;S.zl.forEach(z=>z.ch--);const gone=S.zl.filter(z=>z.ch<=0);if(gone.length){S.zl=S.zl.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽，阵法消散`,'warn'));recalc();force=true}}
 function useWar(){if(!S.zc.length)return;S.zc.forEach(z=>z.ch--);const gone=S.zc.filter(z=>z.ch<=0);if(gone.length){S.zc=S.zc.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽`,'warn'));recalc();force=true}}
 function complete(a,w){if(a.sk==='alch'&&Math.random()<.0008)tryAwaken('火');
 const W=!!w;
 if(a.blood){if(S.sha<10){if(!W){log('煞气不足，无法血炼','warn');stop()}return false}S.sha-=10;gainXp('cult',80*(1+S.bt*1.5)*(W?.5:1));if(!W)FX.push({k:'done',sk:'cult'});return true}
+if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');S.queue.length?nextInQueue():stop()}else w.job=null;return false}
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');stop()}else w.job=null;return false}
 for(const i in a.in)add(i,-a.in[i])}
 S.mast[a.id]=(S.mast[a.id]||0)+1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
@@ -220,7 +223,11 @@ if(!W){useLife();if(!gains)FX.push({k:'done',id:got,sk:a.sk})}
 dirty=true;return true}
 function addSha(n){if(n>0)n*=Math.max(0,1+(B.sha||0))*(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('yinsha')?2:1);S.sha=clamp(S.sha+n,0,100)}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
-function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight'})}
+function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight'});if(!gains)gfOffer(id)}
+/* 新功法：对应槽位空着就问一句要不要装上（有弹窗开着就等它关掉） */
+function gfOffer(id,tries=0){const g=GFM[id],arr=S.gfe[g.slot];if(!arr||gfEquipped().includes(id))return;const ix=arr.indexOf(null);if(ix<0)return;
+if(!$('#modal').hidden){if(tries<240)setTimeout(()=>gfOffer(id,tries+1),500);return}
+modal(`<h3>习得《${g.n}》</h3><p>你的${SLOTN[g.slot]}槽还空着，现在装上吗？</p><ul class="tl"><li>${fxText(g.a)}</li><li>常驻：${fxText(g.p)}</li></ul><p class="tool">以后可以在「功法」页或斗法配置里更换。</p>`,()=>{if(S.gfe[g.slot][ix]==null)setSlot('gf:'+g.slot,ix,id);force=dirty=true},'装上','以后再说')}
 function useItem(id){
 const it=ITEMS[id];if(!it||!has(id))return;
 if(it.use==='buff'){add(id,-1);S.buffs[it.bf]=(S.buffs[it.bf]||0)+it.sec;recalc();log(`使用了${it.n}`,'good')}
@@ -473,6 +480,15 @@ function sanGong(){const lo=S.bt?XPT[REALMS[S.bt-1].cap]:0;S.xp.cult=lo;S.demon=
 /* ---------- 突破与渡劫 ---------- */
 function checks(){const c=S.xp.cult>=cultCap();if(S.bt>=4)return [];return [{t:`修为达到${REALMS[S.bt].n}大圆满`,ok:c}]}
 const btChance=()=>Math.min(.98,.75+(B.bt||0)+S.dun+(S.root.length===1||isHundun()?.1:0));
+/* 天劫：各项减免相乘，再减法衣防御，雷伤最少保留一成五；护身符每道最多挡一半 */
+const TFLOOR=.15;
+function tribCtx(usePill){const pill=['zhuji','jinyuan','ningying','huashen'][S.bt];if(usePill==null)usePill=has(pill);const sf=Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='def'&&has(k)).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0]||null;
+return {usePill,useZ:has('z_hufa'),sf,shield:sf?Math.round(ITEMS[sf].pw*(1+L('fu')*.02)*(1+(B.fu||0))):0,war:S.pups.some(p=>p.fight)}}
+function tribMul(c){return (1-redT())*(c.useZ?.7:1)*(c.usePill?.85:1)*(1-Math.min(.5,B.trib||0))*(c.war?.8:1)}
+function tribDmg(i,c,r){const TB=TRIB[S.bt],raw=TB.base*TB.g**i*r;return Math.max(raw*TFLOOR,raw*tribMul(c)-Math.min(aDef()*2,raw*.25))}
+/* 渡劫预估：按平均与最坏雷势各算一遍 */
+function tribEst(){const TB=TRIB[S.bt];if(!TB)return null;const c=tribCtx(),run=r=>{let sh=c.shield,t=0;const per=[];for(let i=0;i<TB.n;i++){let d=tribDmg(i,c,r);const a=Math.min(sh,Math.floor(d*.5));sh-=a;d=Math.round(d-a);per.push(d);t+=d}return {t,per}};
+const avg=run(1),worst=run(1.2),hp=maxHp();return {c,hp,avg,worst,n:TB.n,mul:tribMul(c),lv:worst.t<hp?'稳':avg.t<hp?'险':'危'}}
 function breakthrough(){
 const cs=checks();if(!cs.length||!cs.every(c=>c.ok))return;
 const pill=['zhuji','jinyuan','ningying','huashen'][S.bt],next=REALMS[S.bt+1];
@@ -480,9 +496,9 @@ const usePill=has(pill);if(usePill)add(pill,-1);const useHf=S.bt<2&&has('fu_hufa
 if(S.bt<2&&Math.random()>=btChance()+(usePill?.15:0)+(useHf?.05:0)){S.xp.cult=Math.floor(S.xp.cult*.9);S.hp=Math.max(1,Math.round(maxHp()*.3));log('冲关失败，灵力逆冲，修为倒退。','warn');modal(`<h3>冲关失败</h3><p>灵力逆冲，修为倒退一成，身受轻伤。</p><p class="tool">服下${ITEMS[pill].n}可提高成功率，备护法符再加一些。</p>`);return}
 let extra='',tribAnim=false;const tm=f=>tribAnim&&!RM.matches?setTimeout(()=>{f();force=dirty=true},3600):f();
 if(S.bt>=2){
-const useZ=has('z_hufa');if(useZ)add('z_hufa',-1);let shield=0;const sf=Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='def'&&has(k)).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0]||null;if(sf){add(sf,-1);shield=Math.round(ITEMS[sf].pw*(1+L('fu')*.02)*(1+(B.fu||0)))}
-const TB=TRIB[S.bt];let hp=maxHp();const lines=[];const war=S.pups.some(p=>p.fight);
-for(let i=0;i<TB.n&&hp>0;i++){let d=TB.base*TB.g**i*(.8+Math.random()*.4)*(1-redT())*(useZ?.7:1)*(usePill?.85:1)*(1-(B.trib||0))-aDef()*2;if(war)d*=.8;d=Math.max(1,Math.round(d));if(shield>0){const a=Math.min(shield,d);shield-=a;d-=a}hp-=d;lines.push(`<li>第 ${i+1} 道天雷：-${d}${hp>0?`，余 ${hp}`:''}</li>`)}
+const c=tribCtx(usePill);if(c.useZ)add('z_hufa',-1);if(c.sf)add(c.sf,-1);let shield=c.shield;
+const TB=TRIB[S.bt];let hp=maxHp();const lines=[];
+for(let i=0;i<TB.n&&hp>0;i++){let d=tribDmg(i,c,.8+Math.random()*.4);const a=Math.min(shield,Math.floor(d*.5));shield-=a;d=Math.max(1,Math.round(d-a));hp-=d;lines.push(`<li>第 ${i+1} 道天雷：-${d}${a?`（护身符挡下 ${a}）`:''}${hp>0?`，余 ${hp}`:''}</li>`)}
 if(S.demon){const ok=L('shen')*2+rnd(0,40)>=S.sha+20;lines.push(`<li>心魔劫：${ok?'你守住了神识':'心魔吞噬了你的神识'}</li>`);if(!ok)hp=0}
 FX.push({k:'trib',ok:hp>0,xm:S.demon});tribAnim=true;if(hp>0){S.meta.st.trib++;if(Math.random()<.4)tryAwaken('金')}
 if(hp<=0){S.hp=1;log(`渡${next.n}劫失败，身受重伤。`,'warn');tm(()=>modal(`<h3>渡劫失败</h3><ul>${lines.join('')}</ul><p>提高炼体、法衣、灵泉，备好护法阵与护身符，或参悟《渡厄真经》《金刚诀》。${S.demon?'魔修还需神识压住煞气。':''}</p>`));return}
@@ -491,7 +507,7 @@ extra=`<p>劫云压顶：</p><ul>${lines.join('')}</ul>`;
 const fb=S.beasts.find(b=>b.role==='fight'&&b.tier>=2&&b.br!=='雷劫');if(fb){fb.br='雷劫';S.meta.codex.forms[fb.sp+':雷劫']=1;extra+=`<p>${MONM[fb.sp].n}陪你扛过天劫，蜕变为「雷劫」形态！</p>`}}
 const sc=rootScore(usePill);S.bt++;const gx=setGrade(sc);S.dun=0;capLogged=false;S.hp=maxHp();S.mp=maxMp();
 if(S.bt===3){if(S.demon)S.meta.mo=true;else S.meta.zheng=true}
-const okHtml=(`<h3>${S.bt>=3?'渡劫成功':'突破成功'}</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p>新地图「${MAPS[S.bt].n}」已开放。${S.bt===1||S.bt===2||S.bt===4?'法术栏位 +1。':''}${(()=>{const u=Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k]));return u.length?`新解锁：${u.join('、')}。`:''})()}${S.bt===4?'法术栏位 +1；炼成身外化身的配方已开放。':''}</p>${gx}`);tm(()=>modal(okHtml));
+const okHtml=(`<h3>${S.bt>=3?'渡劫成功':'突破成功'}</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p>新地图「${MAPS[S.bt].n}」已开放。法术栏位 +1（共 ${spellSlots()} 格）。${(()=>{const u=Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k]));return u.length?`新解锁：${u.join('、')}。`:''})()}${S.bt===4?'炼成身外化身的配方已开放。':''}</p>${gx}`);tm(()=>modal(okHtml));
 log(`突破成功，晋入${next.n}！`,'good');FX.push({k:'bt'});recalc();checkDao()}
 
 /* ---------- 道果 ---------- */

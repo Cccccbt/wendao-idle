@@ -19,7 +19,7 @@ if(!S.dead){if(dt>5)offline(dt,dt>60);else{for(let i=0;i<TSPD&&!S.dead;i++){tick
 if(S.dead&&!render.deadShown){render.deadShown=1;force=true;dirty=true}
 if(!S.dead)render.deadShown=0;
 lastTickAt=performance.now();
-if(dirty&&!PDOWN)render();fast();
+const ae=document.activeElement,typing=ae&&(ae.tagName==='TEXTAREA'||ae.tagName==='INPUT'&&/^(text|number|search)$/.test(ae.type))&&ae.closest&&ae.closest('#view');if(dirty&&!PDOWN&&!typing)render();fast();
 saveT+=dt;if(saveT>5){saveT=0;save()}
 },100);
 addEventListener('pagehide',save);
