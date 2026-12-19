@@ -28,13 +28,13 @@ for(const c of cats){if(f!=='all'&&f!==c)continue;h+=`${f==='all'?`<h4 class="ca
 function actCard(a){
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0];
 const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.tool.t]}:a.gear?{n:GEAR[a.gear].n,ic:GEAR[a.gear].slot==='weapon'?'sword':'robe',c:GEAR[a.gear].c}:a.pup?{n:a.pup.kind==='avatar'?'身外化身':(a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')),ic:'puppet',c:['#b9874a','#b9874a','#5c6470','#a8e4ff','#ffd76a','#f2b632'][a.pup.tier]}:o?ITEMS[o]:{n:a.n,ic:SK[k].ic,c:SK[k].c};
-const ins=a.in?`<span class="ins">${Object.entries(a.in).map(([i,n])=>`<span class="${has(i,n)?'':'no'}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${n} ${ITEMS[i].n}（${fmt(S.bank[i]||0)}）</span>`).join('')}</span>`:'';
-const ex='',fxl=actFx(a,o);
+const ins=a.in?`<span class="ins"><small class="insh">消耗 · 可做 ${fmt(Math.min(...Object.entries(a.in).map(([i,n])=>Math.floor((S.bank[i]||0)/n))))} 次</small>${Object.entries(a.in).map(([i,n])=>`<span class="${has(i,n)?'':'no'}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>已有 ${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
+const ex='',fxl=actFx(a,o);const owned=a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 
 const unit=k==='cult'?'修为':'经验';
 const tag=a.demon?'<span class="demon">魔道</span>':'';
 const btn=`<button class="card ${on?'on':''} ${a.demon?'dm':''}" data-start="${a.id}" ${why&&!on?'disabled':''}>
-<span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${tag}</b>${a.d?`<span class="meta">${a.d}</span>`:''}
+<span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${tag}${owned!==null?`<i class="own" title="已有">${owned}</i>`:''}</b>${a.d?`<span class="meta">${a.d}</span>`:''}
 ${fxl?`<span class="afx">${fxl}</span>`:''}${why?`<span class="req">${why}</span>`:''}<span class="meta">${dur(a).toFixed(2)} 秒 · ${a.blood?'以煞化修为':Math.round(a.xp*xpMul(k))+' '+unit}${ex}</span>
 ${ins}${a.tool||a.pup?'':`<span class="mast">熟练度 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
