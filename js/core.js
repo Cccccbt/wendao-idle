@@ -776,7 +776,7 @@ force=true;return {ch}}
 function warKill(m){const t=S.meta.town,M=t.march;if(!M||M.out)return;const k=WARSEQ[M.seq];M.kills.push(m.n);
 if(k==='b'){M.hpB=0;log(`你阵斩${m.n}，敌阵大溃！`,'good');marchEnd(true);return}
 const cut=M.hpBm*WARHIT[k];M.hpB=Math.max(1,M.hpB-cut);if(!gains)FX.push({k:'txt',who:'m',v:`敌阵 -${fmt(cut)}`,c:'#ffd23a'});
-M.seq++;S.act.id=warMonId(M.vid,WARSEQ[M.seq]);log(`斩${m.n}，敌方兵力 -${fmt(cut)}。下一个：${MONM[S.act.id].n}`,'good')}
+M.seq++;S.act.id=warMonId(M.vid,WARSEQ[M.seq]);force=true;log(`斩${m.n}，敌方兵力 -${fmt(cut)}。下一个：${MONM[S.act.id].n}`,'good')}
 /* 你倒下或离阵 */
 function warOut(fell){const t=S.meta&&S.meta.town,M=t&&t.march;if(!M||M.mode!=='self'||M.out)return;M.out=fell?2:1;if(fell){M.hpA=Math.max(1,M.hpA-M.hpAm*.2);log('宗主重伤退阵，弟子士气大挫（我方兵力 -20%）','warn')}else log('你离开了战阵，弟子们继续苦战','warn');force=true}
 function marchEnd(win){const t=S.meta.town,M=t.march,V=RIVALS.find(x=>x.id===M.vid),wf=warFighting();t.march=null;if(wf)stop();

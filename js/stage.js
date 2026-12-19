@@ -296,7 +296,7 @@ return 300}
 function playTalisman(c,el){anim(520,`<g><rect x="-9" y="-14" width="18" height="28" fill="#f2d36b" stroke="#c9a640"/><path d="M0 -9v18M-5 -4h10" stroke="${c}" stroke-width="2"/></g>`,(f,g)=>{const ff=sub(f,0,.85);tr(g,HX+(MX-HX)*ff,HY-50*Math.sin(ff*Math.PI),ff*720,1);g.setAttribute('opacity',f<.88?1:0)});return 450}
 let lastTickAt=performance.now();
 function frame(now){
-requestAnimationFrame(frame);if(typeof smoothBars!=='function')return;smoothBars(now);
+requestAnimationFrame(frame);if(typeof smoothBars!=='function')return;smoothBars(now);if(typeof marchLive==='function')marchLive();
 const st=document.getElementById('stage');if(document.hidden||!st||st.hidden)return;
 const reduce=RM.matches||!!S.meta.rm;
 if(stTrib&&now-stTrib.at>3600){stTrib=null;stKey=''}
