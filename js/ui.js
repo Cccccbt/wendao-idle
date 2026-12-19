@@ -35,7 +35,7 @@ const unit=k==='cult'?'修为':'经验';
 const tag=a.demon?'<span class="demon">魔道</span>':'';
 const btn=`<button class="card ${on?'on':''} ${a.demon?'dm':''}" data-start="${a.id}" ${why&&!on?'disabled':''}>
 <span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${tag}${owned!==null?`<i class="own" title="已有">${owned}</i>`:''}</b>${a.d?`<span class="meta">${a.d}</span>`:''}
-${fxl?`<span class="afx">${fxl}</span>`:''}${why?`<span class="req">${why}</span>`:''}<span class="meta">${dur(a).toFixed(2)} 秒 · ${a.blood?'以煞化修为':Math.round(a.xp*xpMul(k))+' '+unit}${ex}</span>
+${fxl?`<span class="afx">${fxl}</span>`:''}${why?`<span class="req">${why}</span>`:''}<span class="meta">${dur(a).toFixed(2)} 秒 · ${a.blood?'以煞化修为':Math.round(xpGain(a))+' '+unit}${earlyB(k)>1.001?`<small class="eb" title="20 级以前有新手加成，越接近 20 级越少">（含新手加成 ×${earlyB(k).toFixed(2)}）</small>`:''}${ex}</span>
 ${ins}${a.tool||a.pup?'':`<span class="mast">熟练度 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${why&&!on?(/缺少|不足/.test(why)?'条件不足':'未解锁'):on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span></button>`;
@@ -45,7 +45,7 @@ function skillHead(k){const lv=L(k),xp=S.xp[k],cur=XPT[lv-1]||0,nx=XPT[lv],p=lv>
 const ex=[];if(TOOLN[k])ex.push(`工具：${TOOLN[k][S.tools[k]]}（+${S.tools[k]*10}%）`);
 const xm=xpMul(k);if(xm!==1)ex.push(`经验 ×${xm.toFixed(2)}`);if(B['spd_'+k])ex.push(`速度 +${pct(B['spd_'+k])}`);if(B['dbl_'+k])ex.push(`双倍 ${pct(B['dbl_'+k])}`);
 const pp=poolPct(k);
-return `<div class="sh"><span class="big">${icon(SK[k].ic,SK[k].c)}</span><div><h2>${SK[k].n}</h2><p>等级 ${lv} / ${lvCap(k)} · ${fmt(xp)} ${k==='cult'?'修为':'经验'}${atCap(k)?(S.bt<4?` · 已达${REALMS[S.bt].n}上限，突破${REALMS[S.bt+1].n}后可至 ${k==='cult'?REALMS[S.bt+1].cap:LVCAP[S.bt+1]}`:' · 已满级'):lv<99?` / 下一级 ${fmt(nx)}`:''}</p>${atCap(k)?bar(100,'','pool'):bar(p)}
+return `<div class="sh"><span class="big">${icon(SK[k].ic,SK[k].c)}</span><div><h2>${SK[k].n}</h2><p>等级 ${lv} / ${lvCap(k)} · ${fmt(xp)} ${k==='cult'?'修为':'经验'}${atCap(k)?(S.bt<4?` · 已达${REALMS[S.bt].n}上限，突破${REALMS[S.bt+1].n}后可至 ${k==='cult'?REALMS[S.bt+1].cap:LVCAP[S.bt+1]}`:' · 已满级'):lv>=lvCap(k)?(()=>{const cx=k==='cult'?cultCap():XPT[lvCap(k)]-1,rem=Math.max(0,cx-xp),ca=S.act&&ALLACT[S.act.id]&&ALLACT[S.act.id].sk===k?ALLACT[S.act.id]:null;return ` · 距${k==='cult'?'大圆满':'本境上限'}还差 ${fmt(rem)}${ca?`，约 ${tFmt(rem/Math.max(1,xpGain(ca))*dur(ca))}`:''}`})():lv<99?` / 下一级 ${fmt(nx)}`:''}</p>${atCap(k)?bar(100,'','pool'):bar(p)}
 <p style="margin-top:4px">精通池 ${pct(pp)}<span class="tool">${(()=>{const T=[[.1,'经验 +5%'],[.25,'速度 +5%'],[.5,'双倍 +5%'],[.95,'经验与速度再提升']].find(t=>pp<t[0]);return T?` · 下一档 ${pct(T[0])}：${T[1]}`:' · 已满'})()}</span></p>${bar(pp*100,'','pool')}</div></div>${ex.length?`<p class="tool">${ex.join(' · ')}</p>`:''}`}
 function gradeRow(){const G=S.grade||{},parts=[];for(const b of [1,2,3])if(G[b]!==undefined&&GRADE[b])parts.push(`<span class="gt2">${GRADE[b].names[G[b]]}</span>`);
 let nx='';if(S.bt<3&&GRADE[S.bt+1]){const sc=rootScore(has(['zhuji','jinyuan','ningying'][S.bt]));nx=`<button class="rootb" data-gradeinfo="1">突破预估：根基 ${sc} 分 → ${GRADE[S.bt+1].names[gradeOf(S.bt+1,sc)]} ›</button>`}
@@ -116,7 +116,7 @@ if(kind==='sp'){S.spells=S.spells.slice(0,spellSlots());while(S.spells.length<=i
 else if(kind.startsWith('gf')){const sl=kind.split(':')[1];if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][i]=v;recalc()}
 else S[kind]=v}
 function slotModal(kind,i){const cur=kind==='sp'?S.spells[i]:kind.startsWith('gf')?S.gfe[kind.split(':')[1]][i]:S[kind];const T={sp:`招式 ${i+1}`,food:'疗伤丹',mpFood:'回灵丹 · 灵力低于三成时自动服用',fuA:'攻击符',fuD:'护身符'}[kind]||SLOTN[kind.split(':')[1]];
-const opts=slotOpts(kind);modal(`<h3>${T}</h3><div class="sll2">${opts.map(([k,o])=>slCard({...o,cur:k===cur,attr:`data-slset="${kind}|${i}|${k===cur?'':k}"`,right:k===cur?'卸下':o.right?o.right:(kind==='sp'&&S.spells.includes(k)?'换过来':'选用')})).join('')||'<p class="empty">还没有可用的。</p>'}</div>`)}
+const opts=slotOpts(kind);modal(`<h3>${T}</h3><div class="sll2">${opts.map(([k,o])=>slCard({...o,cur:k===cur,attr:`data-slset="${kind}|${i}|${k===cur?'':k}"`,right:k===cur?'卸下':o.right?o.right:(kind==='sp'&&S.spells.includes(k)?'换过来':'选用')})).join('')||'<p class="empty">还没有可用的。</p>'+(SLOTHINT[kind]||(kind.startsWith('gf')?'<p class="tool">功法来自宗门藏经阁、坊市、秘境和首领掉落，某些技艺练久了也会顿悟出功法。学会后在「功法」页查看。<a href="#" data-go="gf">前往功法</a></p>':''))}</div>`)}
 function battleCfg(){
 const tab=S.cfgTab||'zs',cnt=(k)=>fmt(S.bank[k]||0);
 const sel=(attr,none,opts,v)=>`<select data-pk="1" ${attr}><option value="">${none}</option>${opts.map(([k,t])=>`<option value="${k}" ${v==k?'selected':''}>${t}</option>`).join('')}</select>`;
@@ -390,11 +390,11 @@ const GA=id=>S.st.acts[id]||0;
 const GUIDE=[
 ['cult','踏上仙途','在「修炼」里开始「静坐吐纳」。挂着它，修为会自己慢慢涨。',()=>[GA('x1'),10],'次'],
 ['herb','寻凝露草','去「寻灵草」以灵识寻得凝露草。一炉回春丹要 2 株。',()=>[GA('h1'),6],'株'],
-['wood','取青竹','「取灵木」御剑取青竹。一炉回春丹要 1 根。',()=>[GA('w1'),3],'根'],
-['alch','炼回春丹','「炼丹」用 2 株凝露草 + 1 根青竹炼一颗回春丹。历练时气血低了会自动服用。',()=>[GA('a1'),3],'颗'],
+['wood','取青竹','「取灵木」御剑取青竹。一炉回春丹要 1 根，后面炼赤铜锭、打青锋剑也都要用竹子，多备些。',()=>[GA('w1'),8],'根'],
+['alch','炼回春丹','「炼丹」用 2 株凝露草 + 1 根青竹炼一颗回春丹（炸炉不算数，原料不够就回去再采）。历练时气血低了会自动服用。',()=>[(S.st.ok||{}).a1||0,3],'颗'],
 ['combat','第一次历练','打开「历练」，点青岚山，挑一只山魈开打。',()=>[S.meta.st.kills,1],'只'],
 ['combat','斩妖十只','继续斩妖，收集一阶妖丹、妖骨、妖兽肉。\n五行克制：金克木、木克土、土克水、水克火、火克金。用克制妖兽的五行出手，伤害 +30%、法术更容易命中；被它克制则伤害 -20%。怪物卡片上的「弱点」就是克它的五行。\n下面的「斗法配置」可以换招式、装备和丹药。',()=>[S.meta.st.kills,10],'只'],
-['cult','修炼到 5 级','回到「修炼」继续静坐或历练，修炼 5 级后能炼化妖丹。',()=>[L('cult'),5],'级'],
+['cult','修炼到 5 级','回到「修炼」静坐吐纳到 5 级（斩妖本身不涨修为）。刚才打到的一阶妖丹，5 级后就能炼化。',()=>[L('cult'),5],'级'],
 ['cult','炼化妖丹','「炼化一阶妖丹」比静坐快得多，每次消耗 1 颗一阶妖丹。',()=>[GA('x2'),3],'次'],
 ['mine','掘赤铜','「掘灵矿」以开山印掘赤铜矿。炼一块赤铜锭要 2 块矿。',()=>[GA('m1'),10],'块'],
 ['forge','炼器到 3 级','「炼器」用赤铜矿 + 青竹炼赤铜锭，练到 3 级才能打法宝。',()=>[L('forge'),3],'级'],
@@ -402,7 +402,7 @@ const GUIDE=[
 ['combat','穿上法宝','炼出的法宝会自动穿到空着的部位。想换装，去「法宝囊」或历练页「斗法配置 → 装备」，点人形上的格子。',()=>[SLOTS.some(sl=>S.eq[sl])?1:0,1],'件'],
 ['ti','打熬肉身','「炼体」提高气血和减伤，以后渡劫全靠它。',()=>[L('ti'),5],'级'],
 ['zs','招式熟练','招式在战斗中用得越多越熟练，九层圆满会进阶。去「招式」页看看。',()=>[S.view==='zs'||Object.values(S.shm).some(x=>x>=MOVEXP[1])?1:0,1],''],
-['cult','冲击筑基','修炼到 20 级大圆满，修炼页会出现「突破」按钮，点它冲击筑基。备好筑基丹、护法符成功率更高。',()=>[S.bt>=1?1:0,1],'']];
+['cult','排个挂机队列','修炼页给「炼化一阶妖丹」点右上角的 ⏱，设「做 N 次」或「用到剩 0 个」加进队列，后面再排上静坐。队列跑完会自动接下一项，关掉网页也照样离线修行。',()=>[S.queue.length||S.goal?1:0,1],'']];
 function gOn(){const g=S.meta.guide;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<1&&!TESTMODE)}
 function gAllow(k){if(!gOn()||['opt','bank','gear','shop','ach','codex'].includes(k))return true;return GUIDE.slice(0,S.meta.guide.i+1).some(st=>st[0]===k)}
 const gDone=st=>{const [c,n]=st[3]();return c>=n};
@@ -410,9 +410,11 @@ const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀�
 /* 只显示本境界能解锁的系统 */
 const navVis=k=>gateOk(k)&&!(SK[k]&&SK[k].req&&S.bt<SK[k].req);
 const NEXTN=()=>S.bt<4?REALMS[S.bt+1].n:'';
+const SLOTHINT={food:'<p class="tool">去「炼丹」炼回春丹。<a href="#" data-go="alch">前往炼丹</a></p>',mpFood:'<p class="tool">炼丹 3 级可炼「回灵散」（凝露草 ×3）。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」，筑基后开放。</p>',fuD:'<p class="tool">护身符来自「制符」，筑基后开放。</p>',sp:'<p class="tool">法术和武技要先学会：秘籍可在坊市、宗门宝库、首领掉落中获得，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
 function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
-function guideStep(){const g=S.meta.guide;if(!g||g.off)return null;if(S.bt>=1&&g.i<GUIDE.length)g.i=GUIDE.length;while(g.i<GUIDE.length&&(gDone(GUIDE[g.i])||(g.i===GUIDE.length-1&&S.bt>=1))){g.i++;if(g.i<GUIDE.length)log(`引导完成，下一步：${GUIDE[g.i][1]}`,'good')}return g}
+function guideStep(){const g=S.meta.guide;if(!g||g.off)return null;if(S.bt>=1&&g.i<GUIDE.length)g.i=GUIDE.length;while(g.i<GUIDE.length&&(gDone(GUIDE[g.i])||(g.i===GUIDE.length-1&&S.bt>=1))){g.i++;if(g.i<GUIDE.length){const nx=GUIDE[g.i];log(gDone(nx)?`引导：「${nx[1]}」已自动完成——${nx[2].split('\n')[0]}`:`引导完成，下一步：${nx[1]}`,'good')}}return g}
 function guideBar(){const g=guideStep();if(!g)return '';
+if(g.i>=GUIDE.length&&S.bt<1){const c=S.xp.cult,cap=cultCap();return g.done?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>下一个目标：冲击筑基</b><span class="gdc">修炼 ${L('cult')} / 20 级</span></div><div class="gdbar"><span style="width:${Math.min(100,c/cap*100)}%"></span></div><p>修炼到 20 级大圆满后，修炼页会出现「突破」。这一段要几十分钟，可以挂机或关掉网页离线修行。\n提速：炼化妖丹 ＞ 服丹 ＞ 静坐，多去青岚山斩妖攒妖丹；炼丹、炼器、炼体也别落下，它们决定根基分和突破成功率。\n现在所有功能都开放了，可以随意探索。</p><div class="gda"><button class="chip" data-gdone="1">收起</button></div></div>`}
 if(g.i>=GUIDE.length)return g.done?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>你已筑基，正式踏入仙途</b></div><p>接下来可以加入宗门、开辟洞府、闯秘境，或者把百艺练上去。</p><div class="gda"><button class="chip on" data-gdone="1">好</button></div></div>`;
 const [pg,t,d,f,u]=GUIDE[g.i],[c,n]=f();return `<div class="gdb"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}</div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p>${gOn()?'<p class="gdl">入门期间跟着引导走，其余功能完成这一步后陆续开放。</p>':''}<div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}${TESTMODE?'<button class="chip" data-gskip="1">关闭引导</button>':''}</div></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);

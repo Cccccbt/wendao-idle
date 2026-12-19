@@ -89,7 +89,7 @@ function outCol(v){const a=actOf(v)||[...(ACT[v]||[])].reverse().find(x=>!canDo(
 /* ---- 场景选择 ---- */
 function sceneOf(){
 if(stTrib)return 'trib';
-if(TIANDI.includes(S.view)){if(S.view==='combat')return S.act&&S.act.sk==='combat'?'combat':'mapidle';if(S.view==='dg')return S.dgRun?'combat':'dgidle';
+if(TIANDI.includes(S.view)&&!(S.act&&S.act.sk!=='combat'&&(S.view==='combat'||S.view==='dg')&&!S.dgRun)){if(S.view==='combat')return S.act&&S.act.sk==='combat'?'combat':'mapidle';if(S.view==='dg')return S.dgRun?'combat':'dgidle';
 if(S.view==='sect')return S.act&&S.act.sk==='combat'&&['sect_rival','zongzhu'].includes(S.act.id)?'combat':'sect';return 'dong'}
 if(S.act)return S.act.sk;if(SK[S.view])return S.view;return 'cult'}
 function combatBg(){if(S.dgRun){const c=DGBG[S.dgRun.id]||DGBG.luoxia;return BG(c[0],c[1],false)+`<g>${Array.from({length:10},(_,i)=>`<circle id="mote${i}" r="${1.5+i%3}" fill="${c[2]}" opacity=".6"/>`).join('')}</g>`}
@@ -291,7 +291,7 @@ if(stKey==='')stageSync();
 while(FX.length){const f=FX.shift();
 if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync()}continue}
 if(reduce)continue;
-if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(a.xp*xpMul(a.sk))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6');if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(400,110,'#7fcf7a',10);spawnItem(f.id,400,120)}else if(stScene==='mine')spawnItem(f.id,430,120);else if(stScene==='forge'){spawnItem(f.id,400,110)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(320,90,'#ffd23a',14);spawnItem(f.id,320,80)}else if(stScene==='fu'||stScene==='zhen'||stScene==='kui'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
+if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6');if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(400,110,'#7fcf7a',10);spawnItem(f.id,400,120)}else if(stScene==='mine')spawnItem(f.id,430,120);else if(stScene==='forge'){spawnItem(f.id,400,110)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(320,90,'#ffd23a',14);spawnItem(f.id,320,80)}else if(stScene==='fu'||stScene==='zhen'||stScene==='kui'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
 else if(f.k==='item')spawnItem(f.id,380,110);
 else if(f.k==='harvest'&&stScene==='farm'){burst(320,160,'#7fcf7a',12);spawnItem(f.id,320,150)}
 else if(f.k==='burn'&&stScene==='alch'){burst(320,90,'#333',16);spawnText(320,70,'炸炉','#ccc')}
@@ -313,7 +313,7 @@ const t=now/1000,act=S.act;
 st.querySelectorAll('.bm').forEach(e=>e.setAttribute('opacity',(.15+.2*Math.sin(t*4)).toFixed(2)));
 let p=0;const active=act&&act.sk===stScene&&act.sk!=='combat';
 if(active){const a=ALLACT[act.id];if(a)p=clamp((S.prog+(now-lastTickAt)/1000)/dur(a),0,1)}
-{const hud=document.getElementById('shud');if(hud){const a=act&&act.sk!=='combat'&&ALLACT[act.id];hud.hidden=!a;if(a){const d=dur(a);document.getElementById('shf').style.width=(p*100).toFixed(1)+'%';const o=a.out&&Object.keys(a.out)[0];const tx=`${a.n||(o?ITEMS[o].n:SK[a.sk].n)} · 还剩 ${Math.max(0,d*(1-p)).toFixed(1)} 秒 · 每次 +${Math.round(a.xp*xpMul(a.sk))} ${a.sk==='cult'?'修为':'经验'}`;const ht=document.getElementById('sht');if(ht.textContent!==tx)ht.textContent=tx}}}
+{const hud=document.getElementById('shud');if(hud){const a=act&&act.sk!=='combat'&&ALLACT[act.id];hud.hidden=!a;if(a){const d=dur(a);document.getElementById('shf').style.width=(p*100).toFixed(1)+'%';const o=a.out&&Object.keys(a.out)[0];const tx=`${a.n||(o?ITEMS[o].n:SK[a.sk].n)} · 还剩 ${Math.max(0,d*(1-p)).toFixed(1)} 秒 · 每次 +${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`;const ht=document.getElementById('sht');if(ht.textContent!==tx)ht.textContent=tx}}}
 if(stScene!=='yushou')setA('ingr','transform',`translate(392 ${(112+Math.sin(t*2)*5).toFixed(1)})`);setA('astral','transform',`translate(320 ${(96+Math.sin(t*1.2)*10).toFixed(1)})`);
 // 背景劳作的灵兽与傀儡
 for(let i=0;i<6;i++){const e=document.getElementById('wk'+i);if(e)e.setAttribute('transform',`translate(${+e.dataset.x+Math.sin(t*.8+i)*6} ${176-Math.abs(Math.sin(t*3+i))*4})`)}

@@ -26,8 +26,8 @@ warned:{},last:Date.now()};
 let S;
 try{const o=JSON.parse(localStorage.getItem(KEY));S=o&&o.v===5?o:null}catch(e){S=null}
 if(!S)S=freshLife(freshMeta());
-(function mend(){if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}{const fm=freshMeta();if(S.meta)for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(S.meta)for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k]}const f=freshLife(S.meta||freshMeta());for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});})();
-const save=()=>{if(NOSAVE)return;S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+(function mend(){try{if(S.meta.ach&&S.meta.ach.dgall&&!DGS.filter(d=>d.id!=='xuehe'&&d.id!=='zudi').every(d=>S.dgc&&S.dgc.firsts&&S.dgc.firsts[d.id])){delete S.meta.ach.dgall;if(S.meta.title==='踏遍秘境'||S.meta.title==='dgall')S.meta.title=null}}catch(e){}if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}{const fm=freshMeta();if(S.meta)for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(S.meta)for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k]}const f=freshLife(S.meta||freshMeta());for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});})();
+const save=()=>{if(NOSAVE)return;S.last=Date.now();S.logs=LOG.slice(0,30);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- 基础取值 ---------- */
 const L=k=>lvl(S.xp[k]);
@@ -149,7 +149,7 @@ function power(){return Math.round(L('cult')*2+L('ti')*2+L('fa')*2+S.spl.reduce(
 function realmName(){const r=REALMS[S.bt],lv=L('cult'),lo=S.bt?REALMS[S.bt-1].cap+1:1;if(S.xp.cult>=cultCap())return r.n+'大圆满';const f=(lv-lo)/Math.max(1,r.cap-lo);return r.n+(f<.34?'初期':f<.67?'中期':'后期')}
 
 /* ---------- 日志与物品 ---------- */
-let LOG=[],dirty=true,force=true,gains=null,capLogged=false;
+let LOG=Array.isArray(S.logs)?S.logs.slice(0,30):[],dirty=true,force=true,gains=null,capLogged=false;
 const FX=[];
 function log(m,cls=''){if(gains&&cls!=='up'&&cls!=='good')return;LOG.unshift({m,cls});if(LOG.length>40)LOG.length=40;dirty=true}
 function add(id,n){
@@ -158,8 +158,10 @@ S.bank[id]=(S.bank[id]||0)+n;if(S.bank[id]<=0)delete S.bank[id];
 if(n>0){S.meta.codex.items[id]=1;if(gains)gains.items[id]=(gains.items[id]||0)+n}
 return true}
 const has=(id,n=1)=>(S.bank[id]||0)>=n;
+const earlyB=k=>1+Math.max(0,20-L(k))*.15;/* 前 20 级经验加成，开局不拖 */
+const xpGain=a=>a.xp*xpMul(a.sk)*earlyB(a.sk);
 function gainXp(k,n){
-if(!n)return;const o=L(k);n=n*xpMul(k)*(1+Math.max(0,20-o)*.15);/* 前 20 级经验加成，开局不拖 */
+if(!n)return;const o=L(k);n=n*xpMul(k)*earlyB(k);/* 前 20 级经验加成，开局不拖 */
 if(k==='cult'){const c=cultCap(),b=S.xp.cult;S.xp.cult=Math.min(S.xp.cult+n,c);n=S.xp.cult-b;
 if(S.xp.cult>=c&&!capLogged){capLogged=true;log(S.bt<4?`修为已至${REALMS[S.bt].n}大圆满，可在修炼页${S.bt>=2?"渡劫":"突破"}。`:'你已化神大圆满，可去轮回页飞升转世。','good');force=true}}
 else{const c=k==='cult'?cultCap():lvCap(k)>=99?Infinity:XPT[lvCap(k)]-1,b=S.xp[k];S.xp[k]=Math.min(S.xp[k]+n,Math.max(c,b));n=S.xp[k]-b}
@@ -192,7 +194,7 @@ S.mast[a.id]=(S.mast[a.id]||0)+1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W)gfEquipped().forEach(id=>S.gfm[id]=(S.gfm[id]||0)+1);
 checkInsight(a.sk);
-if(a.sk==='alch'){const fail=Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0));if(Math.random()<fail){S.st.burns++;gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}
+if(a.sk==='alch'){const fail=Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0));if(Math.random()<fail){S.st.burns++;gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;
 if(Math.random()<.25)add('yaozha',1)}
 let got=null;const dbl=Math.random()<(B['dbl_'+a.sk]||0)?2:1;
 if(a.out)for(const o in a.out){add(o,a.out[o]*dbl);got=o}
@@ -365,7 +367,7 @@ const cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(
 const ELKW={火:{burn:1},水:{freeze:.2},木:{poison:1},土:{stun:.15},金:{thunder:1},魂:{stun:.2}};
 S.spells.slice(0,spellSlots()).forEach((sid,i)=>{const sp=SPLM[sid];if(!sp||!S.spl.includes(sid))return;const lv=splLv(sid),wu=sp.k==='wu';C.spt[i]=(C.spt[i]||0)+dt;
 const cd=sp.cd*(wu?1:cdx)*(lv>=3?.9:1)*(!wu&&faIdx()>=4?.9:1);if(C.spt[i]<cd)return;
-const cost=(wu?sp.zy:spCost(sp))*(lv>=6?.75:1);if(wu?C.zy<cost:S.mp<cost){if(!wu)C.mpLow=S.time;return}
+const cost=(wu?sp.zy:spCost(sp))*(lv>=6?.75:1);if(wu?C.zy<cost:S.mp<cost){if(!wu){C.mpLow=S.time;if(!S.meta.tipMp&&!gains){S.meta.tipMp=1;log('灵力耗尽，法术停发了。斗法时灵力不会自己回：炼丹 3 级可炼「回灵散」，放进斗法配置 · 丹符 · 回灵丹格，灵力低于三成会自动服用；炼法等级越高灵力上限越高。','warn')}}return}
 C.spt[i]=0;const mpr=S.mp/maxMp();if(wu)C.zy-=cost;else S.mp-=cost;
 S.shm[sid]=(S.shm[sid]||0)+1;if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){C.dodgeT=sp.dodge+(lv>=9?1:0);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
@@ -415,6 +417,7 @@ function eat(){const f=S.food;if(f&&has(f)){add(f,-1);S.hp=Math.min(maxHp(),S.hp
 function win(m){S.meta.st.kills++;if(MAPS[3]&&MAPS[3].mons.includes(m.id)&&Math.random()<.003)tryAwaken('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(1),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(gains)gains.gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0))){if(add(id,q)){got.push(ITEMS[id].n+(q>1?'×'+q:''));S.loot.it[id]=(S.loot.it[id]||0)+q;if(!gains)FX.push({k:'item',id})}}});
+if(m.id==='shanxiao'&&S.bt<1&&S.meta.guide&&!S.meta.guide.off&&(S.bank.yd1||0)+(S.st.acts.x2||0)<3){add('yd1',1);if(!gains)log('得一阶妖丹（新手保底）','good')}
 if(m.gd&&Math.random()<m.gd[1]*(1+(B.drop||0)))dropYb(m.gd[0],m);const first=!S.kills[m.id];S.kills[m.id]=(S.kills[m.id]||0)+1;S.st.kills++;S.meta.codex.mons[m.id]=1;
 if(C.lastEl&&C.lastEl!=='魂')S.st.elKills[C.lastEl]=(S.st.elKills[C.lastEl]||0)+1;
 addSha(m.boss?10:1);
@@ -591,7 +594,7 @@ const ACH=[
 ['战斗','huwang','狐王伏诛','击败九尾狐王',()=>(S.kills.huwang||0)>0,2000],['战斗','gujiang','白骨成灰','击败白骨魔将',()=>(S.kills.gujiang||0)>0,6000],['战斗','yanlong','屠龙','击败炎龙',()=>(S.kills.yanlong||0)>0,20000],
 ['战斗','xuanwu','镇岳','击败玄武真灵',()=>(S.kills.xuanwu||0)>0,40000],['战斗','tianmozun','诛魔','击败天魔尊',()=>(S.kills.tianmozun||0)>0,100000],
 ['战斗','hit1k','一击千钧','单次伤害达到 1,000',()=>S.meta.st.maxHit>=1000,3000],['战斗','hit10k','开山断岳','单次伤害达到 10,000',()=>S.meta.st.maxHit>=1e4,25000],
-['战斗','dg1','初探秘境','通关一次秘境',()=>S.meta.st.dg>=1,2000],['战斗','dgall','踏遍秘境','首通全部秘境',()=>DGS.filter(d=>!d.hidden&&d.id!=='xuehe'&&d.id!=='zudi').every(d=>S.dgc.firsts[d.id]),60000],
+['战斗','dg1','初探秘境','通关一次秘境',()=>S.meta.st.dg>=1,2000],['战斗','dgall','踏遍秘境','首通全部秘境',()=>{const l=DGS.filter(d=>d.id!=='xuehe'&&d.id!=='zudi');return l.length>0&&l.every(d=>S.dgc.firsts[d.id])},60000],
 ['招式','spl20','招式渐丰','习得 20 门招式',()=>S.spl.length>=20,3000],['招式','spl40','百家之长','习得 40 门招式',()=>S.spl.length>=40,30000],
 ['招式','evo1','脱胎换骨','任一基础招式完成第一次进化',()=>SPL.some(x=>x.src==='evo'&&S.spl.includes(x.id)),2000],['招式','evo2','登峰造极','任一招式进化至大成',()=>SPL.some(x=>x.src==='evo'&&!x.evo&&S.spl.includes(x.id)),20000],
 ['伙伴','tame','灵兽为伴','收服第一只灵兽',()=>S.beasts.length>0,800],['伙伴','beast4','化形','任一灵兽进化至最高阶',()=>S.beasts.some(b=>b.tier>=4),40000],['伙伴','pup','巧夺天工','造出第一具傀儡',()=>S.pups.length>0,3000],
@@ -614,7 +617,7 @@ function goalMet(g){if(!g||g.type==='none')return false;const a=ALLACT[g.id];if(
 function startGoal(id,g){const a=ALLACT[id];if(!a||canDo(a))return false;start(id);S.goal={id,...(g||{type:'none'}),done:0,x0:S.xp[a.sk]||0,b0:g&&g.item?(S.bank[g.item]||0):0};return true}
 /* 目标进度：[已完成比例, 文字, 预计剩余秒数]。cur=是否正在进行 */
 const tFmt=t=>!isFinite(t)||t<0?'—':t<60?Math.ceil(t)+' 秒':t<3600?Math.ceil(t/60)+' 分':(t/3600).toFixed(1)+' 小时';
-function goalProg(g,cur){const a=ALLACT[g.id];if(!a)return [0,'',0];const d=dur(a),xpa=Math.max(1,a.xp*xpMul(a.sk));
+function goalProg(g,cur){const a=ALLACT[g.id];if(!a)return [0,'',0];const d=dur(a),xpa=Math.max(1,xpGain(a));
 if(!g||g.type==='none')return [null,'不限次数',Infinity];
 if(g.type==='n'){const dn=cur?(g.done||0):0;return [dn/g.v,`${dn} / ${g.v} 次`,(g.v-dn)*d]}
 if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=XPT[cap]||0,xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${cap} 级`,Math.max(0,tx-xp)/xpa*d]}
