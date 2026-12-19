@@ -132,6 +132,8 @@ function xpMul(k){let m=1+(B['xp_'+k]||0)+(B.xp_all||0)+rootB(k);return Math.max
 const mlv=id=>Math.min(30,Math.floor(Math.sqrt(S.mast[id]||0)));
 function dur(a){const sk=a.sk;return a.t*(1-((S.tools[sk]||0)*.1))*(1-mlv(a.id)*.005)/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')));
+/* 灵力：斗法中每秒回上限的 0.4%（炼法大成再多 25%），法术耗灵是面板值的 2.5 倍；不斗法时每秒回 5% */
+const SPMUL=2.5,spCost=sp=>Math.round(sp.cost*SPMUL);const mpRegen=inFight=>maxMp()*(inFight?.004*(faIdx()>=3?1.25:1):.05)*(1+(B.mpRegen||0));
 const maxMp=()=>Math.round((50+L('cult')*2+S.bt*60+L('fa')*5+gSum('mp'))*(1+faIdx()*.12));
 const redT=()=>Math.min(.65,L('ti')*.003+(B.red||0)+aff('redp'));
 const meleeMax=()=>(4+L('ti')*.6+wAtk()*1.3)*rm()*(1+(B.melee||0)+aff('atkp'));
@@ -339,7 +341,7 @@ const m=curMon();
 if(!C.mon){C.resp-=dt/(1+((B.mount||0)*(S.dgRun?1:0)));if(C.resp<=0){
 if(S.dgRun&&!m){dgHiddenChest();return}
 C.mon=m;C.zy=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.pt=0;C.mt=0;C.spt=[0,0,0,0];C.ft=0;C.bt={};C.kt=0;C.burn=0;C.poison=0;C.frozen=0;C.stun=0;C.dmgBy={};C.taken=0;C.sumT=0;dirty=true}return}
-if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*(.8+L('fa')*.035)*(faIdx()>=3?1.5:1)*(1+(B.mpRegen||0)));
+if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*mpRegen(true));
 // 持续伤害
 C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;const base=meleeMax()*.15;if(C.burn){const d=Math.round(base*C.burn);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=Math.round(base*.6*C.poison);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
 if(C.mhp<=0){win(m);return}
@@ -355,7 +357,7 @@ const cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(
 const ELKW={火:{burn:1},水:{freeze:.2},木:{poison:1},土:{stun:.15},金:{thunder:1},魂:{stun:.2}};
 S.spells.slice(0,spellSlots()).forEach((sid,i)=>{const sp=SPLM[sid];if(!sp||!S.spl.includes(sid))return;const lv=splLv(sid),wu=sp.k==='wu';C.spt[i]=(C.spt[i]||0)+dt;
 const cd=sp.cd*(wu?1:cdx)*(lv>=3?.9:1)*(!wu&&faIdx()>=4?.9:1);if(C.spt[i]<cd)return;
-const cost=(wu?sp.zy:sp.cost*1.5)*(lv>=6?.75:1);if(wu?C.zy<cost:S.mp<cost){if(!wu)C.mpLow=S.time;return}
+const cost=(wu?sp.zy:spCost(sp))*(lv>=6?.75:1);if(wu?C.zy<cost:S.mp<cost){if(!wu)C.mpLow=S.time;return}
 C.spt[i]=0;const mpr=S.mp/maxMp();if(wu)C.zy-=cost;else S.mp-=cost;
 S.shm[sid]=(S.shm[sid]||0)+1;if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){C.dodgeT=sp.dodge+(lv>=9?1:0);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
@@ -519,7 +521,7 @@ function genOrders(){const pool=Object.keys(ITEMS).filter(k=>S.meta.codex.items[
 function tick(dt){
 S.time+=dt;
 for(const k in S.buffs)if(S.buffs[k]>0){S.buffs[k]=Math.max(0,S.buffs[k]-dt);if(S.buffs[k]===0)recalc()}
-if(!S.act||S.act.sk!=='combat'){S.hp=Math.min(maxHp(),S.hp+dt*(3+S.dong.b.lingquan));S.mp=Math.min(maxMp(),S.mp+dt*3)}
+if(!S.act||S.act.sk!=='combat'){S.hp=Math.min(maxHp(),S.hp+dt*(3+S.dong.b.lingquan));S.mp=Math.min(maxMp(),S.mp+dt*mpRegen(false))}
 S.beasts.forEach(b=>{if(b.inj>S.time)return;if(b.hp<bMaxHp(b))b.hp=Math.min(bMaxHp(b),b.hp+dt*2)});
 syncPlots();S.farm.forEach(p=>{if(p.seed)p.t+=dt});
 tickPups(dt);

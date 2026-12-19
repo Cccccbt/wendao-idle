@@ -80,7 +80,7 @@ const card=x=>{const own=S.spl.includes(x.id),lv=splLv(x.id),m=S.shm[x.id]||0,eq
 if(hide)return `<div class="fig"><h3>？？？</h3><p>只在煞气深重之时才会出现……</p></div>`;
 const cw=canwu(x.id);const qb=own&&!eq?`<div class="acts"><button class="chip on" data-zsq="${x.id}">装上</button></div>`:own&&eq?`<div class="acts"><span class="chip on" style="opacity:.7">已装备</span></div>`:'';
 return `<div class="fig ${eq?'on':''}"><h3 class="hi">${moveIcon(x)}${x.n}<span class="tool"> · ${wu?'武技':'法术 · '+x.el}${x.soul?' · 神魂':''}</span></h3>
-<p>${wu?`战意 ${x.zy}`:`灵力 ${x.cost}`} · 冷却 ${x.cd} 秒${KWS(x.kw)?' · '+KWS(x.kw):''}${x.wq?' · 吃兵器攻击':''}${x.d?' · '+x.d:''}</p>
+<p>${wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`} · 冷却 ${x.cd} 秒${KWS(x.kw)?' · '+KWS(x.kw):''}${x.wq?' · 吃兵器攻击':''}${x.d?' · '+x.d:''}</p>
 ${own?`<p>${LAYERN[lv]}${x.dodge?'':` · 当前伤害约 ${fmt(splDmg(x))}`}${lv<9?`（熟练 ${fmt(m)}/${MOVEXP[lv+1]}）`:x.evo?' · 已进化':''}</p>${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}${x.evo&&lv<9?`<p class="tool">九层圆满后进化为「${SPLM[x.evo].n}」</p>`:''}${qb}`
 :`<p>获取：${src(x)}</p>${cw?`<div class="acts"><button class="btn pri" data-canwu="${x.id}" ${cw==='ok'?'':'disabled'}>${cw==='ok'?'参悟玉简':cw}</button></div>`:''}`}</div>`};
 const grp=(t,f)=>{const a=SPL.filter(f);return a.length?`<h4>${t}</h4><div class="shop">${a.map(card).join('')}</div>`:''};
@@ -100,7 +100,7 @@ modal(`<h3>${GSLOTN[sl]}</h3><div class="eql">${list.map(g=>`<button class="eqo 
 const SLC={wu:'#d9a07a'};
 function slCard(o){return `<button class="slc ${o.ic?'':'emp'} ${o.cur?'cur':''}" ${o.attr}>${o.ic?`<span class="slic" style="--c:${o.c}">${o.ic}</span><span class="slb"><b>${o.n}${o.tag?`<i>${o.tag}</i>`:''}</b>${o.lv!=null?`<span class="sll"><span>${o.lv}</span><span class="slbar"><span style="width:${Math.round(o.p*100)}%"></span></span></span>`:''}${o.st&&o.st.length?`<span class="sls">${o.st.map(x=>`<span>${x}</span>`).join('')}</span>`:''}${o.d?`<small>${o.d}</small>`:''}</span>`:`<span class="slic">＋</span><span class="slb"><b>${o.n}</b></span>`}${o.right?`<em>${o.right}</em>`:'<em class="chev">›</em>'}</button>`}
 function spCardO(id){const x=SPLM[id],lv=splLv(id),xp=S.shm[id]||0,wu=x.k==='wu',p=lv>=9?1:(xp-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv]);
-const st=[x.dodge?`闪避 ${x.dodge}秒`:`伤害 ${x.dmg}`,wu?`战意 ${x.zy}`:`灵力 ${x.cost}`,`冷却 ${x.cd}秒`];if(x.wq)st.push('吃兵器');
+const st=[x.dodge?`闪避 ${x.dodge}秒`:`伤害 ${x.dmg}`,wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`,`冷却 ${x.cd}秒`];if(x.wq)st.push('吃兵器');
 return {n:x.n,tag:wu?'武技':x.el+'系',ic:moveIcon(x),c:'#10181a',lv:LAYERN[lv],p,st,d:x.kw?'附带 '+KWS(x.kw):(x.evo&&lv<9?`九层圆满后进阶为${SPLM[x.evo].n}`:'')}}
 function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-LAYERXP[lv])/(LAYERXP[lv+1]-LAYERXP[lv]);
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(g.a).split('，'),d:'常驻：'+fxText(g.p)}}
