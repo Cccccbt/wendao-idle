@@ -488,43 +488,66 @@ const tribMul=c=>Math.max(.25,(1-redT())*(c.usePill?.85:1)*(1-Math.min(.5,B.trib
 const fuDefs=()=>Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='def'&&has(k)).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw);
 const fuShield=k=>Math.round(ITEMS[k].pw*(1+L('fu')*.02)*(1+(B.fu||0)));
 const tribPill=()=>['zhuji','jinyuan','ningying','huashen'][S.bt];
+const bF=(k,f)=>BOLTN[k][4].includes(f);
+const shenRed=()=>Math.min(.5,L('shen')/200);
+const dxBase=()=>Math.round((200+L('shen')*12)*(S.daoe&&S.daoe.includes('daoxin')?1.3:1));
+const swordCut=P=>eqG('weapon')?Math.min(Math.round(P*.2),Math.round(wAtk()*3)):0;
+const rootAff=k=>{const e=BOLTN[k][2];return e&&S.root.includes(e)?.15:0};
 function tribNew(sim){const TB=TRIB[S.bt],usePill=has(tribPill()),useZ=has('z_hufa');
 const T={sim,bt:S.bt,i:0,t:0,hp:maxHp(),mp:maxMp(),hpMax:maxHp(),mpMax:maxMp(),usePill,useZ,war:S.pups.some(p=>p.fight),
-zd:useZ?Math.round(TB.z*(1+L('zhen')*.012)):0,zMax:0,msh:0,fsh:0,auto:true,cdF:0,cdM:0,fuUsed:[],food:0,mpf:0,heal:0,
-tot:{p:0,z:0,r:0,d:0,m:0,f:0,hp:0},ev:[],bolts:[],pow:[],done:false,ok:false,
+zd:useZ?Math.round(TB.z*(1+L('zhen')*.012)):0,zMax:0,msh:0,fsh:0,bsh:0,auto:true,cdF:0,cdM:0,fuUsed:[],food:0,mpf:0,heal:0,cuiti:0,burn:0,seal:0,
+dx:dxBase(),dxMax:dxBase(),sha:S.sha,sha0:S.sha,blood:0,
+tot:{p:0,j:0,g:0,z:0,r:0,d:0,m:0,f:0,hp:0},ev:[],bolts:[],pow:[],done:false,ok:false,
 fu:fuDefs().reduce((o,k)=>(o[k]=S.bank[k],o),{}),fd:S.food&&has(S.food)?S.bank[S.food]:0,mf:S.mpFood&&has(S.mpFood)?S.bank[S.mpFood]:0};
-T.zMax=T.zd;
-const ws=1-Math.min(4,S.jw||0)*.05,ds=S.demon?1+S.sha/300:1;T.pow=TB.b.map(([p,k])=>[Math.round(p*ws*ds),k]);return T}
-/* 一道雷落下，r 为雷势浮动 */
-function tribStrike(T,r){const [P0,k]=T.pow[T.i],P=Math.round(P0*r),po=k==='po',L1={i:T.i,k,P};let x=P;
-const za=Math.min(T.zd,Math.round(x*(po?.175:.35)));T.zd-=za;x-=za;L1.z=za;
+T.zMax=T.zd;const list=[...TB.b];if(S.demon&&TB.xm&&!list.some(b=>b[1]==='xin'))list.push([TB.xm,'xin']);
+const ws=1-Math.min(4,S.jw||0)*.05,ds=S.demon?1+S.sha/300:1;T.pow=list.map(([p,k])=>[Math.round(p*ws*(k==='xin'?1+S.sha/100:ds)),k]);T.hasDx=list.some(b=>b[1]==='xin'||bF(b[1],'h'));return T}
+/* 一道雷落下，r 为雷势浮动。层层抵挡，各层挡了多少记在 L1 */
+function tribStrike(T,r){const [P0,k]=T.pow[T.i],P=Math.round(P0*r),L1={i:T.i,k,P,j:0,g:0,z:0,r:0,d:0,m:0,f:0,hp:0};let x=P;
+if(bF(k,'x')){/* 心魔：神识减免 → 灵力护盾挡一半 → 道心 */const sr=Math.round(x*shenRed());x-=sr;L1.r=sr;const ma=Math.min(T.msh+T.bsh,Math.round(x*.5));let left=ma;const ub=Math.min(T.bsh,left);T.bsh-=ub;left-=ub;T.msh-=left;x-=ma;L1.m=ma;x=Math.max(0,Math.round(x));T.dx-=x;L1.dxd=x}
+else{const pi=bF(k,'p');
+const ja=swordCut(x);x-=ja;L1.j=ja;
+const ga=Math.round(x*rootAff(k));x-=ga;L1.g=ga;
+const za=Math.min(T.zd,Math.round(x*(pi?.175:.35)));T.zd-=za;x-=za;L1.z=za;
 const rm=Math.round(x*(1-tribMul(T)));x-=rm;L1.r=rm;
-const da=Math.min(Math.round(aDef()*2*(po?.5:1)),Math.round(x*.25));x-=da;L1.d=da;
-const ma=Math.min(T.msh,x);T.msh-=ma;x-=ma;L1.m=ma;
+const da=Math.min(Math.round(aDef()*2*(pi?.5:1)),Math.round(x*.25));x-=da;L1.d=da;
+const ba=Math.min(T.bsh,x);T.bsh-=ba;x-=ba;const ma=Math.min(T.msh,x);T.msh-=ma;x-=ma;L1.m=ma+ba;L1.bl=ba;
 const fa=Math.min(T.fsh,Math.round(x*.6));T.fsh-=fa;x-=fa;L1.f=fa;
 x=Math.max(0,Math.round(x));T.hp-=x;L1.hp=x;
-if(k==='shi'){const dr=Math.min(T.mp,Math.round(P*.3));T.mp-=dr;L1.mpd=dr}
-for(const q of ['z','r','d','m','f','hp'])T.tot[q]+=L1[q];if(!T.sim)T.ev.push({k:'hit',b:L1});T.tot.p+=P;T.bolts.push(L1);T.i++;
-if(T.hp<=0){T.done=true;T.ok=false}else if(T.i>=T.pow.length){T.done=true;T.ok=true}return L1}
+if(bF(k,'d')){const dr=Math.min(T.mp,Math.round(P*.3));T.mp-=dr;L1.mpd=dr}
+if(bF(k,'h')){const dd=Math.round(P*.25*(1-shenRed()));T.dx-=dd;L1.dxd=dd}
+if(bF(k,'s'))T.seal=TBREST;if(bF(k,'b'))T.burn=4}
+for(const q of ['j','g','z','r','d','m','f','hp'])T.tot[q]+=L1[q];T.tot.p+=P;T.bolts.push(L1);T.i++;
+if(T.hp>0&&T.dx>0&&!bF(k,'x')&&!T.seal){const ct=Math.round(T.hpMax*Math.min(.08,L('ti')/1000));if(ct>0){T.hp=Math.min(T.hpMax,T.hp+ct);T.cuiti+=ct;L1.ct=ct}}
+if(!T.sim)T.ev.push({k:'hit',b:L1});
+if(T.hp<=0||T.dx<=0){T.done=true;T.ok=false;T.xmFail=T.dx<=0}else if(T.i>=T.pow.length){T.done=true;T.ok=true}return L1}
 /* 预估下一道雷落到护盾层时还剩多少 */
-function tribNeed(T,r=1){const [P0,k]=T.pow[T.i],po=k==='po';let x=P0*r;x-=Math.min(T.zd,x*(po?.175:.35));x*=tribMul(T);x-=Math.min(aDef()*2*(po?.5:1),x*.25);return Math.max(0,x)}
+function tribNeed(T,r=1){const [P0,k]=T.pow[T.i];let x=P0*r;if(bF(k,'x'))return x*(1-shenRed());const pi=bF(k,'p');x-=swordCut(x);x*=1-rootAff(k);x-=Math.min(T.zd,x*(pi?.175:.35));x*=tribMul(T);x-=Math.min(aDef()*2*(pi?.5:1),x*.25);return Math.max(0,x)}
 /* 手动或自动的应劫手段 */
-function tribEat(T){if(!T.fd||T.hp>=T.hpMax)return false;const h=ITEMS[S.food].heal;T.fd--;T.food++;const hv=Math.min(h,T.hpMax-T.hp);T.heal+=hv;if(!T.sim)T.ev.push({k:'heal',v:hv});T.hp=Math.min(T.hpMax,T.hp+h);T.cdF=1.5;if(!T.sim){add(S.food,-1);FX.push({k:'heal'})}return true}
+function tribEat(T){if(!T.fd||T.hp>=T.hpMax||T.seal>0)return false;const h=ITEMS[S.food].heal;T.fd--;T.food++;const hv=Math.min(h,T.hpMax-T.hp);T.heal+=hv;if(!T.sim)T.ev.push({k:'heal',v:hv});T.hp=Math.min(T.hpMax,T.hp+h);T.cdF=1.5;if(!T.sim){add(S.food,-1);FX.push({k:'heal'})}return true}
 function tribDrink(T){if(!T.mf||T.mp>=T.mpMax)return false;T.mf--;T.mpf++;if(!T.sim)T.ev.push({k:'mp',v:ITEMS[S.mpFood].mp});T.mp=Math.min(T.mpMax,T.mp+ITEMS[S.mpFood].mp);T.cdM=2;if(!T.sim)add(S.mpFood,-1);return true}
 function tribBurn(T,amt){amt=Math.min(T.mp,Math.round(amt));if(amt<=0)return false;T.mp-=amt;T.msh+=Math.round(amt*SHR);if(!T.sim)T.ev.push({k:'burn',v:Math.round(amt*SHR)});return true}
 function tribFu(T){const k=Object.keys(T.fu).filter(k=>T.fu[k]>0).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0];if(!k)return false;T.fu[k]--;T.fsh+=fuShield(k);T.fuUsed.push(k);if(!T.sim)T.ev.push({k:'fu',v:fuShield(k),n:ITEMS[k].n});if(!T.sim)add(k,-1);return true}
-/* 自动应劫：疗伤、回灵、燃灵成盾、危急时祭符 */
+/* 魔修：耗 20 煞气凝一层血盾 */
+function tribBlood(T){if(!S.demon||T.sha<20)return false;T.sha-=20;T.blood++;const v=Math.round(T.hpMax*.15);T.bsh+=v;if(!T.sim){S.sha=Math.max(0,S.sha-20);T.ev.push({k:'blood',v})}return true}
+/* 自动应劫：疗伤、回灵、血盾、燃灵成盾、危急时祭符 */
 function tribAuto(T,ph){if(T.hp<T.hpMax*.6&&T.cdF<=0)tribEat(T);if(T.mp<T.mpMax*.3&&T.cdM<=0)tribDrink(T);
-if(ph>=.75&&!T.prep){T.prep=true;const need=tribNeed(T,1.05);const last=T.i===T.pow.length-1;
-if(T.fsh<need*.6&&(need-T.msh>T.hp*.5||last))tribFu(T);
-const gap=need-T.msh-Math.min(T.fsh,need*.6);if(gap>0)tribBurn(T,Math.min(gap/SHR,T.mp-T.mpMax*.2))}}
+if(ph>=.75&&!T.prep){T.prep=true;const k=T.pow[T.i][1],xin=bF(k,'x'),need=tribNeed(T,1.05),last=T.i===T.pow.length-1||bF((T.pow[T.i+1]||[0,'lei'])[1],'x');
+if(xin){const gap=need-T.dx*.7;if(gap>0)tribBurn(T,Math.min(gap*2-T.msh,T.mp))}
+else{if(S.demon&&T.sha>=20&&need-T.bsh-T.msh>T.hp*.3)tribBlood(T);
+if(T.fsh<need*.6&&(need-T.msh-T.bsh>T.hp*.5||last))tribFu(T);
+const keep=T.hasDx&&T.pow.slice(T.i+1).some(b=>bF(b[1],'x'))?.4:.2;
+const gap=need-T.msh-T.bsh-Math.min(T.fsh,need*.6);if(gap>0)tribBurn(T,Math.min(gap/SHR,T.mp-T.mpMax*keep))}}}
 /* 每 dt 秒推进一次 */
-function tribStep(T,dt){if(T.done)return;T.t+=dt;T.cdF-=dt;T.cdM-=dt;T.hp=Math.min(T.hpMax,T.hp+T.hpMax*.01*dt);T.mp=Math.min(T.mpMax,T.mp+T.mpMax*.01*dt);
+function tribStep(T,dt){if(T.done)return;T.t+=dt;T.cdF-=dt;T.cdM-=dt;
+if(T.seal>0)T.seal-=dt;else T.hp=Math.min(T.hpMax,T.hp+T.hpMax*.01*dt);T.mp=Math.min(T.mpMax,T.mp+T.mpMax*.01*dt);
+if(T.burn>0){const b=T.hpMax*.03*Math.min(dt,T.burn);T.burn-=dt;T.hp-=b;T.burnT=(T.burnT||0)+b;if(T.hp<=0){T.done=true;T.ok=false;T.burnDie=true;return}}
 const ph=T.t/TBREST;if(T.auto)tribAuto(T,ph);if(T.t>=TBREST){T.t=0;T.prep=false;return tribStrike(T,T.sim?T.simR:.9+Math.random()*.2)}}
 /* 渡劫预估：按自动应劫跑一遍 */
 function tribSim(r){const T=tribNew(true);T.simR=r;let g=0;while(!T.done&&g++<9999)tribStep(T,.25);return T}
 function tribEst(){if(!TRIB[S.bt])return null;const a=tribSim(1),w=tribSim(1.1),b=tribSim(.9);return {a,w,b,hp:maxHp()}}
-const tribRate=T=>!T.ok?'渡劫失败':T.tot.hp===0?'毫发无伤':T.hp>=T.hpMax*.5?'从容渡劫':T.hp>=T.hpMax*.1?'有惊无险':'险象环生';
+/* 余力：气血与道心取低 */
+const tribLeft=T=>Math.min(T.hp/T.hpMax,T.hasDx?T.dx/T.dxMax:1);
+const tribRate=T=>!T.ok?'渡劫失败':T.tot.hp===0&&tribLeft(T)>=.5?'毫发无伤':tribLeft(T)>=.5?'从容渡劫':tribLeft(T)>=.1?'有惊无险':'险象环生';
 /* 实战：开始 / 推进 / 结束 */
 let TRB=null;
 /* 渡劫中途关掉网页：退回阵盘和破境丹，当作没渡 */
@@ -532,9 +555,9 @@ if(S.tribPend){if(S.tribPend.p)add(S.tribPend.p,1);if(S.tribPend.z)add('z_hufa',
 function tribStart(){const cs=checks();if(S.bt<2||!cs.every(c=>c.ok)||TRB)return;const T=tribNew(false);if(T.usePill)add(tribPill(),-1);if(T.useZ)add('z_hufa',-1);S.tribPend={p:T.usePill?tribPill():null,z:T.useZ};if(C.mon)stop();TRB=T;S.meta.st.tribTry=(S.meta.st.tribTry||0)+1;force=dirty=true}
 function tribTick(dt){const T=TRB;if(!T||T.done)return;const r=tribStep(T,dt);if(r)force=true;if(T.done)tribEnd()}
 function tribEnd(){const T=TRB,next=REALMS[T.bt+1];S.tribPend=null;S.mp=Math.max(0,Math.round(T.mp));
-if(T.ok&&S.demon){const ok=L('shen')*2+rnd(0,40)>=S.sha+20;T.xm=ok?'守住':'失守';if(!ok){T.ok=false;T.hp=0;T.xmFail=true}}
+S.st.tribDmg=(S.st.tribDmg||0)+T.tot.hp;S.st.zhan=(S.st.zhan||0)+T.tot.j;
 if(!T.ok){S.hp=1;S.jw=Math.min(4,(S.jw||0)+1);log(`渡${next.n}劫失败，身受重伤。劫后感悟 ${S.jw} 层：下次天雷 -${S.jw*5}%`,'warn');force=dirty=true;return}
-S.meta.st.trib++;if(Math.random()<.4)tryAwaken('金');if(T.hp<T.hpMax*.1)S.st.tribLow=1;S.jw=0;
+S.meta.st.trib++;if(Math.random()<.4)tryAwaken('金');if(tribLeft(T)<.1)S.st.tribLow=1;S.jw=0;if(T.hasDx&&T.dx>=T.dxMax*.5)S.st.xinOk=1;if(T.tot.m>T.tot.p*.3)S.st.wanfa=1;if(S.demon&&T.sha0>=60)S.st.nitian=1;if(T.tot.hp===0)S.st.wushang=1;
 const tx=Math.round(T.tot.hp*2);if(tx)gainXp('ti',tx);T.tx=tx;T.rate=tribRate(T);S.meta.tribR=S.meta.tribR||{};S.meta.tribR[T.bt]=T.rate;
 let extra='';const fb=S.beasts.find(b=>b.role==='fight'&&b.tier>=2&&b.br!=='雷劫');if(fb){fb.br='雷劫';S.meta.codex.forms[fb.sp+':雷劫']=1;extra=`<p>${MONM[fb.sp].n}陪你扛过天劫，蜕变为「雷劫」形态！</p>`}
 T.okHtml=finishBreak(T.usePill,extra,true);force=dirty=true}
