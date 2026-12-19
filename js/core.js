@@ -509,7 +509,7 @@ const evBless=(o,why)=>{S.evb=S.evb||{};for(const k in o)S.evb[k]=(S.evb[k]||0)+
 const kar=n=>{S.karma=(S.karma||0)+n;return n>0?'善缘 +'+n:'恶业 +'+(-n)};
 const EVENTS=[
 {id:'shangxiu',bt:0,when:()=>true,t:'路边倒着一名受伤的散修，气若游丝，怀里紧紧抱着一只储物袋。',o:[
- ['赠他三颗疗伤丹',()=>(S.food&&(S.bank[S.food]||0)>=3)?'':'需要 3 颗已配置的疗伤丹',()=>{add(S.food,-3);const g=evG();S.gold+=g;add('lingjing',1+S.bt);return `他缓过气来，把储物袋里的 ${fmt(g)} 灵石和灵晶塞给你。${kar(2)}`}],
+ ['赠他三颗疗伤丹',()=>(S.food&&(S.bank[S.food]||0)>=3)?'':'需要 3 颗已配置的疗伤丹',()=>{add(S.food,-3);const g=evG();S.gold+=g;add('lingjing',1+S.bt);const t=S.meta.town;if(S.sect.own&&t&&(t.dz||[]).length<dzCapN(t)){const d=dzNew();d.wx=Math.max(d.wx,80);t.dz=t.dz||[];t.dz.push(d);return `他缓过气来，把储物袋里的 ${fmt(g)} 灵石和灵晶塞给你。身边的少年${d.n}跪地叩首，愿拜入${t.name}。${kar(2)}`}return `他缓过气来，把储物袋里的 ${fmt(g)} 灵石和灵晶塞给你。${kar(2)}`}],
  ['取走储物袋',()=>'',()=>{const g=Math.round(evG()*1.6);S.gold+=g;addSha(15);return `你拿走了 ${fmt(g)} 灵石。散修的眼神渐渐黯淡。煞气 +15，${kar(-2)}`}],
  ['不惹麻烦，走开',()=>'',()=>'你绕开了他。']]},
 {id:'gufu',bt:1,when:()=>['herb','wood','mine'].includes(evSk()),t:'采集时你踩空了一块山石，石后竟是一座被禁制封住的古修洞府。',o:[
@@ -705,9 +705,9 @@ log(was?`你叛出${was.n}，于${st?st.n:'荒山'}开宗立派，立「${t.name
 if(!gains)modal(`<h3>开宗立派</h3><p class="fdtx">你于${st?st.n:'荒山'}之巅立下山门，传道于天下。<br>自此，人界多了一座名为「<b>${t.name}</b>」的宗门。</p><ul class="tl"><li>开山祖师：${esc(t.founder)}</li>${st?`<li>立宗之地：${st.n}（${st.d}）</li>`:''}${t.idea?`<li>宗门理念：${IDEAS.find(x=>x.id===t.idea).n}（${IDEAS.find(x=>x.id===t.idea).d}）</li>`:''}<li>宗门品阶：九品 · 草创山门</li></ul>`);force=true}
 /* 宗门品阶：九品到一品，按灵脉、声望、弟子、宗主境界、建筑总等级晋升 */
 const TRANK=[['九品','草创山门'],['八品','小型宗门'],['七品','地方宗门'],['六品','一方势力'],['五品','名门大派'],['四品','一域霸主'],['三品','超级宗门'],['二品','修仙圣地'],['一品','人界仙门']];
-const TRREQ=i=>({lm:[1,1,2,2,3,3,4,5,6][i],sw:[0,20,50,100,200,400,700,1000,1500][i],disc:[0,10,20,30,40,55,70,85,100][i],bt:[2,2,2,3,3,3,4,4,4][i],bl:[0,3,8,15,24,35,48,63,80][i]});
+const TRREQ=i=>({lm:[1,1,2,2,3,3,4,5,6][i],sw:[0,20,50,100,200,400,700,1000,1500][i],disc:[0,10,20,30,40,55,70,85,100][i],bt:[2,2,2,3,3,3,4,4,4][i],bl:[0,3,8,15,24,35,48,63,80][i],jd:[0,0,0,0,1,1,2,3,3][i]});
 const tBl=t=>Object.values(t.b).reduce((a,b)=>a+b,0);
-function trCheck(t,i){const r=TRREQ(i);return [['灵脉',t.lm,r.lm,'阶'],['声望',t.sw,r.sw,''],['弟子',t.disc,r.disc,'名'],['宗主境界',S.bt,r.bt,''],['建筑总等级',tBl(t),r.bl,'']].map(([n,v,need,u])=>[n,v,need,u,v>=need])}
+function trCheck(t,i){const r=TRREQ(i);return [['灵脉',t.lm,r.lm,'阶'],['声望',t.sw,r.sw,''],['弟子',t.disc,r.disc,'名'],['宗主境界',S.bt,r.bt,''],['建筑总等级',tBl(t),r.bl,''],...(r.jd?[['金丹以上核心弟子',(t.dz||[]).filter(d=>d.lv>40).length,r.jd,'名']]:[])].map(([n,v,need,u])=>[n,v,need,u,v>=need])}
 function trTick(t){t.rk=t.rk||0;if(t.rk>=8)return;if(trCheck(t,t.rk+1).every(x=>x[4])){t.rk++;if(!gains)log(`${t.name}晋升${TRANK[t.rk][0]}宗门「${TRANK[t.rk][1]}」！收入 +${t.rk*8}%，居所上限 +${t.rk*5}`,'good');force=true}}
 function newTown(name,l){const b={};TOWNB.forEach(x=>b[x.id]=l?Math.min(l,2):0);b.juchu=Math.max(1,b.juchu);return {name,lm:1,disc:l?20:5,qy:60,sw:l?30:5,b,tick:0,acc:0,regions:{},rivals:{},guard:[],pfight:true,ev:0,gold:l?3000:600}}
 const townCap=t=>10+t.b.juchu*10+(t.rk||0)*5;
@@ -715,7 +715,7 @@ const townCap=t=>10+t.b.juchu*10+(t.rk||0)*5;
 function townFlow(t){const ts=[1,1.5,.7][Math.floor(t.tick/15)%3],cities=Object.keys(t.regions).filter(r=>(REGIONS.find(x=>x.id===r)||{}).t==='city').length;const inc=Math.round((4+t.disc*1.3*ts*(t.qy>=30?1:.6)+cities*15+t.sw*.2)*(1+(t.rk||0)*.08));return {inc,out:t.disc,net:inc-t.disc}}
 function townGive(n){const t=S.meta.town;if(!t)return;n=Math.min(n,S.gold);if(n<=0)return;S.gold-=n;t.gold=(t.gold||0)+n;t.owe=0;log(`拨给宗门 ${fmt(n)} 灵石`,'');force=true}
 function townTake(n){const t=S.meta.town;if(!t)return;n=Math.min(n,t.gold||0);if(n<=0)return;t.gold-=n;S.gold+=n;log(`从宗门库银提取 ${fmt(n)} 灵石`,'');force=true}
-function townPower(t){const g=S.beasts.filter(x=>x.role==='guard').length;return Math.round((t.b.yanwu*30+t.b.hushan*40+t.disc*2+g*50*(tSite(t)==='shou'?2:1)+(t.pfight?power():0))*(1+(tIdea(t)==='jian'?.2:0)+(t.rk||0)*.1))}
+function townPower(t){const g=S.beasts.filter(x=>x.role==='guard').length;return Math.round((t.b.yanwu*30+t.b.hushan*40+t.disc*2+dzPower(t)+g*50*(tSite(t)==='shou'?2:1)+(t.pfight?power():0))*(1+(tIdea(t)==='jian'?.2:0)+(t.rk||0)*.1))}
 function townTick(){const t=S.meta.town;if(!t)return;t.tick++;
 const phase=Math.floor(t.tick/15)%3,ts=[1,1.5,.7][phase];
 const need=TOWNB.reduce((a,x)=>a+(x.need||0)*t.b[x.id],0)||1;const eff=Math.min(1,(t.disc+t.b.kuidian*3)/need)*ts*(1+(t.b.cangjing*5*(tIdea(t)==='fa'?1.5:1))/100);
@@ -723,8 +723,8 @@ const herbs=['ningl','chiyan','xuanbing','lingzhi'],ores=['chitong','xuantie','h
 const tier=l=>Math.min(3,Math.floor(l/3));
 const put=(id,n)=>{n=Math.floor(n);if(n>0)add(id,n)};
 const sm=k=>1+({herb:tSite(t)==='qing'?.2:0,ore:tSite(t)==='chi'?.25:0,craft:(tSite(t)==='huo'?.2:0)}[k]||0),dm=1+(tIdea(t)==='dan'?.3:0);
-put(herbs[tier(t.b.tianfeng)],t.b.tianfeng*3*eff*sm('herb'));put(ores[tier(t.b.kuangmai)],t.b.kuangmai*3*eff*sm('ore'));put(woods[tier(t.b.linchang)],t.b.linchang*3*eff*sm('ore'));
-put('huichun',t.b.dantang*eff*sm('craft')*dm);put('juqi',Math.floor(t.b.dantang/2)*eff*sm('craft')*dm);put(ings[tier(t.b.qitang)],t.b.qitang*eff*sm('craft'));
+const dzm=r=>1+dzSum(t,r);put(herbs[tier(t.b.tianfeng)],t.b.tianfeng*3*eff*sm('herb')*dzm('farm'));put(ores[tier(t.b.kuangmai)],t.b.kuangmai*3*eff*sm('ore'));put(woods[tier(t.b.linchang)],t.b.linchang*3*eff*sm('ore'));
+put('huichun',t.b.dantang*eff*sm('craft')*dm*dzm('dan'));put('juqi',Math.floor(t.b.dantang/2)*eff*sm('craft')*dm*dzm('dan'));put(ings[tier(t.b.qitang)],t.b.qitang*eff*sm('craft')*dzm('forge'));
 const reg=Object.keys(t.regions);reg.forEach(r=>{const R=REGIONS.find(x=>x.id===r);if(R.t==='nest'){put('yaogu',2);put('yaorou',2)}});
 /* 宗门库银：收入进库，俸禄从库里出，不动宗主自己的灵石 */if(t.gold==null)t.gold=600;const tf=townFlow(t);t.gold+=tf.inc;t.lastInc=tf.inc;t.lastOut=tf.out;
 if(t.gold>=tf.out){t.gold-=tf.out;t.owe=0;t.qy=Math.min(100,t.qy+1+t.b.zushi+(tIdea(t)==='jing'?1:0))}else{t.gold=0;t.owe=(t.owe||0)+1;t.qy=Math.max(0,t.qy-3);if(t.owe===1&&!gains)log(`${t.name}库银见底，弟子俸禄发不出来了。去宗门大殿拨些灵石。`,'warn')}
@@ -732,12 +732,40 @@ if(t.qy<30)t.disc=Math.floor(t.disc*.95);
 const cap=townCap(t);if(t.disc>cap)t.disc=cap;if(t.qy>=50&&t.disc<cap&&t.gold>=tf.out*10)t.disc=Math.min(cap,t.disc+Math.max(1,Math.floor(t.sw/20))+reg.filter(r=>REGIONS.find(x=>x.id===r).t==='city').length*2);
 if(t.tick%20===0){t.ev++;const ep=Math.round(80*1.25**t.ev*(tSite(t)==='dao'?.8:1)),mp=townPower(t)+t.b.hushan*40;const evn=Math.random()<.5?'魔道入侵':'他宗来犯';
 if(mp>=ep){t.sw+=5;t.gold+=ep*(tIdea(t)==='qiang'?2:1);log(`${evn}（敌方战力 ${ep}）被击退，宗门声望 +5`,'good')}else{t.qy=Math.max(0,t.qy-15);t.gold=Math.floor(t.gold*.8);log(`${evn}（敌方战力 ${ep}）！宗门失利，气运大跌，库银被劫两成`,'warn')}}
-trTick(t);dirty=true}
+dzTick(t);trTick(t);dirty=true}
 function townUp(id){const t=S.meta.town;const l=t.b[id];if(l>=t.lm*3){log('灵脉品阶不足，先扩张灵脉','warn');return}const c=Math.round(300*1.7**l);const mat=DONGMAT[Math.min(3,Math.floor(l/3))][0],q=5+l*3;
 if((t.gold||0)+S.gold<c||!has(mat,q)){log(`需要 ${fmt(c)} 灵石（先用库银）和${ITEMS[mat].n} ×${q}`,'warn');return}{const fromT=Math.min(t.gold||0,c);t.gold-=fromT;S.gold-=c-fromT}add(mat,-q);t.b[id]++;force=true}
 function claim(rid){const t=S.meta.town,R=REGIONS.find(x=>x.id===rid);if(t.regions[rid])return;if(t.disc<5){log('派遣占领至少要 5 名弟子','warn');return}if(townPower(t)<R.pow){log(`宗门战力不足 ${R.pow}`,'warn');return}t.regions[rid]=1;if(R.t==='lingmai')t.lm++;log(`占领${R.n}`,'good');force=true}
 function annex(vid){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(t.rivals[vid])return;if(townPower(t)<V.pow){log(`宗门战力不足 ${V.pow}`,'warn');return}t.rivals[vid]=1;const room=Math.max(0,townCap(t)-t.disc),take=Math.min(20,room),left=20-take;t.disc+=take;t.gold=(t.gold||0)+(left*80+V.pow)*(tIdea(t)==='qiang'?2:1);t.sw+=20;t.lm++;log(`吞并了${V.n}！收编弟子 ${take} 名${left?`，居所住不下的 ${left} 名遣散，库银 +${fmt(left*80+V.pow)}`:`，库银 +${fmt(V.pow)}`}`,'good');force=true}
 
+/* ================= 核心弟子 =================
+   自建宗门的亲传弟子：有名字、灵根、天赋、悟性，随宗门结算修炼成长；可分派职责、赐丹赐宝传功、立继承人，跨世仍在。 */
+const DZSUR='林苏叶陈沈顾秦楚萧韩柳白江许陆云宋温谢唐'.split(''),DZGIV=['青禾','若雪','长风','明远','清歌','知秋','子墨','听澜','星河','怀瑾','望舒','语冰','惊鸿','南乔','思远','慕白','含章','映雪','书遥','承影'];
+const DZT=[{id:'dan',n:'丹道奇才',d:'丹堂职责效果 ×1.6'},{id:'qi',n:'器道天成',d:'器堂职责效果 ×1.6'},{id:'nong',n:'灵植妙手',d:'灵田职责效果 ×1.6'},{id:'shang',n:'经商奇才',d:'经商职责效果 ×1.6'},{id:'jian',n:'天生剑骨',d:'守山职责效果 ×1.6'},{id:'tian',n:'天命之子',d:'宗门气运每次结算 +1'},{id:'wu',n:'过目不忘',d:'成长 +30%'},{id:'hou',n:'厚积薄发',d:'金丹前成长 -30%，金丹后 ×2'},{id:'xin',n:'心性沉稳',d:'突破必定成功'}];
+const DZTM=Object.fromEntries(DZT.map(x=>[x.id,x]));
+const DZR=[['cult','闭关修炼','成长全速'],['dan','丹堂','丹堂产出提高'],['forge','器堂','器堂产出提高'],['farm','灵田峰','灵田产出提高'],['trade','经商','每次结算为库银赚灵石'],['guard','守山','宗门战力提高']];
+const DZRT={dan:'dan',forge:'qi',farm:'nong',trade:'shang',guard:'jian'};
+const dzCapN=t=>3+((t.rk||0)>=3?1:0)+((t.rk||0)>=6?1:0);
+const dzBt=d=>d.lv>80?4:d.lv>60?3:d.lv>40?2:d.lv>20?1:0;
+const dzRealm=d=>REALMS[dzBt(d)].n+' '+d.lv+' 级';
+function dzNew(){const nr=Math.random()<.15?1:Math.random()<.5?2:3,root=[...ELS].sort(()=>Math.random()-.5).slice(0,nr),tl=[pick(DZT).id];if(Math.random()<.3){const x=pick(DZT).id;if(!tl.includes(x))tl.push(x)}
+return {id:S.uid++,n:pick(DZSUR)+pick(DZGIV),age:rnd(12,20),root,tl,wx:rnd(45,100),lv:1,xp:0,role:'cult',gf:null,gift:0}}
+const dzHas=(d,id)=>d.tl.includes(id);
+/* 每次结算的成长量 */
+function dzGrow(d){const rm={1:1.4,2:1.2,3:1}[d.root.length]||1,b=dzBt(d);let g=8*(1+d.lv*.08)*(d.wx/70)*rm*(d.role==='cult'?1:.6)*(dzHas(d,'wu')?1.3:1)*(dzHas(d,'hou')?(b>=2?2:.7):1)*(d.gf?1.2:1);return g}
+function dzXp(d,n){const cap=Math.min(99,REALMS[Math.min(4,S.bt)].cap);d.xp+=n;while(d.lv<cap&&d.xp>=XPT[d.lv]){if([20,40,60,80].includes(d.lv)){const ok=dzHas(d,'xin')||Math.random()<.4+d.wx/250;if(!ok){d.xp=XPT[d.lv]-1;break}if(!gains)log(`弟子${d.n}突破${REALMS[dzBt({lv:d.lv+1})].n}！`,'good')}d.lv++}if(d.lv>=cap)d.xp=Math.min(d.xp,XPT[cap]-1)}
+const dzMul=(d,role)=>d.role===role?d.lv/50*(dzHas(d,DZRT[role])?1.6:1):0;
+const dzSum=(t,role)=>(t.dz||[]).reduce((a,d)=>a+dzMul(d,role),0);
+function dzTick(t){t.dz=t.dz||[];t.dz.forEach(d=>{dzXp(d,dzGrow(d));if(d.role==='trade')t.gold+=Math.round(d.lv*.6*(dzHas(d,'shang')?1.6:1));if(dzHas(d,'tian'))t.qy=Math.min(100,t.qy+1)});
+if(t.cAt==null||t.cAt>S.time+7*3600||S.time>=t.cAt){t.cands=[dzNew(),dzNew(),dzNew()];t.cAt=S.time+6*3600}}
+const dzCost=t=>500*((t.rk||0)+1);
+function dzRecruit(i){const t=S.meta.town;if(!t||!t.cands||!t.cands[i])return;if((t.dz||[]).length>=dzCapN(t)){log(`核心弟子已满（${dzCapN(t)} 人），宗门品阶升到六品、三品时各多一个名额`,'warn');return}const c=dzCost(t);if((t.gold||0)<c){log(`收徒要 ${fmt(c)} 库银`,'warn');return}t.gold-=c;const d=t.cands.splice(i,1)[0];t.dz=t.dz||[];t.dz.push(d);log(`${d.n}拜入${t.name}，成为你的亲传弟子。`,'good');force=true}
+function dzGivePill(did,id){const t=S.meta.town,d=(t.dz||[]).find(x=>x.id===did);if(!d||!has(id))return;const v=cultVal(id);if(!v)return;add(id,-1);dzXp(d,v*.8);d.gift++;force=true}
+function dzGiveGear(did,u){const t=S.meta.town,d=(t.dz||[]).find(x=>x.id===did),g=gearOf(u);if(!d||!g||!gearFree(g))return;S.gear=S.gear.filter(x=>x!==g);d.gp=(d.gp||0)+Math.round(gearPrice(g)/20);d.gift++;log(`把「${gName(g)}」赐给了${d.n}`,'');force=true}
+function dzTeach(did,gid){const t=S.meta.town,d=(t.dz||[]).find(x=>x.id===did);if(!d||!S.gf.includes(gid))return;d.gf=gid;log(`你把《${GFM[gid].n}》传给了${d.n}，成长 +20%`,'good');force=true}
+const dzPower=t=>(t.dz||[]).reduce((a,d)=>a+d.lv*3*(d.role==='guard'?(dzHas(d,'jian')?3.2:2):1)+(d.gp||0),0);
+/* 转世：弟子在你不在的岁月里继续修行（按一天的成长算），继承人执掌宗门 */
+function dzRebirth(t){(t.dz||[]).forEach(d=>{for(let i=0;i<1440;i++)dzXp(d,dzGrow(d));d.age+=30});const h=(t.dz||[]).find(d=>d.heir);if(h){t.lead=h.id;t.reunion=1}}
 /* ================= 坊市 =================
    商铺（常驻 / 限量 / 珍宝）、势力收购单（分品质、可锁定、一键安排生产）、委托（自动卖出 / 自动补货）、坊市声望。 */
 const mk=()=>{S.mk=S.mk||{};const m=S.mk;m.rep=m.rep||0;m.stock=m.stock||{};m.tre=m.tre||[];m.ord=m.ord||[];m.sell=m.sell||{};m.buy=m.buy||{};m.minG=m.minG||0;m.tl=m.tl||[];if(m.rsAt==null)m.rsAt=0;if(m.trAt==null)m.trAt=0;if(m.oAt==null)m.oAt=0;if(m.aT==null)m.aT=0;return m};
@@ -814,7 +842,7 @@ function rebirth(opts){
 const meta=S.meta;meta.daoxin+=daoxinGain()+(opts.purify?20:0);meta.lives++;
 const relic=opts.relic?S.gear.find(g=>g.u===opts.relic):null;
 const wasDemon=S.demon;
-if(meta.town){const t=meta.town;for(const k in t.b)t.b[k]=Math.max(0,t.b[k]-1);t.b.juchu=Math.max(1,t.b.juchu);t.qy=40;t.disc=Math.min(Math.floor(t.disc/2),10+t.b.juchu*10);t.gold=Math.floor((t.gold||0)/2);t.rk=Math.max(0,(t.rk||0)-1)}
+if(meta.town){const t=meta.town;for(const k in t.b)t.b[k]=Math.max(0,t.b[k]-1);t.b.juchu=Math.max(1,t.b.juchu);t.qy=40;t.disc=Math.min(Math.floor(t.disc/2),10+t.b.juchu*10);t.gold=Math.floor((t.gold||0)/2);t.rk=Math.max(0,(t.rk||0)-1);dzRebirth(t)}
 S=freshLife(meta);
 applyRoot(rollFull());
 const mem=meta.perks.memory||0;if(mem)for(const k in S.xp)if(k!=='cult')S.xp[k]=XPT[mem*3];
