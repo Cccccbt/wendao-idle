@@ -176,9 +176,9 @@ const foods=Object.keys(ITEMS).filter(k=>ITEMS[k].heal&&(!ITEMS[k].demon||S.demo
 const opt=(arr,v,none)=>`<option value="">${none}</option>`+arr.map(k=>`<option value="${k}" ${v===k?'selected':''}>${ITEMS[k].n}（${fmt(S.bank[k]||0)}）</option>`).join('');
 const w=eqG('weapon'),a=eqG('armor');
 return `<div class="sh"><span class="big">${icon('cross','#7fd0b8')}</span><div><h2>历练</h2><p>${realmName()} · 战力 ${power()} · 飞剑 ${w?gName(w):'徒手'} · 法衣 ${a?gName(a):'粗布道袍'}</p><ul class="tl"><li><b>战斗经验</b>神魂法术→神识 · 灵兽→御兽 · 符箓→制符 · 战傀→傀儡术（炼体、炼法只能自己修行）</li><li><b>五行克制</b><span class="wxc">${['金','木','土','水','火'].map(e=>elDot(e)).join('<i>克</i>')}<i>克</i>${elDot('金')}</span>克制对方伤害 +30%、法术更易命中；被克 -20%</li><li>掉落的妖丹拿去修炼页炼化</li></ul></div></div>
-${combatPanel(m,cm)}${lootBox()}
-${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}
-${mapPick(inC)}${battleCfg()}${statsPanel()}${dpsPanel()}`}
+${(()=>{const cs=cSec||(inC?'fight':'map');const T=[['fight','战况'],['map','地点'],['cfg','斗法配置'],['data','属性统计']];
+return `<div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div><div class="cwrap cs-${cs}"><div class="csec" data-cs="fight">${combatPanel(m,cm)}${lootBox()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${!inC&&!cm?'<p class="tool csh">还没开打。去「地点」选一处，挑妖兽开打。</p>':''}</div><div class="csec" data-cs="map">${mapPick(inC)}</div><div class="csec" data-cs="cfg">${battleCfg()}</div><div class="csec" data-cs="data">${statsPanel()}${dpsPanel()}</div></div>`})()}`}
+let cSec=null;
 const WPOS=[[70,232,'#7fcf7a','岚'],[160,176,'#ff9a5a','霞'],[268,214,'#ff5a3a','焚'],[300,112,'#9fdcff','渊'],[172,58,'#b78aff','魔']];
 const DPOS={luoxia:[112,272],wangu:[112,138],fentian:[318,262],hanyuan:[336,62],tianwai:[230,30],zudi:[28,180],xuehe:[214,124]};
 function worldMap(cur){const pts=WPOS.map(p=>p[0]+','+p[1]).join(' ');
@@ -453,7 +453,7 @@ if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/CROPS[p.seed].t
 document.addEventListener('click',e=>{
 const b=e.target.closest('button,a[data-go],g[data-cmap],g[data-go],g[data-stab],g[data-ttab],g[data-terr]');if(!b||b.disabled)return;const d=b.dataset;if(b.tagName==='A')e.preventDefault();
 if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;window.scrollTo({top:$('#view').offsetTop-60})}else if(d.bankf){bankF=d.bankf;force=true}else if(d.actf){const [k,c]=d.actf.split(':');actF[k]=c;force=true}else if(d.go&&SK[d.go]&&!navVis(d.go)){log(`${SK[d.go].n}要到${REALMS[GATE[d.go]].n}才开放。`,'warn')}else if(d.go&&!gAllow(d.go)){log(`先跟着引导完成「${GUIDE[S.meta.guide.i][1]}」，这里稍后开放。`,'bad');closeDrawer();window.scrollTo({top:0});const gb=document.querySelector('.gdb');if(gb){gb.classList.remove('shake');void gb.offsetWidth;gb.classList.add('shake')}}else if(d.go){closeDrawer();S.view=d.go;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
-else if(d.start){S.goal=null;start(d.start)}else if(d.fight)fight(d.fight);else if(d.stc){S.meta.stc=!S.meta.stc;document.body.classList.toggle('stcol',!!S.meta.stc);const b=document.querySelector('.stc');if(b)b.textContent=S.meta.stc?'▾':'▴'}else if(d.rmt){S.meta.rm=!S.meta.rm;document.body.classList.toggle('rm',!!S.meta.rm);force=true}else if(d.mtab){cTab=d.mtab;force=true}else if(d.dg)enterDg(d.dg);else if(d.stop)stop();
+else if(d.start){S.goal=null;start(d.start)}else if(d.fight)fight(d.fight);else if(d.qtog){S.meta.qopen=!S.meta.qopen;force=true}else if(d.cs){cSec=d.cs;force=true}else if(d.stc){S.meta.stc=!S.meta.stc;document.body.classList.toggle('stcol',!!S.meta.stc);const b=document.querySelector('.stc');if(b)b.textContent=S.meta.stc?'▾':'▴'}else if(d.rmt){S.meta.rm=!S.meta.rm;document.body.classList.toggle('rm',!!S.meta.rm);force=true}else if(d.mtab){cTab=d.mtab;force=true}else if(d.dg)enterDg(d.dg);else if(d.stop)stop();
 else if(d.bt){$('#modal').hidden=true;breakthrough()}else if(d.sel)sel=d.sel==='-'?null:d.sel;else if(d.use)useItem(d.use);else if(d.zhen)placeZhen(d.zhen);
 else if(d.sell){const[k,q]=d.sell.split(':');const n=q==='all'?S.bank[k]:1;if(S.bank[k]>=n){S.gold+=ITEMS[k].v*n;add(k,-n)}}
 else if(d.eqg){const g=gearOf(+d.eqg),sl=GEAR[g.b].slot;if(GEAR[g.b].demon&&!S.demon){log('魔道法宝，正道修士驾驭不了','warn');return}S.eq[sl]=S.eq[sl]===g.u?null:g.u;S.hp=Math.min(S.hp,maxHp())}
@@ -635,7 +635,7 @@ if(t==='n')return {type:'n',v:Math.max(1,+$('#gv_n').value||1)};if(t==='lv')retu
 function queuePanel(){if(!S.goal&&!S.queue.length)return '';
 const row=(g,i,cur)=>{const a=ALLACT[g.id];if(!a)return '';const [p,tx,eta]=goalProg(g,cur);return `<div class="qi ${cur?'on':''}"><div class="qh"><span class="qn">${cur?'当前':`${i+1}.`}</span>${icon(SK[a.sk].ic,SK[a.sk].c)}<b>${actName(a)}</b><span class="qt">${tx}</span><span class="qe">${isFinite(eta)?'约 '+tFmt(eta):''}</span>${cur?'':`<button class="x" data-qdel="${i}" aria-label="移出队列">×</button>`}</div>${p!==null?`<div class="qb"><i style="width:${Math.round(p*100)}%"></i></div>`:''}</div>`};
 const all=[...(S.goal&&S.act&&ALLACT[S.goal.id]?[goalProg(S.goal,true)[2]]:[]),...S.queue.map(q=>goalProg({id:q.id,...q.g},false)[2])],tot=all.filter(isFinite).reduce((a,b)=>a+b,0),inf=all.some(x=>!isFinite(x));
-return `<div class="qp"><div class="qph"><b>挂机队列</b>${tot>0?`<span class="tool">${inf?'有目标的部分':'全部'}约 ${tFmt(tot)}</span>`:''}</div>${S.goal&&S.act&&ALLACT[S.goal.id]?row(S.goal,0,true):''}
+return `<div class="qp ${S.meta.qopen?'':'qcol'}"><div class="qph"><b>挂机队列</b><button class="qtog" data-qtog="1">${S.meta.qopen?'收起':`展开 · ${S.queue.length} 项排队`}</button>${tot>0?`<span class="tool">${inf?'有目标的部分':'全部'}约 ${tFmt(tot)}</span>`:''}</div>${S.goal&&S.act&&ALLACT[S.goal.id]?row(S.goal,0,true):''}
 ${S.queue.map((q,i)=>row({id:q.id,...q.g},i,false)).join('')}
 <div class="qft"><span class="qend">全部完成后：<select id="qEnd"><option value="cult" ${S.qEnd==='cult'?'selected':''}>回去静修</option><option value="stop" ${S.qEnd==='stop'?'selected':''}>停下</option></select></span>${S.queue.length?'<button class="btn sm" data-qclear="1">清空队列</button>':''}</div></div>`}
 /* ---------- 属性面板 ---------- */

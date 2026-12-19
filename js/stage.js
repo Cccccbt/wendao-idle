@@ -54,7 +54,7 @@ if(b>=3)h+=`<g transform="translate(0 -84)" opacity=".8"><circle r="5" fill="#ff
 if(b>=4)h+=`<g opacity=".5">${Array.from({length:12},(_,i)=>`<path d="M0 -34L${Math.round(Math.cos(i/12*6.283)*(r+22))} ${Math.round(-34+Math.sin(i/12*6.283)*(r+22))}" stroke="${c}" stroke-width="1.5"/>`).join('')}</g>`;
 return h}
 /* 突破过场 */
-function btCutscene(){const n=REALMS[S.bt].n;const d=document.createElement('div');d.className='btcut';d.innerHTML=`<div class="pillar" style="--c:${AURAC[Math.min(S.bt,4)]}"></div><div class="btn2">${n}</div><div class="sub">破境而入</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),RM.matches?1200:2800)}
+function btCutscene(){const n=REALMS[S.bt].n;const d=document.createElement('div');d.className='btcut';d.innerHTML=`<div class="pillar" style="--c:${AURAC[Math.min(S.bt,4)]}"></div><div class="btn2">${n}</div><div class="sub">破境而入</div>`;document.body.appendChild(d);document.body.classList.add('btc');setTimeout(()=>{d.remove();document.body.classList.remove('btc')},RM.matches?1200:2800)}
 const GRC=[['#1f5550','#2f8f7a'],['#1f4658','#3a7a9a'],['#4a2626','#a0583a'],['#1c2046','#5a4ab0'],['#4a3a1a','#a07a20']];
 const ground=()=>{const g=GRC[Math.min(S.bt,4)];return `<rect y="176" width="640" height="44" fill="${g[0]}"/><path d="M0 176h640" stroke="${g[1]}" stroke-width="2"/>`};
 /* ---- 背景劳作：灵兽、傀儡在一旁干活 ---- */
