@@ -201,7 +201,7 @@ const affText=a=>AFFIX.find(x=>x.k===a.k).n.replace('{v}',a.v);
 const gName=g=>`${QN[g.q]}·${GEAR[g.b].n}`;
 
 /* ---------- 动作 ---------- */
-function stop(){S.act=null;S.prog=0;C.mon=null;S.dgRun=null;dirty=true;force=true}
+function stop(){if(typeof warFighting==='function'&&warFighting())warOut(false);S.act=null;S.prog=0;C.mon=null;S.dgRun=null;dirty=true;force=true}
 /* 修为圆满时，耗材的修炼动作默认不再进行（玉简里可改） */
 const capStop=()=>S.xp.cult>=cultCap()&&!S.meta.capGo;
 const AVCAP=2;const avN=()=>S.pups.filter(p=>p.kind==='avatar').length;
@@ -460,7 +460,7 @@ const rf=(B.kw_reflect||0)+aff('reflect');if(rf&&d>0)hitMon(d*rf*(C.sh>0?1.5:1)*
 if(!gains){C.mAt=performance.now();FX.push({k:'dmg',who:'p',v:d,tag})}
 if(S.hp<maxHp()*potC().hp/100)eat();if(S.mp<maxMp()*potC().mp/100)drinkMp();
 if(S.hp>0&&S.retreat&&S.hp/maxHp()<S.retreat){log(`气血低于 ${Math.round(S.retreat*100)}%，自动撤离。${S.dgRun?'这趟秘境到此为止，已得的东西都在。':''}`,'warn');stop();return}
-if(S.hp<=0){S.hp=maxHp();log(`你被${m.n}重创，遁回洞府疗伤。${S.dgRun?'这一趟秘境到此为止，已得的东西都在。':''}`,'warn');stop()}}
+if(S.hp<=0&&m.war){S.hp=Math.round(maxHp()*.3);log(`你被${m.n}重创`,'warn');warOut(true);stop();return}if(S.hp<=0){S.hp=maxHp();log(`你被${m.n}重创，遁回洞府疗伤。${S.dgRun?'这一趟秘境到此为止，已得的东西都在。':''}`,'warn');stop()}}
 /* 丹药服用规则：阈值、保留颗数、回灵丹只在首领战用 */
 const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null)p.hp=40;if(p.mp==null)p.mp=30;if(p.hk==null)p.hk=0;if(p.mk==null)p.mk=0;if(p.mb==null)p.mb=false;return p};
 const mpFoodOk=()=>{const f=S.mpFood,p=potC();return !!(f&&ITEMS[f]&&ITEMS[f].mp&&(S.bank[f]||0)>p.mk&&(!p.mb||(C.mon&&C.mon.boss)))};
@@ -484,9 +484,10 @@ if(S.tame&&!m.boss&&has('fu_yushou')&&S.beasts.length<beastCap()){add('fu_yushou
 // 宗门任务
 // 顿悟
 if((m.boss&&first)||S.hp<maxHp()*.15){if(Math.random()<.1){if(S.xp.cult>=cultCap()){S.dun=Math.min(.2,S.dun+.05);log(`生死之间，你忽有所悟，瓶颈松动（突破成功率 +${pct(S.dun)}）`,'good')}else{gainXp('cult',m.xp*2);log('战中顿悟，修为大涨！','good')}}}
-if(!gains)log(`斩杀${m.n}，得灵石 ${g}${got.length?'、'+got.join('、'):''}`,got.length?'good':'');
+if(!gains&&!m.war)log(`斩杀${m.n}，得灵石 ${g}${got.length?'、'+got.join('、'):''}`,got.length?'good':'');
 if(m.boss&&first)force=true;
 if(m.id==='sect_rival'||m.id==='zongzhu'){becomeLeader(m.id==='zongzhu'?'cuan':'ji');stop();return}
+if(m.war){C.mon=null;C.resp=1.2;dirty=true;if(!gains)FX.push({k:'kill'});warKill(m);return}
 if(!gains)FX.push({k:'kill'});
 demonEvents();
 if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);S.dgRun.i++;const len=d.list.length+(S.dgRun.hidden?1:0);if(S.dgRun.i>=len){dgChest(d);S.dgRun.i=0;S.dgRun.hidden=L('shen')>=d.hidden?.shen}const nm=curMon();if(nm)S.act.id=nm.id}
@@ -747,25 +748,49 @@ const relOf=(t,id)=>{t.rel=t.rel||{};if(t.rivals&&t.rivals[id]&&!t.rel[id])t.rel
 const RELN={annex:'已吞并',vassal:'附庸',ally:'盟友',ruin:'已覆灭'};
 const rivalPow=(t,V)=>Math.round(V.pow*(1+((t.raided||{})[V.id]||0)*.3));
 const warFuN=()=>Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='atk'&&has(k)).reduce((a,k)=>a+S.bank[k],0);
-function warPow(t,mode,fu){const base=townPower(t)-(t.pfight?power():0)*(1+(tIdea(t)==='jian'?.2:0)+(t.rk||0)*.1);let p=base+(mode==='self'?power()*2:0);if(fu&&warFuN()>=5)p*=1.15;if(S.pups.some(x=>x.fight))p*=1.1;return Math.round(p)}
-const warChance=(my,ep)=>clamp(.5+(my/ep-1)*1.2,.05,.95);
+function warPow(t,fu){let p=townPower(t)-(t.pfight?power():0)*(1+(tIdea(t)==='jian'?.2:0)+(t.rk||0)*.1);if(fu&&warFuN()>=5)p*=1.15;if(S.pups.some(x=>x.fight))p*=1.1;return Math.max(1,Math.round(p))}
+/* 两军对垒：各有兵力（=战力×30），每息互相杀伤；出征时各掷一次士气（天时地利），所以有输有赢 */
+const WARHP=30,WARDPS=.1,MORALE=[.6,1.4];
+/* 双方各有兵力（显示为战力×30）；每息各掉 0.33%×√(对方/己方) 左右，势均力敌约五分钟分胜负 */
+const WARR=.0033;
+function warChance(my,ep){const r=my/ep;let w=0;for(let i=0;i<400;i++)if(r*rnd(MORALE[0],MORALE[1])>rnd(MORALE[0],MORALE[1]))w++;return w/400}
+const warEstT=(my,ep)=>{const q=Math.sqrt(my/ep);return Math.round(1/WARR*Math.min(q,1/q))};
 const warCost=V=>V.pow;
-const MARCHT={dz:1200,self:600};
-const selfMarch=()=>{const t=S.meta&&S.meta.town;return !!(t&&t.march&&t.march.mode==='self')};
+/* 敌宗出战之人：弟子 ×3、长老 ×2、宗主 */
+const WARSEQ=['d','d','d','z','z','b'],WARKN={d:'弟子',z:'长老',b:'宗主'},WARHIT={d:.08,z:.12};
+const warMonId=(vid,k)=>`w_${vid}_${k}`;
+function warScale(t,V){const f=1+((t.raided||{})[V.id]||0)*.3;['d','z','b'].forEach(k=>{const m=MONM[warMonId(V.id,k)];if(!m._b)m._b=[m.hp,m.atk,m.def];m.hp=Math.round(m._b[0]*f);m.atk=Math.round(m._b[1]*f);m.def=Math.round(m._b[2]*f)})}
+const selfMarch=()=>{const t=S.meta&&S.meta.town;return !!(t&&t.march&&t.march.mode==='self'&&!t.march.out)};
+const warFighting=()=>selfMarch()&&S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].war;
 function warGo(vid,mode,fu){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(!t||!V||relOf(t,vid))return null;if(t.march){log('已有一支队伍在外征战','warn');return null}if(t.warWin){log('先处置上一个战败的宗门','warn');return null}if((t.warCd||0)>S.time){log(`宗门元气未复，${tFmt(t.warCd-S.time)}后才能再战`,'warn');return null}
 if(mode==='self'&&TRB)return null;
 const c=mode==='dz'?warCost(V):0;if((t.gold||0)<c){log(`出征要 ${fmt(c)} 库银作军资`,'warn');return null}
-const ep=rivalPow(t,V),my=warPow(t,mode,fu),ch=warChance(my,ep);t.gold-=c;
+const ep=rivalPow(t,V),my=warPow(t,fu),ch=warChance(my,ep);t.gold-=c;
 if(fu&&warFuN()>=5){let n=5;Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='atk'&&has(k)).forEach(k=>{const u=Math.min(n,S.bank[k]);add(k,-u);n-=u})}
-t.march={vid,mode,ch,ep,my,win:Math.random()<ch,dur:MARCHT[mode],end:S.time+MARCHT[mode],seed:Math.random()*99};
-if(mode==='self'){stop();S.goal=null;S.queue&&(S.queue.length=0);log(`你亲率${t.name}弟子杀向${V.n}，${tFmt(MARCHT.self)}内无暇他顾`,'good')}else log(`${t.name}弟子出征${V.n}，约 ${tFmt(MARCHT.dz)} 后回报`,'good');
+if(mode==='self'){stop();S.goal=null;S.queue&&(S.queue.length=0)}
+t.march={vid,mode,ch,ep,my,a:rnd(MORALE[0],MORALE[1]),b:rnd(MORALE[0],MORALE[1]),hpA:my*WARHP,hpAm:my*WARHP,hpB:ep*WARHP,hpBm:ep*WARHP,t0:S.time,acc:0,seq:0,kills:[],seed:Math.random()*99,d0:t.disc};
+if(mode==='self'){warScale(t,V);S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id:warMonId(vid,WARSEQ[0])};S.dgRun=null;resetC();log(`你亲率${t.name}弟子杀向${V.n}。阵斩敌宗宗主即刻得胜；你若倒下或离阵，就只剩弟子苦战`,'good')}
+else log(`${t.name}弟子出征${V.n}，约 ${tFmt(warEstT(my,ep))} 分出胜负`,'good');
 force=true;return {ch}}
-function marchEnd(){const t=S.meta.town,M=t.march,V=RIVALS.find(x=>x.id===M.vid);t.march=null;const win=M.win!==undefined?M.win:Math.random()<M.ch;t.lastWar={vid:M.vid,mode:M.mode,ch:M.ch,ep:M.ep,my:M.my,win};
-if(M.mode==='self'&&!win)S.hp=Math.max(1,Math.round(maxHp()*.3));
-if(win){t.warWin=M.vid;log(`宗门战：${t.name}击败了${V.n}（胜率 ${pct(M.ch)}），去宗门处置败宗`,'good');}
-else{t.warCd=S.time+1800;t.qy=Math.max(0,t.qy-15);t.sw=Math.max(0,t.sw-5);log(`宗门战：${t.name}败给了${V.n}，气运 -15、声望 -5${M.mode==='self'?'，你身受重伤':''}`,'warn')}if(typeof warFx==='function'&&!document.hidden)setTimeout(()=>warFx(win,M.vid),30);force=true}
-function marchBack(){const t=S.meta.town;if(!t||!t.march)return;const V=RIVALS.find(x=>x.id===t.march.vid);t.march=null;t.warCd=S.time+600;log(`从${V.n}撤兵，军资不退`,'warn');force=true}
-function marchTick(){const t=S.meta&&S.meta.town;if(!t||!t.march)return;if(S.time>=t.march.end)marchEnd();else if(Math.floor(S.time)%2===0)force=true}
+/* 斩杀敌将：削敌方兵力，斩宗主即胜 */
+function warKill(m){const t=S.meta.town,M=t.march;if(!M||M.out)return;const k=WARSEQ[M.seq];M.kills.push(m.n);
+if(k==='b'){M.hpB=0;log(`你阵斩${m.n}，敌阵大溃！`,'good');marchEnd(true);return}
+const cut=M.hpBm*WARHIT[k];M.hpB=Math.max(1,M.hpB-cut);if(!gains)FX.push({k:'txt',who:'m',v:`敌阵 -${fmt(cut)}`,c:'#ffd23a'});
+M.seq++;S.act.id=warMonId(M.vid,WARSEQ[M.seq]);log(`斩${m.n}，敌方兵力 -${fmt(cut)}。下一个：${MONM[S.act.id].n}`,'good')}
+/* 你倒下或离阵 */
+function warOut(fell){const t=S.meta&&S.meta.town,M=t&&t.march;if(!M||M.mode!=='self'||M.out)return;M.out=fell?2:1;if(fell){M.hpA=Math.max(1,M.hpA-M.hpAm*.2);log('宗主重伤退阵，弟子士气大挫（我方兵力 -20%）','warn')}else log('你离开了战阵，弟子们继续苦战','warn');force=true}
+function marchEnd(win){const t=S.meta.town,M=t.march,V=RIVALS.find(x=>x.id===M.vid),wf=warFighting();t.march=null;if(wf)stop();
+const lost=Math.min(t.disc,Math.round(M.d0*(1-Math.max(0,M.hpA)/M.hpAm)*(win?.12:.25)));t.disc-=lost;
+t.lastWar={vid:M.vid,mode:M.mode,ch:M.ch,ep:M.ep,my:M.my,win,lost,kills:M.kills,dur:Math.round(S.time-M.t0),out:M.out||0};
+if(win){t.warWin=M.vid;log(`宗门战：${t.name}击败了${V.n}，折损弟子 ${lost} 人`,'good')}
+else{t.warCd=S.time+1800;t.qy=Math.max(0,t.qy-15);t.sw=Math.max(0,t.sw-5);log(`宗门战：${t.name}败给了${V.n}，折损弟子 ${lost} 人，气运 -15、声望 -5`,'warn')}
+if(typeof warFx==='function'&&!gains&&!document.hidden)setTimeout(()=>warFx(win,M.vid),30);force=true}
+function marchBack(){const t=S.meta.town;if(!t||!t.march)return;const V=RIVALS.find(x=>x.id===t.march.vid),wf=warFighting();t.march=null;if(wf)stop();t.warCd=S.time+600;log(`从${V.n}撤兵，军资不退`,'warn');force=true}
+function marchTick(dt){const t=S.meta&&S.meta.town,M=t&&t.march;if(!M)return;M.acc+=dt;
+while(M.acc>=1&&t.march){M.acc-=1;const q=Math.sqrt(M.my/M.ep),lead=selfMarch()?1.2:1,dB=M.hpBm*WARR*q*M.a*lead*rnd(.6,1.4),dA=M.hpAm*WARR/q*M.b*rnd(.6,1.4);M.hpB-=dB;M.hpA-=dA;
+if(!gains)FX.push({k:'war',a:Math.round(dB),b:Math.round(dA)});
+if(M.hpB<=0){marchEnd(true);return}if(M.hpA<=0){marchEnd(false);return}if(S.time-M.t0>1500){marchEnd(M.hpA/M.hpAm>M.hpB/M.hpBm);return}}
+if(Math.floor(S.time)%2===0)force=true}
 /* 战后处置 */
 const WARRES=[['annex','吞并','收编弟子、灵脉 +1、声望 +20','管理更多弟子'],['vassal','收为附庸','每次结算上缴库银','对方仍在，声望 +10'],['raid','掠夺','一次得大量库银和灵晶','恶业 +2、煞气 +20%；对方下次战力 +30%'],['ally','结盟','宗门收入 +10%，外敌来犯时盟友助战','不得疆域；善缘 +1'],['ruin','覆灭','最多的战利品，声望 +30（震慑）','恶业 +5、煞气 +50%']];
 function warRes(vid,k){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(!t||t.warWin!==vid)return;t.warWin=null;t.rel=t.rel||{};const P=V.pow,qm=tIdea(t)==='qiang'?2:1;
@@ -894,7 +919,7 @@ tickPups(dt);
 S.ordT-=dt;if(S.ordT<=0)genOrders();mkTick(dt);
 if(hasTown()){S.meta.town.acc+=dt;while(S.meta.town.acc>=60){S.meta.town.acc-=60;townTick()}}
 if(inSect()&&S.sect.rank>=3){S.sect.passiveT+=dt;while(S.sect.passiveT>=600){S.sect.passiveT-=600;addContrib(S.sect.rank>=4?50:20)}}
-marchTick();
+marchTick(dt);
 if(!S.act)return;
 if(S.act.sk==='combat'){combat(dt);return}
 const a=ALLACT[S.act.id];const why=a?canDo(a):'';if(!a||why){if(a)log(`${actName(a)}：${why}，已停止`,'warn');stop();return}

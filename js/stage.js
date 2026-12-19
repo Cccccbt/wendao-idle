@@ -87,14 +87,14 @@ function outItem(v){const a=actOf(v)||[...(ACT[v]||[])].reverse().find(x=>!canDo
 function outCol(v){const a=actOf(v)||[...(ACT[v]||[])].reverse().find(x=>!canDo(x,1));return a&&a.out?ITEMS[Object.keys(a.out)[0]].c:'#888'}
 
 /* ---- 场景选择 ---- */
-const warM=()=>{const t=S.meta&&S.meta.town;return t&&t.march&&(t.march.mode==='self'||S.view==='sect')?t.march:null};
+const warM=()=>{const t=S.meta&&S.meta.town;return t&&t.march&&(selfMarch()||t.march.mode==='self'||S.view==='sect')?t.march:null};
 function sceneOf(){
-if(stTrib)return 'trib';if(warM())return 'war';
+if(stTrib)return 'trib';if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].war)return 'combat';if(warM())return 'war';
 if(TIANDI.includes(S.view)&&!(S.act&&S.act.sk!=='combat'&&(S.view==='combat'||S.view==='dg')&&!S.dgRun)){if(S.view==='combat')return S.act&&S.act.sk==='combat'?'combat':'mapidle';if(S.view==='dg')return S.dgRun?'combat':'dgidle';
 if(S.view==='sect')return S.act&&S.act.sk==='combat'&&['sect_rival','zongzhu'].includes(S.act.id)?'combat':'sect';return 'dong'}
 if(S.act)return S.act.sk;if(SK[S.view])return S.view;return 'cult'}
 function combatBg(){if(S.dgRun){const c=DGBG[S.dgRun.id]||DGBG.luoxia;return BG(c[0],c[1],false)+`<g>${Array.from({length:10},(_,i)=>`<circle id="mote${i}" r="${1.5+i%3}" fill="${c[2]}" opacity=".6"/>`).join('')}</g>`}
-const id=S.act&&S.act.id;if(id==='sect_rival'||id==='zongzhu')return `${BG('#0e2b2c','#17423f')}<g fill="#0b1f20">${Array.from({length:26},(_,i)=>`<circle id="cw${i}" cx="${20+i*24}" cy="${150+(i%3)*5}" r="7"/>`).join('')}</g><rect x="90" y="166" width="460" height="12" fill="#7a5232"/>`;
+const id=S.act&&S.act.id;if(MONM[id]&&MONM[id].war)return `<defs><linearGradient id="wsky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1418"/><stop offset="1" stop-color="#5a2a1e"/></linearGradient></defs><rect width="640" height="220" fill="url(#wsky2)"/><circle cx="540" cy="40" r="22" fill="#e0703c" opacity=".5"/><path d="M0 150l60-30 70 22 80-40 90 34 70-26 100 30 80-24 90 20v84H0z" fill="#2b1612" opacity=".9"/><g opacity=".55">${Array.from({length:9},(_,i)=>`<g transform="translate(${20+i*14} ${168+(i%2)*4}) scale(.45)"><path d="M-12 0l4-40h16l4 40z" fill="#2f8f7a"/><circle cx="0" cy="-50" r="9" fill="#f1c9a5"/></g><g transform="translate(${620-i*14} ${168+(i%2)*4}) scale(.45)"><path d="M-12 0l4-40h16l4 40z" fill="#7a2a30"/><circle cx="0" cy="-50" r="9" fill="#f1c9a5"/></g>`).join('')}</g>`;if(id==='sect_rival'||id==='zongzhu')return `${BG('#0e2b2c','#17423f')}<g fill="#0b1f20">${Array.from({length:26},(_,i)=>`<circle id="cw${i}" cx="${20+i*24}" cy="${150+(i%3)*5}" r="7"/>`).join('')}</g><rect x="90" y="166" width="460" height="12" fill="#7a5232"/>`;
 const mi=MAPS.findIndex(m=>m.mons.includes(id)||m.boss===id);const c=MAPBG[Math.max(0,mi)];return BG(c[0],c[1])}
 /* 昼夜：跟本机时间走 */
 const todPhase=()=>{const h=new Date().getHours();return h>=20||h<5?'night':h<7?'dawn':h>=17?'dusk':'day'};
@@ -140,7 +140,7 @@ const key=[todPhase(),SLOTS.map(sl=>S.eq[sl]||'').join('.'),S.sect.id,v,S.bt,S.a
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
-else if(v==='combat')cap=S.dgRun?`${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${S.dgRun.i+1} 关`:['sect_rival','zongzhu'].includes(S.act.id)?'宗门大比':'历练 · '+MONM[S.act.id].n;
+else if(v==='combat')cap=S.dgRun?`${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${S.dgRun.i+1} 关`:MONM[S.act.id]&&MONM[S.act.id].war?'宗门战 · '+MONM[S.act.id].n:['sect_rival','zongzhu'].includes(S.act.id)?'宗门大比':'历练 · '+MONM[S.act.id].n;
 else if(v==='mapidle')cap='历练 · 选一处地方';else if(v==='dgidle')cap='秘境 · 选一处秘境';else if(v==='sect')cap=sectName()==='宗门'?'拜山入宗':sectName();else if(v==='dong')cap='洞府';
 else cap=a&&a.sk===v?actName(a):(SK[v]?SK[v].n:'');
 const busy=!!S.act;
@@ -247,7 +247,7 @@ svg=`<rect width="640" height="220" fill="#0c1716"/><path d="M0 0h640v40c-120 30
 ${F.map((f,i)=>{const x=i<5?60+i*48:400+(i-5)*48;return `<g transform="translate(${x} 170)"><circle r="16" fill="#132826" stroke="#2f8f7a"/><g transform="translate(-12 -12) scale(.75)">${icon(f.ic,'#7fd0b8').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><text y="30" font-size="10" fill="#93ada6" text-anchor="middle">${f.n}${d.b[f.id]}</text></g>`}).join('')}
 ${F.length?'':'<text x="320" y="60" font-size="13" fill="#93ada6" text-anchor="middle">洞府空空，去建些设施吧</text>'}<g id="fx"></g>`}
 if(v==='combat')svg=svg.replace('<g id="fx"></g>',weather()+'<g id="fx"></g>');svg=svg.replace(/<g id="fx"><\/g>(?![\s\S]*<g id="fx">)/,todLayer()+'<g id="fx"></g>');
-el.innerHTML=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${svg}</svg><div class="shud" id="shud" hidden><span id="sht"></span><div class="shb"><i id="shf"></i></div></div><button class="stc" data-stc="1" aria-label="收起场景">${S.meta.stc?'▾':'▴'}</button><span class="cap">${v==='war'||v==='trib'?'':selfMarch()?'宗主亲征中 · ':busy&&(a?a.sk===v:v==='combat')?'正在 · ':busy?'':'空闲 · '}${cap}</span>`;
+el.innerHTML=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${svg}</svg><div class="shud" id="shud" hidden><span id="sht"></span><div class="shb"><i id="shf"></i></div></div><button class="stc" data-stc="1" aria-label="收起场景">${S.meta.stc?'▾':'▴'}</button><span class="cap">${v==='war'||v==='trib'||warFighting()?'':selfMarch()?'宗主亲征中 · ':busy&&(a?a.sk===v:v==='combat')?'正在 · ':busy?'':'空闲 · '}${cap}</span>`;
 }
 function flashMon(reduce){const mh=document.getElementById('mh');if(!mh||reduce)return;mh.dataset.fl=1;mh.style.filter='brightness(2.2)';setTimeout(()=>{mh.style.filter='';delete mh.dataset.fl},80)}
 function spawnText(x,y,txt,col,cls){const st=document.getElementById('stage');if(!st||st.hidden)return;const d=document.createElement('div');d.className='dmg'+(cls?' '+cls:'');d.textContent=txt;d.style.color=col;d.style.left=(x/640*100)+'%';d.style.top=(y/220*100)+'%';st.appendChild(d);setTimeout(()=>d.remove(),950)}
@@ -305,6 +305,7 @@ while(FX.length){const f=FX.shift();
 if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync()}continue}
 if(reduce)continue;
 if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6');if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(400,110,'#7fcf7a',10);spawnItem(f.id,400,120)}else if(stScene==='mine')spawnItem(f.id,430,120);else if(stScene==='forge'){spawnItem(f.id,400,110)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(320,90,'#ffd23a',14);spawnItem(f.id,320,80)}else if(stScene==='fu'||stScene==='zhen'||stScene==='kui'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
+else if(f.k==='war'){if(stScene==='war'){const M=warM();if(M){const fa=M.hpA/M.hpAm,fb=M.hpB/M.hpBm,fr=170+clamp(fa/(fa+fb+1e-9),.05,.95)*300;spawnText(Math.min(600,fr+60),58+rnd(0,40),'-'+fmt(f.a),'#ffd23a');spawnText(Math.max(40,fr-60),58+rnd(0,40),'-'+fmt(f.b),'#ff8a8a')}}}
 else if(f.k==='item')spawnItem(f.id,380,110);
 else if(f.k==='harvest'&&stScene==='farm'){burst(320,160,'#7fcf7a',12);spawnItem(f.id,320,150)}
 else if(f.k==='burn'&&stScene==='alch'){burst(320,90,'#333',16);spawnText(320,70,'炸炉','#ccc')}
@@ -331,14 +332,13 @@ if(stScene!=='yushou')setA('ingr','transform',`translate(392 ${(112+Math.sin(t*2
 // 背景劳作的灵兽与傀儡
 for(let i=0;i<6;i++){const e=document.getElementById('wk'+i);if(e)e.setAttribute('transform',`translate(${+e.dataset.x+Math.sin(t*.8+i)*6} ${176-Math.abs(Math.sin(t*3+i))*4})`)}
 setA('ban','d',`M60 -10h22l${-4+Math.sin(t*3)*2} 8 ${4+Math.sin(t*3)*2} 8h-22z`);
-if(stScene==='war'){const M=warM();if(M){const f=clamp(1-(M.end-S.time)/M.dur,0,1),sd=M.seed||0,tw=M.win?1:-1;
-let m=.5+(M.ch-.5)*.25+Math.sin(t*.9+sd)*.08+Math.sin(t*2.3+sd*2)*.04+tw*.3*f*f;m=clamp(m,.08,.92);
+if(stScene==='war'){const M=warM();if(M){const sd=M.seed||0,fa=clamp(M.hpA/M.hpAm,0,1),fb=clamp(M.hpB/M.hpBm,0,1);
+let m=clamp(fa/(fa+fb+1e-9)+Math.sin(t*1.3+sd)*.03,.05,.95);
 const front=170+m*300;setA('wbar','width',(m*300).toFixed(1));setA('wbar2','x',(m*300).toFixed(1));setA('wbar2','width',((1-m)*300).toFixed(1));
 for(let i=0;i<7;i++){const ph=t*5+i*1.3,lunge=Math.max(0,Math.sin(ph))*14;setA('wa'+i,'transform',`translate(${(front-26-i*20+lunge).toFixed(1)} ${(182-Math.abs(Math.sin(ph*1.1))*5).toFixed(1)})`);setA('wb'+i,'transform',`translate(${(front+26+i*20-Math.max(0,Math.sin(ph+1.7))*14).toFixed(1)} ${(182-Math.abs(Math.sin(ph*1.2+1))*5).toFixed(1)})`)}
 for(let i=0;i<8;i++)setA('wd'+i,'transform',`translate(${(front-320+Math.sin(t*1.7+i)*40).toFixed(1)} ${(Math.sin(t*3+i)*2).toFixed(1)}) scale(${(1+((t*.6+i*.13)%1)*1.6).toFixed(2)})`);
 const ht=t*1.4%3,jump=ht<.6?Math.sin(ht/.6*Math.PI)*46:0;setA('whero','transform',`translate(${(front-60+(ht<.6?ht/.6*40:0)).toFixed(1)} ${(182-jump).toFixed(1)})`);
-const k=Math.floor(now/380);if(k!==window.WARK){window.WARK=k;if(!reduce){const i=k%3,x=front+rnd(-24,24),y=rnd(120,160);setA('wsl'+i,'d',`M${x-26} ${y-20}Q${x} ${y+10} ${x+28} ${y-12}`);burst(x,y,k%2?'#fff2c0':'#ff9a6a',6);if(k%2===0)spawnText(x/640*100>50?440:200,70+rnd(0,30),'-'+Math.round((M.my||500)*rnd(.02,.06)),k%4?'#ffd23a':'#ff8a8a');
-if(M.mode==='self'&&ht<.62&&ht>.5){burst(front,130,'#bff3e6',16);setA('flash','opacity',.25)}}}
+const k=Math.floor(now/380);if(k!==window.WARK){window.WARK=k;if(!reduce){const i=k%3,x=front+rnd(-24,24),y=rnd(120,160);setA('wsl'+i,'d',`M${x-26} ${y-20}Q${x} ${y+10} ${x+28} ${y-12}`);burst(x,y,k%2?'#fff2c0':'#ff9a6a',6);if(selfMarch()&&ht<.62&&ht>.5){burst(front,130,'#bff3e6',16);setA('flash','opacity',.25)}}}
 for(let i=0;i<3;i++){const e=document.getElementById('wsl'+i);if(e)e.setAttribute('opacity',k%3===i?(1-(now%380)/380).toFixed(2):0)}
 {const fl=document.getElementById('flash');if(fl)fl.setAttribute('opacity',Math.max(0,(+fl.getAttribute('opacity')||0)-.03).toFixed(2))}
 setA('wfa','transform',`translate(34 182) rotate(${Math.sin(t*2)*1.5})`);setA('wfb','transform',`translate(606 182) rotate(${Math.sin(t*2+1)*1.5})`)}}
