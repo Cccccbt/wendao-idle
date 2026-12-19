@@ -178,11 +178,11 @@ const nl=L(k);if(nl>o){checkSpells();log(`${SK[k].n}精进至 ${nl} 级`,'up');f
 }
 function newGear(b){
 let q=0;const roll=Math.random()+(B.quality||0)*.15+L('forge')*.004;if(roll>1.15)q=3;else if(roll>.95)q=2;else if(roll>.7)q=1;
-const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);S.st.forged++;S.meta.codex.items['g_'+b]=1;autoEq(g);return g}
+const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);S.st.forged++;S.meta.codex.items['g_'+b]=1;return g}
 /* 那个部位空着就直接穿上 */
 function autoEq(g){const sl=GEAR[g.b].slot;if(S.eq[sl]||(GEAR[g.b].demon&&!S.demon))return;S.eq[sl]=g.u;recalc();if(!gains)log(`${GSLOTN[sl]}空着，顺手穿上了「${gName(g)}」。`,'good')}
 function rollAff(n){const pool=[...AFFIX].sort(()=>Math.random()-.5);return pool.slice(0,n).map(a=>({k:a.k,v:rnd(a.r[0],a.r[1])}))}
-function dropYb(b,m){const r=Math.random(),q=r<.05?3:r<.2?2:r<.5?1:0;const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);autoEq(g);const nw=!S.meta.codex.items['g_'+b];S.meta.codex.items['g_'+b]=1;S.st.yb=(S.st.yb||0)+1;
+function dropYb(b,m){const r=Math.random(),q=r<.05?3:r<.2?2:r<.5?1:0;const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);const nw=!S.meta.codex.items['g_'+b];S.meta.codex.items['g_'+b]=1;S.st.yb=(S.st.yb||0)+1;
 log(`★ ${m.n}遗下妖宝「${gName(g)}」！`,'good');if(!gains){FX.push({k:'yb',c:GEAR[b].c,n:GEAR[b].n});if(nw)modal(`<h3>妖宝 · ${GEAR[b].n}</h3><p>${m.n}身死道消，留下一件妖宝。</p><ul class="tl"><li>${GSLOTN[GEAR[b].slot]} · ${gStatTxt(g)}</li><li><b>独门</b>${fxText(GEAR[b].yb)}</li>${g.af.length?`<li><b>词条</b>${g.af.map(affText).join('，')}</li>`:''}</ul><p class="tool">妖宝只能斩妖获得，品质随机。去「法宝囊」或斗法配置里穿上。</p>`)}force=true;return g}
 const affText=a=>AFFIX.find(x=>x.k===a.k).n.replace('{v}',a.v);
 const gName=g=>`${QN[g.q]}·${GEAR[g.b].n}`;
