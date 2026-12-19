@@ -65,10 +65,10 @@ ${!cs.length?'<span>化神大圆满后可去轮回页飞升</span>':all?`<button
 ${gradeRow()}<div class="row"><button class="rootb" data-rootinfo="1">灵根 ${rootHtml()} ${rootName()} ›</button><span>煞气 ${Math.round(S.sha)}/100${S.demon?' · 魔修':''}</span>${S.demon?'<button class="btn sm" data-sangong="1">散功</button>':''}</div></div>`},
 ti:()=>{const i=bodyIdx(),nx=BODY[i+1];return `<div class="rlm cmp"><div class="row"><h3>${BODY[i].n}</h3><span>气血 +${L('ti')*8+i*30} · 减伤 ${pct(redT())} · 战意上限 ${zyMax()}${nx?` · 炼体 ${nx.lv} 级成${nx.n}`:''}</span></div><div class="steps">${BODY.map((b,j)=>`<span class="${j<i?'d':j===i?'c':''}">${b.n}</span>`).join('')}</div></div>`},
 fa:()=>{const i=faIdx(),nx=FABODY[i+1];return `<div class="rlm cmp"><div class="row"><h3>${FABODY[i].n}</h3><span>灵力上限 ${maxMp()} · 法术威力 +${pct(L('fa')*.03)}${FABODY.slice(1,i+1).filter(b=>b.d).map(b=>' · '+b.d).join('')}${nx?` · 炼法 ${nx.lv} 级成${nx.n}`:''}</span></div><div class="steps">${FABODY.map((b,j)=>`<span class="${j<i?'d':j===i?'c':''}">${b.n}</span>`).join('')}</div></div>`},
-shen:()=>`<div class="rlm cmp"><div class="row"><h3>神识 ${shenUsed()} / ${shenCap()}</h3><span>战傀、战阵、本命法宝占用 · 20 级、50 级悟出神魂法术</span></div></div>`,
+shen:()=>`<div class="rlm cmp"><div class="row"><h3>神识 ${shenUsed()} / ${shenCap()}</h3><span>暴击 +${pct(L('shen')*.001)} · 躲闪 +${pct(L('shen')*.001)} · 炸炉 -${pct(L('shen')*.004)} · 战傀、战阵、本命法宝占用 · 20 级、50 级悟出神魂法术</span></div></div>`,
 zhen:()=>zhenPanel(),kui:()=>S.bt<3?'<div class="rlm cmp"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。部件（傀儡躯干、关节）在炼器里打造。</p></div></div>':'',
 forge:()=>`<p class="tool">炼出的法宝带随机品质与词条，在法宝囊里装备、洗练、祭炼本命。器室和《天工开物》能提高品质。</p>`,
-alch:()=>`<ul class="tl tool"><li>等级低时可能炸炉</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
+alch:()=>`<ul class="tl tool"><li>等级低时可能炸炉${L('shen')?`；神识 ${L('shen')} 级让炸炉率 -${pct(L('shen')*.004)}`:''}</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
 const fxChips=o=>{const t=fxText(o);return t?`<span class="fxc">${t.split('，').map(x=>`<span>${x}</span>`).join('')}</span>`:'<span class="tool">无</span>'};
 const KWS=k=>Object.keys(k||{}).map(x=>KWN[x]).join('、');
 const splDmg=x=>{const lv=splLv(x.id),k=(1+lv*.15)*(lv>=9?1.3:1)*rm();return Math.round(x.k==='wu'?(x.dmg+(x.wq?wAtk()*2:0))*(1+L('ti')*.03)*k*(1+(B.melee||0)):x.dmg*(1+L('fa')*.03)*k*(1+(B.spell||0)+(x.soul?(B.soul||0):0)))};
@@ -714,7 +714,7 @@ function statsPanel(){const w=eqG('weapon');
 const rows=[['气血上限',fmt(maxHp()),srcLine('hpp')||'炼体、修炼、境界、法衣、肉身'],['灵力上限',fmt(maxMp()),'修炼、境界、炼法、法身'],['战意上限',zyMax(),'肉身每阶 +20'],
 ['近战伤害',`${fmt(Math.round(meleeMax()*.5))}~${fmt(meleeMax())}`,srcLine('melee')||'炼体、兵器、境界'],['法术威力',`+${pct(L('fa')*.03+(B.spell||0))}`,`炼法 +${pct(L('fa')*.03)}${srcLine('spell')?' · '+srcLine('spell'):''}`],['武技威力',`+${pct(L('ti')*.03+(B.melee||0))}`,`炼体 +${pct(L('ti')*.03)}${srcLine('melee')?' · '+srcLine('melee'):''}`],
 ['全伤害',`+${pct(B.dmg||0)}`,srcLine('dmg')],['减伤',pct(redT()),`炼体与肉身${srcLine('red')?' · '+srcLine('red'):''}${aff('red')?` · 法宝词条 +${pct(aff('red'))}`:''}（上限 65%）`],
-['防御',aDef(),'法衣'],['闪避',`+${B.eva||0}`,`修炼、防御、境界${srcLine('eva')?' · '+srcLine('eva'):''}`],['暴击',pct(aff('crit')),'法宝词条（对所有攻击生效）；招式自带暴击另算'],['吸血',pct((B.steal||0)+aff('steal')),srcLine('steal')||'法宝词条'],
+['防御',aDef(),'法衣'],['闪避',`+${B.eva||0}`,`修炼、防御、境界${srcLine('eva')?' · '+srcLine('eva'):''}`],['暴击',pct((B.crit||0)+aff('crit')+gSum('crit')),`法宝${srcLine('crit')?' · '+srcLine('crit'):''}；招式自带暴击另算`],['躲闪',pct((B.dodge||0)+gSum('dodge')),`敌人命中率直接降低：法宝${srcLine('dodge')?' · '+srcLine('dodge'):''}`],['吸血',pct((B.steal||0)+aff('steal')),srcLine('steal')||'法宝词条'],
 ['冷却缩减',pct(B.cdr||0),srcLine('cdr')||'—'],['首领增伤',`+${pct(B.bossDmg||0)}`,srcLine('bossDmg')||'—']];
 const el=ELS.map(e=>B['el_'+e]?`${e} +${pct(B['el_'+e])}`:'').filter(Boolean).join(' · ');
 const kws=Object.keys(KWN).map(k=>B['kw_'+k]||aff(k)?`${KWN[k]} ${pct((B['kw_'+k]||0)+aff(k))}`:'').filter(Boolean).join(' · ');

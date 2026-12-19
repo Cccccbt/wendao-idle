@@ -88,6 +88,8 @@ let BS={};
 function recalc(){
 B={};BS={};let SRC='功法';const ad=(o,m=1)=>{for(const k in o){const v=o[k]*m;B[k]=(B[k]||0)+v;if(v){(BS[k]=BS[k]||{})[SRC]=(BS[k][SRC]||0)+v}}};
 const ym=1;
+/* 神识：耳目通明，暴击、闪避、控火都更准 */
+SRC='神识';{const n=L('shen');ad({crit:n*.001,dodge:n*.001,burnRed:n*.004})}SRC='功法';
 S.gf.forEach(id=>{const g=GFM[id];if(!g)return;const ml=gfMl(id),cb=isCombatGf(g);ad(g.p,(1+.1*ml)*ym);
 SRC='功法熟练';if(ml>=3)ad(cb?{dmg:.05}:{xp_all:.03});if(ml>=6)ad(cb?{red:.05}:{spd_all:.03});SRC='功法'});
 SRC='运转功法';gfEquipped().forEach(id=>{const g=GFM[id];if(g)ad(g.a,ym*(gfMl(id)>=9?1.5:1))});
