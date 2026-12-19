@@ -510,7 +510,10 @@ yb_wuyu:{n:'金乌羽衣',slot:'back',def:22,hp:320,tier:5,from:'jinwu',p:.015,y
 yb_mozun:{n:'天魔尊冠',slot:'head',def:32,hp:360,tier:5,from:'tianmozun',p:.08,yb:{xp_all:.05,dmg:.1,bossDmg:.15}}};
 {const avg=t=>{const v=Object.keys(GEARV).filter(k=>GEAR[k]&&GEAR[k].tier===t).map(k=>GEARV[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:200*4**t};
 for(const id in YB){const y=YB[id];GEAR[id]={...y,c:'#ff9a3a'};GEARV[id]=Math.round(avg(y.tier)*3)}}
-const washCost=g=>100*GEAR[g.b].tier**2;for(const k in ACT)ACT[k].forEach(a=>ALLACT[a.id]=a);
+const washCost=g=>100*GEAR[g.b].tier**2;
+/* 每门技艺的条目按解锁等级排列（同级保持原顺序） */
+for(const k in ACT)ACT[k].sort((a,b)=>a.lv-b.lv);
+for(const k in ACT)ACT[k].forEach(a=>ALLACT[a.id]=a);
 /* ---- 法术：先习得再研读。三条来源：法术技能等级(fa)、秘籍(book)、技能悟出(skill) ---- */
 const SPL=[
 /* 五行基础法术：开局送，九层圆满进化 */
@@ -721,8 +724,8 @@ const VAULT=[['mj_jianqi',600],['mj_tiangang',600],['zhuji',60],['jinyuan',250],
 const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qingxin',30],['wudao',80]];
 /* 宗门：bt 入门境界；req 入门考核；el 亲和灵根（+3% 全部经验）；b 门人加成；gf 藏经阁可学；v 宝库特产；qs 任务偏向技艺；kq 斩妖任务占比 */
 /* 版本号：每次更新时改这里 */
-const VERSION='0.26.0',VDATE='2026-12-18';
-const CHANGELOG=[['0.26.0','2026-12-18',['新增版本号显示','悬停说明换成游戏自己的样式，手机长按可看','煞气不再拖慢修炼']],['0.25.0','2026-12-18',['六大宗门可选拜入、可改投','新增 20 件斩妖专属妖宝']],['0.24.0','2026-12-18',['新手引导改为必须跟做','修炼路线按付出分档：采药 < 炼丹 < 妖丹 < 妖元丹']]];
+const VERSION='0.26.1',VDATE='2026-12-18';
+const CHANGELOG=[['0.26.1','2026-12-18',['各技艺的条目按解锁等级排列，不再跳级']],['0.26.0','2026-12-18',['新增版本号显示','悬停说明换成游戏自己的样式，手机长按可看','煞气不再拖慢修炼']],['0.25.0','2026-12-18',['六大宗门可选拜入、可改投','新增 20 件斩妖专属妖宝']]];
 const SECTS=[
 {id:'ql',n:'青岚宗',tag:'正道 · 百艺兼修',c:'#2f8f7a',el:'木',d:'东域第一大宗，丹剑阵三峰并立，什么都教，什么都不偏。',b:{xp_all:.03},gf:['changchun','hunyuan','jingang','shenxing','wuxing','duer'],v:[['mj_jianqi',600],['mj_tiangang',600],['xisui',300],['fu_pojin',120],['lingmai',1500]],kq:.4},
 {id:'dd',n:'丹鼎谷',tag:'正道 · 丹药灵植',c:'#e2783a',el:'火',d:'谷中地火千年不熄，门人人手一炉。突破丹药在这里最便宜。',req:{sk:'alch',lv:15},b:{xp_alch:.1,xp_herb:.05,farm:.1},gf:['changchun','duer'],v:[['zhuji',45],['jinyuan',190],['ningying',520],['huashen',1500],['xisui',220]],disc:1,qs:['herb','alch'],kq:.2},
