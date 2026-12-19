@@ -300,7 +300,9 @@ const C={mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,bt:{},kt:0,burn:0,poi
 function elMult(el,m){if(!el||el==='魂')return 1;let x=1+(B['el_'+el]||0);if(KE[el]===m.el)x*=1.3;else if(KE[m.el]===el)x*=.8;if(hasEl(el))x*=1+.3*(B.elx?2:1);
 const af=S.dgRun?DGS.find(d=>d.id===S.dgRun.id).afx:[];if(af.includes('huomai')){if(el==='火')x*=1.3;if(el==='水')x*=.8}return x}
 function curMon(){if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);const list=[...d.list];if(S.dgRun.hidden)list.splice(list.length-1,0,'__hidden');const id=list[S.dgRun.i];return id==='__hidden'?null:MONM[id]}return MONM[S.act.id]}
-function fight(id){if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
+/* 首领不在寻常斩妖之列：本地妖兽斩满 BOSSN 只才会现身 */
+const BOSSN=30;const mapKills=mp=>mp.mons.reduce((a,id)=>a+(S.kills[id]||0),0);const bossOk=mp=>mapKills(mp)>=BOSSN||(S.kills[mp.boss]||0)>0;
+function fight(id){{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
 S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 function enterDg(id){S.loot={g:0,n:0,it:{}};const d=DGS.find(x=>x.id===id);if(!d)return;
 if(S.dgRun&&S.dgRun.id===id){stop();return}
