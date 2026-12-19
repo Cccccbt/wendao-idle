@@ -410,7 +410,7 @@ function tribTips(T){const t=[];if(!T.useZ)t.push(['布阵做一个护法阵盘�
 function shaModal(){const M=S.shaM=S.shaM||{mode:'off',hi:90,lo:30},st=shaSt(),cv=shaConv(),sel=(k,vs)=>`<select data-sham="${k}">${vs.map(v=>`<option value="${v}" ${M[k]===v?'selected':''}>${v}%</option>`).join('')}</select>`;
 modal(`<h3>煞气 ${fmt(Math.round(S.sha))} / ${fmt(shaMax())}</h3><div class="shabar"><i style="width:${shaR()*100}%"></i>${[20,40,60,80].map(x=>`<b style="left:${x}%"></b>`).join('')}</div>
 <ul class="chk">${SHAST.map((x,i)=>`<li class="${i===st?'ok':''}"><i>${i===st?'●':''}</i>${i*20}%～${i===4?100:i*20+19}% · <b>${x.n}</b>：${x.d}</li>`).join('')}</ul>
-<p class="tool">斩妖每只 +0.5%，首领 +5%；静坐每次 -1%。上限随境界增长${S.demon?'，魔修多五成':''}。心魔劫看的是恶业，不是煞气；只有煞气冲霄时心魔才会加强。</p>
+<p class="tool">斩妖每只 +0.5%，首领 +5%；静坐每次 -1%。上限随境界增长${S.demon?'，魔修多五成':''}。闭关修炼前先把煞气化到两成以下，能多得 5% 修为。心魔劫看的是恶业，不是煞气；只有煞气冲霄时心魔才会加强。</p>
 <h4>化去煞气</h4><p>${cv?`「${ALLACT[cv].n}」：每次耗上限的 5%，一满条折合本境界 ${S.demon?'4':'2.5'}% 修为${S.demon?'':'，另得神识经验'}。${S.demon?'渡劫时还能耗 20% 凝一层血盾。':''}`:'筑基后可修「清心化煞」，把杀伐之气化为修为与神识。'}</p>
 ${cv?`<h4>自动管理</h4><div class="potp"><label><input type="checkbox" data-sham="mode" ${M.mode==='auto'?'checked':''}> 斗法时自动处理</label><div>煞气到 ${sel('hi',[60,70,80,90,100])} 就去${ALLACT[cv].n}，降到 ${sel('lo',[0,10,20,30,40,50])} 再回去斩妖</div><p class="tool">离线时同样执行；闯秘境时不打断。</p></div>`:''}`)}
 function tribModal(){const e=tribEst();if(!e){breakthrough();return}const TB=TRIB[S.bt],a=e.a,T0=tribNew(true),hpP=T=>Math.max(0,Math.round(tribLeft(T)*100));

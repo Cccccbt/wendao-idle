@@ -241,7 +241,7 @@ dirty=true;return true}
 const SHAMAX=[100,300,1000,3000,10000];
 const shaMax=()=>Math.round(SHAMAX[Math.min(S.bt,4)]*(S.demon?1.5:1));
 const shaR=()=>clamp((S.sha||0)/shaMax(),0,1);
-const SHAST=[{n:'清明',b:{mpRegen:.1},d:'灵力恢复 +10%'},{n:'杀意初显',b:{dmg:.05},d:'伤害 +5%'},{n:'煞气凝身',b:{dmg:.1,crit:.03},d:'伤害 +10%，暴击 +3%'},{n:'杀意凌然',b:{dmg:.15,crit:.05,mpRegen:-.1},d:'伤害 +15%，暴击 +5%，灵力恢复 -10%'},{n:'煞气冲霄',b:{dmg:.25,crit:.08,mpRegen:-.2},d:'伤害 +25%，暴击 +8%，灵力恢复 -20%，心魔劫 +50%'}];
+const SHAST=[{n:'清明',b:{mpRegen:.1,xp_cult:.05},d:'修为 +5%，灵力恢复 +10%'},{n:'杀意初显',b:{dmg:.05},d:'伤害 +5%'},{n:'煞气凝身',b:{dmg:.1,crit:.03,xp_cult:-.05},d:'伤害 +10%，暴击 +3%，修为 -5%'},{n:'杀意凌然',b:{dmg:.15,crit:.05,mpRegen:-.1,xp_cult:-.1},d:'伤害 +15%，暴击 +5%，灵力恢复 -10%，修为 -10%'},{n:'煞气冲霄',b:{dmg:.25,crit:.08,mpRegen:-.2,xp_cult:-.15},d:'伤害 +25%，暴击 +8%，灵力恢复 -20%，修为 -15%，心魔劫 +50%'}];
 const shaSt=()=>Math.min(4,Math.floor(shaR()*5));
 function addSha(n){if(n>0)n*=Math.max(0,1+(B.sha||0))*(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('yinsha')?2:1);const st0=shaSt();S.sha=clamp((S.sha||0)+n*shaMax()/100,0,shaMax());const st=shaSt();if(st!==st0){recalc();if(!gains&&st>st0)log(`煞气入「${SHAST[st].n}」：${SHAST[st].d}`,st>=4?'warn':'')}}
 /* 一满条煞气折合多少修为：血炼一满条 = 本境界修为跨度的 4%，化煞 2.5% */
