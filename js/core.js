@@ -716,7 +716,7 @@ function trTick(t){t.rk=t.rk||0;if(t.rk>=8)return;if(trCheck(t,t.rk+1).every(x=>
 function newTown(name,l){const b={};TOWNB.forEach(x=>b[x.id]=l?Math.min(l,2):0);b.juchu=Math.max(1,b.juchu);return {name,lm:1,disc:l?20:5,qy:60,sw:l?30:5,b,tick:0,acc:0,regions:{},rivals:{},guard:[],pfight:true,ev:0,gold:l?3000:600}}
 const townCap=t=>10+t.b.juchu*10+(t.rk||0)*5;
 /* 每次结算（60 秒）的收支：弟子干活上缴、城池赋税、声望香火；俸禄每名弟子 1 灵石 */
-function townFlow(t){const ts=[1,1.5,.7][Math.floor(t.tick/15)%3],cities=Object.keys(t.regions).filter(r=>(REGIONS.find(x=>x.id===r)||{}).t==='city').length;const inc=Math.round((4+t.disc*1.3*ts*(t.qy>=30?1:.6)+cities*15+t.sw*.2)*(1+(t.rk||0)*.08));return {inc,out:t.disc,net:inc-t.disc}}
+function townFlow(t){const ts=[1,1.5,.7][Math.floor(t.tick/15)%3],cities=Object.keys(t.regions).filter(r=>(REGIONS.find(x=>x.id===r)||{}).t==='city').length;const inc=Math.round((4+t.disc*1.3*ts*(t.qy>=30?1:.6)+cities*15+t.sw*.2)*(1+(t.rk||0)*.08+allyN(t)*.1)+vassalInc(t));return {inc,out:t.disc,net:inc-t.disc}}
 function townGive(n){const t=S.meta.town;if(!t)return;n=Math.min(n,S.gold);if(n<=0)return;S.gold-=n;t.gold=(t.gold||0)+n;t.owe=0;log(`拨给宗门 ${fmt(n)} 灵石`,'');force=true}
 function townTake(n){const t=S.meta.town;if(!t)return;n=Math.min(n,t.gold||0);if(n<=0)return;t.gold-=n;S.gold+=n;log(`从宗门库银提取 ${fmt(n)} 灵石`,'');force=true}
 function townPower(t){const g=S.beasts.filter(x=>x.role==='guard').length;return Math.round((t.b.yanwu*30+t.b.hushan*40+t.disc*2+dzPower(t)+g*50*(tSite(t)==='shou'?2:1)+(t.pfight?power():0))*(1+(tIdea(t)==='jian'?.2:0)+(t.rk||0)*.1))}
@@ -734,14 +734,39 @@ const reg=Object.keys(t.regions);reg.forEach(r=>{const R=REGIONS.find(x=>x.id===
 if(t.gold>=tf.out){t.gold-=tf.out;t.owe=0;t.qy=Math.min(100,t.qy+1+t.b.zushi+(tIdea(t)==='jing'?1:0))}else{t.gold=0;t.owe=(t.owe||0)+1;t.qy=Math.max(0,t.qy-3);if(t.owe===1&&!gains)log(`${t.name}库银见底，弟子俸禄发不出来了。去宗门大殿拨些灵石。`,'warn')}
 if(t.qy<30)t.disc=Math.floor(t.disc*.95);
 const cap=townCap(t);if(t.disc>cap)t.disc=cap;if(t.qy>=50&&t.disc<cap&&t.gold>=tf.out*10)t.disc=Math.min(cap,t.disc+Math.max(1,Math.floor(t.sw/20))+reg.filter(r=>REGIONS.find(x=>x.id===r).t==='city').length*2);
-if(t.tick%20===0){t.ev++;const ep=Math.round(80*1.25**t.ev*(tSite(t)==='dao'?.8:1)),mp=townPower(t)+t.b.hushan*40;const evn=Math.random()<.5?'魔道入侵':'他宗来犯';
+if(t.tick%20===0){t.ev++;const ep=Math.round(80*1.25**t.ev*(tSite(t)==='dao'?.8:1)),mp=townPower(t)+t.b.hushan*40+RIVALS.reduce((a,V)=>a+(relOf(t,V.id)==='ally'?V.pow*.3:0),0);const evn=Math.random()<.5?'魔道入侵':'他宗来犯';
 if(mp>=ep){t.sw+=5;t.gold+=ep*(tIdea(t)==='qiang'?2:1);log(`${evn}（敌方战力 ${ep}）被击退，宗门声望 +5`,'good')}else{t.qy=Math.max(0,t.qy-15);t.gold=Math.floor(t.gold*.8);log(`${evn}（敌方战力 ${ep}）！宗门失利，气运大跌，库银被劫两成`,'warn')}}
 dzTick(t);trTick(t);dirty=true}
 function townUp(id){const t=S.meta.town;const l=t.b[id];if(l>=t.lm*3){log('灵脉品阶不足，先扩张灵脉','warn');return}const c=Math.round(300*1.7**l);const mat=DONGMAT[Math.min(3,Math.floor(l/3))][0],q=5+l*3;
 if((t.gold||0)+S.gold<c||!has(mat,q)){log(`需要 ${fmt(c)} 灵石（先用库银）和${ITEMS[mat].n} ×${q}`,'warn');return}{const fromT=Math.min(t.gold||0,c);t.gold-=fromT;S.gold-=c-fromT}add(mat,-q);t.b[id]++;force=true}
 function claim(rid){const t=S.meta.town,R=REGIONS.find(x=>x.id===rid);if(t.regions[rid])return;if(t.disc<5){log('派遣占领至少要 5 名弟子','warn');return}if(townPower(t)<R.pow){log(`宗门战力不足 ${R.pow}`,'warn');return}t.regions[rid]=1;if(R.t==='lingmai')t.lm++;log(`占领${R.n}`,'good');force=true}
-function annex(vid){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(t.rivals[vid])return;if(townPower(t)<V.pow){log(`宗门战力不足 ${V.pow}`,'warn');return}t.rivals[vid]=1;const room=Math.max(0,townCap(t)-t.disc),take=Math.min(20,room),left=20-take;t.disc+=take;t.gold=(t.gold||0)+(left*80+V.pow)*(tIdea(t)==='qiang'?2:1);t.sw+=20;t.lm++;log(`吞并了${V.n}！收编弟子 ${take} 名${left?`，居所住不下的 ${left} 名遣散，库银 +${fmt(left*80+V.pow)}`:`，库银 +${fmt(V.pow)}`}`,'good');force=true}
+function annex(vid){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(t.rivals[vid])return;t.rivals[vid]=1;t.rel[vid]='annex';const room=Math.max(0,townCap(t)-t.disc),take=Math.min(20,room),left=20-take;t.disc+=take;t.gold=(t.gold||0)+(left*80+V.pow)*(tIdea(t)==='qiang'?2:1);t.sw+=20;t.lm++;log(`吞并了${V.n}！收编弟子 ${take} 名${left?`，居所住不下的 ${left} 名遣散，库银 +${fmt(left*80+V.pow)}`:`，库银 +${fmt(V.pow)}`}`,'good');force=true}
 
+/* ---------- 宗门战：看胜率、选出征方式；战胜后选处置 ---------- */
+const relOf=(t,id)=>{t.rel=t.rel||{};if(t.rivals&&t.rivals[id]&&!t.rel[id])t.rel[id]='annex';return t.rel[id]||null};
+const RELN={annex:'已吞并',vassal:'附庸',ally:'盟友',ruin:'已覆灭'};
+const rivalPow=(t,V)=>Math.round(V.pow*(1+((t.raided||{})[V.id]||0)*.3));
+const warFuN=()=>Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='atk'&&has(k)).reduce((a,k)=>a+S.bank[k],0);
+function warPow(t,mode,fu){const base=townPower(t)-(t.pfight?power():0)*(1+(tIdea(t)==='jian'?.2:0)+(t.rk||0)*.1);let p=base+(mode==='self'?power()*2:0);if(fu&&warFuN()>=5)p*=1.15;if(S.pups.some(x=>x.fight))p*=1.1;return Math.round(p)}
+const warChance=(my,ep)=>clamp(.5+(my/ep-1)*1.2,.05,.95);
+const warCost=V=>V.pow;
+function warGo(vid,mode,fu){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(!t||!V||relOf(t,vid))return null;if((t.warCd||0)>S.time){log(`宗门元气未复，${tFmt(t.warCd-S.time)}后才能再战`,'warn');return null}
+const c=mode==='dz'?warCost(V):0;if((t.gold||0)<c){log(`出征要 ${fmt(c)} 库银作军资`,'warn');return null}t.gold-=c;
+if(fu&&warFuN()>=5){let n=5;Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='atk'&&has(k)).forEach(k=>{const u=Math.min(n,S.bank[k]);add(k,-u);n-=u})}
+const ep=rivalPow(t,V),my=warPow(t,mode,fu),ch=warChance(my,ep),win=Math.random()<ch;t.warCd=S.time+1800;
+if(mode==='self'&&!win)S.hp=Math.max(1,Math.round(S.hp*.5));
+if(win){t.warWin=vid;log(`宗门战：${t.name}击败了${V.n}（胜率 ${pct(ch)}）`,'good')}else{t.qy=Math.max(0,t.qy-15);t.sw=Math.max(0,t.sw-5);log(`宗门战：${t.name}败给了${V.n}，气运 -15、声望 -5${mode==='self'?'，你也受了伤':''}`,'warn')}force=true;return {win,ch}}
+/* 战后处置 */
+const WARRES=[['annex','吞并','收编弟子、灵脉 +1、声望 +20','管理更多弟子'],['vassal','收为附庸','每次结算上缴库银','对方仍在，声望 +10'],['raid','掠夺','一次得大量库银和灵晶','恶业 +2、煞气 +20%；对方下次战力 +30%'],['ally','结盟','宗门收入 +10%，外敌来犯时盟友助战','不得疆域；善缘 +1'],['ruin','覆灭','最多的战利品，声望 +30（震慑）','恶业 +5、煞气 +50%']];
+function warRes(vid,k){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(!t||t.warWin!==vid)return;t.warWin=null;t.rel=t.rel||{};const P=V.pow,qm=tIdea(t)==='qiang'?2:1;
+if(k==='annex'){annex(vid);return}
+if(k==='vassal'){t.rel[vid]='vassal';t.sw+=10;log(`${V.n}俯首称臣，成为${t.name}的附庸`,'good')}
+if(k==='raid'){t.gold+=P*8*qm;add('lingjing',3+S.bt);S.karma=(S.karma||0)-2;addSha(20);t.raided=t.raided||{};t.raided[vid]=(t.raided[vid]||0)+1;log(`掠夺${V.n}：库银 +${fmt(P*8*qm)}、灵晶 ×${3+S.bt}；恶业 +2`,'warn')}
+if(k==='ally'){t.rel[vid]='ally';t.sw+=15;S.karma=(S.karma||0)+1;log(`与${V.n}结为盟好`,'good')}
+if(k==='ruin'){t.rel[vid]='ruin';t.gold+=P*12*qm;add('lingjing',10+S.bt*3);t.sw+=30;S.karma=(S.karma||0)-5;addSha(50);log(`${V.n}山门被焚，从此除名。库银 +${fmt(P*12*qm)}；恶业 +5`,'warn')}
+checkDao();force=true}
+const vassalInc=t=>RIVALS.reduce((a,V)=>a+(relOf(t,V.id)==='vassal'?Math.round(V.pow*.04):0),0);
+const allyN=t=>RIVALS.filter(V=>relOf(t,V.id)==='ally').length;
 /* ================= 核心弟子 =================
    自建宗门的亲传弟子：有名字、灵根、天赋、悟性，随宗门结算修炼成长；可分派职责、赐丹赐宝传功、立继承人，跨世仍在。 */
 const DZSUR='林苏叶陈沈顾秦楚萧韩柳白江许陆云宋温谢唐'.split(''),DZGIV=['青禾','若雪','长风','明远','清歌','知秋','子墨','听澜','星河','怀瑾','望舒','语冰','惊鸿','南乔','思远','慕白','含章','映雪','书遥','承影'];
