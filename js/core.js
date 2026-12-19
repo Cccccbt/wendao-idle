@@ -261,6 +261,8 @@ modal(`<h3>习得《${g.n}》</h3><p>你的${SLOTN[g.slot]}槽还空着，现在
 function useItem(id){
 const it=ITEMS[id];if(!it||!has(id))return;
 if(it.use==='buff'){add(id,-1);S.buffs[it.bf]=(S.buffs[it.bf]||0)+it.sec;recalc();log(`使用了${it.n}`,'good')}
+else if(it.use==='xuesha'){if(!S.demon){log('正道修士服不得血煞丹','warn');return}add(id,-1);addSha(40);gainXp('cult',realmSpan()*.02);log('血煞丹入腹，煞气翻涌，修为暴涨','good')}
+else if(it.use==='gaiming'){add(id,-1);S.karma=Math.min(0,(S.karma||0)+3)+Math.max(0,S.karma||0);log('逆天改命，恶业消去三分','good')}
 else if(it.use==='qingxin'){add(id,-1);S.sha=Math.max(0,S.sha-shaMax()*.3);recalc();log('服下清心丹，煞气消散了些')}
 else if(it.use==='yanshou'){if(S.yanshou>=5){log('延寿丹已服满五颗，再服无效','warn');return}add(id,-1);S.yanshou++;log(`寿元 +10 年，现为 ${lifespan()} 年`,'good')}
 else if(it.use==='xisui'){if(isHundun()){log('混沌灵根无需洗髓。','warn');return}add(id,-1);const r=rollRoot();const mut={};r.forEach(e=>{if(S.mut&&S.mut[e])mut[e]=1});S.root=r;S.mut=mut;recalc();modal(`<h3>洗髓换骨</h3><p>新灵根：${rootHtml()} <b>${rootName()}</b></p><p class="tool">已觉醒的变异灵根若仍在，会保留下来。</p>`)}
@@ -545,10 +547,12 @@ const EVENTS=[
  ['等它成熟、守兽离开',()=>'',()=>{if(Math.random()<.5){add('s_lingzhi',3);add('wudao',1);return '你等了一夜，守兽果然离开，宝物完好。'}return '你等了一夜，却被另一名修士抢先摘走了。'}]]}];
 const EVM=Object.fromEntries(EVENTS.map(e=>[e.id,e]));
 function evTick(){if(gains||S.dead||TRB)return;S.ev=S.ev||{done:{},next:S.time+rnd(600,1200)};if(S.time<S.ev.next)return;S.ev.next=S.time+rnd(720,1500);
-const pool=EVENTS.filter(e=>S.bt>=e.bt&&!S.ev.done[e.id]&&e.when());if(!pool.length)return;if(!S.ev.pend){S.ev.pend=pick(pool).id;log(`奇遇：${EVM[S.ev.pend].t.slice(0,16)}……（点顶栏「奇遇」查看）`,'good');force=true}}
-function evShow(id){const e=EVM[id];if(!e)return;S.ev=S.ev||{done:{},next:0};S.ev.cur=id;
-modal(`<h3>奇遇</h3><p>${e.t}</p><div class="acts evo">${e.o.map(([n,req],i)=>{const r=req();return `<button class="btn ${i===0?'pri':''}" data-evo="${i}" ${r?'disabled':''}>${n.replace('花 灵石',`花 ${fmt(evG()*4)} 灵石`)}${r?`<small>${r}</small>`:''}</button>`}).join('')}</div>`)}
-function evPick(i){const id=S.ev&&S.ev.cur,e=EVM[id];if(!e)return;const o=e.o[i];if(!o||o[1]())return;S.ev.cur=null;S.ev.done[id]=1;if(S.ev.pend===id)S.ev.pend=null;S.st.ev=(S.st.ev||0)+1;const r=o[2]();log(`奇遇：${r}`,'good');force=dirty=true;checkDao();modal(`<h3>奇遇</h3><p>${r}</p>`)}
+const pool=EVENTS.filter(e=>S.bt>=e.bt&&!S.ev.done[e.id]&&e.when());if(!pool.length)return;if(!S.ev.pend){S.ev.pend=pick(pool).id;log(`奇遇：${EVM[S.ev.pend].t.slice(0,16)}……`,'good');force=true}}
+/* 奇遇不弹窗：页面顶部一张卡片，直接在卡片上选，结果写进札记并在卡片上停留片刻 */
+function evCard(){const ev=S.ev||{};if(ev.res&&S.time<ev.res[1])return `<div class="evcard res"><b>奇遇</b><p>${ev.res[0]}</p></div>`;const id=ev.pend,e=EVM[id];if(!e)return '';
+return `<div class="evcard"><b>✦ 奇遇</b><p>${e.t}</p><div class="evo">${e.o.map(([n,req],i)=>{const r=req();return `<button class="btn sm ${i===0?'pri':''}" data-evo="${i}" ${r?'disabled':''}>${n.replace('花 灵石',`花 ${fmt(evG()*4)} 灵石`)}${r?`<small>${r}</small>`:''}</button>`}).join('')}</div></div>`}
+function evShow(id){S.ev=S.ev||{done:{},next:0};S.ev.pend=id;force=dirty=true}
+function evPick(i){const id=S.ev&&S.ev.pend,e=EVM[id];if(!e)return;const o=e.o[i];if(!o||o[1]())return;S.ev.done[id]=1;S.ev.pend=null;S.st.ev=(S.st.ev||0)+1;const r=o[2]();log(`奇遇：${r}`,'good');S.ev.res=[r,S.time+10];if($('#modal')&&!$('#modal').hidden&&!TRB)$('#modal').hidden=true;force=dirty=true;checkDao()}
 
 /* ---------- 魔道 ---------- */
 function demonEvents(){if(S.demon||gains||S.st.refused>=3)return;
@@ -778,7 +782,7 @@ function mkBase(){const t=mkTier(),H=['ningl','chiyan','xuanbing','lingzhi'],W=[
 const l=[];for(let i=0;i<=t;i++)l.push(H[i],W[i],O[i]);if(t>=1)l.push(I[0]);if(t>=2)l.push(I[1]);
 l.push('huichun','huiling','juqi','fuzhi','lingmo','zhusha','qingxin','s_ningl','s_linggu');if(t>=1)l.push('peiyuan','huiyuan');if(t>=2)l.push('yangling','huanhun');if(t>=3)l.push('xuanling','dahuan');
 SHOP.forEach(x=>l.push(x[0]));return [...new Set(l)].filter(id=>ITEMS[id]&&ITEMS[id].v>0)}
-const mkPrice=(id,m=2.5)=>Math.max(1,Math.ceil(ITEMS[id].v*m*(S.demon?2:1)*(1-mkDisc())));
+const mkPrice=(id,m=2.5)=>Math.max(1,Math.ceil(ITEMS[id].v*m*mkMul(id)*(S.demon?2:1)*(1-mkDisc())));
 /* 限量货：突破丹、阵盘、灵晶等，每 6 小时补货 */
 function mkLim(){const bt=S.bt,l=[[['zhuji','jinyuan','ningying','huashen'][Math.min(3,bt)],2],['z_hufa',2],['lingjing',30],['fu_hufa',3],['yd'+Math.min(5,bt+1),20]];if(bt>=2)l.push(['xuelian',100],['fu_xw',20]);if(bt>=3)l.push(['fu_taiyi',10],['wudao',2]);return l.filter(([id])=>ITEMS[id])}
 function mkRestock(){const m=mk();m.stock={};mkLim().forEach(([id,n])=>m.stock[id]=n);m.rsAt=S.time+6*3600}
@@ -787,7 +791,7 @@ function mkTreasure(){const m=mk(),bt=S.bt,pool=['xisui','wudao','lingmai','leij
 const books=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&!S.spl.includes(k.slice(3))&&SPLM[k.slice(3)]&&(!SPLM[k.slice(3)].req||SPLM[k.slice(3)].req<=bt));
 const out=[];for(let i=0;i<4;i++){const r=Math.random();if(r<.3){const ids=Object.keys(GEAR).filter(k=>!GEAR[k].yb&&GEAR[k].tier===Math.min(5,bt+1)&&!GEAR[k].demon);if(ids.length){const b=pick(ids),q=Math.random()<.3?3:2;out.push({g:1,b,q,p:Math.round(gearPrice({b,q})*3)});continue}}
 if(r<.5&&books.length){const id=pick(books);out.push({id,n:1,p:mkPrice(id,3)});continue}const id=pick(pool);const n=id==='lingjing'?5+bt*3:1;out.push({id,n,p:mkPrice(id,3.5)*n})}m.tre=out;m.trAt=S.time+4*3600}
-function mkBuy(id,n){const m=mk(),lim=m.stock[id]!=null&&mkLim().some(x=>x[0]===id);const p=lim?mkPrice(id,3):mkPrice(id);n=Math.min(n,lim?m.stock[id]:Infinity,Math.floor(S.gold/p));if(n<=0)return 0;S.gold-=p*n;add(id,n);if(lim)m.stock[id]-=n;mkLog('买入',-p*n);force=true;return n}
+function mkBuy(id,n){const m=mk(),lim=m.stock[id]!=null&&mkLim().some(x=>x[0]===id),bm=S.demon&&bmItems().find(x=>x[0]===id);const p=lim?mkPrice(id,3):bm?mkPrice(id,bm[2]):mkPrice(id);n=Math.min(n,lim?m.stock[id]:Infinity,Math.floor(S.gold/p));if(n<=0)return 0;S.gold-=p*n;add(id,n);if(lim)m.stock[id]-=n;mkLog('买入',-p*n);force=true;return n}
 function mkBuyT(i){const m=mk(),t=m.tre[i];if(!t||S.gold<t.p)return;S.gold-=t.p;if(t.g){const g={u:S.uid++,b:t.b,q:t.q,af:rollAff(t.q)};gearAdd(g);S.meta.codex.items['g_'+t.b]=1;log(`坊市买下「${gName(g)}」`,'good')}else{add(t.id,t.n);log(`坊市买下${ITEMS[t.id].n}${t.n>1?'×'+t.n:''}`,'good')}m.tre.splice(i,1);mkLog('珍宝',-t.p);force=true}
 /* 收购单：六家势力，各收自己用得上的东西 */
 const FACS=[{n:'丹鼎谷',sk:['herb','alch','farm'],t:'门中丹会将至，急收灵草丹药'},{n:'天剑阁',sk:['mine','forge'],t:'剑阁整修兵库，收矿料与法宝坯料'},{n:'万符门',sk:['fu','zhen','wood'],t:'符阵大比在即，收符箓阵材'},{n:'御灵山',sk:['yushou','kui'],t:'灵兽园扩建，收兽粮妖材'},{n:'散修联盟',sk:['alch','fu'],t:'前线吃紧，收疗伤丹与护身符'},{n:'青岚宗',sk:['cult','shen','herb'],t:'弟子闭关，收修炼用的丹材'}];
@@ -796,7 +800,7 @@ function mkOrderGen(){const bt=S.bt,f=pick(FACS);let pool=[];f.sk.forEach(k=>(AC
 if(f.n==='御灵山')pool.push('yaorou','yaogu');if(f.n==='散修联盟')pool.push('huichun','huiling');pool=[...new Set(pool)].filter(id=>ITEMS[id]&&S.meta.codex.items[id]);if(!pool.length)pool=['ningl','zhu','chitong'].filter(id=>ITEMS[id]);
 const r=Math.random(),ti=r<.5?0:r<.8?1:r<.95?2:3,ni=Math.min(pool.length,1+Math.floor(Math.random()*3)),V=200*(bt+1)**2*(1+ti*.5)*(.6+Math.random()*.8);
 const items=[...pool].sort(()=>Math.random()-.5).slice(0,ni).map(id=>[id,Math.max(5,Math.round(V/ni/ITEMS[id].v/5)*5)]);
-const val=items.reduce((a,[id,n])=>a+ITEMS[id].v*n,0);return {f:f.n,t:f.t,ti,items,g:Math.round(val*OTIER[ti][1]),rep:[2,4,8,15][ti],lock:false}}
+const val=items.reduce((a,[id,n])=>a+ITEMS[id].v*mkMul(id)*n,0);return {f:f.n,t:f.t,ti,items,g:Math.round(val*OTIER[ti][1]),rep:[2,4,8,15][ti],lock:false}}
 function mkOrdersFill(force){const m=mk();if(force)m.ord=m.ord.filter(o=>o.lock);while(m.ord.length<6)m.ord.push(mkOrderGen());m.oAt=S.time+2*3600}
 function mkDeliver(i){const m=mk(),o=m.ord[i];if(!o||!o.items.every(([id,n])=>has(id,n)))return;o.items.forEach(([id,n])=>add(id,-n));const g=Math.round(o.g*(1+mkBonus()));S.gold+=g;m.rep+=o.rep;mkLog('收购单',g);
 let ex='';if(o.ti>=2){add('lingjing',2+S.bt);ex+=`、灵晶 ×${2+S.bt}`}if(o.ti>=3){add('wudao',1);add('xisui',1);ex+='、悟道茶、洗髓丹'}if(o.f==='散修联盟'){S.karma=(S.karma||0)+1;ex+='、善缘 +1'}
@@ -811,10 +815,36 @@ o.items.forEach(([id,n])=>need(id,n,0));plan.forEach(x=>S.queue.push(x));
 log(plan.length?`已排进队列 ${plan.length} 项（含前置采集）${miss.length?`；${[...new Set(miss)].join('、')}做不了，只能另找或去商铺买`:''}`:`${[...new Set(miss)].join('、')}现在做不了，去商铺看看`,'');if(!S.act&&plan.length)nextInQueue();force=true}
 function mkLog(k,v){const m=mk();m.tl.push([S.time,k,Math.round(v)]);const cut=S.time-3600;while(m.tl.length&&m.tl[0][0]<cut)m.tl.shift()}
 /* 委托：每 30 秒检查一次，超出保留数的自动卖，低于下限的自动补 */
-function mkAuto(){const m=mk();let sold=0,cost=0;for(const id in m.sell){const keep=m.sell[id],have=S.bank[id]||0;if(ITEMS[id]&&have>keep){const n=have-keep,v=ITEMS[id].v*n;add(id,-n);S.gold+=v;sold+=v}}
+function mkAuto(){const m=mk();let sold=0,cost=0;for(const id in m.sell){const keep=m.sell[id],have=S.bank[id]||0;if(ITEMS[id]&&have>keep){const n=have-keep,v=sellP(id)*n;add(id,-n);S.gold+=v;sold+=v}}
 const base=mkBase();for(const id in m.buy){const [lo,to,mx]=m.buy[id];if(!base.includes(id))continue;const have=S.bank[id]||0,p=mkPrice(id);if(have>=lo||p>mx)continue;const n=Math.min(to-have,Math.floor((S.gold-m.minG)/p));if(n>0){S.gold-=n*p;add(id,n);cost+=n*p}}
 if(sold)mkLog('自动卖出',sold);if(cost)mkLog('自动补货',-cost)}
-function mkTick(dt){const m=mk();if(S.time>=m.rsAt)mkRestock();if(S.time>=m.trAt)mkTreasure();if(S.time>=m.oAt||m.ord.length<6)mkOrdersFill(S.time>=m.oAt);m.aT+=dt;if(m.aT>=30){m.aT=0;mkAuto()}}
+function mkTick(dt){const m=mk();mkEvTick();aucTick();if(S.time>=m.rsAt)mkRestock();if(S.time>=m.trAt)mkTreasure();if(S.time>=m.oAt||m.ord.length<6)mkOrdersFill(S.time>=m.oAt);m.aT+=dt;if(m.aT>=30){m.aT=0;mkAuto()}}
+/* ---------- 行情：每 6 小时一件市场大事，影响各类货物的买卖价 ---------- */
+const MKEV=[{n:'风平浪静',d:'各类货价平稳',m:{}},{n:'丹道大会',d:'各派丹师云集，灵草抢手',m:{herb:.3}},{n:'妖兽围城',d:'前线吃紧，丹药符箓紧俏',m:{pill:.5,fu:.5}},{n:'新矿脉现世',d:'矿料大量涌入',m:{ore:-.25}},{n:'宗门大战',d:'各宗备战，法宝与符箓涨价',m:{gear:.4,fu:.2}},{n:'灵气复苏',d:'天材地宝随处可见',m:{herb:-.2}},{n:'灵田受灾',d:'灵草歉收',m:{herb:.45}},{n:'正魔大战',d:'妖材、煞气材料被高价收购',m:{yao:.4}},{n:'突破之潮',d:'众修冲关，丹药大涨',m:{pill:.35}}];
+let ITCAT=null;function itCat(id){if(!ITCAT){ITCAT={};const map={herb:'herb',farm:'herb',mine:'ore',wood:'ore',forge:'ore',alch:'pill',fu:'fu',zhen:'fu'};Object.values(ALLACT).forEach(a=>{if(a.out&&map[a.sk])for(const o in a.out)if(!ITCAT[o])ITCAT[o]=map[a.sk]})}
+if(/^y[dy]\d/.test(id)||['yaogu','yaorou','yaohun','yaoxue','yaozha'].includes(id))return 'yao';return ITCAT[id]||'other'}
+const CATN={herb:'灵草',ore:'矿木',pill:'丹药',fu:'符阵',yao:'妖材',gear:'法宝'};
+function mkEvTick(){const m=mk();if(m.evAt==null||S.time>=m.evAt||m.evAt>S.time+7*3600){m.ev=Math.random()<.25?0:1+Math.floor(Math.random()*(MKEV.length-1));m.evAt=S.time+6*3600;if(m.ev&&!gains)log(`坊市行情：${MKEV[m.ev].n}——${MKEV[m.ev].d}`,'')}}
+const mkMul=id=>{const m=mk(),e=MKEV[m.ev||0];return clamp(1+(e.m[itCat(id)]||0),.5,1.5)};
+/* 卖给坊市的价：市价 × 行情；魔修在黑市卖妖材多五成 */
+const sellP=id=>Math.max(1,Math.round(ITEMS[id].v*mkMul(id)*(S.demon&&itCat(id)==='yao'?1.5:1)));
+/* ---------- 拍卖会：筑基起每 12 小时一场，委托出价，结束时价高者得，没拍到全额退还 ---------- */
+const AUCN=['小型拍卖会','万宝拍卖会','天宝拍卖会','人界顶级拍卖会'];const BIDDERS=['天剑阁长老','丹鼎谷谷主','神秘黑袍人','散修联盟盟主','万符门执事','御灵山真传','某位隐世老怪','血河宗使者'];
+function aucGen(){const bt=S.bt,lots=[];for(let i=0;i<5;i++){const r=Math.random();let L;
+if(r<.4){const ids=Object.keys(GEAR).filter(k=>!GEAR[k].yb&&GEAR[k].tier===Math.min(5,bt+1)&&!GEAR[k].demon);const b=pick(ids);L={g:1,b,q:3,af:rollAff(3)}}
+else if(r<.55){const ids=Object.keys(YB).filter(k=>YB[k].tier<=bt+1);const b=pick(ids.length?ids:Object.keys(YB));L={g:1,b,q:Math.random()<.4?3:2,af:null}}
+else if(r<.75){const p=['zhuji','jinyuan','ningying','huashen'][Math.min(3,bt)];L={id:pick([p,'xilingguo','xisui','wudao','lingmai']),n:1}}
+else if(r<.9){const bk=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&SPLM[k.slice(3)]&&!S.spl.includes(k.slice(3))&&!SPLM[k.slice(3)].demon);L=bk.length?{id:pick(bk),n:1}:{id:'xisui',n:2}}
+else L={id:'lingjing',n:20+bt*15};
+const base=L.g?(GEARV[L.b]||400)*(1+.3*L.q)*(L.af==null?1.5:1):ITEMS[L.id].v*L.n;L.st=Math.round(base*1.5/10)*10;L.npc=Math.round(L.st*(1.3+Math.random()*1.2));L.who=pick(BIDDERS);L.my=0;lots.push(L)}
+const m=mk();m.auc={lots,t0:S.time,t1:S.time+12*3600,n:AUCN[Math.min(3,Math.max(0,bt-1))]}}
+const aucCur=L=>{const a=mk().auc,f=clamp((S.time-a.t0)/(a.t1-a.t0),0,1);return Math.round(L.st+(L.npc-L.st)*Math.pow(f,.7))};
+function aucBid(i){const a=mk().auc;if(!a)return;const L=a.lots[i];if(!L||L.done)return;const want=Math.round(Math.max(aucCur(L),L.my)*1.15/10)*10,add_=want-L.my;if(S.gold<add_){log(`灵石不够，出价要再冻结 ${fmt(add_)}`,'warn');return}S.gold-=add_;L.my=want;force=true}
+function aucCancel(i){const a=mk().auc,L=a&&a.lots[i];if(!L||L.done||!L.my)return;if(L.my>=aucCur(L)){log('你正领先，拍卖结束前不能撤价','warn');return}S.gold+=L.my;L.my=0;force=true}
+function aucEnd(){const m=mk(),a=m.auc;if(!a)return;a.lots.forEach(L=>{if(!L.my||L.done)return;if(L.my>=L.npc){const pay=Math.min(L.my,Math.round(L.npc*1.05));S.gold+=L.my-pay;mkLog('拍卖',-pay);if(L.g){const g={u:S.uid++,b:L.b,q:L.q,af:L.af||rollAff(L.q)};gearAdd(g);S.meta.codex.items['g_'+L.b]=1;log(`${a.n}：你以 ${fmt(pay)} 灵石拍得「${gName(g)}」`,'good')}else{add(L.id,L.n);log(`${a.n}：你以 ${fmt(pay)} 灵石拍得${ITEMS[L.id].n}${L.n>1?'×'+L.n:''}`,'good')}}else{S.gold+=L.my;log(`${a.n}：${L.who}以更高的价拍走了你看中的东西，冻结的 ${fmt(L.my)} 灵石已退回`,'')}L.done=1});m.rep+=a.lots.some(L=>L.my>=L.npc)?5:0}
+function aucTick(){if(S.bt<1)return;const m=mk();if(!m.auc||S.time>=m.auc.t1||m.auc.t1>S.time+13*3600){if(m.auc&&S.time>=m.auc.t1)aucEnd();aucGen()}}
+/* ---------- 黑市专属（魔修） ---------- */
+function bmItems(){const l=[['xueshadan',5,1.5],['gaiming',2,2]];if(SPLM.xueshen&&!S.spl.includes('xueshen'))l.push(['mj_xueshen',1,2]);return l.filter(([id])=>ITEMS[id])}
 /* ---------- 坊市收购 ---------- */
 function genOrders(){const pool=Object.keys(ITEMS).filter(k=>S.meta.codex.items[k]&&ITEMS[k].v>0&&!ITEMS[k].seed);S.orders=[0,1,2].map(()=>{const id=pick(pool.length?pool:['ningl']);const q=rnd(5,20);return {id,q,p:Math.ceil(ITEMS[id].v*q*1.6)}});S.ordT=1800}
 
