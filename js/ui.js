@@ -68,7 +68,7 @@ fa:()=>{const i=faIdx(),nx=FABODY[i+1];return `<div class="rlm cmp"><div class="
 shen:()=>`<div class="rlm cmp"><div class="row"><h3>神识 ${shenUsed()} / ${shenCap()}</h3><span>暴击 +${pct(L('shen')*.001)} · 躲闪 +${pct(L('shen')*.001)} · 炸炉 -${pct(L('shen')*.004)} · 战傀、战阵、本命法宝占用 · 20 级、50 级悟出神魂法术</span></div></div>`,
 zhen:()=>zhenPanel(),kui:()=>S.bt<3?'<div class="rlm cmp"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。部件（傀儡躯干、关节）在炼器里打造。</p></div></div>':'',
 forge:()=>`<p class="tool">炼出的法宝带随机品质与词条，在法宝囊里装备、洗练、祭炼本命。器室和《天工开物》能提高品质。</p>`,
-alch:()=>`<ul class="tl tool"><li>等级低时可能炸炉${L('shen')?`；神识 ${L('shen')} 级让炸炉率 -${pct(L('shen')*.004)}`:''}</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
+alch:()=>`<ul class="tl tool"><li>等级低时可能炸炉${L('shen')>=3?`；神识 ${L('shen')} 级让炸炉率 -${pct(L('shen')*.004)}`:''}</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
 const fxChips=o=>{const t=fxText(o);return t?`<span class="fxc">${t.split('，').map(x=>`<span>${x}</span>`).join('')}</span>`:'<span class="tool">无</span>'};
 const KWS=k=>Object.keys(k||{}).map(x=>KWN[x]).join('、');
 const splDmg=x=>{const lv=splLv(x.id),k=(1+lv*.15)*(lv>=9?1.3:1)*rm();return Math.round(x.k==='wu'?(x.dmg+(x.wq?wAtk()*2:0))*(1+L('ti')*.03)*k*(1+(B.melee||0)):x.dmg*(1+L('fa')*.03)*k*(1+(B.spell||0)+(x.soul?(B.soul||0):0)))};
@@ -550,6 +550,7 @@ const [pg,t,d,f,u]=GUIDE[g.i],[c,n]=f();return `<div class="gdb"><div class="gdt
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
 guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.guide.i][0];if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
 const v=S.view;
+/* 手机上的「最近去过」快捷栏 */{const rc=S.meta.rc=(S.meta.rc||[]).filter(x=>x!==v&&x!=='test');rc.unshift(v);rc.length=Math.min(rc.length,7);const nm=k=>SK[k]?SK[k].n:((NAV.find(x=>x[0]===k)||[])[1]||k),el=$('#rcnt');if(el)el.innerHTML=rc.length>1?'<em>最近</em>'+rc.map(k=>`<button class="${k===v?'on':''}" data-go="${k}">${sysIcon(k)}${nm(k)}</button>`).join(''):''}
 if(S.dead){$('#view').innerHTML=vRebirth();$('#stage').hidden=true}
 else{$('#stage').hidden=false;if(v!=='opt'||force){$('#view').innerHTML=(v==='opt'?'':guideBar())+(!gateOk(v)?lockedView(v):(VIEWS[v]||(()=>vSkill(v)))());if(v==='opt')$('#exp').value=enc()}}
 $('#navList').innerHTML=NAV.filter((e,i,A)=>{if(e[0]==='#'){let j=i+1;while(j<A.length&&A[j][0]!=='#'){if(navVis(A[j][0]))return true;j++}return false}return navVis(e[0])}).map(([k,n,ic])=>{if(k==='#')return `<h5>${n}</h5>`;

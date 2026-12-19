@@ -134,6 +134,7 @@ main{display:flex;flex-direction:column;gap:14px}
 <div class="wrap">
 <nav id="nav"><div id="navTop"><h2>问道长生</h2><div id="navStat"></div></div><div id="navList"></div></nav>
 <main>
+<div id="rcnt"></div>
 <div id="stage"></div>
 <section id="view"></section>
 <style>
@@ -226,12 +227,12 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 #mbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 </style>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden>×</button><div id="mbody"></div><div id="mbtn"></div></div></div>
-<script src="js/art.js?v=0.41.1"></script>
-<script src="js/data.js?v=0.41.1"></script>
-<script src="js/core.js?v=0.41.1"></script>
-<script src="js/stage.js?v=0.41.1"></script>
-<script src="js/ui.js?v=0.41.1"></script>
-<script src="js/main.js?v=0.41.1"></script>
+<script src="js/art.js?v=0.41.2"></script>
+<script src="js/data.js?v=0.41.2"></script>
+<script src="js/core.js?v=0.41.2"></script>
+<script src="js/stage.js?v=0.41.2"></script>
+<script src="js/ui.js?v=0.41.2"></script>
+<script src="js/main.js?v=0.41.2"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
@@ -506,6 +507,9 @@ body.rm .tbcl ellipse,body.rm .tbspin{animation:none}
 .ldh{color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}.ldr:nth-child(odd){background:#ffffff06}.ldr.on{background:#7fe0c018;color:var(--hi)}.ldr small{display:block;color:var(--mut);font-size:11px}.ldr .chip{padding:1px 8px;font-size:12px}.ldr i{font-style:normal}
 .zchip svg{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
 @media(max-width:600px){.ldh,.ldr,.l5 .ldh,.l5 .ldr{grid-template-columns:1fr 1fr}.ldh span:nth-child(n+3){display:none}.ldr span:last-child{grid-column:2;justify-self:end}}
+#rcnt{display:none}
+@media(max-width:820px){#rcnt{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent)}#rcnt::-webkit-scrollbar{display:none}
+#rcnt button{flex:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 6px;border-radius:16px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:inherit;font-size:13px}#rcnt button.on{border-color:var(--hi);color:var(--hi)}#rcnt svg{width:18px;height:18px}#rcnt em{font-style:normal;color:var(--mut);font-size:11px;align-self:center;flex:none}}
 </style>
 </body>
 </html>
