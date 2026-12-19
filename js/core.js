@@ -90,7 +90,7 @@ B={};BS={};let SRC='功法';const ad=(o,m=1)=>{for(const k in o){const v=o[k]*m;
 const ym=1;
 /* 神识：耳目通明，暴击、闪避、控火都更准 */
 SRC='神识';{const n=L('shen');ad({crit:n*.001,dodge:n*.001,burnRed:n*.004})}SRC='功法';
-SRC='奇遇';if(S.evb)ad(S.evb);SRC='煞气';ad(SHAST[shaSt()].b);SRC='功法';
+SRC='剑冢';if(S.jz&&S.jz.jy>0){const j=jzB();ad({melee:j.melee,crit:j.crit})}SRC='奇遇';if(S.evb)ad(S.evb);SRC='煞气';ad(SHAST[shaSt()].b);SRC='功法';
 S.gf.forEach(id=>{const g=GFM[id];if(!g)return;const ml=gfMl(id),cb=isCombatGf(g);ad(g.p,(1+.1*ml)*ym);
 SRC='功法熟练';if(ml>=3)ad(cb?{dmg:.05}:{xp_all:.03});if(ml>=6)ad(cb?{red:.05}:{spd_all:.03});SRC='功法'});
 SRC='运转功法';gfEquipped().forEach(id=>{const g=GFM[id];if(g)ad(g.a,ym*(gfMl(id)>=9?1.5:1))});
@@ -152,7 +152,21 @@ const SPMUL=2.5,spCost=sp=>Math.round(sp.cost*SPMUL);const mpRegen=inFight=>inFi
 const maxMp=()=>Math.round((50+L('cult')*2+S.bt*60+L('fa')*5+gSum('mp'))*(1+faIdx()*.12));
 const redT=()=>Math.min(.65,L('ti')*.003+(B.red||0)+aff('redp'));
 /* 以剑御法：飞剑攻击也加法术威力（每点攻击 +0.4%） */
-const swordSp=()=>wAtk()*.004;
+const swordSp=()=>S.jz&&S.jz.in?0:wAtk()*.004*(1+jzB().sp);
+/* ---------- 天剑阁 · 剑冢：本命飞剑入冢温养，积累剑意 ---------- */
+const JZMAX=9;
+const jzS=()=>{S.jz=S.jz||{L:1,jy:0,in:false,best:0};return S.jz};
+const jzCap=L=>Math.round(300*Math.pow(L,1.3));
+const jzBm=()=>S.benming&&gearOf(S.benming);
+const jzRate=()=>{const g=jzBm(),z=jzS();return Math.round((60+30*z.L)*(1+(g?g.q:0)*.15))};
+const jzB=()=>{const j=S.jz?S.jz.jy:0,k=j/1000;return {melee:k*.02,crit:k*.004,sp:k*.05,cut:k*.05}};
+function jzWhy(){if(!inSect()||S.sect.id!=='tj')return '天剑阁门人方可入剑冢';if(S.sect.rank<1)return '内门弟子方可入剑冢';if(!jzBm())return '先在储物袋里把一件法宝认作本命';return ''}
+function jzTick(dt){const z=S.jz;if(!z||!z.in)return;if(jzWhy()){z.in=false;return}const c=jzCap(z.L);if(z.jy>=c)return;const old=Math.floor(z.jy/100);z.jy=Math.min(c,z.jy+jzRate()*dt/3600);if(Math.floor(z.jy/100)!==old)recalc();if(z.jy>=c&&!gains)log(`剑意已满第 ${z.L} 层，可以挑战剑冢守灵了`,'good')}
+function jzToggle(){const z=jzS(),w=jzWhy();if(w&&!z.in){log(w,'warn');return}if(!z.in&&S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].jz){log('正与守灵交手，剑不能离手','warn');return}z.in=!z.in;log(z.in?`${gName(jzBm())}没入剑冢，开始温养。温养期间飞剑御法、斩雷不可用`:`${gName(jzBm())}破冢而出，回到你手中`,'good');recalc();force=true}
+function jzGuard(L){const m=MONM.jz_guard;m.n=`剑冢守灵 · 第 ${L} 层`;m.hp=Math.round(1800*Math.pow(L,1.7));m.atk=Math.round(35*Math.pow(L,1.25));m.def=Math.round(45*Math.pow(L,1.3));m.xp=Math.round(m.hp/5);m.L=L;return m}
+function jzFight(){const z=jzS(),w=jzWhy();if(w){log(w,'warn');return}if(z.L>JZMAX){log('剑冢九层已尽','good');return}if(z.jy<jzCap(z.L)){log(`剑意未满（${Math.floor(z.jy)}/${jzCap(z.L)}），守灵不会现身`,'warn');return}if(z.in){log('守灵只认出鞘之剑：先出剑','warn');return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}
+jzGuard(z.L);stop();S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id:'jz_guard'};S.dgRun=null;resetC();S.view='combat';log(`你踏入剑冢第 ${z.L} 层，守灵持剑而立`,'good');force=true}
+function jzWin(m){const z=jzS();const L=m.L||z.L;z.best=Math.max(z.best,L);add('lingjing',L);if(L>=z.L)z.L=Math.min(JZMAX+1,L+1);log(`斩破剑冢第 ${L} 层守灵！得灵晶 ×${L}${z.L<=JZMAX?`；剑意上限升到 ${fmt(jzCap(z.L))}，温养更快`:'。剑冢九层尽数踏破'}`,'good');S.meta.st.jzMax=Math.max(S.meta.st.jzMax||0,L);stop();if(S.view==='combat')S.view='sect';recalc();force=true}
 const meleeMax=()=>(4+L('ti')*.6+wAtk()*1.3)*rm()*(1+(B.melee||0)+aff('atkp'));
 function power(){return Math.round(L('cult')*2+L('ti')*2+L('fa')*2+S.spl.reduce((a,id)=>a+splLv(id)*3,0)+wAtk()*3+aDef()*2+S.bt*30+S.beasts.filter(b=>b.role==='fight').length*15)}
 function realmName(){const r=REALMS[S.bt],lv=L('cult'),lo=S.bt?REALMS[S.bt-1].cap+1:1;if(S.xp.cult>=cultCap())return r.n+'大圆满';const f=(lv-lo)/Math.max(1,r.cap-lo);return r.n+(f<.34?'初期':f<.67?'中期':'后期')}
@@ -487,7 +501,7 @@ if((m.boss&&first)||S.hp<maxHp()*.15){if(Math.random()<.1){if(S.xp.cult>=cultCap
 if(!gains&&!m.war)log(`斩杀${m.n}，得灵石 ${g}${got.length?'、'+got.join('、'):''}`,got.length?'good':'');
 if(m.boss&&first)force=true;
 if(m.id==='sect_rival'||m.id==='zongzhu'){becomeLeader(m.id==='zongzhu'?'cuan':'ji');stop();return}
-if(m.war){C.mon=null;C.resp=1.2;dirty=true;if(!gains)FX.push({k:'kill'});warKill(m);return}
+if(m.jz){C.mon=null;if(!gains)FX.push({k:'kill'});jzWin(m);return}if(m.war){C.mon=null;C.resp=1.2;dirty=true;if(!gains)FX.push({k:'kill'});warKill(m);return}
 if(!gains)FX.push({k:'kill'});
 demonEvents();
 if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);S.dgRun.i++;const len=d.list.length+(S.dgRun.hidden?1:0);if(S.dgRun.i>=len){dgChest(d);S.dgRun.i=0;S.dgRun.hidden=L('shen')>=d.hidden?.shen}const nm=curMon();if(nm)S.act.id=nm.id}
@@ -579,7 +593,7 @@ const tribPill=()=>['zhuji','jinyuan','ningying','huashen'][S.bt];
 const bF=(k,f)=>BOLTN[k][4].includes(f);
 const shenRed=()=>Math.min(.5,L('shen')/200);
 const dxBase=()=>Math.round((200+L('shen')*12)*(S.daoe&&S.daoe.includes('daoxin')?1.3:1));
-const swordCut=P=>eqG('weapon')?Math.min(Math.round(P*.2),Math.round(wAtk()*3)):0;
+const swordCut=P=>eqG('weapon')&&!(S.jz&&S.jz.in)?Math.round(Math.min(Math.round(P*.2),Math.round(wAtk()*3))*(1+jzB().cut)):0;
 const rootAff=k=>{const e=BOLTN[k][2];return e&&S.root.includes(e)?.15:0};
 /* 心魔强度：恶业每点 +6%，煞气冲霄再 +50% */
 const xinMul=()=>1+Math.max(0,-(S.karma||0))*.06+(shaSt()>=4?.5:0);
@@ -919,7 +933,7 @@ tickPups(dt);
 S.ordT-=dt;if(S.ordT<=0)genOrders();mkTick(dt);
 if(hasTown()){S.meta.town.acc+=dt;while(S.meta.town.acc>=60){S.meta.town.acc-=60;townTick()}}
 if(inSect()&&S.sect.rank>=3){S.sect.passiveT+=dt;while(S.sect.passiveT>=600){S.sect.passiveT-=600;addContrib(S.sect.rank>=4?50:20)}}
-marchTick(dt);
+marchTick(dt);jzTick(dt);
 if(!S.act)return;
 if(S.act.sk==='combat'){combat(dt);return}
 const a=ALLACT[S.act.id];const why=a?canDo(a):'';if(!a||why){if(a)log(`${actName(a)}：${why}，已停止`,'warn');stop();return}
