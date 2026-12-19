@@ -480,35 +480,79 @@ function sanGong(){const lo=S.bt?XPT[REALMS[S.bt-1].cap]:0;S.xp.cult=lo;S.demon=
 /* ---------- 突破与渡劫 ---------- */
 function checks(){const c=S.xp.cult>=cultCap();if(S.bt>=4)return [];return [{t:`修为达到${REALMS[S.bt].n}大圆满`,ok:c}]}
 const btChance=()=>Math.min(.98,.75+(B.bt||0)+S.dun+(S.root.length===1||isHundun()?.1:0));
-/* 天劫：各项减免相乘，再减法衣防御，雷伤最少保留一成五；护身符每道最多挡一半 */
-const TFLOOR=.15;
-function tribCtx(usePill){const pill=['zhuji','jinyuan','ningying','huashen'][S.bt];if(usePill==null)usePill=has(pill);const sf=Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='def'&&has(k)).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0]||null;
-return {usePill,useZ:has('z_hufa'),sf,shield:sf?Math.round(ITEMS[sf].pw*(1+L('fu')*.02)*(1+(B.fu||0))):0,war:S.pups.some(p=>p.fight)}}
-function tribMul(c){return (1-redT())*(c.useZ?.7:1)*(c.usePill?.85:1)*(1-Math.min(.5,B.trib||0))*(c.war?.8:1)}
-function tribDmg(i,c,r){const TB=TRIB[S.bt],raw=TB.base*TB.g**i*r;return Math.max(raw*TFLOOR,raw*tribMul(c)-Math.min(aDef()*2,raw*.25))}
-/* 渡劫预估：按平均与最坏雷势各算一遍 */
-function tribEst(){const TB=TRIB[S.bt];if(!TB)return null;const c=tribCtx(),run=r=>{let sh=c.shield,t=0;const per=[];for(let i=0;i<TB.n;i++){let d=tribDmg(i,c,r);const a=Math.min(sh,Math.floor(d*.5));sh-=a;d=Math.round(d-a);per.push(d);t+=d}return {t,per}};
-const avg=run(1),worst=run(1.2),hp=maxHp();return {c,hp,avg,worst,n:TB.n,mul:tribMul(c),lv:worst.t<hp?'稳':avg.t<hp?'险':'危'}}
+/* ================= 天劫 =================
+   每道雷依次经过：护法阵吸收 → 减免（相乘，最低保留两成五）→ 法衣防御 → 灵力护盾 → 护身符 → 气血。
+   每层挡了多少都记下来，结算时逐项列出。 */
+const TBREST=8,SHR=1;/* 燃灵：1 点灵力化 1 点护盾 *//* 每道雷蓄势秒数 */
+const tribMul=c=>Math.max(.25,(1-redT())*(c.usePill?.85:1)*(1-Math.min(.5,B.trib||0))*(c.war?.8:1));
+const fuDefs=()=>Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='def'&&has(k)).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw);
+const fuShield=k=>Math.round(ITEMS[k].pw*(1+L('fu')*.02)*(1+(B.fu||0)));
+const tribPill=()=>['zhuji','jinyuan','ningying','huashen'][S.bt];
+function tribNew(sim){const TB=TRIB[S.bt],usePill=has(tribPill()),useZ=has('z_hufa');
+const T={sim,bt:S.bt,i:0,t:0,hp:maxHp(),mp:maxMp(),hpMax:maxHp(),mpMax:maxMp(),usePill,useZ,war:S.pups.some(p=>p.fight),
+zd:useZ?Math.round(TB.z*(1+L('zhen')*.012)):0,zMax:0,msh:0,fsh:0,auto:true,cdF:0,cdM:0,fuUsed:[],food:0,mpf:0,heal:0,
+tot:{p:0,z:0,r:0,d:0,m:0,f:0,hp:0},bolts:[],pow:[],done:false,ok:false,
+fu:fuDefs().reduce((o,k)=>(o[k]=S.bank[k],o),{}),fd:S.food&&has(S.food)?S.bank[S.food]:0,mf:S.mpFood&&has(S.mpFood)?S.bank[S.mpFood]:0};
+T.zMax=T.zd;
+const ws=1-Math.min(4,S.jw||0)*.05,ds=S.demon?1+S.sha/300:1;T.pow=TB.b.map(([p,k])=>[Math.round(p*ws*ds),k]);return T}
+/* 一道雷落下，r 为雷势浮动 */
+function tribStrike(T,r){const [P0,k]=T.pow[T.i],P=Math.round(P0*r),po=k==='po',L1={i:T.i,k,P};let x=P;
+const za=Math.min(T.zd,Math.round(x*(po?.175:.35)));T.zd-=za;x-=za;L1.z=za;
+const rm=Math.round(x*(1-tribMul(T)));x-=rm;L1.r=rm;
+const da=Math.min(Math.round(aDef()*2*(po?.5:1)),Math.round(x*.25));x-=da;L1.d=da;
+const ma=Math.min(T.msh,x);T.msh-=ma;x-=ma;L1.m=ma;
+const fa=Math.min(T.fsh,Math.round(x*.6));T.fsh-=fa;x-=fa;L1.f=fa;
+x=Math.max(0,Math.round(x));T.hp-=x;L1.hp=x;
+if(k==='shi'){const dr=Math.min(T.mp,Math.round(P*.3));T.mp-=dr;L1.mpd=dr}
+for(const q of ['z','r','d','m','f','hp'])T.tot[q]+=L1[q];T.tot.p+=P;T.bolts.push(L1);T.i++;
+if(T.hp<=0){T.done=true;T.ok=false}else if(T.i>=T.pow.length){T.done=true;T.ok=true}return L1}
+/* 预估下一道雷落到护盾层时还剩多少 */
+function tribNeed(T,r=1){const [P0,k]=T.pow[T.i],po=k==='po';let x=P0*r;x-=Math.min(T.zd,x*(po?.175:.35));x*=tribMul(T);x-=Math.min(aDef()*2*(po?.5:1),x*.25);return Math.max(0,x)}
+/* 手动或自动的应劫手段 */
+function tribEat(T){if(!T.fd||T.hp>=T.hpMax)return false;const h=ITEMS[S.food].heal;T.fd--;T.food++;T.heal+=Math.min(h,T.hpMax-T.hp);T.hp=Math.min(T.hpMax,T.hp+h);T.cdF=1.5;if(!T.sim){add(S.food,-1);FX.push({k:'heal'})}return true}
+function tribDrink(T){if(!T.mf||T.mp>=T.mpMax)return false;T.mf--;T.mpf++;T.mp=Math.min(T.mpMax,T.mp+ITEMS[S.mpFood].mp);T.cdM=2;if(!T.sim)add(S.mpFood,-1);return true}
+function tribBurn(T,amt){amt=Math.min(T.mp,Math.round(amt));if(amt<=0)return false;T.mp-=amt;T.msh+=Math.round(amt*SHR);return true}
+function tribFu(T){const k=Object.keys(T.fu).filter(k=>T.fu[k]>0).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0];if(!k)return false;T.fu[k]--;T.fsh+=fuShield(k);T.fuUsed.push(k);if(!T.sim)add(k,-1);return true}
+/* 自动应劫：疗伤、回灵、燃灵成盾、危急时祭符 */
+function tribAuto(T,ph){if(T.hp<T.hpMax*.6&&T.cdF<=0)tribEat(T);if(T.mp<T.mpMax*.3&&T.cdM<=0)tribDrink(T);
+if(ph>=.75&&!T.prep){T.prep=true;const need=tribNeed(T,1.05);const last=T.i===T.pow.length-1;
+if(T.fsh<need*.6&&(need-T.msh>T.hp*.5||last))tribFu(T);
+const gap=need-T.msh-Math.min(T.fsh,need*.6);if(gap>0)tribBurn(T,Math.min(gap/SHR,T.mp-T.mpMax*.2))}}
+/* 每 dt 秒推进一次 */
+function tribStep(T,dt){if(T.done)return;T.t+=dt;T.cdF-=dt;T.cdM-=dt;T.hp=Math.min(T.hpMax,T.hp+T.hpMax*.01*dt);T.mp=Math.min(T.mpMax,T.mp+T.mpMax*.01*dt);
+const ph=T.t/TBREST;if(T.auto)tribAuto(T,ph);if(T.t>=TBREST){T.t=0;T.prep=false;return tribStrike(T,T.sim?T.simR:.9+Math.random()*.2)}}
+/* 渡劫预估：按自动应劫跑一遍 */
+function tribSim(r){const T=tribNew(true);T.simR=r;let g=0;while(!T.done&&g++<9999)tribStep(T,.25);return T}
+function tribEst(){if(!TRIB[S.bt])return null;const a=tribSim(1),w=tribSim(1.1),b=tribSim(.9);return {a,w,b,hp:maxHp()}}
+const tribRate=T=>!T.ok?'渡劫失败':T.tot.hp===0?'毫发无伤':T.hp>=T.hpMax*.5?'从容渡劫':T.hp>=T.hpMax*.1?'有惊无险':'险象环生';
+/* 实战：开始 / 推进 / 结束 */
+let TRB=null;
+/* 渡劫中途关掉网页：退回阵盘和破境丹，当作没渡 */
+if(S.tribPend){if(S.tribPend.p)add(S.tribPend.p,1);if(S.tribPend.z)add('z_hufa',1);S.tribPend=null;setTimeout(()=>log('上次渡劫中途离开，劫云散去，阵盘与丹药已退回。','warn'),0)}
+function tribStart(){const cs=checks();if(S.bt<2||!cs.every(c=>c.ok)||TRB)return;const T=tribNew(false);if(T.usePill)add(tribPill(),-1);if(T.useZ)add('z_hufa',-1);S.tribPend={p:T.usePill?tribPill():null,z:T.useZ};if(C.mon)stop();TRB=T;S.meta.st.tribTry=(S.meta.st.tribTry||0)+1;force=dirty=true}
+function tribTick(dt){const T=TRB;if(!T||T.done)return;const r=tribStep(T,dt);if(r){T.flash=1;force=true}if(T.done)tribEnd()}
+function tribEnd(){const T=TRB,next=REALMS[T.bt+1];S.tribPend=null;S.mp=Math.max(0,Math.round(T.mp));
+if(T.ok&&S.demon){const ok=L('shen')*2+rnd(0,40)>=S.sha+20;T.xm=ok?'守住':'失守';if(!ok){T.ok=false;T.hp=0;T.xmFail=true}}
+if(!T.ok){S.hp=1;S.jw=Math.min(4,(S.jw||0)+1);log(`渡${next.n}劫失败，身受重伤。劫后感悟 ${S.jw} 层：下次天雷 -${S.jw*5}%`,'warn');force=dirty=true;return}
+S.meta.st.trib++;if(Math.random()<.4)tryAwaken('金');if(T.hp<T.hpMax*.1)S.st.tribLow=1;S.jw=0;
+const tx=Math.round(T.tot.hp*2);if(tx)gainXp('ti',tx);T.tx=tx;T.rate=tribRate(T);S.meta.tribR=S.meta.tribR||{};S.meta.tribR[T.bt]=T.rate;
+let extra='';const fb=S.beasts.find(b=>b.role==='fight'&&b.tier>=2&&b.br!=='雷劫');if(fb){fb.br='雷劫';S.meta.codex.forms[fb.sp+':雷劫']=1;extra=`<p>${MONM[fb.sp].n}陪你扛过天劫，蜕变为「雷劫」形态！</p>`}
+T.okHtml=finishBreak(T.usePill,extra,true);force=dirty=true}
+function tribClose(){const T=TRB;TRB=null;if(T&&T.ok&&T.okHtml){FX.push({k:'bt'});modal(T.okHtml)}force=dirty=true}
 function breakthrough(){
 const cs=checks();if(!cs.length||!cs.every(c=>c.ok))return;
-const pill=['zhuji','jinyuan','ningying','huashen'][S.bt],next=REALMS[S.bt+1];
-const usePill=has(pill);if(usePill)add(pill,-1);const useHf=S.bt<2&&has('fu_hufa');if(useHf)add('fu_hufa',-1);
-if(S.bt<2&&Math.random()>=btChance()+(usePill?.15:0)+(useHf?.05:0)){S.xp.cult=Math.floor(S.xp.cult*.9);S.hp=Math.max(1,Math.round(maxHp()*.3));log('冲关失败，灵力逆冲，修为倒退。','warn');modal(`<h3>冲关失败</h3><p>灵力逆冲，修为倒退一成，身受轻伤。</p><p class="tool">服下${ITEMS[pill].n}可提高成功率，备护法符再加一些。</p>`);return}
-let extra='',tribAnim=false;const tm=f=>tribAnim&&!RM.matches?setTimeout(()=>{f();force=dirty=true},3600):f();
-if(S.bt>=2){
-const c=tribCtx(usePill);if(c.useZ)add('z_hufa',-1);if(c.sf)add(c.sf,-1);let shield=c.shield;
-const TB=TRIB[S.bt];let hp=maxHp();const lines=[];
-for(let i=0;i<TB.n&&hp>0;i++){let d=tribDmg(i,c,.8+Math.random()*.4);const a=Math.min(shield,Math.floor(d*.5));shield-=a;d=Math.max(1,Math.round(d-a));hp-=d;lines.push(`<li>第 ${i+1} 道天雷：-${d}${a?`（护身符挡下 ${a}）`:''}${hp>0?`，余 ${hp}`:''}</li>`)}
-if(S.demon){const ok=L('shen')*2+rnd(0,40)>=S.sha+20;lines.push(`<li>心魔劫：${ok?'你守住了神识':'心魔吞噬了你的神识'}</li>`);if(!ok)hp=0}
-FX.push({k:'trib',ok:hp>0,xm:S.demon});tribAnim=true;if(hp>0){S.meta.st.trib++;if(Math.random()<.4)tryAwaken('金')}
-if(hp<=0){S.hp=1;log(`渡${next.n}劫失败，身受重伤。`,'warn');tm(()=>modal(`<h3>渡劫失败</h3><ul>${lines.join('')}</ul><p>提高炼体、法衣、灵泉，备好护法阵与护身符，或参悟《渡厄真经》《金刚诀》。${S.demon?'魔修还需神识压住煞气。':''}</p>`));return}
-if(hp<maxHp()*.1)S.st.tribLow=1;
-extra=`<p>劫云压顶：</p><ul>${lines.join('')}</ul>`;
-const fb=S.beasts.find(b=>b.role==='fight'&&b.tier>=2&&b.br!=='雷劫');if(fb){fb.br='雷劫';S.meta.codex.forms[fb.sp+':雷劫']=1;extra+=`<p>${MONM[fb.sp].n}陪你扛过天劫，蜕变为「雷劫」形态！</p>`}}
+if(S.bt>=2){tribStart();return}
+const pill=tribPill();
+const usePill=has(pill);if(usePill)add(pill,-1);const useHf=has('fu_hufa');if(useHf)add('fu_hufa',-1);
+if(Math.random()>=btChance()+(usePill?.15:0)+(useHf?.05:0)){S.xp.cult=Math.floor(S.xp.cult*.9);S.hp=Math.max(1,Math.round(maxHp()*.3));log('冲关失败，灵力逆冲，修为倒退。','warn');modal(`<h3>冲关失败</h3><p>灵力逆冲，修为倒退一成，身受轻伤。</p><p class="tool">服下${ITEMS[pill].n}可提高成功率，备护法符再加一些。</p>`);return}
+modal(finishBreak(usePill,''))}
+/* 突破成功的共同收尾，返回成功弹窗内容 */
+function finishBreak(usePill,extra,noFx){const next=REALMS[S.bt+1];
 const sc=rootScore(usePill);S.bt++;const gx=setGrade(sc);S.dun=0;capLogged=false;S.hp=maxHp();S.mp=maxMp();
 if(S.bt===3){if(S.demon)S.meta.mo=true;else S.meta.zheng=true}
-const okHtml=(`<h3>${S.bt>=3?'渡劫成功':'突破成功'}</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p>新地图「${MAPS[S.bt].n}」已开放。法术栏位 +1（共 ${spellSlots()} 格）。${(()=>{const u=Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k]));return u.length?`新解锁：${u.join('、')}。`:''})()}${S.bt===4?'炼成身外化身的配方已开放。':''}</p>${gx}`);tm(()=>modal(okHtml));
-log(`突破成功，晋入${next.n}！`,'good');FX.push({k:'bt'});recalc();checkDao()}
+const okHtml=(`<h3>${S.bt>=3?'渡劫成功':'突破成功'}</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p>新地图「${MAPS[S.bt].n}」已开放。法术栏位 +1（共 ${spellSlots()} 格）。${(()=>{const u=Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k]));return u.length?`新解锁：${u.join('、')}。`:''})()}${S.bt===4?'炼成身外化身的配方已开放。':''}</p>${gx}`);
+log(`突破成功，晋入${next.n}！`,'good');if(!noFx)FX.push({k:'bt'});recalc();checkDao();return okHtml}
+
 
 /* ---------- 道果 ---------- */
 function checkDao(){DAO.forEach(d=>{if(!S.dao.includes(d.id)&&d.c(S)){S.dao.push(d.id);log(`道果成就：「${d.n}」！去道果页装配。`,'good');force=true}})}
