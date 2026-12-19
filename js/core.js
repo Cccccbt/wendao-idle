@@ -757,13 +757,13 @@ if(mode==='self'&&TRB)return null;
 const c=mode==='dz'?warCost(V):0;if((t.gold||0)<c){log(`出征要 ${fmt(c)} 库银作军资`,'warn');return null}
 const ep=rivalPow(t,V),my=warPow(t,mode,fu),ch=warChance(my,ep);t.gold-=c;
 if(fu&&warFuN()>=5){let n=5;Object.keys(ITEMS).filter(k=>ITEMS[k].fk==='atk'&&has(k)).forEach(k=>{const u=Math.min(n,S.bank[k]);add(k,-u);n-=u})}
-t.march={vid,mode,ch,dur:MARCHT[mode],end:S.time+MARCHT[mode]};
+t.march={vid,mode,ch,ep,my,win:Math.random()<ch,dur:MARCHT[mode],end:S.time+MARCHT[mode],seed:Math.random()*99};
 if(mode==='self'){stop();S.goal=null;S.queue&&(S.queue.length=0);log(`你亲率${t.name}弟子杀向${V.n}，${tFmt(MARCHT.self)}内无暇他顾`,'good')}else log(`${t.name}弟子出征${V.n}，约 ${tFmt(MARCHT.dz)} 后回报`,'good');
 force=true;return {ch}}
-function marchEnd(){const t=S.meta.town,M=t.march,V=RIVALS.find(x=>x.id===M.vid);t.march=null;const win=Math.random()<M.ch;
+function marchEnd(){const t=S.meta.town,M=t.march,V=RIVALS.find(x=>x.id===M.vid);t.march=null;const win=M.win!==undefined?M.win:Math.random()<M.ch;t.lastWar={vid:M.vid,mode:M.mode,ch:M.ch,ep:M.ep,my:M.my,win};
 if(M.mode==='self'&&!win)S.hp=Math.max(1,Math.round(maxHp()*.3));
-if(win){t.warWin=M.vid;log(`宗门战：${t.name}击败了${V.n}（胜率 ${pct(M.ch)}），去宗门处置败宗`,'good');if(typeof warResModal==='function'&&$('#modal').hidden)setTimeout(()=>warResModal(M.vid),30)}
-else{t.warCd=S.time+1800;t.qy=Math.max(0,t.qy-15);t.sw=Math.max(0,t.sw-5);log(`宗门战：${t.name}败给了${V.n}，气运 -15、声望 -5${M.mode==='self'?'，你身受重伤':''}`,'warn')}force=true}
+if(win){t.warWin=M.vid;log(`宗门战：${t.name}击败了${V.n}（胜率 ${pct(M.ch)}），去宗门处置败宗`,'good');}
+else{t.warCd=S.time+1800;t.qy=Math.max(0,t.qy-15);t.sw=Math.max(0,t.sw-5);log(`宗门战：${t.name}败给了${V.n}，气运 -15、声望 -5${M.mode==='self'?'，你身受重伤':''}`,'warn')}if(typeof warFx==='function'&&!document.hidden)setTimeout(()=>warFx(win,M.vid),30);force=true}
 function marchBack(){const t=S.meta.town;if(!t||!t.march)return;const V=RIVALS.find(x=>x.id===t.march.vid);t.march=null;t.warCd=S.time+600;log(`从${V.n}撤兵，军资不退`,'warn');force=true}
 function marchTick(){const t=S.meta&&S.meta.town;if(!t||!t.march)return;if(S.time>=t.march.end)marchEnd();else if(Math.floor(S.time)%2===0)force=true}
 /* 战后处置 */
