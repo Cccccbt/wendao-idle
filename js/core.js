@@ -491,7 +491,7 @@ const tribPill=()=>['zhuji','jinyuan','ningying','huashen'][S.bt];
 function tribNew(sim){const TB=TRIB[S.bt],usePill=has(tribPill()),useZ=has('z_hufa');
 const T={sim,bt:S.bt,i:0,t:0,hp:maxHp(),mp:maxMp(),hpMax:maxHp(),mpMax:maxMp(),usePill,useZ,war:S.pups.some(p=>p.fight),
 zd:useZ?Math.round(TB.z*(1+L('zhen')*.012)):0,zMax:0,msh:0,fsh:0,auto:true,cdF:0,cdM:0,fuUsed:[],food:0,mpf:0,heal:0,
-tot:{p:0,z:0,r:0,d:0,m:0,f:0,hp:0},bolts:[],pow:[],done:false,ok:false,
+tot:{p:0,z:0,r:0,d:0,m:0,f:0,hp:0},ev:[],bolts:[],pow:[],done:false,ok:false,
 fu:fuDefs().reduce((o,k)=>(o[k]=S.bank[k],o),{}),fd:S.food&&has(S.food)?S.bank[S.food]:0,mf:S.mpFood&&has(S.mpFood)?S.bank[S.mpFood]:0};
 T.zMax=T.zd;
 const ws=1-Math.min(4,S.jw||0)*.05,ds=S.demon?1+S.sha/300:1;T.pow=TB.b.map(([p,k])=>[Math.round(p*ws*ds),k]);return T}
@@ -504,15 +504,15 @@ const ma=Math.min(T.msh,x);T.msh-=ma;x-=ma;L1.m=ma;
 const fa=Math.min(T.fsh,Math.round(x*.6));T.fsh-=fa;x-=fa;L1.f=fa;
 x=Math.max(0,Math.round(x));T.hp-=x;L1.hp=x;
 if(k==='shi'){const dr=Math.min(T.mp,Math.round(P*.3));T.mp-=dr;L1.mpd=dr}
-for(const q of ['z','r','d','m','f','hp'])T.tot[q]+=L1[q];T.tot.p+=P;T.bolts.push(L1);T.i++;
+for(const q of ['z','r','d','m','f','hp'])T.tot[q]+=L1[q];if(!T.sim)T.ev.push({k:'hit',b:L1});T.tot.p+=P;T.bolts.push(L1);T.i++;
 if(T.hp<=0){T.done=true;T.ok=false}else if(T.i>=T.pow.length){T.done=true;T.ok=true}return L1}
 /* 预估下一道雷落到护盾层时还剩多少 */
 function tribNeed(T,r=1){const [P0,k]=T.pow[T.i],po=k==='po';let x=P0*r;x-=Math.min(T.zd,x*(po?.175:.35));x*=tribMul(T);x-=Math.min(aDef()*2*(po?.5:1),x*.25);return Math.max(0,x)}
 /* 手动或自动的应劫手段 */
-function tribEat(T){if(!T.fd||T.hp>=T.hpMax)return false;const h=ITEMS[S.food].heal;T.fd--;T.food++;T.heal+=Math.min(h,T.hpMax-T.hp);T.hp=Math.min(T.hpMax,T.hp+h);T.cdF=1.5;if(!T.sim){add(S.food,-1);FX.push({k:'heal'})}return true}
-function tribDrink(T){if(!T.mf||T.mp>=T.mpMax)return false;T.mf--;T.mpf++;T.mp=Math.min(T.mpMax,T.mp+ITEMS[S.mpFood].mp);T.cdM=2;if(!T.sim)add(S.mpFood,-1);return true}
-function tribBurn(T,amt){amt=Math.min(T.mp,Math.round(amt));if(amt<=0)return false;T.mp-=amt;T.msh+=Math.round(amt*SHR);return true}
-function tribFu(T){const k=Object.keys(T.fu).filter(k=>T.fu[k]>0).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0];if(!k)return false;T.fu[k]--;T.fsh+=fuShield(k);T.fuUsed.push(k);if(!T.sim)add(k,-1);return true}
+function tribEat(T){if(!T.fd||T.hp>=T.hpMax)return false;const h=ITEMS[S.food].heal;T.fd--;T.food++;const hv=Math.min(h,T.hpMax-T.hp);T.heal+=hv;if(!T.sim)T.ev.push({k:'heal',v:hv});T.hp=Math.min(T.hpMax,T.hp+h);T.cdF=1.5;if(!T.sim){add(S.food,-1);FX.push({k:'heal'})}return true}
+function tribDrink(T){if(!T.mf||T.mp>=T.mpMax)return false;T.mf--;T.mpf++;if(!T.sim)T.ev.push({k:'mp',v:ITEMS[S.mpFood].mp});T.mp=Math.min(T.mpMax,T.mp+ITEMS[S.mpFood].mp);T.cdM=2;if(!T.sim)add(S.mpFood,-1);return true}
+function tribBurn(T,amt){amt=Math.min(T.mp,Math.round(amt));if(amt<=0)return false;T.mp-=amt;T.msh+=Math.round(amt*SHR);if(!T.sim)T.ev.push({k:'burn',v:Math.round(amt*SHR)});return true}
+function tribFu(T){const k=Object.keys(T.fu).filter(k=>T.fu[k]>0).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0];if(!k)return false;T.fu[k]--;T.fsh+=fuShield(k);T.fuUsed.push(k);if(!T.sim)T.ev.push({k:'fu',v:fuShield(k),n:ITEMS[k].n});if(!T.sim)add(k,-1);return true}
 /* 自动应劫：疗伤、回灵、燃灵成盾、危急时祭符 */
 function tribAuto(T,ph){if(T.hp<T.hpMax*.6&&T.cdF<=0)tribEat(T);if(T.mp<T.mpMax*.3&&T.cdM<=0)tribDrink(T);
 if(ph>=.75&&!T.prep){T.prep=true;const need=tribNeed(T,1.05);const last=T.i===T.pow.length-1;
@@ -530,7 +530,7 @@ let TRB=null;
 /* 渡劫中途关掉网页：退回阵盘和破境丹，当作没渡 */
 if(S.tribPend){if(S.tribPend.p)add(S.tribPend.p,1);if(S.tribPend.z)add('z_hufa',1);S.tribPend=null;setTimeout(()=>log('上次渡劫中途离开，劫云散去，阵盘与丹药已退回。','warn'),0)}
 function tribStart(){const cs=checks();if(S.bt<2||!cs.every(c=>c.ok)||TRB)return;const T=tribNew(false);if(T.usePill)add(tribPill(),-1);if(T.useZ)add('z_hufa',-1);S.tribPend={p:T.usePill?tribPill():null,z:T.useZ};if(C.mon)stop();TRB=T;S.meta.st.tribTry=(S.meta.st.tribTry||0)+1;force=dirty=true}
-function tribTick(dt){const T=TRB;if(!T||T.done)return;const r=tribStep(T,dt);if(r){T.flash=1;force=true}if(T.done)tribEnd()}
+function tribTick(dt){const T=TRB;if(!T||T.done)return;const r=tribStep(T,dt);if(r)force=true;if(T.done)tribEnd()}
 function tribEnd(){const T=TRB,next=REALMS[T.bt+1];S.tribPend=null;S.mp=Math.max(0,Math.round(T.mp));
 if(T.ok&&S.demon){const ok=L('shen')*2+rnd(0,40)>=S.sha+20;T.xm=ok?'守住':'失守';if(!ok){T.ok=false;T.hp=0;T.xmFail=true}}
 if(!T.ok){S.hp=1;S.jw=Math.min(4,(S.jw||0)+1);log(`渡${next.n}劫失败，身受重伤。劫后感悟 ${S.jw} 层：下次天雷 -${S.jw*5}%`,'warn');force=dirty=true;return}

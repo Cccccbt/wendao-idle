@@ -355,6 +355,31 @@ modal(`<h3>${TB.n}</h3><p class="tool">劫云初聚，${TB.b.length} 道天雷�
 <h4>天机推演</h4><p>综合评价 <b style="color:${verdict[1]}">${verdict[0]}</b>　预计剩余气血 ${hpP(e.w)}%～${hpP(e.b)}%</p>
 ${(()=>{const t=tribTips(T0);return t.length?`<ul class="tl">${t.map(([x])=>`<li>${x}</li>`).join('')}</ul>`:''})()}
 <p class="tool">推演按「自动应劫」计算。阵盘、破境丹在引动时各耗一个；丹药和护身符用多少耗多少。</p>`,()=>tribStart(),'引动天劫','继续准备')}
+/* 渡劫场景：劫云、护法阵、护盾、人物、落雷与飘字 */
+function tribScene(T){const cl=[[120,30,90],[250,18,110],[390,26,120],[520,20,100],[330,44,140],[180,50,80],[470,52,90]];
+return `<svg class="tbsvg" viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="tbsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1230"/><stop offset=".7" stop-color="#2a2244"/><stop offset="1" stop-color="#151a24"/></linearGradient><radialGradient id="tbgr" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8b8ff" stop-opacity=".9"/><stop offset="1" stop-color="#6a5ab0" stop-opacity="0"/></radialGradient><radialGradient id="tbshg" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".05"/><stop offset=".85" stop-color="#ffd36a" stop-opacity=".25"/><stop offset="1" stop-color="#ffe7a0" stop-opacity=".7"/></radialGradient></defs>
+<rect width="640" height="220" fill="url(#tbsk)"/><ellipse id="tbgl" cx="320" cy="20" rx="230" ry="70" fill="url(#tbgr)" opacity="0"/>
+<g class="tbcl">${cl.map(([x,y,r],i)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.32}" fill="${i%2?'#2c2450':'#382e66'}" style="animation-delay:${-i*.7}s"/>`).join('')}</g>
+<rect y="176" width="640" height="44" fill="#121a1e"/><path d="M0 176Q160 170 320 176T640 176" stroke="#2a3a40" fill="none"/>
+<g id="tbzr" opacity="0"><ellipse cx="320" cy="182" rx="96" ry="16" fill="#7fd0a022" stroke="#7fd0a0" stroke-width="2" stroke-dasharray="10 6" class="tbspin"/><ellipse cx="320" cy="182" rx="70" ry="11" fill="none" stroke="#7fd0a088" stroke-width="1.5"/></g>
+<g id="tbhero" transform="translate(320 176)"><g class="tbhi">${aura()}${hero()}</g></g>
+<ellipse id="tbsh" cx="320" cy="122" rx="54" ry="64" fill="url(#tbshg)" stroke="#ffe7a0" stroke-width="1.5" opacity="0"/>
+<rect id="tbwf" width="640" height="220" fill="#fff" opacity="0" pointer-events="none"/>
+<path id="tbb1" d="" fill="none" stroke-width="5" stroke-linejoin="round" opacity="0"/><path id="tbb2" d="" fill="none" stroke="#fff" stroke-width="2" opacity="0"/>
+<g id="tbfx"></g></svg>`}
+function tbText(q,x,y,t,c,big){const g=q('#tbfx');if(!g)return;const e=document.createElementNS('http://www.w3.org/2000/svg','text');e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('text-anchor','middle');e.setAttribute('fill',c);e.setAttribute('class','tbft'+(big?' big':''));e.textContent=t;g.appendChild(e);setTimeout(()=>e.remove(),1500)}
+function tribAnim(T,q){const svg=q('.tbsvg');if(!svg)return;const rm=!!S.meta.rm,ph=T.done?0:Math.min(1,T.t/TBREST),need=T.done?1:Math.max(1,tribNeed(T)),sh=T.msh+T.fsh;
+q('#tbgl').setAttribute('opacity',(ph*ph*.9).toFixed(2));q('#tbzr').setAttribute('opacity',T.zMax?(.25+.75*T.zd/T.zMax).toFixed(2):'0');q('#tbsh').setAttribute('opacity',sh>0&&!T.done?Math.min(1,.35+sh/need*.65).toFixed(2):'0');
+svg.classList.toggle('charge',ph>.7);svg.classList.toggle('clear',T.done&&T.ok);svg.classList.toggle('fail',T.done&&!T.ok);
+while(T.ev.length){const e=T.ev.shift();
+if(e.k==='hit'){const b=e.b,c=BOLTN[b.k][1],yEnd=sh+b.m+b.f>0&&b.hp<b.P*.5?62:110;
+const d1=bolt(320+rnd(-30,30),0,yEnd),b1=q('#tbb1'),b2=q('#tbb2');b1.setAttribute('d',d1);b1.setAttribute('stroke',c);b2.setAttribute('d',d1);
+[b1,b2,q('#tbwf')].forEach(x=>{x.classList.remove('tbon');x.getBoundingClientRect();x.classList.add('tbon')});
+if(!rm){const bx=q('.tbx');bx.classList.remove('shk');void bx.offsetWidth;bx.classList.add('shk');const h=q('.tbhi');h.classList.remove('hit');void h.getBoundingClientRect();if(b.hp)h.classList.add('hit')}
+let y=78;[['阵',b.z,'#7fd0a0'],['盾',b.m,'#e8c56a'],['符',b.f,'#ffd36a']].forEach(([n,v,cc],i)=>{if(v>0){setTimeout(()=>tbText(q,[230,410,320][i],y+i*14,`${n} -${fmt(v)}`,cc),120+i*90)}});
+setTimeout(()=>tbText(q,320,b.hp?100:90,b.hp?`-${fmt(b.hp)}`:'完美抵御！',b.hp?'#ff6a6a':'#ffe7a0',true),260);if(b.mpd)setTimeout(()=>tbText(q,380,130,`灵力 -${fmt(b.mpd)}`,'#6fb8ff'),420)}
+else if(e.k==='heal')tbText(q,290,140,`+${fmt(Math.round(e.v))} 气血`,'#7fd0a0');else if(e.k==='mp')tbText(q,350,140,`+${fmt(e.v)} 灵力`,'#6fb8ff');
+else if(e.k==='burn')tbText(q,320,56,`燃灵 · 护盾 +${fmt(e.v)}`,'#e8c56a');else if(e.k==='fu')tbText(q,320,40,`祭出${e.n} +${fmt(e.v)}`,'#ffd36a')}}
 /* 渡劫过程面板 */
 let tribDom=null,tribSeen=-1;
 function tribBar(n,v,mx,c){const p=mx>0?Math.max(0,Math.min(100,v/mx*100)):0;return `<div class="tbb"><span>${n}</span><div><i style="width:${p}%;background:${c}"></i></div><em>${fmt(Math.max(0,Math.round(v)))}${mx?' / '+fmt(Math.round(mx)):''}</em></div>`}
@@ -363,9 +388,9 @@ return `<li>第 ${b.i+1} 道 ${bN(b.k)} 威力 ${fmt(b.P)}：${ps||'无遮挡'} 
 function tribResult(T){const t=T.tot,nx=REALMS[T.bt+1];if(T.ok)return `<div class="tbres ok"><h3>${T.rate}</h3><p>你扛过了${TRIB[T.bt].n}${T.xm?`，心魔劫也${T.xm}了`:''}。</p><ul class="tbs2"><li><span>天雷总威力</span><span>${fmt(t.p)}</span></li><li><span>护法阵吸收</span><span>${fmt(t.z)}</span></li><li><span>减免</span><span>${fmt(t.r)}</span></li><li><span>法衣抵消</span><span>${fmt(t.d)}</span></li><li><span>灵力护盾</span><span>${fmt(t.m)}</span></li><li><span>护身符</span><span>${fmt(t.f)}</span></li><li><span>实际损失气血</span><span>${fmt(t.hp)}</span></li></ul><p class="tool">服丹 ${T.food} 颗、回灵 ${T.mpf} 颗、祭符 ${T.fuUsed.length} 张。${T.tx?`雷霆淬体：炼体 +${fmt(T.tx)} 经验。`:''}</p><div class="acts"><button class="btn gold" data-tb="close">踏入${nx.n}</button></div></div>`;
 const tips=tribTips(T);return `<div class="tbres no"><h3>渡劫失败</h3><p>${T.xmFail?'天雷是扛过了，心魔却吞噬了你的神识。':`你倒在了第 ${T.i} 道天雷之下，这一道还差约 ${fmt(Math.max(1,-Math.round(T.hp)))} 点气血${T.i<T.pow.length?`，后面还有 ${T.pow.length-T.i} 道`:''}。`}</p><ul class="tbs2"><li><span>护法阵吸收</span><span>${fmt(t.z)}</span></li><li><span>减免</span><span>${fmt(t.r)}</span></li><li><span>灵力护盾</span><span>${fmt(t.m)}</span></li><li><span>护身符</span><span>${fmt(t.f)}</span></li><li><span>丹药回复</span><span>${fmt(Math.round(T.heal))}</span></li><li><span>承受伤害</span><span>${fmt(t.hp)}</span></li></ul><p>修为保住了，只是身受重伤。劫后感悟 ${S.jw} 层：下次天雷 -${S.jw*5}%（最多 4 层，成功后清空）。</p>${tips.length?`<p>还能准备：</p><ul class="tl">${tips.map(([x,g])=>`<li>${x} <a href="#" data-tb="go:${g}">前往</a></li>`).join('')}</ul>`:''}<div class="acts"><button class="btn" data-tb="close">回去准备</button></div></div>`}
 function tribDraw(){const T=TRB;if(!T){if(tribDom){tribDom.remove();tribDom=null;tribSeen=-1}return}
-if(!tribDom){tribDom=document.createElement('div');tribDom.id='tribo';tribDom.innerHTML=`<div class="tbx"><h3>${TRIB[T.bt].n}</h3><div class="tbsky"><i></i></div><div class="tbst"></div><div class="tbbt"><button class="btn" data-tb="eat">服丹</button><button class="btn" data-tb="burn">燃灵成盾</button><button class="btn" data-tb="fu">激发符箓</button><button class="btn" data-tb="ff">直接结算</button><label class="tbau"><input type="checkbox" data-tb="auto" checked> 自动应劫</label></div><div class="tbend"></div><ul class="tblog"></ul></div>`;document.body.appendChild(tribDom)}
-const q=s=>tribDom.querySelector(s);
-if(T.flash){T.flash=0;const k=q('.tbsky');k.classList.remove('fl');void k.offsetWidth;if(!S.meta.rm)k.classList.add('fl')}
+if(!tribDom){tribDom=document.createElement('div');tribDom.id='tribo';tribDom.innerHTML=`<div class="tbx"><h3>${TRIB[T.bt].n}</h3><div class="tbsc">${tribScene(T)}</div><div class="tbst"></div><div class="tbbt"><button class="btn" data-tb="eat">服丹</button><button class="btn" data-tb="burn">燃灵成盾</button><button class="btn" data-tb="fu">激发符箓</button><button class="btn" data-tb="ff">直接结算</button><label class="tbau"><input type="checkbox" data-tb="auto" checked> 自动应劫</label></div><div class="tbend"></div><ul class="tblog"></ul></div>`;document.body.appendChild(tribDom)}
+const q=s=>tribDom?tribDom.querySelector(s):null;
+tribAnim(T,q);
 if(!T.done){const nx=T.pow[T.i],sh=T.msh+T.fsh;q('.tbst').innerHTML=`<div class="tbn">第 ${T.i+1} / ${T.pow.length} 道 · ${bN(nx[1])} · 威力约 ${fmt(nx[0])}</div>${tribBar('雷势',T.t,TBREST,BOLTN[nx[1]][1])}${tribBar('气血',T.hp,T.hpMax,'#e06060')}${tribBar('灵力',T.mp,T.mpMax,'#5aa0e8')}${tribBar('护盾',sh,0,'#e8c56a')}${T.zMax?tribBar('阵法',T.zd,T.zMax,'#7fd0a0'):''}<p class="tool">疗伤丹 ×${T.fd} · 回灵丹 ×${T.mf} · 护身符 ×${Object.values(T.fu).reduce((a,b)=>a+b,0)}</p>`}
 else{q('.tbst').innerHTML='';q('.tbbt').hidden=true;if(!q('.tbres'))q('.tbend').innerHTML=tribResult(T)}
 if(tribSeen!==T.bolts.length){tribSeen=T.bolts.length;q('.tblog').innerHTML=T.bolts.map(boltLine).join('')}}

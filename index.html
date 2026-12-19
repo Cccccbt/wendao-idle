@@ -226,12 +226,12 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 #mbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 </style>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden>×</button><div id="mbody"></div><div id="mbtn"></div></div></div>
-<script src="js/art.js?v=0.38.0"></script>
-<script src="js/data.js?v=0.38.0"></script>
-<script src="js/core.js?v=0.38.0"></script>
-<script src="js/stage.js?v=0.38.0"></script>
-<script src="js/ui.js?v=0.38.0"></script>
-<script src="js/main.js?v=0.38.0"></script>
+<script src="js/art.js?v=0.38.1"></script>
+<script src="js/data.js?v=0.38.1"></script>
+<script src="js/core.js?v=0.38.1"></script>
+<script src="js/stage.js?v=0.38.1"></script>
+<script src="js/ui.js?v=0.38.1"></script>
+<script src="js/main.js?v=0.38.1"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
@@ -474,11 +474,6 @@ html,body,button,a,.slot,.card{touch-action:manipulation}.yjk{-webkit-user-selec
 #tribo{position:fixed;inset:0;z-index:9000;background:#05090bdd;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 10px}
 #tribo .tbx{width:min(560px,100%);background:var(--pan);border:1px solid #6a5ab0;border-radius:12px;padding:14px 16px;box-shadow:0 0 40px #6a5ab055}
 #tribo h3{margin:0 0 6px;text-align:center;letter-spacing:.2em;color:#d8ccff}
-.tbsky{height:64px;border-radius:8px;background:radial-gradient(ellipse at 50% 0,#3a2f6a,#141a2a 70%);position:relative;overflow:hidden;margin-bottom:8px}
-.tbsky i{position:absolute;left:50%;top:0;width:3px;height:100%;background:linear-gradient(#fff,#b9a8ff);opacity:0;transform:translateX(-50%) skewX(-12deg)}
-.tbsky.fl{animation:tbfl .6s ease-out}.tbsky.fl i{animation:tbbolt .6s ease-out}
-@keyframes tbfl{0%{background:#e8e0ff}30%{background:radial-gradient(ellipse at 50% 0,#8a7ae0,#141a2a 70%)}100%{}}
-@keyframes tbbolt{0%,40%{opacity:1}100%{opacity:0}}
 .tbn{font-weight:600;margin-bottom:4px}.tbb{display:grid;grid-template-columns:3em 1fr auto;gap:8px;align-items:center;font-size:13px;margin:3px 0}
 .tbb div{height:8px;background:#ffffff14;border-radius:4px;overflow:hidden}.tbb i{display:block;height:100%;transition:width .2s linear}.tbb em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums;min-width:7em;text-align:right}
 .tbbt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.tbau{margin-left:auto;font-size:13px;display:flex;gap:4px;align-items:center}
@@ -486,6 +481,18 @@ html,body,button,a,.slot,.card{touch-action:manipulation}.yjk{-webkit-user-selec
 .tok{color:#7fd0a0}.tno{color:#e87060}.tbres h3{font-size:22px}.tbres.ok h3{color:#f2d27a}.tbres.no h3{color:#e87060}
 .tbp,.tbs2{list-style:none;padding:0;margin:6px 0;font-size:13px;display:grid;gap:3px}.tbp li{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:6px}.tbs2 li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #ffffff12;padding:2px 0}
 #mbody h4{margin:10px 0 2px;font-size:14px;color:var(--hi)}
+#tribo .tbsc{border-radius:8px;overflow:hidden;margin-bottom:8px;background:#151a24}.tbsvg{display:block;width:100%;height:auto;aspect-ratio:640/220}
+.tbcl ellipse{animation:tbdrift 6s ease-in-out infinite alternate}@keyframes tbdrift{to{transform:translateX(18px)}}
+.tbsvg.charge .tbcl ellipse{fill:#4a3d88}.tbsvg.clear .tbcl{opacity:.15;transition:opacity 2.5s}.tbsvg.clear rect:first-child{fill:#2a3a5a;transition:fill 2s}
+.tbsvg.fail #tbhero{opacity:.45;filter:grayscale(1);transition:all 1s}
+.tbspin{transform-origin:320px 182px;animation:tbsp 6s linear infinite}@keyframes tbsp{to{stroke-dashoffset:-160}}
+#tbb1.tbon,#tbb2.tbon{animation:tbbo .55s ease-out}@keyframes tbbo{0%,35%{opacity:1}100%{opacity:0}}
+#tbwf.tbon{animation:tbwf .45s ease-out}@keyframes tbwf{0%{opacity:.55}100%{opacity:0}}
+.tbhi.hit{animation:tbhit .5s}@keyframes tbhit{0%,40%{filter:brightness(3)}100%{filter:none}}
+.tbx.shk{animation:tbshk .35s}@keyframes tbshk{25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,1px)}}
+.tbft{font:600 13px system-ui,sans-serif;paint-order:stroke;stroke:#0008;stroke-width:3px;animation:tbup 1.5s ease-out forwards}.tbft.big{font-size:22px}
+@keyframes tbup{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+body.rm .tbcl ellipse,body.rm .tbspin{animation:none}
 </style>
 </body>
 </html>
