@@ -39,7 +39,7 @@ header svg.scene{position:absolute;inset:0;width:100%;height:100%}
 <header>
 <svg class="scene" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="1010" cy="42" r="24" fill="#f6efd2" opacity=".9"/><path d="M0 150V96C40 96 50 40 80 38s30 70 60 72 30-58 60-60 40 62 80 64c30-30 30-90 60-92s40 70 70 80c40-10 50-50 80-50s30 50 60 52c30-40 40-82 70-84s30 80 60 82c40-20 50-46 80-46s40 40 70 44c30-30 40-70 70-70s30 60 60 62c30-10 40-30 60-30s30 30 50 30c30-30 40-50 60-50s20 30 30 40V150Z" fill="#17423f"/><path d="M0 150v-30c60-10 90-30 130-30s60 26 110 28 80-36 140-36 70 32 120 34 90-30 150-30 70 30 120 30 80-28 140-28 90 26 140 28 70-12 140-14v48Z" fill="#1f5550"/></svg>
 <div class="hd">
-<div><h1>问道长生</h1><p>十六门技艺，五重境界——闭关下线，修为照涨。 <span class="ver" id="ver"></span></p></div>
+<div><h1>问道长生</h1><p>十四门技艺，五重境界——闭关下线，修为照涨。 <span class="ver" id="ver"></span></p></div>
 <div class="stat"><span class="chip" id="realm"></span><span class="chip"><svg class="ic" viewBox="0 0 32 32"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/><path d="M8 11h16M16 3v26" stroke="#fff8"/></svg><b id="gold">0</b></span><span class="chip" id="age"></span><button class="chip ldgb" data-ledger="1" title="账簿：每小时收益与消耗">账簿</button><span class="chip" id="sha" hidden></span><span class="chip" id="now">静候中</span></div>
 </div>
 </header>
@@ -228,12 +228,12 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 #mbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 </style>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden>×</button><div id="mbody"></div><div id="mbtn"></div></div></div>
-<script src="js/art.js?v=0.46.1"></script>
-<script src="js/data.js?v=0.46.1"></script>
-<script src="js/core.js?v=0.46.1"></script>
-<script src="js/stage.js?v=0.46.1"></script>
-<script src="js/ui.js?v=0.46.1"></script>
-<script src="js/main.js?v=0.46.1"></script>
+<script src="js/art.js?v=0.47.0"></script>
+<script src="js/data.js?v=0.47.0"></script>
+<script src="js/core.js?v=0.47.0"></script>
+<script src="js/stage.js?v=0.47.0"></script>
+<script src="js/ui.js?v=0.47.0"></script>
+<script src="js/main.js?v=0.47.0"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
@@ -515,6 +515,10 @@ body.rm .tbcl ellipse,body.rm .tbspin{animation:none}
 .lawic{vertical-align:middle;flex:none}.slic.lawsl{background:none!important;width:48px!important;height:48px!important;padding:0;flex:none}.slic.lawsl svg{width:48px!important;height:48px!important}.lawh{display:flex;align-items:center;gap:10px}.rlm .lawic{margin:0 4px 0 2px}
 #qyb{position:fixed;right:16px;bottom:84px;z-index:50;padding:10px 16px 10px 14px;border-radius:22px;border:1px solid var(--gold);background:linear-gradient(135deg,#3a2a10,#1a2a2c);color:#f2d27a;font:600 15px inherit;box-shadow:0 0 18px #f2b63255;cursor:pointer;animation:qyp 2.4s ease-in-out infinite}#qyb::before{content:'✦ '}@keyframes qyp{50%{box-shadow:0 0 28px #f2b632aa}}body.rm #qyb{animation:none}
 .shabar{position:relative;height:10px;border-radius:5px;background:#ffffff14;margin:6px 0 10px;overflow:hidden}.shabar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7fd0a0,#e8c060 50%,#e05050)}.shabar b{position:absolute;top:0;bottom:0;width:1px;background:#0008}
+.mkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin:6px 0 12px}.mki{display:grid;grid-template-columns:32px 1fr auto;grid-template-rows:auto auto;gap:2px 8px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--pan)}.mki svg{width:30px;height:30px;grid-row:1/3}.mki b{font-weight:600;font-size:14px}.mki b small{display:block;font-weight:400;color:var(--mut);font-size:12px}.mki>span:nth-of-type(1){color:var(--gold);font-size:13px;text-align:right}.mkb{grid-column:2/4;display:flex;gap:4px;justify-content:flex-end}.mkb .chip{padding:1px 8px;font-size:12px}.mki.off{opacity:.5}.mki.tre{border-color:#f2b63266}
+.mko{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.mkord{border-left:3px solid var(--oc)}.mkord .row{display:flex;gap:8px;align-items:center}.mkord .otag{color:var(--oc);font-size:12px;border:1px solid var(--oc);border-radius:10px;padding:0 6px}.mkord .row .chip{margin-left:auto;padding:1px 8px;font-size:12px}.mkord svg{width:18px;height:18px;vertical-align:-4px}
+.mkr{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.mkr .chip a{margin-left:6px;color:var(--mut);text-decoration:none}
+.wnew{max-height:55vh;overflow:auto}.wnew h4{margin:8px 0 2px;color:var(--hi)}
 </style>
 </body>
 </html>

@@ -11,3 +11,11 @@
 存档保存在浏览器本地（localStorage），可在「设置」里导出 / 导入备份。
 
 纯静态页面，无需构建：直接打开 `index.html` 即可运行。
+
+## 文档
+
+- [CHANGELOG.md](CHANGELOG.md)：每个版本的更新内容
+- [DESIGN.md](DESIGN.md)：各系统的设计意图
+- [BALANCE.md](BALANCE.md)：数值目标与关键公式
+- [KNOWN_ISSUES.md](KNOWN_ISSUES.md)：已知问题与未完成的功能
+- [TESTING.md](TESTING.md)：测试方式与重点测试项目

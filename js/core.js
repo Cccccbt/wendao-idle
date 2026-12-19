@@ -720,6 +720,55 @@ if((t.gold||0)+S.gold<c||!has(mat,q)){log(`需要 ${fmt(c)} 灵石（先用库�
 function claim(rid){const t=S.meta.town,R=REGIONS.find(x=>x.id===rid);if(t.regions[rid])return;if(t.disc<5){log('派遣占领至少要 5 名弟子','warn');return}if(townPower(t)<R.pow){log(`宗门战力不足 ${R.pow}`,'warn');return}t.regions[rid]=1;if(R.t==='lingmai')t.lm++;log(`占领${R.n}`,'good');force=true}
 function annex(vid){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(t.rivals[vid])return;if(townPower(t)<V.pow){log(`宗门战力不足 ${V.pow}`,'warn');return}t.rivals[vid]=1;const room=Math.max(0,townCap(t)-t.disc),take=Math.min(20,room),left=20-take;t.disc+=take;t.gold=(t.gold||0)+left*80+V.pow;t.sw+=20;t.lm++;log(`吞并了${V.n}！收编弟子 ${take} 名${left?`，居所住不下的 ${left} 名遣散，库银 +${fmt(left*80+V.pow)}`:`，库银 +${fmt(V.pow)}`}`,'good');force=true}
 
+/* ================= 坊市 =================
+   商铺（常驻 / 限量 / 珍宝）、势力收购单（分品质、可锁定、一键安排生产）、委托（自动卖出 / 自动补货）、坊市声望。 */
+const mk=()=>{S.mk=S.mk||{};const m=S.mk;m.rep=m.rep||0;m.stock=m.stock||{};m.tre=m.tre||[];m.ord=m.ord||[];m.sell=m.sell||{};m.buy=m.buy||{};m.minG=m.minG||0;m.tl=m.tl||[];if(m.rsAt==null)m.rsAt=0;if(m.trAt==null)m.trAt=0;if(m.oAt==null)m.oAt=0;if(m.aT==null)m.aT=0;return m};
+const REPN=[[0,'无名之辈'],[50,'小有名气'],[150,'声名鹊起'],[400,'名动一方'],[1000,'万商敬仰']];
+const repLv=()=>{const r=mk().rep;let i=0;REPN.forEach((x,j)=>{if(r>=x[0])i=j});return i};
+const mkDisc=()=>repLv()*.03,mkBonus=()=>repLv()*.05;
+const mkTier=()=>Math.min(3,S.bt);
+/* 常驻货：按境界开放的基础材料与常用丹符，价钱是市价的 2.5 倍（比自己做贵，省时间） */
+function mkBase(){const t=mkTier(),H=['ningl','chiyan','xuanbing','lingzhi'],W=['zhu','wutong','leiji','jianmu'],O=['chitong','xuantie','hanjing','xingchen'],I=['tongding','tieding','handing','xingding'];
+const l=[];for(let i=0;i<=t;i++)l.push(H[i],W[i],O[i]);if(t>=1)l.push(I[0]);if(t>=2)l.push(I[1]);
+l.push('huichun','huiling','juqi','fuzhi','lingmo','zhusha','qingxin','s_ningl','s_linggu');if(t>=1)l.push('peiyuan','huiyuan');if(t>=2)l.push('yangling','huanhun');if(t>=3)l.push('xuanling','dahuan');
+SHOP.forEach(x=>l.push(x[0]));return [...new Set(l)].filter(id=>ITEMS[id]&&ITEMS[id].v>0)}
+const mkPrice=(id,m=2.5)=>Math.max(1,Math.ceil(ITEMS[id].v*m*(S.demon?2:1)*(1-mkDisc())));
+/* 限量货：突破丹、阵盘、灵晶等，每 6 小时补货 */
+function mkLim(){const bt=S.bt,l=[[['zhuji','jinyuan','ningying','huashen'][Math.min(3,bt)],2],['z_hufa',2],['lingjing',30],['fu_hufa',3],['yd'+Math.min(5,bt+1),20]];if(bt>=2)l.push(['xuelian',100],['fu_xw',20]);if(bt>=3)l.push(['fu_taiyi',10],['wudao',2]);return l.filter(([id])=>ITEMS[id])}
+function mkRestock(){const m=mk();m.stock={};mkLim().forEach(([id,n])=>m.stock[id]=n);m.rsAt=S.time+6*3600}
+/* 珍宝：每 4 小时换一批 4 件，可能是稀有材料、没学过的玉简或好法宝 */
+function mkTreasure(){const m=mk(),bt=S.bt,pool=['xisui','wudao','lingmai','leijie','lingjing','yaohun','s_lingzhi','xilingguo'].filter(id=>ITEMS[id]);
+const books=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&!S.spl.includes(k.slice(3))&&SPLM[k.slice(3)]&&(!SPLM[k.slice(3)].req||SPLM[k.slice(3)].req<=bt));
+const out=[];for(let i=0;i<4;i++){const r=Math.random();if(r<.3){const ids=Object.keys(GEAR).filter(k=>!GEAR[k].yb&&GEAR[k].tier===Math.min(5,bt+1)&&!GEAR[k].demon);if(ids.length){const b=pick(ids),q=Math.random()<.3?3:2;out.push({g:1,b,q,p:Math.round(gearPrice({b,q})*3)});continue}}
+if(r<.5&&books.length){const id=pick(books);out.push({id,n:1,p:mkPrice(id,3)});continue}const id=pick(pool);const n=id==='lingjing'?5+bt*3:1;out.push({id,n,p:mkPrice(id,3.5)*n})}m.tre=out;m.trAt=S.time+4*3600}
+function mkBuy(id,n){const m=mk(),lim=m.stock[id]!=null&&mkLim().some(x=>x[0]===id);const p=lim?mkPrice(id,3):mkPrice(id);n=Math.min(n,lim?m.stock[id]:Infinity,Math.floor(S.gold/p));if(n<=0)return 0;S.gold-=p*n;add(id,n);if(lim)m.stock[id]-=n;mkLog('买入',-p*n);force=true;return n}
+function mkBuyT(i){const m=mk(),t=m.tre[i];if(!t||S.gold<t.p)return;S.gold-=t.p;if(t.g){const g={u:S.uid++,b:t.b,q:t.q,af:rollAff(t.q)};gearAdd(g);S.meta.codex.items['g_'+t.b]=1;log(`坊市买下「${gName(g)}」`,'good')}else{add(t.id,t.n);log(`坊市买下${ITEMS[t.id].n}${t.n>1?'×'+t.n:''}`,'good')}m.tre.splice(i,1);mkLog('珍宝',-t.p);force=true}
+/* 收购单：六家势力，各收自己用得上的东西 */
+const FACS=[{n:'丹鼎谷',sk:['herb','alch','farm'],t:'门中丹会将至，急收灵草丹药'},{n:'天剑阁',sk:['mine','forge'],t:'剑阁整修兵库，收矿料与法宝坯料'},{n:'万符门',sk:['fu','zhen','wood'],t:'符阵大比在即，收符箓阵材'},{n:'御灵山',sk:['yushou','kui'],t:'灵兽园扩建，收兽粮妖材'},{n:'散修联盟',sk:['alch','fu'],t:'前线吃紧，收疗伤丹与护身符'},{n:'青岚宗',sk:['cult','shen','herb'],t:'弟子闭关，收修炼用的丹材'}];
+const OTIER=[['普通',1.2,'#cfd7e0'],['良品',1.5,'#7fd0a0'],['上品',2,'#6fb8ff'],['极品',3,'#f2b632']];
+function mkOrderGen(){const bt=S.bt,f=pick(FACS);let pool=[];f.sk.forEach(k=>(ACT[k]||[]).forEach(a=>{if(a.out&&!canDo(a,1)&&a.lv<=L(k)+5)for(const o in a.out)if(ITEMS[o]&&ITEMS[o].v>0)pool.push(o)}));
+if(f.n==='御灵山')pool.push('yaorou','yaogu');if(f.n==='散修联盟')pool.push('huichun','huiling');pool=[...new Set(pool)].filter(id=>ITEMS[id]&&S.meta.codex.items[id]);if(!pool.length)pool=['ningl','zhu','chitong'].filter(id=>ITEMS[id]);
+const r=Math.random(),ti=r<.5?0:r<.8?1:r<.95?2:3,ni=Math.min(pool.length,1+Math.floor(Math.random()*3)),V=200*(bt+1)**2*(1+ti*.5)*(.6+Math.random()*.8);
+const items=[...pool].sort(()=>Math.random()-.5).slice(0,ni).map(id=>[id,Math.max(5,Math.round(V/ni/ITEMS[id].v/5)*5)]);
+const val=items.reduce((a,[id,n])=>a+ITEMS[id].v*n,0);return {f:f.n,t:f.t,ti,items,g:Math.round(val*OTIER[ti][1]),rep:[2,4,8,15][ti],lock:false}}
+function mkOrdersFill(force){const m=mk();if(force)m.ord=m.ord.filter(o=>o.lock);while(m.ord.length<6)m.ord.push(mkOrderGen());m.oAt=S.time+2*3600}
+function mkDeliver(i){const m=mk(),o=m.ord[i];if(!o||!o.items.every(([id,n])=>has(id,n)))return;o.items.forEach(([id,n])=>add(id,-n));const g=Math.round(o.g*(1+mkBonus()));S.gold+=g;m.rep+=o.rep;mkLog('收购单',g);
+let ex='';if(o.ti>=2){add('lingjing',2+S.bt);ex+=`、灵晶 ×${2+S.bt}`}if(o.ti>=3){add('wudao',1);add('xisui',1);ex+='、悟道茶、洗髓丹'}if(o.f==='散修联盟'){S.karma=(S.karma||0)+1;ex+='、善缘 +1'}
+log(`交付${o.f}${OTIER[o.ti][0]}收购单：灵石 +${fmt(g)}、坊市声望 +${o.rep}${ex}`,'good');m.ord.splice(i,1);m.ord.push(mkOrderGen());checkDao();force=true}
+/* 一键安排生产：缺的东西按能做的配方排进挂机队列 */
+function mkPlan(i){const m=mk(),o=m.ord[i];if(!o)return;const miss=[],plan=[],virt={...S.bank};
+const prod=id=>Object.values(ALLACT).filter(x=>x.out&&x.out[id]&&!canDo(x,1)&&!x.self).sort((p,q)=>q.lv-p.lv)[0];
+/* 递归：先把原料排在前面（最多三层） */
+const need=(id,n,dep)=>{const lack=n-(virt[id]||0);if(lack<=0){virt[id]-=n;return}virt[id]=0;const a=prod(id);if(!a){miss.push(ITEMS[id].n);return}const per=a.out[id]*(a.sk==='alch'?1-burnP(a):1),c=Math.ceil(lack/per);
+if(a.in&&dep<3)for(const k in a.in)need(k,a.in[k]*c,dep+1);plan.push({id:a.id,g:{type:'n',v:c}})};
+o.items.forEach(([id,n])=>need(id,n,0));plan.forEach(x=>S.queue.push(x));
+log(plan.length?`已排进队列 ${plan.length} 项（含前置采集）${miss.length?`；${[...new Set(miss)].join('、')}做不了，只能另找或去商铺买`:''}`:`${[...new Set(miss)].join('、')}现在做不了，去商铺看看`,'');if(!S.act&&plan.length)nextInQueue();force=true}
+function mkLog(k,v){const m=mk();m.tl.push([S.time,k,Math.round(v)]);const cut=S.time-3600;while(m.tl.length&&m.tl[0][0]<cut)m.tl.shift()}
+/* 委托：每 30 秒检查一次，超出保留数的自动卖，低于下限的自动补 */
+function mkAuto(){const m=mk();let sold=0,cost=0;for(const id in m.sell){const keep=m.sell[id],have=S.bank[id]||0;if(ITEMS[id]&&have>keep){const n=have-keep,v=ITEMS[id].v*n;add(id,-n);S.gold+=v;sold+=v}}
+const base=mkBase();for(const id in m.buy){const [lo,to,mx]=m.buy[id];if(!base.includes(id))continue;const have=S.bank[id]||0,p=mkPrice(id);if(have>=lo||p>mx)continue;const n=Math.min(to-have,Math.floor((S.gold-m.minG)/p));if(n>0){S.gold-=n*p;add(id,n);cost+=n*p}}
+if(sold)mkLog('自动卖出',sold);if(cost)mkLog('自动补货',-cost)}
+function mkTick(dt){const m=mk();if(S.time>=m.rsAt)mkRestock();if(S.time>=m.trAt)mkTreasure();if(S.time>=m.oAt||m.ord.length<6)mkOrdersFill(S.time>=m.oAt);m.aT+=dt;if(m.aT>=30){m.aT=0;mkAuto()}}
 /* ---------- 坊市收购 ---------- */
 function genOrders(){const pool=Object.keys(ITEMS).filter(k=>S.meta.codex.items[k]&&ITEMS[k].v>0&&!ITEMS[k].seed);S.orders=[0,1,2].map(()=>{const id=pick(pool.length?pool:['ningl']);const q=rnd(5,20);return {id,q,p:Math.ceil(ITEMS[id].v*q*1.6)}});S.ordT=1800}
 
@@ -731,7 +780,7 @@ if(!S.act||S.act.sk!=='combat'){S.hp=Math.min(maxHp(),S.hp+dt*(3+S.dong.b.lingqu
 S.beasts.forEach(b=>{if(b.inj>S.time)return;if(b.hp<bMaxHp(b))b.hp=Math.min(bMaxHp(b),b.hp+dt*2)});
 syncPlots();S.farm.forEach(p=>{if(p.seed)p.t+=dt});
 tickPups(dt);
-S.ordT-=dt;if(S.ordT<=0)genOrders();
+S.ordT-=dt;if(S.ordT<=0)genOrders();mkTick(dt);
 if(hasTown()){S.meta.town.acc+=dt;while(S.meta.town.acc>=60){S.meta.town.acc-=60;townTick()}}
 if(inSect()&&S.sect.rank>=3){S.sect.passiveT+=dt;while(S.sect.passiveT>=600){S.sect.passiveT-=600;addContrib(S.sect.rank>=4?50:20)}}
 if(!S.act)return;
