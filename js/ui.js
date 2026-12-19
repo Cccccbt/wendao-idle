@@ -35,7 +35,7 @@ const unit=k==='cult'?'修为':'经验';
 const tag=a.demon?'<span class="demon">魔道</span>':'';
 const btn=`<button class="card ${on?'on':''} ${a.demon?'dm':''}" data-start="${a.id}" ${why&&!on?'disabled':''}>
 <span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${tag}</b>${a.d?`<span class="meta">${a.d}</span>`:''}
-${fxl?`<span class="afx">${fxl}</span>`:''}${why?`<span class="req">${why}</span>`:`<span class="meta">${dur(a).toFixed(2)} 秒 · ${a.blood?'以煞化修为':Math.round(a.xp*xpMul(k))+' '+unit}${ex}</span>`}
+${fxl?`<span class="afx">${fxl}</span>`:''}${why?`<span class="req">${why}</span>`:''}<span class="meta">${dur(a).toFixed(2)} 秒 · ${a.blood?'以煞化修为':Math.round(a.xp*xpMul(k))+' '+unit}${ex}</span>
 ${ins}${a.tool||a.pup?'':`<span class="mast">熟练度 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${why&&!on?(/缺少|不足/.test(why)?'条件不足':'未解锁'):on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span></button>`;
