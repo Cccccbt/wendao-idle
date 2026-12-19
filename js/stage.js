@@ -306,6 +306,7 @@ if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync(
 if(reduce)continue;
 if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6');if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(400,110,'#7fcf7a',10);spawnItem(f.id,400,120)}else if(stScene==='mine')spawnItem(f.id,430,120);else if(stScene==='forge'){spawnItem(f.id,400,110)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(320,90,'#ffd23a',14);spawnItem(f.id,320,80)}else if(stScene==='fu'||stScene==='zhen'||stScene==='kui'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
 else if(f.k==='war'){if(stScene==='war'){const M=warM();if(M){const fa=M.hpA/M.hpAm,fb=M.hpB/M.hpBm,fr=170+clamp(fa/(fa+fb+1e-9),.05,.95)*300;spawnText(Math.min(600,fr+60),58+rnd(0,40),'-'+fmt(f.a),'#ffd23a');spawnText(Math.max(40,fr-60),58+rnd(0,40),'-'+fmt(f.b),'#ff8a8a')}}}
+else if(f.k==='txt'&&stScene!=='combat')spawnText(320,52,f.v,f.c,'big');
 else if(f.k==='item')spawnItem(f.id,380,110);
 else if(f.k==='harvest'&&stScene==='farm'){burst(320,160,'#7fcf7a',12);spawnItem(f.id,320,150)}
 else if(f.k==='burn'&&stScene==='alch'){burst(320,90,'#333',16);spawnText(320,70,'炸炉','#ccc')}

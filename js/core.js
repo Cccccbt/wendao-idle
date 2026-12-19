@@ -223,21 +223,28 @@ function canDo(a,noMat){if(!noMat&&selfMarch())return '宗主亲征中';if(a.pup
 function start(id){const a=ALLACT[id];if(a&&selfMarch()){log('宗主亲征中，无暇他顾','warn');return}if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
 function useLife(){if(!S.zl.length)return;S.zl.forEach(z=>z.ch--);const gone=S.zl.filter(z=>z.ch<=0);if(gone.length){S.zl=S.zl.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽，阵法消散`,'warn'));recalc();force=true}}
 function useWar(){if(!S.zc.length)return;S.zc.forEach(z=>z.ch--);const gone=S.zc.filter(z=>z.ch<=0);if(gone.length){S.zc=S.zc.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽`,'warn'));recalc();force=true}}
-const burnP=a=>Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0));
+const burnP=a=>Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0))*dfE(a).burn;
+/* ---------- 丹鼎谷 · 丹方参悟：同一丹方炼得越多，心得越深 ---------- */
+const DFT=[15,50,120,260,500],DFN=['初识','熟稔','省料','火候','精炼','丹成'];
+const DFE=[{burn:1,save:0,more:0,xp:0},{burn:.75,save:0,more:0,xp:0},{burn:.75,save:.15,more:0,xp:0},{burn:.75,save:.15,more:.2,xp:0},{burn:.5,save:.3,more:.2,xp:0},{burn:.5,save:.3,more:.4,xp:.2}];
+const dfOn=()=>inSect()&&S.sect.id==='dd'&&S.sect.rank>=1;
+const dfLv=id=>{const p=(S.dfy||{})[id]||0;let l=0;while(l<DFT.length&&p>=DFT[l])l++;return l};
+const dfE=a=>a&&a.sk==='alch'&&S.dfy&&S.dfy[a.id]&&(dfOn()||S.dfKeep)?DFE[dfLv(a.id)]:DFE[0];
+function dfGain(a,n,W){if(!dfOn()||!a||a.sk!=='alch')return;S.dfy=S.dfy||{};const l0=dfLv(a.id);S.dfy[a.id]=(S.dfy[a.id]||0)+n*(W?.5:1);const l1=dfLv(a.id);if(l1>l0&&!gains)log(`丹方参悟：「${actName(a)}」达到「${DFN[l1]}」`,'good')}
 function complete(a,w){if(a.sk==='alch'&&Math.random()<.0008)tryAwaken('火');
 const W=!!w;
 if(a.blood||a.huasha){const need=shaMax()*.05;if(S.sha<need){if(!W){if(S.shaRet){const r=S.shaRet;S.shaRet=null;fight(r)}else{log(`煞气不足，无法${a.n}`,'warn');stop()}}return false}S.sha-=need;{const st=shaSt();recalc()}gainXp('cult',shaXp(a)*(W?.5:1));if(a.huasha)gainXp('shen',shaXp(a)*.6*(W?.5:1));S.mast[a.id]=(S.mast[a.id]||0)+1;if(!W)FX.push({k:'done',sk:'cult'});return true}
 if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');S.queue.length?nextInQueue():stop()}else w.job=null;return false}
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');stop()}else w.job=null;return false}
-for(const i in a.in)add(i,-a.in[i])}
+if(Math.random()<dfE(a).save){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
 S.mast[a.id]=(S.mast[a.id]||0)+1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W)gfEquipped().forEach(id=>S.gfm[id]=(S.gfm[id]||0)+1);
 checkInsight(a.sk);
-if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;
+if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;dfGain(a,2,W);gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;dfGain(a,1,W);
 if(Math.random()<.25)add('yaozha',1)}
 let got=null;const dbl=Math.random()<(B['dbl_'+a.sk]||0)?2:1;
-if(a.out)for(const o in a.out){add(o,a.out[o]*dbl);got=o}
+if(a.out)for(const o in a.out){const more=a.sk==='alch'&&Math.random()<dfE(a).more?1:0;add(o,a.out[o]*dbl+more);if(more&&!W&&!gains)FX.push({k:'txt',who:'p',v:'多出一炉',c:'#f2d36b'});got=o}
 if(a.gear){const g=newGear(a.gear);if(!W&&!gains)log(`炼成${gName(g)}${g.af.length?'（'+g.af.map(affText).join('，')+'）':''}`,g.q>=2?'good':'');got='g:'+a.gear}
 if(a.tool){S.tools[a.tool.sk]=a.tool.t;log(`炼成${TOOLN[a.tool.sk][a.tool.t]}，${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`,'good');gainXp(a.sk,a.xp);if(!W)stop();return false}
 if(a.pup){const p={u:S.uid++,kind:a.pup.kind,tier:a.pup.tier,corpse:a.pup.corpse||0,dur:100,job:null,prog:0,fight:false};S.pups.push(p);S.st.pups++;log(`造出${pupName(p)}`,'good');force=true}
@@ -247,7 +254,7 @@ if(a.sk==='mine'){if(Math.random()<.06)add('zhusha',1);if(Math.random()<.012*(1+
 if(a.id==='n4'){if(Math.random()<.01)add('lingmai',1);if(!S.clue&&L('shen')>=30&&Math.random()<.03){S.clue=true;add('xuehe_clue',1);log('神游中，你瞥见一座血色的秘境……隐藏秘境「血河秘境」已出现在秘境列表。','good');force=true}}
 if(a.sha)addSha(a.sha);
 
-gainXp(a.sk,a.xp*(W?.5:1));
+gainXp(a.sk,a.xp*(W?.5:1)*(1+dfE(a).xp));
 if(!W){useLife();if(!gains)FX.push({k:'done',id:got,sk:a.sk})}
 dirty=true;return true}
 /* ================= 煞气 =================
