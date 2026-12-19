@@ -39,7 +39,7 @@ header svg.scene{position:absolute;inset:0;width:100%;height:100%}
 <header>
 <svg class="scene" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="1010" cy="42" r="24" fill="#f6efd2" opacity=".9"/><path d="M0 150V96C40 96 50 40 80 38s30 70 60 72 30-58 60-60 40 62 80 64c30-30 30-90 60-92s40 70 70 80c40-10 50-50 80-50s30 50 60 52c30-40 40-82 70-84s30 80 60 82c40-20 50-46 80-46s40 40 70 44c30-30 40-70 70-70s30 60 60 62c30-10 40-30 60-30s30 30 50 30c30-30 40-50 60-50s20 30 30 40V150Z" fill="#17423f"/><path d="M0 150v-30c60-10 90-30 130-30s60 26 110 28 80-36 140-36 70 32 120 34 90-30 150-30 70 30 120 30 80-28 140-28 90 26 140 28 70-12 140-14v48Z" fill="#1f5550"/></svg>
 <div class="hd">
-<div><h1>问道长生</h1><p>十六门技艺，五重境界——闭关下线，修为照涨。</p></div>
+<div><h1>问道长生</h1><p>十六门技艺，五重境界——闭关下线，修为照涨。 <span class="ver" id="ver"></span></p></div>
 <div class="stat"><span class="chip" id="realm"></span><span class="chip"><svg class="ic" viewBox="0 0 32 32"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/><path d="M8 11h16M16 3v26" stroke="#fff8"/></svg><b id="gold">0</b></span><span class="chip" id="age"></span><span class="chip" id="sha" hidden></span><span class="chip" id="now">静候中</span></div>
 </div>
 </header>
@@ -421,6 +421,7 @@ nav button small{flex:none;white-space:nowrap}nav button span{min-width:0;overfl
 .sectg{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}.sectc{border-top:3px solid var(--c)}.sectc .fxr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.sectc .fxr .fxl{flex:none;width:2.6em}.sectc .zchip,.fig .fxr .zchip{white-space:nowrap;flex:none}.sectc .zchip.on{border-color:var(--c);color:var(--ink)}
 .ybx{display:block;color:#ff9a3a}.dch.ybd{border-color:#ff9a3a;color:#ffc58a}.dch.ybd .sic{width:14px;height:14px}
 #tip{position:fixed;z-index:9999;pointer-events:none;max-width:260px;padding:7px 10px;border-radius:8px;background:var(--pan2);border:1px solid var(--line);color:var(--ink);font-size:12.5px;line-height:1.5;white-space:pre-line;box-shadow:0 6px 20px #0008;border-top:2px solid var(--jade)}#tip.on{animation:tipin .12s ease-out}@keyframes tipin{from{opacity:0;transform:translateY(-3px)}}
+.ver{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--mut);vertical-align:1px;font-variant-numeric:tabular-nums}.chl li b{font-variant-numeric:tabular-nums;margin-right:6px}.chl small{color:var(--mut);margin-left:6px}
 </style>
 </body>
 </html>

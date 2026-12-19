@@ -720,6 +720,9 @@ MASTERS.forEach(m=>{if(!m.d)m.d=''});
 const VAULT=[['mj_jianqi',600],['mj_tiangang',600],['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['wudao',80],['xisui',300],['qingxin',30],['fu_pojin',120],['lingmai',1500]];
 const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qingxin',30],['wudao',80]];
 /* 宗门：bt 入门境界；req 入门考核；el 亲和灵根（+3% 全部经验）；b 门人加成；gf 藏经阁可学；v 宝库特产；qs 任务偏向技艺；kq 斩妖任务占比 */
+/* 版本号：每次更新时改这里 */
+const VERSION='0.26.0',VDATE='2026-12-18';
+const CHANGELOG=[['0.26.0','2026-12-18',['新增版本号显示','悬停说明换成游戏自己的样式，手机长按可看','煞气不再拖慢修炼']],['0.25.0','2026-12-18',['六大宗门可选拜入、可改投','新增 20 件斩妖专属妖宝']],['0.24.0','2026-12-18',['新手引导改为必须跟做','修炼路线按付出分档：采药 < 炼丹 < 妖丹 < 妖元丹']]];
 const SECTS=[
 {id:'ql',n:'青岚宗',tag:'正道 · 百艺兼修',c:'#2f8f7a',el:'木',d:'东域第一大宗，丹剑阵三峰并立，什么都教，什么都不偏。',b:{xp_all:.03},gf:['changchun','hunyuan','jingang','shenxing','wuxing','duer'],v:[['mj_jianqi',600],['mj_tiangang',600],['xisui',300],['fu_pojin',120],['lingmai',1500]],kq:.4},
 {id:'dd',n:'丹鼎谷',tag:'正道 · 丹药灵植',c:'#e2783a',el:'火',d:'谷中地火千年不熄，门人人手一炉。突破丹药在这里最便宜。',req:{sk:'alch',lv:15},b:{xp_alch:.1,xp_herb:.05,farm:.1},gf:['changchun','duer'],v:[['zhuji',45],['jinyuan',190],['ningying',520],['huashen',1500],['xisui',220]],disc:1,qs:['herb','alch'],kq:.2},

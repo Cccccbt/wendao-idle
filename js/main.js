@@ -34,3 +34,5 @@ document.addEventListener('focusin',e=>{const el=find(e.target);el?show(el):hide
 document.addEventListener('touchstart',e=>{clearTimeout(lp);const el=find(e.target);if(el)lp=setTimeout(()=>{show(el);setTimeout(()=>{if(cur===el)hide()},2500)},450)},{passive:true});
 ['touchend','touchmove'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
 setInterval(()=>{if(cur&&!cur.isConnected)hide()},250)})();
+
+{const v=document.getElementById('ver');if(v)v.textContent='v'+VERSION+(TESTMODE?' · 测试':'')}
