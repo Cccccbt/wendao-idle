@@ -611,7 +611,15 @@ S.pups.forEach(p=>{if(p.kind==='war')p.fight=P.pups.includes(p.u)});recalc();log
 /* ================= 挂机目标与队列 ================= */
 const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?`练到 ${g.v} 级`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
 function goalMet(g){if(!g||g.type==='none')return false;const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
-function startGoal(id,g){const a=ALLACT[id];if(!a||canDo(a))return false;start(id);S.goal={id,...(g||{type:'none'}),done:0};return true}
+function startGoal(id,g){const a=ALLACT[id];if(!a||canDo(a))return false;start(id);S.goal={id,...(g||{type:'none'}),done:0,x0:S.xp[a.sk]||0,b0:g&&g.item?(S.bank[g.item]||0):0};return true}
+/* 目标进度：[已完成比例, 文字, 预计剩余秒数]。cur=是否正在进行 */
+const tFmt=t=>!isFinite(t)||t<0?'—':t<60?Math.ceil(t)+' 秒':t<3600?Math.ceil(t/60)+' 分':(t/3600).toFixed(1)+' 小时';
+function goalProg(g,cur){const a=ALLACT[g.id];if(!a)return [0,'',0];const d=dur(a),xpa=Math.max(1,a.xp*xpMul(a.sk));
+if(!g||g.type==='none')return [null,'不限次数',Infinity];
+if(g.type==='n'){const dn=cur?(g.done||0):0;return [dn/g.v,`${dn} / ${g.v} 次`,(g.v-dn)*d]}
+if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=XPT[cap]||0,xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${cap} 级`,Math.max(0,tx-xp)/xpa*d]}
+if(g.type==='item'){const have=S.bank[g.item]||0,per=(a.in&&a.in[g.item])||1,b0=cur&&g.b0?g.b0:have;const p=b0<=g.v?1:(b0-have)/(b0-g.v);return [Math.max(0,Math.min(1,p)),`${ITEMS[g.item]?ITEMS[g.item].n:''} 剩 ${fmt(have)} → ${g.v}`,Math.max(0,have-g.v)/per*d]}
+return [0,'',0]}
 function nextInQueue(){while(S.queue.length){const q=S.queue.shift();if(startGoal(q.id,q.g)){log(`队列：开始「${actName(ALLACT[q.id])}」（${goalTxt(q.g)}）`,'');return true}}
 S.goal=null;if(S.qEnd==='cult'&&!canDo(ALLACT.x1)){start('x1');log('队列已完成，回去静修。','')}else stop();return false}
 function goalTick(){if(!S.goal)return;if(!S.act||S.act.id!==S.goal.id){S.goal=null;return}if(goalMet(S.goal)){log(`「${actName(ALLACT[S.goal.id])}」已达目标（${goalTxt(S.goal)}）`,'good');nextInQueue();force=true}}

@@ -636,9 +636,11 @@ ${ins.length?`<label><input type="radio" name="gt" value="item"> <select id="gv_
 function readGoal(){const t=(document.querySelector('input[name=gt]:checked')||{}).value||'none';
 if(t==='n')return {type:'n',v:Math.max(1,+$('#gv_n').value||1)};if(t==='lv')return {type:'lv',v:clamp(+$('#gv_lv').value||1,1,99)};if(t==='item')return {type:'item',item:$('#gv_it').value,v:Math.max(0,+$('#gv_iv').value||0)};return {type:'none'}}
 function queuePanel(){if(!S.goal&&!S.queue.length)return '';
-return `<div class="qp"><b>挂机队列</b>${S.goal&&S.act&&ALLACT[S.goal.id]?`<span class="qi on">当前：${actName(ALLACT[S.goal.id])} · ${goalTxt(S.goal)}${S.goal.type==='n'?`（${S.goal.done||0}/${S.goal.v}）`:''}</span>`:''}
-${S.queue.map((q,i)=>`<span class="qi">${i+1}. ${actName(ALLACT[q.id])} · ${goalTxt(q.g)}<button class="x" data-qdel="${i}" aria-label="移出队列">×</button></span>`).join('')}
-<span class="qend">全部完成后：<select id="qEnd"><option value="cult" ${S.qEnd==='cult'?'selected':''}>回去静修</option><option value="stop" ${S.qEnd==='stop'?'selected':''}>停下</option></select></span>${S.queue.length?'<button class="btn sm" data-qclear="1">清空队列</button>':''}</div>`}
+const row=(g,i,cur)=>{const a=ALLACT[g.id];if(!a)return '';const [p,tx,eta]=goalProg(g,cur);return `<div class="qi ${cur?'on':''}"><div class="qh"><span class="qn">${cur?'当前':`${i+1}.`}</span>${icon(SK[a.sk].ic,SK[a.sk].c)}<b>${actName(a)}</b><span class="qt">${tx}</span><span class="qe">${isFinite(eta)?'约 '+tFmt(eta):''}</span>${cur?'':`<button class="x" data-qdel="${i}" aria-label="移出队列">×</button>`}</div>${p!==null?`<div class="qb"><i style="width:${Math.round(p*100)}%"></i></div>`:''}</div>`};
+const all=[...(S.goal&&S.act&&ALLACT[S.goal.id]?[goalProg(S.goal,true)[2]]:[]),...S.queue.map(q=>goalProg({id:q.id,...q.g},false)[2])],tot=all.filter(isFinite).reduce((a,b)=>a+b,0),inf=all.some(x=>!isFinite(x));
+return `<div class="qp"><div class="qph"><b>挂机队列</b>${tot>0?`<span class="tool">${inf?'有目标的部分':'全部'}约 ${tFmt(tot)}</span>`:''}</div>${S.goal&&S.act&&ALLACT[S.goal.id]?row(S.goal,0,true):''}
+${S.queue.map((q,i)=>row({id:q.id,...q.g},i,false)).join('')}
+<div class="qft"><span class="qend">全部完成后：<select id="qEnd"><option value="cult" ${S.qEnd==='cult'?'selected':''}>回去静修</option><option value="stop" ${S.qEnd==='stop'?'selected':''}>停下</option></select></span>${S.queue.length?'<button class="btn sm" data-qclear="1">清空队列</button>':''}</div></div>`}
 /* ---------- 属性面板 ---------- */
 const SRCNAME={melee:'近战增伤',spell:'法术增伤',soul:'神魂增伤',dmg:'全伤害',red:'减伤',eva:'闪避',hpp:'气血%',bossDmg:'首领增伤',demonDmg:'魔修增伤',fu:'符箓增伤',beast:'灵兽增伤',war:'战傀增伤',steal:'吸血',cdr:'冷却缩减'};
 function srcLine(k){const o=BS[k];if(!o)return '';return Object.entries(o).filter(([,v])=>v).map(([n,v])=>`${n} ${v>0?'+':''}${pct(v)}`).join(' · ')}

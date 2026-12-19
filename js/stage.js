@@ -37,20 +37,20 @@ if(K.hair==='wei')back=`<path class="tail" d="M${cx+1} ${cy-14}C${cx+10} ${cy-10
 if(K.hair==='ji')top=bun(0,-15,5.2);else if(K.hair==='wei')top=bun(0,-14,4);else if(K.hair==='shuang')top=bun(-8,-11,4.6)+bun(8,-11,4.6);else if(K.hair==='ban')top=bun(0,-14,3.6);else if(K.hair==='pi')top='';
 const cap=K.hair==='duan'?`<path d="M${cx-10} ${cy+1}c-2-13 4-17 10-17s12 4 10 17c-2-7-5-9-10-9s-8 2-10 9z" fill="${h}"/>`
 :K.hair==='pi'?`<path d="M${cx-9.6} ${cy+2}c-1-12 4-16 9.6-16s10.6 4 9.6 16c-3-8-6-10-9.6-11-3.6 1-6.6 3-9.6 11z" fill="${h}"/>`
-:`<path d="M${cx-9.6} ${cy}c-1-11 4-15 9.6-15s10.6 4 9.6 15c-2-6-5-9-8-9-3 4-7 6-11.2 9z" fill="${h}"/>`;
+:f?`<path d="M${cx-9.6} ${cy}c-1-11 4-15 9.6-15s10.6 4 9.6 15c-2-6-5-9-8-9-3 4-7 6-11.2 9z" fill="${h}"/>`:`<path d="M${cx-9.8} ${cy+1}C${cx-10.6} ${cy-10} ${cx-6} ${cy-15.6} ${cx} ${cy-15.6}S${cx+10.6} ${cy-10} ${cx+9.8} ${cy+1}L${cx+8.8} ${cy-4.2}Q${cx+3} ${cy-7.4} ${cx+.6} ${cy-5.6}Q${cx-4} ${cy-7.6} ${cx-8.8} ${cy-4.2}z" fill="${h}"/>`;
 const side=f&&K.hair!=='duan'?`<path d="M${cx-9} ${cy-2}c-2 6-1 12-3 16M${cx+9} ${cy-2}c2 6 1 12 3 16" stroke="${h}" stroke-width="2.2" fill="none"/>`:'';
 const ey=cy+1.5,ex=3.8,eye=closed||K.eye==='bi'?`<path d="M${cx-ex-1.6} ${ey}q1.6 1.4 3.2 0M${cx+ex-1.6} ${ey}q1.6 1.4 3.2 0" stroke="#2a2226" stroke-width="1.1" fill="none" stroke-linecap="round"/>`
 :K.eye==='feng'?`<path d="M${cx-ex-2} ${ey+.4}q2-1.4 4 -.6M${cx+ex-2} ${ey-.2}q2-.8 4 .6" stroke="#2a2226" stroke-width="1.5" fill="none" stroke-linecap="round"/>`
 :K.eye==='star'?[-1,1].map(d=>`<ellipse cx="${cx+d*ex}" cy="${ey}" rx="1.8" ry="2.3" fill="#2c3e66"/><circle cx="${cx+d*ex+.6}" cy="${ey-.8}" r=".7" fill="#fff"/><circle cx="${cx+d*ex-.6}" cy="${ey+.8}" r=".35" fill="#fff"/>`).join('')
-:[-1,1].map(d=>`<ellipse cx="${cx+d*ex}" cy="${ey}" rx="1.4" ry="1.9" fill="#2a2226"/><circle cx="${cx+d*ex+.5}" cy="${ey-.7}" r=".55" fill="#fff"/>`).join('');
-const by=cy-2.8,brow=K.brow==='jian'?`<path d="M${cx-6.2} ${by+.6}l3.6-1.2M${cx+6.2} ${by+.6}l-3.6-1.2" stroke="${h==='#e4e4ee'?'#9a9aa8':h}" stroke-width="1.3" stroke-linecap="round"/>`
+:f?[-1,1].map(d=>`<ellipse cx="${cx+d*ex}" cy="${ey}" rx="1.4" ry="1.9" fill="#2a2226"/><circle cx="${cx+d*ex+.5}" cy="${ey-.7}" r=".55" fill="#fff"/>`).join(''):[-1,1].map(d=>`<path d="M${cx+d*ex-2} ${ey-.6}q2-1 4 0" stroke="#2a2226" stroke-width="1" fill="none"/><ellipse cx="${cx+d*ex}" cy="${ey+.3}" rx="1.2" ry="1.4" fill="#2a2226"/>`).join('');
+const by=cy-2.8,brow=K.brow==='jian'?`<path d="M${cx-6.8} ${by-1}l4.6 1.4M${cx+6.8} ${by-1}l-4.6 1.4" stroke="${h==='#e4e4ee'?'#9a9aa8':h}" stroke-width="${f?1.3:1.9}" stroke-linecap="round"/>`
 :`<path d="M${cx-6} ${by+.4}q1.8-1.2 3.4-.4M${cx+6} ${by+.4}q-1.8-1.2-3.4-.4" stroke="${h==='#e4e4ee'?'#9a9aa8':h}" stroke-width=".8" fill="none" stroke-linecap="round"/>`;
 const mk=K.mark==='zhu'?`<circle cx="${cx}" cy="${cy-4.8}" r=".9" fill="#d0303a"/>`:K.mark==='jin'?`<path d="M${cx} ${cy-6.4}l1 1.6-1 1.6-1-1.6z" fill="#f2b632"/>`:'';
 const blush=f?`<ellipse cx="${cx-5.4}" cy="${cy+4.6}" rx="1.8" ry=".9" fill="#f29a9a" opacity=".45"/><ellipse cx="${cx+5.4}" cy="${cy+4.6}" rx="1.8" ry=".9" fill="#f29a9a" opacity=".45"/>`:'';
-const face=`<rect x="${cx-2.6}" y="${cy+8}" width="5.2" height="5" fill="${sk}"/><ellipse cx="${cx}" cy="${cy}" rx="9" ry="10.4" fill="${sk}"/>${cap}${side}${top}${brow}${eye}${blush}${mk}<path d="M${cx-1.4} ${cy+6.2}q1.4 .9 2.8 0" stroke="#b25a5a" stroke-width="1" fill="none" stroke-linecap="round"/>${L.hc?`<g transform="translate(${cx} 0)">${crownSvg(L,cy-17)}</g>`:top&&K.hair!=='shuang'?`<path d="M${cx-7} ${cy-15}h14" stroke="#f2b632" stroke-width="1.8" stroke-linecap="round"/>`:''}`;
+const face=`<rect x="${cx-(f?2.6:3.4)}" y="${cy+8}" width="${f?5.2:6.8}" height="5" fill="${sk}"/>${f?`<ellipse cx="${cx}" cy="${cy}" rx="9" ry="10.4" fill="${sk}"/>`:`<path d="M${cx-9.2} ${cy-3}C${cx-9.4} ${cy-11} ${cx-5} ${cy-14} ${cx} ${cy-14}S${cx+9.4} ${cy-11} ${cx+9.2} ${cy-3}L${cx+8.6} ${cy+4}Q${cx+6.4} ${cy+9.6} ${cx} ${cy+10.8}Q${cx-6.4} ${cy+9.6} ${cx-8.6} ${cy+4}z" fill="${sk}"/>`}${cap}${side}${top}${brow}${eye}${blush}${mk}<path d="M${cx-1.4} ${cy+6.2}q1.4 .9 2.8 0" stroke="${f?'#b25a5a':'#8a4a42'}" stroke-width="1" fill="none" stroke-linecap="round"/>${L.hc?`<g transform="translate(${cx} 0)">${crownSvg(L,cy-17)}</g>`:top&&K.hair!=='shuang'?`<path d="M${cx-7} ${cy-15}h14" stroke="#f2b632" stroke-width="1.8" stroke-linecap="round"/>`:''}`;
 return [back,face]}
 /* 站姿：脚在 0，肩约 -50，脸中心 -62 */
-function hero(held){const L=look(),K=lk(),f=K.body==='f',sh=f?9:11,hem=f?16:17,rb=L.akey?L.robe:K.robe,tr=L.trim;const [hb,hd]=headSvg(K,L,0,-63);
+function hero(held){const L=look(),K=lk(),f=K.body==='f',sh=f?9:13,hem=f?16:16,rb=L.akey?L.robe:K.robe,tr=L.trim;const [hb,hd]=headSvg(K,L,0,-63);
 return `${ybAura(L,-38)}${capeSvg(L,-50)}${hb}${held?'':weaponSvg(L,false)}
 <ellipse cx="-5" cy="-1" rx="4.6" ry="2" fill="#22282e"/><ellipse cx="5" cy="-1" rx="4.6" ry="2" fill="#22282e"/>
 <path d="M-${sh} -50Q-${sh+3} -26 -${hem} -1H${hem}Q${sh+3} -26 ${sh} -50z" fill="${rb}"/><path d="M-${sh} -50Q-${sh+3} -26 -${hem} -1" stroke="#0002" stroke-width="1.6" fill="none"/>
