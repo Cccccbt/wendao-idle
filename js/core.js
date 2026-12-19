@@ -90,6 +90,7 @@ B={};BS={};let SRC='功法';const ad=(o,m=1)=>{for(const k in o){const v=o[k]*m;
 const ym=1;
 /* 神识：耳目通明，暴击、闪避、控火都更准 */
 SRC='神识';{const n=L('shen');ad({crit:n*.001,dodge:n*.001,burnRed:n*.004})}SRC='功法';
+SRC='奇遇';if(S.evb)ad(S.evb);SRC='功法';
 S.gf.forEach(id=>{const g=GFM[id];if(!g)return;const ml=gfMl(id),cb=isCombatGf(g);ad(g.p,(1+.1*ml)*ym);
 SRC='功法熟练';if(ml>=3)ad(cb?{dmg:.05}:{xp_all:.03});if(ml>=6)ad(cb?{red:.05}:{spd_all:.03});SRC='功法'});
 SRC='运转功法';gfEquipped().forEach(id=>{const g=GFM[id];if(g)ad(g.a,ym*(gfMl(id)>=9?1.5:1))});
@@ -475,6 +476,57 @@ if(d.beast&&Math.random()<.05&&S.beasts.length<beastCap()){const b=addBeast(d.be
 S.dgc.clears[d.id]=(S.dgc.clears[d.id]||0)+1;
 S.meta.st.dg++;if(!S.dgc.firsts[d.id]){S.dgc.firsts[d.id]=1;if(d.first.gf)learnGf(d.first.gf,`首次通关${d.n}，得传承《${GFM[d.first.gf].n}》！`);if(d.id==='xuehe'&&!S.demon)demonOffer('传承')}
 log(`通关${d.n}！宝箱：${fmt(g)} 灵石${got.length?'、'+got.join('、'):''}`,'good');force=true}
+
+/* ---------- 奇遇：修行途中的抉择事件 ----------
+   每 12~25 分钟（在线时间）按当前在做的事挑一件，每世每件只遇一次。
+   选项可以有门槛；结果写进札记，善恶记在 S.karma，永久小加成记在 S.evb（「奇遇」来源）。 */
+const evG=()=>Math.round(200*(S.bt+1)**2);
+const evMap=()=>MAPS[Math.min(S.bt,MAPS.length-1)];
+const evSk=()=>S.act?S.act.sk:'';
+const evBless=(o,why)=>{S.evb=S.evb||{};for(const k in o)S.evb[k]=(S.evb[k]||0)+o[k];recalc();return `本世永久加成：${why}`};
+const kar=n=>{S.karma=(S.karma||0)+n;return n>0?'善缘 +'+n:'恶业 +'+(-n)};
+const EVENTS=[
+{id:'shangxiu',bt:0,when:()=>true,t:'路边倒着一名受伤的散修，气若游丝，怀里紧紧抱着一只储物袋。',o:[
+ ['赠他三颗疗伤丹',()=>(S.food&&(S.bank[S.food]||0)>=3)?'':'需要 3 颗已配置的疗伤丹',()=>{add(S.food,-3);const g=evG();S.gold+=g;add('lingjing',1+S.bt);return `他缓过气来，把储物袋里的 ${fmt(g)} 灵石和灵晶塞给你。${kar(2)}`}],
+ ['取走储物袋',()=>'',()=>{const g=Math.round(evG()*1.6);S.gold+=g;addSha(15);return `你拿走了 ${fmt(g)} 灵石。散修的眼神渐渐黯淡。煞气 +15，${kar(-2)}`}],
+ ['不惹麻烦，走开',()=>'',()=>'你绕开了他。']]},
+{id:'gufu',bt:1,when:()=>['herb','wood','mine'].includes(evSk()),t:'采集时你踩空了一块山石，石后竟是一座被禁制封住的古修洞府。',o:[
+ ['以阵法破禁',()=>L('zhen')>=20?'':'需要布阵 20 级',()=>{gainXp('zhen',300*(S.bt+1));add('lingjing',2+S.bt);add('wudao',1);return `你一层层拆开禁制，洞府里留着灵晶和一包悟道茶。布阵经验 +${fmt(300*(S.bt+1))}`}],
+ ['强闯',()=>'',()=>{S.hp=Math.max(1,Math.round(S.hp-maxHp()*.3));if(Math.random()<.5){add('lingjing',3+S.bt);add('xisui',1);return '禁制反噬，你受了伤，但抢出了灵晶和一颗洗髓丹。'}return '禁制反噬，你受了伤，洞府随之坍塌，什么也没拿到。'}],
+ ['记下位置，神识细察',()=>'',()=>{gainXp('shen',400*(S.bt+1));return `你在洞外静坐，以神识揣摩禁制。神识经验 +${fmt(400*(S.bt+1))}`}]]},
+{id:'youshou',bt:1,when:()=>evSk()==='combat',t:'林间一只幼兽被同类围攻，浑身是血，朝你哀鸣。',o:[
+ ['出手救下它',()=>S.beasts.length<beastCap()?'':'灵兽园已满',()=>{const sp=pick(evMap().mons);const b=addBeast(sp);return b?`你击退了兽群。幼兽认你为主，${MONM[sp].n}幼崽加入了灵兽园。${kar(1)}`:'幼兽逃进了深林。'}],
+ ['坐收渔利',()=>'',()=>{add('yd'+Math.min(5,S.bt+1),2);addSha(5);return `你等它们两败俱伤，收走了两颗妖丹。煞气 +5，${kar(-1)}`}],
+ ['不管闲事',()=>'',()=>'你转身离开，身后的哀鸣渐渐听不见了。']]},
+{id:'danfang',bt:1,when:()=>evSk()==='alch',t:'丹炉里的火苗忽然扭成一行行古篆，是一张残缺的古丹方。',o:[
+ ['闭关参悟',()=>'',()=>{gainXp('alch',600*(S.bt+1));gainXp('shen',200*(S.bt+1));return evBless({burnRed:.05},'炸炉率再降 5%')+`。炼丹经验 +${fmt(600*(S.bt+1))}`}],
+ ['抄下来卖给坊市',()=>'',()=>{const g=evG()*2;S.gold+=g;return `一位丹师出了 ${fmt(g)} 灵石。`}]]},
+{id:'tongmen',bt:1,when:()=>inSect(),t:'山门外，几名同门正与外宗弟子争执，眼看就要动手。',o:[
+ ['出手相助',()=>'',()=>{addContrib(150);addSha(5);return '你出手震退了外宗弟子。宗门贡献 +150，煞气 +5。'}],
+ ['居中劝和',()=>L('shen')>=20?'':'需要神识 20 级',()=>{addContrib(80);gainXp('shen',300*(S.bt+1));return `你三言两语化解了争端。宗门贡献 +80。${kar(1)}`}],
+ ['事不关己',()=>'',()=>'你没有理会。']]},
+{id:'leiyu',bt:2,when:()=>['cult','ti'].includes(evSk()),t:'夜里雷暴骤至，一道道天雷劈在你闭关的山头。',o:[
+ ['引雷淬体',()=>L('ti')>=40?'':'需要炼体 40 级',()=>{S.hp=Math.max(1,Math.round(S.hp-maxHp()*.4));gainXp('ti',800*(S.bt+1));return evBless({trib:.03},'天劫减免 +3%')+`。炼体经验 +${fmt(800*(S.bt+1))}`}],
+ ['闭关避雷',()=>'',()=>{gainXp('cult',xpGain(ACT.cult[0])*30);return '你守住心神，静坐到天明。'}]]},
+{id:'xinmo',bt:2,when:()=>evSk()==='cult',t:'静坐之时，识海里浮出另一个你，冷笑着细数你的执念。',o:[
+ ['以神识镇压',()=>L('shen')>=30?'':'需要神识 30 级',()=>{S.sha=Math.max(0,S.sha-30);return evBless({sha:-.1},'煞气增长 -10%')+'。煞气 -30。'}],
+ ['以煞化之',()=>S.demon?'':'只有魔修能这么做',()=>{addSha(20);gainXp('cult',xpGain(ACT.cult[0])*80);return '你把心魔连同煞气一起吞下，修为大涨。煞气 +20。'}],
+ ['强行出定',()=>'',()=>{S.xp.cult=Math.max(XPT[REALMS[S.bt-1]?REALMS[S.bt-1].cap:0]||0,Math.floor(S.xp.cult*.98));return '你猛地睁眼，心神受创，修为倒退了一些。'}]]},
+{id:'qiren',bt:1,when:()=>true,t:'一个戴斗笠的怪人拦住你，掀开布包，里面是一件妖气森森的妖宝：「来历别问，价钱好说。」',o:[
+ [`花 灵石买下`,()=>S.gold>=evG()*4?'':`需要 ${fmt(evG()*4)} 灵石`,()=>{S.gold-=evG()*4;const ids=Object.keys(YB).filter(k=>YB[k].tier<=S.bt+1);const b=pick(ids.length?ids:Object.keys(YB));const g=dropYb(b,{n:'怪人'});return `你买下了「${gName(g)}」。`}],
+ ['不买',()=>'',()=>'怪人嘿嘿一笑，转眼消失在人群里。']]},
+{id:'yihai',bt:3,when:()=>true,t:'山洞深处，一位前辈的遗骸盘膝而坐，身前插着一柄古剑，石壁上刻着半篇功法。',o:[
+ ['安葬前辈，参悟石刻',()=>'',()=>{const sp=new Set((JSON.stringify([SECTS,typeof MASTERS!=='undefined'?MASTERS:0,DGS]).match(/"gf":"[a-z]+"/g)||[]).map(x=>x.slice(6,-1)));const g=GF.filter(x=>!S.gf.includes(x.id)&&!x.demon&&!sp.has(x.id)&&x.id!=='xuehejing');if(g.length){const x=pick(g);learnGf(x.id,`你在石壁前悟出《${x.n}》。`);return `你安葬了前辈，悟出《${x.n}》。${kar(2)}`}gainXp('cult',xpGain(ACT.cult[0])*60);return `你安葬了前辈，略有所悟。${kar(2)}`}],
+ ['拔走古剑',()=>'',()=>{const ids=Object.keys(GEAR).filter(k=>GEAR[k].slot==='weapon'&&!GEAR[k].yb&&GEAR[k].tier===Math.min(5,S.bt+1));const g=newGear(pick(ids.length?ids:Object.keys(GEAR).filter(k=>GEAR[k].slot==='weapon')));addSha(10);return `你得到「${gName(g)}」。煞气 +10，${kar(-2)}`}]]},
+{id:'tiancai',bt:2,when:()=>['herb','farm'].includes(evSk()),t:'崖缝里长着一株将熟的天材地宝，一头守护妖兽盘踞在旁。',o:[
+ ['斩杀守兽取宝',()=>power()>=120*S.bt?'':`需要战力 ${120*S.bt}`,()=>{add('s_lingzhi',2);add('lingjing',2+S.bt);add('yd'+Math.min(5,S.bt+1),1);return '你斩了守兽，取得灵芝孢子、灵晶和一颗妖丹。'}],
+ ['等它成熟、守兽离开',()=>'',()=>{if(Math.random()<.5){add('s_lingzhi',3);add('wudao',1);return '你等了一夜，守兽果然离开，宝物完好。'}return '你等了一夜，却被另一名修士抢先摘走了。'}]]}];
+const EVM=Object.fromEntries(EVENTS.map(e=>[e.id,e]));
+function evTick(){if(gains||S.dead||TRB||!$('#modal').hidden)return;S.ev=S.ev||{done:{},next:S.time+rnd(600,1200)};if(S.time<S.ev.next)return;S.ev.next=S.time+rnd(720,1500);
+const pool=EVENTS.filter(e=>S.bt>=e.bt&&!S.ev.done[e.id]&&e.when());if(!pool.length)return;evShow(pick(pool).id)}
+function evShow(id){const e=EVM[id];if(!e)return;S.ev=S.ev||{done:{},next:0};S.ev.cur=id;
+modal(`<h3>奇遇</h3><p>${e.t}</p><div class="acts evo">${e.o.map(([n,req],i)=>{const r=req();return `<button class="btn ${i===0?'pri':''}" data-evo="${i}" ${r?'disabled':''}>${n.replace('花 灵石',`花 ${fmt(evG()*4)} 灵石`)}${r?`<small>${r}</small>`:''}</button>`}).join('')}</div>`)}
+function evPick(i){const id=S.ev&&S.ev.cur,e=EVM[id];if(!e)return;const o=e.o[i];if(!o||o[1]())return;S.ev.cur=null;S.ev.done[id]=1;S.st.ev=(S.st.ev||0)+1;const r=o[2]();log(`奇遇：${r}`,'good');force=dirty=true;checkDao();modal(`<h3>奇遇</h3><p>${r}</p>`)}
 
 /* ---------- 魔道 ---------- */
 function demonEvents(){if(S.demon||gains||S.st.refused>=3)return;
