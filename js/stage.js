@@ -111,7 +111,7 @@ t2:['bath','','#c88a3a'],t6:['bath','','#b3261e'],t5:['bath','','#7a1020'],t3:['
 /* 炼法：每项归到五种画面之一，并用所耗材料着色 */
 const FAK={fa1:'fa1',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
 /* 神识：神游类是元神出窍 */
-const ASTRAL=['n4','nx5','nx12'];
+const ASTRAL=['n4','nx5','nx12','ns2'];
 /* 御兽：驯、喂、炼、对练、巡山、操演 */
 const YSK={y1:'train',yx2:'spar',yx5:'patrol',yx10:'pack',yx14:'pack',yx3:'refine',yx4:'refine',yx7:'refine',yx18:'refine'};
 const inCol=a=>a&&a.in?(ITEMS[Object.keys(a.in)[0]]||{}).c:null;

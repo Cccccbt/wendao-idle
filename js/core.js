@@ -151,6 +151,8 @@ const minSpCost=()=>{let c=Infinity;S.spells.slice(0,spellSlots()).forEach(id=>{
 const SPMUL=2.5,spCost=sp=>Math.round(sp.cost*SPMUL);const mpRegen=inFight=>inFight?maxMp()*.005*(1+(B.mpRegen||0)):maxMp()*.05;
 const maxMp=()=>Math.round((50+L('cult')*2+S.bt*60+L('fa')*5+gSum('mp'))*(1+faIdx()*.12));
 const redT=()=>Math.min(.65,L('ti')*.003+(B.red||0)+aff('redp'));
+/* 以剑御法：飞剑攻击也加法术威力（每点攻击 +0.4%） */
+const swordSp=()=>wAtk()*.004;
 const meleeMax=()=>(4+L('ti')*.6+wAtk()*1.3)*rm()*(1+(B.melee||0)+aff('atkp'));
 function power(){return Math.round(L('cult')*2+L('ti')*2+L('fa')*2+S.spl.reduce((a,id)=>a+splLv(id)*3,0)+wAtk()*3+aDef()*2+S.bt*30+S.beasts.filter(b=>b.role==='fight').length*15)}
 function realmName(){const r=REALMS[S.bt],lv=L('cult'),lo=S.bt?REALMS[S.bt-1].cap+1:1;if(S.xp.cult>=cultCap())return r.n+'大圆满';const f=(lv-lo)/Math.max(1,r.cap-lo);return r.n+(f<.34?'初期':f<.67?'中期':'后期')}
@@ -403,7 +405,7 @@ S.shm[sid]=(S.shm[sid]||0)+1;if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){C.dodgeT=sp.dodge+(lv>=9?1:0);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
 let d;
 if(wu)d=(sp.dmg+(sp.wq?wAtk()*2:0))*(1+L('ti')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.melee||0)+aff('atkp'));
-else d=sp.dmg*(1+L('fa')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.spell||0)+gSum('sp')+(sp.soul?(B.soul||0):0))*elMult(sp.el,m);
+else d=sp.dmg*(1+L('fa')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.spell||0)+gSum('sp')+swordSp()+(sp.soul?(B.soul||0):0))*elMult(sp.el,m);
 if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02;if(sid==='qiansi')d*=1+(B.war||0);if(sid==='shouhou')d*=1+(B.beast||0);if(sid==='lingbao')d*=mpr+.5;if(sid==='zhenshan')d+=maxHp()*.05;
 const kw={...(sp.kw||{})};if(!wu&&(lv>=9||faIdx()>=5))for(const x in ELKW[sp.el])kw[x]=(kw[x]||0)+ELKW[sp.el][x];
 if(wu&&lv>=9)kw.crit=(kw.crit||0)+.1;for(const x of ['burn','freeze','thunder','stun'])if(B['kw_'+x])kw[x]=(kw[x]||0)+B['kw_'+x];
