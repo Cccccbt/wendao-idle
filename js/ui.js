@@ -107,6 +107,8 @@ return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxTe
 /* 丹药服用规则面板 */
 function potPanel(){const p=potC(),sel=(k,vals,u)=>`<select data-pot="${k}">${vals.map(v=>`<option value="${v}" ${p[k]===v?'selected':''}>${v}${u}</option>`).join('')}</select>`;
 return `<div class="potp"><div><b>疗伤丹</b> 气血低于 ${sel('hp',[20,30,40,50,60],'%')} 时服用，保留 ${sel('hk',[0,5,10,20,50],' 颗')}</div><div><b>回灵丹</b> 灵力低于 ${sel('mp',[10,20,30,40,50],'%')} 时服用，保留 ${sel('mk',[0,5,10,20,50],' 颗')} <label><input type="checkbox" data-pot="mb" ${p.mb?'checked':''}> 只在首领战用</label></div><p class="tool">保留的那几颗不会被自动吃掉，留给首领、秘境或渡劫。</p></div>`}
+/* 系统图标：技艺用自己的图标，其余取导航栏图标 */
+function sysIcon(k){if(SK[k])return icon(SK[k].ic,SK[k].c);const n=NAV.find(x=>x[0]===k);return icon(n&&n[2]||'codex','#e8c56a')}
 function itCardO(k,kind){const it=ITEMS[k];const st=kind==='mpFood'?[`回复灵力 ${it.mp}`]:kind==='food'?[`回复气血 ${it.heal}`]:[it.fk==='atk'?`伤害 ${it.pw}`:`护盾 ${it.pw}`].concat(it.el?[it.el+'系']:[]);
 return {n:it.n,ic:icon(it.ic,it.c),c:'#ffffff12',st,right:`×${fmt(S.bank[k]||0)}`,d:kind==='mpFood'?`灵力低于 ${potC().mp}% 时自动服用${potC().mb?'（只在首领战）':''}`:kind==='food'?`气血低于 ${potC().hp}% 时自动服用`:kind==='fuA'?'冷却好了就自动祭出':'受到重击前自动激发'}}
 function slotOpts(kind){if(kind==='sp')return S.spl.map(id=>[id,spCardO(id)]);
@@ -337,6 +339,7 @@ ${dm?'':`<h4>收购单（${Math.ceil(S.ordT/60)} 分钟后更新）</h4><div cla
 /* ================= 账簿：收益分析 ================= */
 const ph=v=>(v>=0?'+':'')+fmt(Math.round(v));
 const hrs=h=>!isFinite(h)?'用不完':h<1/60?'不到 1 分钟':h<1?Math.round(h*60)+' 分钟':h.toFixed(1)+' 小时';
+const hrs2=h=>!isFinite(h)?'用不完':h<1/60?'<1 分':h<1?Math.round(h*60)+' 分':h.toFixed(1)+' 时';
 const itN=k=>ITEMS[k]?ITEMS[k].n:k;
 /* 一颗材料拿去修炼能折合多少修为 */
 const cultVal=id=>{const a=ACT.cult.find(x=>x.in&&x.in[id]&&!canDo(x,1));return a?xpGain(a)/a.in[id]:0};
@@ -357,16 +360,33 @@ const r=[['灵力上限',fmt(b.mx)],['斗法中自然回灵',`+${b.rg.toFixed(1)
 if(b.net<0){r.push(['满灵开打',`约 ${hrs(b.first/3600)}后第一次聚气`]);r.push(['之后循环',`施法约 ${Math.round(b.act)} 秒 → 聚气约 ${Math.round(b.jq)} 秒，聚气占 ${pct(b.share)}`]);r.push(['回灵丹',S.mpFood&&has(S.mpFood)?`${itN(S.mpFood)} ×${S.bank[S.mpFood]}，大约能多撑 ${hrs(b.pill/3600)}`:'没设或没有'])}else r.push(['结论','回灵跟得上，不会断法']);
 return ledTable(r)}
 const ledTable=r=>`<ul class="tbs2 led">${r.map(([a,b])=>`<li><span>${a}</span><span>${b}</span></li>`).join('')}</ul>`;
-function vLedger(){const R=ledRates(),a=S.act&&ALLACT[S.act.id],m=S.act&&S.act.sk==='combat'&&MONM[S.act.id];
-let real='<p class="tool">挂机满一分钟后开始统计（只算在线时间，离线收益另算）。</p>';
-if(R){const xs=Object.entries(R.xp).sort((x,y)=>y[1]-x[1]).slice(0,6),its=Object.entries(R.it).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,8);
-real=`<p class="tool">最近 ${Math.round(R.min)} 分钟的实际变化，折算成每小时。主身、分身、傀儡、战斗全部算在内。</p>`+ledTable([['灵石',`${ph(R.gold)} / 小时`],...(R.kills?[['斩妖',`${fmt(Math.round(R.kills))} 只 / 小时`]]:[]),...xs.map(([k,v])=>[`${SK[k]?SK[k].n:k}${k==='cult'?'修为':'经验'}`,`${ph(v)} / 小时`]),...its.map(([k,v])=>[itN(k),`${ph(v)} / 小时${v<0&&S.bank[k]?`（存 ${fmt(S.bank[k])}，够 ${hrs(S.bank[k]/-v)}）`:''}`])])}
-const cur=m?`<h3>正在斩${m.n}</h3>${ledTable(planFight(m))}${dpsPanel()}<h3>灵力运转</h3>${mpBlock()}`:a?`<h3>正在${actName(a)}</h3>${ledTable(planAct(a))}`:'<p class="tool">现在空闲。开始任意动作后，这里会算出它每小时的收益和材料能撑多久。</p>';
-const cs=ACT.cult.filter(x=>!canDo(x,1)&&!x.blood).map(x=>{const d=dur(x),xh=xpGain(x)*3600/d;let lim=Infinity;if(x.in)for(const k in x.in)lim=Math.min(lim,(S.bank[k]||0)/(x.in[k]*3600/d));return [x,xh,lim]}).sort((p,q)=>q[1]-p[1]);
-const cmp=`<ul class="tbs2 led">${cs.map(([x,xh,lim])=>`<li class="${S.act&&S.act.id===x.id?'on':''}"><span>${actName(x)}</span><span>${ph(xh)} 修为 / 小时 · ${x.in?(lim>0?`材料够 ${hrs(lim)}`:'<span class="tno">没有材料</span>'):'不耗材料'}</span></li>`).join('')}</ul>`;
-return `<div class="sh"><span class="big">${icon('book','#e8c56a')}</span><div><h2>账簿</h2><p>算清每小时能得多少、耗多少，再决定下一步挂什么。</p></div></div>
-<div class="fig"><h3>实测收益</h3>${real}</div><div class="fig">${cur}</div><div class="fig"><h3>修为路线对比</h3><p class="tool">按现在的等级与加成，每种修炼方式挂一小时能得多少修为。${capStop()?'修为已圆满，耗材的修炼会自动停下。':''}</p>${cmp}</div>
-${S.act&&S.act.sk!=='combat'?`<div class="fig"><h3>灵力运转（按当前斗法配置）</h3>${mpBlock()}</div>`:''}`}
+/* 账簿：页面和随时弹出的面板共用；分 总览 / 查动作 / 修为路线 / 灵力 四栏 */
+const LT={tab:'sum',sk:null};
+function ledReal(){const R=ledRates();if(!R)return '<p class="tool">挂机满一分钟后开始统计（只算在线时间，离线收益另算）。</p>';
+const xs=Object.entries(R.xp).sort((x,y)=>y[1]-x[1]).slice(0,6),its=Object.entries(R.it).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,8);
+return `<p class="tool">最近 ${Math.round(R.min)} 分钟的实际变化折成每小时，主身、分身、傀儡、战斗都算在内。</p>`+ledTable([['灵石',`${ph(R.gold)} / 小时`],...(R.kills?[['斩妖',`${fmt(Math.round(R.kills))} 只 / 小时`]]:[]),...xs.map(([k,v])=>[`${SK[k]?SK[k].n:k}${k==='cult'?'修为':'经验'}`,`${ph(v)} / 小时`]),...its.map(([k,v])=>[itN(k),`${ph(v)} / 小时${v<0&&S.bank[k]?`（存 ${fmt(S.bank[k])}，够 ${hrs(S.bank[k]/-v)}）`:''}`])])}
+function ledCur(){const a=S.act&&ALLACT[S.act.id],m=S.act&&S.act.sk==='combat'&&MONM[S.act.id];
+return m?`<h4>正在斩${m.n}</h4>${ledTable(planFight(m))}`:a?`<h4>正在${actName(a)}</h4>${ledTable(planAct(a))}`:'<p class="tool">现在空闲。开始任意动作后，这里会算出它每小时的收益。</p>'}
+function ledCult(){const cs=ACT.cult.filter(x=>!canDo(x,1)&&!x.blood).map(x=>{const d=dur(x),xh=xpGain(x)*3600/d;let lim=Infinity;if(x.in)for(const k in x.in)lim=Math.min(lim,(S.bank[k]||0)/(x.in[k]*3600/d));return [x,xh,lim]}).sort((p,q)=>q[1]-p[1]);
+return `<p class="tool">按现在的等级与加成，每种修炼方式挂一小时能得多少修为。${capStop()?'修为已圆满，耗材的修炼会自动停下。':''}</p><div class="ldt"><div class="ldh"><span>方式</span><span>修为 / 小时</span><span>材料</span><span></span></div>${cs.map(([x,xh,lim])=>`<div class="ldr ${S.act&&S.act.id===x.id?'on':''}"><span>${actName(x)}</span><span>${ph(xh)}</span><span>${x.in?(lim>0?'够 '+hrs2(lim):'<i class="tno">没有</i>'):'不耗'}</span><span>${S.act&&S.act.id===x.id?'<span class="tok">进行中</span>':x.in&&lim<=0?'':`<button class="chip" data-start="${x.id}">挂上</button>`}</span></div>`).join('')}</div>`}
+/* 查动作：任选一门技艺，列出每个已解锁动作的每小时收益 */
+function ledLook(){const sks=Object.keys(ACT).filter(k=>k!=='cult'&&navVis(k)&&ACT[k].length);if(!LT.sk||!sks.includes(LT.sk))LT.sk=S.act&&sks.includes(S.act.sk)?S.act.sk:sks[0];const k=LT.sk;
+const list=ACT[k].filter(a=>!canDo(a,1)||canDo(a,1)==='已拥有').filter(a=>!a.tool).sort((a,b)=>b.lv-a.lv),nx=ACT[k].filter(a=>canDo(a,1)&&!a.tool).sort((a,b)=>a.lv-b.lv)[0];
+const row=a=>{const d=dur(a),n=3600/d,f=k==='alch'?burnP(a):0;let lim=Infinity;if(a.in)for(const q in a.in)lim=Math.min(lim,(S.bank[q]||0)/(a.in[q]*n));
+const out=a.out?Object.keys(a.out).map(o=>`${itN(o)} ${fmt(Math.round(a.out[o]*n*(1-f)))}`).join('、'):a.gear?`法宝 ${fmt(Math.round(n))} 件`:a.pup?'傀儡':'—';
+return `<div class="ldr ${S.act&&S.act.id===a.id?'on':''}"><span>${actName(a)}<small>${a.lv} 级 · ${d.toFixed(1)} 秒</small></span><span>${ph(xpGain(a)*n)}</span><span>${out}${f?`<small>炸炉 ${pct(f)}</small>`:''}</span><span>${a.in?(lim>0?'够 '+hrs2(lim):'<i class="tno">缺料</i>'):'不耗'}</span><span>${S.act&&S.act.id===a.id?'<span class="tok">进行中</span>':!canDo(a)?`<button class="chip" data-start="${a.id}">挂上</button>`:''}</span></div>`};
+return `<div class="catbar">${sks.map(x=>`<button class="zchip ${x===k?'on':''}" data-lsk="${x}">${sysIcon(x)}${SK[x].n}</button>`).join('')}</div>
+<div class="ldt l5"><div class="ldh"><span>动作</span><span>经验 / 小时</span><span>产出 / 小时</span><span>材料</span><span></span></div>${list.map(row).join('')||'<p class="tool">这门技艺还没有可做的动作。</p>'}</div>${nx?`<p class="tool">下一个：${actName(nx)}（${canDo(nx,1)}）</p>`:''}`}
+function ledBody(){const T=[['sum','总览'],['look','查动作'],['cult','修为路线'],['mp','灵力']];
+const body=LT.tab==='look'?ledLook():LT.tab==='cult'?ledCult():LT.tab==='mp'?`<p class="tool">按当前斗法配置估算，斗法中满频施法。</p>${mpBlock()}`:`<h4>实测收益</h4>${ledReal()}${ledCur()}${S.act&&S.act.sk==='combat'?dpsPanel():''}`;
+return `<div class="ldg"><div class="tabs ltabs">${T.map(([k,n])=>`<button class="${LT.tab===k?'on':''}" data-ltab="${k}">${n}</button>`).join('')}</div>${body}</div>`}
+function vLedger(){return `<div class="sh"><span class="big">${icon('book','#e8c56a')}</span><div><h2>账簿</h2><p>算清每小时能得多少、耗多少，再决定下一步挂什么。顶栏的「账簿」按钮在任何页面都能打开它。</p></div></div><div class="fig">${ledBody()}</div>`}
+/* 随时弹出账簿 */
+function ledOpen(){modal(`<h3>账簿</h3><div id="ldm">${ledBody()}</div>`)}
+function ledRefresh(){const e=document.getElementById('ldm');if(e&&!$('#modal').hidden){e.innerHTML=ledBody()}else if(S.view==='ledger')dirty=force=true}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ltab],[data-lsk],[data-ledger]');if(!b)return;e.preventDefault();const d=b.dataset;
+if(d.ledger){ledOpen();return}if(d.ltab)LT.tab=d.ltab;if(d.lsk)LT.sk=d.lsk;ledRefresh()});
+setInterval(()=>{if(document.getElementById('ldm')&&!$('#modal').hidden&&!PDOWN)ledRefresh()},2000);
 function vCodex(){const c=S.meta.codex,ni=Object.keys(ITEMS).length+Object.keys(GEAR).length,hi=Object.keys(c.items).length,nm=MON.length,hm=Object.keys(c.mons).length,hf=Object.keys(c.forms).length,ng=GF.length,hg=S.gf.length,nd=DAO.length,hd=S.dao.length;
 const row=(n,a,b)=>`<div class="fig"><h3>${n}</h3><p>${a} / ${b}</p>${bar(a/b*100)}</div>`;
 return `<div class="sh"><span class="big">${icon('codex','#7fd0b8')}</span><div><h2>图鉴</h2><ul class="tl"><li>物品、妖兽、灵兽形态：跨轮回保留</li><li>功法与道果：按本世计</li></ul></div></div><div class="shop">${row('物品',hi,ni)}${row('妖兽',hm,nm)}${row('灵兽形态',hf,MON.length*3)}${row('功法（本世）',hg,ng)}${row('道果（本世）',hd,nd)}</div>
@@ -555,7 +575,7 @@ function fast(){
 $('#gold').textContent=fmt(S.gold);{const g=$('#abGold');if(g)g.innerHTML=`<svg class="ic" viewBox="0 0 32 32" width="16" height="16"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/></svg>${fmt(S.gold)}`}
 const w=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=clamp(p*100,0,100)+'%'};
 const t=$('#phpt');if(t){w('php',S.hp/maxHp());t.textContent=`${Math.ceil(S.hp)} / ${maxHp()}`;w('pmp',S.mp/maxMp());$('#pmpt').textContent=`${C.jq?'聚气中，暂不出手 · ':C.mpLow&&S.time-C.mpLow<2?'灵力不足，法术停发 · ':''}${Math.floor(S.mp)} / ${maxMp()}`;w('pzy',(C.zy||0)/zyMax());{const dn=$('#dpsNow');if(dn&&Math.random()<.3)dn.innerHTML=dpsLine(C.fd||{},C.ft)}{const z=$('#pzyt');if(z)z.textContent=`${Math.floor(C.zy||0)} / ${zyMax()}`}const sh=$('#psh');if(sh)sh.textContent=C.sh>0?'护盾 '+C.sh:''}
-if(C.mon){w('mhp',C.mhp/C.mon.hp);const m=$('#mhpt');if(m)m.textContent=`${Math.max(0,Math.round(C.mhp))} / ${C.mon.hp}${C.msh>0?' · 盾 '+Math.round(C.msh):''}`;const ms=$('#mst');if(ms)ms.textContent=[C.burn?'灼烧×'+C.burn:'',C.poison?'中毒×'+C.poison:'',C.frozen>0?'冰封':'',C.stun>0?'震魂':''].filter(Boolean).join(' ')}
+if(C.mon){w('mhp',C.mhp/C.mon.hp);const m=$('#mhpt');if(m)m.textContent=`${Math.max(0,Math.round(C.mhp))} / ${C.mon.hp}${C.msh>0?' · 盾 '+Math.round(C.msh):''}`;const ms=$('#mst');if(ms)ms.textContent=[C.burn?'灼烧×'+C.burn:'',C.poison?'中毒×'+C.poison:'',C.frozen>0?'冰封':'',C.stun>0?'震魂':'',C.ccImm>0&&C.frozen<=0&&C.stun<=0?`抗控 ${C.ccImm.toFixed(1)}秒`:''].filter(Boolean).join(' ')}
 if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/CROPS[p.seed].t)});
 }
 
@@ -563,7 +583,7 @@ if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/CROPS[p.seed].t
 document.addEventListener('click',e=>{
 const b=e.target.closest('button,a[data-go],g[data-cmap],g[data-go],g[data-stab],g[data-ttab],g[data-terr]');if(!b||b.disabled)return;const d=b.dataset;if(b.tagName==='A')e.preventDefault();
 if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;cTab='mon';window.scrollTo({top:$('#view').offsetTop-60})}else if(d.bankf){bankF=d.bankf;force=true}else if(d.actf){const [k,c]=d.actf.split(':');actF[k]=c;force=true}else if(d.go&&SK[d.go]&&!navVis(d.go)){log(`${SK[d.go].n}要到${REALMS[GATE[d.go]].n}才开放。`,'warn')}else if(d.go&&!gAllow(d.go)){log(`先跟着引导完成「${GUIDE[S.meta.guide.i][1]}」，这里稍后开放。`,'bad');closeDrawer();window.scrollTo({top:0});const gb=document.querySelector('.gdb');if(gb){gb.classList.remove('shake');void gb.offsetWidth;gb.classList.add('shake')}}else if(d.go){closeDrawer();S.view=d.go;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
-else if(d.start){S.goal=null;start(d.start)}else if(d.fight)fight(d.fight);else if(d.qtog){S.meta.qopen=!S.meta.qopen;force=true}else if(d.cs){cSec=d.cs;force=true}else if(d.stc){S.meta.stc=!S.meta.stc;document.body.classList.toggle('stcol',!!S.meta.stc);const b=document.querySelector('.stc');if(b)b.textContent=S.meta.stc?'▾':'▴'}else if(d.roadhide){S.meta.roadHide=S.bt;force=true}else if(d.capgo){S.meta.capGo=!S.meta.capGo;force=true}else if(d.rmt){S.meta.rm=!S.meta.rm;document.body.classList.toggle('rm',!!S.meta.rm);force=true}else if(d.mtab){cTab=d.mtab;force=true}else if(d.dg)enterDg(d.dg);else if(d.stop)stop();
+else if(d.start){S.goal=null;start(d.start);setTimeout(ledRefresh,0)}else if(d.fight)fight(d.fight);else if(d.qtog){S.meta.qopen=!S.meta.qopen;force=true}else if(d.cs){cSec=d.cs;force=true}else if(d.stc){S.meta.stc=!S.meta.stc;document.body.classList.toggle('stcol',!!S.meta.stc);const b=document.querySelector('.stc');if(b)b.textContent=S.meta.stc?'▾':'▴'}else if(d.roadhide){S.meta.roadHide=S.bt;force=true}else if(d.capgo){S.meta.capGo=!S.meta.capGo;force=true}else if(d.rmt){S.meta.rm=!S.meta.rm;document.body.classList.toggle('rm',!!S.meta.rm);force=true}else if(d.mtab){cTab=d.mtab;force=true}else if(d.dg)enterDg(d.dg);else if(d.stop)stop();
 else if(d.bt==='pre'){if(S.bt>=2)tribModal();else btModal()}else if(d.bt){$('#modal').hidden=true;breakthrough()}else if(d.sel)sel=d.sel==='-'?null:d.sel;else if(d.use)useItem(d.use);else if(d.zhen)placeZhen(d.zhen);
 else if(d.sell){const[k,q]=d.sell.split(':');const n=q==='all'?S.bank[k]:1;if(S.bank[k]>=n){S.gold+=ITEMS[k].v*n;add(k,-n)}}
 else if(d.eqg){const g=gearOf(+d.eqg),sl=GEAR[g.b].slot;if(GEAR[g.b].demon&&!S.demon){log('魔道法宝，正道修士驾驭不了','warn');return}S.eq[sl]=S.eq[sl]===g.u?null:g.u;S.hp=Math.min(S.hp,maxHp())}
