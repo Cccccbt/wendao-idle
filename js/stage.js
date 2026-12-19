@@ -260,6 +260,7 @@ else if(stScene==='combat'){
 if(f.k==='dmg'){if(f.who==='m'){if(f.crit&&f.v){spawnText(440,74,'暴击 -'+f.v,'#ff6a3a','big');burst(440,130,'#ff6a3a',12);if(!reduce){st.style.transform='translate(-4px,2px)';setTimeout(()=>st.style.transform='',110)}}else spawnText(440,80,f.v?'-'+f.v:'闪避','#ffd23a');if(f.v){burst(440,130,'#ffd23a',5);flashMon(reduce)}}else{spawnText(200,80,f.v?'-'+f.v:'闪避','#ff8a8a');if(f.v){st.style.transform='translate(3px,-2px)';setTimeout(()=>st.style.transform='',90)}}}
 else if(f.k==='spell'){const col=f.wu?'#ffe07a':ELHEX[f.el]||'#fff',d=playSpell(f.id,f.wu?'#ffe07a':null);if(SPLM[f.id]&&SPLM[f.id].dodge){spawnText(200,60,f.n,'#bfe8ff');continue}if(f.miss){setTimeout(()=>spawnText(440,60,`${f.n} · 未中`,'#9fb8b0'),d);continue}setTimeout(()=>{spawnText(440,60,`${f.crit?'暴击 · ':''}${f.n} -${f.v}`,f.crit?'#ff6a3a':col,f.crit?'big':'');burst(440,120,col,10);const mh=document.getElementById('mh');if(mh&&!reduce){mh.style.filter='brightness(1.8)';setTimeout(()=>mh.style.filter='',90)}},d)}
 else if(f.k==='fu'){const d=playTalisman(f.c||'#d0303a',f.el);setTimeout(()=>{spawnText(440,60,`${f.n} -${f.v}`,'#f2d36b');burst(440,120,f.c||'#f2d36b',10)},d)}
+else if(f.k==='mpup'){spawnText(200,70,'+'+f.v+' 灵力','#7fb8f0')}
 else if(f.k==='yb'){if(!reduce){const fx=document.getElementById('fx');burst(440,120,'#ff9a3a',24);burst(440,120,'#fff2c0',12)}spawnText(440,50,'妖宝 · '+f.n,'#ff9a3a','big')}
 else if(f.k==='beast'){spawnText(430,100,'-'+f.v,'#ffb03a')}
 else if(f.k==='pup'){spawnText(430,110,'-'+f.v,'#d9b07a')}

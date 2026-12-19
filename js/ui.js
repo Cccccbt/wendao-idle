@@ -9,7 +9,7 @@ const NAV=[['#','修行'],['cult'],['ti'],['fa'],['shen'],['#','采集'],['herb'
 /* ---------- 技能页 ---------- */
 const BTPILL=['zhuji','jinyuan','ningying','huashen'];let CONS=null;
 function consOf(id){if(!CONS){CONS={};for(const k in ACT)ACT[k].forEach(a=>Object.keys(a.in||{}).forEach(i=>{(CONS[i]=CONS[i]||[]).push(a)}))}return CONS[id]||[]}
-function itemFx(o){const it=ITEMS[o],r=[];if(it.heal)r.push(`回复气血 ${it.heal}`);if(it.pw)r.push(`${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`);if(it.zb)r.push(fxText(it.zb));if(BTPILL.includes(o))r.push('突破时服用，提高成功率');
+function itemFx(o){const it=ITEMS[o],r=[];if(it.heal)r.push(`回复气血 ${it.heal}`);if(it.mp)r.push(`斗法中回复灵力 ${it.mp}`);if(it.pw)r.push(`${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`);if(it.zb)r.push(fxText(it.zb));if(BTPILL.includes(o))r.push('突破时服用，提高成功率');
 if(!r.length){const c=consOf(o),eat=c.find(a=>['cult','ti','fa','shen'].includes(a.sk));if(eat)r.push(`${SK[eat.sk].n}「${eat.n||it.n}」中服用`);else if(it.d)r.push(it.d);else if(c.length)r.push(`材料 · 用于 ${c.length} 个配方`)}return r.join(' · ')}
 function actFx(a,o){if(a.gear){const G=GEAR[a.gear];return `${GSLOTN[G.slot]} · ${gStatTxt({b:a.gear,q:0,af:[]})}${G.el?' · '+G.el+'属':''}`}if(a.tool)return `${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`;if(o&&a.sk!=='cult'&&!['herb','wood','mine'].includes(a.sk))return itemFx(o);return ''}
 function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.demon)return '魔道';
@@ -104,17 +104,18 @@ const st=[x.dodge?`闪避 ${x.dodge}秒`:`伤害 ${x.dmg}`,wu?`战意 ${x.zy}`:`
 return {n:x.n,tag:wu?'武技':x.el+'系',ic:moveIcon(x),c:'#10181a',lv:LAYERN[lv],p,st,d:x.kw?'附带 '+KWS(x.kw):(x.evo&&lv<9?`九层圆满后进阶为${SPLM[x.evo].n}`:'')}}
 function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-LAYERXP[lv])/(LAYERXP[lv+1]-LAYERXP[lv]);
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(g.a).split('，'),d:'常驻：'+fxText(g.p)}}
-function itCardO(k,kind){const it=ITEMS[k];const st=kind==='food'?[`回复气血 ${it.heal}`]:[it.fk==='atk'?`伤害 ${it.pw}`:`护盾 ${it.pw}`].concat(it.el?[it.el+'系']:[]);
+function itCardO(k,kind){const it=ITEMS[k];const st=kind==='mpFood'?[`回复灵力 ${it.mp}`]:kind==='food'?[`回复气血 ${it.heal}`]:[it.fk==='atk'?`伤害 ${it.pw}`:`护盾 ${it.pw}`].concat(it.el?[it.el+'系']:[]);
 return {n:it.n,ic:icon(it.ic,it.c),c:'#ffffff12',st,right:`×${fmt(S.bank[k]||0)}`,d:kind==='food'?'气血低于 40% 时自动服用':kind==='fuA'?'冷却好了就自动祭出':'受到重击前自动激发'}}
 function slotOpts(kind){if(kind==='sp')return S.spl.map(id=>[id,spCardO(id)]);
 if(kind.startsWith('gf'))return GF.filter(g=>S.gf.includes(g.id)&&g.slot===kind.split(':')[1]).map(g=>[g.id,gfCardO(g.id)]);
+if(kind==='mpFood')return Object.keys(ITEMS).filter(k=>ITEMS[k].mp&&has(k)).map(k=>[k,itCardO(k,'mpFood')]);
 if(kind==='food')return Object.keys(ITEMS).filter(k=>ITEMS[k].heal&&(!ITEMS[k].demon||S.demon)&&has(k)).map(k=>[k,itCardO(k,'food')]);
 return Object.keys(ITEMS).filter(k=>ITEMS[k].fk===(kind==='fuA'?'atk':'def')&&has(k)).map(k=>[k,itCardO(k,kind)])}
 function setSlot(kind,i,v){v=v||null;
 if(kind==='sp'){S.spells=S.spells.slice(0,spellSlots());while(S.spells.length<=i)S.spells.push(null);if(v&&S.spells.includes(v))S.spells[S.spells.indexOf(v)]=null;S.spells[i]=v;S.spells=S.spells.map(x=>x||null)}
 else if(kind.startsWith('gf')){const sl=kind.split(':')[1];if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][i]=v;recalc()}
 else S[kind]=v}
-function slotModal(kind,i){const cur=kind==='sp'?S.spells[i]:kind.startsWith('gf')?S.gfe[kind.split(':')[1]][i]:S[kind];const T={sp:`招式 ${i+1}`,food:'丹药',fuA:'攻击符',fuD:'护身符'}[kind]||SLOTN[kind.split(':')[1]];
+function slotModal(kind,i){const cur=kind==='sp'?S.spells[i]:kind.startsWith('gf')?S.gfe[kind.split(':')[1]][i]:S[kind];const T={sp:`招式 ${i+1}`,food:'疗伤丹',mpFood:'回灵丹 · 灵力低于三成时自动服用',fuA:'攻击符',fuD:'护身符'}[kind]||SLOTN[kind.split(':')[1]];
 const opts=slotOpts(kind);modal(`<h3>${T}</h3><div class="sll2">${opts.map(([k,o])=>slCard({...o,cur:k===cur,attr:`data-slset="${kind}|${i}|${k===cur?'':k}"`,right:k===cur?'卸下':o.right?o.right:(kind==='sp'&&S.spells.includes(k)?'换过来':'选用')})).join('')||'<p class="empty">还没有可用的。</p>'}</div>`)}
 function battleCfg(){
 const tab=S.cfgTab||'zs',cnt=(k)=>fmt(S.bank[k]||0);
@@ -124,7 +125,7 @@ let body='';
 if(tab==='zs'){body=`<div class="slg">${Array.from({length:spellSlots()},(_,i)=>{const id=S.spells[i];return slCard(id?{...spCardO(id),attr:`data-slot="sp|${i}"`}:{n:`招式 ${i+1} · 空`,attr:`data-slot="sp|${i}"`})}).join('')}</div><a class="lnk more" href="#" data-go="zs">招式页 · 熟练与获取 ›</a>`}
 else if(tab==='eq'){body=dollHtml()+`<a class="lnk more" href="#" data-go="gear">法宝囊 · 洗练与祭炼 ›</a>`}
 else if(tab==='gf'){body=`<div class="slg">${['main','aux','move'].map(sl=>S.gfe[sl].map((v,i)=>slCard(v?{...gfCardO(v),attr:`data-slot="gf:${sl}|${i}"`}:{n:`${SLOTN[sl]}${S.gfe[sl].length>1?i+1:''} · 空`,attr:`data-slot="gf:${sl}|${i}"`})).join('')).join('')}</div><a class="lnk more" href="#" data-go="gf">功法页 · 效果详情 ›</a>`}
-else if(tab==='fu'){body=`<div class="slg">${[['food','丹药'],['fuA','攻击符'],['fuD','护身符']].map(([k,n])=>{const v=S[k];return slCard(v&&ITEMS[v]?{...itCardO(v,k),tag:n,attr:`data-slot="${k}|0"`}:{n:`${n} · 不用`,attr:`data-slot="${k}|0"`})}).join('')}</div>`}
+else if(tab==='fu'){body=`<div class="slg">${[['food','疗伤丹'],['mpFood','回灵丹'],['fuA','攻击符'],['fuD','护身符']].map(([k,n])=>{const v=S[k];return slCard(v&&ITEMS[v]?{...itCardO(v,k),tag:n,attr:`data-slot="${k}|0"`}:{n:`${n} · 不用`,attr:`data-slot="${k}|0"`})}).join('')}</div>`}
 else if(tab==='pet'){const fb=S.beasts.filter(b=>b.role==='fight').length,wars=S.pups.filter(p=>p.kind==='war');
 body=`<p class="sk2">出战灵兽 ${fb}/${fightBeastCap()}</p><div class="chips">${S.beasts.map(b=>`<button class="chip ${b.role==='fight'?'on':''}" data-bfight="${b.u}" ${b.inj>S.time?'disabled':''}>${bName(b)}${b.inj>S.time?' · 重伤':b.role!=='fight'&&b.role!=='idle'?' · 忙':''}</button>`).join('')||'<span class="si">还没有灵兽</span>'}</div>
 <p class="sk2">随行战傀</p><div class="chips">${wars.map(p=>`<button class="chip ${p.fight?'on':''}" data-pupfight="${p.u}">${pupName(p)}</button>`).join('')||'<span class="si">元婴后可在傀儡术造战傀</span>'}</div>`}
@@ -665,7 +666,7 @@ SRCIDX={src,use}}
 const GOC={combat:'#e2786a',dg:'#c890ff',sect:'#2f8f7a',dong:'#d9b07a',gf:'#7fd0b8',zs:'#9cc8ff',dao:'#f2b632',life:'#c9a6ff',bank:'#2f8f7a',gear:'#7fd0b8',shop:'#f2b632'};
 function goIc(go){if(SK[go])return icon(SK[go].ic,SK[go].c);const n=NAV.find(e=>e[0]===go);return n&&n[2]?icon(n[2],GOC[go]||'#7fd0b8'):''}
 function whereBlock(id){if(!SRCIDX)buildIdx();const it=ITEMS[id],S1=SRCIDX.src[id]||[],U=SRCIDX.use[id]||[];
-if(it.heal)U.push({t:'战斗中自动服用（斗法配置）',go:'combat'});if(it.fk)U.push({t:'战斗中自动用符（斗法配置）',go:'combat'});if(it.zl)U.push({t:'布阵',go:'zhen'});if(it.use)U.push({t:'储物袋里直接使用',go:'bank'});
+if(it.heal)U.push({t:'战斗中自动服用（斗法配置）',go:'combat'});if(it.mp)U.push({t:'战斗中灵力不足时自动服用（斗法配置 · 丹符）',go:'combat'});if(it.fk)U.push({t:'战斗中自动用符（斗法配置）',go:'combat'});if(it.zl)U.push({t:'布阵',go:'zhen'});if(it.use)U.push({t:'储物袋里直接使用',go:'bank'});
 const li=a=>a.slice(0,12).map(x=>`<a href="#" class="wl" data-go="${x.go}">${goIc(x.go)}<span>${x.t}</span></a>`).join('')+(a.length>12?`<span class="tool">等 ${a.length} 处</span>`:'');
 return `<div class="where"><div><p class="k">从哪来</p>${S1.length?li(S1):'<span class="tool">暂无固定来源</span>'}</div><div><p class="k">用在哪</p>${U.length?li(U):'<span class="tool">只能出售</span>'}</div></div>`}
 /* ---------- 成就与统计页 ---------- */
