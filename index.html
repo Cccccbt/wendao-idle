@@ -226,12 +226,12 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 #mbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 </style>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden>×</button><div id="mbody"></div><div id="mbtn"></div></div></div>
-<script src="js/art.js?v=0.26.2"></script>
-<script src="js/data.js?v=0.26.2"></script>
-<script src="js/core.js?v=0.26.2"></script>
-<script src="js/stage.js?v=0.26.2"></script>
-<script src="js/ui.js?v=0.26.2"></script>
-<script src="js/main.js?v=0.26.2"></script>
+<script src="js/art.js?v=0.27.0"></script>
+<script src="js/data.js?v=0.27.0"></script>
+<script src="js/core.js?v=0.27.0"></script>
+<script src="js/stage.js?v=0.27.0"></script>
+<script src="js/ui.js?v=0.27.0"></script>
+<script src="js/main.js?v=0.27.0"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
@@ -422,6 +422,12 @@ nav button small{flex:none;white-space:nowrap}nav button span{min-width:0;overfl
 .ybx{display:block;color:#ff9a3a}.dch.ybd{border-color:#ff9a3a;color:#ffc58a}.dch.ybd .sic{width:14px;height:14px}
 #tip{position:fixed;z-index:9999;pointer-events:none;max-width:260px;padding:7px 10px;border-radius:8px;background:var(--pan2);border:1px solid var(--line);color:var(--ink);font-size:12.5px;line-height:1.5;white-space:pre-line;box-shadow:0 6px 20px #0008;border-top:2px solid var(--jade)}#tip.on{animation:tipin .12s ease-out}@keyframes tipin{from{opacity:0;transform:translateY(-3px)}}
 .ver{display:inline-block;margin-left:6px;padding:0 7px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--mut);vertical-align:1px;font-variant-numeric:tabular-nums}.chl li b{font-variant-numeric:tabular-nums;margin-right:6px}.chl small{color:var(--mut);margin-left:6px}
+.card .afx{display:block;font-size:12px;color:var(--hi);line-height:1.4;margin-top:2px}.catbar{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.catbar .zchip{cursor:pointer;padding:3px 10px;font-size:12.5px}.catbar .zchip.on{background:var(--sel);border-color:var(--jade);color:var(--ink)}.catbar .zchip small{color:var(--mut);margin-left:2px}.cath{margin:12px 0 6px;font-size:13px;color:var(--mut);letter-spacing:.1em}
+.mons .mon{flex-direction:column;align-items:stretch;gap:6px;padding:10px}.mons{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.mon .mhd{display:flex;align-items:center;gap:10px}.mon .mhd>svg{width:52px;height:52px;flex:none;border-radius:10px;background:light-dark(#e6f0ec,#0b1719)}.mon .mhd>span{min-width:0}.mon .mhd b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtag em{white-space:nowrap}.mon .mhd b{display:block;font-size:15px}.mtag{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut)}.mtag em{font-style:normal;margin-left:4px;padding:0 6px;border-radius:6px;background:#f2b63226;color:#f2b632}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:12px;font-variant-numeric:tabular-nums;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.mgrid>span{display:flex;align-items:center;gap:4px;min-width:0}.mgrid i{font-style:normal;color:var(--mut)}.mgrid b{margin-left:auto;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.mon .mlb{font-size:11px;color:var(--mut);letter-spacing:.1em}.mons .dchs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0}.mons .dch{min-width:0;padding:2px 6px 2px 3px}.mons .dch i{font-style:normal;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mons .dch em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}.mons .dch.ybd{grid-column:1/-1;border:1px solid #ff9a3a66}.mon .mk{margin-top:auto;padding-top:2px}.mons .mon{container-type:inline-size}@container (max-width:250px){.mons .dchs{grid-template-columns:1fr}}
+@media(max-width:700px){.mons{grid-template-columns:1fr 1fr}}@media(max-width:480px){.mons{grid-template-columns:1fr}}
 </style>
 </body>
 </html>

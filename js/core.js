@@ -158,9 +158,11 @@ const nl=L(k);if(nl>o){checkSpells();log(`${SK[k].n}精进至 ${nl} 级`,'up');f
 }
 function newGear(b){
 let q=0;const roll=Math.random()+(B.quality||0)*.15+L('forge')*.004;if(roll>1.15)q=3;else if(roll>.95)q=2;else if(roll>.7)q=1;
-const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);S.st.forged++;S.meta.codex.items['g_'+b]=1;return g}
+const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);S.st.forged++;S.meta.codex.items['g_'+b]=1;autoEq(g);return g}
+/* 那个部位空着就直接穿上 */
+function autoEq(g){const sl=GEAR[g.b].slot;if(S.eq[sl]||(GEAR[g.b].demon&&!S.demon))return;S.eq[sl]=g.u;recalc();if(!gains)log(`${GSLOTN[sl]}空着，顺手穿上了「${gName(g)}」。`,'good')}
 function rollAff(n){const pool=[...AFFIX].sort(()=>Math.random()-.5);return pool.slice(0,n).map(a=>({k:a.k,v:rnd(a.r[0],a.r[1])}))}
-function dropYb(b,m){const r=Math.random(),q=r<.05?3:r<.2?2:r<.5?1:0;const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);const nw=!S.meta.codex.items['g_'+b];S.meta.codex.items['g_'+b]=1;S.st.yb=(S.st.yb||0)+1;
+function dropYb(b,m){const r=Math.random(),q=r<.05?3:r<.2?2:r<.5?1:0;const g={u:S.uid++,b,q,af:rollAff(q)};S.gear.push(g);autoEq(g);const nw=!S.meta.codex.items['g_'+b];S.meta.codex.items['g_'+b]=1;S.st.yb=(S.st.yb||0)+1;
 log(`★ ${m.n}遗下妖宝「${gName(g)}」！`,'good');if(!gains){FX.push({k:'insight'});if(nw)modal(`<h3>妖宝 · ${GEAR[b].n}</h3><p>${m.n}身死道消，留下一件妖宝。</p><ul class="tl"><li>${GSLOTN[GEAR[b].slot]} · ${gStatTxt(g)}</li><li><b>独门</b>${fxText(GEAR[b].yb)}</li>${g.af.length?`<li><b>词条</b>${g.af.map(affText).join('，')}</li>`:''}</ul><p class="tool">妖宝只能斩妖获得，品质随机。去「法宝囊」或斗法配置里穿上。</p>`)}force=true;return g}
 const affText=a=>AFFIX.find(x=>x.k===a.k).n.replace('{v}',a.v);
 const gName=g=>`${QN[g.q]}·${GEAR[g.b].n}`;
@@ -335,7 +337,7 @@ const m=curMon();
 if(!C.mon){C.resp-=dt/(1+((B.mount||0)*(S.dgRun?1:0)));if(C.resp<=0){
 if(S.dgRun&&!m){dgHiddenChest();return}
 C.mon=m;C.zy=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.pt=0;C.mt=0;C.spt=[0,0,0,0];C.ft=0;C.bt={};C.kt=0;C.burn=0;C.poison=0;C.frozen=0;C.stun=0;C.dmgBy={};C.taken=0;C.sumT=0;dirty=true}return}
-if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*(2+L('fa')*.08)*(faIdx()>=3?2:1));
+if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*(.8+L('fa')*.035)*(faIdx()>=3?1.5:1)*(1+(B.mpRegen||0)));
 // 持续伤害
 C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;const base=meleeMax()*.15;if(C.burn){const d=Math.round(base*C.burn);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=Math.round(base*.6*C.poison);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
 if(C.mhp<=0){win(m);return}
@@ -351,7 +353,7 @@ const cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(
 const ELKW={火:{burn:1},水:{freeze:.2},木:{poison:1},土:{stun:.15},金:{thunder:1},魂:{stun:.2}};
 S.spells.slice(0,spellSlots()).forEach((sid,i)=>{const sp=SPLM[sid];if(!sp||!S.spl.includes(sid))return;const lv=splLv(sid),wu=sp.k==='wu';C.spt[i]=(C.spt[i]||0)+dt;
 const cd=sp.cd*(wu?1:cdx)*(lv>=3?.9:1)*(!wu&&faIdx()>=4?.9:1);if(C.spt[i]<cd)return;
-const cost=(wu?sp.zy:sp.cost)*(lv>=6?.75:1);if(wu?C.zy<cost:S.mp<cost)return;
+const cost=(wu?sp.zy:sp.cost*1.5)*(lv>=6?.75:1);if(wu?C.zy<cost:S.mp<cost){if(!wu)C.mpLow=S.time;return}
 C.spt[i]=0;const mpr=S.mp/maxMp();if(wu)C.zy-=cost;else S.mp-=cost;
 S.shm[sid]=(S.shm[sid]||0)+1;if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){C.dodgeT=sp.dodge+(lv>=9?1:0);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
@@ -401,8 +403,7 @@ if(m.gd&&Math.random()<m.gd[1]*(1+(B.drop||0)))dropYb(m.gd[0],m);const first=!S.
 if(C.lastEl&&C.lastEl!=='魂')S.st.elKills[C.lastEl]=(S.st.elKills[C.lastEl]||0)+1;
 addSha(m.boss?10:1);
 const tot=Object.values(C.dmgBy).reduce((a,b)=>a+b,0)||1;const xpv=m.xp;
-for(const k in C.dmgBy)gainXp(k,xpv*C.dmgBy[k]/tot);
-if(C.taken>0)gainXp('ti',xpv*.15);
+/* 炼体、炼法只能自己修行，斗法不加经验 */for(const k in C.dmgBy)if(k!=='ti'&&k!=='fa')gainXp(k,xpv*C.dmgBy[k]/tot);
 if(C.taken>=3000)S.st.bigFight=1;
 S.beasts.filter(b=>b.role==='fight').forEach(b=>beastXp(b,Math.ceil(xpv/10)));
 gfEquipped().forEach(id=>S.gfm[id]=(S.gfm[id]||0)+1);
