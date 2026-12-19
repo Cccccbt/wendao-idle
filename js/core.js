@@ -161,6 +161,13 @@ return true}
 const has=(id,n=1)=>(S.bank[id]||0)>=n;
 const earlyB=k=>1+Math.max(0,20-L(k))*.15;/* 前 20 级经验加成，开局不拖 */
 const xpGain=a=>a.xp*xpMul(a.sk)*earlyB(a.sk);
+/* 经验修正明细（悬停说明用） */
+function xpBreak(a){const k=a.sk,u=k==='cult'?'修为':'经验',pc=v=>(v>=0?'+':'')+Math.round(v*100)+'%',L1=[`基础 ${a.xp} ${u}`],add=[];
+const src=key=>{const o=BS[key]||{};for(const n in o)if(Math.abs(o[n])>1e-4)add.push(`${n}（${key==='xp_all'?'全部经验':SK[k].n}）${pc(o[n])}`)};src('xp_'+k);src('xp_all');
+const rb=rootB(k);if(rb)add.push(`灵根亲和 ${pc(rb)}`);
+const sum=(B['xp_'+k]||0)+(B.xp_all||0)+rb;L1.push(...(add.length?add:['（暂无百分比加成）']),`加成合计 ${pc(sum)} → ×${Math.max(.1,1+sum).toFixed(2)}`);
+if(S.buffs.wudao>0)L1.push('悟道丹药效 ×1.5');const eb=earlyB(k);if(eb>1.001)L1.push(`新手加成 ×${eb.toFixed(2)}（20 级前，越接近 20 级越少）`);
+L1.push(`每次实得 ${fmt(Math.round(xpGain(a)))} ${u}`);return L1.join('\n')}
 function gainXp(k,n){
 if(!n)return;const o=L(k);n=n*xpMul(k)*earlyB(k);/* 前 20 级经验加成，开局不拖 */
 if(k==='cult'){const c=cultCap(),b=S.xp.cult;S.xp.cult=Math.min(S.xp.cult+n,c);n=S.xp.cult-b;
