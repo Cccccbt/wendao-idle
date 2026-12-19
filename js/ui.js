@@ -402,12 +402,12 @@ const GUIDE=[
 ['combat','穿上法宝','炼出的法宝会自动穿到空着的部位。想换装，去「法宝囊」或历练页「斗法配置 → 装备」，点人形上的格子。',()=>[SLOTS.some(sl=>S.eq[sl])?1:0,1],'件'],
 ['ti','打熬肉身','「炼体」提高气血和减伤，以后渡劫全靠它。',()=>[L('ti'),5],'级'],
 ['zs','招式熟练','招式在战斗中用得越多越熟练，九层圆满会进阶。去「招式」页看看。',()=>[S.view==='zs'||Object.values(S.shm).some(x=>x>=MOVEXP[1])?1:0,1],''],
-['cult','冲击筑基','修炼到 20 级大圆满，修炼页会出现「突破」按钮。备好筑基丹、护法符成功率更高。',()=>[L('cult')>=20?1:0,1],'']];
+['cult','冲击筑基','修炼到 20 级大圆满，修炼页会出现「突破」按钮，点它冲击筑基。备好筑基丹、护法符成功率更高。',()=>[S.bt>=1?1:0,1],'']];
 function gOn(){const g=S.meta.guide;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<1&&!TESTMODE)}
 function gAllow(k){if(!gOn()||['opt','bank','gear','shop','ach','codex'].includes(k))return true;return GUIDE.slice(0,S.meta.guide.i+1).some(st=>st[0]===k)}
 const gDone=st=>{const [c,n]=st[3]();return c>=n};
 const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀、战阵、本命法宝。',farm:'灵田：种下灵种，定时收获灵草。',fu:'制符：画符箓，战斗与渡劫都用得上。',yushou:'御兽：收服与培养灵兽，陪你出战或干活。',sect:'宗门：六大宗门任选其一，接任务、换宝物、一路做到宗主。',dong:'洞府：开辟自己的洞府，建静室、丹房、灵泉。',zhen:'布阵：炼制阵盘，生活阵加经验，战阵助斗法。',dg:'秘境：一层层闯关，尽头有首领和宝箱。',dao:'道果：满足条件凝结道果，装配后永久加成。',kui:'傀儡术：炼制傀儡替你干活或出战。'};
-function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
+function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。${SK[k]||k==='dg'||k==='sect'?'下面先给你看看有什么，暂时都不能操作。':''}</p></div>`}
 function guideStep(){const g=S.meta.guide;if(!g||g.off)return null;if(S.bt>=1&&g.i<GUIDE.length)g.i=GUIDE.length;while(g.i<GUIDE.length&&(gDone(GUIDE[g.i])||(g.i===GUIDE.length-1&&S.bt>=1))){g.i++;if(g.i<GUIDE.length)log(`引导完成，下一步：${GUIDE[g.i][1]}`,'good')}return g}
 function guideBar(){const g=guideStep();if(!g)return '';
 if(g.i>=GUIDE.length)return g.done?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>你已筑基，正式踏入仙途</b></div><p>接下来可以加入宗门、开辟洞府、闯秘境，或者把百艺练上去。</p><div class="gda"><button class="chip on" data-gdone="1">好</button></div></div>`;
@@ -416,7 +416,7 @@ function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))docu
 guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.guide.i][0];
 const v=S.view;
 if(S.dead){$('#view').innerHTML=vRebirth();$('#stage').hidden=true}
-else{$('#stage').hidden=false;if(v!=='opt'||force){$('#view').innerHTML=(v==='opt'?'':guideBar())+(!gateOk(v)?lockedView(v):(VIEWS[v]||(()=>vSkill(v)))());if(v==='opt')$('#exp').value=enc()}}
+else{$('#stage').hidden=false;if(v!=='opt'||force){$('#view').innerHTML=(v==='opt'?'':guideBar())+(!gateOk(v)?(SK[v]||v==='dg'||v==='sect'?lockedView(v)+'<div class="lkprev">'+(VIEWS[v]||(()=>vSkill(v)))()+'</div>':lockedView(v)):(VIEWS[v]||(()=>vSkill(v)))());if(v==='opt')$('#exp').value=enc()}}
 $('#navList').innerHTML=NAV.map(([k,n,ic])=>{if(k==='#')return `<h5>${n}</h5>`;
 const run=S.act&&(S.act.sk===k||(k==='dg'&&S.dgRun)),lock=(SK[k]&&SK[k].req&&S.bt<SK[k].req)||!gateOk(k);
 const lab=n||SK[k].n,lv=!gateOk(k)?`<i class="lc">${REALMS[GATE[k]].n}</i>`:SK[k]?`${L(k)}<i class="lc">/${lvCap(k)}</i>`:k==='combat'?power():k==='sect'&&inSect()?RANKS[S.sect.rank].n.slice(0,2):'';
@@ -472,7 +472,7 @@ else if(d.ctab)S.cfgTab=d.ctab;
 else if(d.yj){const now=Date.now();YJ=YJ.filter(t=>now-t<3000);YJ.push(now);if(YJ.length>=7){YJ=[];modal(`<h3>玉简微光</h3><p class="tool">玉简似乎在等一句话。</p><label class="dh"><input id="tpw" type="password" autocomplete="off"></label><div class="acts"><button class="btn pri" data-tpw="1">注入神识</button></div>`)}return}
 else if(d.tpw){const v=($('#tpw')?.value||'').trim();crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(h=>{const hex=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');if(hex===TPW)setMode(true);else{$('#modal').hidden=true;log('玉简毫无反应。','warn')}});return}
 else if(d.zsq){const n=spellSlots(),id=d.zsq;const e=Array.from({length:n},(_,i)=>i).find(i=>!S.spells[i]);if(e!==undefined)setSlot('sp',e,id);else{modal(`<h3>替换哪一格？</h3><div class="sll2">${Array.from({length:n},(_,i)=>slCard({...spCardO(S.spells[i]),attr:`data-slset="sp|${i}|${id}"`,right:'换下'})).join('')}</div>`);return}}
-else if(d.gradeinfo){const sc=rootScore(has(['zhuji','jinyuan','ningying'][S.bt]));const cap=REALMS[S.bt].cap;modal(`<h3>根基与品阶</h3><p>突破时按「根基分」决定品阶，品阶永久加成。当前 <b>${sc}</b> 分，可成 <b>${GRADE[S.bt+1].names[gradeOf(S.bt+1,sc)]}</b>：${gradeTxt(S.bt+1,gradeOf(S.bt+1,sc))}。</p><ul class="chk"><li>炼体、炼法、神识接近本境上限（${cap} 级）：最多 35 分</li><li>百艺里最高的两门接近上限：最多 15 分</li><li>灵根：天灵根 20 分，越杂越低；变异每系 +3，特殊体质 +5</li><li>突破时服用对应丹药 +10 分，护法 +5</li></ul><h5 class="mh">分档</h5><div class="oddg">${GRADE[S.bt+1].names.map((n,i)=>`<span>${n}</span><b>${i?'≥ '+GRADE[S.bt+1].cut[i-1]:'—'}</b>`).join('')}</div>`);return}
+else if(d.gradeinfo){const pill=['zhuji','jinyuan','ningying'][S.bt],sc=rootScore(has(pill));const P=rootParts(has(pill));modal(`<h3>根基与品阶</h3><p>突破时按「根基分」决定品阶，品阶永久加成。当前 <b>${sc}</b> 分，可成 <b>${GRADE[S.bt+1].names[gradeOf(S.bt+1,sc)]}</b>：${gradeTxt(S.bt+1,gradeOf(S.bt+1,sc))}。</p><h5 class="mh">明细</h5><div class="rsc">${P.map(g=>`<div class="rsg"><div class="rsh"><b>${g.n}</b><span>${g.v.toFixed(1)} / ${g.max}</span></div>${g.rows.map(r=>`<div class="rsr ${r[2]?'':'off'}"><span>${r[0]}</span><i>${r[1]}</i><em>${typeof r[2]==='number'?'+'+r[2].toFixed(1):r[2]?r[2]:'—'}</em></div>`).join('')}<div class="rsbar"><i style="width:${Math.round(g.v/g.max*100)}%"></i></div></div>`).join('')}<div class="rst"><b>合计</b><span>${sc} / 100</span></div></div><h5 class="mh">分档</h5><div class="oddg">${GRADE[S.bt+1].names.map((n,i)=>`<span>${n}</span><b>${i?'≥ '+GRADE[S.bt+1].cut[i-1]:'—'}</b>`).join('')}</div>`);return}
 else if(d.lawinfo){if(!S.law){modal(`<h3>参悟大道</h3><p>选一条大道。化神后修炼每提升 4 级多领悟一层，最多五层。选定后不可更改。</p><div class="sll2">${LAWS.map(l=>`<button class="slc" data-law="${l.id}"><span class="slic" style="--c:${l.c}">${l.n[0]}</span><span class="slb"><b>${l.n}<i>${l.d}</i></b><small>${l.nodes.map((n,i)=>`${i+1}. ${n.d}`).join('<br>')}</small></span><em>参悟</em></button>`).join('')}</div>`);return}
 const l=LAWM[S.law];modal(`<h3>${l.n}</h3><ul class="chk">${l.nodes.map((n,i)=>`<li class="${i<lawPts()?'ok':''}"><i>${i<lawPts()?'✓':''}</i>第 ${i+1} 层：${n.d}</li>`).join('')}</ul><p class="tool">化神后修炼每 4 级领悟一层。</p>`);return}
 else if(d.law){if(!S.law&&LAWM[d.law]){S.law=d.law;recalc();log(`你参悟了${LAWM[d.law].n}。`,'good')}$('#modal').hidden=true}

@@ -113,6 +113,14 @@ const poolMax=sk=>Math.max(1,sk==='farm'?Object.keys(CROPS).length:(ACT[sk]||[])
 const poolPct=sk=>clamp((S.pool[sk]||0)/poolMax(sk),0,1);
 const isHundun=()=>!!S.hd;
 /* 根基分：突破时决定品阶（0~100） */
+/* 根基分明细：每一项从哪来、得多少 */
+function rootParts(usePill){const cap=REALMS[S.bt].cap,f=k=>Math.min(1,L(k)/cap);const out=[];
+out.push({n:'修行三门',max:35,rows:['ti','fa','shen'].map(k=>[SK[k].n,`${Math.min(L(k),cap)} / ${cap} 级`,f(k)*35/3])});
+const cr=['alch','forge','fu','zhen','herb','wood','mine'].sort((a,b)=>f(b)-f(a)).slice(0,2);out.push({n:'百艺最高两门',max:15,rows:cr.map(k=>[SK[k].n,`${Math.min(L(k),cap)} / ${cap} 级`,f(k)*7.5])});
+const rb=isHundun()?20:{1:20,2:15,3:10,4:6,5:3}[S.root.length]||0,mu=Object.keys(S.mut||{});
+out.push({n:'灵根体质',max:40,rows:[[rootName(),isHundun()?'混沌':`${S.root.length} 系`,rb],['异变',mu.length?mu.map(e=>MUT[e].n).join('、'):'无',mu.length*3],['特殊体质',S.body?((TIZHI.find(t=>t.id===S.body)||{n:S.body}).n):'无',S.body?5:0]]});
+const pn=['zhuji','jinyuan','ningying'][S.bt];out.push({n:'突破准备',max:20,rows:[[pn&&ITEMS[pn]?ITEMS[pn].n:'突破丹',usePill?'已备好，突破时服用':'未备',usePill?10:0],['瓶颈松动',S.dun>0?'生死顿悟过':'无（战中险胜有机会顿悟）',S.dun>0?5:0],['道心天赋「慧根」满级',(S.meta.perks.wisdom||0)>=5?'已满':`${S.meta.perks.wisdom||0} / 5`,(S.meta.perks.wisdom||0)>=5?5:0]]});
+out.forEach(g=>g.v=g.rows.reduce((a,r)=>a+(+r[2]||0),0));return out}
 function rootScore(usePill){const cap=REALMS[S.bt].cap,f=k=>Math.min(1,L(k)/cap);
 const core=(f('ti')+f('fa')+f('shen'))/3*35,craft=['alch','forge','fu','zhen','herb','wood','mine'].map(f).sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)/2*15;
 const root=(isHundun()?20:{1:20,2:15,3:10,4:6,5:3}[S.root.length]||0)+3*Object.keys(S.mut||{}).length+(S.body?5:0);
