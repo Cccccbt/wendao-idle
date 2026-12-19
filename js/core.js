@@ -135,7 +135,10 @@ if(!G)return '';const g=gradeOf(S.bt,sc);S.grade[S.bt]=g;
 if(S.bt===3){const p={u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false};S.pups.push(p)}
 recalc();return `<p class="grd">根基 ${sc} 分 · 成就 <b>${G.names[g]}</b></p><p class="tool">${gradeTxt(S.bt,g)}</p>${S.bt===3?'<p>元婴可离体：多了一个<b>元婴分身</b>，能同时去做另一件事（修炼页里派工）。</p>':''}`}
 const gradeTxt=(bt,g)=>fxText(GRADE[bt].b(g))+(bt===3?`；元婴分身效率 ${pct(GRADE[3].eff[g])}`:'');
-const lawPts=()=>S.bt>=4?Math.min(5,1+Math.floor(Math.max(0,L('cult')-80)/4)):0;
+/* 大道五层：金丹得雏形（第 1 层，元婴前可改道）→ 元婴定向（第 2 层，修炼 70 级第 3 层）→ 化神掌握（第 4 层，修炼 90 级第 5 层） */
+const LAWSTEP=[['踏入金丹',()=>S.bt>=2],['踏入元婴',()=>S.bt>=3],['修炼 70 级',()=>S.bt>=3&&L('cult')>=70],['踏入化神',()=>S.bt>=4],['修炼 90 级',()=>S.bt>=4&&L('cult')>=90]];
+const lawPts=()=>{let n=0;for(const [,f] of LAWSTEP){if(f())n++;else break}return n};
+const lawLocked=()=>S.bt>=3;
 const rootB=k=>{if(isHundun())return RB[1];const e=S.root.find(e=>ELEMSK[e].includes(k));if(!e)return 0;return RB[S.root.length]*(S.mut&&S.mut[e]?1.5:1)+.05*((S.rootP||{})[e]||0)};
 const hasEl=el=>isHundun()||S.root.includes(el);
 function xpMul(k){let m=1+(B['xp_'+k]||0)+(B.xp_all||0)+rootB(k);return Math.max(.1,m)*(S.buffs.wudao>0?1.5:1)}
@@ -176,7 +179,7 @@ if(k==='cult'){const c=cultCap(),b=S.xp.cult;S.xp.cult=Math.min(S.xp.cult+n,c);n
 if(S.xp.cult>=c&&!capLogged){capLogged=true;log(S.bt<4?`修为已至${REALMS[S.bt].n}大圆满，可在修炼页${S.bt>=2?"渡劫":"突破"}。`:'你已化神大圆满，可去轮回页飞升转世。','good');force=true}}
 else{const c=k==='cult'?cultCap():lvCap(k)>=99?Infinity:XPT[lvCap(k)]-1,b=S.xp[k];S.xp[k]=Math.min(S.xp[k]+n,Math.max(c,b));n=S.xp[k]-b}
 if(gains&&n>0)gains.xp[k]=(gains.xp[k]||0)+n;
-const nl=L(k);if(nl>o){checkSpells();log(`${SK[k].n}精进至 ${nl} 级`,'up');force=true;if(k==='ti'||k==='cult')S.hp=Math.min(S.hp,maxHp())}
+const nl=L(k);if(nl>o){const lp0=k==='cult'&&S.law?lawPts():0;checkSpells();if(k==='cult'&&S.law){recalc();const lp=lawPts();if(lp>lp0&&!gains)log(`${LAWM[S.law].n}领悟第 ${lp} 层：${LAWM[S.law].nodes[lp-1].d}`,'good')}log(`${SK[k].n}精进至 ${nl} 级`,'up');force=true;if(k==='ti'||k==='cult')S.hp=Math.min(S.hp,maxHp())}
 }
 function newGear(b){
 let q=0;const roll=Math.random()+(B.quality||0)*.15+L('forge')*.004;if(roll>1.15)q=3;else if(roll>.95)q=2;else if(roll>.7)q=1;
@@ -588,8 +591,8 @@ modal(finishBreak(usePill,''))}
 function finishBreak(usePill,extra,noFx){const next=REALMS[S.bt+1];
 const sc=rootScore(usePill);S.bt++;const gx=setGrade(sc);S.dun=0;capLogged=false;S.hp=maxHp();S.mp=maxMp();
 if(S.bt===3){if(S.demon)S.meta.mo=true;else S.meta.zheng=true}
-const okHtml=(`<h3>${S.bt>=3?'渡劫成功':'突破成功'}</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p></p><div class="unl"><span>${sysIcon('combat')}新地图「${MAPS[S.bt].n}」</span><span>${sysIcon('zs')}法术栏位 +1（共 ${spellSlots()} 格）</span>${Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>`<span>${sysIcon(k)}${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])}</span>`).join('')}${S.bt===4?`<span>${sysIcon('kui')}身外化身配方</span>`:''}</div>${gx}`);
-log(`突破成功，晋入${next.n}！`,'good');if(!noFx)FX.push({k:'bt'});recalc();checkDao();return okHtml}
+const okHtml=(`<h3>${S.bt>=3?'渡劫成功':'突破成功'}</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p></p><div class="unl"><span>${sysIcon('combat')}新地图「${MAPS[S.bt].n}」</span><span>${sysIcon('zs')}法术栏位 +1（共 ${spellSlots()} 格）</span>${Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>`<span>${sysIcon(k)}${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])}</span>`).join('')}${S.bt===2?`<span>${sysIcon('dao')}大道雏形</span>`:''}${S.bt===4?`<span>${sysIcon('kui')}身外化身配方</span>`:''}</div>${gx}`);
+log(`突破成功，晋入${next.n}！`,'good');if(S.law&&lawPts()>0&&!gains)log(`${LAWM[S.law].n}领悟第 ${lawPts()} 层`,'good');if(!noFx)FX.push({k:'bt'});recalc();checkDao();return okHtml}
 
 
 /* ---------- 道果 ---------- */
