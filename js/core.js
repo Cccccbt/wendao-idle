@@ -293,9 +293,11 @@ function shaAuto(){const M=S.shaM;if(!M||M.mode!=='auto'||S.dgRun)return;const c
 if(S.act&&S.act.sk==='combat'&&shaR()*100>=M.hi&&!canDo(ALLACT[cv])){S.shaRet=S.act.id;start(cv);if(!gains)log(`煞气 ${Math.round(shaR()*100)}%，自动转去${ALLACT[cv].n}`,'')}
 else if(S.act&&S.act.id===cv&&S.shaRet&&shaR()*100<=M.lo){const r=S.shaRet;S.shaRet=null;fight(r);if(!gains)log('煞气已化去，回去斩妖','')}}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
-function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight'});gfOffer(id)}
+function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight'});if(!gains)gfOffer(id)}
 /* 新功法：对应槽位空着就问一句要不要装上（有弹窗开着就等它关掉） */
-function gfOffer(id){const g=GFM[id],arr=S.gfe[g.slot];if(!arr||gfEquipped().includes(id)||(g.demon&&!S.demon))return;const ix=arr.indexOf(null);if(ix<0)return;setSlot('gf:'+g.slot,ix,id);log(`《${g.n}》已自动装进空着的${SLOTN[g.slot]}栏，开始运转。`,'good');force=dirty=true}
+function gfOffer(id,tries=0){const g=GFM[id],arr=S.gfe[g.slot];if(!arr||gfEquipped().includes(id))return;const ix=arr.indexOf(null);if(ix<0)return;
+if(!$('#modal').hidden){if(tries<240)setTimeout(()=>gfOffer(id,tries+1),500);return}
+modal(`<h3>习得《${g.n}》</h3><p>你的${SLOTN[g.slot]}槽还空着，现在装上吗？</p><ul class="tl"><li>${fxText(g.a)}</li><li>常驻：${fxText(g.p)}</li></ul><p class="tool">以后可以在「功法」页或斗法配置里更换。</p>`,()=>{if(S.gfe[g.slot][ix]==null)setSlot('gf:'+g.slot,ix,id);force=dirty=true},'装上','以后再说')}
 function useItem(id){
 const it=ITEMS[id];if(!it||!has(id))return;
 if(it.use==='buff'){add(id,-1);S.buffs[it.bf]=(S.buffs[it.bf]||0)+it.sec;recalc();log(`使用了${it.n}`,'good')}
