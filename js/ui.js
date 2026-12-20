@@ -81,7 +81,7 @@ forge:()=>`<p class="tool">每件法宝的属性和特效都是固定的，品�
 alch:()=>`<ul class="tl tool"><li>等级低时可能炸炉${L('shen')>=3?`；神识 ${L('shen')} 级让炸炉率 -${pct(L('shen')*.004)}`:''}</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
 const fxChips=o=>{const t=fxText(o);return t?`<span class="fxc">${t.split('，').map(x=>`<span>${x}</span>`).join('')}</span>`:'<span class="tool">无</span>'};
 const KWS=k=>Object.keys(k||{}).map(x=>KWN[x]).join('、');
-const splDmg=x=>{const lv=splLv(x.id),k=(1+lv*.15)*(lv>=9?1.3:1)*rm();return Math.round(x.k==='wu'?(x.dmg+(x.wq?wAtk()*2:0))*(1+L('ti')*.03)*k*(1+(B.melee||0)):x.dmg*(1+L('fa')*.03)*k*(1+(B.spell||0)+(x.soul?(B.soul||0):0)))};
+const splDmg=x=>{const lv=splLv(x.id),k=(1+lv*.15)*(lv>=9?1.3:1)*rm();return Math.round(x.k==='wu'?(x.dmg+(x.wq?wAtk()*2:fistAtk()*2))*(!x.wq&&!eqG('weapon')?1.25:1)*(1+L('ti')*.03)*k*(1+(B.melee||0)):spBase(x)*(1+L('fa')*.03)*k*(1+(B.spell||0)+(x.soul?(B.soul||0):0))*(x.id==='wuxingmie'?wxmMul():1)*(S.spells.includes(x.id)?spReso(x):1))};
 function shtSlotsHtml(){const n=spellSlots(),own=S.spl.map(id=>SPLM[id]);
 return Array.from({length:n},(_,i)=>`<label>招式 ${i+1} <select data-spslot="${i}"><option value="">空</option>${own.map(x=>`<option value="${x.id}" ${S.spells[i]===x.id?'selected':''}>${x.n}（${x.k==='wu'?'武技':x.el}）</option>`).join('')}</select></label>`).join('')}
 function vZs(){const n=spellSlots();
@@ -90,11 +90,11 @@ const card=x=>{const lk=lkText(x),own=S.spl.includes(x.id),lv=splLv(x.id),m=S.sh
 if(hide)return `<div class="fig"><h3>？？？</h3><p>只在煞气深重之时才会出现……</p></div>`;
 const cw=canwu(x.id);const qb=own&&!eq?`<div class="acts"><button class="chip on" data-zsq="${x.id}">装上</button></div>`:own&&eq?`<div class="acts"><span class="chip on" style="opacity:.7">已装备</span></div>`:'';
 return `<div class="fig ${eq?'on':''}"><h3 class="hi">${moveIcon(x)}${x.n}<span class="tool"> · ${wu?'武技':'法术 · '+x.el}${x.soul?' · 神魂':''}</span></h3>
-<p>${wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`} · 冷却 ${x.cd} 秒${KWS(x.kw)?' · '+KWS(x.kw):''}${x.wq?' · 吃兵器攻击':''}${x.d?' · '+x.d:''}</p>${lk?`<p class="lkx">联动 · ${lk}</p>`:''}
+<p>${wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`} · 冷却 ${x.cd} 秒${KWS(x.kw)?' · '+KWS(x.kw):''}${x.wq?' · 吃兵器攻击':wu&&x.dmg?' · 吃肉身（炼体等级 × 炼体关数），空手 ×1.25':''}${x.d?' · '+x.d:''}</p>${lk?`<p class="lkx">联动 · ${lk}</p>`:''}
 ${own?`<p>${LAYERN[lv]}${x.dodge?'':` · 当前伤害约 ${fmt(splDmg(x))}`}${lv<9?`（熟练 ${fmt(m)}/${MOVEXP[lv+1]}）`:x.evo?' · 已进化':''}</p>${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}${x.evo&&lv<9?`<p class="tool">九层圆满后进化为「${SPLM[x.evo].n}」</p>`:''}${qb}`
 :`<p>获取：${src(x)}</p>${cw?`<div class="acts"><button class="btn pri" data-canwu="${x.id}" ${cw==='ok'?'':'disabled'}>${cw==='ok'?'参悟玉简':cw}</button></div>`:''}`}</div>`};
 const grp=(t,f)=>{const a=SPL.filter(f);return a.length?`<h4>${t}</h4><div class="shop">${a.map(card).join('')}</div>`:''};
-return `<div class="sh"><span class="big">${icon('sword','#7fd0b8')}</span><div><h2>招式</h2><ul class="tl"><li><b>法术</b>耗灵力，威力看炼法</li><li><b>武技</b>耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零</li><li><b>熟练</b>三层冷却 -10% · 六层消耗 -25% · 九层伤害 ×1.3</li><li>基础招式九层圆满自动进化</li><li><b>联动</b>火叠灼烧、高阶火法引爆；冰封后用武技碎冰；雷击叠感电提高暴击；木法按中毒层数加伤；土法凝护体罡气；五行法术按相生顺序接着施放 +15%，15 秒内五行法术都放过一遍，追加一记五行轮转（20 秒一次）；持剑普攻积剑意，满了自动斩出</li></ul></div></div>
+return `<div class="sh"><span class="big">${icon('sword','#7fd0b8')}</span><div><h2>招式</h2><ul class="tl"><li><b>法术</b>耗灵力，威力看炼法</li><li><b>武技</b>耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零</li><li><b>熟练</b>三层冷却 -10% · 六层消耗 -25% · 九层伤害 ×1.3</li><li>基础招式九层圆满自动进化</li><li><b>联动</b>火叠灼烧、高阶火法引爆；冰封后用武技碎冰；雷击叠感电提高暴击；木法按中毒层数加伤；土法凝护体罡气；五行法术按相生顺序接着施放 +10%，15 秒内五行法术都放过一遍，追加一记五行轮转（20 秒一次）；持剑普攻积剑意，满了自动斩出</li></ul></div></div>
 <div class="zsbar"><div class="zshd"><b>招式栏</b><span>${n} / 6 格 · 战斗中冷却好了就依次出手</span></div><div class="slg">${Array.from({length:6},(_,i)=>{if(i>=n)return `<div class="slc emp lk"><span class="slic">${icon('star','#4f6360')}</span><span class="slb"><b>招式 ${i+1}</b><small>${REALMS[Math.min(4,i-1)].n}解锁</small></span></div>`;const id=S.spells[i];return slCard(id&&SPLM[id]?{...spCardO(id),attr:`data-slot="sp|${i}"`}:{n:`招式 ${i+1} · 空`,attr:`data-slot="sp|${i}"`})}).join('')}</div></div>
 ${grp('已习得 · 法术',x=>S.spl.includes(x.id)&&x.k==='fa')}${grp('已习得 · 武技',x=>S.spl.includes(x.id)&&x.k==='wu')}
 ${grp('未习得 · 法术',x=>!S.spl.includes(x.id)&&x.k==='fa'&&x.src!=='evo')}${grp('未习得 · 武技',x=>!S.spl.includes(x.id)&&x.k==='wu'&&x.src!=='evo')}`}
@@ -196,7 +196,7 @@ if(k.burn&&!x.det)o.push('叠灼烧，满 5 层自爆');if(x.det)o.push('引爆�
 if(k.freeze)o.push('冰封后，用任一武技打中可碎冰，伤害 ×1.6');if(wu&&x.dmg)o.push('打中冰封的敌人时碎冰 ×1.6');
 if(k.thunder)o.push('雷击叠感电（最多 5 层），每层全部攻击暴击 +4%');
 if(x.el==='木')o.push('目标每层中毒，伤害 +6%');if(x.el==='土'&&!wu)o.push('命中凝护体罡气（气血上限 3%，最多 20%）');
-if(!wu&&SHENG[x.el])o.push(`接在${Object.keys(SHENG).find(e=>SHENG[e]===x.el)}系法术之后施放：相生 +15%；15 秒内五行齐放触发五行轮转`);
+if(!wu&&SHENG[x.el])o.push(`接在${Object.keys(SHENG).find(e=>SHENG[e]===x.el)}系法术之后施放：相生 +10%；15 秒内五行齐放触发五行轮转`);
 if(x.wq)o.push('命中 +5 剑意');if(wu&&x.dmg)o.push('炼体 40 级起附带气血上限 2%');if(k.steal)o.push('满血时吸血一半化作血盾');
 return o.join('；')}
 const KWN={burn:'灼烧',freeze:'冰封',thunder:'雷击',poison:'中毒',steal:'吸血',reflect:'反震',combo:'连击',stun:'震魂',crit:'暴击',devour:'吞噬',pierce:'破防'};

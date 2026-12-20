@@ -41,7 +41,10 @@ const eqG=sl=>S.eq[sl]?gearOf(S.eq[sl]):null;
 function gStat(g){const b=GEAR[g.b],m=(1+.1*g.q)*(S.benming===g.u?1.5:1)*(b.rw===2?.3+.175*S.bt:1)*(S.demon&&g.xl?1+.06*g.xl:1)*(1+.08*(g.jl||0))*(1+.025*(g.jx||0));return {atk:(b.atk||0)*m,def:(b.def||0)*m,hp:(b.hp||0)*m,mp:(b.mp||0)*m,sp:(b.sp||0)*m,crit:(b.crit||0)*m,dodge:(b.dodge||0)*m,el:b.el}}
 const gSum=k=>SLOTS.reduce((a,sl)=>{const g=eqG(sl);return a+(g?gStat(g)[k]:0)},0);
 function aff(k){let s=0;SLOTS.forEach(sl=>{const g=eqG(sl);if(g)g.af.forEach(a=>{if(a.k===k)s+=a.v})});return s/100}
-const wAtk=()=>gSum('atk');
+const wAtk=()=>gSum('atk');/* 拳掌腿法不靠兵器，靠肉身：炼体等级 × 炼体关数 *//* 境界补正：金丹起境界越高，低阶法术底子越厚（底数越低补得越多）；同系共鸣：法术栏里每多一门同系法术，该系法术 +6%（最多 +30%） */
+const spBase=sp=>sp.dmg+Math.max(0,25*Math.max(0,S.bt-1)*(1-sp.dmg/400));
+const spReso=sp=>{if(!ELS.includes(sp.el))return 1;const n=S.spells.slice(0,spellSlots()).filter(id=>SPLM[id]&&SPLM[id].k==='fa'&&SPLM[id].el===sp.el).length;return 1+Math.min(.25,.05*Math.max(0,n-1))};
+const wxmMul=()=>.4+.12*new Set(S.spells.slice(0,spellSlots()).map(id=>SPLM[id]).filter(x=>x&&x.k==='fa'&&ELS.includes(x.el)).map(x=>x.el)).size;const fistAtk=()=>L('ti')*bodyIdx()*[.2,.3,.45,.7,1][Math.min(4,S.bt)];
 const aDef=()=>gSum('def');
 const aHp=()=>gSum('hp');
 const wEl=()=>eqG('weapon')?GEAR[eqG('weapon').b].el:null;
@@ -544,7 +547,7 @@ const ft=(v,c)=>{if(!gains)FX.push({k:'txt',who:'m',v,c})};
 function resetC(){Object.assign(C,{fd:{},ft:0,zy:0,dodgeT:0,mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,dmgBy:{},taken:0,resp:.5,sumT:0})}
 /* 法宝威压：高阶妖兽与首领有护体罡气、凶威，法宝阶位不够就破不开、扛不住 */
 const monTier=m=>{if(!m||m.war||m.jz)return 0;const i=MAPS.findIndex(x=>x.mons.includes(m.id)||x.boss===m.id);if(i<0)return 0;return m.boss?i+1:Math.max(0,i-1)};
-const gTier=sl=>{const g=eqG(sl);return g?GEAR[g.b].tier+(S.benming===g.u?.5:0):0};
+const gTier=sl=>{const g=eqG(sl);return g?GEAR[g.b].tier+(S.benming===g.u?.5:0):sl==='weapon'?Math.floor(bodyIdx()*.85):0};/* 空手：肉身即兵器，按炼体关数折算阶位 */
 function gearPen(m){const t=monTier(m),dw=Math.max(0,t-gTier('weapon')),da=Math.max(0,t-gTier('armor')),bo=m&&m.boss;return {dw,da,out:dw?Math.pow(bo?.55:.75,dw):1,inn:1+da*(bo?.5:.25)}}
 function hitMon(d,src,kw){
 const m=C.mon;if(!m||d<=0)return 0;d*=gearPen(m).out;
@@ -560,7 +563,7 @@ if(Math.random()<(kw.crit||0)+(B.crit||0)+(C.shock||0)*.04+(src==='ti'?0:aff('cr
 if(S.demon&&shaR()>=.5)d*=1+(B.demonDmg||0);
 d*=1+(B.dmg||0)+(m.boss?(B.bossDmg||0):(B.mobDmg||0))+resB(m).dmg;
 if(S.dgRun&&S.demon&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('yinsha'))d*=1.2;
-const th=kw.thunder||0;if(th&&Math.random()<th){{const cap=5+(B.shockCap||0);if((C.shock||0)===cap-1)S.st.shock5=(S.st.shock5||0)+1;C.shock=Math.min(cap,(C.shock||0)+1)}let e=d*.5*(C.frozen>0?2:1);if(S.dgRun&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('leiyu'))e*=1.5;d+=e}
+const th=kw.thunder||0;if(th&&Math.random()<th){{const cap=5+(B.shockCap||0);if((C.shock||0)===cap-1)S.st.shock5=(S.st.shock5||0)+1;C.shock=Math.min(cap,(C.shock||0)+1)}let e=d*.4*(C.frozen>0?2:1);if(S.dgRun&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('leiyu'))e*=1.5;d+=e}
 d=Math.round(d);
 if(kw.pierce)d=Math.round(d*(1+.25*kw.pierce));if(C.msh>0){const sh=d*(1-Math.min(1,kw.pierce||0)*.7),a=Math.min(C.msh,sh);C.msh-=a;d-=Math.round(a)}
 if(C.bm&&C.bm.cast){C.bm.cast.d+=d;if(C.bm.cast.d>=m.hp*.06)bossBreak()}C.mhp-=d;C.dmgBy[src]=(C.dmgBy[src]||0)+d+1;{const cat=HITCAT||({ti:'普攻',fa:'法术',shen:'法术',fu:'符箓',yushou:'灵兽',kui:'战傀'})[src]||'其他';C.fd[cat]=(C.fd[cat]||0)+d;const MS=S.meta.st;if(d>MS.maxHit)MS.maxHit=Math.round(d);MS.dmg+=d}
@@ -601,18 +604,18 @@ C.spt[i]=0;C.spF=C.spF||[];C.spF[i]=performance.now();const mpr=S.mp/maxMp();if(
 S.shm[sid]=(S.shm[sid]||0)+mstM();if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){C.dodgeT=sp.dodge+(lv>=9?1:0);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
 let d;
-if(wu)d=(sp.dmg+(sp.wq?wAtk()*2:0))*(1+L('ti')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.melee||0)+aff('atkp'));
-else d=sp.dmg*(1+L('fa')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.spell||0)+gSum('sp')+swordSp()+(sp.soul?(B.soul||0):0))*elMult(sp.el,m);
-if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02;if(sid==='qiansi')d*=1+(B.war||0);if(sid==='shouhou')d*=1+(B.beast||0);if(sid==='lingbao')d*=mpr+.5;if(sid==='zhenshan')d+=maxHp()*.05;
+if(wu)d=(sp.dmg+(sp.wq?wAtk()*2:fistAtk()*2))*(!sp.wq&&!eqG('weapon')?1.25:1)*(1+L('ti')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.melee||0)+aff('atkp'));
+else d=spBase(sp)*(1+L('fa')*.03)*(1+lv*.15)*(lv>=9?1.3:1)*rm()*(1+(B.spell||0)+gSum('sp')+swordSp()+(sp.soul?(B.soul||0):0))*elMult(sp.el,m);
+if(sid==='wuxingmie')d*=wxmMul();if(!wu)d*=spReso(sp);if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02;if(sid==='qiansi')d*=1+(B.war||0);if(sid==='shouhou')d*=1+(B.beast||0);if(sid==='lingbao')d*=mpr+.5;if(sid==='zhenshan')d+=maxHp()*.05;
 const kw={...(sp.kw||{})};if(!wu&&(lv>=9||faIdx()>=5))for(const x in ELKW[sp.el])kw[x]=(kw[x]||0)+ELKW[sp.el][x];
 if(wu&&lv>=9)kw.crit=(kw.crit||0)+.1;for(const x of ['burn','freeze','thunder','stun'])if(B['kw_'+x])kw[x]=(kw[x]||0)+B['kw_'+x];
 /* 法术不是必中：法修看炼法与神识，武技看修为与炼体；克制对方五行时更准 */
 C.wc=0;const sAcc=wu?L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10:L('fa')*2+L('shen')+S.bt*10+20,sCh=clamp(sAcc/(sAcc+m.def*.7)+(KE[sp.el]===m.el?.1:0),.15,.95);
 if(Math.random()>=sCh){C.lastEl=sp.el;if(wu&&!gains)C.pAt=performance.now();if(!gains)FX.push({k:'spell',v:0,miss:1,n:sp.n,el:sp.el,id:sid,wu});return}
 if(wu&&L('ti')>=40)d+=maxHp()*.02;/* 联动 · 气血：炼体 40 级起武技附带气血上限 2% */
-let wx=0;if(!wu&&SHENG[sp.el]){if(C.lastSp&&SHENG[C.lastSp]===sp.el){d*=1.15;C.chain=(C.chain||0)+1;ft('相生','#9fe0c8')}else C.chain=0;C.lastSp=sp.el;C.wxT=C.wxT||{};C.wxT[sp.el]=C.ft;if(C.ft>=(C.wxCd||0)&&ELS.every(e=>C.wxT[e]!=null&&C.ft-C.wxT[e]<=15)){wx=1;C.wxT={};C.wxCd=C.ft+20}}
+let wx=0;if(!wu&&SHENG[sp.el]){if(C.lastSp&&SHENG[C.lastSp]===sp.el){d*=1.1;C.chain=(C.chain||0)+1;ft('相生','#9fe0c8')}else C.chain=0;C.lastSp=sp.el;C.wxT=C.wxT||{};C.wxT[sp.el]=C.ft;if(C.ft>=(C.wxCd||0)&&ELS.every(e=>C.wxT[e]!=null&&C.ft-C.wxT[e]<=15)){wx=1;C.wxT={};C.wxCd=C.ft+20}}
 HITSP=sp;HITCAT=wu?'武技':'';let r=hitMon(d,wu?'ti':sp.soul?'shen':'fa',kw);HITSP=null;
-if(wx&&C.mon){HITCAT='五行轮转';const e=hitMon(d*2*(1+(B.wxrot||0)),'fa',{});HITCAT='';ft('五行轮转 '+fmt(e),'#f2d36b')}
+if(wx&&C.mon){HITCAT='五行轮转';const e=hitMon(d*(1+(B.wxrot||0)),'fa',{});HITCAT='';ft('五行轮转 '+fmt(e),'#f2d36b')}
 if(!wu&&sp.el==='土'&&r>0)C.sh=Math.min(maxHp()*.2,(C.sh||0)+maxHp()*.03);/* 联动 · 厚土：土法命中凝护体罡气 */
 if(sp.wq&&r>0&&eqG("weapon")){C.jy=(C.jy||0)+5;jyCheck()}if(wu&&Math.random()<(kw.combo||0))r+=hitMon(d*.6,'ti',kw);HITCAT='';
 C.lastEl=sp.el;if(wu&&!gains)C.pAt=performance.now();if(!gains)FX.push({k:'spell',v:r,n:sp.n,el:sp.el,id:sid,wu,crit:C.wc})});
@@ -639,7 +642,7 @@ if(fb.length&&Math.random()<.3){const b=pick(fb);if(Math.random()<ch){const d=Ma
 let d=0;if(Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12);if(C.dodgeT>0&&Math.random()<.002)tryAwaken('木');if(C.dodgeT>0&&C.mon){const c=hitMon(meleeMax()*.8,'ti',meleeKw());if(!gains)FX.push({k:'txt',v:'反击 -'+c,c:'#ffe07a'})}}
 if(Math.random()<ch){C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(rnd(1,m.atk)*mult*gearPen(m).inn*(1-redT())*(1-resB(m).red))-Math.floor(aDef()*.4));
 if(C.sh<=0&&S.fuD&&has(S.fuD)){const it=ITEMS[S.fuD];fuUse(S.fuD);C.sh=Math.round(it.pw*(1+L('fu')*.02)*(1+(B.fu||0)))}
-if(C.sh>0){const a=Math.min(C.sh,d);C.sh-=a;d-=a}
+if(C.sh>0){const a=Math.min(C.sh,d);C.sh-=a;d=Math.round(d-a)}
 S.hp-=d;C.taken+=d;
 /* 妖兽技能 */const mk=m.kw||{};if(d>0){if(mk.burn&&Math.random()<.3)C.pburn=3;if(mk.thunder&&Math.random()<.3){const e=Math.round(d*.3);S.hp-=e;C.taken+=e}if((mk.freeze||mk.stun)&&Math.random()<Math.min(.3,(mk.freeze||0)+(mk.stun||0))&&!(C.pfz>0)){C.pfz=1;ft('你被'+(mk.freeze?'冰封':'震魂'),'#bfe8ff')}if(mk.steal&&C.mon)C.mhp=Math.min(m.hp,C.mhp+d*mk.steal*3)}
 const rf=(B.kw_reflect||0)+aff('reflect');if(rf&&d>0)hitMon(d*rf*(C.sh>0?1.5:1)*3,'ti',{})}
