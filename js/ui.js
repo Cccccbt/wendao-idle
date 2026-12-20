@@ -864,7 +864,8 @@ const aff=ELS.map(e=>{const k=(S.st.elKills||{})[e]||0,t=elAffT(e),nx=ELAFF[t];r
 return `<h5 class="mh">后天体质 · 运转一种</h5><p class="tool">没有先天体质也能靠积累炼成。炼成后永久保留，可随时换着运转；先天体质另算，一直生效。</p><div class="hzl">${ids.map(id=>{const t=TIZHIM[id],has=own.includes(id),on=S.body2===id;let p=0;try{p=Math.min(1,HOUTZ[id].p(S))}catch(e){}
 return `<button class="hz ${on?'on':''} ${has?'':'lk'}" ${has?`data-body2="${on?'':id}"`:'disabled'}><span><b style="color:${t.c}">${t.n}</b>${on?' <i>运转中</i>':''}<small>${t.d}</small>${has?'':`<small class="hzc">${HOUTZ[id].d}</small><span class="hzb"><span style="width:${Math.round(p*100)}%"></span></span>`}</span><em>${has?(on?'停下':'运转'):Math.floor(p*100)+'%'}</em></button>`}).join('')}</div>
 <h5 class="mh">五行亲和</h5><div class="zrow">${aff}</div><p class="tool">用某系招式斩妖越多，该系伤害越高：${ELAFF.join(' / ')} 只各 +4%。没有这系灵根也能靠它补上差距。</p>`}
-const bodyDesc=()=>S.body?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c};font-size:16px">${TIZHIM[S.body].n}</span></div><p>${TIZHIM[S.body].d}</p>`:'<div class="rres"><b>凡体</b></div><p>没有特殊体质，一切全凭后天修行。</p>';
+const bodyDesc=()=>bodyDesc0()+(body2On()?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body2].c};color:${TIZHIM[S.body2].c};font-size:16px">${TIZHIM[S.body2].n}</span><small class="tool"> 后天 · 运转中</small></div><p>${TIZHIM[S.body2].d}</p>`:'');
+const bodyDesc0=()=>S.body?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c};font-size:16px">${TIZHIM[S.body].n}</span></div><p>${TIZHIM[S.body].d}</p>`:''+(body2On()?'':'<div class="rres"><b>凡体</b></div><p>没有先天体质，一切全凭后天修行。</p>');
 /* 测灵碑：玉碑 + 五行灵珠，按掌后灵光自下而上，命中的灵珠依次点亮 */
 const OPOS={土:[120,20],金:[34,96],木:[206,96],水:[198,200],火:[42,200]};const PENTA=ELS.map(e=>[e,...OPOS[e]]);
 function steleSvg(lit){const on=e=>lit&&hasEl(e),col=e=>(S.mut||{})[e]&&!isHundun()?MUT[e].c:ELC[e];
