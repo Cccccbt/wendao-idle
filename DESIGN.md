@@ -122,3 +122,8 @@
 - 炼制跨技艺：工具类在炼器，书笔类在制符，盘图类在布阵；材料为多门技艺顶级产出 + 混沌锭，单件、不吃双倍。
 - 效果：留在储物袋即生效（recalc SRC「至宝」），不可出售、不进委托自动卖。技艺页 skillHead 下 `zbLine` 显示进度。
 - 跨世：炼成过的至宝记入 S.meta.zt，转世时补回图谱，至宝本身需重炼。
+
+## 妖兽研究（v0.65）
+- 数据：S.meta.res[monId] 跨世累计斩杀（首次载入从 S.kills 补）。层数阈值 REST/RESTB，名称 RESN，说明 RESD（data.js）。宗门战敌人 RESX 不计。
+- core.js：resLv/resB/resKill/resDone。resB 给对该妖兽的 dmg/red/drop/sp(专属材料)/rare(丹方器谱功法遗藏倍率)/tame。圆满计数进 recalc SRC「妖兽研究」（mobDmg 1%/只、bossDmg 2%/只）。
+- 信息门槛：初识前隐藏技能/机制（神识 40 可看破），识性前掉率显示 ?%。UI：monCard 的 resTag，图鉴妖兽录 data-res → resModal。
