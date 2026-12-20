@@ -59,7 +59,7 @@ const spellSlots=()=>2+S.bt;
 const layerOf=x=>{x=x||0;let l=0;while(l<9&&x>=LAYERXP[l+1])l++;return l};
 const splLv=id=>{const x=S.shm[id]||0;let l=0;while(l<9&&x>=MOVEXP[l+1])l++;return l};
 const kindN=x=>x.k==='wu'?'武技':'法术';
-function learnSpell(id,msg){const x=SPLM[id];if(!x||S.spl.includes(id))return false;S.spl.push(id);log(msg||`习得${kindN(x)}「${x.n}」`,'good');force=true;if(!gains)FX.push({k:'insight'});
+function learnSpell(id,msg){const x=SPLM[id];if(!x||S.spl.includes(id))return false;S.spl.push(id);log(msg||`习得${kindN(x)}「${x.n}」`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()});
 const n=spellSlots();for(let k=0;k<n;k++)if(!S.spells[k]){S.spells[k]=id;break}return true}
 function checkSpells(){SPL.forEach(x=>{if(S.spl.includes(x.id))return;if(x.src==='start')S.spl.push(x.id);else if(x.src==='skill'&&L(x.sk)>=x.lv&&(!SK[x.sk].req||S.bt>=SK[x.sk].req))learnSpell(x.id,`你在${SK[x.sk].n}中悟出了${kindN(x)}「${x.n}」！`)})}
 function bookDrop(x,why){if(S.spl.includes(x.id)||has('mj_'+x.id))return;add('mj_'+x.id,1);log(`${why}：《${x.n}》玉简！去储物袋参悟。`,'good');force=true}
@@ -67,7 +67,7 @@ const bookReq=x=>x.k==='wu'?L('ti'):L('fa');
 function canwu(id){const x=SPLM[id];if(!x||S.spl.includes(id)||!has('mj_'+id))return '';if(bookReq(x)<x.need)return `需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级`;return 'ok'}
 function canwuDo(id){if(canwu(id)!=='ok')return;const x=SPLM[id];add('mj_'+id,-1);learnSpell(id,`参悟《${x.n}》，学会${kindN(x)}「${x.n}」！`)}
 /* 九层圆满：基础招式进化，栏位里自动换成进阶版 */
-function evoMove(id){const x=SPLM[id];if(!x||!x.evo||S.spl.includes(x.evo))return;const y=SPLM[x.evo];S.spl.push(y.id);const i=S.spells.indexOf(id);if(i>=0)S.spells[i]=y.id;log(`「${x.n}」圆满，进化为「${y.n}」！`,'good');force=true;if(!gains)FX.push({k:'insight'})}
+function evoMove(id){const x=SPLM[id];if(!x||!x.evo||S.spl.includes(x.evo))return;const y=SPLM[x.evo];S.spl.push(y.id);const i=S.spells.indexOf(id);if(i>=0)S.spells[i]=y.id;log(`「${x.n}」圆满，进化为「${y.n}」！`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()})}
 const dongMax=()=>(S.dong.g+1)*3;
 const rankIdx=()=>S.sect.rank;
 const curSect=()=>S.sect&&S.sect.id?SECTM[S.sect.id]:null;
@@ -174,6 +174,9 @@ function realmName(){const r=REALMS[S.bt],lv=L('cult'),lo=S.bt?REALMS[S.bt-1].ca
 /* ---------- 日志与物品 ---------- */
 let LOG=Array.isArray(S.logs)?S.logs.slice(0,30):[],dirty=true,force=true,gains=null,capLogged=false;
 const FX=[];
+/* 「顿悟」提示改成直接写出得到了什么：取刚写进札记的那句里的名字 */
+function insT(){const m=(LOG[0]&&LOG[0].m)||'',ns=[...m.matchAll(/[「《]([^」》]+)[」》]/g)].map(x=>x[0]);const last=ns[ns.length-1]||'';
+const v=/进化为/.test(m)?'进化':/进阶为/.test(m)?'进阶':/炼成体质/.test(m)?'炼成':/成就达成/.test(m)?'成就':/灵兽/.test(m)?'收服':/觉醒|异变/.test(m)?'觉醒':'习得';return last?v+' '+last:'有所得'}
 function log(m,cls=''){if(gains&&cls!=='up'&&cls!=='good')return;LOG.unshift({m,cls});if(LOG.length>40)LOG.length=40;dirty=true}
 function add(id,n){
 
@@ -293,7 +296,7 @@ function shaAuto(){const M=S.shaM;if(!M||M.mode!=='auto'||S.dgRun)return;const c
 if(S.act&&S.act.sk==='combat'&&shaR()*100>=M.hi&&!canDo(ALLACT[cv])){S.shaRet=S.act.id;start(cv);if(!gains)log(`煞气 ${Math.round(shaR()*100)}%，自动转去${ALLACT[cv].n}`,'')}
 else if(S.act&&S.act.id===cv&&S.shaRet&&shaR()*100<=M.lo){const r=S.shaRet;S.shaRet=null;fight(r);if(!gains)log('煞气已化去，回去斩妖','')}}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
-function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight'});if(!gains)gfOffer(id)}
+function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()});if(!gains)gfOffer(id)}
 /* 新功法：对应槽位空着就问一句要不要装上（有弹窗开着就等它关掉） */
 function gfOffer(id,tries=0){const g=GFM[id],arr=S.gfe[g.slot];if(!arr||gfEquipped().includes(id))return;const ix=arr.indexOf(null);if(ix<0)return;
 if(!$('#modal').hidden){if(tries<240)setTimeout(()=>gfOffer(id,tries+1),500);return}
@@ -420,7 +423,7 @@ let HITCAT='',HITSP=null;
 const spCdOf=sid=>{const sp=SPLM[sid],lv=splLv(sid),wu=sp.k==='wu',cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(1-(B.cdr||0));return sp.cd*(wu?1:cdx)*(lv>=3?.9:1)*(!wu&&faIdx()>=4?.9:1)};
 const bsLine=root=>{const o=[];let id=root;while(id){o.push(id);id=SPLM[id]&&SPLM[id].evo}return o};
 const elAffT=e=>ELAFF.filter(x=>((S.st.elKills||{})[e]||0)>=x).length;
-function bodyCheck(){S.bodies=S.bodies||[];for(const id in HOUTZ){if(S.bodies.includes(id)||id===S.body)continue;let p=0;try{p=HOUTZ[id].p(S)}catch(e){}if(p>=1){S.bodies.push(id);const t=TIZHIM[id];log(`后天炼成体质「${t.n}」：${t.d}。${S.body2?'可在灵根与体质里换着运转':'已自动运转'}`,'good');if(!S.body2)S.body2=id;recalc();force=true;if(!gains)FX.push({k:'insight'})}}}
+function bodyCheck(){S.bodies=S.bodies||[];for(const id in HOUTZ){if(S.bodies.includes(id)||id===S.body)continue;let p=0;try{p=HOUTZ[id].p(S)}catch(e){}if(p>=1){S.bodies.push(id);const t=TIZHIM[id];log(`后天炼成体质「${t.n}」：${t.d}。${S.body2?'可在灵根与体质里换着运转':'已自动运转'}`,'good');if(!S.body2)S.body2=id;recalc();force=true;if(!gains)FX.push({k:'insight',t:insT()})}}}
 const body2On=()=>S.body2&&S.body2!==S.body&&(S.bodies||[]).includes(S.body2)&&TIZHIM[S.body2]&&(!TIZHIM[S.body2].demon||S.demon)?S.body2:null;
 function bossBreak(why){const b=C.bm;if(!b||!b.cast)return;b.cast=null;b.t=0;C.stun=Math.max(C.stun||0,1);S.st.interrupt=(S.st.interrupt||0)+1;ft('打断！'+(why||''),'#ffe07a');if(!gains)log(`打断了${C.mon.n}的蓄力`,'')}
 /* 首领机制：返回 true 表示正在蓄力，本帧不普通出手 */
@@ -435,7 +438,7 @@ if(b.t>=(b.nc?M.every:M.first)&&C.frozen<=0&&C.stun<=0){b.nc++;b.cast={t:0,d:0};
 return false}
 const bsLv=id=>{const x=(S.bsm||{})[id]||0;let l=0;while(l<9&&x>=BSXP[l+1])l++;return l};
 const bsIv=b=>b.iv*(bsLv(b.id)>=3?.95:1);
-function bsGain(b){S.bsm=S.bsm||{};const l0=bsLv(b.id);S.bsm[b.id]=(S.bsm[b.id]||0)+1;const l=bsLv(b.id);if(l>l0){if(!gains&&l<9)log(`「${b.n}」熟练到${LAYERN[l]}`,'');if(l>=9&&b.evo&&!S.bsl.includes(b.evo)){const a=BSM[b.evo];S.bsl.push(a.id);if(S.bs===b.id)S.bs=a.id;if(S.bs2===b.id&&!bsCost(a)&&!a.hpc)S.bs2=a.id;log(`基础战法「${b.n}」九层圆满，进阶为「${a.n}」！${a.d}`,'good');force=true;if(!gains)FX.push({k:'insight'})}}}
+function bsGain(b){S.bsm=S.bsm||{};const l0=bsLv(b.id);S.bsm[b.id]=(S.bsm[b.id]||0)+1;const l=bsLv(b.id);if(l>l0){if(!gains&&l<9)log(`「${b.n}」熟练到${LAYERN[l]}`,'');if(l>=9&&b.evo&&!S.bsl.includes(b.evo)){const a=BSM[b.evo];S.bsl.push(a.id);if(S.bs===b.id)S.bs=a.id;if(S.bs2===b.id&&!bsCost(a)&&!a.hpc)S.bs2=a.id;log(`基础战法「${b.n}」九层圆满，进阶为「${a.n}」！${a.d}`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()})}}}
 const bsHas=id=>id==='pugong'||(S.bsl||[]).includes(id);
 function bsCheck(){S.bsl=S.bsl||['pugong'];const st=S.st,ok={jifeng:()=>(st.swingW||0)>=300,pojunj:()=>(st.swingW||0)>=1000&&L('ti')>=25,cangfeng:()=>(inSect()&&S.sect.id==='tj')||(st.jyz||0)>=50,b_yujian:()=>L('shen')>=30,hanshan:()=>L('ti')>=20,lingdan:()=>L('fa')>=15,shixue:()=>S.demon,b_leiji:()=>S.spl.includes('zhangxin')};
 for(const b of BASIC){if(S.bsl.includes(b.id)||b.adv)continue;let g=ok[b.id]?ok[b.id]():false;if(b.line){const ln=bsLine(b.line);if(ln.slice(1).some(x=>S.spl.includes(x))||(S.spl.includes(b.line)&&splLv(b.line)>=3))g=true}
@@ -1096,7 +1099,7 @@ const ACH=[
 ['道途','dao3','道果三枚','证得 3 枚道果',()=>S.dao.length>=3,10000],['道途','demon','堕入魔道','踏入魔道',()=>S.demon||!!S.meta.mo,5000],['道途','gf10','博览群书','参悟 10 部功法',()=>S.gf.length>=10,6000]];
 const achN=()=>Object.keys(S.meta.ach).length;
 function achBonus(){if(typeof S==='undefined'||!S.meta||!S.meta.ach)return {};return {xp_all:Math.floor(achN()/5)*.01}}
-function checkAch(){bsCheck();bodyCheck();let got=false;ACH.forEach(([g,id,n,d,f,r])=>{if(S.meta.ach[id])return;let ok=false;try{ok=f()}catch(e){}if(ok){S.meta.ach[id]=Date.now();log(`成就达成「${n}」：${d}。获得称号「${n}」`,'good');got=true;if(!gains)FX.push({k:'insight'})}});if(got){recalc();force=true}}
+function checkAch(){bsCheck();bodyCheck();let got=false;ACH.forEach(([g,id,n,d,f,r])=>{if(S.meta.ach[id])return;let ok=false;try{ok=f()}catch(e){}if(ok){S.meta.ach[id]=Date.now();log(`成就达成「${n}」：${d}。获得称号「${n}」`,'good');got=true;if(!gains)FX.push({k:'insight',t:insT()})}});if(got){recalc();force=true}}
 /* ================= 配置方案 ================= */
 function presetSave(i){S.presets[i]={n:(S.presets[i]&&S.presets[i].n)||`方案 ${i+1}`,spells:[...S.spells],eq:{...S.eq},gfe:JSON.parse(JSON.stringify(S.gfe)),fuA:S.fuA,fuD:S.fuD,food:S.food,mpFood:S.mpFood,beasts:S.beasts.filter(b=>b.role==='fight').map(b=>b.u),pups:S.pups.filter(p=>p.fight).map(p=>p.u),bs:S.bs,bs2:S.bs2,mpStrat:S.mpStrat};log(`已保存到「${S.presets[i].n}」`,'')}
 function presetLoad(i){const P=S.presets[i];if(!P)return;if(P.bs)S.bs=bsHas(P.bs)?P.bs:'pugong';if(P.bs2!==undefined)S.bs2=P.bs2&&bsHas(P.bs2)?P.bs2:null;if(P.mpStrat)S.mpStrat=P.mpStrat;S.spells=P.spells.map(id=>S.spl.includes(id)?id:null);
@@ -1127,4 +1130,4 @@ const PETTXT={herb:'草丛里窜出一条碧鳞小蟒，绕着你的药篓不肯
 const petChance=sk=>1/2500*(1+L(sk)/40);
 function petRoll(sk){const sp=PETSK[sk];if(!sp||(S.pets||{})[sk])return;if(Math.random()>=petChance(sk))return;
 S.pets=S.pets||{};if(S.beasts.length>=beastCap()){log(`${PETTXT[sk]}……可惜灵兽园已满，它跑了。`,'warn');return}
-S.pets[sk]=1;addBeast(sp);log(`奇遇！${PETTXT[sk]}。获得灵兽「${MONM[sp].n}」！`,'good');force=true;if(!gains)FX.push({k:'insight'})}
+S.pets[sk]=1;addBeast(sp);log(`奇遇！${PETTXT[sk]}。获得灵兽「${MONM[sp].n}」！`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()})}

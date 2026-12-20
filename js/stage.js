@@ -313,7 +313,7 @@ else if(f.k==='txt'&&stScene!=='combat')spawnText(320,52,f.v,f.c,'big');
 else if(f.k==='item')spawnItem(f.id,380,110);
 else if(f.k==='harvest'&&stScene==='farm'){burst(320,160,'#7fcf7a',12);spawnItem(f.id,320,150)}
 else if(f.k==='burn'&&stScene==='alch'){burst(320,90,'#333',16);spawnText(320,70,'炸炉','#ccc')}
-else if(f.k==='insight')spawnText(320,60,'顿悟','#f2b632');
+else if(f.k==='insight')spawnText(320,60,f.t||'有所得','#f2b632');
 else if(stScene==='combat'){
 if(f.k==='dmg'){if(f.who==='m'){if(f.crit&&f.v){spawnText(440,74,'暴击 -'+f.v,'#ff6a3a','big');burst(440,130,'#ff6a3a',12);if(!reduce){st.style.transform='translate(-4px,2px)';setTimeout(()=>st.style.transform='',110)}}else spawnText(440,80,f.v?'-'+f.v:'闪避','#ffd23a');if(f.v){burst(440,130,'#ffd23a',5);flashMon(reduce)}}else{spawnText(200,80,f.v?'-'+f.v:'闪避','#ff8a8a');if(f.v){st.style.transform='translate(3px,-2px)';setTimeout(()=>st.style.transform='',90)}}}
 else if(f.k==='spell'){const col=f.wu?'#ffe07a':ELHEX[f.el]||'#fff',d=playSpell(f.id,f.wu?'#ffe07a':null);if(SPLM[f.id]&&SPLM[f.id].dodge){spawnText(200,60,f.n,'#bfe8ff');continue}if(f.miss){setTimeout(()=>spawnText(f.bs?470:440,f.bs?84:60,f.bs?'未中':`${f.n} · 未中`,'#9fb8b0'),d);continue}setTimeout(()=>{if(f.bs)spawnText(470,84,`${f.crit?'暴击 ':''}-${f.v}`,f.crit?'#ff6a3a':col,f.crit?'big':'');else spawnText(440,60,`${f.crit?'暴击 · ':''}${f.n} -${f.v}`,f.crit?'#ff6a3a':col,f.crit?'big':'');burst(440,120,col,f.bs?6:10);const mh=document.getElementById('mh');if(mh&&!reduce){mh.style.filter='brightness(1.8)';setTimeout(()=>mh.style.filter='',90)}},d)}
