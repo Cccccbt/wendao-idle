@@ -110,7 +110,7 @@ const WMAP={herb:'spd_herb',wood:'spd_wood',mine:'spd_mine',alch:'spd_alch',forg
 S.beasts.filter(b=>b.role&&b.role.startsWith('work')).forEach(b=>{const w=MONM[b.sp].work||{};for(const k in w)if(WMAP[k])ad({[WMAP[k]]:w[k]*(1+b.tier*.5)})});
 const mt=S.beasts.find(b=>b.role==='mount');if(mt)ad({mount:1+mt.tier*.25});
 SRC='丹药';if(S.buffs.juling>0)ad({xp_cult:.25,xp_ti:.25});
-if(S.buffs.shenxing>0)ad({spd_herb:.25,spd_wood:.25,spd_mine:.25});
+if(S.buffs.shenxing>0)ad({spd_herb:.25,spd_wood:.25,spd_mine:.25});for(const k in BUFFB)if(S.buffs[k]>0)ad(BUFFB[k]);
 }
 const poolMax=sk=>Math.max(1,sk==='farm'?Object.keys(CROPS).length:(ACT[sk]||[]).length)*900;
 const poolPct=sk=>clamp((S.pool[sk]||0)/poolMax(sk),0,1);
@@ -218,7 +218,9 @@ log(`★ ${m.n}遗下妖宝「${gName(g)}」！`,'good');if(!gains){FX.push({k:'
 for(const id in GEAR){const G=GEAR[id];if(GEARV[id])continue;if(G.sect)GEARV[id]=5000;else if(G.rw===1)GEARV[id]=30000;else if(G.rw===2)GEARV[id]=200000}
 function puGet(id,why){if(has(id))return;add(id,1);log(`${why}，得「${ITEMS[id].n}」！炼器里可以${id==='pu_renwang'?'铸人王剑':'合铸'+ITEMS[id].n.replace('谱','')}了`,'good');if(!gains)modal(`<h3>器谱 · ${ITEMS[id].n}</h3><p>${why}。</p><p class="tool">${ITEMS[id].d}</p>`);force=true}
 function puRoll(id,p,why){if(has(id))return;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;if(Math.random()<p||S.pity[id]>=Math.ceil(2.5/p)){S.pity[id]=0;puGet(id,why)}}
-function spDrop(m){GF.filter(g=>g.src==='boss'&&g.boss===m.id&&!S.gf.includes(g.id)).forEach(g=>{S.pity=S.pity||{};const k='gf_'+g.id;S.pity[k]=(S.pity[k]||0)+1;if(Math.random()<g.bp||S.pity[k]>=Math.ceil(2.5/g.bp)){S.pity[k]=0;learnGf(g.id,`${m.n}身死，遗藏中有一卷《${g.n}》，你参悟了它！`)}});if(PUDROP[m.id])puRoll(PUDROP[m.id][0],PUDROP[m.id][1],`${m.n}身死，遗下一卷剑谱`);const x=SPMAT[m.id];if(!x)return;const [id,p]=x;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;
+function dfGet(id,why){if(id==='dfroll'){const miss=DFROLL.filter(x=>!has(x));if(!miss.length)return;id=pick(miss);why='开炉时丹火忽现异象，你从中悟出一张丹方'}if(has(id))return;add(id,1);log(`${why}，得「${ITEMS[id].n}」！炼丹里可以炼${ITEMS[id].n.replace('丹方','')}了`,'good');if(!gains){FX.push({k:'insight',t:'得 「'+ITEMS[id].n+'」'})}force=true}
+function dfRoll(id,p,why){if(has(id))return;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;if(Math.random()<p||S.pity[id]>=Math.ceil(2.5/p)){S.pity[id]=0;dfGet(id,why)}}
+function spDrop(m){if(DFDROP[m.id])dfRoll(DFDROP[m.id][0],DFDROP[m.id][1],`${m.n}的精血里凝着一卷丹方`);GF.filter(g=>g.src==='boss'&&g.boss===m.id&&!S.gf.includes(g.id)).forEach(g=>{S.pity=S.pity||{};const k='gf_'+g.id;S.pity[k]=(S.pity[k]||0)+1;if(Math.random()<g.bp||S.pity[k]>=Math.ceil(2.5/g.bp)){S.pity[k]=0;learnGf(g.id,`${m.n}身死，遗藏中有一卷《${g.n}》，你参悟了它！`)}});if(PUDROP[m.id])puRoll(PUDROP[m.id][0],PUDROP[m.id][1],`${m.n}身死，遗下一卷剑谱`);const x=SPMAT[m.id];if(!x)return;const [id,p]=x;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;
 if(Math.random()<p*(1+(B.drop||0))||S.pity[id]>=Math.ceil(2.5/p)){S.pity[id]=0;add(id,1);S.loot=S.loot||{g:0,n:0,it:{}};S.loot.it[id]=(S.loot.it[id]||0)+1;if(!gains){FX.push({k:'item',id});log(`${m.n}遗下${ITEMS[id].n}`,'good')}}}
 const pityLeft=mid=>{const x=SPMAT[mid];if(!x)return 0;return Math.max(0,Math.ceil(2.5/x[1])-((S.pity||{})[x[0]]||0))};
 /* 人王剑配方：gin 里的飞剑从法宝囊里取闲置的（品质最低的先用） */
@@ -252,7 +254,7 @@ const dfOn=()=>inSect()&&S.sect.id==='dd'&&S.sect.rank>=1;
 const dfLv=id=>{const p=(S.dfy||{})[id]||0;let l=0;while(l<DFT.length&&p>=DFT[l])l++;return l};
 const dfE=a=>a&&a.sk==='alch'&&S.dfy&&S.dfy[a.id]&&(dfOn()||S.dfKeep)?DFE[dfLv(a.id)]:DFE[0];
 function dfGain(a,n,W){if(!dfOn()||!a||a.sk!=='alch')return;S.dfy=S.dfy||{};const l0=dfLv(a.id);S.dfy[a.id]=(S.dfy[a.id]||0)+n*(W?.5:1);const l1=dfLv(a.id);if(l1>l0&&!gains)log(`丹方参悟：「${actName(a)}」达到「${DFN[l1]}」`,'good')}
-function complete(a,w){if(a.sk==='alch'&&Math.random()<.0008)tryAwaken('火');
+function complete(a,w){if(a.sk==='alch'&&Math.random()<.0008)tryAwaken('火');if(a.sk==='alch'&&L('alch')>=15){const miss=DFROLL.filter(x=>!has(x));if(miss.length)dfRoll('dfroll',.005,'')}if(a.sk==='yushou'&&!has('df_lingshou')&&Math.random()<.003)dfGet('df_lingshou','你在御兽时从老兽师那里讨来一卷丹方');
 const W=!!w;
 if(a.blood||a.huasha){const need=shaMax()*.05;if(S.sha<need){if(!W){if(S.shaRet){const r=S.shaRet;S.shaRet=null;fight(r)}else{log(`煞气不足，无法${a.n}`,'warn');stop()}}return false}S.sha-=need;{const st=shaSt();recalc()}gainXp('cult',shaXp(a)*(W?.5:1));if(a.huasha)gainXp('shen',shaXp(a)*.6*(W?.5:1));S.mast[a.id]=(S.mast[a.id]||0)+1;if(!W)FX.push({k:'done',sk:'cult'});return true}
 if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');S.queue.length?nextInQueue():stop()}else w.job=null;return false}
@@ -303,6 +305,11 @@ if(!$('#modal').hidden){if(tries<240)setTimeout(()=>gfOffer(id,tries+1),500);ret
 modal(`<h3>习得《${g.n}》</h3><p>你的${SLOTN[g.slot]}槽还空着，现在装上吗？</p><ul class="tl"><li>${fxText(g.a)}</li><li>常驻：${fxText(g.p)}</li></ul><p class="tool">以后可以在「功法」页或斗法配置里更换。</p>`,()=>{if(S.gfe[g.slot][ix]==null)setSlot('gf:'+g.slot,ix,id);force=dirty=true},'装上','以后再说')}
 function useItem(id){
 const it=ITEMS[id];if(!it||!has(id))return;
+if(it.use==='gfxp'){const eq=gfEquipped();if(!eq.length){log('没有运转中的功法，服了也白服。','warn');return}add(id,-1);eq.forEach(g=>S.gfm[g]=(S.gfm[g]||0)+80);recalc();log(`服下${it.n}，${eq.map(g=>'《'+GFM[g].n+'》').join('、')}各增 80 熟练`,'good');return}
+if(it.use==='mvxp'){add(id,-1);const sp=S.spells.slice(0,spellSlots()).filter(x=>x&&S.spl.includes(x));sp.forEach(x=>{S.shm[x]=(S.shm[x]||0)+20;if(splLv(x)>=9&&SPLM[x].evo)evoMove(x)});const b=BSM[S.bs]||BSM.pugong;S.bsm=S.bsm||{};S.bsm[b.id]=(S.bsm[b.id]||0)+149;bsGain(b);log(`服下${it.n}：招式各增 20 熟练，${b.n}增 150 熟练`,'good');force=true;return}
+if(it.use==='tixp'){add(id,-1);const l=L('ti');gainXp('ti',Math.round((XPT[Math.min(l+1,XPT.length-1)]-XPT[l])*it.tx));log(`服下${it.n}，气血翻涌，炼体大进`,'good');return}
+if(it.use==='beastxp'){const fb=S.beasts.filter(b=>b.role==='fight');if(!fb.length){log('没有出战的灵兽。','warn');return}add(id,-1);fb.forEach(b=>beastXp(b,300));log(`喂下${it.n}，出战灵兽各得 300 经验`,'good');return}
+if(it.use==='elaff'){add(id,-1);S.st.elKills=S.st.elKills||{};S.st.elKills[it.el]=(S.st.elKills[it.el]||0)+150;recalc();checkAch();log(`服下${it.n}，${it.el}系亲和 +150（第 ${elAffT(it.el)} 档）`,'good');return}
 if(it.use==='buff'){add(id,-1);S.buffs[it.bf]=(S.buffs[it.bf]||0)+it.sec;recalc();log(`使用了${it.n}`,'good')}
 else if(it.use==='xuesha'){if(!S.demon){log('正道修士服不得血煞丹','warn');return}add(id,-1);addSha(40);gainXp('cult',realmSpan()*.02);log('血煞丹入腹，煞气翻涌，修为暴涨','good')}
 else if(it.use==='gaiming'){add(id,-1);S.karma=Math.min(0,(S.karma||0)+3)+Math.max(0,S.karma||0);log('逆天改命，恶业消去三分','good')}
