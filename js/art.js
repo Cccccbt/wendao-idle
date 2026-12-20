@@ -99,7 +99,7 @@ kick:c=>`<path d="M8 4h6l2 14 10 4v5H9z" fill="${c}"/><path d="M27 12q2 6-2 10" 
 step:c=>`<ellipse cx="11" cy="22" rx="4" ry="6" fill="${c}"/><ellipse cx="21" cy="11" rx="4" ry="6" fill="${c}" opacity=".6"/><path d="M4 8h6M2 13h5" stroke="${c}" stroke-width="2" opacity=".5"/>`,
 claw:c=>`<path d="M7 6q4 10 2 22M14 4q4 12 2 24M21 6q4 10 2 22" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`};
 const WUC='#e8b06a';
-function moveIcon(x){const t=(typeof SPLFX!=='undefined'&&SPLFX[x.id])||(x.k==='wu'?'fist':'ball');const c=x.k==='wu'?WUC:(ELC[x.el]||'#c890ff');return `<svg viewBox="0 0 32 32" class="mvi">${(MVG[t]||MVG.ball)(c)}</svg>`}
+function moveIcon(x){const t=x.ic||({qslash:'slash',heavy:'slash',fsword:'sword'})[x.fx]||(typeof SPLFX!=='undefined'&&SPLFX[x.id])||(x.k==='wu'?'fist':'ball');const c=x.k==='wu'?WUC:(ELC[x.el]||'#c890ff');return `<svg viewBox="0 0 32 32" class="mvi">${(MVG[t]||MVG.ball)(c)}</svg>`}
 /* 功法图标：卷轴 + 首字，按主修/辅修/身法配色 */
 const GFC={main:'#f2b632',aux:'#7fb8f0',move:'#7fcf7a'};
 function gfIcon(g){const c=GFC[g.slot]||'#c890ff';return `<svg viewBox="0 0 32 32" class="mvi"><rect x="7" y="4" width="18" height="24" rx="2" fill="#f3ead2"/><rect x="5" y="3" width="22" height="4" rx="2" fill="${c}"/><rect x="5" y="25" width="22" height="4" rx="2" fill="${c}"/><text x="16" y="21" text-anchor="middle" font-size="12" fill="#2a1a10" font-family="Ma Shan Zheng,Noto Serif SC,serif">${g.n[0]}</text></svg>`}
