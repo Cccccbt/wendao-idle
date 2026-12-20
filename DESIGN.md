@@ -132,3 +132,8 @@
 - S.track：最多 3 个动作 id（core.js trackOn/trackInfo/trackPlan）；complete 时若在追踪中则移除。planItems(list) 是从 mkPlan 抽出的通用排产（三层递归），收购单和追踪共用。
 - UI：render 在每页 guideBar 后插 trackPanel()（S.meta.tkopen 控制展开缺料）；goalModal 里有「追踪这个配方」按钮（data-tk）；gearSrc/itemSrc 给出来源跳转。
 - 图鉴：人界总收集 = 各项完成率平均；人王剑合成树按 S.meta.codex.items['g_'+飞剑] 计，合剑名在得器谱前显示 ？？？剑。
+
+## 神识与炼体阶段（v0.67）
+- data.js STG.ti/STG.shen 各六关（等级、材料、加成），动作 id stg_ti0..5 / stg_shen0..5（self:1，分类「关隘」）。S.stg={ti,shen}。
+- bodyIdx() 改为 S.stg.ti（气血 +30/关、战意 +20/关、寿元 +15/关），BODY 名称同步为凡体+六关。旧存档在 recalc 里按旧阈值 10/25/40/60/80 补关。
+- 神念分身：avCap() = 2 + (S.stg.shen>=6)。UI：TOPS.ti / TOPS.shen 用 stgHead(k)。
