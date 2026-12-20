@@ -511,6 +511,7 @@ if(M.cn&&(!M.p3||b.ph>=3)){if(b.cast){b.cast.t+=dt;if(b.cast.t>=M.cast){b.cast=n
 if(b.t>=(b.nc?M.every:M.first)&&C.frozen<=0&&C.stun<=0){b.nc++;b.cast={t:0,d:0};ft('蓄力：'+M.cn,'#ff8a8a');return true}}
 return false}
 const bsLv=id=>{const x=(S.bsm||{})[id]||0;let l=0;while(l<9&&x>=BSXP[l+1])l++;return l};
+/* 妖兽出手条推进速度：寒气减速、首领狂暴加速（界面插值也用它） */const monRate=m=>(1-.04*(C.chill||0))*(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage?1.3:1);
 const bsIv=b=>b.iv*(bsLv(b.id)>=3?.95:1);
 function bsGain(b){S.bsm=S.bsm||{};const l0=bsLv(b.id);S.bsm[b.id]=(S.bsm[b.id]||0)+mstM();const l=bsLv(b.id);if(l>l0){if(!gains&&l<9)log(`「${b.n}」熟练到${LAYERN[l]}`,'');if(l>=9&&b.evo&&!S.bsl.includes(b.evo)){const a=BSM[b.evo];S.bsl.push(a.id);if(S.bs===b.id)S.bs=a.id;if(S.bs2===b.id&&!bsCost(a)&&!a.hpc)S.bs2=a.id;log(`基础战法「${b.n}」九层圆满，进阶为「${a.n}」！${a.d}`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()})}}}
 const bsHas=id=>id==='pugong'||(S.bsl||[]).includes(id);
@@ -632,7 +633,7 @@ const wp=S.pups.filter(p=>p.fight);if(wp.length){C.kt+=dt;if(C.kt>=3){C.kt=0;wp.
 if(C.mhp<=0){win(m);return}
 // 妖兽出手
 /* 控制结束后有一段抗性，不能连锁控死；首领抗性更久 */if(C.frozen>0){C.frozen-=dt;if(C.frozen<=0)C.ccImm=m.boss?3:2}else if(C.stun>0){C.stun-=dt;if(C.stun<=0)C.ccImm=m.boss?3:2}else{if(C.ccImm>0)C.ccImm-=dt;
-if(!bossTick(m,dt))C.mt+=dt*(1-.04*(C.chill||0))*(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage?1.3:1);if(m.mech==='summon'){C.sumT+=dt;if(C.sumT>=8){C.sumT=0;monHit(m,.5,'召唤')}}
+if(!bossTick(m,dt))C.mt+=dt*monRate(m);if(m.mech==='summon'){C.sumT+=dt;if(C.sumT>=8){C.sumT=0;monHit(m,.5,'召唤')}}
 if(C.mt>=m.spd){C.mt-=m.spd;monHit(m,1)}}
 }
 function monHit(m,mult,tag){
