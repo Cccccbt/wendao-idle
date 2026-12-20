@@ -143,6 +143,11 @@
 - 万魂幡：S.wh={n 魂数, sp 收过的妖兽}；whOn=入魔且武器是噬魂幡 hunfan。win→whKill。WHT 100/500/2000/6000/15000，千魂幡起全局计时器 WHH 每 4 秒魂影（hitMon shen，吸血 .1）。
 - 待做：正道功德线（宗门治理、斩妖除魔积累）可作为魔道的对应。
 
+## 跨世挑战（v0.80，P3 第 4 项）
+- CHAL 十二项，meta.chal 记达成时间；asc 类在 rebirth 开头 chalAsc() 结算（需化神），col 类 checkAch 里 chalCol()。recalc SRC「跨世挑战」永久加成。
+- 本世行为记在 S.st：joined（joinSect）、mo（becomeDemon）、pill（useItem 丹药类、eat、drinkMp、服丹修炼动作、破境丹）、faUse（法术施放、法术战法）。freshLife 的 st 带 chalV:1；旧存档 mend 时若已玩过 10 分钟以上，本世按已破戒处理，避免白送。
+- 默认招式栏有火球术，纯体修要自己先卸下——挑战本意如此。
+
 ## 道心天赋扩展（v0.79，P3 第 3 项）
 - PERKS 新增 dinggen / dingti / chongxiu / xingti。meta.bestLv 记历世各技艺最高等级，meta.bodyHad 记有过的先天体质（飞升时结算）。
 - 定向灵根/宿世体质存为本世 S.fixGen / S.fixTi，fateFix() 在转世、测灵根（palm）、测体质（bodyroll）后都套用，保证重测不会丢。

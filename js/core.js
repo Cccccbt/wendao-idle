@@ -20,13 +20,13 @@ dong:{g:0,b:{jingshi:0,danfang:0,qishi:0,fushi:0,zhentai:0,tian:0,shouyuan:0,kui
 sect:{id:null,ex:[],cd:0,rank:0,contrib:0,ctotal:0,master:null,q:[],left:false,own:false,mission:0,passiveT:0,bijiT:0,faction:0},
 age:16,yanshou:0,dun:0,clue:false,dead:false,
 dgc:{clears:{},firsts:{}},dgRun:null,orders:[],ordT:0,time:0,
-st:{kills:0,burns:0,forged:0,tamed:0,pups:0,harvest:0,fuUsed:0,zhenPlaced:0,acts:{},elKills:{},tribLow:0,bigFight:0,refused:0},
+st:{chalV:1,kills:0,burns:0,forged:0,tamed:0,pups:0,harvest:0,fuUsed:0,zhenPlaced:0,acts:{},elKills:{},tribLow:0,bigFight:0,refused:0},
 warned:{},last:Date.now()};
 }
 let S;
 try{const o=JSON.parse(localStorage.getItem(KEY));S=o&&o.v===5?o:null}catch(e){S=null}
 if(!S)S=freshLife(freshMeta());
-(function mend(){try{if(S.shaV2==null){S.shaV2=1;S.sha=(S.sha||0)/100*SHAMAX[Math.min(S.bt||0,4)]*(S.demon?1.5:1)}if(S.meta.ach&&S.meta.ach.dgall&&!DGS.filter(d=>d.id!=='xuehe'&&d.id!=='zudi'&&!d.theme).every(d=>S.dgc&&S.dgc.firsts&&S.dgc.firsts[d.id])){delete S.meta.ach.dgall;if(S.meta.title==='踏遍秘境'||S.meta.title==='dgall')S.meta.title=null}}catch(e){}if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}{const fm=freshMeta();if(S.meta)for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(S.meta)for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k]}const f=freshLife(S.meta||freshMeta());for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});})();
+(function mend(){try{if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;if(S.demon||S.meta.mo)S.st.mo=1}}if(S.shaV2==null){S.shaV2=1;S.sha=(S.sha||0)/100*SHAMAX[Math.min(S.bt||0,4)]*(S.demon?1.5:1)}if(S.meta.ach&&S.meta.ach.dgall&&!DGS.filter(d=>d.id!=='xuehe'&&d.id!=='zudi'&&!d.theme).every(d=>S.dgc&&S.dgc.firsts&&S.dgc.firsts[d.id])){delete S.meta.ach.dgall;if(S.meta.title==='踏遍秘境'||S.meta.title==='dgall')S.meta.title=null}}catch(e){}if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}{const fm=freshMeta();if(S.meta)for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(S.meta)for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k]}const f=freshLife(S.meta||freshMeta());for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});})();
 const save=()=>{if(NOSAVE)return;S.last=Date.now();S.logs=LOG.slice(0,30);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- 基础取值 ---------- */
@@ -88,7 +88,7 @@ const inSect=()=>{const x=curSect();return !!x&&!S.sect.left&&!!x.demon===!!S.de
 const sectName=()=>S.sect.own&&S.meta.town?S.meta.town.name:inSect()?curSect().n:'宗门';
 function sectReq(x){if(x.demon&&!S.demon)return '只收魔修';if(!x.demon&&S.demon)return '正道宗门不收魔修';if((S.sect.ex||[]).includes(x.id))return '你曾叛出此宗，不再收你';if(S.time<(S.sect.cd||0))return `刚离开宗门，${Math.ceil((S.sect.cd-S.time)/60)} 分钟后才能再拜山`;const r=x.req;if(!r)return '';if(r.sk&&L(r.sk)<r.lv)return `需${SK[r.sk].n} ${r.lv} 级（现 ${L(r.sk)}）`;if(r.k==='kills'&&S.st.kills<r.n)return `需斩妖 ${r.n} 只（现 ${S.st.kills}）`;return ''}
 function sectReqTxt(x){const r=x.req;if(x.demon)return '入魔之人';if(!r)return '无考核';if(r.sk)return `${SK[r.sk].n} ${r.lv} 级`;if(r.k==='kills')return `斩妖 ${r.n} 只`;return ''}
-function joinSect(id){const x=SECTM[id];if(!x||S.bt<1||sectReq(x)||S.sect.own)return;Object.assign(S.sect,{id,rank:0,contrib:0,ctotal:0,master:null,faction:0,left:false,q:[]});while(S.sect.q.length<3)S.sect.q.push(genQuest());recalc();log(`你拜入${x.n}，成为外门弟子。`,'good');force=true}
+function joinSect(id){const x=SECTM[id];if(!x||S.bt<1||sectReq(x)||S.sect.own)return;S.st.joined=1;Object.assign(S.sect,{id,rank:0,contrib:0,ctotal:0,master:null,faction:0,left:false,q:[]});while(S.sect.q.length<3)S.sect.q.push(genQuest());recalc();log(`你拜入${x.n}，成为外门弟子。`,'good');force=true}
 function leaveSect(){const x=curSect();if(!x||S.sect.own)return;S.sect.ex=[...(S.sect.ex||[]),x.id];Object.assign(S.sect,{id:null,rank:0,contrib:0,ctotal:0,master:null,faction:0,q:[],cd:S.time+1800});recalc();log(`你离开了${x.n}，身份与贡献一笔勾销。`,'warn');force=true}
 const hasTown=()=>!!S.meta.town;
 
@@ -115,7 +115,7 @@ SRC='根基品阶';for(const bt in (S.grade||{}))if(GRADE[bt]&&S.grade[bt]>=0)ad
 SRC='法则';if(S.law&&LAWM[S.law])LAWM[S.law].nodes.slice(0,lawPts()).forEach(n=>ad(n.b));
 SRC='灵根';for(const e in (S.mut||{}))if(S.mut[e]&&MUT[e])ad(MUT[e].b);for(const e in (S.rootP||{}))ad({['el_'+e]:.1*S.rootP[e]});
 SRC='体质';if(S.body&&TIZHIM[S.body])ad(TIZHIM[S.body].b);SRC='后天体质';if(S.body2&&S.body2!==S.body&&(S.bodies||[]).includes(S.body2)&&TIZHIM[S.body2]&&(!TIZHIM[S.body2].demon||S.demon))ad(TIZHIM[S.body2].b);SRC='五行亲和';ELS.forEach(e=>{const t=elAffT(e);if(t)ad({['el_'+e]:.04*t})});SRC='灵根';if(isHundun())ad({'el_金':.3,'el_木':.3,'el_水':.3,'el_火':.3,'el_土':.3});
-SRC='宗门';if(S.sect&&S.sect.own&&S.meta.town&&S.meta.town.site==='lei')ad({trib:.03});SRC='灵兽契约';if(sOn('yl'))for(const sp in (S.ylq||{}))if(ylqLv(sp)>=5){const el=MONM[sp]&&MONM[sp].el;if(el)ad({['el_'+el]:.05});ad({beast:.03})}SRC='转世身份';if(S.ident&&IDM[S.ident])ad(IDM[S.ident].b);SRC='洞府聚灵';if(S.lsz&&S.bt>=2)ad({xp_all:LSZB[S.lsz]});SRC='劫后收获';for(const k in (S.tg||{}))if(TGK[k]&&TGK[k].b)ad(TGK[k].b,S.tg[k]);SRC='血炼';if(S.demon){const xs=SLOTS.reduce((a,sl)=>{const g=eqG(sl);return a+(g&&g.xl||0)},0);if(xs)ad({steal:xs*.01})}SRC='万魂幡';if(whOn()){const l=whLv();ad({dmg:.04*Math.min(l,2)+(l>=4?.04:0)+(l>=5?.002*Object.keys(S.wh.sp).length:0),steal:.01*Math.min(l,2)})}SRC='镇宗之宝';{const t=myTown();if(t&&t.zz)ZZB.forEach(z=>{if(t.zz[z.id])ad(z.b)})}SRC='宗门道统';{const t=myTown(),D=t&&DT[t.idea];if(D){const l=dtLv(t);ad(D.pb,l);if(l>=5){const o={...D.t5};delete o.cap;ad(o)}}}SRC='洞府';DONG.forEach(f=>S.dong.b[f.id]=S.dong.b[f.id]||0);const db=S.dong.b;{const gn=Math.min(100,gearSeenN());ad({xp_shen:db.yanghun*.04,xp_ti:db.leichi*.04,trib:db.leichi*.01,hpp:gn*db.cangzhen*.0001,dmg:gn*db.cangzhen*.0001})}{const l=lgLv();if(l>=1){SRC='洞天灵根';LGB.slice(0,l).forEach(b=>ad(b));SRC='洞府'}}ad({xp_cult:db.jingshi*.05,xp_shen:db.jingshi*.05,spd_alch:db.danfang*.05,spd_forge:db.qishi*.05,spd_fu:db.fushi*.05,hp:db.lingquan*25,quality:db.qishi*.1});
+SRC='宗门';if(S.sect&&S.sect.own&&S.meta.town&&S.meta.town.site==='lei')ad({trib:.03});SRC='灵兽契约';if(sOn('yl'))for(const sp in (S.ylq||{}))if(ylqLv(sp)>=5){const el=MONM[sp]&&MONM[sp].el;if(el)ad({['el_'+el]:.05});ad({beast:.03})}SRC='跨世挑战';for(const id in (S.meta.chal||{}))if(CHM[id])ad(CHM[id].b);SRC='转世身份';if(S.ident&&IDM[S.ident])ad(IDM[S.ident].b);SRC='洞府聚灵';if(S.lsz&&S.bt>=2)ad({xp_all:LSZB[S.lsz]});SRC='劫后收获';for(const k in (S.tg||{}))if(TGK[k]&&TGK[k].b)ad(TGK[k].b,S.tg[k]);SRC='血炼';if(S.demon){const xs=SLOTS.reduce((a,sl)=>{const g=eqG(sl);return a+(g&&g.xl||0)},0);if(xs)ad({steal:xs*.01})}SRC='万魂幡';if(whOn()){const l=whLv();ad({dmg:.04*Math.min(l,2)+(l>=4?.04:0)+(l>=5?.002*Object.keys(S.wh.sp).length:0),steal:.01*Math.min(l,2)})}SRC='镇宗之宝';{const t=myTown();if(t&&t.zz)ZZB.forEach(z=>{if(t.zz[z.id])ad(z.b)})}SRC='宗门道统';{const t=myTown(),D=t&&DT[t.idea];if(D){const l=dtLv(t);ad(D.pb,l);if(l>=5){const o={...D.t5};delete o.cap;ad(o)}}}SRC='洞府';DONG.forEach(f=>S.dong.b[f.id]=S.dong.b[f.id]||0);const db=S.dong.b;{const gn=Math.min(100,gearSeenN());ad({xp_shen:db.yanghun*.04,xp_ti:db.leichi*.04,trib:db.leichi*.01,hpp:gn*db.cangzhen*.0001,dmg:gn*db.cangzhen*.0001})}{const l=lgLv();if(l>=1){SRC='洞天灵根';LGB.slice(0,l).forEach(b=>ad(b));SRC='洞府'}}ad({xp_cult:db.jingshi*.05,xp_shen:db.jingshi*.05,spd_alch:db.danfang*.05,spd_forge:db.qishi*.05,spd_fu:db.fushi*.05,hp:db.lingquan*25,quality:db.qishi*.1});
 SRC='妖兽研究';{const r=resDone();ad({mobDmg:r.mob*.01,bossDmg:r.boss*.02})}for(const k in STG){SRC=STGSRC[k];STG[k].slice(0,(S.stg||{})[k]||0).forEach(g=>ad(g.b))}SRC='奇缘';if(S.qyB)ad(S.qyB);SRC='青岚三峰';if(sOn('ql')){let mn=5;for(const k in QLF){const l=qlLv(k);ad(QLF[k].b,l);mn=Math.min(mn,l)}ad({xp_all:.02*mn})}SRC='符文研究';if(sOn('wf'))WFB.slice(0,wfLv()).forEach(b=>ad(b));SRC='至宝';ZBAO.forEach(z=>{if(has(z.id))ad(z.b)});SRC='阵法';S.zl.forEach(z=>ad(ITEMS[z.id].zb));S.zc.forEach(z=>ad(ITEMS[z.id].zb,1+(B.war||0)));
 SRC='精通';for(const sk in SK){const p=poolPct(sk);if(p>=.1)ad({['xp_'+sk]:.05});if(p>=.25)ad({['spd_'+sk]:.05});if(p>=.5)ad({['dbl_'+sk]:.05});if(p>=.95)ad({['xp_'+sk]:.1,['spd_'+sk]:.05})}
 SRC='妖宝';SLOTS.forEach(sl=>{const g=eqG(sl);if(g&&GEAR[g.b].yb)ad(GEAR[g.b].yb)});SRC='法宝特效';SLOTS.forEach(sl=>{const g=eqG(sl);if(g&&GEAR[g.b].fx)ad(GEAR[g.b].fx,1+.1*g.q)});SRC='宗门';if(inSect()){const x=curSect();ad(x.b);if(x.el&&S.root.includes(x.el))ad({xp_all:.03});if(S.sect.master){const m=MASTERS.find(y=>y.id===S.sect.master&&y.sect===x.id);if(m)ad(m.b)}}
@@ -319,7 +319,7 @@ function ylqPt(sp,n){if(!sOn('yl'))return;S.ylq=S.ylq||{};const l0=ylqLv(sp);S.y
 const dfLv=id=>{const p=(S.dfy||{})[id]||0;let l=0;while(l<DFT.length&&p>=DFT[l])l++;return l};
 const dfE=a=>a&&a.sk==='alch'&&S.dfy&&S.dfy[a.id]&&(dfOn()||S.dfKeep)?DFE[dfLv(a.id)]:DFE[0];
 function dfGain(a,n,W){if(!dfOn()||!a||a.sk!=='alch')return;S.dfy=S.dfy||{};const l0=dfLv(a.id);S.dfy[a.id]=(S.dfy[a.id]||0)+n*(W?.5:1);const l1=dfLv(a.id);if(l1>l0&&!gains)log(`丹方参悟：「${actName(a)}」达到「${DFN[l1]}」`,'good')}
-function complete(a,w){if(a.sk==='yushou'&&sOn('yl'))S.beasts.filter(b=>b.role==='fight').forEach(b=>ylqPt(b.sp,3*W0(w)));if(sOn('ql')){const k=['alch','herb'].includes(a.sk)?'dan':a.sk==='forge'?'jian':['zhen','fu','shen'].includes(a.sk)?'zhen':null;if(k)qlPt(k,W0(w))}if(a.sk==='fu'&&a.out)wfPt(W0(w));qyRoll(a);zbRoll(a.sk);zzRoll(a.sk,.0015,1500);lgRoll(a.sk);if(a.sk==='alch'&&Math.random()<.0008)tryAwaken('火');if(a.sk==='alch'&&L('alch')>=15){const miss=DFROLL.filter(x=>!has(x));if(miss.length)dfRoll('dfroll',.005,'')}if(a.sk==='yushou'&&!has('df_lingshou')&&Math.random()<.003)dfGet('df_lingshou','你在御兽时从老兽师那里讨来一卷丹方');
+function complete(a,w){if(a.in&&['cult','ti','shen','fa'].includes(a.sk)&&Object.keys(a.in).some(i=>itCat(i)==='pill'))S.st.pill=1;if(a.sk==='yushou'&&sOn('yl'))S.beasts.filter(b=>b.role==='fight').forEach(b=>ylqPt(b.sp,3*W0(w)));if(sOn('ql')){const k=['alch','herb'].includes(a.sk)?'dan':a.sk==='forge'?'jian':['zhen','fu','shen'].includes(a.sk)?'zhen':null;if(k)qlPt(k,W0(w))}if(a.sk==='fu'&&a.out)wfPt(W0(w));qyRoll(a);zbRoll(a.sk);zzRoll(a.sk,.0015,1500);lgRoll(a.sk);if(a.sk==='alch'&&Math.random()<.0008)tryAwaken('火');if(a.sk==='alch'&&L('alch')>=15){const miss=DFROLL.filter(x=>!has(x));if(miss.length)dfRoll('dfroll',.005,'')}if(a.sk==='yushou'&&!has('df_lingshou')&&Math.random()<.003)dfGet('df_lingshou','你在御兽时从老兽师那里讨来一卷丹方');
 const W=!!w;
 if(a.blood||a.huasha){const need=shaMax()*.05;if(S.sha<need){if(!W){if(S.shaRet){const r=S.shaRet;S.shaRet=null;fight(r)}else{log(`煞气不足，无法${a.n}`,'warn');stop()}}return false}S.sha-=need;{const st=shaSt();recalc()}gainXp('cult',shaXp(a)*(W?.5:1));if(a.huasha)gainXp('shen',shaXp(a)*.6*(W?.5:1));S.mast[a.id]=(S.mast[a.id]||0)+1;if(!W)FX.push({k:'done',sk:'cult'});return true}
 if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');S.queue.length?nextInQueue():stop()}else w.job=null;return false}
@@ -371,7 +371,7 @@ function gfOffer(id,tries=0){const g=GFM[id],arr=S.gfe[g.slot];if(!arr||gfEquipp
 if(!$('#modal').hidden){if(tries<240)setTimeout(()=>gfOffer(id,tries+1),500);return}
 modal(`<h3>习得《${g.n}》</h3><p>你的${SLOTN[g.slot]}槽还空着，现在装上吗？</p><ul class="tl"><li>${fxText(g.a)}</li><li>常驻：${fxText(g.p)}</li></ul><p class="tool">以后可以在「功法」页或斗法配置里更换。</p>`,()=>{if(S.gfe[g.slot][ix]==null)setSlot('gf:'+g.slot,ix,id);force=dirty=true},'装上','以后再说')}
 function useItem(id){
-const it=ITEMS[id];if(!it||!has(id))return;
+const it=ITEMS[id];if(!it||!has(id))return;if(itCat(id)==='pill')S.st.pill=1;
 if(it.use==='gfxp'){const eq=gfEquipped();if(!eq.length){log('没有运转中的功法，服了也白服。','warn');return}add(id,-1);eq.forEach(g=>S.gfm[g]=(S.gfm[g]||0)+80);recalc();log(`服下${it.n}，${eq.map(g=>'《'+GFM[g].n+'》').join('、')}各增 80 熟练`,'good');return}
 if(it.use==='mvxp'){add(id,-1);const sp=S.spells.slice(0,spellSlots()).filter(x=>x&&S.spl.includes(x));sp.forEach(x=>{S.shm[x]=(S.shm[x]||0)+20;if(splLv(x)>=9&&SPLM[x].evo)evoMove(x)});const b=BSM[S.bs]||BSM.pugong;S.bsm=S.bsm||{};S.bsm[b.id]=(S.bsm[b.id]||0)+149;bsGain(b);log(`服下${it.n}：招式各增 20 熟练，${b.n}增 150 熟练`,'good');force=true;return}
 if(it.use==='tixp'){add(id,-1);const l=L('ti');gainXp('ti',Math.round((XPT[Math.min(l+1,XPT.length-1)]-XPT[l])*it.tx));log(`服下${it.n}，气血翻涌，炼体大进`,'good');return}
@@ -534,7 +534,7 @@ else{A=(b.fist?10+L('ti')+wAtk():10+wAtk()*2)*(1+L('ti')*.03)*rm()*(1+(B.melee||
 const bb=(w&&GEAR[w.b].bsb)||{};return A*b.mul*(1+.03*bsLv(b.id))*(1+(bb[b.id]||bb[b.adv]||0))}
 function jyCheck(){if(C.jy>=20&&C.mon&&C.mhp>0){C.jy=0;S.st.jyz=(S.st.jyz||0)+1;HITCAT='剑意斩';const e=hitMon((180+wAtk()*3)*(1+L('ti')*.03)*rm()*(1+(B.melee||0)+aff('atkp'))*2,'ti',{pierce:.3,crit:.2});HITCAT='';ft('剑意斩 '+fmt(e),'#e8f6ff')}}
 function doBasic(b,m){const cost=bsCost(b);if(cost&&S.mp<cost){C.pt=bsIv(b);C.mpLow=S.time;return}
-if(cost)S.mp-=cost;if(b.hpc)S.hp-=maxHp()*b.hpc;bsGain(b);const fa=b.ty==='fa',w=eqG('weapon');
+if(cost)S.mp-=cost;if(b.hpc)S.hp-=maxHp()*b.hpc;bsGain(b);const fa=b.ty==='fa',w=eqG('weapon');if(fa)S.st.faUse=1;
 const acc=fa?L('fa')*2+L('shen')+S.bt*10+20:L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10,ch=clamp(acc/(acc+m.def*.7)+(fa&&KE[b.el]===m.el?.1:0),fa?.15:.1,.95);
 const el=fa?b.el:wEl(),A=bsAvg(b);
 const k=fa?{...(b.kw||{})}:{...meleeKw(),...(b.kw||{})};if(fa)for(const x of ['burn','freeze','thunder','stun','poison'])if(B['kw_'+x])k[x]=(k[x]||0)+B['kw_'+x];
@@ -604,7 +604,7 @@ const ELKW={火:{burn:1},水:{freeze:.2},木:{poison:1},土:{stun:.15},金:{thun
 S.spells.slice(0,spellSlots()).forEach((sid,i)=>{const sp=SPLM[sid];if(!sp||!S.spl.includes(sid)||C.jq||C.pfz>0)return;const lv=splLv(sid),wu=sp.k==='wu';C.spt[i]=(C.spt[i]||0)+dt;
 const cd=spCdOf(sid);if(C.spt[i]<cd)return;
 const cost=(wu?sp.zy:spCost(sp))*(lv>=6?.75:1);if(wu?C.zy<cost:S.mp<cost){if(!wu){C.mpLow=S.time;if(!S.meta.tipMp&&!gains){S.meta.tipMp=1;log('灵力耗尽，法术停发了。斗法中灵力回得很慢；见底时会自动停手聚气，回到六成再出招，但聚气期间不出手。想不停手：炼丹 3 级可炼「回灵散」，放进斗法配置 · 丹符 · 回灵丹格，灵力低于三成会自动服用。','warn')}}return}
-C.spt[i]=0;C.spF=C.spF||[];C.spF[i]=performance.now();const mpr=S.mp/maxMp();if(wu)C.zy-=cost;else S.mp-=cost;
+C.spt[i]=0;C.spF=C.spF||[];C.spF[i]=performance.now();const mpr=S.mp/maxMp();if(wu)C.zy-=cost;else{S.mp-=cost;S.st.faUse=1}
 S.shm[sid]=(S.shm[sid]||0)+mstM();if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){C.dodgeT=sp.dodge+(lv>=9?1:0);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
 let d;
@@ -657,8 +657,8 @@ if(S.hp<=0&&m.war){S.hp=Math.round(maxHp()*.3);log(`你被${m.n}重创`,'warn');
 /* 丹药服用规则：阈值、保留颗数、回灵丹只在首领战用 */
 const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null)p.hp=40;if(p.mp==null)p.mp=30;if(p.hk==null)p.hk=0;if(p.mk==null)p.mk=0;if(p.mb==null)p.mb=false;if(p.sw==null)p.sw=50;return p};
 const mpFoodOk=()=>{const f=S.mpFood,p=potC();return !!(f&&ITEMS[f]&&ITEMS[f].mp&&(S.bank[f]||0)>p.mk&&(!p.mb||(C.mon&&C.mon.boss)))};
-function drinkMp(){const f=S.mpFood;if(!mpFoodOk())return;if((C.mpdT||0)>S.time)return;C.mpdT=S.time+2;add(f,-1);S.mp=Math.min(maxMp(),S.mp+ITEMS[f].mp);if(!gains)FX.push({k:'mpup',v:ITEMS[f].mp})}
-function eat(){const f=S.food;if(f&&(S.bank[f]||0)>potC().hk){add(f,-1);S.hp=Math.min(maxHp(),S.hp+ITEMS[f].heal);if(ITEMS[f].demon)addSha(5);if(!gains)FX.push({k:'heal'})}}
+function drinkMp(){const f=S.mpFood;if(!mpFoodOk())return;if((C.mpdT||0)>S.time)return;C.mpdT=S.time+2;add(f,-1);S.st.pill=1;S.mp=Math.min(maxMp(),S.mp+ITEMS[f].mp);if(!gains)FX.push({k:'mpup',v:ITEMS[f].mp})}
+function eat(){const f=S.food;if(f&&(S.bank[f]||0)>potC().hk){add(f,-1);S.st.pill=1;S.hp=Math.min(maxHp(),S.hp+ITEMS[f].heal);if(ITEMS[f].demon)addSha(5);if(!gains)FX.push({k:'heal'})}}
 function win(m){S.meta.st.kills++;whKill(m);if(m.boss&&!m.war&&!m.jz&&!m.qy)zzRoll(null,.05,20,`斩${m.n}，得其镇压之印`,[ZZM.ta]);if(B.kw_devour)S.hp=Math.min(maxHp(),S.hp+maxHp()*.05*B.kw_devour);if(MAPS[3]&&MAPS[3].mons.includes(m.id)&&Math.random()<.003)tryAwaken('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(1),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(gains)gains.gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0)+resB(m).drop)){if(add(id,q)){got.push(ITEMS[id].n+(q>1?'×'+q:''));S.loot.it[id]=(S.loot.it[id]||0)+q;if(!gains)FX.push({k:'item',id})}}});
@@ -756,7 +756,7 @@ else if(shaR()>=.5&&Math.random()<.01)log('坊间传闻：魔宗使者常在煞�
 function demonOffer(kind){
 const t={使者:'历练途中，一名黑袍人拦住了你：「道友煞气冲霄，何必拘于正道？我宗《血河经》，以煞养功，一日千里。」',心魔:'夜深人静，耳边响起低语：「杀了这么多，何不让煞气为你所用？」一部《血河经》浮现在识海。',传承:'血河秘境深处，一部《血河经》悬浮在血池之上，等你伸手。'}[kind];
 modal(`<h3>魔道蛊惑</h3><p>${t}</p><p>接受：习得《血河经》，入魔道，可以用煞气血炼修为；但正道宗门与坊市不再对你开放。</p><p>拒绝：正道声望上升，得道果「道心坚定」。</p>`,()=>becomeDemon(),'接受','拒绝',()=>{S.st.refused++;if(inSect()){S.sect.contrib+=100;S.sect.ctotal+=100}log('你断然拒绝，道心更坚。','good');recalc()})}
-function becomeDemon(){S.demon=true;{const x=curSect();if(x&&!x.demon&&!S.sect.own){S.sect.ex=[...(S.sect.ex||[]),x.id];Object.assign(S.sect,{id:null,rank:0,contrib:0,ctotal:0,master:null,faction:0,q:[]});log(`${x.n}将你逐出门墙。魔道之中，血河宗或许肯收你。`,'bad')}}if(Math.random()<.5)tryAwaken('土');learnGf('xuehejing','你习得了《血河经》，踏入魔道。');bookDrop(SPLM.xueshen,'魔种在识海里凝成一卷血色玉简');S.sect.master=null;recalc();log('从此正道视你为敌。','warn');force=true}
+function becomeDemon(){S.demon=true;S.st.mo=1;{const x=curSect();if(x&&!x.demon&&!S.sect.own){S.sect.ex=[...(S.sect.ex||[]),x.id];Object.assign(S.sect,{id:null,rank:0,contrib:0,ctotal:0,master:null,faction:0,q:[]});log(`${x.n}将你逐出门墙。魔道之中，血河宗或许肯收你。`,'bad')}}if(Math.random()<.5)tryAwaken('土');learnGf('xuehejing','你习得了《血河经》，踏入魔道。');bookDrop(SPLM.xueshen,'魔种在识海里凝成一卷血色玉简');S.sect.master=null;recalc();log('从此正道视你为敌。','warn');force=true}
 function sanGong(){const lo=S.bt?XPT[REALMS[S.bt-1].cap]:0;S.xp.cult=lo;S.demon=false;S.sha=0;S.shaRet=null;['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x==='xuehejing'?null:x));capLogged=false;recalc();log('你散去大半修为，重归正道。','warn');force=true}
 
 /* ---------- 突破与渡劫 ---------- */
@@ -874,7 +874,7 @@ const usePill=has(pill);if(usePill)add(pill,-1);const useHf=has('fu_hufa');if(us
 if(Math.random()>=btChance()+(usePill?.15:0)+(useHf?.05:0)){S.xp.cult=Math.floor(S.xp.cult*.9);S.hp=Math.max(1,Math.round(maxHp()*.3));log('冲关失败，灵力逆冲，修为倒退。','warn');modal(`<h3>冲关失败</h3><p>灵力逆冲，修为倒退一成，身受轻伤。</p><p class="tool">服下${ITEMS[pill].n}可提高成功率，备护法符再加一些。</p>`);return}
 modal(finishBreak(usePill,''))}
 /* 突破成功的共同收尾，返回成功弹窗内容 */
-function finishBreak(usePill,extra,noFx){const next=REALMS[S.bt+1];
+function finishBreak(usePill,extra,noFx){if(usePill)S.st.pill=1;const next=REALMS[S.bt+1];
 const sc=rootScore(usePill);S.bt++;const gx=setGrade(sc);S.dun=0;capLogged=false;S.hp=maxHp();S.mp=maxMp();
 if(S.bt===3){if(S.demon)S.meta.mo=true;else S.meta.zheng=true}
 const okHtml=(`<h3>${S.bt>=3?'渡劫成功':'突破成功'}</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p></p><div class="unl"><span>${sysIcon('combat')}新地图「${MAPS[S.bt].n}」</span><span>${sysIcon('zs')}法术栏位 +1（共 ${spellSlots()} 格）</span>${Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>`<span>${sysIcon(k)}${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])}</span>`).join('')}${S.bt===2?`<span>${sysIcon('dao')}大道雏形</span>`:''}${S.bt===4?`<span>${sysIcon('kui')}身外化身配方</span>`:''}</div>${gx}`);
@@ -1188,6 +1188,24 @@ const IDM=Object.fromEntries(IDENT.map(x=>[x.id,x]));
 const lvTo=(k,l)=>{if(S.xp[k]!=null)S.xp[k]=Math.max(S.xp[k],XPT[l-1]||0)};
 /* 本世达成、转世时解锁 */
 const identNew=()=>IDENT.filter(x=>!(S.meta.ids||{})[x.id]&&x.p()>=1);
+/* ---------- P3 跨世挑战：飞升那一刻按本世经历结算（asc），收集类随时达成（col）；一次性道心 + 永久小加成 ---------- */
+const CHAL=[
+{id:'fanti',n:'凡体飞升',k:'asc',d:'没有先天体质飞升',ok:()=>!S.body,dx:60,b:{xp_all:.03}},
+{id:'wuling',n:'五灵根飞升',k:'asc',d:'以五灵根之身飞升（混沌不算）',ok:()=>S.root.length===5&&!S.hd,dx:60,b:{el_金:.03,el_木:.03,el_水:.03,el_火:.03,el_土:.03}},
+{id:'danling',n:'单灵根飞升',k:'asc',d:'以单灵根之身飞升',ok:()=>S.root.length===1&&!S.hd,dx:60,b:{xp_cult:.05}},
+{id:'sanxiu',n:'散修飞升',k:'asc',d:'一世不入任何宗门、也不开宗立派',ok:()=>!S.st.joined&&!S.sect.own&&!S.sect.id,dx:80,b:{xp_all:.03}},
+{id:'zheng',n:'正道飞升',k:'asc',d:'一世未曾入魔',ok:()=>!S.st.mo&&!S.demon,dx:40,b:{bt:.02,red:.01}},
+{id:'mo',n:'魔道飞升',k:'asc',d:'以魔修之身飞升',ok:()=>S.demon,dx:40,b:{steal:.01,dmg:.02}},
+{id:'wudan',n:'不服丹飞升',k:'asc',d:'一世不服任何丹药（含疗伤、回灵、破境丹）',ok:()=>!S.st.pill,dx:100,b:{hpp:.05}},
+{id:'tixiu',n:'纯体修飞升',k:'asc',d:'一世不施放任何法术和法术战法',ok:()=>!S.st.faUse,dx:80,b:{melee:.05}},
+{id:'rw25',n:'人界兵谱',k:'col',d:'见过全部 25 种人界飞剑',ok:()=>rwN()>=25,dx:100,b:{dmg:.03}},
+{id:'zong',n:'诸宗传承',k:'col',d:'集齐各宗门的镇派兵器',ok:()=>Object.keys(GEAR).filter(k=>GEAR[k].sect).every(k=>S.meta.codex.items['g_'+k]),dx:100,b:{xp_all:.03}},
+{id:'renwang',n:'人王之剑',k:'col',d:'铸成人王剑',ok:()=>!!S.meta.codex.items.g_renwang,dx:150,b:{dmg:.03}},
+{id:'resall',n:'万妖图志',k:'col',d:'全部妖兽研究圆满',ok:()=>RESMON().every(m=>resLv(m)>=5),dx:150,b:{mobDmg:.05,bossDmg:.05}}];
+const CHM=Object.fromEntries(CHAL.map(x=>[x.id,x]));
+function chalGet(x){const m=S.meta;m.chal=m.chal||{};if(m.chal[x.id])return;m.chal[x.id]=Date.now();m.daoxin+=x.dx;log(`跨世挑战「${x.n}」达成：道心 +${x.dx}，永久 ${fxText(x.b)}`,'good');if(!gains)FX.push({k:'insight',t:`跨世挑战 · ${x.n}`})}
+function chalCol(){let g=false;CHAL.forEach(x=>{if(x.k!=='col'||(S.meta.chal||{})[x.id])return;let ok=false;try{ok=x.ok()}catch(e){}if(ok){chalGet(x);g=true}});if(g){recalc();force=true}}
+function chalAsc(){const out=[];CHAL.forEach(x=>{if(x.k!=='asc'||(S.meta.chal||{})[x.id])return;let ok=false;try{ok=x.ok()}catch(e){}if(ok){chalGet(x);out.push(x.n)}});return out}
 /* ---------- P3 前世传承：转世时按传承栏位挑几样带走（基础 1 格，道心「传承」可加到 3 格） ---------- */
 const inhSlots=()=>1+(S.meta.perks.chuan||0);
 function inhOpts(){const o=[];
@@ -1205,7 +1223,7 @@ if(t==='bd')out.push(()=>{S.bodies=S.bodies||[];if(!S.bodies.includes(v))S.bodie
 if(t==='bs'){const b=S.beasts.find(x=>x.u===+v);if(b){const sp=b.sp,br=b.br;out.push(()=>{const n=addBeast(sp);if(n){n.tier=1;n.br=br;n.hp=bMaxHp(n)}})}}
 if(t==='it')out.push(()=>add(v,1))});return out}
 function rebirth(opts){
-const meta=S.meta;meta.bestLv=meta.bestLv||{};for(const k in SK)meta.bestLv[k]=Math.max(meta.bestLv[k]||0,L(k));meta.bodyHad=meta.bodyHad||[];if(S.body&&!meta.bodyHad.includes(S.body))meta.bodyHad.push(S.body);meta.ids=meta.ids||{};const nw=identNew();nw.forEach(x=>meta.ids[x.id]=1);meta.daoxin+=daoxinGain()+(opts.purify?20:0);meta.lives++;
+const chNew=S.bt>=4?chalAsc():[];const meta=S.meta;meta.bestLv=meta.bestLv||{};for(const k in SK)meta.bestLv[k]=Math.max(meta.bestLv[k]||0,L(k));meta.bodyHad=meta.bodyHad||[];if(S.body&&!meta.bodyHad.includes(S.body))meta.bodyHad.push(S.body);meta.ids=meta.ids||{};const nw=identNew();nw.forEach(x=>meta.ids[x.id]=1);meta.daoxin+=daoxinGain()+(opts.purify?20:0);meta.lives++;
 const relic=opts.relic?S.gear.find(g=>g.u===opts.relic):null;const inh=inhPrep(opts.inh);
 const wasDemon=S.demon;
 if(meta.town){const t=meta.town;for(const k in t.b)t.b[k]=Math.max(0,t.b[k]-1);t.b.juchu=Math.max(1,t.b.juchu);t.qy=40;t.disc=Math.min(Math.floor(t.disc/2),10+t.b.juchu*10);t.gold=Math.floor((t.gold||0)/2);t.rk=Math.max(0,(t.rk||0)-1);dzRebirth(t)}
@@ -1218,7 +1236,7 @@ if(opts.awaken&&wasDemon){S.demon=true;S.gf.push('xuehejing');S.sha=shaMax()*.5}
 if(meta.town){S.sect.own=true;S.sect.rank=5}
 inh.forEach(f=>f());const idn=opts.ident&&meta.ids[opts.ident]&&IDM[opts.ident];if(idn){S.ident=idn.id;idn.go()}
 recalc();checkSpells();save();force=true;
-log(`第 ${meta.lives} 世开始了。${idn?`此世身份：${idn.n}。`:''}${nw.length?`前世所成，解锁转世身份：${nw.map(x=>x.n).join('、')}。`:''}`,'good')}
+log(`第 ${meta.lives} 世开始了。${idn?`此世身份：${idn.n}。`:''}${nw.length?`前世所成，解锁转世身份：${nw.map(x=>x.n).join('、')}。`:''}${chNew.length?`跨世挑战达成：${chNew.join('、')}。`:''}`,'good')}
 function buyPerk(id){const p=PERKS.find(x=>x.id===id),l=S.meta.perks[id]||0;if(l>=p.max)return;const c=p.cost(l);if(S.meta.daoxin<c)return;S.meta.daoxin-=c;S.meta.perks[id]=l+1;recalc();force=true}
 
 /* ---------- 离线 ---------- */
@@ -1258,7 +1276,7 @@ const ACH=[
 ['道途','dao3','道果三枚','证得 3 枚道果',()=>S.dao.length>=3,10000],['道途','demon','堕入魔道','踏入魔道',()=>S.demon||!!S.meta.mo,5000],['道途','gf10','博览群书','参悟 10 部功法',()=>S.gf.length>=10,6000]];
 const achN=()=>Object.keys(S.meta.ach).length;
 function achBonus(){if(typeof S==='undefined'||!S.meta||!S.meta.ach)return {};return {xp_all:Math.floor(achN()/5)*.01}}
-function checkAch(){lgTick();bsCheck();bodyCheck();qyCheck();if(S.ylb){add('shoudan',5);S.ylb=null}let got=false;ACH.forEach(([g,id,n,d,f,r])=>{if(S.meta.ach[id])return;let ok=false;try{ok=f()}catch(e){}if(ok){S.meta.ach[id]=Date.now();log(`成就达成「${n}」：${d}。获得称号「${n}」`,'good');got=true;if(!gains)FX.push({k:'insight',t:insT()})}});if(got){recalc();force=true}}
+function checkAch(){chalCol();lgTick();bsCheck();bodyCheck();qyCheck();if(S.ylb){add('shoudan',5);S.ylb=null}let got=false;ACH.forEach(([g,id,n,d,f,r])=>{if(S.meta.ach[id])return;let ok=false;try{ok=f()}catch(e){}if(ok){S.meta.ach[id]=Date.now();log(`成就达成「${n}」：${d}。获得称号「${n}」`,'good');got=true;if(!gains)FX.push({k:'insight',t:insT()})}});if(got){recalc();force=true}}
 /* ================= 配置方案 ================= */
 function presetSave(i){S.presets[i]={n:(S.presets[i]&&S.presets[i].n)||`方案 ${i+1}`,spells:[...S.spells],eq:{...S.eq},gfe:JSON.parse(JSON.stringify(S.gfe)),fuA:S.fuA,fuD:S.fuD,food:S.food,mpFood:S.mpFood,beasts:S.beasts.filter(b=>b.role==='fight').map(b=>b.u),pups:S.pups.filter(p=>p.fight).map(p=>p.u),bs:S.bs,bs2:S.bs2,mpStrat:S.mpStrat};log(`已保存到「${S.presets[i].n}」`,'')}
 function presetLoad(i){const P=S.presets[i];if(!P)return;if(P.bs)S.bs=bsHas(P.bs)?P.bs:'pugong';if(P.bs2!==undefined)S.bs2=P.bs2&&bsHas(P.bs2)?P.bs2:null;if(P.mpStrat)S.mpStrat=P.mpStrat;S.spells=P.spells.map(id=>S.spl.includes(id)?id:null);
