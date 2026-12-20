@@ -1185,9 +1185,25 @@ const IDM=Object.fromEntries(IDENT.map(x=>[x.id,x]));
 const lvTo=(k,l)=>{if(S.xp[k]!=null)S.xp[k]=Math.max(S.xp[k],XPT[l-1]||0)};
 /* 本世达成、转世时解锁 */
 const identNew=()=>IDENT.filter(x=>!(S.meta.ids||{})[x.id]&&x.p()>=1);
+/* ---------- P3 前世传承：转世时按传承栏位挑几样带走（基础 1 格，道心「传承」可加到 3 格） ---------- */
+const inhSlots=()=>1+(S.meta.perks.chuan||0);
+function inhOpts(){const o=[];
+S.gf.filter(id=>GFM[id]&&gfMl(id)>=9).forEach(id=>o.push({k:'gf:'+id,n:`功法·${GFM[id].n}（来世已学会，熟练三层）`}));
+S.spl.filter(id=>SPLM[id]&&SPLM[id].src!=='start'&&splLv(id)>=9).forEach(id=>o.push({k:'sp:'+id,n:`招式·${SPLM[id].n}（来世已学会，三层）`}));
+(S.bodies||[]).filter(id=>TIZHIM[id]).forEach(id=>o.push({k:'bd:'+id,n:`后天体质·${TIZHIM[id].n}（来世已觉醒并运转）`}));
+S.beasts.filter(b=>b.tier>=2).forEach(b=>o.push({k:'bs:'+b.u,n:`灵兽血脉·${bName(b)}（来世一阶幼兽${b.br?'，保留'+b.br+'形态':''}）`}));
+Object.keys(S.bank).filter(id=>S.bank[id]>0&&ITEMS[id]&&/^(pu|df)_/.test(id)).forEach(id=>o.push({k:'it:'+id,n:`秘传·${ITEMS[id].n}（来世仍在袋中）`}));
+return o}
+/* 在旧一世里把选择换成「新一世里执行」的动作 */
+function inhPrep(keys){const ok=new Set(inhOpts().map(x=>x.k)),out=[];[...new Set(keys||[])].filter(k=>ok.has(k)).slice(0,inhSlots()).forEach(k=>{const [t,v]=[k.slice(0,2),k.slice(3)];
+if(t==='gf')out.push(()=>{if(!S.gf.includes(v))S.gf.push(v);S.gfm[v]=Math.max(S.gfm[v]||0,LAYERXP[3])});
+if(t==='sp')out.push(()=>{if(!S.spl.includes(v))S.spl.push(v);S.shm[v]=Math.max(S.shm[v]||0,MOVEXP[3])});
+if(t==='bd')out.push(()=>{S.bodies=S.bodies||[];if(!S.bodies.includes(v))S.bodies.push(v);S.body2=v});
+if(t==='bs'){const b=S.beasts.find(x=>x.u===+v);if(b){const sp=b.sp,br=b.br;out.push(()=>{const n=addBeast(sp);if(n){n.tier=1;n.br=br;n.hp=bMaxHp(n)}})}}
+if(t==='it')out.push(()=>add(v,1))});return out}
 function rebirth(opts){
 const meta=S.meta;meta.ids=meta.ids||{};const nw=identNew();nw.forEach(x=>meta.ids[x.id]=1);meta.daoxin+=daoxinGain()+(opts.purify?20:0);meta.lives++;
-const relic=opts.relic?S.gear.find(g=>g.u===opts.relic):null;
+const relic=opts.relic?S.gear.find(g=>g.u===opts.relic):null;const inh=inhPrep(opts.inh);
 const wasDemon=S.demon;
 if(meta.town){const t=meta.town;for(const k in t.b)t.b[k]=Math.max(0,t.b[k]-1);t.b.juchu=Math.max(1,t.b.juchu);t.qy=40;t.disc=Math.min(Math.floor(t.disc/2),10+t.b.juchu*10);t.gold=Math.floor((t.gold||0)/2);t.rk=Math.max(0,(t.rk||0)-1);dzRebirth(t)}
 S=freshLife(meta);
@@ -1197,7 +1213,7 @@ S.gold+=(meta.perks.gold||0)*500;
 if(relic){relic.u=S.uid++;S.gear.push(relic)}(meta.zt||[]).forEach(id=>{if(ZBM[id])add(ZBM[id].pu,1)});
 if(opts.awaken&&wasDemon){S.demon=true;S.gf.push('xuehejing');S.sha=shaMax()*.5}S.shaV2=1;
 if(meta.town){S.sect.own=true;S.sect.rank=5}
-const idn=opts.ident&&meta.ids[opts.ident]&&IDM[opts.ident];if(idn){S.ident=idn.id;idn.go()}
+inh.forEach(f=>f());const idn=opts.ident&&meta.ids[opts.ident]&&IDM[opts.ident];if(idn){S.ident=idn.id;idn.go()}
 recalc();checkSpells();save();force=true;
 log(`第 ${meta.lives} 世开始了。${idn?`此世身份：${idn.n}。`:''}${nw.length?`前世所成，解锁转世身份：${nw.map(x=>x.n).join('、')}。`:''}`,'good')}
 function buyPerk(id){const p=PERKS.find(x=>x.id===id),l=S.meta.perks[id]||0;if(l>=p.max)return;const c=p.cost(l);if(S.meta.daoxin<c)return;S.meta.daoxin-=c;S.meta.perks[id]=l+1;recalc();force=true}
