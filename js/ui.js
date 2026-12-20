@@ -78,15 +78,15 @@ function shtSlotsHtml(){const n=spellSlots(),own=S.spl.map(id=>SPLM[id]);
 return Array.from({length:n},(_,i)=>`<label>招式 ${i+1} <select data-spslot="${i}"><option value="">空</option>${own.map(x=>`<option value="${x.id}" ${S.spells[i]===x.id?'selected':''}>${x.n}（${x.k==='wu'?'武技':x.el}）</option>`).join('')}</select></label>`).join('')}
 function vZs(){const n=spellSlots();
 const src=x=>x.src==='start'?'开局自带':x.src==='evo'?`由「${SPL.find(y=>y.evo===x.id).n}」九层圆满进化`:x.src==='skill'?`${SK[x.sk].n} ${x.lv} 级必定悟出`:`秘籍 · ${x.from}（参悟需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级）`;
-const card=x=>{const own=S.spl.includes(x.id),lv=splLv(x.id),m=S.shm[x.id]||0,eq=S.spells.slice(0,n).includes(x.id),hide=!own&&x.demon&&!S.demon,wu=x.k==='wu';
+const card=x=>{const lk=lkText(x),own=S.spl.includes(x.id),lv=splLv(x.id),m=S.shm[x.id]||0,eq=S.spells.slice(0,n).includes(x.id),hide=!own&&x.demon&&!S.demon,wu=x.k==='wu';
 if(hide)return `<div class="fig"><h3>？？？</h3><p>只在煞气深重之时才会出现……</p></div>`;
 const cw=canwu(x.id);const qb=own&&!eq?`<div class="acts"><button class="chip on" data-zsq="${x.id}">装上</button></div>`:own&&eq?`<div class="acts"><span class="chip on" style="opacity:.7">已装备</span></div>`:'';
 return `<div class="fig ${eq?'on':''}"><h3 class="hi">${moveIcon(x)}${x.n}<span class="tool"> · ${wu?'武技':'法术 · '+x.el}${x.soul?' · 神魂':''}</span></h3>
-<p>${wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`} · 冷却 ${x.cd} 秒${KWS(x.kw)?' · '+KWS(x.kw):''}${x.wq?' · 吃兵器攻击':''}${x.d?' · '+x.d:''}</p>
+<p>${wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`} · 冷却 ${x.cd} 秒${KWS(x.kw)?' · '+KWS(x.kw):''}${x.wq?' · 吃兵器攻击':''}${x.d?' · '+x.d:''}</p>${lk?`<p class="lkx">联动 · ${lk}</p>`:''}
 ${own?`<p>${LAYERN[lv]}${x.dodge?'':` · 当前伤害约 ${fmt(splDmg(x))}`}${lv<9?`（熟练 ${fmt(m)}/${MOVEXP[lv+1]}）`:x.evo?' · 已进化':''}</p>${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}${x.evo&&lv<9?`<p class="tool">九层圆满后进化为「${SPLM[x.evo].n}」</p>`:''}${qb}`
 :`<p>获取：${src(x)}</p>${cw?`<div class="acts"><button class="btn pri" data-canwu="${x.id}" ${cw==='ok'?'':'disabled'}>${cw==='ok'?'参悟玉简':cw}</button></div>`:''}`}</div>`};
 const grp=(t,f)=>{const a=SPL.filter(f);return a.length?`<h4>${t}</h4><div class="shop">${a.map(card).join('')}</div>`:''};
-return `<div class="sh"><span class="big">${icon('sword','#7fd0b8')}</span><div><h2>招式</h2><ul class="tl"><li><b>法术</b>耗灵力，威力看炼法</li><li><b>武技</b>耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零</li><li><b>熟练</b>三层冷却 -10% · 六层消耗 -25% · 九层伤害 ×1.3</li><li>基础招式九层圆满自动进化</li></ul></div></div>
+return `<div class="sh"><span class="big">${icon('sword','#7fd0b8')}</span><div><h2>招式</h2><ul class="tl"><li><b>法术</b>耗灵力，威力看炼法</li><li><b>武技</b>耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零</li><li><b>熟练</b>三层冷却 -10% · 六层消耗 -25% · 九层伤害 ×1.3</li><li>基础招式九层圆满自动进化</li><li><b>联动</b>火叠灼烧、高阶火法引爆；冰封后用武技碎冰；雷击叠感电提高暴击；木法按中毒层数加伤；土法凝护体罡气；五行法术按相生顺序接着施放 +15%，15 秒内五行法术都放过一遍，追加一记五行轮转（20 秒一次）；持剑普攻积剑意，满了自动斩出</li></ul></div></div>
 <div class="zsbar"><div class="zshd"><b>招式栏</b><span>${n} / 6 格 · 战斗中冷却好了就依次出手</span></div><div class="slg">${Array.from({length:6},(_,i)=>{if(i>=n)return `<div class="slc emp lk"><span class="slic">${icon('star','#4f6360')}</span><span class="slb"><b>招式 ${i+1}</b><small>${REALMS[Math.min(4,i-1)].n}解锁</small></span></div>`;const id=S.spells[i];return slCard(id&&SPLM[id]?{...spCardO(id),attr:`data-slot="sp|${i}"`}:{n:`招式 ${i+1} · 空`,attr:`data-slot="sp|${i}"`})}).join('')}</div></div>
 ${grp('已习得 · 法术',x=>S.spl.includes(x.id)&&x.k==='fa')}${grp('已习得 · 武技',x=>S.spl.includes(x.id)&&x.k==='wu')}
 ${grp('未习得 · 法术',x=>!S.spl.includes(x.id)&&x.k==='fa'&&x.src!=='evo')}${grp('未习得 · 武技',x=>!S.spl.includes(x.id)&&x.k==='wu'&&x.src!=='evo')}`}
@@ -174,6 +174,14 @@ ${bar(b.lv>=cap?100:b.xp/(b.lv*50)*100)}
 <label>职责 <select data-brole="${b.u}">${roles(b).map(([v,n])=>`<option value="${v}" ${b.role===v?'selected':''}>${n}</option>`).join('')}</select></label>
 <div class="acts">${['linggu','yaorou','shoudan'].map(f=>`<button class="btn sm" data-feed="${b.u}:${f}" ${has(f)?'':'disabled'}>喂${ITEMS[f].n}</button>`).join('')}</div>
 ${b.lv>=cap&&b.tier<4?`<div class="acts">${Object.entries(EVO).filter(([mat])=>mat!=='yaoxue'||S.demon).map(([mat,br])=>`<button class="btn gold sm" data-evo="${b.u}:${mat}">以${ITEMS[mat].n}进化·${br}</button>`).join('')}</div><p>进化需兽丹 ×${(b.tier+1)*2} 与所选材料 ×5（雷劫晶 ×1）</p>`:''}</div>`}).join('')||'<p class="empty">还没有灵兽。</p>'}</div>`}
+function lkText(x){const o=[],k=x.kw||{};const wu=x.k==='wu';
+if(k.burn&&!x.det)o.push('叠灼烧，满 5 层自爆');if(x.det)o.push('引爆目标身上全部灼烧，每层伤害 +40%');
+if(k.freeze)o.push('冰封后，用任一武技打中可碎冰，伤害 ×1.6');if(wu&&x.dmg)o.push('打中冰封的敌人时碎冰 ×1.6');
+if(k.thunder)o.push('雷击叠感电（最多 5 层），每层全部攻击暴击 +4%');
+if(x.el==='木')o.push('目标每层中毒，伤害 +6%');if(x.el==='土'&&!wu)o.push('命中凝护体罡气（气血上限 3%，最多 20%）');
+if(!wu&&SHENG[x.el])o.push(`接在${Object.keys(SHENG).find(e=>SHENG[e]===x.el)}系法术之后施放：相生 +15%；15 秒内五行齐放触发五行轮转`);
+if(x.wq)o.push('命中 +5 剑意');if(wu&&x.dmg)o.push('炼体 40 级起附带气血上限 2%');if(k.steal)o.push('满血时吸血一半化作血盾');
+return o.join('；')}
 const KWN={burn:'灼烧',freeze:'冰封',thunder:'雷击',poison:'中毒',steal:'吸血',reflect:'反震',combo:'连击',stun:'震魂',crit:'暴击',devour:'吞噬',pierce:'破防'};
 
 /* ---------- 历练 ---------- */
@@ -731,7 +739,7 @@ function fast(){
 $('#gold').textContent=fmt(S.gold);{const g=$('#abGold');if(g)g.innerHTML=`<svg class="ic" viewBox="0 0 32 32" width="16" height="16"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/></svg>${fmt(S.gold)}`}
 const w=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=clamp(p*100,0,100)+'%'};
 const t=$('#phpt');if(t){w('php',S.hp/maxHp());t.textContent=`${Math.ceil(S.hp)} / ${maxHp()}`;w('pmp',S.mp/maxMp());$('#pmpt').textContent=`${C.jq?'聚气中，暂不出手 · ':C.mpLow&&S.time-C.mpLow<2?'灵力不足，法术停发 · ':''}${Math.floor(S.mp)} / ${maxMp()}`;w('pzy',(C.zy||0)/zyMax());{const dn=$('#dpsNow');if(dn&&Math.random()<.3)dn.innerHTML=dpsLine(C.fd||{},C.ft)}{const z=$('#pzyt');if(z)z.textContent=`${Math.floor(C.zy||0)} / ${zyMax()}`}const sh=$('#psh');if(sh)sh.textContent=C.sh>0?'护盾 '+C.sh:''}
-if(C.mon){w('mhp',C.mhp/C.mon.hp);const m=$('#mhpt');if(m)m.textContent=`${Math.max(0,Math.round(C.mhp))} / ${C.mon.hp}${C.msh>0?' · 盾 '+Math.round(C.msh):''}`;const ms=$('#mst');if(ms)ms.textContent=[C.burn?'灼烧×'+C.burn:'',C.poison?'中毒×'+C.poison:'',C.frozen>0?'冰封':'',C.stun>0?'震魂':'',C.ccImm>0&&C.frozen<=0&&C.stun<=0?`抗控 ${C.ccImm.toFixed(1)}秒`:''].filter(Boolean).join(' ')}
+if(C.mon){w('mhp',C.mhp/C.mon.hp);const m=$('#mhpt');if(m)m.textContent=`${Math.max(0,Math.round(C.mhp))} / ${C.mon.hp}${C.msh>0?' · 盾 '+Math.round(C.msh):''}`;const ms=$('#mst');if(ms)ms.textContent=[C.burn?'灼烧×'+C.burn:'',C.poison?'中毒×'+C.poison:'',C.shock?'感电×'+C.shock:'',C.chain?'相生×'+C.chain:'',eqG('weapon')&&C.jy?'剑意 '+C.jy+'/20':'',C.frozen>0?'冰封':'',C.stun>0?'震魂':'',C.ccImm>0&&C.frozen<=0&&C.stun<=0?`抗控 ${C.ccImm.toFixed(1)}秒`:''].filter(Boolean).join(' ')}
 if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/CROPS[p.seed].t)});
 }
 
