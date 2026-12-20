@@ -137,3 +137,7 @@
 - data.js STG.ti/STG.shen 各六关（等级、材料、加成），动作 id stg_ti0..5 / stg_shen0..5（self:1，分类「关隘」）。S.stg={ti,shen}。
 - bodyIdx() 改为 S.stg.ti（气血 +30/关、战意 +20/关、寿元 +15/关），BODY 名称同步为凡体+六关。旧存档在 recalc 里按旧阈值 10/25/40/60/80 补关。
 - 神念分身：avCap() = 2 + (S.stg.shen>=6)。UI：TOPS.ti / TOPS.shen 用 stgHead(k)。
+
+## 连续奇遇与主题秘境（v0.68）
+- 奇缘 QYC（data.js）：sk/lv/p 触发（complete 里 qyRoll，带保底），steps 类型 need（条件+按钮）/cost（耗材按钮）/fight（专属对手 qy_guard、qy_xinmo，MON.qy 不进图鉴研究）/wait（秒）/cnt（计数差）。状态 S.qy[id]={s,t0,b0,done}，加成累进 S.qyB（recalc SRC「奇缘」），历世次数 S.meta.qy。qyCheck 在 checkAch 里推进 wait/cnt。UI：每页顶部 qyPanel，图鉴「奇缘」。
+- 主题秘境：DGS 带 theme/key，持有钥匙物品 k_* 才出现，不上世界地图，不计 dgall。KEYDROP：雷鹰→雷泽令，炎龙→龙族遗骨（保底）。
