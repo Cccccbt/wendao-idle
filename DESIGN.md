@@ -143,6 +143,11 @@
 - 万魂幡：S.wh={n 魂数, sp 收过的妖兽}；whOn=入魔且武器是噬魂幡 hunfan。win→whKill。WHT 100/500/2000/6000/15000，千魂幡起全局计时器 WHH 每 4 秒魂影（hitMon shen，吸血 .1）。
 - 待做：正道功德线（宗门治理、斩妖除魔积累）可作为魔道的对应。
 
+## 道心天赋扩展（v0.79，P3 第 3 项）
+- PERKS 新增 dinggen / dingti / chongxiu / xingti。meta.bestLv 记历世各技艺最高等级，meta.bodyHad 记有过的先天体质（飞升时结算）。
+- 定向灵根/宿世体质存为本世 S.fixGen / S.fixTi，fateFix() 在转世、测灵根（palm）、测体质（bodyroll）后都套用，保证重测不会丢。
+- 重修旧路在 gainXp 里乘，只对低于历世最高等级的技艺生效（不加修为）。炼体易成通过 houP() 统一换算后天体质进度。
+
 ## 前世传承（v0.78，P3 第 2 项）
 - inhSlots = 1 + 道心「传承」(max 2)。inhOpts 从本世列出可传项（gf 圆满、spl 九层且非开局招式、bodies、tier≥2 灵兽、袋中 pu_/df_），inhPrep 在旧世里把选择换成新世动作（避免 freshLife 后拿不到数据），rebirth 里执行。
 - 传下去的东西都打折：功法/招式回到三层、灵兽回到一阶幼兽，只保留「省掉重新获取」的价值，不跳过养成。
