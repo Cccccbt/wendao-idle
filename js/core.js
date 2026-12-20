@@ -419,11 +419,14 @@ let HITCAT='',HITSP=null;
 /* ---------- 基础战法 ---------- */
 const spCdOf=sid=>{const sp=SPLM[sid],lv=splLv(sid),wu=sp.k==='wu',cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(1-(B.cdr||0));return sp.cd*(wu?1:cdx)*(lv>=3?.9:1)*(!wu&&faIdx()>=4?.9:1)};
 const bsLine=root=>{const o=[];let id=root;while(id){o.push(id);id=SPLM[id]&&SPLM[id].evo}return o};
+const bsLv=id=>{const x=(S.bsm||{})[id]||0;let l=0;while(l<9&&x>=BSXP[l+1])l++;return l};
+const bsIv=b=>b.iv*(bsLv(b.id)>=3?.95:1);
+function bsGain(b){S.bsm=S.bsm||{};const l0=bsLv(b.id);S.bsm[b.id]=(S.bsm[b.id]||0)+1;const l=bsLv(b.id);if(l>l0){if(!gains&&l<9)log(`「${b.n}」熟练到${LAYERN[l]}`,'');if(l>=9&&b.evo&&!S.bsl.includes(b.evo)){const a=BSM[b.evo];S.bsl.push(a.id);if(S.bs===b.id)S.bs=a.id;if(S.bs2===b.id&&!bsCost(a)&&!a.hpc)S.bs2=a.id;log(`基础战法「${b.n}」九层圆满，进阶为「${a.n}」！${a.d}`,'good');force=true;if(!gains)FX.push({k:'insight'})}}}
 const bsHas=id=>id==='pugong'||(S.bsl||[]).includes(id);
 function bsCheck(){S.bsl=S.bsl||['pugong'];const st=S.st,ok={jifeng:()=>(st.swingW||0)>=300,pojunj:()=>(st.swingW||0)>=1000&&L('ti')>=25,cangfeng:()=>(inSect()&&S.sect.id==='tj')||(st.jyz||0)>=50,b_yujian:()=>L('shen')>=30,hanshan:()=>L('ti')>=20,lingdan:()=>L('fa')>=15,shixue:()=>S.demon,b_leiji:()=>S.spl.includes('zhangxin')};
-for(const b of BASIC){if(S.bsl.includes(b.id))continue;let g=ok[b.id]?ok[b.id]():false;if(b.line){const ln=bsLine(b.line);if(ln.slice(1).some(x=>S.spl.includes(x))||(S.spl.includes(b.line)&&splLv(b.line)>=3))g=true}
+for(const b of BASIC){if(S.bsl.includes(b.id)||b.adv)continue;let g=ok[b.id]?ok[b.id]():false;if(b.line){const ln=bsLine(b.line);if(ln.slice(1).some(x=>S.spl.includes(x))||(S.spl.includes(b.line)&&splLv(b.line)>=3))g=true}
 if(g){S.bsl.push(b.id);log(`领悟基础战法「${b.n}」：${b.d}。可在斗法配置 · 招式里换上`,'good');force=true}}}
-const bsCost=b=>b&&b.mp?Math.round((6+S.bt*6)*b.mp*(1-Math.min(.5,B.mpSave||0))):0;
+const bsCost=b=>b&&b.mp?Math.round((6+S.bt*6)*b.mp*(1-Math.min(.5,B.mpSave||0))*(bsLv(b.id)>=6?.75:1)):0;
 const bsOk=b=>!!b&&bsHas(b.id)&&(!b.wq||!!eqG('weapon'))&&(!b.demon||S.demon);
 function curBs(){let b=BSM[S.bs];if(!bsOk(b))b=BSM.pugong;const st=S.mpStrat||'jq';
 if(b.hpc&&S.hp<maxHp()*.15)return BSM.pugong;
@@ -433,19 +436,19 @@ const bsBon=b=>{const w=eqG('weapon');return 1+((w&&GEAR[w.b].bsb)||{})[b.id]||0
 function bsAvg(b){const w=eqG('weapon');let A;
 if(b.ty==='fa')A=(16+L('fa')*1.8)*(1+L('fa')*.03)*rm()*(1+(B.spell||0)+gSum('sp')+swordSp());
 else{A=(b.fist?10+L('ti')+wAtk():10+wAtk()*2)*(1+L('ti')*.03)*rm()*(1+(B.melee||0)+aff('atkp'));if(b.fist)A*=(1+L('ti')*.005)*(w?1:1.3);if(b.shen)A*=1+L('shen')*.005}
-return A*b.mul*(1+(((w&&GEAR[w.b].bsb)||{})[b.id]||0))}
+const bb=(w&&GEAR[w.b].bsb)||{};return A*b.mul*(1+.03*bsLv(b.id))*(1+(bb[b.id]||bb[b.adv]||0))}
 function jyCheck(){if(C.jy>=20&&C.mon&&C.mhp>0){C.jy=0;S.st.jyz=(S.st.jyz||0)+1;HITCAT='剑意斩';const e=hitMon((180+wAtk()*3)*(1+L('ti')*.03)*rm()*(1+(B.melee||0)+aff('atkp'))*2,'ti',{pierce:.3,crit:.2});HITCAT='';ft('剑意斩 '+fmt(e),'#e8f6ff')}}
-function doBasic(b,m){const cost=bsCost(b);if(cost&&S.mp<cost){C.pt=b.iv;C.mpLow=S.time;return}
-if(cost)S.mp-=cost;if(b.hpc)S.hp-=maxHp()*b.hpc;const fa=b.ty==='fa',w=eqG('weapon');
+function doBasic(b,m){const cost=bsCost(b);if(cost&&S.mp<cost){C.pt=bsIv(b);C.mpLow=S.time;return}
+if(cost)S.mp-=cost;if(b.hpc)S.hp-=maxHp()*b.hpc;bsGain(b);const fa=b.ty==='fa',w=eqG('weapon');
 const acc=fa?L('fa')*2+L('shen')+S.bt*10+20:L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10,ch=clamp(acc/(acc+m.def*.7)+(fa&&KE[b.el]===m.el?.1:0),fa?.15:.1,.95);
 const el=fa?b.el:wEl(),A=bsAvg(b);
 const k=fa?{...(b.kw||{})}:{...meleeKw(),...(b.kw||{})};if(fa)for(const x of ['burn','freeze','thunder','stun','poison'])if(B['kw_'+x])k[x]=(k[x]||0)+B['kw_'+x];
-let tot=0;C.wc=0;HITCAT=b.n;HITSP=fa?{k:'fa',el:b.el}:b.heavy?{k:'wu'}:null;
-const one=()=>{if(Math.random()<ch){const d=A*(.6+.8*Math.random())*elMult(el,m);tot+=hitMon(d,fa?'fa':'ti',k)}};
-one();if(!fa&&Math.random()<(k.combo||0)+aff('combo'))one();HITSP=null;HITCAT='';
-if(b.chill&&tot>0){C.chill=(C.chill||0)+1;if(C.chill>=5){if(C.frozen<=0&&C.stun<=0&&(C.ccImm||0)<=0){C.frozen=1.5*(m.boss?.5:1);C.ccN=(C.ccN||0)+1;ft('冰封','#bfe8ff')}C.chill=0}}
-if(tot>0)C.zy=Math.min(zyMax(),(C.zy||0)+(10+bodyIdx()*2)*b.iv/2.4*(fa?.4:(b.zym||1)));
-if(w&&!fa){S.st.swingW=(S.st.swingW||0)+1;if(tot>0&&b.jy){C.jy=(C.jy||0)+b.jy*(C.wc?2:1);jyCheck()}}
+let tot=0,nh=0;C.wc=0;HITCAT=b.n;const l6=bsLv(b.id)>=6?1.25:1;HITSP=fa?{k:'fa',el:b.el}:b.heavy?{k:'wu'}:null;
+const one=()=>{if(Math.random()<ch){const d=A*(.6+.8*Math.random())*elMult(el,m);tot+=hitMon(d,fa?'fa':'ti',k);nh++}};
+for(let h=0;h<(b.hits||1);h++)one();if(!fa&&Math.random()<(k.combo||0)+aff('combo'))one();HITSP=null;HITCAT='';
+if(b.chill&&tot>0){C.chill=(C.chill||0)+nh;if(C.chill>=5){if(C.frozen<=0&&C.stun<=0&&(C.ccImm||0)<=0){C.frozen=1.5*(m.boss?.5:1);C.ccN=(C.ccN||0)+1;ft('冰封','#bfe8ff')}C.chill=0}}
+if(tot>0)C.zy=Math.min(zyMax(),(C.zy||0)+(10+bodyIdx()*2)*b.iv/2.4*(fa?.4:(b.zym||1))*l6);
+if(w&&!fa){S.st.swingW=(S.st.swingW||0)+1;if(tot>0&&b.jy){C.jy=(C.jy||0)+b.jy*l6*(C.wc?2:1);jyCheck()}}
 C.lastEl=el||C.lastEl;
 if(!gains){if(!fa&&b.fx!=='sword')C.pAt=performance.now();if(b.fx)FX.push({k:'spell',v:tot,n:b.n,el,id:b.id,wu:!fa,crit:C.wc,bs:1,miss:tot<=0});else FX.push({k:'dmg',who:'m',v:tot,crit:C.wc})}}
 
@@ -495,7 +498,7 @@ if(C.jq){S.mp=Math.min(mpx,S.mp+dt*mpx*.08);if(S.mp>=mpx*.6||(S.mpFood&&has(S.mp
 C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;const base=meleeMax()*.15;if(C.burn){const d=Math.round(base*C.burn);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=Math.round(base*.6*C.poison);C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
 if(C.mhp<=0){win(m);return}
 // 基础战法
-{const b=curBs();C.bsCur=b.id;if(!C.jq)C.pt+=dt;if(C.pt>=b.iv){C.pt-=b.iv;doBasic(b,m);if(C.mhp<=0){win(m);return}}}
+{const b=curBs();C.bsCur=b.id;if(!C.jq)C.pt+=dt;const iv=bsIv(b);if(C.pt>=iv){C.pt-=iv;doBasic(b,m);if(C.mhp<=0){win(m);return}}}
 // 人王剑 · 万剑归宗
 if(rwKingOn()&&!C.jq){C.wj=(C.wj||0)+dt;if(C.wj>=2){C.wj=0;const n=rwN();if(n){HITCAT='万剑归宗';const d=hitMon(wAtk()*.03*n*rm()*(1+(B.melee||0)),'ti',{});HITCAT='';if(!gains)FX.push({k:'txt',who:'m',v:'万剑 '+fmt(d),c:'#ffe27a'})}if(C.mhp<=0){win(m);return}}}
 // 法术

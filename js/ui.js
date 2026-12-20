@@ -106,9 +106,10 @@ function slCard(o){return `<button class="slc ${o.ic?'':'emp'} ${o.cur?'cur':''}
 function spCardO(id){const x=SPLM[id],lv=splLv(id),xp=S.shm[id]||0,wu=x.k==='wu',p=lv>=9?1:(xp-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv]);
 const st=[x.dodge?`闪避 ${x.dodge}秒`:`伤害 ${x.dmg}`,wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`,`冷却 ${x.cd}秒`];if(x.wq)st.push('吃兵器');
 return {n:x.n,tag:wu?'武技':x.el+'系',ic:moveIcon(x),c:'#10181a',lv:LAYERN[lv],p,st,d:x.kw?'附带 '+KWS(x.kw):(x.evo&&lv<9?`九层圆满后进阶为${SPLM[x.evo].n}`:'')}}
-function bsCardO(id){const b=BSM[id],w=eqG('weapon'),bon=((w&&GEAR[w.b].bsb)||{})[id]||0,c=bsCost(b);
-const st=[`间隔 ${b.iv}秒`,`倍率 ${Math.round(b.mul*100)}%`,c?`灵力 ${c}`:b.hpc?'耗气血 1%':'不耗灵力',b.ty==='fa'?(b.el?b.el+'系法术':'法术'):'吃兵器'];if(b.wq)st.push('需持剑');if(bon)st.push(`${GEAR[w.b].n} +${Math.round(bon*100)}%`);
-return {n:b.n,tag:'基础战法',ic:moveIcon(b),c:'#10181a',st,d:b.d+(b.jy?` · 每击剑意 ${b.jy}`:'')+(bsHas(id)?'':` · 未领悟：${b.src}`)}}
+function bsCardO(id){const b=BSM[id],w=eqG('weapon'),bb=(w&&GEAR[w.b].bsb)||{},bon=bb[id]||bb[b.adv]||0,c=bsCost(b),lv=bsLv(id),xp=(S.bsm||{})[id]||0,p=lv>=9?1:(xp-BSXP[lv])/(BSXP[lv+1]-BSXP[lv]);
+const st=[`间隔 ${+bsIv(b).toFixed(2)}秒`,`倍率 ${Math.round(b.mul*100)}%`,c?`灵力 ${c}`:b.hpc?'耗气血 1%':'不耗灵力',b.ty==='fa'?(b.el?b.el+'系法术':'法术'):'吃兵器'];if(b.wq)st.push('需持剑');if(bon)st.push(`${GEAR[w.b].n} +${Math.round(bon*100)}%`);
+if(lv)st.push(`伤害 +${lv*3}%`);const nx=lv>=9?'':lv<3?'三层出手快 5%':lv<6?'六层灵耗 -25%、剑意战意 +25%':b.evo?`圆满进阶为${BSM[b.evo].n}`:'圆满';
+return {n:b.n,tag:b.adv?'进阶战法':'基础战法',ic:moveIcon(b),c:'#10181a',lv:bsHas(id)?LAYERN[lv]:null,p,st,d:b.d+(b.jy?` · 每击剑意 ${b.jy}`:'')+(bsHas(id)?(nx?` · ${nx}`:''):` · 未领悟：${b.src}`)}}
 function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-LAYERXP[lv])/(LAYERXP[lv+1]-LAYERXP[lv]);
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(g.a).split('，'),d:'常驻：'+fxText(g.p)}}
 /* 丹药服用规则面板 */
@@ -129,7 +130,7 @@ if(kind==='sp'){S.spells=S.spells.slice(0,spellSlots());while(S.spells.length<=i
 else if(kind.startsWith('gf')){const sl=kind.split(':')[1];if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][i]=v;recalc()}
 else if(kind==='bs'){S.bs=v||'pugong';C.pt=0;C.bsSw=false}else S[kind]=v}
 function slotModal(kind,i){const cur=kind==='sp'?S.spells[i]:kind.startsWith('gf')?S.gfe[kind.split(':')[1]][i]:S[kind];const T={bs:'基础战法 · 自动循环出手',bs2:'备用战法 · 灵力不足时换用（只列不耗灵力的）',sp:`招式 ${i+1}`,food:'疗伤丹',mpFood:`回灵丹 · 灵力低于 ${potC().mp}% 时自动服用`,fuA:'攻击符',fuD:'护身符'}[kind]||SLOTN[kind.split(':')[1]];
-const opts=slotOpts(kind);const lockd=kind==='bs'?BASIC.filter(b=>!bsHas(b.id)&&(!b.demon||S.demon)):[];modal(`<h3>${T}</h3>${kind==='bs'?'<p class="tool">基础战法不占招式栏，按自己的间隔一直出手；武技和法术照旧各自冷却。</p>':''}<div class="sll2">${opts.map(([k,o])=>slCard({...o,cur:k===cur,attr:`data-slset="${kind}|${i}|${k===cur?'':k}"`,right:k===cur?'卸下':o.right?o.right:(kind==='sp'&&S.spells.includes(k)?'换过来':'选用')})).join('')||'<p class="empty">还没有可用的。</p>'+(SLOTHINT[kind]||(kind.startsWith('gf')?'<p class="tool">功法来自宗门藏经阁、坊市、秘境和首领掉落，某些技艺练久了也会顿悟出功法。学会后在「功法」页查看。<a href="#" data-go="gf">前往功法</a></p>':''))}</div>${lockd.length?`<p class="sk2">未领悟</p><div class="sll2 lkd">${lockd.map(b=>slCard({...bsCardO(b.id),attr:'disabled',right:'未得'})).join('')}</div>`:''}`)}
+const opts=slotOpts(kind);const lockd=kind==='bs'?BASIC.filter(b=>!bsHas(b.id)&&(!b.demon||S.demon)&&(!b.adv||bsHas(b.adv))):[];modal(`<h3>${T}</h3>${kind==='bs'?'<p class="tool">基础战法不占招式栏，按自己的间隔一直出手；武技和法术照旧各自冷却。</p>':''}<div class="sll2">${opts.map(([k,o])=>slCard({...o,cur:k===cur,attr:`data-slset="${kind}|${i}|${k===cur?'':k}"`,right:k===cur?'卸下':o.right?o.right:(kind==='sp'&&S.spells.includes(k)?'换过来':'选用')})).join('')||'<p class="empty">还没有可用的。</p>'+(SLOTHINT[kind]||(kind.startsWith('gf')?'<p class="tool">功法来自宗门藏经阁、坊市、秘境和首领掉落，某些技艺练久了也会顿悟出功法。学会后在「功法」页查看。<a href="#" data-go="gf">前往功法</a></p>':''))}</div>${lockd.length?`<p class="sk2">未领悟</p><div class="sll2 lkd">${lockd.map(b=>slCard({...bsCardO(b.id),attr:'disabled',right:'未得'})).join('')}</div>`:''}`)}
 function battleCfg(){
 const tab=S.cfgTab||'zs',cnt=(k)=>fmt(S.bank[k]||0);
 const sel=(attr,none,opts,v)=>`<select data-pk="1" ${attr}><option value="">${none}</option>${opts.map(([k,t])=>`<option value="${k}" ${v==k?'selected':''}>${t}</option>`).join('')}</select>`;
