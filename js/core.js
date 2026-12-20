@@ -215,7 +215,7 @@ log(`★ ${m.n}遗下妖宝「${gName(g)}」！`,'good');if(!gains){FX.push({k:'
 for(const id in GEAR){const G=GEAR[id];if(GEARV[id])continue;if(G.sect)GEARV[id]=5000;else if(G.rw===1)GEARV[id]=30000;else if(G.rw===2)GEARV[id]=200000}
 function puGet(id,why){if(has(id))return;add(id,1);log(`${why}，得「${ITEMS[id].n}」！炼器里可以${id==='pu_renwang'?'铸人王剑':'合铸'+ITEMS[id].n.replace('谱','')}了`,'good');if(!gains)modal(`<h3>器谱 · ${ITEMS[id].n}</h3><p>${why}。</p><p class="tool">${ITEMS[id].d}</p>`);force=true}
 function puRoll(id,p,why){if(has(id))return;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;if(Math.random()<p||S.pity[id]>=Math.ceil(2.5/p)){S.pity[id]=0;puGet(id,why)}}
-function spDrop(m){if(PUDROP[m.id])puRoll(PUDROP[m.id][0],PUDROP[m.id][1],`${m.n}身死，遗下一卷剑谱`);const x=SPMAT[m.id];if(!x)return;const [id,p]=x;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;
+function spDrop(m){GF.filter(g=>g.src==='boss'&&g.boss===m.id&&!S.gf.includes(g.id)).forEach(g=>{S.pity=S.pity||{};const k='gf_'+g.id;S.pity[k]=(S.pity[k]||0)+1;if(Math.random()<g.bp||S.pity[k]>=Math.ceil(2.5/g.bp)){S.pity[k]=0;learnGf(g.id,`${m.n}身死，遗藏中有一卷《${g.n}》，你参悟了它！`)}});if(PUDROP[m.id])puRoll(PUDROP[m.id][0],PUDROP[m.id][1],`${m.n}身死，遗下一卷剑谱`);const x=SPMAT[m.id];if(!x)return;const [id,p]=x;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;
 if(Math.random()<p*(1+(B.drop||0))||S.pity[id]>=Math.ceil(2.5/p)){S.pity[id]=0;add(id,1);S.loot=S.loot||{g:0,n:0,it:{}};S.loot.it[id]=(S.loot.it[id]||0)+1;if(!gains){FX.push({k:'item',id});log(`${m.n}遗下${ITEMS[id].n}`,'good')}}}
 const pityLeft=mid=>{const x=SPMAT[mid];if(!x)return 0;return Math.max(0,Math.ceil(2.5/x[1])-((S.pity||{})[x[0]]||0))};
 /* 人王剑配方：gin 里的飞剑从法宝囊里取闲置的（品质最低的先用） */
