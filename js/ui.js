@@ -151,7 +151,7 @@ return `<div class="rlm cmp zp"><div class="row"><b>生活阵</b><span class="to
 <div class="row"><b>可布阵盘</b></div><div class="zrow">${pans.map(k=>`<button class="chip on" data-zhen="${k}">布 ${ITEMS[k].n} ×${S.bank[k]}</button>`).join('')||'<span class="tool">储物袋里没有阵盘，先在下面炼制。</span>'}</div></div>`}
 function vSkill(k){
 if(k==='farm')return vFarm();if(k==='yushou')return vBeast();
-const allA=ACT[k].filter(a=>!a.demon||S.demon),acts=allA.filter(a=>a.lv<=lvCap(k)),hid=allA.length-acts.length;
+const allA=ACT[k].filter(a=>(!a.demon||S.demon)&&(!a.pu||has(a.pu))),acts=allA.filter(a=>a.lv<=lvCap(k)),hid=allA.length-acts.length;
 return `${queuePanel()}${(TOPS[k]||(()=>''))()}${skillHead(k)}${actList(k,acts)}${hid?`<p class="nxtr">突破到${NEXTN()}后，还有 ${hid} 项会陆续解锁。</p>`:''}${k==='kui'&&S.bt>=3?vPups():''}`}
 function vPups(){if(!S.pups.length)return '<p class="empty">还没有傀儡。</p>';
 return `<h4>傀儡（劳作/工匠 ${S.pups.filter(p=>p.job&&p.kind!=='avatar'&&p.kind!=='yy').length}/${pupCap()} · 神识 ${shenUsed()}/${shenCap()}）</h4><div class="shop">${S.pups.map(p=>{const jobs=pupJobs(p);return `<div class="fig"><div class="top">${icon('puppet','#d9b07a')}<div><h3>${pupName(p)}</h3><span class="row">${p.kind==='war'?`战力 ${Math.round(p.tier*20*(1+L('kui')*.03)*(p.corpse?1.5:1))}`:`效率 ${pct(pupEff(p))} · 耐久 ${Math.round(p.dur)}`}</span></div></div>
