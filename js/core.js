@@ -270,7 +270,7 @@ if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大�
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');stop()}else w.job=null;return false}
 if(Math.random()<dfE(a).save){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
 if(a.gin){for(const b of a.gin)if(!rwFree(b)){if(!W){log(`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`,'warn');stop()}else w.job=null;return false}a.gin.forEach(b=>{const g=rwFree(b);S.gear=S.gear.filter(x=>x!==g)})}
-S.mast[a.id]=(S.mast[a.id]||0)+1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
+if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}S.mast[a.id]=(S.mast[a.id]||0)+1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W)gfEquipped().forEach(id=>S.gfm[id]=(S.gfm[id]||0)+1);
 checkInsight(a.sk);
@@ -999,12 +999,13 @@ function mkDeliver(i){const m=mk(),o=m.ord[i];if(!o||!o.items.every(([id,n])=>ha
 let ex='';if(o.ti>=2){add('lingjing',2+S.bt);ex+=`、灵晶 ×${2+S.bt}`}if(o.ti>=3){add('wudao',1);add('xisui',1);ex+='、悟道茶、洗髓丹'}if(o.f==='散修联盟'){S.karma=(S.karma||0)+1;ex+='、善缘 +1'}
 log(`交付${o.f}${OTIER[o.ti][0]}收购单：灵石 +${fmt(g)}、坊市声望 +${o.rep}${ex}`,'good');m.ord.splice(i,1);m.ord.push(mkOrderGen());checkDao();force=true}
 /* 一键安排生产：缺的东西按能做的配方排进挂机队列 */
-function mkPlan(i){const m=mk(),o=m.ord[i];if(!o)return;const miss=[],plan=[],virt={...S.bank};
+function planItems(list){const miss=[],plan=[],virt={...S.bank};
 const prod=id=>Object.values(ALLACT).filter(x=>x.out&&x.out[id]&&!canDo(x,1)&&!x.self).sort((p,q)=>q.lv-p.lv)[0];
 /* 递归：先把原料排在前面（最多三层） */
 const need=(id,n,dep)=>{const lack=n-(virt[id]||0);if(lack<=0){virt[id]-=n;return}virt[id]=0;const a=prod(id);if(!a){miss.push(ITEMS[id].n);return}const per=a.out[id]*(a.sk==='alch'?1-burnP(a):1),c=Math.ceil(lack/per);
 if(a.in&&dep<3)for(const k in a.in)need(k,a.in[k]*c,dep+1);plan.push({id:a.id,g:{type:'n',v:c}})};
-o.items.forEach(([id,n])=>need(id,n,0));plan.forEach(x=>S.queue.push(x));
+list.forEach(([id,n])=>need(id,n,0));return {plan,miss}}
+function mkPlan(i){const m=mk(),o=m.ord[i];if(!o)return;const {plan,miss}=planItems(o.items);plan.forEach(x=>S.queue.push(x));
 log(plan.length?`已排进队列 ${plan.length} 项（含前置采集）${miss.length?`；${[...new Set(miss)].join('、')}做不了，只能另找或去商铺买`:''}`:`${[...new Set(miss)].join('、')}现在做不了，去商铺看看`,'');if(!S.act&&plan.length)nextInQueue();force=true}
 function mkLog(k,v){const m=mk();m.tl.push([S.time,k,Math.round(v)]);const cut=S.time-3600;while(m.tl.length&&m.tl[0][0]<cut)m.tl.shift()}
 /* 委托：每 30 秒检查一次，超出保留数的自动卖，低于下限的自动补 */
@@ -1128,6 +1129,12 @@ S.pups.forEach(p=>{if(p.kind==='war')p.fight=P.pups.includes(p.u)});recalc();log
 /* ================= 挂机目标与队列 ================= */
 const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?`练到 ${g.v} 级`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
 function goalMet(g){if(!g||g.type==='none')return false;const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
+/* 目标追踪：最多 3 个配方，显示缺料与来源，可一键排产；做成一次后自动结束追踪 */
+function trackOn(id){S.track=S.track||[];const i=S.track.indexOf(id);if(i>=0)S.track.splice(i,1);else{if(S.track.length>=3)S.track.shift();S.track.push(id)}force=true}
+function trackInfo(a){const ins=Object.entries(a.in||{}).map(([id,n])=>({id,need:n,have:Math.min(S.bank[id]||0,n)})),gin=(a.gin||[]).map(b=>({b,ok:!!rwFree(b)}));
+const parts=ins.map(x=>x.have/x.need).concat(gin.map(x=>x.ok?1:0)),lvOk=L(a.sk)>=a.lv;if(!lvOk)parts.push(L(a.sk)/a.lv);return {ins,gin,lvOk,p:parts.length?parts.reduce((s,x)=>s+x,0)/parts.length:1}}
+function trackPlan(id){const a=ALLACT[id];if(!a)return;const {plan,miss}=planItems(Object.entries(a.in||{}));(a.gin||[]).forEach(b=>{if(!rwFree(b))miss.push(GEAR[b].n)});
+if(!canDo(a,1))plan.push({id,g:{type:'n',v:1}});plan.forEach(x=>S.queue.push(x));log(plan.length?`已为「${actName(a)}」排进队列 ${plan.length} 项${miss.length?`；${[...new Set(miss)].join('、')}要另外去找`:''}`:`「${actName(a)}」现在排不了：${[...new Set(miss)].join('、')||canDo(a,1)}`,'');if(!S.act&&plan.length)nextInQueue();force=true}
 function startGoal(id,g){const a=ALLACT[id];if(!a||canDo(a))return false;start(id);S.goal={id,...(g||{type:'none'}),done:0,x0:S.xp[a.sk]||0,b0:g&&g.item?(S.bank[g.item]||0):0};return true}
 /* 目标进度：[已完成比例, 文字, 预计剩余秒数]。cur=是否正在进行 */
 const tFmt=t=>!isFinite(t)||t<0?'—':t<60?Math.ceil(t)+' 秒':t<3600?Math.ceil(t/60)+' 分':(t/3600).toFixed(1)+' 小时';

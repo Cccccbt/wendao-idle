@@ -127,3 +127,8 @@
 - 数据：S.meta.res[monId] 跨世累计斩杀（首次载入从 S.kills 补）。层数阈值 REST/RESTB，名称 RESN，说明 RESD（data.js）。宗门战敌人 RESX 不计。
 - core.js：resLv/resB/resKill/resDone。resB 给对该妖兽的 dmg/red/drop/sp(专属材料)/rare(丹方器谱功法遗藏倍率)/tame。圆满计数进 recalc SRC「妖兽研究」（mobDmg 1%/只、bossDmg 2%/只）。
 - 信息门槛：初识前隐藏技能/机制（神识 40 可看破），识性前掉率显示 ?%。UI：monCard 的 resTag，图鉴妖兽录 data-res → resModal。
+
+## 图鉴与目标追踪（v0.66）
+- S.track：最多 3 个动作 id（core.js trackOn/trackInfo/trackPlan）；complete 时若在追踪中则移除。planItems(list) 是从 mkPlan 抽出的通用排产（三层递归），收购单和追踪共用。
+- UI：render 在每页 guideBar 后插 trackPanel()（S.meta.tkopen 控制展开缺料）；goalModal 里有「追踪这个配方」按钮（data-tk）；gearSrc/itemSrc 给出来源跳转。
+- 图鉴：人界总收集 = 各项完成率平均；人王剑合成树按 S.meta.codex.items['g_'+飞剑] 计，合剑名在得器谱前显示 ？？？剑。
