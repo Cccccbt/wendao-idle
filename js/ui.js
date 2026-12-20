@@ -663,7 +663,12 @@ const TV={};document.addEventListener('input',e=>{const t=e.target;if(t&&['tlv',
 function vTest(){const sk=Object.keys(SK),mons=MON.filter(m=>!['sect_rival','zongzhu','xuehe'].includes(m.id));
 const b=(t,l,cls='')=>`<button class="btn ${cls}" data-t="${t}">${l}</button>`;
 return `<div class="sh"><span class="big">${icon('gear','#f2b632')}</span><div><h2>测试模式</h2><p>这里的存档和正式存档分开，怎么改都不影响正式进度。退出后回到正式存档。</p></div></div>
-<div class="fig"><h3>灵根与体质</h3><p>当前：${rootHtml()} ${rootName()}</p><div class="acts"><button class="btn pri" data-retest="root">重测灵根</button><button class="btn pri" data-retest="body">重验体质</button></div><p class="tool">测试模式下重测次数不限，随时可测。</p></div>
+<div class="fig"><h3>灵根与体质</h3><p>当前：${rootHtml()} ${rootName()}</p><div class="acts"><button class="btn pri" data-retest="root">重测灵根</button><button class="btn pri" data-retest="body">重验体质</button></div><p class="tool">测试模式下重测次数不限，随时可测。</p>
+<h4 style="margin-top:10px">自选</h4><div class="trs">${ELS.map(e=>`<label>${e}灵根 <select id="tr_${e}"><option value="0" ${!S.root.includes(e)?'selected':''}>无</option><option value="1" ${S.root.includes(e)&&!S.mut[e]?'selected':''}>有</option><option value="m" ${S.root.includes(e)&&S.mut[e]?'selected':''}>变异 · ${MUT[e].n}</option></select></label>`).join('')}
+<label>混沌灵根 <select id="tr_hd"><option value="0">否</option><option value="1" ${S.hd?'selected':''}>是（五系齐全）</option></select></label>
+<label>先天体质 <select id="tr_body"><option value="">无（凡体）</option>${TIZHI.filter(t=>t.w>0).map(t=>`<option value="${t.id}" ${S.body===t.id?'selected':''}>${t.n}</option>`).join('')}</select></label>
+<label>后天体质 <select id="tr_body2"><option value="">无</option>${Object.keys(HOUTZ).filter(id=>TIZHIM[id]).map(id=>`<option value="${id}" ${S.body2===id?'selected':''}>${TIZHIM[id].n}</option>`).join('')}</select></label></div>
+<div class="acts">${b('setroot','应用自选')}</div><p class="tool">后天体质选中后直接炼成并运转。至少要选一系灵根。</p></div>
 <div class="shop">
 <div class="fig"><h3>时间</h3><p>当前速度 ×${TSPD}</p><div class="acts">${[1,10,50,100].map(n=>b('spd:'+n,'×'+n,TSPD===n?'pri':'')).join('')}</div><div class="acts">${b('off:3600','模拟离线 1 小时')}${b('off:28800','模拟离线 8 小时')}</div></div>
 <div class="fig"><h3>资源</h3><div class="acts">${b('gold:10000','灵石 +1 万')}${b('gold:1000000','灵石 +100 万')}${b('mats','所有材料 +100')}${b('books','全部法术玉简')}${b('full','满血满灵')}${b('contrib','宗门贡献 +1 万')}</div></div>
@@ -675,7 +680,8 @@ return `<div class="sh"><span class="big">${icon('gear','#f2b632')}</span><div><
 <div class="fig"><h3>天地</h3><div class="acts">${b('bosses','击败全部首领（开放秘境）')}${b('rank:4','宗门长老')}${b('leader','成为宗主')}${b('demon','入魔')}${b('sha:100','煞气 100')}${b('sha:0','煞气清零')}</div></div>
 <div class="fig"><h3>存档</h3><div class="acts">${b('wipe','清空测试存档')}${b('exit','退出测试模式','pri')}</div></div>
 </div>`}
-function testAct(t){const [k,v]=t.split(':');
+function testAct(t){const [k,v]=t.split(':');if(k==='setroot'){const v2=id=>($('#'+id)||{}).value;const hd=v2('tr_hd')==='1';const root=hd?[...ELS]:ELS.filter(e=>v2('tr_'+e)!=='0'),mut={};ELS.forEach(e=>{if(v2('tr_'+e)==='m'&&root.includes(e))mut[e]=1});if(!root.length){log('至少选一系灵根','warn');return}
+S.tested|=3;applyRoot({root,mut,hd,rootP:S.rootP,body:v2('tr_body')||null});const b2=v2('tr_body2');S.bodies=S.bodies||[];if(b2&&!S.bodies.includes(b2))S.bodies.push(b2);S.body2=b2||null;recalc();checkSpells&&checkSpells();log(`已设为：${rootName()}${S.body?' · '+TIZHIM[S.body].n:''}${S.body2?' · 后天 '+TIZHIM[S.body2].n:''}`,'good');force=true;return}
 if(k==='spd')TSPD=+v;
 else if(k==='off')offline(+v,true);
 else if(k==='gold')S.gold+=+v;
