@@ -1216,12 +1216,15 @@ const COLG={
 wp:{dx:60,b:{sellp:.05,lingjing:.1}},mon:{dx:40,b:{mobDmg:.03}},form:{dx:40,b:{beast:.05}},gf:{dx:50,b:{xp_all:.02}},dao:{dx:40,b:{bt:.01}},
 pu:{dx:50,b:{quality:.1}},df:{dx:50,b:{burnRed:.1}},zb:{dx:80,b:{spd_all:.02}},res:{dx:40,b:{bossDmg:.03}},bs:{dx:40,b:{critDmg:.05}},
 hz:{dx:40,b:{hpp:.03}},rw:{dx:40,b:{melee:.03}},ach:{dx:60,b:{xp_all:.02}},qy:{dx:40,b:{crit:.01}},dgt:{dx:40,b:{red:.01}}};
+/* 可收服的妖兽（非首领、非奇缘专属），每种本相加六种进化形态 */
+const TAMEM=()=>MON.filter(m=>!m.boss&&!m.qy);
+function formN(){const sp=new Set(TAMEM().map(m=>m.id)),br=new Set(Object.values(EVO));return Object.keys(S.meta.codex.forms).filter(k=>{const [a,b]=k.split(':');return sp.has(a)&&(b===undefined||br.has(b))}).length}
 /* [id,名称,历世,总数,圆满所需比例,本世] */
 function colRows(){const c=S.meta.codex,n=o=>Object.keys(o||{}).length,ik=p=>Object.keys(ITEMS).filter(k=>k.startsWith(p)),RM=RESMON(),swN=RWB.reduce((a,b)=>a+b.s.filter(x=>c.items['g_'+x]).length,0);
-return [['wp','物品',n(c.items),Object.keys(ITEMS).length+Object.keys(GEAR).length,.8,null],['mon','妖兽',n(c.mons),MON.filter(m=>!m.qy).length,1,null],['form','灵兽形态',n(c.forms),MON.length*3,.9,null],
+return [['wp','物品',Object.keys(c.items).filter(k=>ITEMS[k]||(k.startsWith('g_')&&GEAR[k.slice(2)])).length,Object.keys(ITEMS).length+Object.keys(GEAR).length,1,null],['mon','妖兽',n(c.mons),MON.filter(m=>!m.qy).length,1,null],['form','灵兽形态',formN(),TAMEM().length*(1+Object.keys(EVO).length),1,null],
 ['gf','功法',n(c.gf),GF.length,1,S.gf.length],['dao','道果',n(c.dao),DAO.length,1,S.dao.length],['pu','器谱',n(c.pu),ik('pu_').length,1,ik('pu_').filter(k=>has(k)).length],['df','丹方',n(c.df),ik('df_').length,1,ik('df_').filter(k=>has(k)).length],
-['zb','百艺至宝',n(c.zb),ZBAO.length,1,ZBAO.filter(z=>has(z.id)).length],['res','妖兽研究圆满',RM.filter(m=>resLv(m)>=5).length,RM.length,1,null],['bs','基础战法',n(c.bs),BASIC.length+BSADV.length,1,(S.bsl||[]).length],
-['hz','后天体质',n(c.hz),Object.keys(HOUTZ).length,1,(S.bodies||[]).length],['rw','人王剑飞剑',swN,25,1,null],['ach','成就',n(S.meta.ach),ACH.length,.9,null],
+['zb','百艺至宝',n(c.zb),ZBAO.length,1,ZBAO.filter(z=>has(z.id)).length],['res','妖兽研究圆满',RM.filter(m=>resLv(m)>=5).length,RM.length,1,null],['bs','基础战法',n(c.bs),BASIC.length,1,(S.bsl||[]).length],
+['hz','后天体质',n(c.hz),Object.keys(HOUTZ).length,1,(S.bodies||[]).length],['rw','人王剑飞剑',swN,25,1,null],['ach','成就',ACH.filter(a=>S.meta.ach[a[1]]).length,ACH.length,1,null],
 ['qy','奇缘',n(c.qy),QYC.length,1,QYC.filter(q=>S.qy&&S.qy[q.id]&&S.qy[q.id].done).length],['dgt','主题秘境首通',n(c.dgt),DGS.filter(d=>d.theme).length,1,DGS.filter(d=>d.theme&&S.dgc.firsts[d.id]).length]]}
 const colPart=r=>Math.min(1,r[2]/Math.max(1,Math.ceil(r[3]*r[4])));
 const COLM=[{p:.25,n:'初窥人界',dx:50,b:{}},{p:.5,n:'博闻广识',dx:100,b:{xp_all:.02}},{p:.75,n:'阅尽沧桑',dx:150,b:{dmg:.03,hpp:.03}},{p:1,n:'人界圆满',dx:300,b:{lifep:.1,xp_all:.03,dmg:.05}}];
