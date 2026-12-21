@@ -86,6 +86,9 @@ function maiBuild(){
   ZBAO.forEach(z=>{if(z.pu&&ITEMS[z.pu]){maiE(luck(z.isk,`${SK[z.isk].n}时偶有所悟`),mI(z.pu),1);if(MAI.n['a:'+z.id])maiE(mI(z.pu),'a:'+z.id,0)}});
   const bm=mSys('bm',{sys:'shop',n:'黑市（魔修）',ic:['coin','#8a1a1a']});['xueshadan','gaiming'].forEach(i=>maiE(bm,mI(i),0));
   SPL.filter(x=>x.src==='book').forEach(x=>{const b='mj_'+x.id;if(!ITEMS[b])return;if(x.dg)maiE('d:'+x.dg,mI(b),1);if(x.demon)maiE(bm,mI(b),0);maiE(mI(b),mFx('mj:'+x.id,{sys:'zs',lab:()=>`参悟学会「${x.n}」`}),1)})}
+ /* 9c. 其他来源与去处（规格 22 补充表）：零散代码发放、不在数据表里的，按「物品、来源、去处」登记。
+    以后新增零散发放的物品必须同时在这里登记，否则测试模式启动时会出现在孤立清单里。 */
+ maiExtra();
  /* 10. 物品本身的直接用法：战斗服丹、用符、布阵、储物袋里使用、渡劫自动服；法宝穿戴 */
  for(const id in ITEMS){const I=ITEMS[id],me='i:'+id;
   if(I.heal)maiE(me,mFx('heal:'+id,{sys:'combat',lab:()=>`战斗中回复气血 ${I.heal}`}));
@@ -98,8 +101,32 @@ function maiBuild(){
  for(const b in GEAR){const g=mG(b);maiE(g,mFx('eq:'+b,{sys:'gear',lab:()=>{try{return '穿戴：'+gStatTxt({b,q:0,af:[]})}catch(e){return '穿戴'}}}))}
  MAI.ok=true;MAI.ms=performance.now()-T0;
  if(typeof TESTMODE!=='undefined'&&TESTMODE){const o=maiOrphans();console.log(`[脉络] ${Object.keys(MAI.n).length} 个节点，建图 ${MAI.ms.toFixed(1)} ms；无来源 ${o.noSrc.length}：${o.noSrc.join('、')}；无去处 ${o.noUse.length}：${o.noUse.join('、')}`)}}
+/* 补充表：[物品, 来源说明, 去处说明]；说明为空表示那一边已由数据表覆盖 */
+/* 代码里确实没有任何发放的物品（登记在此，自检不再报；待设计决定） */
+const MAINOSRC=['yanshou'];
+const MAIX=[
+ ['pu_tiangang','自建宗门打赢宗门战缴获',''],
+ ['pu_renwang','集齐五柄合剑时悟出',''],
+ ['xuehe_clue','',''],
+];
+function maiExtra(){const X=(key,n,sys,ic)=>mSys('x:'+key,{sys,n,ic:ic||['slip','#c890ff']});
+ /* 各宗宝库（含诸宗传承新招与秘方、宗门器谱、天罡剑谱） */
+ if(typeof SECTS!=='undefined')(Array.isArray(SECTS)?SECTS:Object.values(SECTS)).forEach(x=>{if(!x||!x.n)return;const v=X('sv:'+(x.id||x.n),`${x.n}宝库`,'sect',['flag','#2f8f7a']);
+  (typeof sectVault==='function'?sectVault(x):(x.v||[])).forEach(([id])=>{if(ITEMS[id])maiE(v,mI(id),0);else if(GEAR[id])maiE(v,mG(id),0)})});
+ /* 诸宗传承：胜传功长老得新招玉简；秘方笺解锁本宗配方 */
+ if(typeof CCS!=='undefined')for(const id in CCS){const c=CCS[id],sn=(SECTM[id]||{}).n||id,e=X('cc:'+id,`${sn}传承`,'sect',['flag','#2f8f7a']);
+  if(ITEMS['mj_'+c.mv])maiE(e,'i:mj_'+c.mv,1);if(ITEMS['ccf_'+id]&&MAI.n['a:'+c.rec])maiE('i:ccf_'+id,'a:'+c.rec,0)}
+ /* 宗门器谱：法宝带 sect 的，从该宗宝库来（与上面同一个节点） */
+ for(const b in GEAR){const sc=GEAR[b].sect;if(sc&&!(MAI.i['g:'+b]||[]).length)maiE(X('sv:'+sc,`${(SECTM[sc]||{}).n||'宗门'}宝库`,'sect',['flag','#2f8f7a']),mG(b),0)}
+ /* 太古剑谱：秘境宝箱底层 */
+ if(typeof PUDG!=='undefined')for(const d in PUDG)if(MAI.n['d:'+d])maiE('d:'+d,mI('pu_taigu'),1);
+ /* 镇宗之宝信物：各自的偶得来源 → 信物 → 自建宗门建造镇宗之宝 */
+ if(typeof ZZB!=='undefined'){const bd=X('zzb','建造镇宗之宝','sect',['flag','#2f8f7a']);ZZB.forEach(z=>{if(!ITEMS[z.k])return;maiE(X('zz:'+z.id,z.src,'sect',[z.kic,z.c]),mI(z.k),1);maiE(mI(z.k),bd,1);for(const i in (z.cost||{}).items||{})maiE(mI(i),bd,z.cost.items[i])})}
+ /* 血河碑拓：神识神游偶得（n4），引出隐藏的血河秘境 */
+ if(MAI.n['a:n4'])maiE('a:n4',mI('xuehe_clue'),1);if(MAI.n['d:xuehe'])maiE(mI('xuehe_clue'),'d:xuehe',0);
+ MAIX.forEach(([id,src,use])=>{if(!ITEMS[id])return;if(src)maiE(X('src:'+id,src,'bank'),mI(id),1);if(use)maiE(mI(id),X('use:'+id,use,'bank'),1)})}
 /* 自检：物品里没有任何来源、或没有任何去处的 */
-function maiOrphans(){const noSrc=[],noUse=[];for(const id in ITEMS){const k='i:'+id,I=ITEMS[id];if(!MAI.i[k].length)noSrc.push(`${I.n}(${id})`);if(!MAI.o[k].length&&!(I.v>0))noUse.push(`${I.n}(${id})`)}
+function maiOrphans(){const noSrc=[],noUse=[];for(const id in ITEMS){const k='i:'+id,I=ITEMS[id];if(!MAI.i[k].length&&!MAINOSRC.includes(id))noSrc.push(`${I.n}(${id})`);if(!MAI.o[k].length&&!(I.v>0))noUse.push(`${I.n}(${id})`)}
  const gNo=Object.keys(GEAR).filter(b=>!MAI.i['g:'+b].length).map(b=>`${GEAR[b].n}(${b})`);return {noSrc,noUse,gNo}}
 
 /* ---------- 节点的名字、图标、所属系统、关键数字、是否见过 ---------- */
@@ -168,7 +195,7 @@ function maiUpLine(id){const p=MAI.i[id]||[];if(!p.length)return '';const s=maiM
  if(N.k==='a'){const a=ALLACT[N.x],ins=MAI.i[s].filter(e=>MAI.n[e.t].k==='i'||MAI.n[e.t].k==='g');
   return ins.length?`← ${mB(SK[a.sk].n)}：${ins.slice(0,3).map(e=>`${mNm(e.t)}${e.n>1?' ×'+e.n:''}`).join('、')}${ins.length>3?' 等':''}${more}`:`← ${mNm(s)}<small>（${SK[a.sk].n}）</small>${more}`}
  const up=maiMain(s);return `← ${mNm(s)}${up&&MAI.n[up].k!=='i'?'':up?` ← ${mNm(up)}`:''}${more}`}
-function maiTip(id,act){if(!MAI.ok)return '';let up='',down=[];
+function maiTip(id,act,from){if(!MAI.ok)return '';let up='',down=[];
  if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k));
   up=ins.slice(0,3).map(e=>{const s=maiMain(e.t);return `${mNm(e.t)}${s?' ← '+mNm(s):''}`}).join('；');
   down=MAI.o[id].map(e=>e.t).map(t=>MAI.n[t].k==='e'?`→ ${maiSeen(t)?mB(maiName(t),'fx'):mB('？？？','unk')}`:`→ ${mNm(t)}${maiUses(t).length?` → ${maiSeen(t)?maiNext(maiUses(t)[0],0):mB('？？？','unk')}`:''}`)}
@@ -176,7 +203,7 @@ function maiTip(id,act){if(!MAI.ok)return '';let up='',down=[];
   [D[0],P[0],...D.slice(1),...P.slice(1),...O].forEach(t=>{if(t&&!pick.includes(t))pick.push(t)});
   down=pick.slice(0,3).map(t=>maiDownLine(id,t));if(pick.length>3)down.push(`<small>另有 ${pick.length-3} 种用途</small>`)}
  if(!up&&!down.length)return '';
- return `<div class="tts">脉络</div><div class="mai-t">${up?`<p><span class="mk">来处</span><span>${up}</span></p>`:''}${down.length?`<p><span class="mk">去处</span><span>${down.join('<br>')}</span></p>`:''}</div><p class="ttp hint">${MOB.matches?'轻点':'点击'}看完整脉络</p>`}
+ return `<div class="tts">脉络</div><div class="mai-t">${up?`<p><span class="mk">来处</span><span>${up}</span></p>`:''}${down.length?`<p><span class="mk">去处</span><span>${down.join('<br>')}</span></p>`:''}</div><p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':(MOB.matches?'轻点':'点击')+'看完整脉络'}</p>`}
 
 /* ---------- 完整脉络图（弹层） ---------- */
 let MAIV=null; /* {c, hist:[], ex:{}} */
