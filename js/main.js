@@ -40,16 +40,17 @@ const show=(n=0)=>{if(!$('#modal').hidden&&n<40){setTimeout(()=>show(n+1),500);r
 (function(){if(S.meta.gfNote||!S.root.length||!S.gf.length)return;S.meta.gfNote=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal('<h3>功法改造</h3><p>功法不再需要运转，学会即永久生效。熟练会随斩妖、修炼、技艺自动增长，同类加成有上限，详见「功法」页。魔修的吞噬与吸血现在是入魔后自带的。</p>')};setTimeout(show,1500)})();
 /* 悬停说明：替换浏览器自带的 title 提示，用游戏自己的样式显示 */
 (function(){const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);let cur=null,lp=null;
+const mxy={x:0,y:0};document.addEventListener('mousemove',e=>{mxy.x=e.clientX;mxy.y=e.clientY},{passive:true});
 const take=el=>{if(el.hasAttribute&&el.hasAttribute('title')){el.dataset.tip=el.getAttribute('title');el.removeAttribute('title')}const t=el.querySelector&&el.querySelector(':scope>title');if(t){el.dataset.tip=t.textContent;t.remove()}return el.dataset&&el.dataset.tip};
-const find=n=>{for(let el=n;el&&el!==document.body;el=el.parentNode){if(!el.dataset&&!(el instanceof SVGElement))continue;if((el.dataset&&el.dataset.tip)||(el.hasAttribute&&el.hasAttribute('title'))||(el.querySelector&&el.querySelector(':scope>title')))return el}return null};
-const show=el=>{const s=take(el);if(!s){hide();return}cur=el;tip.textContent=s;tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth;let x=r.left+r.width/2-w/2,y=r.bottom+8;x=Math.max(6,Math.min(vw-w-6,x));if(y+h>innerHeight-6)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=Math.max(6,y)+'px';tip.classList.remove('on');void tip.offsetWidth;tip.classList.add('on')};
-const hide=()=>{cur=null;tip.hidden=true};
-document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur)return;el?show(el):hide()});
+const find=n=>{for(let el=n;el&&el!==document.body;el=el.parentNode){if(!el.dataset&&!(el instanceof SVGElement))continue;if((el.dataset&&(el.dataset.tip||el.dataset.tipk))||(el.hasAttribute&&el.hasAttribute('title'))||(el.querySelector&&el.querySelector(':scope>title')))return el}return null};
+const show=(el,quiet)=>{const rk=el.dataset&&el.dataset.tipk;const s=rk?tipOf(rk):take(el);if(!s){hide();return}cur=el;if(rk)tip.innerHTML=s;else tip.textContent=s;tip.classList.toggle('rich',!!rk);tip.hidden=false;const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth;let x=r.left+r.width/2-w/2,y=r.bottom+8;x=Math.max(6,Math.min(vw-w-6,x));if(y+h>innerHeight-6)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=Math.max(6,y)+'px';tip.classList.remove('on');if(!quiet){void tip.offsetWidth;tip.classList.add('on')}};
+const hide=()=>{if(window.__dbg)console.log('HIDE',new Error().stack.split('\n').slice(1,4).join('<'));cur=null;tip.hidden=true};
+document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur)return;if(el&&cur&&!cur.isConnected&&el.dataset.tipk&&el.dataset.tipk===cur.dataset.tipk){show(el,true);return}if(window.__dbg&&!el)console.log('HIDE tgt '+e.target.outerHTML.slice(0,120));el?show(el):hide()});
 document.addEventListener('focusin',e=>{const el=find(e.target);el?show(el):hide()});
 ['scroll','mousedown','keydown'].forEach(k=>addEventListener(k,hide,true));
 document.addEventListener('touchstart',e=>{clearTimeout(lp);const el=find(e.target);if(el)lp=setTimeout(()=>{show(el);setTimeout(()=>{if(cur===el)hide()},2500)},450)},{passive:true});
 ['touchend','touchmove'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
-setInterval(()=>{if(cur&&!cur.isConnected)hide()},250)})();
+setInterval(()=>{if(cur&&!cur.isConnected){const e=document.elementFromPoint(mxy.x,mxy.y),el=e&&find(e);el?show(el,true):hide()}},120)})();
 
 {const v=document.getElementById('ver');if(v)v.textContent='v'+VERSION+(TESTMODE?' · 测试':'')}
 
