@@ -134,13 +134,6 @@ header svg.scene{position:absolute;inset:0;width:100%;height:100%}
 #now .bar{width:60px;height:6px;background:#ffffff22}#now .bar i{background:var(--acc)}
 .mcn{font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
 </style>
-<header>
-<svg class="scene" viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="1010" cy="42" r="24" fill="#f6efd2" opacity=".9"/><path d="M0 150V96C40 96 50 40 80 38s30 70 60 72 30-58 60-60 40 62 80 64c30-30 30-90 60-92s40 70 70 80c40-10 50-50 80-50s30 50 60 52c30-40 40-82 70-84s30 80 60 82c40-20 50-46 80-46s40 40 70 44c30-30 40-70 70-70s30 60 60 62c30-10 40-30 60-30s30 30 50 30c30-30 40-50 60-50s20 30 30 40V150Z" fill="#17423f"/><path d="M0 150v-30c60-10 90-30 130-30s60 26 110 28 80-36 140-36 70 32 120 34 90-30 150-30 70 30 120 30 80-28 140-28 90 26 140 28 70-12 140-14v48Z" fill="#1f5550"/></svg>
-<div class="hd">
-<div><h1>问道长生</h1><p>十四门技艺，五重境界——闭关下线，修为照涨。 <span class="ver" id="ver"></span></p></div>
-<div class="stat"><span class="chip" id="realm"></span><span class="chip"><svg class="ic" viewBox="0 0 32 32"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/><path d="M8 11h16M16 3v26" stroke="#fff8"/></svg><b id="gold">0</b></span><span class="chip" id="age"></span><button class="chip ldgb" data-ledger="1" title="账簿：每小时收益与消耗">账簿</button><span class="chip" id="sha" hidden></span><span class="chip" id="now">静候中</span></div>
-</div>
-</header>
 
 <style>
 .wrap{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px}
@@ -231,21 +224,20 @@ main{display:flex;flex-direction:column;gap:14px}
 <div id="appbar"><button id="menuBtn" type="button" aria-label="打开菜单" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div id="abTitle"></div><div id="abGold"></div><i id="abp"></i></div>
 <div id="drawerBg"></div>
 <div class="wrap">
-<nav id="nav"><div id="navTop"><h2>问道长生</h2><div id="navStat"></div></div><div id="navList"></div></nav>
+<nav id="nav"><div id="navTop"><h2>问道长生</h2><span class="ver" id="ver"></span><div id="navStat"></div></div><div id="navList"></div><div id="navTools"></div></nav>
 <main>
+<div id="topbar"><div class="tbl" id="tbl"></div><div class="tbr" id="tbr"><div class="stat"><span class="chip" id="realm"></span><span class="chip"><svg class="ic" viewBox="0 0 32 32"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/><path d="M8 11h16M16 3v26" stroke="#fff8"/></svg><b id="gold">0</b></span><span class="chip" id="age"></span><span class="chip" id="sha" hidden></span><span class="chip" id="now">静候中</span></div></div></div>
 <div id="rcnt"></div>
 <button id="qyb" data-qiyu="1" hidden>奇遇</button>
 <div id="stage"></div>
+<div id="above"></div>
 <section id="view"></section>
-<style>
-#logbox{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-#logbox h3{font-size:20px;margin-bottom:6px}
-#log{list-style:none;margin:0;padding:0;font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
-#log .up{color:var(--jade);font-weight:700}#log .warn{color:var(--acc)}#log .good{color:#c58a00}
-.mcn{font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
-</style>
-<section id="logbox"><h3>修行札记</h3><ul id="log"></ul></section>
 </main>
+<aside id="rside">
+<section class="rbox" id="rq"></section>
+<section class="rbox" id="rdo"></section>
+<section class="rbox" id="rmsg"><div id="rqy"></div><div id="logbox"><div class="rh"><h3>消息</h3><button class="rlink" id="logMore" data-logall="1">展开全部</button></div><ul id="log"></ul></div></section>
+</aside>
 </div>
 
 <style>
@@ -329,12 +321,91 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .mcn{font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
 </style>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden>×</button><div id="mbody"></div><div id="mbtn"></div></div></div>
-<script src="js/art.js?v=0.82.0"></script>
-<script src="js/data.js?v=0.82.0"></script>
-<script src="js/core.js?v=0.82.0"></script>
-<script src="js/stage.js?v=0.82.0"></script>
-<script src="js/ui.js?v=0.82.0"></script>
-<script src="js/main.js?v=0.82.0"></script>
+<style id="shellcss">
+/* v0.83.0 界面框架：三栏布局 */
+#log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+#log .up{color:var(--jade);font-weight:700}#log .warn{color:var(--acc)}#log .good{color:#c58a00}
+.wrap{max-width:1600px;display:grid;grid-template-columns:210px minmax(0,1fr) 300px;grid-template-areas:"nav main side";gap:16px;align-items:start}
+nav#nav{grid-area:nav}main{grid-area:main}#rside{grid-area:side}
+#rside{display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto}
+@media(max-width:1100px){.wrap{grid-template-columns:200px minmax(0,1fr);grid-template-areas:"nav main" "nav side"}#rside{position:static;max-height:none}}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side"}}
+/* 左栏 */
+@media(min-width:761px){#navTop{display:block;padding:2px 10px 10px;margin:0 0 4px;border-bottom:1px solid var(--line)}
+#navTop h2{font-family:"Ma Shan Zheng","Noto Serif SC",serif;font-size:26px;letter-spacing:.06em;display:inline}
+#navTop .ver{margin-left:6px;font-size:11px;color:var(--mut)}#navStat{display:none}}
+@media(max-width:760px){#navTop .ver{color:#9fc4ba;font-size:12px;margin-left:8px}#navTop h2{display:inline}}
+nav button small i.lc{font-style:normal;opacity:.5}
+#navTools{display:flex;gap:6px;flex-wrap:wrap;position:sticky;bottom:0;padding:8px 6px 4px;margin-top:8px;border-top:1px solid var(--line);background:var(--bg)}
+#navTools button{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--pan)}
+#navTools button.on{border-color:var(--acc);background:var(--pan2)}
+#navTools button:hover{background:var(--pan2)}
+#navTools .ic{width:22px;height:22px}
+@media(min-width:761px){nav button{min-height:33px}nav h5{margin-top:6px}}
+@media(max-width:760px){#navTools{background:var(--pan);padding-bottom:calc(10px + env(safe-area-inset-bottom))}}
+/* 顶条 */
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+#topbar .tbl{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 260px}
+#topbar .tbl .ic{width:34px;height:34px}
+#topbar .tbl b{font-family:"Noto Serif SC","Songti SC",serif;font-weight:700;font-size:20px;white-space:nowrap}
+#topbar .tbx{flex:1;min-width:90px;max-width:260px;font-size:12px;color:var(--mut);line-height:1.3}
+#topbar .tbx .bar{height:5px;margin-top:2px}
+#topbar .tbx i.lc{font-style:normal;opacity:.55}
+#topbar .stat .chip{background:var(--pan2);border-color:var(--line);color:var(--ink)}
+#topbar .stat .chip b{color:inherit}#topbar #realm b{color:#b8860b}
+@media(max-width:760px){#topbar{display:none}}
+/* 场景画 */
+#stage{position:relative;aspect-ratio:auto;max-height:none;height:200px;top:auto;box-shadow:0 4px 14px #0003}
+body[data-sg=m] #stage{height:340px}body[data-sg=b] #stage{height:400px}
+body.stcol #stage{height:34px!important}
+body.stmini:not(.stcol) #stage{max-height:none}
+@media(max-width:1100px){body[data-sg=m] #stage{height:300px}body[data-sg=b] #stage{height:340px}}
+#stage .shud{display:none}
+#stage .sbat{position:absolute;left:10px;right:10px;bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none;z-index:2}
+#stage .sbl,#stage .sbr{background:#0a1517b8;border:1px solid #ffffff22;border-radius:10px;padding:5px 9px;color:#eefaf6;font-size:12px;min-width:150px;max-width:46%;display:flex;flex-direction:column;gap:3px}
+#stage .sbr{align-items:stretch}#stage .sbr[hidden]{display:none}
+#stage .sbl .sbrow,#stage .sbr .sbrow{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;overflow:hidden}
+#stage .sbl .bar,#stage .sbr .bar{height:7px;background:#ffffff26}
+#stage .sbl .bar i{background:#4fc58a}#stage .sbr .bar i{background:#e0584a}
+#stage .sbl .sbp{display:flex;flex-direction:column;gap:3px;margin-top:2px;padding-top:4px;border-top:1px solid #ffffff22}
+#stage .sbl .sbp[hidden]{display:none}#stage .sbl .sbp i{background:var(--acc)}#stage .sbl .sbp .bar{height:5px}
+#stage .sbl span.t{overflow:hidden;text-overflow:ellipsis}
+body.stcol #stage .sbat{display:none}
+@media(max-width:760px){#stage{position:sticky;top:56px;z-index:6;height:180px!important;border-radius:12px}body.stmini:not(.stcol) #stage{height:96px!important}body.stmini #stage .sbat{display:none}#stage .sbl,#stage .sbr{min-width:0;max-width:36%;width:36%;font-size:11px;padding:3px 7px}#stage .sbl .sbp{display:none}}
+/* 右栏 */
+.rbox{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.rbox:empty{display:none}
+.rbox .qp{position:static!important;margin:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0;overflow:visible;flex-wrap:wrap;white-space:normal;box-shadow:none}
+body:has(.qp) main{padding-bottom:0}
+.rbox .qph{flex-wrap:wrap}.rbox .qp>*{min-width:0}
+.rqe{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.rh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.rh h3{font-size:15px;color:var(--mut)}
+.rlink{border:0;background:none;color:var(--acc);font-size:12px;padding:2px 4px;border-radius:6px}
+.rdo h3{font-size:15px;color:var(--mut)}
+#rdo .dl{display:flex;flex-direction:column;gap:5px;font-size:13px}
+#rdo .dl>div{display:flex;align-items:center;gap:7px;min-width:0}
+#rdo .dl .ic{width:20px;height:20px}
+#rdo .dl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#rdo .dl small{color:var(--mut);margin-left:auto;flex:none}
+#rqy .qyl{display:flex;align-items:center;gap:8px;width:100%;text-align:start;border:1px solid var(--line);background:var(--pan2);border-radius:10px;padding:6px 10px;font-size:13px;margin-bottom:8px}
+#rqy .tkp{margin:0 0 8px}
+#log{max-height:none}
+/* 页头说明收成「？」 */
+.sh h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shq{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:var(--pan2);color:var(--mut);font-size:13px;line-height:1;padding:0;flex:none}
+.shq[aria-expanded=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.shx[hidden]{display:none}
+/* 追踪目标：不再给直白的下一步，按钮隐藏（S.track 字段保留） */
+[data-tk],[data-tkplan],[data-tktog]{display:none!important}
+#above:empty{display:none}#above{display:flex;flex-direction:column;gap:14px}
+</style>
+<script src="js/art.js?v=0.83.0"></script>
+<script src="js/data.js?v=0.83.0"></script>
+<script src="js/core.js?v=0.83.0"></script>
+<script src="js/stage.js?v=0.83.0"></script>
+<script src="js/ui.js?v=0.83.0"></script>
+<script src="js/main.js?v=0.83.0"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}

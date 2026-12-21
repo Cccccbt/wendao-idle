@@ -1277,7 +1277,7 @@ function buyPerk(id){const p=PERKS.find(x=>x.id===id),l=S.meta.perks[id]||0;if(l
 function offline(sec,show){
 sec=Math.min(sec,8*3600+(B.offline||0)*3600);
 gains={items:{},xp:{},gold:0};
-const what=!S.act?'静养':S.act.sk==='combat'?(S.dgRun?'闯荡'+DGS.find(d=>d.id===S.dgRun.id).n:'历练斩妖'):(ALLACT[S.act.id].n||SK[S.act.sk].n);
+const what=!S.act?'静养':S.act.sk==='combat'?(S.dgRun?'闯荡'+DGS.find(d=>d.id===S.dgRun.id).n:'斩妖'):(ALLACT[S.act.id].n||SK[S.act.sk].n);
 const st=S.act&&S.act.sk==='combat'?.2:1;
 for(let t=0;t<sec&&!S.dead;t+=st){tick(st);goalTick()}
 const g=gains;gains=null;force=true;checkDao();
