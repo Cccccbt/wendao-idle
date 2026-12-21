@@ -273,29 +273,33 @@ const pupShen=p=>p.corpse?15:p.tier*5;
 function pupCard(p){
  const tp=`data-tipk="pup:${p.u}"`;
  const head=`<div class="ph" ${tp}><span class="pic">${pupIc(p)}</span><b>${pupName(p)}</b>`;
- if(p.kind==='war'){const sh=pupShen(p),can=p.fight||shenUsed()+sh<=shenCap();
+ if(p.kind==='war'){const sh=pupShen(p);
   return `<div class="pupc war ${p.fight?'on':''}">${head}<small>神识 ${sh}</small></div>
 <div class="pst">每 3 秒一击 · 约 ${fmt(pupHit(p))}</div>
-<div class="pact"><button class="btn sm ${p.fight?'pri':''}" data-pupfight="${p.u}" ${can?'':'disabled'}>${p.fight?'随行中 · 撤回':can?'随行出战':'神识不足'}</button></div></div>`}
+<div class="pact"><span class="${p.fight?'pjob':'pidle'}">${p.fight?'随你出战':'待命'}</span></div></div>`}
  if(p.kind==='avatar')return avCard(p,head);
- const jobs=pupJobs(p),cur=p.job&&ALLACT[p.job];
- const sks=[...new Set(jobs.map(a=>a.sk))];
- let sk=PJSK[p.u]&&sks.includes(PJSK[p.u])?PJSK[p.u]:cur?cur.sk:sks[0];
- const inSk=jobs.filter(a=>a.sk===sk).sort((a,b)=>a.lv-b.lv),other=cur&&cur.sk!==sk;
+ const cur=p.job&&ALLACT[p.job];
  const broke=!pupFree(p)&&p.dur<=0;
  const yb=p.kind==='yy'&&cur&&!hasMat(cur)?yyBase(cur.sk):null,ca=yb||cur;
  const st=cur?`<span class="pjob">${icon(actIt(ca).ic,actIt(ca).c)}<span>${SK[cur.sk].n} · ${actName(ca)}${yb?'（缺料）':''}${p.rot?' · 轮修':''}</span></span>${bar(p.prog/dur(ca)*100,'pj'+p.u)}`:`<span class="pidle ${broke?'bad':''}">${broke?'磨损殆尽':p.rot?'轮修 · 三门已齐平':'闲置'}</span>`;
  const durB=pupFree(p)?'':`<span class="pdur ${p.dur<30?'lo':''}" title="耐久 ${Math.round(p.dur)} / 100"><i style="width:${clamp(p.dur,0,100)}%"></i></span>`;
- const skSel=`<select data-pjsk="${p.u}" aria-label="技艺">${sks.map(k=>`<option value="${k}" ${k===sk?'selected':''}>${SK[k].n}</option>`).join('')}</select>`;
- const yyx=p.kind==='yy'?`<option value="__rot" ${p.rot?'selected':''}>三门轮修</option>`:'';
- const jobSel=`<select data-pjob="${p.u}" aria-label="差事"><option value="${other?'__keep':''}">${other?'原差事':'闲置'}</option>${other?'<option value="">收工</option>':''}${yyx}${inSk.map(a=>`<option value="${a.id}" ${!p.rot&&p.job===a.id?'selected':''} ${p.kind==='yy'&&yyCap(a.sk)?'disabled':''}>${actName(a)}${p.kind==='yy'&&yyCap(a.sk)?' · 已齐平':canDo(a)?' · 缺料':''}</option>`).join('')}</select>`;
- return `<div class="pupc ${cur?'on':''}">${head}${durB}</div><div class="pst">${st}</div>
-<div class="pact">${sks.length?skSel+jobSel:'<span class="tool">暂无可派的活</span>'}${!pupFree(p)&&p.dur<100?`<button class="btn sm" data-repair="${p.u}" data-tipk="item:tieding" ${has('tieding')?'':'disabled'}>修</button>`:''}</div></div>`}
+ const rep=!pupFree(p)&&p.dur<100?`<div class="pact"><button class="btn sm" data-repair="${p.u}" data-tipk="item:tieding" ${has('tieding')?'':'disabled'}>修 · 耐久 ${Math.round(p.dur)}</button></div>`:'';
+ return `<div class="pupc ${cur?'on':''}">${head}${durB}</div><div class="pst">${st}</div>${rep}</div>`}
+/* v0.106：派工下拉放在右栏「同时在做」每一行末尾（C 要求），名册卡片只显示状态 */
+function pupMenu(p){
+ if(p.kind==='war'){const can=p.fight||shenUsed()+pupShen(p)<=shenCap();return `<select data-pwar="${p.u}" data-cls="rdsel" aria-label="${pupName(p)}"><option value="0" ${p.fight?'':'selected'}>待命</option><option value="1" ${p.fight?'selected':''} ${can?'':'disabled'}>随你出战${can?'':' · 神识不足'}</option></select>`}
+ if(p.kind==='avatar')return avSelect(p);
+ const jobs=pupJobs(p),by={};jobs.forEach(a=>(by[a.sk]=by[a.sk]||[]).push(a));
+ let h=`<option value="" ${!p.rot&&!p.job?'selected':''}>空闲</option>`;
+ if(p.kind==='yy')h+=`<option value="__rot" ${p.rot?'selected':''}>三门轮修</option>`;
+ for(const k in by)h+=`<optgroup label="${SK[k].n}">${by[k].sort((a,b)=>a.lv-b.lv).map(a=>{const cap=p.kind==='yy'&&yyCap(a.sk);return `<option value="${a.id}" ${!p.rot&&p.job===a.id?'selected':''} ${cap?'disabled':''}>${actName(a)} · ${a.lv} 级${cap?' · 已齐平':''}</option>`}).join('')}</optgroup>`;
+ if(!jobs.length)h+=`<option value="__keep" disabled>暂无可派的活</option>`;
+ return `<select data-pjob="${p.u}" data-cls="rdsel" aria-label="${pupName(p)}派工">${h}</select>`}
 function vPups(){if(!S.pups.length)return '';
  const lab=S.pups.filter(p=>['labor','craft'].includes(p.kind)),war=S.pups.filter(p=>p.kind==='war'),hel=S.pups.filter(pupFree);
  const busy=lab.filter(p=>p.job).length;
  const grp=(t,sub,tip,list,extra)=>list.length?`<div class="pgh"><b ${tip?`data-tipk="${tip}"`:''}>${t}</b><span>${sub}</span>${extra||''}</div><div class="pgrid">${list.map(pupCard).join('')}</div>`:'';
- return `<div class="pupw">${grp('劳作傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
+ return `<div class="pupw"><p class="tool">派工在右栏「同时在做」：每一行末尾的下拉。</p>${grp('劳作傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
 ${grp('战傀',`神识 ${shenUsed()} / ${shenCap()}`,'pupg:war',war)}
 ${grp('分身、化身与弟子','不耗灵石，不磨损','',hel)}<div class="pgh"><b>炼制傀儡</b></div></div>`}
 TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&ALLACT[p.job];
@@ -320,12 +324,12 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function avState(p){const v=p.av;if(!v)return null;
  if(v.t==='m'){const m=MONM[v.id],r=mrec(v.id);if(!m||!r)return null;const T=r.s/AVSPD,pause=S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===m.id;return {txt:`历练 · ${m.n}${pause?'（本体在打，暂停）':''}`,pr:v.p/T,T,ic:icon('cross','#f2b632'),sub:`${fmt(v.n)} 只`}}
  const d=DGS.find(x=>x.id===v.id),r=dgRec(v.id);if(!d||!r)return null;const T=r.t/AVSPD;return {txt:`${d.n} 第 ${fmt(v.n+1)} 趟`,pr:v.p/T,T,ic:icon('cross','#c890ff'),sub:''}}
-function avCard(p,head){const st=avState(p),js=avJobs(p);const cur=p.av?p.av.t+':'+p.av.id:'';
+function avSelect(p){const js=avJobs(p);const cur=p.av?p.av.t+':'+p.av.id:'';
  const og=(t,lab)=>{const l=js.filter(j=>j.t===t);return l.length?`<optgroup label="${lab}">${l.map(j=>`<option value="${j.id}" ${cur===j.id?'selected':''} ${j.why&&cur!==j.id?'disabled':''}>${j.n}${j.why&&cur!==j.id?' · '+j.why:j.sub?' · '+j.sub:''}</option>`).join('')}</optgroup>`:''};
  const u=avUse(),uc=u>=.995?'avcap hot':'avcap';
- const sel=`<select data-pjob="${p.u}" data-cls="avsel" aria-label="历练"><option value="__keep" disabled data-cls="${uc}">化身所得以本体为限，当前已用 ${Math.round(u*100)}%</option><option value="" ${p.av?'':'selected'}>空闲</option>${og('m','斩妖')}${og('d','秘境')}</select>`;
- return `<div class="pupc ${st?'on':''}">${head}</div><div class="pst">${st?`<span class="pjob">${st.ic}<span>${st.txt}</span></span>${bar(clamp(st.pr,0,1)*100,'pj'+p.u)}`:'<span class="pidle">空闲</span>'}</div>
-<div class="pact">${js.length?sel:'<span class="tool">本体斩满 20 只的妖兽、或首通后再通关一次的秘境才能派</span>'}</div></div>`}
+ return `<select data-pjob="${p.u}" data-cls="rdsel" aria-label="身外化身历练"><option value="__keep" disabled data-cls="${uc}">化身所得以本体为限，当前已用 ${Math.round(u*100)}%</option><option value="" ${p.av?'':'selected'}>空闲</option>${og('m','斩妖')}${og('d','秘境')}</select>`}
+function avCard(p,head){const st=avState(p);
+ return `<div class="pupc ${st?'on':''}">${head}</div><div class="pst">${st?`<span class="pjob">${st.ic}<span>${st.txt}</span></span>${bar(clamp(st.pr,0,1)*100,'pj'+p.u)}`:'<span class="pidle">空闲</span>'}</div></div>`}
 function avTip(p){let h=tpR('速度','本体最近实测的一半')+tpR('所得','灵石与普通掉落，不得经验和稀有之物（妖宝、玉简等），不计斩妖数和煞气');
  const r=avRate();h+=tpR('收益上限',`全部化身合计每小时约 ${fmt(Math.round(r*3600))}（本体斩妖实测）`)+tpR('已用',`${Math.round(avUse()*100)}%`)+tpP('超出上限的部分不发；到顶后仍可再派。',avUse()>=.995?'bad':'hint');
  const st=avState(p);if(st)h+='<div class="tts">正在做</div>'+tpR(st.txt,p.av.t==='m'?`${st.T.toFixed(1)} 秒一只`:`${tFmt(st.T)}一趟`);
