@@ -1,0 +1,77 @@
+/* 规格 12：页面模板（v0.96.0） */
+
+/* ---- 悬停浮层（富内容） ---- */
+#tip.rich{max-width:340px;min-width:200px;white-space:normal;padding:9px 12px}
+#tip .tth{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
+#tip .tth b{font-size:14px;display:inline-flex;align-items:center;gap:5px}#tip .tth b .ic{width:18px;height:18px}
+#tip .tth>span{color:var(--mut);font-size:12px;white-space:nowrap}
+#tip .ttr{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:1px 0;font-variant-numeric:tabular-nums}
+#tip .ttr>span:first-child{color:var(--mut)}#tip .ttr>span:last-child{text-align:right}
+#tip .ttr.bad,#tip .ttr.bad>span:first-child{color:#ff8a7a}
+#tip .ttp{margin:3px 0;color:var(--ink)}#tip .ttp.bad{color:#ff8a7a}#tip .ttp.hint{color:var(--mut);font-size:12px;margin-top:6px}
+#tip .tts{margin-top:6px;font-size:11.5px;color:var(--mut);letter-spacing:.1em}
+#tip .tii{display:inline-flex;align-items:center;gap:4px}#tip .tii .ic{width:16px;height:16px}#tip .tii.no{color:#ff8a7a}
+#tip .dchs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}#tip .dch{font-size:11.5px}
+#tip .pen{display:block;font-size:12px;margin-top:3px}
+
+/* ---- 技艺卡片 ---- */
+.cardw[data-aid]{min-width:0}
+.card{position:relative}
+.card .req{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;grid-column:2;margin-top:-2px}
+.card .req.bad{color:#ff8a7a}
+.card.lk{opacity:.55;border-style:dashed;background:transparent;cursor:default}
+.card.lk:hover{border-color:var(--line)}
+.card.sh{opacity:.75}
+div.card.lk .cta{color:var(--mut)}
+.card .ins{display:flex;flex-direction:column;gap:2px}
+.card .ins>span{display:flex;align-items:center;gap:4px;font-size:12.5px}
+.card .ins>span .ic,.card .ins>span .sic{width:16px;height:16px;flex:none}
+.card .ins>span em{margin-left:auto}
+.card .ins>span.no{color:#ff8a7a}
+
+/* ---- 斩妖页 ---- */
+.cbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px}
+.cbar .cmap{display:flex;gap:8px;align-items:center;font-size:14px}
+.cbar .cmd{font-size:12.5px}
+.mbtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.mbtns .bn{align-self:center}
+.mbtn{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.mbtn:hover:not(:disabled){border-color:var(--jade)}
+.mbtn.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.mbtn:disabled{opacity:.45;border-style:dashed;cursor:not-allowed}
+.mbtn.boss{border-color:#8a5a2a}
+.mbtn .spr,.mbtn>svg{width:40px;height:40px;flex:none;border-radius:8px;background:light-dark(#e6f0ec,#0b1719);overflow:hidden}
+.mbtn span b{display:block;font-size:14px;line-height:1.25}.mbtn span small{display:block;font-size:11.5px;color:var(--mut)}
+.mbtn em{font-style:normal;font-size:11px;margin-left:6px;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.mbtn em.mc2{color:#ffd76a;border-color:#7a6a2a}.mbtn em.mc3{color:#ff9a7a;border-color:#8a4a2a}.mbtn em.mc1{color:#8fe0b0;border-color:#2f6b4f}
+#view .ctabs{display:flex;gap:4px;position:static;margin:2px 0 10px;padding:0;border:0}
+#view .ctabs button{flex:0 0 auto;padding:7px 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:13.5px;cursor:pointer}
+#view .ctabs button.on{background:var(--sel);border-color:var(--jade);color:var(--ink)}
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:10px}
+@media(max-width:1100px){.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.c3>.loot3{grid-column:1/-1}}
+@media(max-width:700px){.c3{grid-template-columns:1fr}#view .ctabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}#view .ctabs button{flex:1;padding:7px 4px}}
+.c3 .fig{min-width:0}
+.c3 .kv{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:13px;color:var(--mut)}.c3 .kv b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.c3 .kv.bag{gap:6px}.c3 .tii{display:inline-flex;align-items:center;gap:4px;background:var(--pan2);border-radius:8px;padding:2px 8px;font-size:12.5px;color:var(--ink)}.c3 .tii .ic{width:16px;height:16px}
+.c3 .pst{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
+.c3 .foe .top{display:flex;gap:10px;align-items:center}
+.c3 .foe .spr{width:56px;height:56px;flex:none;border-radius:10px;background:light-dark(#e6f0ec,#0b1719)}
+.c3 .lg,.cfg.dr .lootl{display:flex;flex-wrap:wrap;gap:6px}
+.cell{display:inline-flex;align-items:center;gap:4px;background:var(--pan2);border-radius:8px;padding:3px 8px;font-size:12.5px;min-height:30px}
+.cell .ic{width:20px;height:20px}.cell b{font-weight:600;font-variant-numeric:tabular-nums}.cell i{font-style:normal}
+.skb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.skb .cdr{margin:0;gap:8px}
+.skb .cdi{width:auto;min-width:96px;height:44px;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px}
+.skb .cdi .mvi{width:34px;height:34px;flex:none}
+.skb .cdi em{font-style:normal;font-size:12px;line-height:1.2;text-align:left;color:var(--ink);position:relative;z-index:2}.skb .cdi em small{display:block;color:var(--mut);font-size:11px}
+.skb .cdi b{position:absolute;inset:3px 6px auto auto;display:block;font-size:11px;z-index:2}
+.skb .cdi.emp{min-width:44px;width:44px}
+.cfg.dr{margin-top:0}
+.cfg.dr .cell i{color:var(--ink)}
+
+/* ---- 消息里的物品 ---- */
+.lgi{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}.lgi .ic{width:14px;height:14px;flex:none}
+
+/* ---- 其余页统一卡片样式 ---- */
+.fig,.mon,.cfg,.ctrl{border-radius:14px}
+@media(prefers-reduced-motion:reduce){#tip.on,.pick.mob .pk-box{animation:none}.card{transition:none}.card:hover:not(:disabled){transform:none}}
