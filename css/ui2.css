@@ -93,3 +93,18 @@ div.card.lk .cta{color:var(--mut)}
 .qft2 label{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}
 
 .qph2 .qfl{color:#ff8a7a;font-weight:700;animation:qfl .4s 3}@keyframes qfl{50%{transform:scale(1.4)}}@media(prefers-reduced-motion:reduce){.qph2 .qfl{animation:none}}
+
+/* ===== v0.100.0 引导：光点、悬停、问号、点亮 ===== */
+#navList i.nd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f2c14e;box-shadow:0 0 6px #f2c14e;margin-left:6px;vertical-align:middle;animation:ndp 2s ease-in-out infinite}
+@keyframes ndp{50%{opacity:.45}}
+.ttp.new{color:#f2c14e}
+.shq.lit{border-color:#f2c14e;color:#f2c14e;box-shadow:0 0 6px #f2c14e88}
+.qph2 .shq{width:20px;height:20px;font-size:12px;margin-left:6px}
+.rqe .shq{margin-left:auto}
+.shk{animation:cshk .35s}@keyframes cshk{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.litf{animation:litf 1s ease-in-out 5;color:#ffd76a;text-shadow:0 0 8px #f2c14e}
+@keyframes litf{50%{box-shadow:0 0 0 2px #f2c14e;background:#f2c14e30}}
+.unl2{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px}.unl2 li{display:flex;align-items:center;gap:6px;font-size:13px}.unl2 svg{width:18px;height:18px;flex:none}.unl2 li span{color:var(--mut)}
+.gsec summary{cursor:pointer;list-style:none}.gsec summary::-webkit-details-marker{display:none}.gsec[open] summary{margin-bottom:8px}
+.gsg h5{margin:10px 0 4px;color:var(--mut);font-size:12px}.gsr{display:grid;grid-template-columns:110px 70px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px;align-items:start}.gsr.dim{opacity:.55}.gsn{display:flex;align-items:center;gap:5px}.gsn svg{width:16px;height:16px;flex:none}.gsw{color:var(--mut);font-size:12px}.gsd small{color:var(--mut)}
+@media(max-width:640px){.gsr{grid-template-columns:90px 1fr}.gsw{display:none}}

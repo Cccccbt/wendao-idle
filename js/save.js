@@ -71,6 +71,16 @@ const MIGS=[
  if(S.dead&&!S.lhSet)note('轮回改为三步：先结算本世道心，再在「转世准备」里买道心天赋、选前世传承，最后确认。你停在转世页，这一世的道心会在打开时结算。')}],
 ['0.99.0',(S,note)=>{/* 宗门供养档位（t.gy）默认 0；聚灵阵档位范围扩到 0-5，老值不变 */
  const t=S.meta&&S.meta.town;if(t&&t.gy==null)t.gy=0;if(S.lsz!=null&&!(S.lsz>=0&&S.lsz<=5))S.lsz=0}],
+['0.100.0',(S,note)=>{/* 引导改造：已显示的系统记为已看过（不亮光点）；引导中途的存档按引导进度，只记已放开的页，其余系统带光点；规则点亮标记补齐 */
+ const M=S.meta=S.meta||{};if(M.seenV!=null)return;M.seenV=1;M.seen=M.seen||{};M.help=M.help||{};M.lit=M.lit||{};
+ const g=M.guide,bt=S.bt||0,GP=['cult','herb','wood','alch','combat','combat','cult','cult','mine','forge','forge','combat','ti','zs','cult'];
+ const midG=g&&!g.off&&(g.i||0)<GP.length&&bt<1&&!(S.sv&&vcmp(S.sv,'0.100.0')>=0);
+ const allow=midG?new Set(GP.slice(0,(g.i||0)+1).concat(['opt','bank','gear','shop','ach','codex','ledger'])):null;
+ for(const k of ['cult','ti','fa','shen','combat','dg','yw','herb','wood','mine','farm','alch','forge','fu','zhen','kui','yushou','sect','dong','gf','zs','dao','life','bank','gear','shop','ledger','ach','codex','opt']){
+  const vis=k==='yw'?MAPS.some(mp=>((S.kills||{})[mp.boss]||0)>0):(!GATE[k]||bt>=GATE[k]||(k==='sect'&&!!M.town))&&!(SK[k]&&SK[k].req&&bt<SK[k].req);
+  if(vis&&(!allow||allow.has(k))){M.seen[k]=1;M.help[k]=1}}
+ if(!midG||(g.i||0)>=1){M.lit.ke=M.lit.def=M.lit.burn=M.lit.sha=1}
+ M.guide={i:99,off:true,done:true}}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -110,6 +120,8 @@ const MIGNOTE=[
 ['0.98.1',o=>(o.bt||0)>=0&&Object.keys(((o.dgc||{}).clears)||{}).length>0,'秘境宝箱灵石提高（落霞、万骨冢、焚天、寒渊），重复刷秘境更划算；入口悬停可看上次结果。'],
 ['0.98.1',played,'二类妖兽对症：疗伤丹、回灵丹、防御符、战傀随行四样改为伤害 -15%，五行灵兽和战阵仍是 -30%。'],
 ['0.99.0',o=>(o.bt||0)>=2,'聚灵阵多了第四、五档；自建宗门后宗门页多了「供养」下拉（默认都是关，不影响你现在的东西）。'],
+['0.100.0',o=>!!(o.meta&&o.meta.guide&&!o.meta.guide.off&&(o.meta.guide.i||0)<15&&(o.bt||0)<1),'新手引导已取消，所有炼气期系统直接开放；还没看过的系统在左栏带光点，悬停有说明。',1],
+['0.100.0',()=>true,'新手引导和各境界的道途清单改为左栏光点、悬停说明和玉简里的「修行指南」；没有「下一步」提示了。'],
 ['0.99.0',()=>true,'人界圆满的「全部功法」不含魔道功法（按 58 部算）；净化魔种的 20 道心改为选定时即刻入账；坊市常驻货补齐破境丹用料（梧桐木、雷击木、灵晶）。'],
 ];
 

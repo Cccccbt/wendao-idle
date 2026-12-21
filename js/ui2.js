@@ -14,23 +14,24 @@ const tpP=(t,cls)=>t?`<p class="ttp ${cls||''}">${t}</p>`:'';
 const NAVD={combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'镇守一方的妖王，每只考一个系统。',sect:'本宗、诸宗传承与自建宗门。',dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',bank:'所有材料、丹药与符箓。',gear:'法宝与装备。',shop:'坊市买卖。'};
 
 /* 左栏一行：等级与上限、上限何时提高、离下一级多远、现在给的加成、下一个解锁 */
-TIPS.nav=k=>{
- if(!SK[k]){const d=NAVD[k];const e=NAV.find(x=>x[0]===k);return d?tpH(e?e[1]:k)+tpP(d):'';}
+TIPS.nav=k=>{const h=navTip(k);if(!(S.meta.seen||{})[k]){(S.meta.seen=S.meta.seen||{})[k]=1;dirty=true}return h};
+function navTip(k){const fresh=!(S.meta.seen||{})[k],ln=SYSLINE[k]?tpP(SYSLINE[k],fresh?'new':''):'';
+ if(!SK[k]){const d=NAVD[k];const e=NAV.find(x=>x[0]===k);return d?tpH(e?e[1]:k)+ln+tpP(d):'';}
  if(!gateOk(k))return tpH(SK[k].n)+tpP(`要到${REALMS[GATE[k]].n}才能修习`,'bad');
  const lv=L(k),cap=lvCap(k),xp=S.xp[k],nx=XPT[lv],c=k==='cult',cx=c?cultCap():XPT[cap]-1;
  const capUp=S.bt<4?`突破${REALMS[S.bt+1].n}后提高到 ${c?REALMS[S.bt+1].cap:LVCAP[S.bt+1]}`:'已是最高上限';
  const left=c?Math.max(0,cx-xp):atCap(k)?0:Math.max(0,(lv>=cap?cx:nx)-xp);
  const bon=[];const xm=xpMul(k);if(xm!==1)bon.push(`经验 ×${xm.toFixed(2)}`);if(B['spd_'+k])bon.push(`速度 +${pct(B['spd_'+k])}`);if(B['dbl_'+k])bon.push(`双倍 ${pct(B['dbl_'+k])}`);if(TOOLN[k]&&S.tools[k])bon.push(`${TOOLN[k][S.tools[k]]} +${S.tools[k]*10}%`);
  const nxu=(ACT[k]||[]).filter(a=>a.lv>lv&&!a.demon&&(!a.pu||has(a.pu))).sort((a,b)=>a.lv-b.lv)[0];
- return tpH(SK[k].n,`${lv} / ${cap}`)+tpR('上限',capUp)+tpR(c?'离大圆满':'离下一级',left>0?`${fmt(left)} ${c?'修为':'经验'}`:'已到本境上限')+tpR('现在的加成',bon.length?bon.join(' · '):'暂无')+(nxu?tpR('下一个解锁',`${actName(nxu)}（${nxu.lv} 级）`):'');
-};
+ return tpH(SK[k].n,`${lv} / ${cap}`)+ln+tpR('上限',capUp)+tpR(c?'离大圆满':'离下一级',left>0?`${fmt(left)} ${c?'修为':'经验'}`:'已到本境上限')+tpR('现在的加成',bon.length?bon.join(' · '):'暂无')+(nxu?tpR('下一个解锁',`${actName(nxu)}（${nxu.lv} 级）`):'');
+}
 
 /* 动作卡片：产物效果、材料够不够和来源、成功率、经验、操作提示 */
 function actLvLeft(a){return a.sk!=='cult'&&L(a.sk)<a.lv&&!/境界|感应|魔修|宗主/.test(canDo(a,true)||'')?a.lv-L(a.sk):0}
 TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.out)[0],fx=actFx(a,o),why=canDo(a),lack=actLvLeft(a);
  let h=tpH(actName(a),`${SK[a.sk].n} ${a.lv} 级`);
  if(fx)h+=tpP(fx);else if(a.d)h+=tpP(a.d);
- if(lack)h+=tpP(`还差 ${lack} 级${a.lv>lvCap(a.sk)?`（本境界上限 ${lvCap(a.sk)}，${NEXTN()}后可达）`:''}`,'bad');else if(why&&!/缺少|不足/.test(why))h+=tpP(why,'bad');
+ if(lack)h+=tpP(`还差 ${lack} 级${a.lv>lvCap(a.sk)?`（本境界上限 ${lvCap(a.sk)}，${NEXTN()}后可达）`:''}`,'bad')+tpP(a.lv>lvCap(a.sk)?'':`多做「${SK[a.sk].n}」里低级的动作，积累经验升级`,'hint');else if(why&&!/缺少|不足/.test(why))h+=tpP(why,'bad');
  const ins=Object.entries(a.in||{});if(ins.length||(a.gin||[]).length){h+='<div class="tts">材料</div>';
   (a.gin||[]).forEach(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;h+=tpR(GEAR[b].n,n?`闲置 ${n}`:RWSRC(b),n?'':'bad')});
   ins.forEach(([i,n])=>{const have=S.bank[i]||0,s=have<n?itemSrc(i):null;h+=tpR(tpI(i,n,have>=n),`${fmt(have)}${s?` · ${s.t}`:''}`,have>=n?'':'bad')})}
@@ -55,7 +56,7 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(1)} 秒一只${x.cls===2?`，每小时耗丹约 ${Math.round(t.ph)} 颗`:''}`);
  const dz=dzTag(x);if(dz)h+=dz;const pn=penTag(x);if(pn)h+=pn;
  const R=(S.meta.bossRec||{})[x.id];if(x.boss||x.yw){if(R&&R.last)h+=tpR('上次',`${R.last.w?'胜':'败'} · ${R.last.t} 秒 · ${R.last.w?'你剩':'它剩'}气血 ${R.last.h}%`)+(R.best?tpR('最好纪录',R.best+' 秒'):'');else h+=tpP('还没打过','')}
- h+=tpP(`已斩 ${fmt(S.kills[x.id]||0)}`);return h};
+ h+=tpP(`已斩 ${fmt(S.kills[x.id]||0)}`);h+=tpP('五行相克：金克木、木克土、土克水、水克火、火克金。出手五行克制对方，伤害 +30%、法术更易命中；被对方克制则伤害 -20%。','hint');return h};
 
 /* ---------- 技艺页模板 ---------- */
 function actCard(a){
@@ -68,7 +69,7 @@ const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
 const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${slotIc('weapon',GEAR[b].c)} ${GEAR[b].n}<em>${n?'闲置 '+n:RWSRC(b)}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
 const req=`<span class="req ${lvLk||hardLk?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':a.lv>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${a.demon?'<span class="demon">魔道</span>':''}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
-${req}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`${Math.round(xpGain(a))} ${unit}`}</span>
+${req}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`${Math.round(xpGain(a))} ${unit}`}${k==='alch'&&burnP(a)>0?` · <b class="rate">成功 ${Math.round((1-burnP(a))*100)}%</b>`:''}</span>
 ${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">熟练度 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?'未解锁':short?'材料不足':on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
@@ -85,7 +86,7 @@ const far=a=>k!=='cult'&&(a.lv>nc||(a.req&&a.req>S.bt+1)),acts=all.filter(a=>!fa
 /* v0.98.1 修炼页：动作卡片排在场景画下面第一块，境界卡和说明放到卡片后面 */
 const hiH=hi.length?`<button class="hibar" data-hiact="${k}">${hiOpen[k]?'▾':'▸'} 更高境界（${hi.length} 项）</button>${hiOpen[k]?`<div class="grid">${hi.map(actCard).join('')}</div>`:''}`:'';
 return `${k==='cult'?actList(k,acts)+hiH+top+skillHead(k):skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}${k==='kui'&&S.bt>=3?vPups():''}`}
-document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-roadex]');if(r){S.meta.roadOpen=!S.meta.roadOpen;force=true;dirty=true;return}const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
 
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
 document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;e.preventDefault();if(!w.querySelector('[data-goal]'))return;goalModal(w.dataset.aid)});
@@ -207,7 +208,49 @@ ${cur?`<div class="qp2"><span class="qb"><i style="width:${Math.round((p||0)*100
 function queuePanel(){const cur=S.goal&&goalAlive(S.goal),n=qSlots();if(!cur&&!S.queue.length&&!(S.pend||[]).length)return '';
  const back=S.qBack&&(S.qBack.f?MONM[S.qBack.id]:ALLACT[S.qBack.id]),bn=back?(S.qBack.f?back.n:actName(back)):'';
  const qe=S.qEnd==='back'&&!back?'cult':S.qEnd;
- return `<div class="qp2w"><div class="qph2">${icon('slip','#7fd0b8')}<b>队列</b><span class="tool ${performance.now()-(window.QFL||-9e9)<1600?'qfl':''}">${n} / ${QMAX}</span>${S.queue.length||(S.pend||[]).length?'<button class="btn sm" data-qclr="1">清空</button>':''}</div>
+ return `<div class="qp2w"><div class="qph2">${icon('slip','#7fd0b8')}<b>队列</b>${qHelpBtn()}<span class="tool ${performance.now()-(window.QFL||-9e9)<1600?'qfl':''}">${n} / ${QMAX}</span>${S.queue.length||(S.pend||[]).length?'<button class="btn sm" data-qclr="1">清空</button>':''}</div>
 ${cur?qItem(null,0,true):''}${S.queue.map((q,i)=>qItem(q,i,false)).join('')}
 ${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} 项（前面的做完自动补进来）</summary>${S.pend.map((q,i)=>{const a=q.f?MONM[q.id]:ALLACT[q.id];return a?`<div class="qpi"><span>${goalName(q)}</span><span class="tool">${goalTxt(q.g)}</span><button class="x" data-qpdel="${i}" aria-label="移出待排">×</button></div>`:''}).join('')}</details>`:''}
 <div class="qft2"><label>做完后 <select id="qEnd"><option value="stop" ${qe==='stop'?'selected':''}>停下静候</option><option value="cult" ${qe==='cult'?'selected':''}>回去打坐</option>${back?`<option value="back" ${qe==='back'?'selected':''}>回到原来的事（${bn}）</option>`:''}</select></label></div></div>`}
+
+/* ===================== 规格 17：引导（v0.100.0）=====================
+   不给下一步：只有左栏光点、悬停说明、页头问号、玉简里的修行指南。
+   存档字段（都在 S.meta，随世保留）：seen 已看过的系统、help 已点开过问号的页、lit 已点亮过的规则 */
+/* 每个系统一句话（不超过 20 字） */
+const SYSLINE={cult:'静坐炼化，积累修为，冲击突破',ti:'锻炼肉身，涨气血与减伤',fa:'修习法力，涨灵力与法术威力',shen:'识海修炼，驱使战傀战阵法宝',combat:'山海各处斩妖，收妖丹与材料',dg:'一次一闯的关卡，尽头有宝箱',yw:'镇守一方的妖王，各考一个系统',herb:'寻灵草，丹药符箓的原料',wood:'取灵木，炼器造物都要用',mine:'掘灵矿，炼锭打器的原料',farm:'种灵种，定时收灵草',alch:'炼丹药，回血、修炼、破境',forge:'炼锭打法宝，装备从这里来',fu:'画符箓，战斗渡劫的助力',zhen:'炼阵盘，生活阵与战阵',kui:'造傀儡，替你干活或出战',yushou:'收服灵兽，陪战并产副产物',sect:'拜入宗门，接任务换宝物',dong:'开辟洞府，建丹房静室灵泉',gf:'参悟功法，学会即永久加成',zs:'配置法术武技，越用越熟',dao:'凝结道果，装配后永久加成',life:'圆满之后转世，带走传承',bank:'所有材料丹药符箓都在这里',gear:'穿戴与管理法宝',shop:'坊市买卖',ledger:'灵石进出的去向',ach:'成就与称号',codex:'图鉴与收集',opt:'存档、设置与修行指南'};
+/* 问号格的线索：只指一类行为，不写条件和数字 */
+const DAOCLUE={wanyao:'与长年累月的斩妖有关',leijie:'与天劫中的险境有关',danchi:'与丹炉的失败有关',budong:'与一场苦战有关',wuxing:'与五行法术的均衡有关',bailian:'与反复锻造法宝有关',daoxin:'与面对诱惑时的抉择有关',zhengmo:'与正邪两世的经历有关',wanshou:'与驯养灵兽有关',qianji:'与傀儡的制造有关',laonong:'与田间的劳作有关',fuzong:'与符箓的反复使用有关',zhendao:'与布阵有关',shenyou:'与神识出游有关',leiti:'与天雷淬炼肉身有关',tongming:'与心魔劫中的定力有关',zhanlei:'与飞剑迎向天劫有关',wanfa:'与灵力护盾对抗天劫有关',nitian:'与杀气缠身时渡劫有关',wushang:'与一次无损的渡劫有关',shanyuan:'与奇遇中的善行有关',shafa:'与奇遇中的狠辣有关',lieshou:'与各地的首领有关'};
+const IDCLUE={dan:'与炼丹的精深有关',zhu:'与炼器的精深有关',zong:'与亲手建立的宗门有关',mo:'与走上魔道有关',jian:'与剑式战法的精熟有关',wx:'与五行亲和有关',rw:'与集齐人界神兵有关',li:'与炼体的历练有关',shou:'与御兽的精深有关'};
+/* 新系统的光点：悬停或进入后记住 */
+const seenMark=k=>{S.meta.seen=S.meta.seen||{};if(!S.meta.seen[k]){S.meta.seen[k]=1;dirty=true}};
+
+/* ---- 第一次起作用时点亮 ---- */
+const LITFX=[];
+function litNote(key,arg){const L0=S.meta.lit=S.meta.lit||{};if(L0[key]||(typeof gains!=='undefined'&&gains))return;L0[key]=1;LITFX.push({key,arg,until:performance.now()+5000});dirty=true}
+function litKe(m,txt){if(!S.meta.lit||S.meta.lit.ke||!C.mon||C.mon.id!==m.id||!S.act||S.act.sk!=='combat')return;ft(txt,'#ffd76a');litNote('ke',m.id)}
+const LITSEL={ke:a=>`[data-fight="${a}"]`,def:()=>'#now,#sbht',burn:a=>`[data-aid="${a}"] .rate`,sha:()=>'#sha'};
+function litApply(){
+ if(S.sha>=1&&typeof shaSt==='function'&&shaSt()>=3)litNote('sha');
+ const sh=$('#sha');if(sh){sh.dataset.tip=`煞气：${SHAST.map((x,i)=>`${i*20}%起「${x.n}」${x.d}`).join('；')}。静坐吐纳可化煞。`}
+ const nw=$('#now');if(nw){if(C&&C.heal>0)nw.dataset.tip='战败后疗伤 20 秒，气血线性回满再接着打；同一只连败三次，会退回前一只。';else delete nw.dataset.tip}
+ const t=performance.now();for(let i=LITFX.length-1;i>=0;i--){const f=LITFX[i];if(f.until<t){LITFX.splice(i,1);continue}const sel=LITSEL[f.key];if(sel)document.querySelectorAll(sel(f.arg)).forEach(e=>e.classList.add('litf'))}
+ if(LITFX.length&&!litApply.t)litApply.t=setTimeout(()=>{litApply.t=0;document.querySelectorAll('.litf').forEach(e=>e.classList.remove('litf'));LITFX.length=0},5200)}
+
+/* ---- 做不了的卡片：点了不执行，抖一下 ---- */
+document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.cardw');if(!w||e.target.closest('.qbtn'))return;const c=w.querySelector('.card.lk,button.card[disabled]');if(!c)return;c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')});
+
+/* ---- 队列的问号 ---- */
+const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明">？</button>`;
+function qHelp(){(S.meta.help=S.meta.help||{}).queue=1;document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
+const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：做 N 次、练到 N 级、或用到只剩 N 个，再选「马上开始」或「加入队列」。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+
+/* ---- 玉简「修行指南」：按左栏分组，每个系统一行；默认收起 ---- */
+const SYSLINK={cult:'妖丹（斩妖）、聚气丹（炼丹）→ 修为 → 突破',ti:'气血与减伤 → 斩妖、渡劫',fa:'灵力与法术威力 → 斩妖、渡劫',shen:'道心（渡劫心魔）、战傀战阵的驱使',combat:'兵器、丹药、招式 → 斩妖 → 妖丹、材料、灵石、器谱',dg:'秘境令符 ← 制符 ← 寻灵草、掘灵矿；→ 首通宝藏、宝箱灵石',yw:'同阶配装与对症准备 → 妖王 → 首通道心、图鉴',herb:'寻灵草 → 炼丹、制符、灵田',wood:'灵木 → 炼器、阵盘、丹药辅料',mine:'灵矿 → 炼器、阵盘、祭炼',farm:'灵种 → 灵田 → 灵草（炼丹、制符）',alch:'寻灵草、灵木 → 炼丹 → 疗伤、聚气、破境丹',forge:'灵矿、灵木、妖兽材料 → 炼器 → 法宝（斩妖、渡劫）',fu:'寻灵草、灵矿 → 制符 → 护身符、攻击符、秘境令符',zhen:'灵矿、灵木 → 布阵 → 护法阵盘（渡劫）、生活阵',kui:'炼器的部件 → 傀儡 → 战傀出战、劳作傀儡代工',yushou:'妖兽契约 → 灵兽 → 出战、被动副产物',sect:'任务、贡献 → 宗门 → 传承、宝库、弟子代工',dong:'灵石、材料 → 洞府 → 静室、丹房、聚灵阵',gf:'秘境首通、藏经阁、感悟 → 功法 → 永久小幅加成',zs:'秘籍 → 招式 → 斩妖输出、法武联动',dao:'特定经历 → 道果 → 永久加成',life:'化神圆满劫 → 轮回 → 道心天赋、传承、来世身份',bank:'各系统的产出汇到这里，各系统的用料从这里取',gear:'炼器与掉落 → 法宝囊 → 穿戴',shop:'灵石 ↔ 材料、秘籍、常驻货',ledger:'记录灵石的收入与去向',ach:'达成条件 → 成就 → 称号与奖励',codex:'见过、得过的一切都记在这里',opt:'存档、设置、本指南'};
+function guideWhen(k){if(k==='yw')return '首领斩杀后';if(k==='sect')return '筑基起';if(SK[k]&&SK[k].req)return REALMS[SK[k].req].n+'起';if(GATE[k])return REALMS[GATE[k]].n+'起';return '开局'}
+function guideSec(){const shown=k=>k==='opt'||k==='bank'||k==='gear'||k==='shop'||k==='ledger'||k==='ach'||k==='codex'||navVis(k);
+ let g='',rows='';for(const [k,n] of NAV){if(k==='#'||k==='!'){if(rows)g+=rows+'</div>';rows=k==='#'?`<div class="gsg"><h5>${n}</h5>`:`<div class="gsg"><h5>${n}</h5>`;continue}
+  const nm=n||(SK[k]&&SK[k].n)||k,vis=shown(k);rows+=`<div class="gsr ${vis?'':'dim'}"><span class="gsn">${sysIcon(k)}${nm}</span><span class="gsw">${guideWhen(k)}</span><span class="gsd">${vis?`${SYSLINE[k]||''}<br><small>${SYSLINK[k]||''}</small>`:'到时自见'}</span></div>`}
+ if(rows)g+=rows+'</div>';
+ const lh=`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及熟练层数、图鉴（妖兽、灵根异变、特殊体质、妖王首通、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
+ const open=S.meta.gsOpen;return `<details class="fig gsec" data-gs="1" ${open?'open':''}><summary><b>修行指南</b><span class="tool"> · 想查才看；每个系统一句话、何时出现、和谁联动（上游 → 下游）</span></summary>${g}<h4>五行克制</h4><p>金克木、木克土、土克水、水克火、火克金。出手五行克制对方：伤害 +30%、法术更容易命中；被对方克制：伤害 -20%。妖兽卡片上的「弱点」就是克它的五行。</p><h4>煞气</h4><p>斩妖每只 +0.5%，首领 +5%；静坐吐纳每次 -1%。煞气分五档，到「杀意凌然」起会加重渡劫的心魔，冲霄时心魔 +50%。闭关修炼前先把煞气化到两成以下，能多得 5% 修为。筑基后可修「清心化煞」，把煞气化为修为。</p><h4>队列</h4>${QHELP}${lh}</details>`}
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gs)S.meta.gsOpen=d.open},true);
