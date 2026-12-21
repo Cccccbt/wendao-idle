@@ -521,7 +521,7 @@ const yyCap=k=>L(k)>=L('cult');
 /* 破境丹（ui.js 的 BTPILL 同一份名单） */
 const isBtPill=a=>a.sk==='alch'&&!!a.out&&Object.keys(a.out).some(o=>['zhuji','jinyuan','ningying','huashen'].includes(o));
 const hasMat=a=>!a.in||Object.keys(a.in).every(i=>has(i,a.in[i]));
-const pupDuty=p=>({dz:'只做 40 级以下、你亲手做过的采集和令符',labor:'只做采集（你亲手做过的），等级到傀的阶位上限',craft:'只做你亲手做成过的配方',yy:'只修炼体、炼法、神识，不超过本体修炼等级',avatar:'替你斩妖、重复打秘境，半速，不得经验',war:'随你出战，不干活'})[p.kind]||'';
+const pupDuty=p=>({dz:'只做 40 级以下、你亲手做过的采集和令符',labor:'只做采集（你亲手做过的），等级到傀的阶位上限',craft:'只做你亲手做成过的配方',yy:'只修炼体、炼法、神识，不超过本体修炼等级',avatar:'替你斩妖、重复打秘境，半速，不得经验和稀有之物',war:'随你出战，不干活'})[p.kind]||'';
 /* 分身：该门不耗材、能做的里等级最高的基础动作 */
 const yyOk=a=>!canDo(a,1)&&!a.tool&&!a.self&&!a.stg;
 function yyBase(k){return ACT[k].filter(a=>!a.in&&yyOk(a)).sort((x,y)=>y.lv-x.lv)[0]||null}
@@ -586,14 +586,16 @@ function avFightOk(){if(!S.act||S.act.sk!=='combat')return false;if(S.dgRun)retu
 function avBaseAdd(v){if(avFightOk())avbS().v+=v}
 const avDropV=(id,q)=>(ITEMS[id]?ITEMS[id].v:0)*q;
 function avRate(){const b=avbS();if(b.t>=60)return b.v/b.t;let r=0;AVMON().forEach(m=>{const x=mrec(m.id);if(!x)return;const v=(m.gold[0]+m.gold[1])/2+(m.drops||[]).reduce((a,[id,pp,q])=>a+avDropV(id,q)*pp,0);r=Math.max(r,v/x.s)});return r}
-function avBud(dt){const b=avbS();if(avFightOk()){const k=Math.exp(-dt/3600);b.v*=k;b.t=b.t*k+dt}if(!avOn())return;const r=avRate();b.bud=Math.min(r*3600,(b.bud||0)+r*dt)}
+function avBud(dt){const b=avbS();if(avFightOk()){const k=Math.exp(-dt/3600);b.v*=k;b.t=b.t*k+dt}if(!avOn())return;{const k=Math.exp(-dt/3600);b.pv=(b.pv||0)*k;b.wv=(b.wv||0)*k;b.pt=(b.pt||0)*k+dt}const r=avRate();b.bud=Math.min(r*3600,(b.bud||0)+r*dt)}
 /* 发放：先灵石后物品，超出上限的部分不发 */
 function avPay(p,gold,items,what){const b=avbS(),A=S.avAgg=S.avAgg||{t0:S.time,g:0,it:{},k:0,d:0,w:0};let left=b.bud||0;
  const g=Math.min(gold,Math.floor(left));left-=g;let wd=gold-g;S.gold+=g;A.g+=g;
  const G=gains;gains=null;const got=[];
- items.forEach(([id,q])=>{const v=avDropV(id,q);if(v>left){wd+=v;return}left-=v;add(id,q);A.it[id]=(A.it[id]||0)+q;got.push([id,q])});gains=G;b.bud=left;
+ items.forEach(([id,q])=>{const v=avDropV(id,q);if(v>left){wd+=v;return}left-=v;add(id,q);A.it[id]=(A.it[id]||0)+q;got.push([id,q])});gains=G;b.pv=(b.pv||0)+(b.bud||0)-left;b.wv=(b.wv||0)+wd;b.bud=left;
  if(G){const X=G.av=G.av||{gold:0,items:{},k:0,d:0,w:0};X.gold+=g;got.forEach(([id,q])=>X.items[id]=(X.items[id]||0)+q);X[what]++;X.w+=wd}A.w+=wd;
  A[what]++;if(S.time-A.t0>=AVAGG)avFlush()}
+/* 化身所得占本体上限的比例（最近一小时，衰减口径）；有未发的部分算作已到顶 */
+function avUse(){const b=avbS(),r=avRate();if(!r||!(b.pt>0))return 0;return (b.wv||0)>1?1:Math.min(1,(b.pv||0)/b.pt/r)}
 function avFlush(){const A=S.avAgg;if(!A)return;if(A.k||A.d){const it=Object.entries(A.it).slice(0,6).map(([id,n])=>`${ITEMS[id].n}×${fmt(n)}`).join('、');log(`化身历练（近 ${Math.round((S.time-A.t0)/60)} 分钟）：${A.k?`斩妖 ${A.k} 只`:''}${A.k&&A.d?'、':''}${A.d?`秘境 ${A.d} 趟`:''}，得灵石 ${fmt(A.g)}${it?'、'+it:''}${A.w>0?`；超出本体收益上限未发约 ${fmt(Math.round(A.w))}`:''}`)}S.avAgg={t0:S.time,g:0,it:{},k:0,d:0,w:0}}
 function avAlt(m,p){const mp=MAPS[mapOfMon(m.id)];if(!mp)return null;return mp.mons.map(id=>MONM[id]).find(x=>x&&x.cls===1&&!avMonWhy(x,p))||null}
 function avKill(m,p){const g=rnd(m.gold[0],m.gold[1]),it=[];(m.drops||[]).forEach(([id,pp,q])=>{if(Math.random()<pp*(1+(B.drop||0)))it.push([id,q])});avPay(p,g,it,'k')}

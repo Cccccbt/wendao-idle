@@ -143,3 +143,4 @@ div.card.lk .cta{color:var(--mut)}
 #rdo .dl .rdp b{display:block;height:100%;background:var(--jade)}
 .pupc .pact .sel.avsel{flex:1 1 auto;max-width:none}
 .pk-g{padding:8px 12px 4px;font-size:12px;color:var(--mut);letter-spacing:.1em}
+.pk-o.avcap{font-size:13px;color:var(--mut);min-height:32px;opacity:1}.pk-o.avcap.hot{color:#ff8a7a;font-weight:600}

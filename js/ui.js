@@ -1016,7 +1016,7 @@ function closePicker(){if(picker){picker.remove();picker=null}}
 function openPicker(sel,btn){closePicker();const mob=innerWidth<760;
 const w=document.createElement('div');w.className='pick'+(mob?' mob':'');
 const lab=sel.closest('label'),sr=sel.closest('.sr');const title=sr?sr.querySelector('.sk').textContent:lab?[...lab.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';
-w.innerHTML=`<div class="pk-bg"></div><div class="pk-box" role="listbox">${mob&&title?`<div class="pk-t">${title}</div>`:''}${[...sel.options].map((o,i)=>`${o.parentElement&&o.parentElement.tagName==='OPTGROUP'&&o===o.parentElement.firstElementChild?`<div class="pk-g">${o.parentElement.label}</div>`:''}<button type="button" class="pk-o${i===sel.selectedIndex?' on':''}" data-i="${i}" ${o.disabled?'disabled':''}>${o.textContent}${i===sel.selectedIndex?'<b>✓</b>':''}</button>`).join('')}</div>`;
+w.innerHTML=`<div class="pk-bg"></div><div class="pk-box" role="listbox">${mob&&title?`<div class="pk-t">${title}</div>`:''}${[...sel.options].map((o,i)=>`${o.parentElement&&o.parentElement.tagName==='OPTGROUP'&&o===o.parentElement.firstElementChild?`<div class="pk-g">${o.parentElement.label}</div>`:''}<button type="button" class="pk-o${i===sel.selectedIndex?' on':''}${o.dataset.cls?' '+o.dataset.cls:''}" data-i="${i}" ${o.disabled?'disabled':''}>${o.textContent}${i===sel.selectedIndex?'<b>✓</b>':''}</button>`).join('')}</div>`;
 document.body.appendChild(w);picker=w;
 const box=w.querySelector('.pk-box');
 if(!mob){const r=btn.getBoundingClientRect();box.style.minWidth=Math.max(r.width,160)+'px';const below=innerHeight-r.bottom;box.style.left=Math.min(r.left,innerWidth-box.offsetWidth-8)+'px';
@@ -1045,8 +1045,8 @@ $('#rq').innerHTML=queuePanel()||`<div class="rqe">${icon('slip','#7fd0b8')}<spa
 {const rows=[],a=S.act&&ALLACT[S.act.id];
 if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中`:`斩妖 · ${MONM[S.act.id].n}`,'本体']);
 else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else rows.push([icon('wheel','#7fd0b8'),'静候中','本体']);
-S.pups.forEach(p=>{const r=pupDoing(p);if(r)rows.push(r)});
-$('#rdo').innerHTML=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id])=>`<div class="${id?'idle':''}">${i}<span>${t}</span><small>${w}</small>${pr!=null?`<i class="rdp"><b style="width:${clamp(pr*100,0,100).toFixed(0)}%"></b></i>`:''}</div>`).join('')}</div>`}
+S.pups.forEach(p=>{const r=pupDoing(p);if(r){r[5]=p.u;rows.push(r)}});
+$('#rdo').innerHTML=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id,u])=>`<div class="${id?'idle':''}" ${u!=null?`data-tipk="pup:${u}"`:''}>${i}<span>${t}</span><small>${w}</small>${pr!=null?`<i class="rdp"><b style="width:${clamp(pr*100,0,100).toFixed(0)}%"></b></i>`:''}</div>`).join('')}</div>`}
 /* 右栏 · 奇缘提示 */
 {const L2=QYC.filter(q=>S.qy&&S.qy[q.id]&&!S.qy[q.id].done);$('#rqy').innerHTML=L2.length?`<button class="qyl" data-qyt="1">${icon('slip','#c890ff')}<span>奇缘 · ${L2.length} 件进行中 ${QYOPEN?'▴':'▾'}</span></button>${QYOPEN?qyPanel():''}`:''}
 const lm=$('#logMore');if(lm)lm.textContent=LOGALL?'收起':'展开全部'}
