@@ -48,6 +48,13 @@ function backupPush(raw,ver,why){if(typeof raw!=='string'||!raw)return false;con
 
 /* ---------- 迁移链：按版本从低到高，只跑比存档版本新的；每一步另有标记，跑两次结果也一样 ----------
    note(文字) 记一条只和这个存档有关的变更说明 */
+/* v0.108.0 各系统上手引导（js/guide.js）：老存档里已开放的系统一律记为已引导 */
+/* 老存档：已开放的系统一律记为已引导（迁移用，只读存档数据，不碰没定义的函数） */
+function sgMigrate(S){const M=S.meta=S.meta||{};if(M.sg)return;const bt=S.bt||0,d={},T={shen:1,farm:1,fu:1,yushou:1,sect:1,dong:1,dg:2,zhen:2,dao:2,yy:3,kui:3,avatar:4,cc:2,lsz:2};
+ for(const k in T)if(bt>=T[k])d[k]=1;
+ if((S.gf||[]).length)d.gf=1;if(bt>=1)d.grow=1;if(bt>=4||((S.jie||{})[4]!=null))d.life=1;
+ if(MAPS.some(mp=>((S.kills||{})[mp.boss]||0)>=YWOPEN))d.yw=1
+ M.sg={d,p:{},cur:null,off:false}}
 const MIGS=[
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、煞气改绝对值、宗门 id */
  if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;if(S.demon||S.meta.mo)S.st.mo=1}}
@@ -95,6 +102,7 @@ const MIGS=[
  if(n)note('帮手重新分工：分身只管修行，化身只管历练，劳作傀采集，工匠傀加工。原先派的活已停，请重新安排。')}],
 ['0.107.0',(S,note)=>{/* 恢复炼气期新手引导：新字段 meta.hg；所有老存档视为已完成，不补引导、不上锁 */
  const M=S.meta=S.meta||{};if(!M.hg)M.hg={i:99,off:true,done:true}}],
+['0.108.0',(S,note)=>{/* 各系统上手引导：已开放的系统记为已引导 */sgMigrate(S)}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
