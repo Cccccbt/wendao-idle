@@ -44,7 +44,8 @@ const hide=()=>{if(window.__dbg)console.log('HIDE',new Error().stack.split('\n')
 document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur)return;if(el&&cur&&!cur.isConnected&&el.dataset.tipk&&el.dataset.tipk===cur.dataset.tipk){show(el,true);return}if(window.__dbg&&!el)console.log('HIDE tgt '+e.target.outerHTML.slice(0,120));el?show(el):hide()});
 document.addEventListener('focusin',e=>{const el=find(e.target);el?show(el):hide()});
 ['scroll','mousedown','keydown'].forEach(k=>addEventListener(k,hide,true));
-document.addEventListener('touchstart',e=>{clearTimeout(lp);const el=find(e.target);if(el)lp=setTimeout(()=>{show(el);setTimeout(()=>{if(cur===el)hide()},2500)},450)},{passive:true});
+/* 长按期间页面可能已重画，原来的元素不在了：记下手指位置，按位置重新找 */
+let lh=0;document.addEventListener('touchstart',e=>{clearTimeout(lp);const t=e.touches&&e.touches[0];if(t){mxy.x=t.clientX;mxy.y=t.clientY}if(find(e.target))lp=setTimeout(()=>{let el=find(e.target);if(el&&!el.isConnected){const n=document.elementFromPoint(mxy.x,mxy.y);el=n&&find(n)}if(!el)return;show(el);clearTimeout(lh);lh=setTimeout(hide,2500)},450)},{passive:true});
 ['touchend','touchmove'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
 setInterval(()=>{if(cur&&!cur.isConnected){const e=document.elementFromPoint(mxy.x,mxy.y),el=e&&find(e);el?show(el,true):hide()}},120)})();
 
