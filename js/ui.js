@@ -539,7 +539,7 @@ const o={relic:okv(LHP.relic||'',relics.map(g=>String(g.u))),ident:okv(LHP.ident
 const seen=new Set();for(let i=0;i<inhSlots();i++){const v=okv(LHP['inh'+i]||'',inh.map(x=>x.k));if(v&&!seen.has(v)){seen.add(v);o.inh.push(v)}}return o}
 /* 第三步：确认框，带走什么、清掉什么、这一世的「第一次」 */
 function lhConfirm(){const G=lhGain(),t4=jieT(4),g=t4!=null?JIE[4].g[t4]:[0,0],m=S.meta,rows=yuanRows(),o=lhOpts();
-const pick=[];if(o.relic){const r=S.gear.find(x=>String(x.u)===o.relic);if(r)pick.push(`遗物：${gName(r)}`)}if(o.ident&&IDM[o.ident])pick.push(`来世身份：${IDM[o.ident].n}`);if(o.qc){const q=qcOpts().find(x=>x.k===o.qc);if(q)pick.push(q.n)}o.inh.forEach(k=>{const q=inhOpts().find(x=>x.k===k);if(q)pick.push(`遗泽：${q.n}`)});if(o.seed)pick.push(o.seed==='awaken'?'觉醒魔种：来世开局即为魔修':'净化魔种：另得 20 道心（选定即入账，可立刻用来买天赋）');
+const pick=[];if(o.relic){const r=S.gear.find(x=>String(x.u)===o.relic);if(r)pick.push(`遗物：${gName(r)}`)}if(o.ident&&IDM[o.ident])pick.push(`来世身份：${IDM[o.ident].n}`);if(o.qc){const q=qcOpts().find(x=>x.k===o.qc);if(q)pick.push(q.n)}o.inh.forEach(k=>{const q=inhOpts().find(x=>x.k===k);if(q)pick.push(`遗泽：${q.n}`)});if(o.seed)pick.push(o.seed==='awaken'?'觉醒魔种：来世开局即为魔修':'净化魔种：另得 20 道心（选定即入账，可立刻用来买天赋；道心花掉后选定不可更改）');
 const take=[`道心与道心天赋（现有道心 ${m.daoxin}，这一世所得 +${G.sum} 已入账）`,`全部功法及熟练层数（${gfCnt()}）`,'图鉴：妖兽、灵根异变、特殊体质、妖王首通、各次劫的最高档、宗门传承份数',g[0]||g[1]?`圆满劫${JIE[4].names[t4]}：下一世开局伤害 +${+(g[0]*100).toFixed(1)}%、全部经验 +${+(g[1]*100).toFixed(1)}%`:`圆满劫${t4!=null?JIE[4].names[t4]:''}：第一档没有下一世奖励`,...(pick.length?pick:['（没有选遗物、身份、前世传承或遗泽）']),'转世身份解锁、跨世挑战'];
 const drop=['境界与修为','技艺等级（「前世记忆」决定起始等级）','物品与灵石（「遗物」「宿世积蓄」照旧）','灵根、根骨及其提纯淬骨等培养进度（重新测灵验骨）','夺来的宗门传承（镇派兵器、招式、丹方、专属玩法）'];
 if(m.town)drop.push(`自建宗门「${esc(m.town.name)}」保留，但建筑各降 1 级、弟子与库银减半、气运回到 40`);else drop.push('拜入他宗的身份不保留');
