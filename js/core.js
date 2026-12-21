@@ -8,7 +8,7 @@ const TESTMODE=(()=>{try{return localStorage.getItem('wendao-mode')==='test'}cat
 const KEY=TESTMODE?'wendao-test-v5':'wendao-full-v5';let TSPD=1,NOSAVE=false;
 const PSPD=2.4;
 
-function freshMeta(){return {guide:{i:0,off:true,done:true},seen:{},help:{},lit:{},lives:1,daoxin:0,perks:{},zheng:false,mo:false,relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
+function freshMeta(){return {guide:{i:0,off:true,done:true},hg:{i:0,off:false,done:false},seen:{},help:{},lit:{},lives:1,daoxin:0,perks:{},zheng:false,mo:false,relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
 function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,sv:VERSION,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
