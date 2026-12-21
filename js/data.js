@@ -536,6 +536,7 @@ sw_dd:{n:'丹火剑',slot:'weapon',atk:20,el:'火',tier:3,c:'#e2783a',nr:1,sect:
 sw_tj:{n:'天剑',slot:'weapon',atk:24,el:'金',tier:3,c:'#9cc8ff',nr:1,sect:'tj',arch:'剑修',fx:{melee:.1,crit:.03}},
 sw_wf:{n:'符纹剑',slot:'weapon',atk:20,el:'水',tier:3,c:'#c9a6ff',nr:1,sect:'wf',arch:'符修',fx:{fu:.15,spell:.05}},
 sw_yl:{n:'御灵剑',slot:'weapon',atk:20,el:'土',tier:3,c:'#d9b07a',nr:1,sect:'yl',arch:'御兽',fx:{beast:.15}},
+sw_xh:{n:'饮血刀',slot:'weapon',atk:60,el:'',tier:5,c:'#c0303a',nr:1,sect:'xh',arch:'血修',fx:{steal:.04,melee:.06}},
 /* 秘境古剑：残兵修复 */
 gj_duanshui:{n:'断水剑',slot:'weapon',atk:6,el:'水',tier:1,c:'#8ab0c0',nr:1,arch:'控制',fx:{kw_freeze:.06}},
 gj_baigu:{n:'白骨古剑',slot:'weapon',atk:13,el:'金',tier:2,c:'#d8c8a8',nr:1,arch:'魂修',fx:{soul:.1,kw_pierce:.15}},
@@ -700,6 +701,22 @@ ACT.fu.push(
 {id:'lp3',lv:45,t:6,xp:200,in:{fuzhi:12,z_mi:12,leiling:1},out:{lf3:1},lf:1,sk:'fu'},
 {id:'lp4',lv:65,t:7,xp:790,in:{fuzhi:14,z_liangyi:12,guike:1},out:{lf4:1},lf:1,sk:'fu'},
 {id:'lp5',lv:85,t:8,xp:3300,in:{fuzhi:23,z_wanxiang:11,wuyu:1},out:{lf5:1},lf:1,sk:'fu'});
+/* 规格 09B 宗门传承：六宗各一方（胜长老得，本宗真传宝库换方笺）。配方带 cc，未得此方不能做 */
+Object.assign(ITEMS,{
+jiuzhuanhc:{n:'九转回春丹',ic:'pill',c:'#ff7a8a',v:260,heal:525,d:'丹鼎谷秘方。回复量是同阶回复丹（生生造化丹）的 1.5 倍'},
+tonglingdan:{n:'通灵丹',ic:'pill',c:'#d9b07a',v:220,use:'buff',bf:'tongling',sec:3600,d:'御灵山秘方。一小时内灵兽契约（亲密）增长翻倍'},
+fu_xuanshui:{n:'玄水护身符',ic:'fu',c:'#6fb8ff',v:380,fk:'def',pw:2400,d:'万符门秘方。护盾量是同阶防御符（不动明王符）的 1.5 倍'},
+cuifeng:{n:'淬锋石',ic:'ore',c:'#9cc8ff',v:300,d:'天剑阁秘方。留在储物袋里，每次祭炼法宝耗一颗，省两成灵石'},
+yangyuandan:{n:'青岚养元丹',ic:'pill',c:'#2f8f7a',v:10800,d:'青岚宗秘方。服养元丹修炼时消耗，修为是同阶修炼丹（九窍丹）的 1.2 倍'},
+huaxuedan:{n:'化血丹',ic:'pill',c:'#c0303a',v:900,use:'huaxue',d:'血河宗秘方。耗煞气上限三成的煞气，十分钟内伤害 +15%'}});
+const CCREC={dd:['alch',{id:'ccdd',lv:55,t:6.2,xp:560,in:{xueputi:1,lingzhi:2,longxian:1,chiyan:3},out:{jiuzhuanhc:1}}],
+yl:['alch',{id:'ccyl',lv:48,t:5.5,xp:300,in:{lingshoudan:1,lingzhi:2},out:{tonglingdan:1}}],
+wf:['fu',{id:'ccwf',lv:78,t:6.6,xp:2300,in:{fuzhi:3,lingmo:4,tianwaitie:1,xuanhuang:1},out:{fu_xuanshui:1}}],
+tj:['forge',{id:'cctj',lv:70,t:6,xp:1500,in:{hanjing:3,lingjing:1},out:{cuifeng:1}}],
+ql:['alch',{id:'ccql',lv:80,t:7,xp:1000,in:{jiuzhuan:1,wannian:1,tianxin:1,lingzhi:3},out:{yangyuandan:1}}],
+xh:['alch',{id:'ccxh',lv:85,t:7,xp:1800,in:{yaoxue:20,xuedan:2,wannian:1},out:{huaxuedan:1}}]};
+for(const id in CCREC){const [sk,a]=CCREC[id];ACT[sk].push({...a,sk,cc:id})}
+ACT.cult.push({id:'xp4',lv:82,t:6.6,xp:Math.round(CULTXP.xp3*1.2),n:'服青岚养元丹',in:{yangyuandan:1},sk:'cult',cc:'ql'});
 const ALLACT={};
 /* 法宝基础售价：炼制材料价值 ×1.2 */
 const GEARV={};for(const a of ACT.forge)if(a.gear){let v=0;for(const x in a.in||{})v+=ITEMS[x].v*a.in[x];GEARV[a.gear]=Math.round(v*1.2)}
@@ -827,6 +844,14 @@ const BOLTN={lei:['天雷','#b9a8ff','雷','寻常雷伤',''],shi:['噬灵雷','
 jin:['金雷·破甲','#f2d27a','金','法衣和阵法只挡一半','p'],mu:['木雷·封疗','#7fd08a','木','之后一段蓄势里丹药与回复失效','s'],shui:['水雷·噬灵','#6fb8ff','水','另削三成威力的灵力','d'],huo:['火雷·灼烧','#ff7a4a','火','之后 4 秒每秒灼烧 3% 气血','b'],tu:['土雷·震魂','#c8a070','土','另震伤两成五威力的道心','h'],xin:['心魔劫','#c070ff','','不伤气血，直攻道心；道心破碎即失败','x']};
 const LVCAP=[20,40,60,80,99];
 const SPLFX={'huoqiu':'ball','lieyan':'ball','fentianhuo':'breath','huhuo':'ball','danhuo':'ball','fuhuo':'ball','lingbao':'ball','sanmei':'breath','longyan':'breath','bingzhui':'shard','hanbing':'shard','bingpo':'rain','kongshui':'shard','xuanbing':'rain','tengfu':'vine','chanling':'vine','wanmu':'vine','qingteng':'vine','luoshi':'rock','feiyan':'rock','shanbeng':'rock','luomu':'rock','zhenyue':'rock','gengjin':'sword','jinren':'sword','qianren':'sword','jianqi':'sword','yujian':'sword','qiansi':'thread','zhangxin':'bolt','wuxingmie':'bolt5','shehun':'soul','hunbao':'soul','xueshen':'blood','xiaokun':'circle','bengquan':'fist','lieshan':'fist','pojun':'fist','jingang':'fist','kaishan':'palm','cuiyue':'palm','fantian':'palm','zhenshan':'palm','liuyun':'slash','jinghong':'slash','tianhe':'slash','tiangang':'slash','xueying':'slash','saotang':'kick','xuanfeng':'kick','tatian':'kick','youshen':'step','lingbo':'step','suodi':'step','huying':'step','baigu':'claw','longzhua':'claw','lieshi':'spike','shouhou':'ring'};
+/* 规格 09B 宗门传承：六宗各一招（胜长老得，本宗真传宝库换）。cc 所属宗；数值参照同阶同类中位数 */
+SPL.push(
+{cc:'dd',det:1,id:'danhuo2',n:'丹火焚天',k:'fa',el:'火',dmg:260,cost:30,cd:8,kw:{burn:2},src:'book',need:40,from:'丹鼎谷传功长老',d:'引爆目标身上全部灼烧，每层伤害 +40%'},
+{cc:'yl',id:'yuling',n:'御灵合击',k:'fa',el:'土',dmg:240,cost:30,cd:9,kw:{stun:.2},src:'book',need:40,from:'御灵山传功长老',d:'出战灵兽随之各出手一次（伤害 ×1.5）'},
+{cc:'wf',id:'fuhai',n:'符海潮生',k:'fa',el:'水',dmg:340,cost:34,cd:8,kw:{freeze:.3},src:'book',need:55,from:'万符门传功长老',d:'储物袋里每有一种斗法符（攻击或护身），伤害 +10%，最多 +50%'},
+{cc:'tj',id:'wanjian',n:'万剑朝宗',k:'wu',el:'',dmg:200,zy:40,cd:7,kw:{crit:.3},wq:1,src:'book',need:55,from:'天剑阁传功长老',d:'耗尽全部剑痕，每层伤害 +25%'},
+{cc:'ql',id:'qingmu2',n:'青木回春诀',k:'fa',el:'木',dmg:400,cost:36,cd:8,kw:{poison:3,steal:.1},src:'book',need:65,from:'青岚宗传功长老',d:'命中叠中毒，并按伤害的一成回复自身气血'},
+{cc:'xh',id:'xuehedj',n:'血河倒卷',k:'wu',el:'',dmg:380,zy:40,cd:8,kw:{steal:.3},src:'book',need:65,from:'血河宗传功长老',d:'扣自身一成气血，扣掉的气血化作同等额外伤害，并吸血'});
 const SPLM={};SPL.forEach(x=>{SPLM[x.id]=x;x.fx=SPLFX[x.id]||'ball'});
 /* ---- 基础战法：独立的出手槽，自动循环。ty: wu 物理（吃兵器、炼体）/ fa 法术（吃炼法、法器）；mp 灵耗系数；jy 每次积累剑意；line 对应五行基础法术 ---- */
 const BASIC=[
@@ -864,7 +889,7 @@ const BSXP=[0,40,120,300,600,1000,1600,2400,3400,5000];
 const BSM={};BASIC.forEach(b=>{BSM[b.id]=b;b.k=b.ty;b.el=b.el||''});
 /* 根骨五门：武技（含武系基础战法）各属一门。普通攻击/归元式随兵器：持兵器算剑，空手算拳 */
 const MENS=['拳','掌','腿','剑','身法'];
-const MENOF={bengquan:'拳',lieshan:'拳',pojun:'拳',jingang:'拳',lieshi:'拳',hanshan:'拳',bengyue:'拳',
+const MENOF={wanjian:'剑',xuehedj:'掌',bengquan:'拳',lieshan:'拳',pojun:'拳',jingang:'拳',lieshi:'拳',hanshan:'拳',bengyue:'拳',
 kaishan:'掌',cuiyue:'掌',fantian:'掌',zhenshan:'掌',longzhua:'掌',baigu:'掌',shixue:'掌',xuemo:'掌',
 saotang:'腿',xuanfeng:'腿',tatian:'腿',
 liuyun:'剑',jinghong:'剑',tianhe:'剑',tiangang:'剑',xueying:'剑',jifeng:'剑',pojunj:'剑',cangfeng:'剑',b_yujian:'剑',liuguang:'剑',zhanyue:'剑',guizang:'剑',fenguang:'剑',
@@ -1081,8 +1106,9 @@ const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qi
 /* 版本号：每次更新时改这里 */
 /* 三路各自的境界伤害系数（取代通用的 1+境界×0.5 与 v0.84 的临时拉平表）：法术 / 空手武技 / 持兵器武技 */
 const RMK={fa:[0.992,1.503,2.394,2.799,3.203],quan:[1.069,1.113,0.71,0.869,1.059],jian:[0.581,0.745,1.172,1.699,2.15]};
-const VERSION='0.92.0',VDATE='2026-12-21';
+const VERSION='0.93.0',VDATE='2026-12-21';
 const CHANGELOG=[
+  ['0.93.0','2026-12-21',['宗门传承（规格 09B）：宗门页新增标签「诸宗传承」（金丹起）。六家各三份传承，按顺序打三场：胜真传弟子得镇派兵器、胜传功长老得一招一方、胜宗主得该宗专属玩法在你身上全额生效。金丹可夺丹鼎谷、御灵山，元婴可夺万符门、天剑阁，化神可夺青岚宗、血河宗；本宗跳过，一世最多夺五家，转世清空','两种走法用下拉选：论道要先献礼（丹鼎谷 生生造化丹 ×60、御灵山 灵兽丹 ×40、万符门 不动明王符 ×60、天剑阁 闲置的四阶以上法宝 ×6、青岚宗 九窍丹 ×10、血河宗 妖血 ×600），每场后冷却 2 小时；强夺不献礼、可连打、每场多拿一件该宗宝库藏品，但煞气 +20%、该宗记仇、山门与宝库对你关闭。魔修对正道五宗只能强夺；正道打血河宗算除魔，强夺也不涨煞气','六招：丹火焚天（火法，引爆全部灼烧）、御灵合击（土法，出战灵兽随之各出手一次）、符海潮生（水法，袋里每有一种斗法符伤害 +10%，最多 +50%）、万剑朝宗（剑门武技，耗尽剑痕，每层 +25%）、青木回春诀（木法，叠毒并按伤害一成回血）、血河倒卷（武技，扣自身一成气血化作同等额外伤害并吸血）','六方：九转回春丹（回复 525，同阶 1.5 倍）、通灵丹（一小时内灵兽契约增长翻倍）、玄水护身符（护盾 2400，同阶 1.5 倍）、淬锋石（祭炼时省两成灵石，每次耗一颗）、青岚养元丹（修为是九窍丹的 1.2 倍）、化血丹（耗三成煞气，十分钟内伤害 +15%）。本宗弟子在真传宝库兑换新招玉简和方笺','血河宗补齐：镇派兵器「饮血刀」（五阶刀，吸血 +4%、近战 +6%）；专属玩法「血池」（献祭妖血共 10 层，每层有煞气时伤害 +1%，各层所需 30 / 75 / 125 / 180 / 245 / 310 / 375 / 450 / 520 / 600 妖血）','六位宗主各带一个特色机制：丹火灼身、万兽合击、符海护体、万剑归一、青木回春、血河倒卷，150 秒后狂暴。悬停对手按钮可看','守宗：自建宗门且握有夺来的传承时，被夺之宗会来犯（平时 24 小时一次，记仇 12 小时）。来犯战力 = 该宗境界批次基数 500 / 1,500 / 4,000 ×（1 + 0.25 × 你握有的传承份数），防守值沿用宗门原有算法，离线也结算。守不住就封存一份这家的传承（再胜它的宗主取回）并被劫两成库银，离线期间最多丢一份。在线时弹事件卡，可交给弟子或亲自迎战来犯宗的传功长老。自建宗门页写下次来犯时间和战力对比']],
   ['0.92.0','2026-12-21',['妖王（规格 09A）：第四类妖兽，每张地图一只——啸月狼王（青岚山，考丹药）、覆海蛟王（落霞谷，考符）、九霄雷鹏（焚天原，考阵）、万魂之主（寒渊，考灵兽与傀儡）、三足金乌（天外魔域，考体法双修）。左栏「历练」多了一行「妖王」','开启：本图首领本世斩满 10 次。每次挑战献上一份引子：本图两种耗丹妖兽的专属材料各 20、本图首领信物 1、一小时同阶收入的灵石；引子不能买卖。一次只打一场，胜负都停；闭关（离线）时不挑战','机制：狼王撕咬叠流血（每层每秒 0.5% 气血，最多 6 层，服回复丹清 3 层）；蛟王每 15 秒起一层水盾（自身气血 8%），有盾时攻击 +50%，攻击符打盾 ×3；雷鹏每 10 秒全场落雷（气血上限 25%），布了防御类战阵 -60%；魂主每 20 秒召 3 个分魂，有分魂时本体受伤 -40%，灵兽或战傀打中分魂一下它就散了；金乌身上同时有法术打上的状态（灼烧、中毒、感电、冰封、震魂）和武技状态（震伤、破甲、失衡、剑痕）时，受到的全部伤害 +60%，任何一法一武的双修都吃得到。开战 120 秒后狂暴（金乌 90 秒），攻击 ×3，不再受首领单次伤害 60% 的上限','奖励：首通得一部功法（啸月吞血诀、覆海潮音诀、九霄雷鹏诀、万魂归一经、大日金乌诀）和一张妖宝器谱（啸月狼牙坠、覆海蛟鳞冠、九霄雷翎靴、万魂骨戒、金乌日轮，在炼器里炼）；同阶首通（大境界不高于该图时打赢）另得道心 5 / 10 / 20 / 40 / 80 并记入图鉴。之后每次得本图首领本源 ×3，每第三次另得一枚本图对应的灵髓','妖王不计任何评分。图鉴新增「妖王」一栏']],
   ['0.91.0','2026-12-21',['经济调整（规格 08）：秘境入场令符、祭炼按境界收入重定价、洞府造价三倍、培养与妖王引子收灵石、灵石买不到「第一次」','秘境令符：进一趟秘境（打到宝箱为止）耗一张同阶令符，没有令符进不去，令符用完自动退出并回到进来之前做的事。五阶令符在制符页制作（游山令、探幽令、入渊令、镇海令、破界令），配方用到斩妖（二类妖兽的专属材料）、符纸（采药伐木）、阵盘（采矿、采药、伐木、布阵）和制符，整条链约 4、6、8、10、12 分钟；可交给傀儡或弟子代工，不能买卖。老存档读档时按当前境界送 10 张同阶令符','各秘境宝箱的灵石和普通掉落（妖丹、灵晶、灵草、锭材）重定：算上做令符的时间，刷秘境的收益约为同阶野外斩妖的 2.5 倍；残兵、器谱、首通功法等秘境独有的掉落不动','祭炼每层起价按法宝阶位重定（层间仍 ×1.6）：九件祭到十层，三阶约 8 小时、四阶约 14 小时、五阶约 33 小时的同阶斩妖收入（一阶 2、二阶 4）；已祭炼的不退不补','洞府建筑的灵石造价 ×3（已建好的不补收）','提纯、淬骨每次另收灵石，数额改为半小时的同阶收入：筑基 1.8 万、金丹 4.1 万、元婴 9.6 万','化神的聚灵阵耗费按收入等比上调（×1.8），金丹、元婴不变','坊市不再卖灵根精魄；培养材料、本源、精魄、灵髓、器谱、传承信物、令符都不进坊市、拍卖、收购单，也不能卖给商店']],
   ['0.90.0','2026-12-21',['突破与劫（规格 07）：五次突破都要渡劫。炼气→筑基为筑基小劫（三道雷），筑基→金丹为金丹小劫（四道雷，第二道噬灵、第四道破甲），元婴天劫三道，化神天劫五道加心魔；化神大圆满后还有圆满劫（六道加心魔），不升境界，渡过才能轮回。原来按成功率掷骰的突破取消，小劫与天劫同一套界面和推演，小劫没有心魔','三档：渡劫弹窗里下拉选第一、二、三档，每档的奖励写在弹窗里，推演按所选档给出「过 / 险 / 过不了」和预计剩余气血。失败可以重来、可以换档；渡过后不能重渡这一次突破，只记渡过的那一档','雷值按当前代码重标：三路（火法、拳修、剑修）里最弱的一路在雷势 +3% 时仍能过，正中最低气血 8%～28%；心魔使道心剩约两成、一成三、3.5%。雷势浮动从 ±10% 收到 ±3%','根基评分取消。品阶只看渡过的档：道基（下品 / 上品 / 天道）气血 +5 / 10 / 15%；金丹（七品 / 四品 / 一品）灵力 +5 / 10 / 15%；元婴（灵婴 / 玄婴 / 圣婴）元婴分身效率 90 / 100 / 110%、减伤 3 / 6 / 10%；元神（下品 / 中品 / 上品）所修大道加成 ×1 / 1.1 / 1.2；道果（小成 / 大成 / 无上）这次轮回所得道心 +0 / 10 / 20%','第二、三档另有伤害与全部经验加成（各次相加，第三档五次合计伤害 +15%、经验 +25%；圆满劫这一份下一世生效）；第三档再给道心 5 / 10 / 20 / 40 / 80 和一部新功法：天道筑基篇、一品金丹诀、圣婴渡厄经、元神观想图、无上道果录，记入图鉴','原来加突破成功率的改为降雷威：每 1% = 雷威 -1%，功法、顿悟、单灵根、护法符合计最多 -10%；破境丹（筑基丹、金元丹、凝婴丹、化神丹）雷伤 -15% 另算，化神丹也用于圆满劫','修为系数：修为获取在筑基、金丹、元婴、化神分别除以 1.95、3.05、4.1、5.6（炼气不变），每个境界的修为线比前一个长；按本境界比例给的修为（血炼、清心化煞、血煞丹）不受影响','轮回：没渡过圆满劫时轮回页的「飞升转世」置灰并写明原因','老存档：已突破的境界按第一档补记品阶；原来的品阶加成作废，按原品阶一次性补道心（本境界里从低到高每高一级 5 点），读档时说明一次；修为系数从读档起生效，已有修为不扣']],
@@ -1313,3 +1339,30 @@ const YW=[
  yin:[['yaogu',20],['wuyu',20],['mogu',1]],sui:'ansui',gf:'yw_dari',pu:'pu_yw5',mech:{dual:.6},
  tip:'身上同时带着法术打上的状态（灼烧、中毒、感电、冰封、震魂任一）和武技状态（震伤、破甲、失衡、剑痕任一）时，受到的全部伤害 +60%。开战 90 秒狂暴'}];
 YW.forEach((y,i)=>{y.i=i;MONM[y.id]={id:y.id,n:y.n,sp:y.sp,col:y.col,el:y.el,hp:y.hp,atk:y.atk,def:y.def,spd:y.spd,boss:1,yw:1,ywMap:y.map,cls:4,xp:MONM[MAPS[y.map].boss].xp*3,gold:[0,0],drops:[]}});
+/* ---- 规格 09B 宗门传承：夺取、守宗（名字数值都集中在这里，方便以后改） ----
+   t 开放境界（2 金丹 / 3 元婴 / 4 化神），也决定对手数值取哪张图的首领与妖王、来犯批次基数；gift 论道献礼 [物品, 数量]（gear:4 = 四阶以上法宝）
+   zz 宗主特色机制（从该宗新招式派生），接在妖王的战斗状态上（ywTick/ywHit/ywAtkM） */
+const CCOPEN=[2,3,4],CCMAX=5,CCCD=7200,CCSHA=20,CCBASE={2:500,3:1500,4:4000},CCK=.25,CCINV=86400,CCHATE=43200,CCLOSE=.2,CCGIVE=300;
+const CCS={
+dd:{t:2,mv:'danhuo2',rec:'ccdd',gift:['shengsheng',60],zn:'丹鼎谷主',zo:{atk:270},zz:{n:'丹火灼身',burnP:.002,burnMax:5,detEvery:12,detK:.02},tip:'每次命中给你叠一层灼身（每层每秒掉 0.2% 气血，最多 5 层）；每 12 秒引爆，每层造成你气血上限 2% 的伤害后清空'},
+yl:{t:2,mv:'yuling',rec:'ccyl',gift:['lingshoudan',40],zn:'御灵山主',zo:{atk:300},zz:{n:'万兽合击',pack:1.2,packEvery:8},tip:'每 8 秒驱使兽群合击一次，伤害是它攻击的 1.2 倍'},
+wf:{t:3,mv:'fuhai',rec:'ccwf',gift:['fu_mingwang',60],zn:'万符门主',zo:{atk:950},zz:{n:'符海护体',shield:.04,shEvery:15,shAtk:0,fuK:2},tip:'每 15 秒起一层符海护盾，盾量 = 自身气血的 4%；攻击符打盾的伤害 ×2'},
+tj:{t:3,mv:'wanjian',rec:'cctj',gift:['gear:4',6],zn:'天剑阁主',zz:{n:'万剑归一',jsMax:5,jsMul:2.2},tip:'每次命中积一层剑势，满 5 层后的下一剑伤害 ×2.2'},
+ql:{t:4,mv:'qingmu2',rec:'ccql',gift:['jiuqiaodan',10],zn:'青岚宗主',zo:{hp:4250000},zz:{n:'青木回春',heal:.02,healEvery:10,healPoison:5},tip:'每 10 秒回复自身气血的 2%；身上中毒 5 层以上时只回一半'},
+xh:{t:4,mv:'xuehedj',rec:'ccxh',gift:['yaoxue',600],zn:'血河老祖',zz:{n:'血河倒卷',xhEvery:10,xhCost:.03,xhMul:2.5,xhSteal:.5},tip:'每 10 秒自扣 3% 气血，下一击伤害 ×2.5，并按造成伤害的一半回血'}};
+/* 长老：首领气血 ×2.5，攻击按境界 ×2.5 / ×2.3 / ×1.8（规格写 ×1.5，按验收「标准配装不嗑丹打不过」标定）；宗主：同阶妖王数值，zo 为标定后的改动 */
+const CCZK={2:2.5,3:2.3,4:1.8};
+const CCSTG=[['d','真传弟子','兵器谱'],['z','传功长老','一招一方'],['b','宗主','专属玩法']];
+const CCRAGE=150,CCASK=300;
+/* 本宗：新招玉简与方笺放进真传弟子宝库（rank ≥ 2 才能兑换） */
+for(const id in CCS){const c=CCS[id],x=SECTM[id],a=ALLACT[c.rec],o=Object.keys(a.out)[0];ITEMS['ccf_'+id]={n:`${ITEMS[o].n}方笺`,ic:'slip',c:x.c,v:0,nt:1,d:`${x.n}秘方，留在储物袋里即可做「${ITEMS[o].n}」`};ITEMS['mj_'+c.mv].nt=1;
+ x.v.push(['mj_'+c.mv,1200],['ccf_'+id,1500]);
+ const bi=c.t,boss=MONM[MAPS[bi].boss],y=YW[bi];
+ const mk=(k,n,hp,atk,o)=>{MONM[`cc_${id}_${k}`]={id:`cc_${id}_${k}`,n:(k==='b'?c.zn:x.n+n),sp:'rival',col:[x.c,'#fff',x.c],el:x.el||'火',hp:Math.round(hp),atk:Math.round(atk),def:k==='b'?y.def:boss.def,spd:k==='b'?y.spd:boss.spd,boss:1,cc:id,ccK:k,ccT:bi,xp:boss.xp*(k==='b'?3:k==='z'?2:1),gold:[0,0],drops:[],...o}};
+ mk('d','真传弟子',boss.hp,boss.atk);mk('z','传功长老',boss.hp*2.5,boss.atk*CCZK[bi]);mk('b','',(c.zo||{}).hp||y.hp,(c.zo||{}).atk||y.atk,{ccb:1});
+ c.zb={id:`cc_${id}_b`,n:c.zn,mech:c.zz,rage:CCRAGE,tip:c.tip}}
+/* 宝库：青岚宗、御灵山宝库加入通灵丹方等已在上面；强夺每场多拿一件宝库里的物品（不含器谱、兵器、方笺、玉简） */
+const ccLoot=id=>SECTM[id].v.map(v=>v[0]).filter(k=>ITEMS[k]&&!ITEMS[k].pu&&!k.startsWith('ccf_')&&!k.startsWith('mj_')&&!GEAR[k]&&k!=='pu_tiangang');
+/* 血河宗专属玩法「血池」：献祭妖血累积层数，共 10 层，每层有煞气时伤害 +1%。每层所需妖血逐层递增（规模参照剑冢 300×层^1.3 的增长） */
+const XCMAX=10,XCNEED=Array.from({length:XCMAX},(_,i)=>Math.round(30*(i+1)**1.3/5)*5);
+BUFFB.huaxue={dmg:.15};
