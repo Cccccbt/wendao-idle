@@ -277,15 +277,18 @@ function pupCard(p){
   return `<div class="pupc war ${p.fight?'on':''}">${head}<small>神识 ${sh}</small></div>
 <div class="pst">每 3 秒一击 · 约 ${fmt(pupHit(p))}</div>
 <div class="pact"><button class="btn sm ${p.fight?'pri':''}" data-pupfight="${p.u}" ${can?'':'disabled'}>${p.fight?'随行中 · 撤回':can?'随行出战':'神识不足'}</button></div></div>`}
+ if(p.kind==='avatar')return avCard(p,head);
  const jobs=pupJobs(p),cur=p.job&&ALLACT[p.job];
  const sks=[...new Set(jobs.map(a=>a.sk))];
  let sk=PJSK[p.u]&&sks.includes(PJSK[p.u])?PJSK[p.u]:cur?cur.sk:sks[0];
  const inSk=jobs.filter(a=>a.sk===sk).sort((a,b)=>a.lv-b.lv),other=cur&&cur.sk!==sk;
  const broke=!pupFree(p)&&p.dur<=0;
- const st=cur?`<span class="pjob">${icon(actIt(cur).ic,actIt(cur).c)}<span>${SK[cur.sk].n} · ${actName(cur)}</span></span>${bar(p.prog/dur(cur)*100,'pj'+p.u)}`:`<span class="pidle ${broke?'bad':''}">${broke?'磨损殆尽':'闲置'}</span>`;
+ const yb=p.kind==='yy'&&cur&&!hasMat(cur)?yyBase(cur.sk):null,ca=yb||cur;
+ const st=cur?`<span class="pjob">${icon(actIt(ca).ic,actIt(ca).c)}<span>${SK[cur.sk].n} · ${actName(ca)}${yb?'（缺料）':''}${p.rot?' · 轮修':''}</span></span>${bar(p.prog/dur(ca)*100,'pj'+p.u)}`:`<span class="pidle ${broke?'bad':''}">${broke?'磨损殆尽':p.rot?'轮修 · 三门已齐平':'闲置'}</span>`;
  const durB=pupFree(p)?'':`<span class="pdur ${p.dur<30?'lo':''}" title="耐久 ${Math.round(p.dur)} / 100"><i style="width:${clamp(p.dur,0,100)}%"></i></span>`;
  const skSel=`<select data-pjsk="${p.u}" aria-label="技艺">${sks.map(k=>`<option value="${k}" ${k===sk?'selected':''}>${SK[k].n}</option>`).join('')}</select>`;
- const jobSel=`<select data-pjob="${p.u}" aria-label="差事"><option value="${other?'__keep':''}">${other?'原差事':'闲置'}</option>${other?'<option value="">收工</option>':''}${inSk.map(a=>`<option value="${a.id}" ${p.job===a.id?'selected':''}>${actName(a)}${canDo(a)?' · 缺料':''}</option>`).join('')}</select>`;
+ const yyx=p.kind==='yy'?`<option value="__rot" ${p.rot?'selected':''}>三门轮修</option>`:'';
+ const jobSel=`<select data-pjob="${p.u}" aria-label="差事"><option value="${other?'__keep':''}">${other?'原差事':'闲置'}</option>${other?'<option value="">收工</option>':''}${yyx}${inSk.map(a=>`<option value="${a.id}" ${!p.rot&&p.job===a.id?'selected':''} ${p.kind==='yy'&&yyCap(a.sk)?'disabled':''}>${actName(a)}${p.kind==='yy'&&yyCap(a.sk)?' · 已齐平':canDo(a)?' · 缺料':''}</option>`).join('')}</select>`;
  return `<div class="pupc ${cur?'on':''}">${head}${durB}</div><div class="pst">${st}</div>
 <div class="pact">${sks.length?skSel+jobSel:'<span class="tool">暂无可派的活</span>'}${!pupFree(p)&&p.dur<100?`<button class="btn sm" data-repair="${p.u}" data-tipk="item:tieding" ${has('tieding')?'':'disabled'}>修</button>`:''}</div></div>`}
 function vPups(){if(!S.pups.length)return '';
@@ -294,19 +297,43 @@ function vPups(){if(!S.pups.length)return '';
  const grp=(t,sub,tip,list,extra)=>list.length?`<div class="pgh"><b ${tip?`data-tipk="${tip}"`:''}>${t}</b><span>${sub}</span>${extra||''}</div><div class="pgrid">${list.map(pupCard).join('')}</div>`:'';
  return `<div class="pupw">${grp('劳作傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
 ${grp('战傀',`神识 ${shenUsed()} / ${shenCap()}`,'pupg:war',war)}
-${grp('分身与弟子','不耗灵石，不磨损','',hel)}<div class="pgh"><b>炼制傀儡</b></div></div>`}
+${grp('分身、化身与弟子','不耗灵石，不磨损','',hel)}<div class="pgh"><b>炼制傀儡</b></div></div>`}
 TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&ALLACT[p.job];
  let h=tpH(pupName(p),p.kind==='war'?'战傀':pupFree(p)?'':`${PUPN[p.tier]||''}`);
  if(p.kind==='war'){const hit=pupHit(p);
   h+=tpR('出手','每 3 秒一击')+tpR('每击',`约 ${fmt(hit)}（未计妖兽防御）`)+tpR('占神识',pupShen(p));
   h+=tpP('随行时算作「战傀随行」，可对上部分妖兽的对症。');return h}
+ h+=tpP(pupDuty(p));
+ if(p.kind==='avatar')return h+avTip(p);
  h+=tpR('效率',`${pct(pupEff(p))}（本体出活速度的倍数）`);
  if(p.kind==='dz')h+=tpR('能做的活','采集 40 级以内（本体做过的）、令符');
- else if(pupFree(p))h+=tpR('能做的活','绝大多数本体能做的活');
- else{const c=pupLvCap(p);h+=tpR('能做的活',`采集 ${c} 级以内（本体做过的）、百艺 ${Math.min(30,c)} 级以内、令符 ${c} 级以内`)+tpR('每次耗',`${p.tier} 灵石`)+tpR('耐久',`${Math.round(p.dur)} / 100 · 每次 -0.2`)+(p.dur>0?tpR('还能做',`约 ${fmt(Math.ceil(p.dur/.2))} 次`):'')}
+ else if(p.kind==='yy')h+=tpR('上限',`各门不超过本体修炼 ${L('cult')} 级`)+tpR('现在',YYSK.map(k=>`${SK[k].n} ${L(k)}`).join(' · '))+tpP('「三门轮修」：自动练三门里等级最低、未到上限的一门，用仓库里有料的最好动作；本体修炼升级后自动继续。缺料时改做该门不耗材的基础动作。','hint');
+ else{const c=pupLvCap(p);h+=tpR('能做的活',p.kind==='labor'?`采集 ${c} 级以内（本体做过的）`:`炼丹、炼器、制符、布阵 ${c} 级以内（本体做成过的；破境丹除外）`)+tpR('每次耗',`${p.tier} 灵石`)+tpR('耐久',`${Math.round(p.dur)} / 100 · 每次 -0.2`)+(p.dur>0?tpR('还能做',`约 ${fmt(Math.ceil(p.dur/.2))} 次`):'')}
  if(cur){const t=dur(cur)/pupEff(p);h+='<div class="tts">正在做</div>'+tpR(`${icon(actIt(cur).ic,actIt(cur).c)} ${actName(cur)}`,`${t>=100?tFmt(t):t.toFixed(1)+' 秒'}一次`);const w=canDo(cur);if(w)h+=tpP(w,'bad')}
  h+=tpP(pupFree(p)?'经验按原规则计入本体。':'经验减半计入本体。','hint');return h};
 TIPS.pupg=k=>k==='lab'?tpH('劳作傀儡',`同时在工上限 ${pupCap()}`)+tpR('洞府 · 傀儡房',`${S.dong.b.kuifang} 具`)+tpR('傀儡术每 20 级',`${Math.floor(L('kui')/20)} 具`)+tpP('工匠与劳作同算。每做完一次按品阶耗灵石、磨损 0.2 耐久，耐久用玄铁锭修满。')
  :tpH('战傀',`神识 ${shenUsed()} / ${shenCap()}`)+tpP('随行的战傀每具占神识（品阶 ×5，炼尸傀 15），与战斗阵、本命法宝共用神识。')+tpP('斗法配置的方案会一起记下哪些战傀随行。','hint');
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pjsk){PJSK[t.dataset.pjsk]=t.value;force=true;dirty=true}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pupstop]');if(!b)return;S.pups.forEach(p=>{if(['labor','craft'].includes(p.kind))p.job=null});force=true;dirty=true});
+
+/* ---------- 身外化身（规格 19）：历练卡片、悬停、右栏 ---------- */
+function avState(p){const v=p.av;if(!v)return null;
+ if(v.t==='m'){const m=MONM[v.id],r=mrec(v.id);if(!m||!r)return null;const T=r.s/AVSPD,pause=S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===m.id;return {txt:`历练 · ${m.n}${pause?'（本体在打，暂停）':''}`,pr:v.p/T,T,ic:icon('cross','#f2b632'),sub:`${fmt(v.n)} 只`}}
+ const d=DGS.find(x=>x.id===v.id),r=dgRec(v.id);if(!d||!r)return null;const T=r.t/AVSPD;return {txt:`${d.n} 第 ${fmt(v.n+1)} 趟`,pr:v.p/T,T,ic:icon('cross','#c890ff'),sub:''}}
+function avCard(p,head){const st=avState(p),js=avJobs(p);const cur=p.av?p.av.t+':'+p.av.id:'';
+ const og=(t,lab)=>{const l=js.filter(j=>j.t===t);return l.length?`<optgroup label="${lab}">${l.map(j=>`<option value="${j.id}" ${cur===j.id?'selected':''} ${j.why&&cur!==j.id?'disabled':''}>${j.n}${j.why&&cur!==j.id?' · '+j.why:j.sub?' · '+j.sub:''}</option>`).join('')}</optgroup>`:''};
+ const sel=`<select data-pjob="${p.u}" data-cls="avsel" aria-label="历练"><option value="">空闲</option>${og('m','斩妖')}${og('d','秘境')}</select>`;
+ return `<div class="pupc ${st?'on':''}">${head}</div><div class="pst">${st?`<span class="pjob">${st.ic}<span>${st.txt}</span></span>${bar(clamp(st.pr,0,1)*100,'pj'+p.u)}`:'<span class="pidle">空闲</span>'}</div>
+<div class="pact">${js.length?sel:'<span class="tool">本体斩满 20 只的妖兽、或首通后再通关一次的秘境才能派</span>'}</div></div>`}
+function avTip(p){let h=tpR('速度','本体最近实测的一半')+tpR('所得','灵石与掉落，不得经验、不计斩妖数和煞气');
+ const r=avRate();h+=tpR('收益上限',`全部化身合计每小时约 ${fmt(Math.round(r*3600))}（本体斩妖实测）`);
+ const st=avState(p);if(st)h+='<div class="tts">正在做</div>'+tpR(st.txt,p.av.t==='m'?`${st.T.toFixed(1)} 秒一只`:`${tFmt(st.T)}一趟`);
+ if(p.av&&p.av.t==='m'&&MONM[p.av.id]&&MONM[p.av.id].cls===2)h+=tpP('二类妖兽按本体实测耗你配置的回复丹，丹不够就改打同图一类妖兽。','hint');
+ if(p.av&&p.av.t==='d')h+=tpP('每趟耗一张令符；不含首通和隐藏宝藏，沿途小怪灵石按本体最近一次的一半。','hint');
+ return h}
+/* 右栏「同时在做」：每个帮手一行（图标、在做什么、名字、进度），空闲的灰字 */
+function pupDoing(p){const n=pupName(p);
+ if(p.kind==='avatar'){const st=avState(p);return st?[st.ic,st.txt,n,clamp(st.pr,0,1)]:[pupIc(p),'空闲',n,null,1]}
+ if(p.kind==='war')return p.fight?[icon('sword','#7fd0b8'),'随你出战',n]:[pupIc(p),'待命',n,null,1];
+ const a=p.job&&ALLACT[p.job];if(!a||(!pupFree(p)&&p.dur<=0))return [pupIc(p),!pupFree(p)&&p.dur<=0?'磨损殆尽':p.rot?'轮修 · 已齐平':'空闲',n,null,1];
+ const ca=p.kind==='yy'&&!hasMat(a)?yyBase(a.sk)||a:a;return [icon(SK[a.sk].ic,SK[a.sk].c),actName(ca),n,p.prog/dur(ca)]}
