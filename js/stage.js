@@ -1,5 +1,5 @@
 /* ===================== 舞台动画 =====================
-   规则：天地页（历练、秘境、宗门、洞府）点进去就切换舞台；其余页面舞台跟着「正在做的事」走。 */
+   规则：天地页（斩妖、秘境、宗门、洞府）点进去就切换舞台；其余页面舞台跟着「正在做的事」走。 */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 /* 人物外观跟着装备走：法衣决定衣色与纹饰，兵器决定手中/背上的兵刃，品质与本命带光 */
 function look(){const w=eqG('weapon'),a=eqG('armor'),wb=w&&GEAR[w.b],ab=a&&GEAR[a.b],hd=eqG('head'),bk=eqG('back'),sc=typeof curSect==='function'&&inSect()?curSect().c:'#2f8f7a';
@@ -99,7 +99,7 @@ const mi=MAPS.findIndex(m=>m.mons.includes(id)||m.boss===id);const c=MAPBG[Math.
 /* 昼夜：跟本机时间走 */
 const todPhase=()=>{const h=new Date().getHours();return h>=20||h<5?'night':h<7?'dawn':h>=17?'dusk':'day'};
 function todLayer(){const ph=todPhase();if(ph==='day')return '';if(ph==='night')return `<g class="tod" pointer-events="none"><rect width="640" height="220" fill="#0a1440" opacity=".32"/>${Array.from({length:14},(_,i)=>`<circle class="star" cx="${(i*97)%640}" cy="${8+(i*53)%70}" r="${1+i%2*.6}" fill="#fff" style="animation-delay:${(i*.37)%3}s"/>`).join('')}</g>`;return `<rect class="tod" width="640" height="220" fill="#ff8a3a" opacity=".12" pointer-events="none"/>`}
-/* 历练天气：寒渊下雪、焚天原火星、落霞谷薄雾、天外魔域紫光 */
+/* 斩妖天气：寒渊下雪、焚天原火星、落霞谷薄雾、天外魔域紫光 */
 function weather(){if(S.dgRun)return '';const id=S.act&&S.act.id,mi=MAPS.findIndex(m=>m.mons.includes(id)||m.boss===id);const W={1:['mist','#ffffff'],2:['ember','#ff7a2a'],3:['snow','#eaf6ff'],4:['ember','#c890ff']}[mi];if(!W)return '';
 if(W[0]==='mist')return `<g class="wx mist" pointer-events="none">${[0,1,2].map(i=>`<ellipse cx="${100+i*220}" cy="${150+i*8}" rx="160" ry="16" fill="#fff" opacity=".08" style="animation-delay:${-i*3}s"/>`).join('')}</g>`;
 return `<g class="wx ${W[0]}" pointer-events="none">${Array.from({length:22},(_,i)=>`<circle cx="${(i*61)%640}" cy="0" r="${W[0]==='snow'?1.6+i%3*.6:1.2+i%2}" fill="${W[1]}" style="animation-delay:${-(i*.53)%6}s;animation-duration:${4+i%5}s"/>`).join('')}</g>`}
@@ -140,8 +140,8 @@ const key=[todPhase(),SLOTS.map(sl=>S.eq[sl]||'').join('.'),S.sect.id,v,S.bt,S.a
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
-else if(v==='combat')cap=S.dgRun?`${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${S.dgRun.i+1} 关`:MONM[S.act.id]&&MONM[S.act.id].war?'宗门战 · '+MONM[S.act.id].n:MONM[S.act.id]&&MONM[S.act.id].jz?MONM[S.act.id].n:['sect_rival','zongzhu'].includes(S.act.id)?'宗门大比':'历练 · '+MONM[S.act.id].n;
-else if(v==='mapidle')cap='历练 · 选一处地方';else if(v==='dgidle')cap='秘境 · 选一处秘境';else if(v==='sect')cap=sectName()==='宗门'?'拜山入宗':sectName();else if(v==='dong')cap='洞府';
+else if(v==='combat')cap=S.dgRun?`${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${S.dgRun.i+1} 关`:MONM[S.act.id]&&MONM[S.act.id].war?'宗门战 · '+MONM[S.act.id].n:MONM[S.act.id]&&MONM[S.act.id].jz?MONM[S.act.id].n:['sect_rival','zongzhu'].includes(S.act.id)?'宗门大比':'斩妖 · '+MONM[S.act.id].n;
+else if(v==='mapidle')cap='斩妖 · 选一处地方';else if(v==='dgidle')cap='秘境 · 选一处秘境';else if(v==='sect')cap=sectName()==='宗门'?'拜山入宗':sectName();else if(v==='dong')cap='洞府';
 else cap=a&&a.sk===v?actName(a):(SK[v]?SK[v].n:'');
 const busy=!!S.act;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid),me=M.mode==='self';
@@ -247,11 +247,13 @@ svg=`<rect width="640" height="220" fill="#0c1716"/><path d="M0 0h640v40c-120 30
 ${F.map((f,i)=>{const x=i<5?60+i*48:400+(i-5)*48;return `<g transform="translate(${x} 170)"><circle r="16" fill="#132826" stroke="#2f8f7a"/><g transform="translate(-12 -12) scale(.75)">${icon(f.ic,'#7fd0b8').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g><text y="30" font-size="10" fill="#93ada6" text-anchor="middle">${f.n}${d.b[f.id]}</text></g>`}).join('')}
 ${F.length?'':'<text x="320" y="60" font-size="13" fill="#93ada6" text-anchor="middle">洞府空空，去建些设施吧</text>'}<g id="fx"></g>`}
 if(v==='combat')svg=svg.replace('<g id="fx"></g>',weather()+'<g id="fx"></g>');svg=svg.replace(/<g id="fx"><\/g>(?![\s\S]*<g id="fx">)/,todLayer()+'<g id="fx"></g>');
-el.innerHTML=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${svg}</svg><div class="shud" id="shud" hidden><span id="sht"></span><div class="shb"><i id="shf"></i></div></div><button class="stc" data-stc="1" aria-label="收起场景">${S.meta.stc?'▾':'▴'}</button><span class="cap">${v==='war'||v==='trib'||warFighting()?'':selfMarch()?'宗主亲征中 · ':busy&&(a?a.sk===v:v==='combat')?'正在 · ':busy?'':'空闲 · '}${cap}</span>`;
+el.innerHTML=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${svg}</svg><div class="sbat"><div class="sbl"><div class="sbrow"><span>你</span><span id="sbht"></span></div><span class="bar"><i id="sbh"></i></span><div class="sbp" id="sbp" hidden><div class="sbrow"><span class="t" id="sbpt"></span></div><span class="bar"><i id="sbpf"></i></span></div></div><div class="sbr" id="sbr" hidden><div class="sbrow"><span id="sbmn"></span><span id="sbmt"></span></div><span class="bar"><i id="sbmh"></i></span></div></div><button class="stc" data-stc="1" aria-label="收起场景">${S.meta.stc?'▾':'▴'}</button><span class="cap">${v==='war'||v==='trib'||warFighting()?'':selfMarch()?'宗主亲征中 · ':busy&&(a?a.sk===v:v==='combat')?'正在 · ':busy?'':'空闲 · '}${cap}</span>`;
 }
 function flashMon(reduce){const mh=document.getElementById('mh');if(!mh||reduce)return;mh.dataset.fl=1;mh.style.filter='brightness(2.2)';setTimeout(()=>{mh.style.filter='';delete mh.dataset.fl},80)}
-function spawnText(x,y,txt,col,cls){const st=document.getElementById('stage');if(!st||st.hidden)return;const d=document.createElement('div');d.className='dmg'+(cls?' '+cls:'');d.textContent=txt;d.style.color=col;d.style.left=(x/640*100)+'%';d.style.top=(y/220*100)+'%';st.appendChild(d);setTimeout(()=>d.remove(),950)}
-function spawnItem(id,x,y){const st=document.getElementById('stage');if(!st||!id)return;let ic=null;if(id.startsWith&&id.startsWith('g:')){const g=GEAR[id.slice(2)];ic=icon(g.slot==='weapon'?'sword':'robe',g.c)}else if(ITEMS[id])ic=icon(ITEMS[id].ic,ITEMS[id].c);if(!ic)return;const d=document.createElement('div');d.className='fly';d.innerHTML=ic;d.style.left=(x/640*100)+'%';d.style.top=(y/220*100)+'%';const r=st.getBoundingClientRect();d.style.setProperty('--fx',(r.width*.92-r.width*x/640)+'px');d.style.setProperty('--fy',(-r.height*y/220)+'px');st.appendChild(d);setTimeout(()=>d.remove(),950)}
+/* 场景画按 slice 铺满：把 640×220 的画面坐标换算成容器内的像素位置 */
+function stPos(st,x,y){const r=st.getBoundingClientRect(),W=r.width||640,H=r.height||220,k=Math.max(W/640,H/220);return [(W-640*k)/2+x*k,H-220*k+y*k,r,k]}
+function spawnText(x,y,txt,col,cls){const st=document.getElementById('stage');if(!st||st.hidden)return;const d=document.createElement('div');d.className='dmg'+(cls?' '+cls:'');d.textContent=txt;d.style.color=col;{const q=stPos(st,x,y);d.style.left=q[0]+'px';d.style.top=q[1]+'px'}st.appendChild(d);setTimeout(()=>d.remove(),950)}
+function spawnItem(id,x,y){const st=document.getElementById('stage');if(!st||!id)return;let ic=null;if(id.startsWith&&id.startsWith('g:')){const g=GEAR[id.slice(2)];ic=icon(g.slot==='weapon'?'sword':'robe',g.c)}else if(ITEMS[id])ic=icon(ITEMS[id].ic,ITEMS[id].c);if(!ic)return;const d=document.createElement('div');d.className='fly';d.innerHTML=ic;const q=stPos(st,x,y),r=q[2];d.style.left=q[0]+'px';d.style.top=q[1]+'px';d.style.setProperty('--fx',(r.width*.92-q[0])+'px');d.style.setProperty('--fy',(-q[1])+'px');st.appendChild(d);setTimeout(()=>d.remove(),950)}
 function burst(x,y,col,n=8){const g=document.getElementById('fx');if(!g)return;for(let i=0;i<n;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');const a=Math.random()*Math.PI*2,s=20+Math.random()*30;c.setAttribute('r',2+Math.random()*2.5);c.setAttribute('fill',col);c.setAttribute('cx',x);c.setAttribute('cy',y);c.style.transition='transform .6s ease-out, opacity .6s';g.appendChild(c);requestAnimationFrame(()=>{c.style.transform=`translate(${Math.cos(a)*s}px,${Math.sin(a)*s-10}px)`;c.style.opacity='0'});setTimeout(()=>c.remove(),650)}}
 const setA=(id,attr,val)=>{const e=document.getElementById(id);if(e)e.setAttribute(attr,val)};
 function armAngle(p){if(p<.7)return -20-90*(p/.7);if(p<.85)return -110+150*((p-.7)/.15);return 40-60*((p-.85)/.15)}
@@ -331,7 +333,7 @@ const t=now/1000,act=S.act;
 st.querySelectorAll('.bm').forEach(e=>e.setAttribute('opacity',(.15+.2*Math.sin(t*4)).toFixed(2)));
 let p=0;const active=act&&act.sk===stScene&&act.sk!=='combat';
 if(active){const a=ALLACT[act.id];if(a)p=clamp((S.prog+(now-lastTickAt)/1000)/dur(a),0,1)}
-{const hud=document.getElementById('shud');if(hud){const a=act&&act.sk!=='combat'&&ALLACT[act.id];hud.hidden=!a;if(a){const d=dur(a);document.getElementById('shf').style.width=(p*100).toFixed(1)+'%';const o=a.out&&Object.keys(a.out)[0];const tx=`${a.n||(o?ITEMS[o].n:SK[a.sk].n)} · 还剩 ${Math.max(0,d*(1-p)).toFixed(1)} 秒 · 每次 +${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`;const ht=document.getElementById('sht');if(ht.textContent!==tx)ht.textContent=tx}}}
+{const hud=document.getElementById('sbp');if(hud){const a=act&&act.sk!=='combat'&&ALLACT[act.id];hud.hidden=!a;if(a){const d=dur(a);document.getElementById('sbpf').style.width=(p*100).toFixed(1)+'%';const o=a.out&&Object.keys(a.out)[0];const tx=`${a.n||(o?ITEMS[o].n:SK[a.sk].n)} · 还剩 ${Math.max(0,d*(1-p)).toFixed(1)} 秒 · 每次 +${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`;const ht=document.getElementById('sbpt');if(ht.textContent!==tx)ht.textContent=tx}}}
 if(stScene!=='yushou')setA('ingr','transform',`translate(392 ${(112+Math.sin(t*2)*5).toFixed(1)})`);setA('astral','transform',`translate(320 ${(96+Math.sin(t*1.2)*10).toFixed(1)})`);
 // 背景劳作的灵兽与傀儡
 for(let i=0;i<6;i++){const e=document.getElementById('wk'+i);if(e)e.setAttribute('transform',`translate(${+e.dataset.x+Math.sin(t*.8+i)*6} ${176-Math.abs(Math.sin(t*3+i))*4})`)}
