@@ -307,7 +307,7 @@ TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&A
  if(p.kind==='avatar')return h+avTip(p);
  h+=tpR('效率',`${pct(pupEff(p))}（本体出活速度的倍数）`);
  if(p.kind==='dz')h+=tpR('能做的活','采集 40 级以内（本体做过的）、令符');
- else if(p.kind==='yy')h+=tpR('上限',`各门不超过本体修炼 ${L('cult')} 级`)+tpR('现在',YYSK.map(k=>`${SK[k].n} ${L(k)}`).join(' · '))+tpP('「三门轮修」：自动练三门里等级最低、未到上限的一门，用仓库里有料的最好动作；本体修炼升级后自动继续。缺料时改做该门不耗材的基础动作。','hint');
+ else if(p.kind==='yy')h+=tpR('上限',`各门不超过本体修炼 ${L('cult')} 级`)+tpR('现在',YYSK.map(k=>`${SK[k].n} ${L(k)}`).join(' · '))+tpP('「三门轮修」：自动练三门里等级最低、未到上限的一门，用仓库里有料的最好动作，会用掉仓库里的修行耗材；本体修炼升级后自动继续。缺料时改做该门不耗材的基础动作。','hint');
  else{const c=pupLvCap(p);h+=tpR('能做的活',p.kind==='labor'?`采集 ${c} 级以内（本体做过的）`:`炼丹、炼器、制符、布阵 ${c} 级以内（本体做成过的；破境丹除外）`)+tpR('每次耗',`${p.tier} 灵石`)+tpR('耐久',`${Math.round(p.dur)} / 100 · 每次 -0.2`)+(p.dur>0?tpR('还能做',`约 ${fmt(Math.ceil(p.dur/.2))} 次`):'')}
  if(cur){const t=dur(cur)/pupEff(p);h+='<div class="tts">正在做</div>'+tpR(`${icon(actIt(cur).ic,actIt(cur).c)} ${actName(cur)}`,`${t>=100?tFmt(t):t.toFixed(1)+' 秒'}一次`);const w=canDo(cur);if(w)h+=tpP(w,'bad')}
  h+=tpP(pupFree(p)?'经验按原规则计入本体。':'经验减半计入本体。','hint');return h};
@@ -322,11 +322,12 @@ function avState(p){const v=p.av;if(!v)return null;
  const d=DGS.find(x=>x.id===v.id),r=dgRec(v.id);if(!d||!r)return null;const T=r.t/AVSPD;return {txt:`${d.n} 第 ${fmt(v.n+1)} 趟`,pr:v.p/T,T,ic:icon('cross','#c890ff'),sub:''}}
 function avCard(p,head){const st=avState(p),js=avJobs(p);const cur=p.av?p.av.t+':'+p.av.id:'';
  const og=(t,lab)=>{const l=js.filter(j=>j.t===t);return l.length?`<optgroup label="${lab}">${l.map(j=>`<option value="${j.id}" ${cur===j.id?'selected':''} ${j.why&&cur!==j.id?'disabled':''}>${j.n}${j.why&&cur!==j.id?' · '+j.why:j.sub?' · '+j.sub:''}</option>`).join('')}</optgroup>`:''};
- const sel=`<select data-pjob="${p.u}" data-cls="avsel" aria-label="历练"><option value="">空闲</option>${og('m','斩妖')}${og('d','秘境')}</select>`;
+ const u=avUse(),uc=u>=.995?'avcap hot':'avcap';
+ const sel=`<select data-pjob="${p.u}" data-cls="avsel" aria-label="历练"><option value="__keep" disabled data-cls="${uc}">化身所得以本体为限，当前已用 ${Math.round(u*100)}%</option><option value="" ${p.av?'':'selected'}>空闲</option>${og('m','斩妖')}${og('d','秘境')}</select>`;
  return `<div class="pupc ${st?'on':''}">${head}</div><div class="pst">${st?`<span class="pjob">${st.ic}<span>${st.txt}</span></span>${bar(clamp(st.pr,0,1)*100,'pj'+p.u)}`:'<span class="pidle">空闲</span>'}</div>
 <div class="pact">${js.length?sel:'<span class="tool">本体斩满 20 只的妖兽、或首通后再通关一次的秘境才能派</span>'}</div></div>`}
-function avTip(p){let h=tpR('速度','本体最近实测的一半')+tpR('所得','灵石与掉落，不得经验、不计斩妖数和煞气');
- const r=avRate();h+=tpR('收益上限',`全部化身合计每小时约 ${fmt(Math.round(r*3600))}（本体斩妖实测）`);
+function avTip(p){let h=tpR('速度','本体最近实测的一半')+tpR('所得','灵石与普通掉落，不得经验和稀有之物（妖宝、玉简等），不计斩妖数和煞气');
+ const r=avRate();h+=tpR('收益上限',`全部化身合计每小时约 ${fmt(Math.round(r*3600))}（本体斩妖实测）`)+tpR('已用',`${Math.round(avUse()*100)}%`)+tpP('超出上限的部分不发；到顶后仍可再派。',avUse()>=.995?'bad':'hint');
  const st=avState(p);if(st)h+='<div class="tts">正在做</div>'+tpR(st.txt,p.av.t==='m'?`${st.T.toFixed(1)} 秒一只`:`${tFmt(st.T)}一趟`);
  if(p.av&&p.av.t==='m'&&MONM[p.av.id]&&MONM[p.av.id].cls===2)h+=tpP('二类妖兽按本体实测耗你配置的回复丹，丹不够就改打同图一类妖兽。','hint');
  if(p.av&&p.av.t==='d')h+=tpP('每趟耗一张令符；不含首通和隐藏宝藏，沿途小怪灵石按本体最近一次的一半。','hint');
