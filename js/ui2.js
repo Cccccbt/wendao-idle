@@ -151,7 +151,7 @@ function goalModal(id,f){
  const outs=f?[...new Set((m.drops||[]).map(d=>d[0]))]:(a.out?Object.keys(a.out):[]);
  const ty=f?[['kill',m.boss?'斩 N 次':'斩 N 只']]:[['n','做 N 次'],['lv','练到 N 级']];
  if(outs.length)ty.push(['have','凑够 N 个某物']);
- if(ins.length&&!f)ty.push(['item','用到剩几个（旧）']);
+ if(ins.length&&!f)ty.push(['item','用到剩 N 个']);
  ty.unshift(['none','不限，一直做']);
  const why=f?fightWhy(id):'';
  modal(`<h3>${nm}</h3>${why?`<p class="tool bad">${why}</p>`:''}<p class="tool">选一个目标，可以马上开始，也可以排进队列。</p>
@@ -197,12 +197,12 @@ function qItem(q,i,cur){const g=cur?S.goal:{id:q.id,f:q.f,...q.g};
  const a=g.f?null:ALLACT[g.id],m=g.f?MONM[g.id]:null;if(!a&&!m)return '';
  const [p,tx,eta]=goalProg(g,cur),ic=g.f?sysIcon('combat'):sysIcon(a.sk);
  return `<div class="qi2 ${cur?'on':''}"><div class="qh2"><span class="qic2">${ic}</span><b>${goalName(g)}</b><span class="qtg">${goalTxt(g)}</span>
-${cur?`<button class="x" data-qskip="1" aria-label="结束这一项，转下一项" title="结束这一项">×</button>`:`<span class="qmv"><button data-qup="${i}" ${i===0?'disabled':''} aria-label="上移">▲</button><button data-qdn="${i}" ${i===S.queue.length-1?'disabled':''} aria-label="下移">▼</button></span><button class="x" data-qrm="${i}" aria-label="移出队列">×</button>`}</div>
+${cur?`<button class="x" data-qskip="1" aria-label="结束这一项，转下一项" data-tip="结束这一项，转下一项">×</button>`:`<span class="qmv"><button data-qup="${i}" ${i===0?'disabled':''} aria-label="上移">▲</button><button data-qdn="${i}" ${i===S.queue.length-1?'disabled':''} aria-label="下移">▼</button></span><button class="x" data-qrm="${i}" aria-label="移出队列">×</button>`}</div>
 ${cur?`<div class="qp2"><span class="qb"><i style="width:${Math.round((p||0)*100)}%"></i></span><span class="tool">${tx}${isFinite(eta)?' · 约 '+tFmt(eta):''}</span></div>`:''}</div>`}
 function queuePanel(){const cur=S.goal&&goalAlive(S.goal),n=qSlots();if(!cur&&!S.queue.length&&!(S.pend||[]).length)return '';
  const back=S.qBack&&(S.qBack.f?MONM[S.qBack.id]:ALLACT[S.qBack.id]),bn=back?(S.qBack.f?back.n:actName(back)):'';
  const qe=S.qEnd==='back'&&!back?'cult':S.qEnd;
- return `<div class="qp2w"><div class="qph2">${icon('slip','#7fd0b8')}<b>队列</b><span class="tool">${n} / ${QMAX}</span>${S.queue.length||(S.pend||[]).length?'<button class="btn sm" data-qclr="1">清空</button>':''}</div>
+ return `<div class="qp2w"><div class="qph2">${icon('slip','#7fd0b8')}<b>队列</b><span class="tool ${performance.now()-(window.QFL||-9e9)<1600?'qfl':''}">${n} / ${QMAX}</span>${S.queue.length||(S.pend||[]).length?'<button class="btn sm" data-qclr="1">清空</button>':''}</div>
 ${cur?qItem(null,0,true):''}${S.queue.map((q,i)=>qItem(q,i,false)).join('')}
 ${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} 项（前面的做完自动补进来）</summary>${S.pend.map((q,i)=>{const a=q.f?MONM[q.id]:ALLACT[q.id];return a?`<div class="qpi"><span>${goalName(q)}</span><span class="tool">${goalTxt(q.g)}</span><button class="x" data-qpdel="${i}" aria-label="移出待排">×</button></div>`:''}).join('')}</details>`:''}
-<div class="qft2"><label>做完后 <select id="qEnd"><option value="stop" ${qe==='stop'?'selected':''}>停下</option><option value="cult" ${qe==='cult'?'selected':''}>回去打坐</option>${back?`<option value="back" ${qe==='back'?'selected':''}>回到「${bn}」</option>`:''}</select></label></div></div>`}
+<div class="qft2"><label>做完后 <select id="qEnd"><option value="stop" ${qe==='stop'?'selected':''}>停下静候</option><option value="cult" ${qe==='cult'?'selected':''}>回去打坐</option>${back?`<option value="back" ${qe==='back'?'selected':''}>回到原来的事（${bn}）</option>`:''}</select></label></div></div>`}

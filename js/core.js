@@ -1560,7 +1560,7 @@ function startGoal(id,g,f){g=g||{type:'none'};if(f){if(fightWhy(id))return false
 S.pend=S.pend||[];S.queue=S.queue||[];{const keep=Math.max(0,QMAX-(S.goal?1:0));if(S.queue.length>keep)S.pend=S.queue.splice(keep).concat(S.pend)}if(!['stop','cult','back'].includes(S.qEnd))S.qEnd='cult';
 function qFill(){S.pend=S.pend||[];const cur=S.goal&&goalAlive(S.goal)?1:0;while(S.pend.length&&S.queue.length+cur<QMAX)S.queue.push(S.pend.shift())}
 /* 手动加一项：满了返回 false；没在做带目标的事时，战斗项马上开始，其余等当前这一次做完 */
-function qAdd(it){if(qSlots()>=QMAX){log('队列已满','warn');return false}qRemember();S.queue.push(it);if(!S.act||(it.f&&S.act.sk==='combat'&&(!S.goal||S.goal.type==='none')))nextInQueue();force=true;return true}
+function qAdd(it){if(qSlots()>=QMAX){log('队列已满','warn');window.QFL=performance.now();force=true;setTimeout(()=>{force=true;dirty=true},1700);return false}qRemember();S.queue.push(it);if(!S.act||(it.f&&S.act.sk==='combat'&&(!S.goal||S.goal.type==='none')))nextInQueue();force=true;return true}
 /* 批量排产（一键排产、收购单）：放不下的进待排 */
 function qAddBulk(list){S.pend=S.pend||[];let q=0,p=0;qRemember();list.forEach(x=>{if(qSlots()<QMAX){S.queue.push(x);q++}else{S.pend.push(x);p++}});return {q,p}}
 function qEndGo(){const m=S.qEnd,b=S.qBack;S.qBack=null;
@@ -1569,7 +1569,7 @@ function qEndGo(){const m=S.qEnd,b=S.qBack;S.qBack=null;
 /* 目标进度：[已完成比例, 文字, 预计剩余秒数]。cur=是否正在进行 */
 const tFmt=t=>!isFinite(t)||t<0?'—':t<60?Math.ceil(t)+' 秒':t<3600?Math.ceil(t/60)+' 分':(t/3600).toFixed(1)+' 小时';
 function goalProg(g,cur){if(g&&g.f){const m=MONM[g.id];if(!m)return [0,'',0];const t=typeof mstat==='function'?mstat(g.id):null,sec=t?t.sec:m.boss?40:6;
- if(g.type==='kill'){const dn=cur?Math.max(0,(S.kills[g.id]||0)-(g.k0||0)):0;return [dn/g.v,`${dn} / ${g.v} ${m.boss?'次':'只'}`,(g.v-dn)*sec]}
+ if(g.type==='kill'){const dn=cur?Math.max(0,(S.kills[g.id]||0)-(g.k0||0)):0,mp=m.boss&&MAPS[mapOfMon(g.id)];if(mp&&cur&&!bossOk(mp)){const bc=bossC(mp);return [dn/g.v,`引首领 ${bc} / ${BOSSN} · 斩首领 ${dn} / ${g.v}`,(BOSSN-bc)*6+(g.v-dn)*(40+BOSSN*6)]}return [dn/g.v,`${m.boss?'斩首领 ':''}${dn} / ${g.v} ${m.boss?'次':'只'}`,(g.v-dn)*sec]}
  if(g.type==='have'){const have=S.bank[g.item]||0,dr=(m.drops||[]).find(x=>x[0]===g.item),per=dr?dr[1]*dr[2]*(1+(B.drop||0)):0;return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,per>0?Math.max(0,g.v-have)/per*sec:Infinity]}
  return [null,'不限',Infinity]}
 const a=ALLACT[g.id];if(!a)return [0,'',0];const d=dur(a),xpa=Math.max(1,xpGain(a));
