@@ -752,7 +752,7 @@ return Math.round(d)}
 /* 不经 hitMon 的直接伤害（持续伤害、引燃、罡劲、灼爆）也吃水盾与分魂减伤 */
 function mDir(e){if(!C.yw)return e;const r=ywHit(e,'dot');return r<0?0:r}
 /* 狂暴递增：到狂暴时间攻击 ×3，此后每 10 秒倍数再 +1（妖王与宗主都适用） */
-const ywRageM=()=>{const Y=C.yw,y=ywCur();if(!Y||!Y.rage||!y)return 1;return 3+Math.floor(Math.max(0,(C.ft||0)-y.rage)/10)};
+const ywRageM=()=>{const Y=C.yw,y=ywCur();if(!Y||!Y.rage||!y)return 1;return 3+Math.floor(Math.max(0,(C.ft||0)-y.rage)/(y.mech.rageStep||10))};
 const ywAtkM=()=>{const Y=C.yw;if(!Y)return 1;const y=ywCur(),M=y?y.mech:{};return ywRageM()*(M.shield&&Y.sh>0?1+M.shAtk:1)*(M.jsMax&&Y.js>=M.jsMax?M.jsMul:1)*(M.xhEvery&&Y.xh?M.xhMul:1)};
 function ywBite(m,d){const Y=C.yw,y=ywOf(m.id);if(!Y||!y)return;const M=y.mech;if(M.bleed&&Y.bl<M.bleedMax){Y.bl++;Y.bt=Math.min(Y.bt,.99)}
 if(M.burnP)Y.zs=Math.min(M.burnMax,(Y.zs||0)+1);if(M.jsMax){if((Y.js||0)>=M.jsMax){Y.js=0;ft('万剑归一','#bfe8ff')}else Y.js=(Y.js||0)+1}if(M.xhEvery&&Y.xh){Y.xh=0;C.mhp=Math.min(m.hp,C.mhp+d*M.xhSteal)}}
