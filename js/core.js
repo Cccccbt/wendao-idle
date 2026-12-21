@@ -1435,7 +1435,7 @@ const rdPow=()=>.3*(S.meta.colTot||0);
 const inhSlots=()=>1+(S.meta.perks.chuan||0);
 function inhOpts(){const o=[];
 S.spl.filter(id=>SPLM[id]&&SPLM[id].src!=='start'&&splLv(id)>=9).forEach(id=>o.push({k:'sp:'+id,n:`招式·${SPLM[id].n}（来世已学会，三层）`}));
-(S.bodies||[]).filter(id=>TIZHIM[id]).forEach(id=>o.push({k:'bd:'+id,n:`后天体质·${TIZHIM[id].n}（来世已觉醒并运转）`}));
+/* v0.95 体质只走「体质传承」，遗泽不再带体质 */
 S.beasts.filter(b=>b.tier>=2).forEach(b=>o.push({k:'bs:'+b.u,n:`灵兽血脉·${bName(b)}（来世一阶幼兽${b.br?'，保留'+b.br+'形态':''}）`}));
 Object.keys(S.bank).filter(id=>S.bank[id]>0&&ITEMS[id]&&/^(pu|df)_/.test(id)).forEach(id=>o.push({k:'it:'+id,n:`秘传·${ITEMS[id].n}（来世仍在袋中）`}));
 return o}
