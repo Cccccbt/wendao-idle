@@ -52,5 +52,5 @@ setInterval(()=>{if(cur&&!cur.isConnected){const e=document.elementFromPoint(mxy
 
 /* 场景：收起状态、减少动画、滚动时缩小 */
 document.body.classList.toggle('stcol',!!S.meta.stc);document.body.classList.toggle('rm',!!S.meta.rm);
-{let mini=false;addEventListener('scroll',()=>{const m=mini?scrollY>40:scrollY>260;if(m!==mini){mini=m;document.body.classList.toggle('stmini',m)}},{passive:true})}
+{let mini=false;const mq=matchMedia('(max-width:760px)');const chk=()=>{const m=mq.matches&&(mini?scrollY>40:scrollY>260);if(m!==mini){mini=m;document.body.classList.toggle('stmini',m)}};addEventListener('scroll',chk,{passive:true});mq.addEventListener('change',chk)}
 

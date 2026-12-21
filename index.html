@@ -378,7 +378,7 @@ body.stmini:not(.stcol) #stage{max-height:none}
 #stage .sbl .sbp[hidden]{display:none}#stage .sbl .sbp i{background:var(--acc)}#stage .sbl .sbp .bar{height:5px}
 #stage .sbl span.t{overflow:hidden;text-overflow:ellipsis}
 body.stcol #stage .sbat{display:none}
-@media(max-width:760px){#stage{position:sticky;top:56px;z-index:6;height:180px!important;border-radius:12px}body.stmini:not(.stcol) #stage{height:96px!important}body.stmini #stage .sbat{display:none}#stage .sbl,#stage .sbr{min-width:0;max-width:36%;width:36%;font-size:11px;padding:3px 7px}#stage .sbl .sbp{display:none}}
+@media(max-width:760px){#stage{position:sticky;top:56px;z-index:6;height:180px!important;border-radius:12px}body.stmini:not(.stcol) #stage{max-height:96px;margin-bottom:44px}body.stmini #stage .sbat{display:none}body.stmini #stage .shud span{display:none}#stage .sbl,#stage .sbr{min-width:0;max-width:36%;width:36%;font-size:11px;padding:3px 7px}#stage .sbl .sbp{display:none}}
 /* 右栏 */
 .rbox{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .rbox:empty{display:none}
@@ -407,15 +407,15 @@ body:has(.qp) main{padding-bottom:0}
 [data-tk],[data-tkplan],[data-tktog]{display:none!important}
 #above:empty{display:none}#above{display:flex;flex-direction:column;gap:14px}
 </style>
-<script src="js/art.js?v=0.100.4"></script>
-<script src="js/data.js?v=0.100.4"></script>
-<script src="js/save.js?v=0.100.4"></script>
-<script src="js/core.js?v=0.100.4"></script>
-<script src="js/stage.js?v=0.100.4"></script>
-<script src="js/ui.js?v=0.100.4"></script>
-<script src="js/grow.js?v=0.100.4"></script>
-<script src="js/ui2.js?v=0.100.4"></script>
-<script src="js/main.js?v=0.100.4"></script>
+<script src="js/art.js?v=0.102.1"></script>
+<script src="js/data.js?v=0.102.1"></script>
+<script src="js/save.js?v=0.102.1"></script>
+<script src="js/core.js?v=0.102.1"></script>
+<script src="js/stage.js?v=0.102.1"></script>
+<script src="js/ui.js?v=0.102.1"></script>
+<script src="js/grow.js?v=0.102.1"></script>
+<script src="js/ui2.js?v=0.102.1"></script>
+<script src="js/main.js?v=0.102.1"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
@@ -621,7 +621,7 @@ nav button small{flex:none;white-space:nowrap}nav button span{min-width:0;overfl
 #stage .shud{position:absolute;left:10px;right:10px;bottom:8px;display:flex;flex-direction:column;gap:3px;pointer-events:none}#stage .shud span{align-self:flex-start;font-size:11.5px;color:#fff;background:#0009;padding:1px 8px;border-radius:999px;font-variant-numeric:tabular-nums}#stage .shb{height:4px;border-radius:2px;background:#0008;overflow:hidden}#stage .shb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--jade),var(--hi))}
 #stage .stc{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:1px solid #fff3;background:#0007;color:#fff;font-size:12px;line-height:1;cursor:pointer;z-index:3}
 body.stcol #stage{max-height:34px!important;aspect-ratio:auto;height:34px}body.stcol #stage svg,body.stcol #stage .shud{display:none}
-body.stmini:not(.stcol) #stage{max-height:96px}body.stmini #stage .shud span{display:none}#stage{transition:max-height .25s,transform .08s}
+#stage{transition:max-height .25s,margin-bottom .25s,transform .08s}
 #stage .star{animation:twk 3s ease-in-out infinite}@keyframes twk{50%{opacity:.25}}
 #stage .wx.snow circle{animation:wsnow linear infinite}@keyframes wsnow{from{transform:translate(0,-10px)}to{transform:translate(-40px,230px)}}
 #stage .wx.ember circle{animation:wember linear infinite;opacity:.8}@keyframes wember{from{transform:translate(0,230px)}to{transform:translate(30px,-10px);opacity:0}}
