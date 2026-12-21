@@ -136,3 +136,10 @@ div.card.lk .cta{color:var(--mut)}
 .pupc.war .pact .btn{flex:1}
 .pupc .pact .sel{min-height:36px;font-size:14px;min-width:0}
 .pupc .pst{align-items:stretch;text-align:left}
+
+/* v0.106 右栏同时在做：空闲灰字、进度细条 */
+#rdo .dl>div.idle span{color:var(--mut)}
+#rdo .dl .rdp{flex:none;width:34px;height:4px;border-radius:2px;background:var(--pan2);overflow:hidden}
+#rdo .dl .rdp b{display:block;height:100%;background:var(--jade)}
+.pupc .pact .sel.avsel{flex:1 1 auto;max-width:none}
+.pk-g{padding:8px 12px 4px;font-size:12px;color:var(--mut);letter-spacing:.1em}

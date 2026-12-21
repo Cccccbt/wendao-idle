@@ -87,6 +87,12 @@ const MIGS=[
  const t=S.daohao,sec=t&&Object.prototype.hasOwnProperty.call(SECRET,t)?SECRET[t]:null;
  if(sec&&!sec.ni){const mi=S.mi=S.mi||{r:'',g:'',rn:'',gn:''};let used=false;if(sec.root&&((S.tested||0)&1)){mi.r=t;used=true}if(sec.gu&&((S.tested||0)&2)){mi.g=t;used=true}
   if(used){M.tj=M.tj||{};if(!M.tj[t])M.tj[t]={l:M.lives||1,n:1}}}}],
+['0.106.0',(S,note)=>{/* 帮手分工（规格 19）：分身只修炼体炼法神识，化身只历练，劳作傀只采集，工匠傀只加工（须本体做成过、不做破境丹工具本命祭炼）；不合新分工的任务清成空闲 */
+ if(S.hpV!=null)return;S.hpV=1;let n=0;const sd=S.sd||{};
+ (S.pups||[]).forEach(p=>{if(!p||!p.job)return;const a=ALLACT[p.job];let bad=!a;
+  if(a){if(p.kind==='avatar')bad=true;else if(p.kind==='yy')bad=!['ti','fa','shen'].includes(a.sk)||!!a.self||!!a.stg||!!a.tool;else if(p.kind==='labor')bad=!GATHER.includes(a.sk);else if(p.kind==='craft')bad=!['alch','forge','fu','zhen'].includes(a.sk)||!!a.tool||!!a.zbao||!!a.gin||(a.sk==='alch'&&Object.keys(a.out||{}).some(o=>['zhuji','jinyuan','ningying','huashen'].includes(o)))||!sd[a.id]}
+  if(bad&&['avatar','yy','labor','craft'].includes(p.kind)){p.job=null;p.prog=0;n++}});
+ if(n)note('帮手重新分工：分身只管修行，化身只管历练，劳作傀采集，工匠傀加工。原先派的活已停，请重新安排。')}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -129,6 +135,7 @@ const MIGNOTE=[
 ['0.100.0',o=>!!(o.meta&&o.meta.guide&&!o.meta.guide.off&&(o.meta.guide.i||0)<15&&(o.bt||0)<1),'新手引导已取消，所有炼气期系统直接开放；还没看过的系统在左栏带光点，悬停有说明。',1],
 ['0.100.0',()=>true,'新手引导和各境界的道途清单改为左栏光点、悬停说明和玉简里的「修行指南」；没有「下一步」提示了。'],
 ['0.101.0',()=>true,'测灵碑道号新增一批天机密令（整句道号一致才生效，每世可用、免费，只定灵根的系和根骨的门）；根骨由密令定下后不能重验；玉简修行指南末尾新增「天机录」。',0],
+['0.106.0',o=>(o.pups||[]).some(p=>p&&['labor','craft','yy','avatar'].includes(p.kind)),'帮手一类事只归一种：弟子做 40 级以下采集和令符，劳作傀只采集，工匠傀只加工（配方等级到傀的阶位上限，须你亲手做成过），元婴分身只修炼体、炼法、神识且不超过本体修炼等级，身外化身替你斩妖、重复打秘境（半速、不得经验，合计收益不超过本体）。'],
 ['0.99.0',()=>true,'人界圆满的「全部功法」不含魔道功法（按 58 部算）；净化魔种的 20 道心改为选定时即刻入账；坊市常驻货补齐破境丹用料（梧桐木、雷击木、灵晶）。'],
 ];
 
