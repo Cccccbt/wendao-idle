@@ -1,0 +1,249 @@
+/* ===================== 规格 22：用途脉络 + 先尝后造（v0.110.0） =====================
+   脉络：启动时从现有数据（ACT、掉落、秘境、灵田、坊市、培养、祭炼、令符、妖王、渡劫、洞府宗门建造……）
+   自动建一张图，节点是物品、动作和效果，不手写。悬停浮层加「脉络」两行，点击开完整脉络图。
+   只摆事实和数，不写任何「更划算」之类的评语。没见过的节点显示成「？？？」。
+   样品：九种成品在指定时机各送一次（见文件末尾）。 */
+
+/* ---------- 图 ---------- */
+const MAI={n:{},o:{},i:{},ok:false};
+function maiN(id,o){if(!MAI.n[id]){MAI.n[id]=Object.assign({id},o);MAI.o[id]=[];MAI.i[id]=[]}return MAI.n[id]}
+/* 边的方向就是东西流动的方向：来处 → 去处。n 为数量 */
+function maiE(a,b,n,p){if(!MAI.n[a]||!MAI.n[b]||a===b)return;if(MAI.o[a].some(e=>e.t===b))return;MAI.o[a].push({t:b,n:n||0,p});MAI.i[b].push({t:a,n:n||0,p})}
+const mI=id=>ITEMS[id]?maiN('i:'+id,{k:'i',x:id}).id:null;
+const mG=b=>GEAR[b]?maiN('g:'+b,{k:'g',x:b}).id:null;
+const mFx=(key,o)=>maiN('e:'+key,Object.assign({k:'e'},o)).id;
+const mSys=(key,o)=>maiN('s:'+key,Object.assign({k:'s'},o)).id;
+const MAIU={cult:'修为',ti:'炼体经验',fa:'炼法经验',shen:'神识经验',yushou:'御兽经验'};
+
+function maiBuild(){
+ const T0=performance.now();
+ for(const id in ITEMS)mI(id);
+ /* 1. 所有动作：in / gin → 动作 → out / gear / tool / pup / 效果 */
+ for(const k in ACT)ACT[k].forEach(a=>{
+  const A=maiN('a:'+a.id,{k:'a',x:a.id});
+  for(const i in a.in||{})maiE(mI(i),A.id,a.in[i]);
+  (a.gin||[]).forEach(b=>maiE(mG(b),A.id,1));
+  for(const i in a.out||{})maiE(A.id,mI(i),a.out[i]);
+  if(a.gear)maiE(A.id,mG(a.gear),1);
+  if(a.tool)maiE(A.id,mFx('tool:'+a.id,{nd:1,sys:a.sk,lab:()=>`${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`}));
+  if(a.pup)maiE(A.id,mFx('pup:'+a.id,{nd:1,sys:'kui',lab:()=>a.pup.kind==='avatar'?'替你历练':a.pup.kind==='war'?'随你出战':'代工采集、加工'}));
+  if(a.pu)maiE(mI(a.pu),A.id,0);
+  if(a.seed)maiE(A.id,mI(a.seed),0);
+  if(a.sk==='alch'&&a.out&&ITEMS.yaozha)maiE(A.id,'i:yaozha',0);
+  if(!a.out&&!a.gear&&!a.tool&&!a.pup&&MAIU[a.sk])maiE(A.id,mFx('a:'+a.id,{sys:a.sk,act:a.id,lab:()=>a.blood?'以煞化修为':`${fmt(Math.round(xpGain(a)))} ${MAIU[a.sk]}`}));
+ });
+ /* 2. 妖兽、首领：掉落表、特殊材料、精魄、秘境钥匙、器谱、丹方、妖宝、玉简 */
+ MON.forEach(m=>{const M=maiN('m:'+m.id,{k:'m',x:m.id});
+  (m.drops||[]).forEach(d=>maiE(M.id,mI(d[0]),d[2]||1,d[1]));
+  [SPMAT[m.id],KEYDROP[m.id],PUDROP[m.id],DFDROP[m.id]].forEach(x=>{if(x)maiE(M.id,mI(x[0]),1)});
+  if(BOSSJP[m.id])maiE(M.id,mI(BOSSJP[m.id]),1);
+  if(m.gd)maiE(M.id,mG(m.gd[0]),1);
+  /* 灵兽副产物：养着这种灵兽就按小时产 */
+  if(BYP[m.id]){const B2=maiN('b:'+m.id,{k:'b',x:m.id});maiE(M.id,B2.id,0);maiE(B2.id,mI(BYP[m.id][0]),0)}});
+ /* 首领十次保底的灵髓 */
+ MON.filter(m=>m.boss&&m.cls===3).forEach(m=>{const e=m.el;if(SUIOF[e])maiE('m:'+m.id,mI(SUIOF[e]),1)});
+ SPL.filter(x=>x.src==='book').forEach(x=>{const b='mj_'+x.id;if(x.boss)maiE('m:'+x.boss,mI(b),1)});
+ /* 3. 妖王：引子 → 妖王 → 本源、灵髓、器谱 */
+ YW.forEach(y=>{const Y=maiN('y:'+y.id,{k:'y',x:y.id});(y.yin||[]).forEach(([i,n])=>maiE(mI(i),Y.id,n));
+  [y.sui,y.pu,'by_'+MAPS[y.map].boss].forEach(i=>maiE(Y.id,mI(i),1))});
+ /* 4. 秘境：令符、钥匙 → 秘境 → 宝箱、残兵 */
+ DGS.forEach(d=>{const D=maiN('d:'+d.id,{k:'d',x:d.id});maiE(mI('lf'+(d.req+1)),D.id,1);if(d.key)maiE(mI(d.key),D.id,0);
+  (d.loot||[]).forEach(l=>maiE(D.id,mI(l[0]||l),l[2]||1));((d.hidden||{}).loot||[]).forEach(l=>maiE(D.id,mI(l[0]),l[2]||1));
+  if(DGRELIC[d.id])maiE(D.id,mI(DGRELIC[d.id]),1);
+  (d.list||[]).forEach(mid=>{if(MONM[mid])maiE('m:'+mid,D.id,0)})});
+ /* 5. 灵田 */
+ for(const s in CROPS){const C=maiN('c:'+s,{k:'c',x:s});maiE(mI(s),C.id,1);maiE(C.id,mI(CROPS[s].out),1)}
+ if(ITEMS.yaozha)for(const s in CROPS)maiE('i:yaozha','c:'+s,0);
+ /* 6. 坊市（常驻货按最高境界取全集）、宗门宝库 */
+ {const sh=mSys('shop',{sys:'shop',n:'坊市可买',ic:['coin','#f2b632']});let L0=[];try{const f=window.mkTier;window.mkTier=()=>4;L0=mkBase();window.mkTier=f}catch(e){L0=SHOP.map(x=>x[0])}
+  L0.forEach(i=>maiE(sh,mI(i),0));
+  const v=mSys('vault',{sys:'sect',n:'宗门宝库',ic:['flag','#2f8f7a']});VAULT.forEach(x=>maiE(v,mI(x[0]),0))}
+ /* 7. 奇缘：耗材 → 奇缘 → 奖励 */
+ QYC.forEach(q=>{const Q=maiN('q:'+q.id,{k:'q',x:q.id});(q.steps||[]).forEach(st=>{for(const i in st.cost||{})maiE(mI(i),Q.id,st.cost[i])});for(const i in q.items||{})maiE(Q.id,mI(i),q.items[i])});
+ /* 8. 培养：提纯、淬骨、凝精魄、凝灵髓、引灵、易筋、通脉、异变、特殊体质、混沌、道体 */
+ {const P=(key,n,ins,lab)=>{const s=mSys('gw:'+key,{sys:'ti',n,ic:['lotus','#c890ff'],grow:1});ins.forEach(([i,c])=>maiE(mI(i),s,c));if(lab)maiE(s,mFx('gw:'+key,{sys:'ti',lab:()=>lab}));return s};
+  GROW.lc.slice(0,3).forEach((m,i)=>P('puri'+i,`第 ${i+1} 次提纯灵根`,[[m,GROW.n[i]],...Object.values(JPOF).map(j=>[j,1])],'该系法术 +5%'));
+  GROW.gc.slice(0,3).forEach((m,i)=>P('cui'+i,`第 ${i+1} 次淬骨`,[[m,GROW.n[i]],[GROW.yd[i],5]],'该门武技增强'));
+  const jc=mSys('gw:jpc',{sys:'ti',n:'凝炼精魄',ic:['lotus','#c890ff']}),sc=mSys('gw:suic',{sys:'ti',n:'凝炼灵髓',ic:['lotus','#c890ff']});
+  GROW.lc.forEach(m=>{maiE(mI(m),jc,GROW.jpCraft);maiE(mI(m),sc,GROW.suiCraft)});Object.values(JPOF).forEach(j=>maiE(jc,mI(j),1));Object.values(SUIOF).forEach(j=>maiE(sc,mI(j),1));
+  P('yinling','引灵',[[GROW.yinling.m,GROW.yinling.n],...Object.values(JPOF).map(j=>[j,GROW.yinling.jp])]);
+  P('yijin','易筋',[[GROW.yijin.m,GROW.yijin.n],['xisui',1]]);P('tongmai','通脉',[[GROW.tongmai.m,GROW.tongmai.n],[GROW.tongmai.by,1]]);
+  P('mut','灵根异变',Object.values(SUIOF).map(j=>[j,1]));P('tz','特殊体质',Object.keys(BOSSJP).concat(['tianmozun']).map(b=>['by_'+b,GROW.tzBy]).filter(x=>ITEMS[x[0]]));
+  P('hd','混沌灵根',[[GROW.hd.m,GROW.hd.n]]);P('dt','先天道体',[[GROW.dt.m,GROW.dt.n],[GROW.dt.by,GROW.dt.byn]])}
+ /* 9. 祭炼、渡劫、洞府与宗门建造、对症、至宝 */
+ {const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.5%'}),0);
+  const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
+  const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});
+  const tw=mSys('town',{sys:'sect',n:'宗门建造',ic:['flag','#2f8f7a']});DONGMAT.forEach(([a])=>maiE(mI(a),tw,0));
+  const dz=mSys('dz',{sys:'combat',n:'对症二类妖兽',ic:['cross','#e2786a']});for(const id in ITEMS){const I=ITEMS[id];if(I.mp||I.fk==='def')maiE('i:'+id,dz,0)}
+  ZBAO.forEach(z=>{if(!ALLACT[z.id]&&!MAI.n['a:'+z.id]){const Z=mSys('zb:'+z.id,{sys:z.sk||'forge',n:z.n,ic:[z.ic,z.c]});for(const i in z.in||{})maiE(mI(i),Z,z.in[i])}})}
+ /* 9b. 偶得：做某门技艺时偶有所得（丹方、图谱、剑谱、灵种）、黑市 */
+ {const luck=(sk,n)=>mSys('luck:'+sk,{sys:sk,n,ic:[SK[sk]?SK[sk].ic:'slip',SK[sk]?SK[sk].c:'#c890ff']});
+  DF.forEach(([id,,act,src])=>{const di='df_'+id;if(!ITEMS[di])return;if(/炼丹偶得/.test(src||''))maiE(luck('alch','炼丹时偶得'),mI(di),1);if(act&&MAI.n['a:'+act.id])maiE(mI(di),'a:'+act.id,0)});
+  if(ITEMS.df_lingshou)maiE(luck('yushou','御兽时偶得'),'i:df_lingshou',1);
+  if(ITEMS.pu_hongchen)maiE(luck('forge','炼器时偶得'),'i:pu_hongchen',1);
+  if(ITEMS.lg_seed)maiE(luck('herb','寻灵草时偶得'),'i:lg_seed',1);
+  ZBAO.forEach(z=>{if(z.pu&&ITEMS[z.pu]){maiE(luck(z.isk,`${SK[z.isk].n}时偶有所悟`),mI(z.pu),1);if(MAI.n['a:'+z.id])maiE(mI(z.pu),'a:'+z.id,0)}});
+  const bm=mSys('bm',{sys:'shop',n:'黑市（魔修）',ic:['coin','#8a1a1a']});['xueshadan','gaiming'].forEach(i=>maiE(bm,mI(i),0));
+  SPL.filter(x=>x.src==='book').forEach(x=>{const b='mj_'+x.id;if(!ITEMS[b])return;if(x.dg)maiE('d:'+x.dg,mI(b),1);if(x.demon)maiE(bm,mI(b),0);maiE(mI(b),mFx('mj:'+x.id,{sys:'zs',lab:()=>`参悟学会「${x.n}」`}),1)})}
+ /* 10. 物品本身的直接用法：战斗服丹、用符、布阵、储物袋里使用、渡劫自动服；法宝穿戴 */
+ for(const id in ITEMS){const I=ITEMS[id],me='i:'+id;
+  if(I.heal)maiE(me,mFx('heal:'+id,{sys:'combat',lab:()=>`战斗中回复气血 ${I.heal}`}));
+  if(I.mp)maiE(me,mFx('mp:'+id,{sys:'combat',lab:()=>`斗法中回复灵力 ${I.mp}`}));
+  if(I.fk)maiE(me,mFx('fu:'+id,{sys:'combat',lab:()=>`${I.fk==='atk'?'符伤':'护盾'} ${I.pw}`}));
+  if(I.zb)maiE(me,mFx('zb:'+id,{sys:'zhen',lab:()=>`布阵：${fxText(I.zb)}`}));
+  if(I.use)maiE(me,mFx('use:'+id,{sys:'bank',lab:()=>String(I.d||'直接使用').split(/[；。]/)[0]}));
+  if(BTPILL.includes(id))maiE(me,mFx('bt:'+id,{sys:'cult',lab:()=>'渡劫雷伤 -15%'}));
+  if(I.zbao)maiE(me,mFx('zbao:'+id,{sys:I.zbao.isk,lab:()=>`留在储物袋：${fxText(I.zb||I.zbao.b||{})||'加持'+SK[I.zbao.isk].n}`}))}
+ for(const b in GEAR){const g=mG(b);maiE(g,mFx('eq:'+b,{sys:'gear',lab:()=>{try{return '穿戴：'+gStatTxt({b,q:0,af:[]})}catch(e){return '穿戴'}}}))}
+ MAI.ok=true;MAI.ms=performance.now()-T0;
+ if(typeof TESTMODE!=='undefined'&&TESTMODE){const o=maiOrphans();console.log(`[脉络] ${Object.keys(MAI.n).length} 个节点，建图 ${MAI.ms.toFixed(1)} ms；无来源 ${o.noSrc.length}：${o.noSrc.join('、')}；无去处 ${o.noUse.length}：${o.noUse.join('、')}`)}}
+/* 自检：物品里没有任何来源、或没有任何去处的 */
+function maiOrphans(){const noSrc=[],noUse=[];for(const id in ITEMS){const k='i:'+id,I=ITEMS[id];if(!MAI.i[k].length)noSrc.push(`${I.n}(${id})`);if(!MAI.o[k].length&&!(I.v>0))noUse.push(`${I.n}(${id})`)}
+ const gNo=Object.keys(GEAR).filter(b=>!MAI.i['g:'+b].length).map(b=>`${GEAR[b].n}(${b})`);return {noSrc,noUse,gNo}}
+
+/* ---------- 节点的名字、图标、所属系统、关键数字、是否见过 ---------- */
+const MAIG={修行:'#c9a6ff',历练:'#e2786a',采集:'#8fe0b0',百艺:'#f2b632',宗门:'#4fc0a8',道途:'#9cc8ff',行囊:'#d9c79a'};
+const MAISYS={};{let g='';NAV.forEach(e=>{if(e[0]==='#')g=e[1];else MAISYS[e[0]]=g})}
+const maiCol=sys=>MAIG[MAISYS[sys]]||'#888';
+const maiSysN=sys=>SK[sys]?SK[sys].n:((NAV.find(e=>e[0]===sys)||[])[1]||'');
+function maiSys(id){const N=MAI.n[id];if(!N)return 'bank';
+ switch(N.k){case 'a':return ALLACT[N.x].sk;case 'm':return 'combat';case 'y':return 'yw';case 'd':return 'dg';case 'c':return 'farm';case 'b':return 'yushou';case 'q':return 'bank';case 'g':return 'gear';
+  case 'i':{const s=maiMain(id);if(!s)return 'bank';const n=MAI.n[s];return n.k==='i'?'bank':maiSys(s)}
+  default:return N.sys||'bank'}}
+function maiName(id){const N=MAI.n[id];if(!N)return '';
+ switch(N.k){case 'i':return ITEMS[N.x].n;case 'g':return GEAR[N.x].n;case 'a':return actName(ALLACT[N.x]);case 'm':return MONM[N.x].n;case 'y':return (YW.find(y=>y.id===N.x)||{}).n||N.x;
+  case 'd':return DGS.find(d=>d.id===N.x).n;case 'c':return `灵田种${ITEMS[CROPS[N.x].out].n}`;case 'b':return `养${MONM[N.x].n}（灵兽）`;case 'q':return `奇缘「${QYCM[N.x].n}」`;
+  case 'e':try{return N.lab()}catch(e){return ''}default:return N.n||''}}
+function maiIc(id){const N=MAI.n[id];
+ switch(N.k){case 'i':return icon(ITEMS[N.x].ic,ITEMS[N.x].c);case 'g':return slotIc(GEAR[N.x].slot,GEAR[N.x].c||'#7fd0b8');case 'a':{const a=ALLACT[N.x],o=a.out&&Object.keys(a.out)[0];return o?icon(ITEMS[o].ic,ITEMS[o].c):icon(SK[a.sk].ic,SK[a.sk].c)}
+  case 'm':case 'y':return icon('cross','#e2786a');case 'd':return icon('portal','#c890ff');case 'c':return icon('field','#8fe0b0');case 'b':return icon('paw','#d9b07a');case 'q':return icon('slip','#c890ff');
+  case 'e':return icon('lotus',maiCol(N.sys));default:return N.ic?icon(N.ic[0],N.ic[1]):icon('slip','#888')}}
+function maiNum(id){const N=MAI.n[id];
+ switch(N.k){case 'i':return `持有 ${fmt(S.bank[N.x]||0)}`;case 'g':{const n=S.gear.filter(g=>g.b===N.x).length;return n?`已有 ${n} 件`:''}
+  case 'a':{const a=ALLACT[N.x];return `${SK[a.sk].n} ${a.lv} 级 · ${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(1)+' 秒'}`}
+  case 'm':case 'y':return `已斩 ${fmt(S.kills[N.x]||0)}`;case 'd':return `需${REALMS[DGS.find(d=>d.id===N.x).req].n}`;case 'c':return `灵田 ${CROPS[N.x].lv} 级`;default:return ''}}
+/* 见过：得到过（图鉴）、正持有、做过、达到解锁条件，或配方的成品已见过 */
+/* 老存档的图鉴不全：做过产出它或用它的配方、斩过常掉它的妖兽（两成以上），也算见过 */
+function maiIt(id){if((S.meta.codex.items||{})[id]||(S.bank[id]||0)>0)return true;const k='i:'+id,sd=S.sd||{};
+ if((MAI.i[k]||[]).some(e=>{const N=MAI.n[e.t];return (N.k==='a'&&sd[N.x])||(N.k==='m'&&(S.kills[N.x]||0)>0&&(e.p||0)>=.2)}))return true;
+ return (MAI.o[k]||[]).some(e=>{const N=MAI.n[e.t];return N.k==='a'&&sd[N.x]})}
+function maiActSeen(a){if(S.sd&&S.sd[a.id])return true;if(a.demon&&!S.demon)return false;if(a.pu&&!has(a.pu))return false;
+ if(a.sk!=='cult'&&!gateOk(a.sk))return false;if(L(a.sk)>=a.lv)return true;
+ const outs=Object.keys(a.out||{});if(outs.some(maiIt)||(a.gear&&S.meta.codex.items['g_'+a.gear]))return true;
+ const ins=Object.keys(a.in||{});return !outs.length&&!a.gear&&!a.tool&&!a.pup&&ins.length>0&&ins.every(maiIt)}
+function maiSeen(id){const N=MAI.n[id];if(!N)return false;
+ switch(N.k){case 'i':return maiIt(N.x);case 'g':return !!S.meta.codex.items['g_'+N.x];case 'a':return maiActSeen(ALLACT[N.x]);
+  case 'm':return !!S.meta.codex.mons[N.x]||MAPS.some(mp=>mp.req<=S.bt&&[...mp.mons,mp.boss].includes(N.x));case 'y':return !!S.meta.codex.mons[N.x];case 'd':{const d=DGS.find(x=>x.id===N.x);return d.key?(has(d.key)||!!(S.dgc&&S.dgc.clears&&S.dgc.clears[d.id])):S.bt>=d.req}
+  case 'c':return maiIt(N.x);case 'b':return !!S.meta.codex.mons[N.x]&&S.bt>=0;case 'q':return !!((S.qy||{})[N.x]||(S.meta.qy||{})[N.x]);
+  case 'e':{const p=MAI.i[id];return !p.length||p.some(e=>maiSeen(e.t))}
+  default:return true}}
+const maiNm=id=>maiSeen(id)?maiName(id):'？？？';
+
+/* ---------- 主要来源、用途的排序 ---------- */
+function maiSrcRank(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return 100+a.lv}if(N.k==='c')return 200;if(N.k==='m')return 300+(MONM[N.x].boss?50:0);if(N.k==='b')return 380;if(N.k==='d')return 400;if(N.k==='y')return 450;if(N.k==='q')return 600;if(N.id==='s:shop')return 900;if(N.id==='s:vault')return 950;return 500}
+function maiMain(id){const p=MAI.i[id]||[];if(!p.length)return null;return p.map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiSrcRank(a)-maiSrcRank(b))[0]}
+/* 一个效果节点（叶子）或做完直接出效果的动作 */
+const maiDirect=id=>{const N=MAI.n[id];if(N.k==='e')return !N.nd;if(N.k!=='a'||MAI.o[id].length!==1)return false;const F=MAI.n[MAI.o[id][0].t];return F.k==='e'&&!F.nd};
+function maiUseRank(id){const N=MAI.n[id];if(N.k==='e')return 0;if(maiDirect(id))return 10+(N.k==='a'?ALLACT[N.x].lv/100:0);if(N.k==='a')return 100+ALLACT[N.x].lv;if(N.k==='s'&&N.grow)return 300;return 200}
+function maiUses(id){return (MAI.o[id]||[]).map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiUseRank(a)-maiUseRank(b))}
+
+/* ---------- 悬停里的两行（来处、去处各两层） ---------- */
+const mB=(t,cls)=>`<b class="mai-n ${cls||''}">${t}</b>`;
+const mNm=id=>maiSeen(id)?mB(maiName(id)):mB('？？？','unk');
+/* 往下一层的简短说法：效果直接写数；动作写它出的东西或效果 */
+function maiNext(id,depth){const N=MAI.n[id];if(!maiSeen(id))return mB('？？？','unk');
+ if(N.k==='e')return mB(maiName(id),'fx');
+ const u=maiUses(id);if(!u.length)return mNm(id);
+ if(N.k==='a'&&maiDirect(id))return maiNext(u[0],depth);
+ return depth>0?maiNext(u[0],depth-1):mNm(u[0])}
+function maiDownLine(from,c){const N=MAI.n[c];
+ if(N.k==='e')return `→ ${maiSeen(c)?mB(maiName(c),'fx'):mB('？？？','unk')}`;
+ if(N.k==='a'){const a=ALLACT[N.x],outs=MAI.o[c].map(e=>e.t).filter(t=>MAI.n[t].k!=='e');
+  if(!outs.length){const fx=MAI.o[c][0];return `→ ${mNm(c)}${fx?` → ${maiSeen(c)?maiNext(fx.t,0):mB('？？？','unk')}`:''}`}
+  const y=outs[0],yu=maiUses(y);return `→ ${mNm(y)}<small>（${SK[a.sk].n}）</small>${yu.length?` → ${maiSeen(y)?maiNext(yu[0],0):mB('？？？','unk')}`:''}`}
+ const u=maiUses(c).filter(t=>t!==from);return `→ ${mNm(c)}${u.length&&maiSeen(c)?` → ${maiNext(u[0],0)}`:''}`}
+function maiUpLine(id){const p=MAI.i[id]||[];if(!p.length)return '';const s=maiMain(id),N=MAI.n[s],more=p.length>1?`<small> 等 ${p.length} 处</small>`:'';
+ if(!maiSeen(s))return `← ${mB('？？？','unk')}${more}`;
+ if(N.k==='a'){const a=ALLACT[N.x],ins=MAI.i[s].filter(e=>MAI.n[e.t].k==='i'||MAI.n[e.t].k==='g');
+  return ins.length?`← ${mB(SK[a.sk].n)}：${ins.slice(0,3).map(e=>`${mNm(e.t)}${e.n>1?' ×'+e.n:''}`).join('、')}${ins.length>3?' 等':''}${more}`:`← ${mNm(s)}<small>（${SK[a.sk].n}）</small>${more}`}
+ const up=maiMain(s);return `← ${mNm(s)}${up&&MAI.n[up].k!=='i'?'':up?` ← ${mNm(up)}`:''}${more}`}
+function maiTip(id,act){if(!MAI.ok)return '';let up='',down=[];
+ if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k));
+  up=ins.slice(0,3).map(e=>{const s=maiMain(e.t);return `${mNm(e.t)}${s?' ← '+mNm(s):''}`}).join('；');
+  down=MAI.o[id].map(e=>e.t).map(t=>MAI.n[t].k==='e'?`→ ${maiSeen(t)?mB(maiName(t),'fx'):mB('？？？','unk')}`:`→ ${mNm(t)}${maiUses(t).length?` → ${maiSeen(t)?maiNext(maiUses(t)[0],0):mB('？？？','unk')}`:''}`)}
+ else{up=maiUpLine(id);const U=maiUses(id),D=U.filter(maiDirect),P=U.filter(t=>!maiDirect(t)&&MAI.n[t].k==='a'),O=U.filter(t=>!D.includes(t)&&!P.includes(t)),pick=[];
+  [D[0],P[0],...D.slice(1),...P.slice(1),...O].forEach(t=>{if(t&&!pick.includes(t))pick.push(t)});
+  down=pick.slice(0,3).map(t=>maiDownLine(id,t));if(pick.length>3)down.push(`<small>另有 ${pick.length-3} 种用途</small>`)}
+ if(!up&&!down.length)return '';
+ return `<div class="tts">脉络</div><div class="mai-t">${up?`<p><span class="mk">来处</span><span>${up}</span></p>`:''}${down.length?`<p><span class="mk">去处</span><span>${down.join('<br>')}</span></p>`:''}</div><p class="ttp hint">${MOB.matches?'轻点':'点击'}看完整脉络</p>`}
+
+/* ---------- 完整脉络图（弹层） ---------- */
+let MAIV=null; /* {c, hist:[], ex:{}} */
+function maiOpen(id){if(!MAI.ok||!MAI.n[id])return;if(!maiSeen(id))return;MAIV={c:id,hist:[],ex:{},msg:''};maiDraw()}
+function maiCols(c,dir,depth){const cols=[],seen=new Set([c]);let cur=[c];
+ for(let d=0;d<depth;d++){const nx=[];cur.forEach(n=>{const E=dir<0?(MAI.i[n]||[]):(MAI.o[n]||[]);const L2=E.map(e=>e.t).sort(dir<0?(a,b)=>(maiSeen(b)-maiSeen(a))||maiSrcRank(a)-maiSrcRank(b):(a,b)=>(maiSeen(b)-maiSeen(a))||maiUseRank(a)-maiUseRank(b));L2.forEach(t=>{if(!seen.has(t)){seen.add(t);nx.push(t)}})});
+  if(!nx.length)break;cols.push(nx);cur=nx.slice(0,MAIV.ex[(dir<0?'l':'r')+d]?999:6)}
+ return cols}
+function maiBox(id,cls){const s=maiSeen(id),sys=maiSys(id);return `<button class="mnd ${s?'':'unk'} ${cls||''}" data-maic="${id}" style="--sc:${maiCol(sys)}"${tipA(s?maiSysN(sys):'尚未见过')}><i class="mst"></i><span class="mic">${maiIc(id)}</span><b>${s?maiName(id):'？？？'}</b>${s&&MAI.n[id].k!=='e'?`<small>${maiNum(id)}</small>`:''}</button>`}
+function maiColH(nodes,key){const lim=MAIV.ex[key]?999:6,sh=nodes.slice(0,lim);return `<div class="mcol" data-mk="${key}">${sh.map(n=>maiBox(n)).join('')}${nodes.length>lim?`<button class="mmore" data-maix="${key}">其余 ${nodes.length-lim} 项</button>`:''}</div>`}
+function maiDraw(){const V=MAIV;if(!V)return;const mob=MOB.matches,dp=mob?2:3,L0=maiCols(V.c,-1,dp),R0=maiCols(V.c,1,dp);
+ const left=L0.map((c,i)=>maiColH(c,'l'+i)).reverse().join(''),right=R0.map((c,i)=>maiColH(c,'r'+i)).join('');
+ let o=document.getElementById('maio');if(!o){o=document.createElement('div');o.id='maio';document.body.appendChild(o);
+  o.addEventListener('click',e=>{const t=e.target;if(t===o||t.closest('[data-maiq]')){maiClose();return}const b=t.closest('[data-maic]');if(b){const id=b.dataset.maic;if(id===MAIV.c)return;if(!maiSeen(id)){MAIV.msg='尚未见过';maiDraw();return}MAIV.hist.push(MAIV.c);MAIV.c=id;MAIV.ex={};MAIV.msg='';maiDraw();return}
+   const x=t.closest('[data-maix]');if(x){MAIV.ex[x.dataset.maix]=1;maiDraw();return}if(t.closest('[data-maib]')&&MAIV.hist.length){MAIV.c=MAIV.hist.pop();MAIV.ex={};MAIV.msg='';maiDraw()}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&MAIV)maiClose()});addEventListener('resize',()=>{if(MAIV)maiLines()})}
+ o.hidden=false;
+ o.innerHTML=`<div class="mpan ${mob?'v':''}"><div class="mhd"><button class="btn sm" data-maib="1" ${V.hist.length?'':'disabled'}>← 返回上一个</button><b>脉络 · ${maiName(V.c)}</b><span class="mmsg">${V.msg||''}</span><button class="x" data-maiq="1" aria-label="关闭">×</button></div>
+ <div class="mlab"><span>${mob?'↑ 来处':'← 来处'}</span><span>${mob?'↓ 去处':'去处 →'}</span></div>
+ <div class="mgr"><svg class="mln"></svg>${left||'<div class="mcol mnone"><span class="tool">没有来处</span></div>'}<div class="mcol mctr">${maiBox(V.c,'ctr')}</div>${right||'<div class="mcol mnone"><span class="tool">没有去处</span></div>'}</div></div>`;
+ requestAnimationFrame(maiLines)}
+function maiLines(){const o=document.getElementById('maio');if(!o||o.hidden)return;const g=o.querySelector('.mgr'),svg=o.querySelector('.mln');if(!g||!svg)return;
+ const R=g.getBoundingClientRect(),v=o.querySelector('.mpan').classList.contains('v');svg.setAttribute('width',g.scrollWidth);svg.setAttribute('height',g.scrollHeight);
+ const pos={};g.querySelectorAll('[data-maic]').forEach(b=>{const r=b.getBoundingClientRect();pos[b.dataset.maic]={x:r.left-R.left+g.scrollLeft,y:r.top-R.top+g.scrollTop,w:r.width,h:r.height,col:b.closest('.mcol')}});
+ const cols=[...g.querySelectorAll('.mcol')],ci=el=>cols.indexOf(el);let p='';
+ for(const a in pos)(MAI.o[a]||[]).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;
+  if(v){const x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y,m=(y1+y2)/2;p+=`<path d="M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}"/>`}
+  else{const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2,m=(x1+x2)/2;p+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`}});
+ svg.innerHTML=p}
+function maiClose(){MAIV=null;const o=document.getElementById('maio');if(o){o.hidden=true;o.innerHTML=''}}
+/* 点物品（非按钮的物品标签）打开；按钮类的物品格（储物袋）在详情里有入口；动作卡片右上角的「脉」 */
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const m=t.closest('[data-mai]');if(m){e.preventDefault();e.stopPropagation();closeModalIf();maiOpen(m.dataset.mai);return}
+ const it=t.closest('[data-tipk^="item:"]');if(!it||it.closest('#maio'))return;if(it.matches('button,a,[data-sel],[data-repair]'))return;e.preventDefault();e.stopPropagation();maiOpen('i:'+it.dataset.tipk.slice(5))},true);
+function closeModalIf(){const m=document.getElementById('modal');if(m&&!m.hidden)m.hidden=true}
+
+/* ===================== 先尝后造：样品 =====================
+   每个存档每种只送一次；第二世起不送；样品就是普通物品，只写一条普通的获得消息。 */
+const SMP={
+ yy1:{n:'一阶妖元丹 ×4',it:{yy1:4}},
+ fu:{n:'金光符、火鸦符各 ×3',it:{fu_jin:3,fu_huoyan:3}},
+ yy2:{n:'二阶妖元丹 ×4',it:{yy2:4}},
+ hufa:{n:'护法阵盘 ×1',it:{z_hufa:1}},
+ lf3:{n:'入渊令 ×2',it:{lf3:2}},
+ jx:{n:'祭炼过一层的法宝'},
+ jp:{n:'精魄（首斩必掉，已覆盖）'},
+ kui:{n:'旧木傀'},
+ dz:{n:'灵泉露 ×5',it:{lingquanlu:5}}};
+/* 祭炼样品：金丹阶的下品兵刃，炼器能做的里等级最低的一件 */
+const SMPJX=(()=>{const a=ACT.forge.filter(x=>x.gear&&GEAR[x.gear]&&GEAR[x.gear].slot==='weapon'&&GEAR[x.gear].tier===3&&!x.gin&&!GEAR[x.gear].rw).sort((x,y)=>x.lv-y.lv)[0];return a?a.gear:null})();
+const smpOn=()=>(S.meta.lives||1)<=1;
+function smpGive(k,why){const M=S.meta.smp=S.meta.smp||{};if(M[k])return '';M[k]=1;if(!smpOn())return '';const x=SMP[k];let got='';
+ if(x.it){for(const i in x.it)add(i,x.it[i]);got=Object.entries(x.it).map(([i,n])=>`${ITEMS[i].n} ×${n}`).join('、')}
+ else if(k==='jx'){if(!SMPJX)return '';const g={u:S.uid++,b:SMPJX,q:0,af:[],jx:1};gearAdd(g);S.meta.codex.items['g_'+SMPJX]=1;got=`${GEAR[SMPJX].n}（祭炼一层）`}
+ else if(k==='kui'){const p={u:S.uid++,kind:'labor',tier:1,corpse:0,dur:30,nr:1,job:null,prog:0,fight:false};S.pups.push(p);got='一具旧木傀（磨损，修不好）'}
+ if(!got)return '';log(`${why}，得${got}`,'good');force=dirty=true;return got}
+/* 斩杀：青岚山、落霞谷、焚天原首领第一次 */
+function smpKill(m,first){if(!first||!smpOn())return;if(m.id==='huwang')smpGive('yy1','斩九尾狐王');if(m.id==='gujiang'){smpGive('yy2','斩白骨魔将');(S.meta.smp=S.meta.smp||{}).jp=1}if(m.id==='yanlong')smpGive('jx','斩炎龙');
+ if(S.bt>=1&&!(S.sect&&S.sect.id)&&MAPS[1].mons.includes(m.id))smpGive('fu','妖兽身上掉下一叠符箓')}
+/* 第一次被寒渊阴魂击败 */
+function smpLose(m){if(m&&m.id==='yinhun'&&!S.dgRun&&smpOn())smpGive('dz','败退时在寒渊边捡到一包丹药')}
+/* 渡过金丹小劫：结果页里多一行 */
+function smpTrib(bt){if(bt!==1||!smpOn())return '';const g=smpGive('hufa','劫云散后，地上留着一面阵盘');return g?`<p>劫云散后，地上留着一面阵盘：${g}。</p>`:''}
+/* 修炼到 12 级、进宗门页、秘境页、傀儡页：每 3 秒看一次 */
+function smpTick(){if(!smpOn()||!S.meta)return;const M=S.meta.smp||{};
+ if(!M.yy1&&L('cult')>=12)smpGive('yy1','山中遗落的丹瓶');
+ if(!M.fu&&S.bt>=1&&S.view==='sect'&&S.sect&&S.sect.id)smpGive('fu','初入宗门，师兄塞给你一叠符箓');
+ if(!M.lf3&&S.bt>=2&&S.view==='dg')smpGive('lf3','秘境入口旁的石缝里压着两枚令符');
+ if(!M.kui&&S.bt>=3&&S.view==='kui')smpGive('kui','傀儡房角落里立着一具旧木傀')}
+/* 老存档的样品记录见 save.js 的 smpMigrate */
+try{maiBuild()}catch(e){console.error('脉络建图出错',e)}
