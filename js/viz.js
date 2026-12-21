@@ -86,3 +86,24 @@ return `<div class="vtiles cct">${vTile({ic:'flag',c:'#e2483a',l:'已夺宗门',
 const vInfo=s=>`<span class="vinfo"${tipA(s)}>？ 玩法</span>`;
 /* 把「a +1%，b +2%；开局 20 级」这类一句话拆成标签 */
 const vSplit=(txt,cls)=>`<span class="vchips">${String(txt||'').split(/[；;，]\s*/).filter(Boolean).map(t=>`<span class="vch ${cls||''}">${t}</span>`).join('')}</span>`;
+
+/* ---------- 账簿：数值卡 + 进出条形图（v0.105.0） ---------- */
+/* 进出条：每行一个物品，正数向右青、负数向左红，按本组最大值缩放 */
+function vRates(rows,unit){if(!rows.length)return '';const m=Math.max(...rows.map(r=>Math.abs(r.v)),1);
+return `<div class="vrates">${rows.map(r=>{const w=Math.abs(r.v)/m*50;return `<div class="vrr"${r.tipk?` data-tipk="${r.tipk}"`:tipA(r.tip)}><span class="vrn">${r.h||''}<i>${r.n}</i></span><i class="vrb"><i class="${r.v<0?'neg':'pos'}" style="${r.v<0?`right:50%`:`left:50%`};width:${w.toFixed(1)}%"></i><s></s></i><b class="${r.v<0?'neg':'pos'}">${ph(r.v)}</b>${r.sub?`<span class="vch ${r.bad?'r':''}">${r.sub}</span>`:'<span></span>'}</div>`}).join('')}${unit?`<small class="tool vru">${unit}</small>`:''}</div>`}
+const itH=k=>ITEMS[k]?icon(ITEMS[k].ic,ITEMS[k].c):'';
+function ledRealV(){const R=ledRates();if(!R)return `<p class="tool">挂机满一分钟后开始统计（只算在线时间，离线收益另算）。</p>`;
+const xs=Object.entries(R.xp).sort((x,y)=>y[1]-x[1]).slice(0,6),its=Object.entries(R.it).sort((x,y)=>Math.abs(y[1])-Math.abs(x[1])).slice(0,8);
+return `<div class="vtiles"${tipA(`最近 ${Math.round(R.min)} 分钟的实际变化折成每小时，主身、分身、傀儡、战斗都算在内。`)}>${vTile({ic:'coin',c:'#f2b632',l:'灵石 / 小时',v:ph(R.gold),cls:R.gold<0?'warn':''})}${R.kills?vTile({ic:'sword',c:'#ff9a7a',l:'斩妖 / 小时',v:fmt(Math.round(R.kills))}):''}${xs.map(([k,v])=>`<div class="vt"><span class="vti">${sysIcon(k)}</span><span class="vtb"><small>${SK[k]?SK[k].n:k}${k==='cult'?'修为':'经验'}</small><b>${ph(v)}</b></span></div>`).join('')}</div>${vRates(its.map(([k,v])=>({h:itH(k),n:itN(k),v,tipk:'item:'+k,sub:v<0&&S.bank[k]?`够 ${hrs2(S.bank[k]/-v)}`:'',bad:v<0&&S.bank[k]/-v<1})),'每小时')}`}
+function ledCurV(){const a=S.act&&ALLACT[S.act.id],m=S.act&&S.act.sk==='combat'&&MONM[S.act.id];
+if(m){const fs=S.fights.filter(f=>f.n===m.n),use=fs.length?fs:S.fights,t=use.length?use.reduce((s,f)=>s+f.t,0)/use.length:0;
+ if(!t)return `<h4>正在斩${m.n}</h4><p class="tool">打完几只后这里会算出每小时收益。</p>`;
+ const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2,dm=1+(B.drop||0);let cv=0;const rows=(m.drops||[]).map(([id,p,q])=>{const v=p*dm*q*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v:Math.round(v*10)/10,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${fmt(Math.round(v*cultVal(id)))}`:''}});
+ return `<h4>正在斩${m.n}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'平均每场',v:`${t.toFixed(1)}<small> 秒</small>`,tip:`取最近 ${use.length} 场`})}${vTile({ic:'sword',c:'#ff9a7a',l:'只 / 小时',v:fmt(Math.round(kph))})}${vTile({ic:'coin',c:'#f2b632',l:'灵石 / 小时',v:ph(gold*kph)})}${cv?vTile({ic:'core',c:'#f2b632',l:'妖丹折修为',v:ph(cv),tip:'掉落的妖丹全部拿去炼化'}):''}</div>${vRates(rows,'掉落 · 每小时')}`}
+if(!a)return '<p class="tool">现在空闲。开始任意动作后，这里会算出它每小时的收益。</p>';
+const d=dur(a),n=3600/d,f=a.sk==='alch'?burnP(a):0,rows=[];let lim=Infinity;
+if(a.in)for(const k in a.in){const q=a.in[k]*n,hv=S.bank[k]||0;lim=Math.min(lim,hv/q);rows.push({h:itH(k),n:itN(k),v:-Math.round(q),tipk:'item:'+k,sub:`够 ${hrs2(hv/q)}`,bad:hv/q<1})}
+if(a.out)for(const k in a.out)rows.push({h:itH(k),n:itN(k),v:Math.round(a.out[k]*n*(1-f)*(1+(B['dbl_'+a.sk]||0))),tipk:'item:'+k,sub:f?`炸炉 ${pct(f)}`:''});
+return `<h4>正在${actName(a)}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'每次用时',v:`${d.toFixed(2)}<small> 秒</small>`})}${vTile({ic:'gear',c:'#9fb8b0',l:'次 / 小时',v:fmt(Math.round(n))})}<div class="vt"><span class="vti">${sysIcon(a.sk)}</span><span class="vtb"><small>${SK[a.sk].n}${a.sk==='cult'?'修为':'经验'} / 小时</small><b>${ph(xpGain(a)*n)}</b></span></div>${a.in?vTile({ic:'bag',c:'#c9a24a',l:'材料能撑',v:hrs2(lim),cls:lim<1?'warn':''}):''}${a.gear?vTile({ic:'robe',c:'#c890ff',l:'法宝 / 小时',v:fmt(Math.round(n))}):''}</div>${vRates(rows,'每小时')}${a.sk==='cult'&&a.in&&capStop()?vChips([['seal','修为已圆满，会自动停下','','y','#ffd76a']]):''}`}
+function mpBlockV(){const b=mpBudget();if(!b.ls.length)return '<p class="tool">没有装备耗灵的法术。</p>';
+return `<div class="vtiles">${vTile({ic:'gem',c:'#7fd8ff',l:'灵力上限',v:fmt(b.mx)})}${b.net<0?vTile({ic:'wheel',c:'#e2483a',l:'满灵开打',v:hrs2(b.first/3600),sub:'后第一次聚气'})+vTile({ic:'pan',c:'#c890ff',l:'聚气占比',v:pct(b.share),sub:`施法 ${Math.round(b.act)} 秒 → 聚气 ${Math.round(b.jq)} 秒`,bar:b.share,bc:'#d9614f'})+vTile({ic:'pill',c:'#7fd8ff',l:'回灵丹',v:S.mpFood&&has(S.mpFood)?`×${S.bank[S.mpFood]}`:'无',sub:S.mpFood&&has(S.mpFood)?`多撑 ${hrs2(b.pill/3600)}`:'没设或没有'}):vTile({ic:'seal',c:'#8fe0b0',l:'结论',v:'不会断法',sub:'回灵跟得上'})}</div><div class="vcard"${tipA('按当前斗法配置估算，斗法中满频施法。')}>${vFlow(Math.round(b.rg*10)/10,Math.round(b.sp*10)/10,'每秒净变化')}${vChips(b.ls.map(([n2,c])=>[`gem`,`${n2} ${Math.round(c)}`,'每次施放耗灵','','#7fd8ff']))}</div>`}
