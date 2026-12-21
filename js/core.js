@@ -521,7 +521,7 @@ if(p.kind==='avatar'||p.kind==='yy'){for(const k in ACT)ACT[k].forEach(a=>{if(!c
 GATHER.forEach(k=>ACT[k].forEach(a=>{if(!canDo(a,1)&&!a.self&&a.lv<=pupLvCap(p)&&sdOk(a))out.push(a)}));
 ['alch','forge','fu','zhen'].forEach(k=>ACT[k].forEach(a=>{if(!canDo(a,1)&&!a.tool&&a.lv<=(a.lf?pupLvCap(p):Math.min(30,pupLvCap(p))))out.push(a)}));
 return out}
-function setJob(u,id){const p=S.pups.find(x=>x.u===u);if(!p)return;
+function setJob(u,id){if(id==='__keep')return;const p=S.pups.find(x=>x.u===u);if(!p)return;
 if(id&&!p.job&&!['avatar','yy','dz'].includes(p.kind)&&S.pups.filter(x=>x.job&&!['avatar','yy','dz'].includes(x.kind)).length>=pupCap()){log(`傀儡房只能同时驱使 ${pupCap()} 具傀儡`,'warn');return}
 p.job=id||null;p.prog=0;force=true}
 function setPupFight(u,on){const p=S.pups.find(x=>x.u===u);if(!p||p.kind!=='war')return;if(on&&shenUsed()+(p.corpse?15:p.tier*5)>shenCap()){log('神识不足','warn');return}p.fight=on;force=true}

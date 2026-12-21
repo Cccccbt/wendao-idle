@@ -111,3 +111,28 @@ div.card.lk .cta{color:var(--mut)}
 
 /* v0.100.1 成功率：和同行字一样大，低于 100% 才用强调色 */
 .card .meta b.rate{font-weight:inherit;font-size:inherit;color:inherit}.card .meta b.rate.lo{color:#f2c14e}
+
+/* ---- 傀儡术页：傀儡名册（v0.103.0） ---- */
+.pupw{margin:4px 0 6px}
+.pgh{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.pgh b{font-size:15px;font-family:'Noto Serif SC',serif}.pgh span{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}.pgh .btn{margin-left:auto}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pupc{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pupc.on{border-color:var(--jade)}
+.pupc .ph{display:flex;align-items:center;gap:8px;min-width:0;cursor:default}
+.pupc .pic .ic{width:28px;height:28px;flex:none;display:block}
+.pupc .ph b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pupc .ph small{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}
+.pupc .pdur{margin-left:auto;flex:none;width:44px;height:5px;border-radius:3px;background:var(--pan2);overflow:hidden}
+.pupc .pdur i{display:block;height:100%;background:#8fb8a8}.pupc .pdur.lo i{background:#ff8a7a}
+.pupc .pst{display:flex;flex-direction:column;gap:4px;min-height:34px;justify-content:center;font-size:12.5px;color:var(--mut)}
+.pupc .pjob{display:flex;align-items:center;gap:5px;color:var(--ink);min-width:0}.pupc .pjob span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pupc .pjob .ic{width:16px;height:16px;flex:none}
+.pupc .pidle.bad{color:#ff8a7a}
+.pupc .pst .bar{height:4px}
+.pupc .pact{display:flex;gap:6px;align-items:center;min-width:0}
+.pupc .pact .sel{flex:1 1 0;min-width:0}.pupc .pact .sel:first-of-type{flex:0 0 auto;max-width:42%}
+.pupc .pact .btn{flex:none}
+.pupc.war .pact .btn{flex:1}
+.pupc .pact .sel{min-height:36px;font-size:14px;min-width:0}
+.pupc .pst{align-items:stretch;text-align:left}

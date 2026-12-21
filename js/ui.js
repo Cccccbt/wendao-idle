@@ -172,9 +172,6 @@ function vSkill(k){
 if(k==='farm')return vFarm();if(k==='yushou')return vBeast();
 const allA=ACT[k].filter(a=>(!a.demon||S.demon)&&(!a.pu||has(a.pu))),acts=allA.filter(a=>a.lv<=lvCap(k)),hid=allA.length-acts.length;
 return `${(TOPS[k]||(()=>''))()}${skillHead(k)}${actList(k,acts)}${hid?`<p class="nxtr">突破到${NEXTN()}后，还有 ${hid} 项会陆续解锁。</p>`:''}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}${k==='kui'&&S.bt>=3?vPups():''}`}
-function vPups(){if(!S.pups.length)return '<p class="empty">还没有傀儡。</p>';
-return `<h4>傀儡（劳作/工匠 ${S.pups.filter(p=>p.job&&p.kind!=='avatar'&&p.kind!=='yy').length}/${pupCap()} · 神识 ${shenUsed()}/${shenCap()}）</h4><div class="shop">${S.pups.map(p=>{const jobs=pupJobs(p);return `<div class="fig"><div class="top">${icon('puppet','#d9b07a')}<div><h3>${pupName(p)}</h3><span class="row">${p.kind==='war'?`战力 ${Math.round(p.tier*20*(1+L('kui')*.03)*(p.corpse?1.5:1))}`:`效率 ${pct(pupEff(p))} · 耐久 ${Math.round(p.dur)}`}</span></div></div>
-${p.kind==='war'?`<button class="btn ${p.fight?'pri':''}" data-pupfight="${p.u}">${p.fight?'随行中（点击撤回）':'随行出战'}</button>`:`<label>派工 <select data-pjob="${p.u}"><option value="">闲置</option>${jobs.map(a=>`<option value="${a.id}" ${p.job===a.id?'selected':''}>${SK[a.sk].n} · ${actName(a)}</option>`).join('')}</select></label>${p.job?bar(p.prog/dur(ALLACT[p.job])*100,'pj'+p.u):''}${p.kind!=='avatar'&&p.dur<100?`<button class="btn sm" data-repair="${p.u}">维修（玄铁锭 ×1）</button>`:''}`}</div>`}).join('')}</div><p class="tool">劳作傀儡每完成一次消耗与品阶相同的灵石，经验减半。采集（寻药、伐木、掘矿）只能派本体亲自做过一次的活。</p>`}
 
 /* ---------- 灵田 ---------- */
 function vFarm(){syncPlots();const seeds=Object.keys(CROPS).filter(s=>has(s)&&L('farm')>=CROPS[s].lv);
