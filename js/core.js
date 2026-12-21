@@ -13,7 +13,7 @@ function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
 mast:{},pool:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
-pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'cult',presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,sha:0,demon:false,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
+pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'back',qBack:null,pend:[],presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,sha:0,demon:false,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
 farm:[],beasts:[],pups:[],uid:1,tame:false,stg:{ti:0,shen:0},
 gf:[],gfe:{main:[null],aux:[null,null],move:[null]},gfm:{},dao:[],daoe:[],
 dong:{g:0,b:{jingshi:0,danfang:0,qishi:0,fushi:0,zhentai:0,tian:0,shouyuan:0,kuifang:0,lingquan:0,chuwu:0}},
@@ -1310,8 +1310,8 @@ const prod=id=>Object.values(ALLACT).filter(x=>x.out&&x.out[id]&&!canDo(x,1)&&!x
 const need=(id,n,dep)=>{const lack=n-(virt[id]||0);if(lack<=0){virt[id]-=n;return}virt[id]=0;const a=prod(id);if(!a){miss.push(ITEMS[id].n);return}const per=a.out[id]*(a.sk==='alch'?1-burnP(a):1),c=Math.ceil(lack/per);
 if(a.in&&dep<3)for(const k in a.in)need(k,a.in[k]*c,dep+1);plan.push({id:a.id,g:{type:'n',v:c}})};
 list.forEach(([id,n])=>need(id,n,0));return {plan,miss}}
-function mkPlan(i){const m=mk(),o=m.ord[i];if(!o)return;const {plan,miss}=planItems(o.items);plan.forEach(x=>S.queue.push(x));
-log(plan.length?`已排进队列 ${plan.length} 项（含前置采集）${miss.length?`；${[...new Set(miss)].join('、')}做不了，只能另找或去商铺买`:''}`:`${[...new Set(miss)].join('、')}现在做不了，去商铺看看`,'');if(!S.act&&plan.length)nextInQueue();force=true}
+function mkPlan(i){const m=mk(),o=m.ord[i];if(!o)return;const {plan,miss}=planItems(o.items);const qr=qAddBulk(plan);
+log(plan.length?`已排进队列 ${qr.q} 项${qr.p?`、待排 ${qr.p} 项`:''}（含前置采集）${miss.length?`；${[...new Set(miss)].join('、')}做不了，只能另找或去商铺买`:''}`:`${[...new Set(miss)].join('、')}现在做不了，去商铺看看`,'');if(!S.act&&plan.length)nextInQueue();force=true}
 function mkLog(k,v){const m=mk();m.tl.push([S.time,k,Math.round(v)]);const cut=S.time-3600;while(m.tl.length&&m.tl[0][0]<cut)m.tl.shift()}
 /* 委托：每 30 秒检查一次，超出保留数的自动卖，低于下限的自动补 */
 function mkAuto(){const m=mk();let sold=0,cost=0;for(const id in m.sell){const keep=m.sell[id],have=S.bank[id]||0;if(ITEMS[id]&&!noTrade(id)&&have>keep){const n=have-keep,v=sellP(id)*n;add(id,-n);S.gold+=v;sold+=v}}
@@ -1536,26 +1536,52 @@ S.fuA=P.fuA;S.fuD=P.fuD;S.food=P.food;S.mpFood=P.mpFood||null;
 S.beasts.forEach(b=>{if(b.role==='fight'&&!P.beasts.includes(b.u))b.role='idle'});P.beasts.forEach(u=>{const b=S.beasts.find(x=>x.u===u);if(b&&b.role!=='fight'&&S.beasts.filter(x=>x.role==='fight').length<fightBeastCap())b.role='fight'});
 S.pups.forEach(p=>{if(p.kind==='war')p.fight=P.pups.includes(p.u)});recalc();log(`已切换到「${P.n}」`,'good');force=true}
 /* ================= 挂机目标与队列 ================= */
-const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?`练到 ${g.v} 级`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
-function goalMet(g){if(!g||g.type==='none')return false;const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
+const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?`练到 ${g.v} 级`:g.type==='kill'?(g.f&&MONM[g.id]&&MONM[g.id].boss?`斩 ${g.v} 次`:`斩 ${g.v} 只`):g.type==='have'?`凑够 ${g.v} 个${ITEMS[g.item]?ITEMS[g.item].n:''}`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
+function goalMet(g){if(!g||g.type==='none')return false;if(g.type==='have')return (S.bank[g.item]||0)>=g.v;if(g.f){if(!MONM[g.id])return true;return g.type==='kill'&&(S.kills[g.id]||0)-(g.k0||0)>=g.v}const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
 /* 目标追踪：最多 3 个配方，显示缺料与来源，可一键排产；做成一次后自动结束追踪 */
 function trackOn(id){S.track=S.track||[];const i=S.track.indexOf(id);if(i>=0)S.track.splice(i,1);else{if(S.track.length>=3)S.track.shift();S.track.push(id)}force=true}
 function trackInfo(a){const ins=Object.entries(a.in||{}).map(([id,n])=>({id,need:n,have:Math.min(S.bank[id]||0,n)})),gin=(a.gin||[]).map(b=>({b,ok:!!rwFree(b)}));
 const parts=ins.map(x=>x.have/x.need).concat(gin.map(x=>x.ok?1:0)),lvOk=L(a.sk)>=a.lv;if(!lvOk)parts.push(L(a.sk)/a.lv);return {ins,gin,lvOk,p:parts.length?parts.reduce((s,x)=>s+x,0)/parts.length:1}}
 function trackPlan(id){const a=ALLACT[id];if(!a)return;const {plan,miss}=planItems(Object.entries(a.in||{}));(a.gin||[]).forEach(b=>{if(!rwFree(b))miss.push(GEAR[b].n)});
-if(!canDo(a,1))plan.push({id,g:{type:'n',v:1}});plan.forEach(x=>S.queue.push(x));log(plan.length?`已为「${actName(a)}」排进队列 ${plan.length} 项${miss.length?`；${[...new Set(miss)].join('、')}要另外去找`:''}`:`「${actName(a)}」现在排不了：${[...new Set(miss)].join('、')||canDo(a,1)}`,'');if(!S.act&&plan.length)nextInQueue();force=true}
-function startGoal(id,g){const a=ALLACT[id];if(!a||canDo(a))return false;start(id);S.goal={id,...(g||{type:'none'}),done:0,x0:S.xp[a.sk]||0,b0:g&&g.item?(S.bank[g.item]||0):0};return true}
+if(!canDo(a,1))plan.push({id,g:{type:'n',v:1}});const qr=qAddBulk(plan);log(plan.length?`已为「${actName(a)}」排进队列 ${qr.q} 项${qr.p?`、待排 ${qr.p} 项`:''}${miss.length?`；${[...new Set(miss)].join('、')}要另外去找`:''}`:`「${actName(a)}」现在排不了：${[...new Set(miss)].join('、')||canDo(a,1)}`,'');if(!S.act&&plan.length)nextInQueue();force=true}
+/* ---- 规格 13：队列 ---- 最多五项（含正在做的），超出的进「待排」；战斗项带 f:1，id 是妖兽 id */
+const QMAX=5;
+const mapOfMon=id=>MAPS.findIndex(x=>x.mons.includes(id)||x.boss===id);
+const goalName=g=>g.f?(MONM[g.id]?MONM[g.id].n:''):(ALLACT[g.id]?actName(ALLACT[g.id]):'');
+function goalAlive(g){if(!g)return false;if(g.f)return !!(S.act&&S.act.sk==='combat'&&!S.dgRun&&(S.act.id===g.id||(g.bm>=0&&mapOfMon(S.act.id)===g.bm)));return !!(S.act&&S.act.id===g.id)}
+const qSlots=()=>S.queue.length+(S.goal&&goalAlive(S.goal)?1:0);
+function fightWhy(id){const i=mapOfMon(id),m=MONM[id];if(!m||i<0)return '这个对手不能排进队列';if(selfMarch())return '宗主亲征中';if(S.bt<MAPS[i].req)return `需${REALMS[MAPS[i].req].n}境界`;return ''}
+function fightStart(id){const i=mapOfMon(id),mp=MAPS[i],m=MONM[id];let tid=id;if(m.boss&&!bossOk(mp))tid=mp.mons[mp.mons.length-1];
+ if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))fight(tid);
+ if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))return false;if(tid!==id)S.bossLoop=mpK(mp);return true}
+function qRemember(){if(!S.goal&&!S.queue.length&&S.act&&!S.dgRun&&!(S.act.sk==='combat'&&MONM[S.act.id]&&(MONM[S.act.id].yw||MONM[S.act.id].cc||MONM[S.act.id].ccb)))S.qBack=S.act.sk==='combat'?{f:1,id:S.act.id}:{id:S.act.id}}
+function startGoal(id,g,f){g=g||{type:'none'};if(f){if(fightWhy(id))return false;qRemember();if(!fightStart(id))return false;S.goal={id,f:1,...g,done:0,k0:S.kills[id]||0,bm:mapOfMon(id)};return true}
+ const a=ALLACT[id];if(!a||canDo(a))return false;qRemember();start(id);S.goal={id,...g,done:0,x0:S.xp[a.sk]||0,b0:g.item?(S.bank[g.item]||0):0};return true}
+S.pend=S.pend||[];S.queue=S.queue||[];{const keep=Math.max(0,QMAX-(S.goal?1:0));if(S.queue.length>keep)S.pend=S.queue.splice(keep).concat(S.pend)}if(!['stop','cult','back'].includes(S.qEnd))S.qEnd='cult';
+function qFill(){S.pend=S.pend||[];const cur=S.goal&&goalAlive(S.goal)?1:0;while(S.pend.length&&S.queue.length+cur<QMAX)S.queue.push(S.pend.shift())}
+/* 手动加一项：满了返回 false；没在做带目标的事时，战斗项马上开始，其余等当前这一次做完 */
+function qAdd(it){if(qSlots()>=QMAX){log('队列已满','warn');return false}qRemember();S.queue.push(it);if(!S.act||(it.f&&S.act.sk==='combat'&&(!S.goal||S.goal.type==='none')))nextInQueue();force=true;return true}
+/* 批量排产（一键排产、收购单）：放不下的进待排 */
+function qAddBulk(list){S.pend=S.pend||[];let q=0,p=0;qRemember();list.forEach(x=>{if(qSlots()<QMAX){S.queue.push(x);q++}else{S.pend.push(x);p++}});return {q,p}}
+function qEndGo(){const m=S.qEnd,b=S.qBack;S.qBack=null;
+ if(m==='back'&&b){if(b.f){if(MONM[b.id]&&!fightWhy(b.id)&&fightStart(b.id)){log(`队列已完成，回到「${MONM[b.id].n}」`,'');return}}else if(ALLACT[b.id]&&!canDo(ALLACT[b.id])){start(b.id);log(`队列已完成，回到「${actName(ALLACT[b.id])}」`,'');return}}
+ if((m==='cult'||m==='back')&&!canDo(ALLACT.x1)){start('x1');log('队列已完成，回去静修。','')}else stop()}
 /* 目标进度：[已完成比例, 文字, 预计剩余秒数]。cur=是否正在进行 */
 const tFmt=t=>!isFinite(t)||t<0?'—':t<60?Math.ceil(t)+' 秒':t<3600?Math.ceil(t/60)+' 分':(t/3600).toFixed(1)+' 小时';
-function goalProg(g,cur){const a=ALLACT[g.id];if(!a)return [0,'',0];const d=dur(a),xpa=Math.max(1,xpGain(a));
+function goalProg(g,cur){if(g&&g.f){const m=MONM[g.id];if(!m)return [0,'',0];const t=typeof mstat==='function'?mstat(g.id):null,sec=t?t.sec:m.boss?40:6;
+ if(g.type==='kill'){const dn=cur?Math.max(0,(S.kills[g.id]||0)-(g.k0||0)):0;return [dn/g.v,`${dn} / ${g.v} ${m.boss?'次':'只'}`,(g.v-dn)*sec]}
+ if(g.type==='have'){const have=S.bank[g.item]||0,dr=(m.drops||[]).find(x=>x[0]===g.item),per=dr?dr[1]*dr[2]*(1+(B.drop||0)):0;return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,per>0?Math.max(0,g.v-have)/per*sec:Infinity]}
+ return [null,'不限',Infinity]}
+const a=ALLACT[g.id];if(!a)return [0,'',0];const d=dur(a),xpa=Math.max(1,xpGain(a));
 if(!g||g.type==='none')return [null,'不限次数',Infinity];
+if(g.type==='have'){const have=S.bank[g.item]||0,q=(a.out&&a.out[g.item])||0;return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,q>0?Math.max(0,g.v-have)/q*d:Infinity]}
 if(g.type==='n'){const dn=cur?(g.done||0):0;return [dn/g.v,`${dn} / ${g.v} 次`,(g.v-dn)*d]}
 if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=XPT[cap-1]||0,xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${cap} 级`,Math.max(0,tx-xp)/xpa*d]}
 if(g.type==='item'){const have=S.bank[g.item]||0,per=(a.in&&a.in[g.item])||1,b0=cur&&g.b0?g.b0:have;const p=b0<=g.v?1:(b0-have)/(b0-g.v);return [Math.max(0,Math.min(1,p)),`${ITEMS[g.item]?ITEMS[g.item].n:''} 剩 ${fmt(have)} → ${g.v}`,Math.max(0,have-g.v)/per*d]}
 return [0,'',0]}
-function nextInQueue(){while(S.queue.length){const q=S.queue.shift();if(startGoal(q.id,q.g)){log(`队列：开始「${actName(ALLACT[q.id])}」（${goalTxt(q.g)}）`,'');return true}const qa=ALLACT[q.id];if(qa)log(`队列：跳过「${actName(qa)}」，${canDo(qa)||'现在做不了'}`,'warn')}
-S.goal=null;if(S.qEnd==='cult'&&!canDo(ALLACT.x1)){start('x1');log('队列已完成，回去静修。','')}else stop();return false}
-function goalTick(){if(C.cyc){C.cyc=0;/* 当前在做不限次数的事（或没设目标）：这一次做完就切到队列 */if(S.queue.length&&S.act&&S.act.sk!=='combat'&&(!S.goal||S.goal.type==='none')){nextInQueue();force=true;return}}if(!S.goal)return;if(!S.act||S.act.id!==S.goal.id){S.goal=null;return}if(goalMet(S.goal)){log(`「${actName(ALLACT[S.goal.id])}」已达目标（${goalTxt(S.goal)}）`,'good');nextInQueue();force=true}}
+function nextInQueue(){qFill();while(S.queue.length){const q=S.queue.shift();if(startGoal(q.id,q.g,q.f)){log(`队列：开始「${goalName(S.goal)}」（${goalTxt(q.g)}）`,'');qFill();return true}const nm=goalName(q);if(nm)log(`队列：跳过「${nm}」，${q.f?fightWhy(q.id)||'现在打不了':canDo(ALLACT[q.id])||'现在做不了'}`,'warn');qFill()}
+S.goal=null;qEndGo();return false}
+function goalTick(){if(C.cyc){C.cyc=0;/* 当前在做不限次数的事（或没设目标）：这一次做完就切到队列 */if(S.queue.length&&S.act&&S.act.sk!=='combat'&&(!S.goal||S.goal.type==='none')){nextInQueue();force=true;return}}if(!S.goal)return;if(!goalAlive(S.goal)){S.goal=null;return}if(goalMet(S.goal)){log(`「${goalName(S.goal)}」已达目标（${goalTxt(S.goal)}）`,'good');nextInQueue();force=true}}
 
 /* ================= 生活技能偶遇灵兽（每门技能每世一只） ================= */
 const PETSK={herb:'snake',wood:'shanxiao',mine:'shixie',farm:'fox',alch:'huoling',forge:'leiying',fu:'yinhun',zhen:'bingpo'};

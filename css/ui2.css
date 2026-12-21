@@ -78,3 +78,16 @@ div.card.lk .cta{color:var(--mut)}
 
 .hibar{display:block;width:100%;margin:12px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--mut);font:inherit;text-align:left;cursor:pointer}.hibar:hover{border-color:var(--jade);color:var(--ink)}
 .gdb.gdc{padding:8px 14px}.gdb.gdc .gdt{margin:0}.gdb .gdex{background:none;border:0;color:var(--mut);cursor:pointer;margin-left:auto;font:inherit}
+
+/* ---- 右栏队列 ---- */
+.qp2w{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.qph2{display:flex;align-items:center;gap:8px}.qph2 .ic{width:18px;height:18px}.qph2 .btn{margin-left:auto;min-height:30px;padding:0 10px}
+.qi2{background:var(--pan2);border-radius:10px;padding:6px 8px;border:1px solid transparent}.qi2.on{border-color:var(--jade)}
+.qh2{display:flex;align-items:center;gap:6px;min-width:0}.qic2 .ic{width:22px;height:22px}.qh2 b{font-size:14px;min-width:0}
+.qh2{flex-wrap:wrap}.qh2 b{flex:1}.qtg{font-size:12px;color:var(--mut);flex-basis:100%;order:5;margin:-2px 0 0 28px}
+.qh2 .x,.qpi .x{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer;min-width:32px;min-height:32px;border-radius:8px}.qh2 .x:hover,.qpi .x:hover{color:#ff8a7a}
+.qmv{display:inline-flex}.qmv button{border:0;background:none;color:var(--mut);cursor:pointer;min-width:28px;min-height:32px;font-size:11px}.qmv button:disabled{opacity:.25;cursor:default}
+.qp2{display:flex;flex-direction:column;gap:3px;margin-top:4px;font-size:12px}.qp2 .qb{display:block;height:5px;border-radius:3px;background:#ffffff14;overflow:hidden}.qp2 .qb i{display:block;height:100%;background:var(--jade)}
+.qpend summary{cursor:pointer;font-size:12.5px;color:var(--mut);min-height:30px;display:flex;align-items:center}
+.qpi{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 4px}.qpi .tool{margin-left:auto}
+.qft2 label{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}
