@@ -8,7 +8,7 @@ const TESTMODE=(()=>{try{return localStorage.getItem('wendao-mode')==='test'}cat
 const KEY=TESTMODE?'wendao-test-v5':'wendao-full-v5';let TSPD=1,NOSAVE=false;
 const PSPD=2.4;
 
-function freshMeta(){return {guide:{i:0,off:true,done:true},hg:{i:0,off:false,done:false},seen:{},help:{},lit:{},lives:1,daoxin:0,perks:{},zheng:false,mo:false,relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
+function freshMeta(){return {guide:{i:0,off:true,done:true},hg:{i:0,off:false,done:false},sg:{d:{},p:{},cur:null,off:false},gc:{},seen:{},help:{},lit:{},lives:1,daoxin:0,perks:{},zheng:false,mo:false,relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
 function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,sv:VERSION,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
@@ -640,7 +640,7 @@ function fight(id){if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MON
 S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 /* 令符用完：退出秘境，回到进来之前做的事 */
 function dgLeave(d){const b=S.dgBack;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id)}else start(b.id)}force=true}
-function enterDg(id){if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}S.loot={g:0,n:0,it:{}};const d=DGS.find(x=>x.id===id);if(!d)return;
+function enterDg(id){gcnt('dg');if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}S.loot={g:0,n:0,it:{}};const d=DGS.find(x=>x.id===id);if(!d)return;
 if(S.dgRun&&S.dgRun.id===id){stop();return}
 if(S.bt<d.req){log(`需${REALMS[d.req].n}境界`,'warn');return}
 if(d.sect&&(!inSect()||S.sect.rank<d.sect)&&!hasTown()){log('宗门秘境需真传弟子以上身份','warn');return}
@@ -677,7 +677,7 @@ function bsGain(b){S.bsm=S.bsm||{};const l0=bsLv(b.id);S.bsm[b.id]=(S.bsm[b.id]|
 const bsHas=id=>id==='pugong'||(S.bsl||[]).includes(id);
 function bsCheck(){S.bsl=S.bsl||['pugong'];const st=S.st,ok={jifeng:()=>(st.swingW||0)>=300,pojunj:()=>(st.swingW||0)>=1000&&L('ti')>=25,cangfeng:()=>(inSect()&&S.sect.id==='tj')||(st.jyz||0)>=50,b_yujian:()=>L('shen')>=30,hanshan:()=>L('ti')>=20,lingdan:()=>L('fa')>=15,shixue:()=>S.demon,b_leiji:()=>S.spl.includes('zhangxin')};
 for(const b of BASIC){if(S.bsl.includes(b.id)||b.adv)continue;let g=ok[b.id]?ok[b.id]():false;if(b.line){const ln=bsLine(b.line);if(ln.slice(1).some(x=>S.spl.includes(x))||(S.spl.includes(b.line)&&splLv(b.line)>=3))g=true}
-if(g){S.bsl.push(b.id);log(`领悟基础战法「${b.n}」：${b.d}。可在斗法配置 · 招式里换上`,'good');force=true}}}
+if(g){S.bsl.push(b.id);log(`领悟基础战法「${b.n}」：${b.d}。可在招式配置里换上`,'good');force=true}}}
 const bsCost=b=>b&&b.mp?Math.round((6+S.bt*6)*b.mp*(1-Math.min(.5,B.mpSave||0))*(bsLv(b.id)>=6?.75:1)):0;
 const bsOk=b=>!!b&&bsHas(b.id)&&(!b.wq||!!eqG('weapon'))&&(!b.demon||S.demon);
 function curBs(){let b=BSM[S.bs];if(!bsOk(b))b=BSM.pugong;const st=S.mpStrat||'jq';
@@ -863,7 +863,7 @@ const ywDualOn=()=>{const W=C.ws||{};if(!ywFaSt())C.yw.fa=0;return !!C.yw.fa&&(W
 const ywZhen=()=>S.zc.some(z=>{const b=(ITEMS[z.id]||{}).zb||{};return !!(b.red||b.eva)});
 function ywWhy(y){const mp=MAPS[y.map];if(S.bt<mp.req)return `需${REALMS[mp.req].n}境界`;if(!ywOpen(y))return `${ywBoss(y).n}本世已斩 ${S.kills[mp.boss]||0}/${YWOPEN} 次`;
 for(const [id,n] of y.yin)if(!has(id,n))return `引子不够：${ITEMS[id].n} ${fmt(S.bank[id]||0)}/${n}`;if(S.gold<YWYIN[y.map])return `引子不够：灵石 ${fmt(S.gold)}/${fmt(YWYIN[y.map])}`;return ''}
-function ywFight(id){const y=ywOf(id);if(!y)return;if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}
+function ywFight(id){const y=ywOf(id);if(!y)return;gcnt('yw');if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}
 if(S.act&&S.act.sk==='combat'&&S.act.id===id){stop();return}
 const w=ywWhy(y);if(w){log(`${y.n}：${w}`,'warn');return}
 y.yin.forEach(([k,n])=>add(k,-n));S.gold-=YWYIN[y.map];S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id};S.dgRun=null;S.dgBack=null;resetC();S.hp=maxHp();S.mp=maxMp();log(`献上引子，${y.n}现身！`,'warn');force=true}
@@ -925,7 +925,7 @@ function ccGiftPay(id){const [it,n]=CCS[id].gift;if(it==='gear:4'){const us=ccGe
 function ccWhy(id,noGift){const Z=CCS[id],c=ccS(id);if(ccOwn(id))return '本宗传承不用夺';if(S.bt<Z.t)return `需${REALMS[Z.t].n}境界`;const k=ccNext(id);if(k<0)return '三份传承都在你手里';
  if(!c.n&&ccSects().length>=CCMAX)return `一世最多夺 ${CCMAX} 家（已夺 ${ccSects().length} 家）`;
  if(ccMode(id)==='lun'&&!noGift){if(S.time<c.cd)return `论道冷却，${tFmt(c.cd-S.time)}后`;const g=ccGiftWhy(id);if(g)return g}return ''}
-function ccFight(id){if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}const k=ccNext(id),mid=k>=0?`cc_${id}_${CCSTG[k][0]}`:null;
+function ccFight(id){gcnt('cc');if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}const k=ccNext(id),mid=k>=0?`cc_${id}_${CCSTG[k][0]}`:null;
  if(mid&&S.act&&S.act.sk==='combat'&&S.act.id===mid){stop();return}
  const w=ccWhy(id);if(w){log(`${SECTM[id].n}：${w}`,'warn');return}const c=ccS(id),mode=ccMode(id);
  if(mode==='lun'){ccGiftPay(id);c.cd=S.time+CCCD}

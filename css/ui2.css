@@ -170,3 +170,6 @@ div.card.lk .cta{color:var(--mut)}
 .gdb .gdx{display:none}.gdb .gda:not(:has(.on)){display:none}
 @media(max-width:640px){.gdb .gda:not(:has(.on)){display:flex}.gdb:not(.fin) p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.gdb.gdo p{display:block;-webkit-line-clamp:unset}.gdb .gdx{display:inline-block}.gdb{padding:8px 10px;gap:4px}}
 @media(prefers-reduced-motion:reduce){.gdb.shake,#navList .shk{animation:none}}
+/* ===== v0.108.0 各系统上手引导 ===== */
+.gdb.sgb{border-color:#c58a00;background:linear-gradient(135deg,#2c2a18,#16282a)}.gdb.sgb .gdn{background:#f2d36b}
+.gdb .sgp{font-size:11px;padding:1px 8px;background:#f2d36b22;border-color:#c58a00}
