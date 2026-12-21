@@ -6,7 +6,8 @@
 const QMAX=5;
 const BAKN=3;
 let SAVE_RAW=null,LOADFAIL=null,BOOT=true;
-const bakKey=()=>KEY+'-bak',tmpKey=()=>KEY+'-tmp';
+const bakKey=()=>KEY+'-bak',tmpKey=()=>KEY+'-tmp',lostKey=()=>KEY+'-lost';/* lost：放弃的、读不出的原存档，单独一格，不占 3 份自动备份的名额 */
+const lostGet=()=>{const o=tryParse((()=>{try{return localStorage.getItem(lostKey())}catch(e){return null}})());return o&&typeof o.raw==='string'?o:null};
 const vcmp=(a,b)=>{const x=String(a||'0').split('.').map(n=>+n||0),y=String(b||'0').split('.').map(n=>+n||0);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0?-1:1}return 0};
 /* 存档的版本：v0.98 起写在 sv；更早的用上次读它的版本（meta.lastVer）；再早的从头迁移 */
 const saveVer=o=>(o&&(o.sv||(o.meta&&o.meta.lastVer)))||'0.0.0';
@@ -48,12 +49,12 @@ function backupPush(raw,ver,why){if(typeof raw!=='string'||!raw)return false;con
 /* ---------- 迁移链：按版本从低到高，只跑比存档版本新的；每一步另有标记，跑两次结果也一样 ----------
    note(文字) 记一条只和这个存档有关的变更说明 */
 const MIGS=[
-['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、煞气改绝对值、宗门 id、踏遍秘境成就复核 */
+['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、煞气改绝对值、宗门 id */
  if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;if(S.demon||S.meta.mo)S.st.mo=1}}
  /* 煞气改绝对值（v0.66 以前）：原来的换算写在 SHAMAX 定义之前，读档时一直报错被吞掉、从没生效过，之后的版本都把 sha 当绝对值用了；这里只补标记，不再换算 */
  if(S.shaV2==null)S.shaV2=1;
  if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}
- if(S.meta.ach&&S.meta.ach.dgall&&!DGS.filter(d=>d.id!=='xuehe'&&d.id!=='zudi'&&!d.theme).every(d=>S.dgc&&S.dgc.firsts&&S.dgc.firsts[d.id])){delete S.meta.ach.dgall;if(S.meta.title==='踏遍秘境'||S.meta.title==='dgall')S.meta.title=null}}],
+ /* 「踏遍秘境」成就复核不补跑：迁移只补不拿，已得的成就、称号、奖励一律保留；今后新达成按 checkAch 里的正确条件判定 */}],
 ['0.90.0',(S,note)=>{/* 劫档：已突破的境界按第一档补记；旧品阶加成作废，按原品阶一次性补道心（本境界里从低到高每高一级 5 点） */
  if(S.jieV!=null)return;S.jieV=1;S.jie={};const bt=S.bt||0,G=S.grade||{};for(let i=0;i<Math.min(4,bt);i++)S.jie[i]=0;let c=0;const rows=[];for(const b of [1,2,3])if(b<=bt&&G[b]>0&&GRADE_OLD[b]){c+=G[b]*5;rows.push([GRADE_OLD[b][G[b]]||'',G[b]*5])}S.jieMig={c,rows,bt,paid:0,shown:1};
  if(bt>=1)note(`五次突破都要渡劫，渡前可选三档；你已突破的 ${Math.min(4,bt)} 个境界按第一档补记品阶，旧品阶加成作废${c?`，按原品阶补偿 ${c} 道心（${rows.map(r=>r[0]).join('、')}）`:''}。`)}],
@@ -71,21 +72,22 @@ function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(
 /* ---------- 只和这个存档有关的变更说明：按读档前的样子判断 ---------- */
 const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
+/* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
 ['0.82.0',played,'野外战败不再空转：先疗伤 20 秒再接着打，同一只连败三次退回前一只。'],
 ['0.82.0',o=>(o.farm||[]).some(p=>p&&p.seed),'灵田作物成熟后自动收获，种子够就补种同一种，离线也算。'],
 ['0.83.0',()=>true,'界面换成左栏系统列表、中间主栏、右栏队列与消息，场景画在每页正中；悬停（手机长按）可看说明。'],
-['0.83.0',o=>(o.track||[]).length>0,'追踪目标不再显示（记录仍在存档里）。'],
+['0.83.0',o=>(o.track||[]).length>0,'追踪目标不再显示（记录仍在存档里）。',1],
 ['0.84.0',played,'战斗重做：普通妖兽之间不再清零，多出的伤害带到下一只，出场间隔 0.5 秒；妖兽和首领的气血攻击重新标定。'],
 ['0.84.0',o=>(o.bank.huichun||0)+(o.bank.peiyuan||0)>0,'回春丹回复 40 改 90，培元丹 150 改 250。'],
 ['0.85.0',played,'妖兽分成一类（轻松）、二类（耗丹）和首领；打二类没丹了自动退回本图一类。'],
-['0.86.0',o=>(o.root||[]).length>0,'灵根只管法术（同系加成 +30% 改 +15%），新的「根骨」只管武技，你的根骨已按存档自动验出。'],
-['0.86.0',o=>Object.keys(o.mut||{}).length>0||!!o.body||!!o.hd||(o.bodies||[]).length>0,'你已有的异变、特殊体质、混沌灵根照旧保留原效果；以后新得的改为后天培养。'],
+['0.86.0',o=>(o.root||[]).length>0,'灵根只管法术（同系加成 +30% 改 +15%），新的「根骨」只管武技，你的根骨已按存档自动验出。',1],
+['0.86.0',o=>Object.keys(o.mut||{}).length>0||!!o.body||!!o.hd||(o.bodies||[]).length>0,'你已有的异变、特殊体质、混沌灵根照旧保留原效果；以后新得的改为后天培养。',1],
 ['0.87.0',hasWu,'武技分拳掌腿剑身法五门，各叠一种状态，按顺序接招有连携，法术与武技之间有联动。'],
-['0.88.0',o=>Object.values(o.rootP||{}).some(v=>v>0),'灵根提纯每次改为该系法术 +5%（原 +10%），已提纯的次数保留。'],
-['0.88.0',o=>(o.bank.xisui||0)>0,'洗髓丹不再重测灵根，改作易筋（换一门根骨）的材料。'],
-['0.89.0',o=>(o.gf||[]).length>0,'功法不再需要运转，学会即永久生效，熟练随斩妖、修炼、技艺自动增长，同类加成有上限。'],
-['0.89.0',o=>!!o.demon,'入魔后自带吞噬、吸血和煞气伤害，不再依赖血河经。'],
+['0.88.0',o=>Object.values(o.rootP||{}).some(v=>v>0),'灵根提纯每次改为该系法术 +5%（原 +10%），已提纯的次数保留。',1],
+['0.88.0',o=>(o.bank.xisui||0)>0,'洗髓丹不再重测灵根，改作易筋（换一门根骨）的材料。',1],
+['0.89.0',o=>(o.gf||[]).length>0,'功法不再需要运转，学会即永久生效，熟练随斩妖、修炼、技艺自动增长，同类加成有上限。',1],
+['0.89.0',o=>!!o.demon,'入魔后自带吞噬、吸血和煞气伤害，不再依赖血河经。',1],
 ['0.91.0',o=>(o.gear||[]).some(g=>(g.jx||0)>0),'祭炼按法宝阶位重新定价，已祭炼的层数不退不补。'],
 ['0.91.0',o=>Object.values((o.dong||{}).b||{}).some(v=>v>0),'洞府建筑的灵石造价 ×3，已建好的不补收。'],
 ['0.92.0',o=>MON.some(m=>m.boss&&(o.kills||{})[m.id]>0),'每张地图新增一只妖王，本图首领本世斩满 10 次后开启。'],
@@ -93,12 +95,11 @@ const MIGNOTE=[
 ['0.94.0',o=>(o.beasts||[]).length>0&&!(o.beasts||[]).some(b=>b.role&&String(b.role).startsWith('work')),'灵兽养着就按小时产副产物（离线也产），不再劳作。'],
 ['0.94.0',o=>(o.pups||[]).length>0,'采集可交给弟子、傀儡代工，只有本体亲自做过的活才能派。'],
 ['0.94.1',o=>(o.pups||[]).some(p=>p&&p.kind==='war'),'战傀制造材料 ×5，已造好的不补收。'],
-['0.95.0',o=>(o.gf||[]).length>0,'功法从这一版起随轮回保留（连同熟练层数）。'],
-['0.95.0',o=>((o.meta.perks||{}).wisdom||0)>0,'宿慧每级全部经验 +5% 改为 +12%。'],
+['0.95.0',o=>(o.gf||[]).length>0,'功法从这一版起随轮回保留（连同熟练层数）。',1],
+['0.95.0',o=>((o.meta.perks||{}).wisdom||0)>0,'宿慧每级全部经验 +5% 改为 +12%。',1],
 ['0.95.0',o=>(o.bt||0)>=4,'化神大圆满后要渡过圆满劫才能轮回。'],
-['0.97.0',o=>(o.queue||[]).length>0&&(o.queue||[]).length<=QMAX-(o.goal?1:0),'队列改为最多五项，可设「做 N 次 / 练到 N 级 / 凑够 N 个」。'],
-['0.97.0',o=>(o.queue||[]).length>QMAX-(o.goal?1:0),o=>`队列改为最多五项，多出的 ${(o.queue||[]).length-Math.max(0,QMAX-(o.goal?1:0))} 项转入「待排」，前面做完自动补上。`],
-['0.98.0',()=>true,'读档前已自动备份原存档，可在玉简页「存档保护」里还原。'],
+['0.97.0',o=>(o.queue||[]).length>0&&(o.queue||[]).length<=QMAX-(o.goal?1:0),'队列改为最多五项，可设「做 N 次 / 练到 N 级 / 凑够 N 个」。',1],
+['0.97.0',o=>(o.queue||[]).length>QMAX-(o.goal?1:0),o=>`队列改为最多五项，多出的 ${(o.queue||[]).length-Math.max(0,QMAX-(o.goal?1:0))} 项转入「待排」，前面做完自动补上。`,1],
 ];
 
 /* ---------- 每次读档都做的整理（补缺省字段、修不变量），可重复执行 ---------- */
@@ -134,19 +135,20 @@ function readSave(src){
  const bad=checkSave(o);if(bad)return loadFail(src,`存档里的${bad}。`);
  const from=saveVer(o);
  if(vcmp(from,VERSION)>0)return loadFail(src,`这份存档来自更新的版本 v${from}，当前页面是 v${VERSION}，读进来可能丢东西。请刷新页面换到新版本再读。`,'newer');
- const rows=[];
+ const rows=[];let fixed=0;
  try{
-  S=o;const fixed=fixNums(o);
+  S=o;fixed=fixNums(o);
+  if(fixed&&vcmp(from,VERSION)>=0)backupPush(src,from,'修数值前');
   if(vcmp(from,VERSION)<0){
    const snap=JSON.parse(src);fixNums(snap);
-   for(const [ver,cond,txt] of MIGNOTE)if(vcmp(ver,from)>0&&cond(snap))rows.push([ver,typeof txt==='function'?txt(snap):txt]);
+   for(const [ver,cond,txt,me] of MIGNOTE)if(vcmp(ver,from)>0&&cond(snap))rows.push([ver,typeof txt==='function'?txt(snap):txt,me?1:0]);
    backupPush(src,from,'升级前');
   }
-  runMigs(o,from,(ver,t)=>rows.push([ver,t]));
+  runMigs(o,from,(ver,t)=>rows.push([ver,t,1]));
   normalize(o);
-  if(fixed)rows.push([VERSION,`存档里有 ${fixed} 处坏掉的数值（空值），已按 0 计。`]);
+  if(fixed)rows.push([VERSION,`存档里有 ${fixed} 处坏掉的数值（空值），已按 0 计（原样存档已先备份）。`,1]);
  }catch(e){return loadFail(src,`把存档升级到 v${VERSION} 时出错：${e&&e.message||e}`)}
- if(vcmp(from,VERSION)<0&&rows.length){rows.sort((a,b)=>vcmp(a[0],b[0]));o.meta.migNote={from,to:VERSION,t:Date.now(),rows,shown:0}}
+ if(rows.length&&(vcmp(from,VERSION)<0||fixed)){rows.sort((a,b)=>vcmp(a[0],b[0]));o.meta.migNote={from,to:VERSION,t:Date.now(),rows,shown:0}}
  o.sv=VERSION;
  return o}
 
@@ -181,10 +183,11 @@ setInterval(()=>{if(LOADFAIL&&typeof $==='function'&&$('#modal')&&$('#modal').hi
 /* 玉简页里的「存档保护」一栏 */
 function vSave(){const bk=bakList();const N=S.meta.migNote;
  return `<div class="fig"><h3>存档保护</h3><p>每次版本升级、导入或还原之前，都会把原来的存档自动备份一份，最多留最近 ${BAKN} 份（测试存档和正式存档各自分开）。</p>
-${bk.length?`<table class="tl svbak"><tbody>${bk.map((b,i)=>`<tr><td>${bakWhen(b.t)}</td><td>v${b.ver}</td><td>${b.why||''}</td><td class="tool">${Math.ceil(b.raw.length/1024)} KB</td><td><button class="btn sm" data-sv="bakres:${i}">还原</button> <button class="btn sm" data-sv="bakexp:${i}">导出</button></td></tr>`).reverse().join('')}</tbody></table>`:'<p class="tool">还没有备份。</p>'}
+${bk.length?`<table class="tl svbak"><tbody>${bk.map((b,i)=>`<tr><td>${bakWhen(b.t)}</td><td>v${b.ver}</td><td>${b.why||''}</td><td class="tool">${Math.ceil(b.raw.length/1024)} KB</td><td><button class="btn sm" data-sv="bakres:${i}">还原</button> <button class="btn sm" data-sv="bakexp:${i}">导出</button></td></tr>`).reverse().join('')}</tbody></table>`:'<p class="tool">还没有备份。</p>'}${(L=>L?`<p class="tool">放弃的原存档：${bakWhen(L.t)} · ${Math.ceil(L.raw.length/1024)} KB（${L.err||'读不出'}） <button class="btn sm" data-sv="bakres:lost">还原</button> <button class="btn sm" data-sv="bakexp:lost">导出</button></p>`:'')(lostGet())}
 <div class="acts">${N?`<button class="btn" data-sv="note">再看变更说明（v${N.from} → v${N.to}）</button>`:''}<button class="btn" data-sv="dl">把当前存档下载为文件</button></div></div>`}
-function noteHtml(N){return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后和你有关的变化（每条一句，旧存档可以直接继续）：</p><ul class="tl">${N.rows.map(r=>`<li><span class="tool">v${r[0]}</span> ${r[1]}</li>`).join('')}</ul><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
-function svRestore(i){const bk=bakList(),b=bk[i];if(!b)return;
+function noteHtml(N){const li=r=>`<li><span class="tool">v${r[0]}</span> ${r[1]}</li>`,me=N.rows.filter(r=>r[2]),ot=N.rows.filter(r=>!r[2]);
+ return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后的变化（旧存档可以直接继续；读档前已自动备份原存档，可在玉简页「存档保护」还原）：</p><div class="mignote" style="max-height:62vh;overflow:auto">${me.length?`<h4>影响你这份存档的</h4><ul class="tl">${me.map(li).join('')}</ul>`:'<p class="tool">没有影响你这份存档的改动。</p>'}${ot.length?`<details><summary>其他变更（${ot.length} 条）</summary><ul class="tl">${ot.map(li).join('')}</ul></details>`:''}</div><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
+function svRestore(i){const bk=bakList(),b=i==='lost'?lostGet():bk[i];if(!b)return;
  const p=tryParse(b.raw),bad=p?checkSave(p):'数据不完整';const nv=p&&vcmp(saveVer(p),VERSION)>0;
  if(bad||nv){modal(`<h3>这份备份读不了</h3><p>${bad?'备份里的'+bad:'备份来自更新的版本'}。</p>`);return}
  modal(`<h3>还原备份？</h3><p>还原到 ${bakWhen(b.t)}（v${b.ver}${b.why?' · '+b.why:''}）的存档。${LOADFAIL?'':'当前进度会先另存为一份备份。'}</p>`,()=>{
@@ -201,9 +204,9 @@ function svImport(txt){let o;try{o=JSON.parse(dec64(txt.trim()))}catch(e){modal(
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sv]');if(!b)return;const [k,v]=b.dataset.sv.split(':');
  if(k==='rawcopy'){const t=document.getElementById('svRaw');if(t){t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(()=>{try{document.execCommand('copy')}catch(e){}})}}
  else if(k==='rawdl'&&LOADFAIL)svDownload(enc64(LOADFAIL.raw),svFile('原存档'));
- else if(k==='bakres')svRestore(+v);
- else if(k==='wipe'&&LOADFAIL)modal('<h3>放弃这份存档？</h3><p>读不出的原存档会被清掉，从头开始一个新档；自动备份都还在，玉简页可以看到。清掉前请先复制或下载原存档。</p>',()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(tmpKey())}catch(e){}LOADFAIL=null;NOSAVE=true;location.reload()},'清掉重来');
- else if(k==='bakexp'){const b2=bakList()[+v];if(b2)svDownload(enc64(b2.raw),svFile(b2.ver))}
+ else if(k==='bakres')svRestore(v==='lost'?'lost':+v);
+ else if(k==='wipe'&&LOADFAIL)modal('<h3>放弃这份存档？</h3><p>从头开始一个新档。读不出的原存档会原样另存一份「放弃的原存档」（单独一格，不占 3 份自动备份的名额），以后修好了还能在玉简页「存档保护」还原或导出；自动备份都保留。</p>',()=>{try{localStorage.setItem(lostKey(),JSON.stringify({t:Date.now(),ver:'?',why:'放弃的原存档',raw:LOADFAIL.raw,err:LOADFAIL.why}))}catch(e){modal('<h3>没能另存原存档</h3><p>浏览器存储写不进去，这份存档还没清掉。请先复制或下载原存档。</p>');return}try{localStorage.removeItem(KEY);localStorage.removeItem(tmpKey())}catch(e){}LOADFAIL=null;NOSAVE=true;location.reload()},'确认放弃');
+ else if(k==='bakexp'){const b2=v==='lost'?lostGet():bakList()[+v];if(b2)svDownload(enc64(b2.raw),svFile(v==='lost'?'放弃的原存档':b2.ver))}
  else if(k==='dl'){try{svDownload(enc64(JSON.stringify(S)),svFile(VERSION))}catch(e){}}
  else if(k==='note'&&S.meta.migNote)modal(noteHtml(S.meta.migNote));
  else if(k==='imp'){const t=document.getElementById('imp');if(t)svImport(t.value)}});
