@@ -180,10 +180,15 @@ div.card.lk .cta{color:var(--mut)}
 em.cls.c3{display:inline;margin-bottom:0}
 /* v0.108.1 自动退怪标记 */
 em.fbk{font-style:normal;font-size:11px;padding:0 6px;margin-left:6px;border-radius:6px;background:#e2483a26;color:#ff8a7a;white-space:nowrap;cursor:help}
-/* v0.108.1 手机：奇遇和引导同时出现时都收紧（M12）——奇遇选项并排，引导只留标题一行，点「展开」看说明 */
-@media(max-width:640px){
- .evcard{padding:8px 10px;margin-bottom:8px}.evcard p{margin:2px 0 6px;font-size:13px;line-height:1.45}
- #above .evcard .evo{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:4px}.evcard .evo .btn{flex:0 1 auto;width:auto;min-width:0;padding:5px 10px;font-size:13px}
- #above .evcard~.gdb{padding:6px 10px}
- #above .evcard~.gdb:not(.gdo) p,#above .evcard~.gdb:not(.gdo) .gdbar{display:none}
-}
+/* v0.108.2 奇遇小球：有奇遇才出现在右下角，点开在上方展开卡片。层级低于弹窗和手机菜单 */
+#qyb{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 35% 28%,#ffe9a8,#d79a2b 46%,#5a3a10);color:#2a1c06;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0008,0 0 14px #f2b63266;animation:qyp 2.4s ease-in-out infinite}
+#qyb[hidden],#qyp[hidden]{display:none}
+#qyb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@keyframes qyp{50%{box-shadow:0 2px 8px #0008,0 0 26px #f2b632cc}}
+body.rm #qyb{animation:none}@media(prefers-reduced-motion:reduce){#qyb{animation:none}}
+#qyp{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 150px);overflow-y:auto;border-radius:12px;box-shadow:0 8px 28px #000a}
+#qyp .evcard{margin:0}#qyp .evo .btn{width:100%}
+/* 给小球留位：宽屏右栏缩短一截，窄屏页尾多留一行 */
+@media(min-width:1101px){body.hasqy #rside{max-height:calc(100vh - 84px)}}
+@media(max-width:1100px){body.hasqy .wrap{padding-bottom:76px}}
+@media(max-width:640px){.evcard{padding:8px 10px;margin-bottom:8px}.evcard p{margin:2px 0 6px;font-size:13px;line-height:1.45}}
