@@ -48,9 +48,10 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':x.cls===2?' · 耗资源':x.cls===1?' · 轻松':''}`);
  h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('间隔',x.spd+' 秒');
  const dc=dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
- h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);
+ h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
  if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(1)} 秒一只${x.cls===2?`，每小时耗丹约 ${Math.round(t.ph)} 颗`:''}`);
  const dz=dzTag(x);if(dz)h+=dz;const pn=penTag(x);if(pn)h+=pn;
+ const R=(S.meta.bossRec||{})[x.id];if(x.boss||x.yw){if(R&&R.last)h+=tpR('上次',`${R.last.w?'胜':'败'} · ${R.last.t} 秒 · ${R.last.w?'你剩':'它剩'}气血 ${R.last.h}%`)+(R.best?tpR('最好纪录',R.best+' 秒'):'');else h+=tpP('还没打过','')}
  h+=tpP(`已斩 ${fmt(S.kills[x.id]||0)}`);return h};
 
 /* ---------- 技艺页模板 ---------- */
@@ -73,10 +74,13 @@ const QB=`<button class="qbtn" data-goal="${a.id}" aria-label="设目标或加�
 if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk ${a.demon?'dm':''}">${body}</div></div>`;
 return `<div class="cardw" ${tp} data-aid="${a.id}"><button class="card ${on?'on':''} ${a.demon?'dm':''} ${short?'sh':''}" data-start="${a.id}" ${short&&!on?'disabled':''}>${body}</button>${QB}</div>`}
 
+const hiOpen={};
 function vSkill(k){
 if(k==='farm')return vFarm();if(k==='yushou')return vBeast();
-const acts=ACT[k].filter(a=>(!a.demon||S.demon)&&(!a.pu||has(a.pu))),top=(TOPS[k]||(()=>''))();
-return `${k==='cult'?top:''}${skillHead(k)}${actList(k,acts)}${k==='cult'?'':top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}${k==='kui'&&S.bt>=3?vPups():''}`}
+const all=ACT[k].filter(a=>(!a.demon||S.demon)&&(!a.pu||has(a.pu))),top=(TOPS[k]||(()=>''))(),nc=S.bt<4?LVCAP[S.bt+1]:99;
+const far=a=>k!=='cult'&&(a.lv>nc||(a.req&&a.req>S.bt+1)),acts=all.filter(a=>!far(a)),hi=all.filter(far);
+return `${k==='cult'?top:''}${skillHead(k)}${actList(k,acts)}${hi.length?`<button class="hibar" data-hiact="${k}">${hiOpen[k]?'▾':'▸'} 更高境界（${hi.length} 项）</button>${hiOpen[k]?`<div class="grid">${hi.map(actCard).join('')}</div>`:''}`:''}${k==='cult'?'':top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}${k==='kui'&&S.bt>=3?vPups():''}`}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-roadex]');if(r){S.meta.roadOpen=!S.meta.roadOpen;force=true;dirty=true;return}const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
 
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
 document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;e.preventDefault();if(!w.querySelector('[data-goal]'))return;goalModal(w.dataset.aid)});
@@ -95,7 +99,7 @@ const inC=S.act&&S.act.sk==='combat',m=inC?curMon():null,cm=C.mon;
 const cur=inC&&!S.dgRun?MAPS.findIndex(mp=>[...mp.mons,mp.boss].includes(S.act.id)):-1;
 const sel=S.cmap!=null&&S.cmap>=0&&MAPS[S.cmap]&&MAPS[S.cmap].req<=S.bt?S.cmap:cur>=0?cur:Math.max(0,MAPS.reduce((a,mp,i)=>mp.req<=S.bt?i:a,0));
 const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cSec||'fight';
-const T=[['fight','战况'],['cfg','斗法配置'],['data','属性统计']];
+const T=[['fight','战况'],['cfg','招式配置'],['data','属性统计']];
 const maps=MAPS.map((x,i)=>x.req<=S.bt?`<option value="${i}" ${i===sel?'selected':''}>${x.n}${i===cur?' · 斩妖中':''}</option>`:'').join('');
 const bossN=Math.min(mapKills(mp),BOSSN);
 return `<div class="cbar"><label class="cmap">地点 <select id="cmapSel">${maps}</select></label><span class="tool cmd">${mp.d}</span></div>
@@ -122,10 +126,10 @@ ${BOSSM[cm.id]&&BOSSM[cm.id].cn?`<div id="mcw" class="mcw" hidden><div class="ro
 <p class="tool">${monInfo(cm)}</p>${(()=>{const t=mstat(cm.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(1)} 秒一只${cm.cls===2?`，每小时耗丹约 ${Math.round(t.ph)} 颗`:''}</p>`:''})()}`
  :m?`<p class="empty">${m.n}正在逼近……</p>`:inC?'<p class="empty">……</p>':'<p class="empty">选一个对手开打。</p>'}</div>`}
 function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
- const t=cm&&mstat(cm.id);const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${fmt(Math.round(n))} 只，灵石约 ${fmt(Math.round(g))}`})():'';
+ const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${fmt(Math.round(n))} 只，灵石约 ${fmt(Math.round(g))}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}
 function skillBar(){const n=spellSlots();
- return `<div class="skb"><b>招式</b><div class="cdr">${Array.from({length:n},(_,i)=>{const id=S.spells[i],x=id&&SPLM[id];return x&&S.spl.includes(id)?`<button class="cdi" data-cdi="${i}" id="cdi${i}" data-tipk="mv:${id}" aria-label="${x.n}">${moveIcon(x)}<i class="cdm" id="cdm${i}"></i><b id="cds${i}"></b><em>${x.n}<small>${LAYERN[splLv(id)]}</small></em></button>`:`<span class="cdi emp"></span>`}).join('')}</div><button class="btn sm" data-cs="cfg">招式配置</button></div>`}
+ return `<div class="skb"><b>招式</b><button class="btn sm skcfg" data-cs="cfg">招式配置 ›</button><div class="cdr">${Array.from({length:n},(_,i)=>{const id=S.spells[i],x=id&&SPLM[id];return x&&S.spl.includes(id)?`<button class="cdi" data-cdi="${i}" id="cdi${i}" data-tipk="mv:${id}" aria-label="${x.n}">${moveIcon(x)}<i class="cdm" id="cdm${i}"></i><b id="cds${i}"></b><em>${x.n}<small>${LAYERN[splLv(id)]}</small></em></button>`:`<span class="cdi emp"></span>`}).join('')}</div></div>`}
 function dropsRow(mp){const ids=[...mp.mons,mp.boss],seen=new Set(),chips=[];ids.forEach(id=>{(MONM[id].drops||[]).forEach(d=>{if(seen.has(d[0]))return;seen.add(d[0]);chips.push(`<span class="cell" data-tipk="item:${d[0]}">${icon(ITEMS[d[0]].ic,ITEMS[d[0]].c)}<i>${ITEMS[d[0]].n}</i></span>`)})});
  return `<div class="cfg dr"><b>${mp.n}掉落一览</b><div class="lootl">${chips.join('')||'<span class="tool">暂无</span>'}</div></div>`}
 VIEWS.combat=vCombat;
