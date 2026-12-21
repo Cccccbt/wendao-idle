@@ -636,7 +636,10 @@ const bossC=mp=>{S.bossC=S.bossC||{};const k=mpK(mp);if(S.bossC[k]==null)S.bossC
 const bossOk=mp=>bossC(mp)>=BOSSN;
 function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;bossC(mp);S.bossC[mpK(mp)]=0;const nm=mp.mons[mp.mons.length-1];S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（先去斩${MONM[nm].n}）`,'warn');force=true}
 function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.act.id=mp.boss;S.bossLoop=null;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
-function fight(id){if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
+/* 自动退怪的记录（M05）：正在打的是退回后的那只才算数，自己点开打就清掉 */
+const fbkNow=()=>{const f=S.fbk;return f&&S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===f.to&&MONM[f.f]?f:null};
+function fbkTip(f){const from=MONM[f.f].n;return f.w==='丹'?`${ITEMS[f.it]?ITEMS[f.it].n:'疗伤丹'}用尽（保留数之外），从${from}退回来打${MONM[f.to].n}`:`连败${from}三次，退回来打${MONM[f.to].n}`}
+function fight(id){S.fbk=null;if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
 S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 /* 令符用完：退出秘境，回到进来之前做的事 */
 function dgLeave(d){const b=S.dgBack;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id)}else start(b.id)}force=true}
@@ -970,11 +973,11 @@ function ccDefFight(){const I=S.ccInv;if(!I||S.ccDef)return;if(selfMarch()){log(
 /* 本图的一类（轻松）妖兽；本身就是一类或找不到则返回 null */
 function easyMon(m){if(m.cls!==2)return null;const mp=MAPS.find(x=>x.mons.includes(m.id));return mp?mp.mons.map(id=>MONM[id]).find(x=>x.cls===1)||null:null}
 /* 打二类妖兽时设置了自动服的回复丹却已用尽：退回本图一类（丹补上不自动切回） */
-function pillOutRetreat(m){if(m.cls!==2||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const pm=easyMon(m);if(!pm)return false;S.act.id=pm.id;C.flId=null;if(!gains)log(`${ITEMS[S.food].n}用尽，退回去打${pm.n}`,'warn');return true}
+function pillOutRetreat(m){if(m.cls!==2||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const pm=easyMon(m);if(!pm)return false;S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'丹',it:S.food,t:S.time};if(!gains)log(`${ITEMS[S.food].n}用尽，退回去打${pm.n}`,'warn');return true}
 /* 野外普通妖兽战败：疗伤 20 秒后继续；同一目标连败 3 次，退回本图的一类妖兽（连败计数在 C 上，不进存档） */
 function defeatWild(m){if(m.boss||m.war||m.jz||m.qy||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id)return false;
 if(C.flId!==m.id){C.flId=m.id;C.fl=0}C.fl++;C.mon=null;C.fresh=1;C.ov=0;C.heal=20;litNote('def');S.hp=1;S.mp=Math.min(S.mp,maxMp());dirty=true;force=true;
-if(C.fl>=3){const pm=easyMon(m);C.fl=0;if(pm){S.act.id=pm.id;C.flId=null;if(!gains)log(`连败三次，退回去打${pm.n}`,'warn')}else{C.heal=0;S.hp=maxHp();if(!gains)log(`连败三次，${m.n}已是这里最轻松的妖兽，只好停手`,'warn');stop();return true}}else if(!gains)log(`你被${m.n}重创，疗伤 20 秒后再战`,'warn');return true}
+if(C.fl>=3){const pm=easyMon(m);C.fl=0;if(pm){S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'败',t:S.time};if(!gains)log(`连败三次，退回去打${pm.n}`,'warn')}else{C.heal=0;S.hp=maxHp();if(!gains)log(`连败三次，${m.n}已是这里最轻松的妖兽，只好停手`,'warn');stop();return true}}else if(!gains)log(`你被${m.n}重创，疗伤 20 秒后再战`,'warn');return true}
 /* 丹药服用规则：阈值、保留颗数、回灵丹只在首领战用 */
 const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null)p.hp=40;if(p.mp==null)p.mp=30;if(p.hk==null)p.hk=0;if(p.mk==null)p.mk=0;if(p.mb==null)p.mb=false;if(p.sw==null)p.sw=50;return p};
 const mpFoodOk=()=>{const f=S.mpFood,p=potC();return !!(f&&ITEMS[f]&&ITEMS[f].mp&&(S.bank[f]||0)>p.mk&&(!p.mb||(C.mon&&C.mon.boss)))};
@@ -1203,7 +1206,7 @@ function tribClose(){const T=TRB;TRB=null;if(T&&T.ok&&T.okHtml){FX.push({k:'bt'}
 function breakthrough(){tribStart()}
 /* 突破成功的共同收尾，返回成功弹窗内容 */
 function finishBreak(usePill,extra,noFx,tier){if(usePill)S.st.pill=1;const next=REALMS[S.bt+1],bi=S.bt;
-S.bt++;let gx=jieGrant(bi,tier||0);if(S.bt===3&&!S.pups.some(p=>p.kind==='yy')){S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});gx+='<p>元婴可离体：多了一个<b>元婴分身</b>，可替你修炼体、炼法、神识（不超过本体修炼等级，修炼页里派工）。</p>'}if(S.bt===4)gx+='<p>化神之后，可于修炼页参悟一条大道（法则），随修为精进逐层领悟。化神大圆满后还要渡圆满劫，渡过才能轮回。</p>';S.dun=0;capLogged=false;S.hp=maxHp();S.mp=maxMp();
+S.bt++;let gx=jieGrant(bi,tier||0);if(S.bt===3&&!S.pups.some(p=>p.kind==='yy')){S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});gx+='<p>元婴可离体：多了一个<b>元婴分身</b>，可替你修炼体、炼法、神识（不超过本体修炼等级，在右栏「同时在做」里派工）。</p>'}if(S.bt===4)gx+='<p>化神之后，可于修炼页参悟一条大道（法则），随修为精进逐层领悟。化神大圆满后还要渡圆满劫，渡过才能轮回。</p>';S.dun=0;capLogged=false;S.hp=maxHp();S.mp=maxMp();
 if(S.bt===3){if(S.demon)S.meta.mo=true;else S.meta.zheng=true}
 const okHtml=(`<h3>渡劫成功</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p></p><div class="unl"><span>${sysIcon('combat')}新地图「${MAPS[S.bt].n}」</span><span>${sysIcon('zs')}法术栏位 +1（共 ${spellSlots()} 格）</span>${S.bt===2?`<span>${sysIcon('dao')}大道雏形</span>`:''}${S.bt===4?`<span>${sysIcon('kui')}身外化身配方</span>`:''}</div>${(()=>{const ks=Object.keys(GATE).filter(k=>GATE[k]===S.bt);return ks.length?`<ul class="unl2">${ks.map(k=>`<li>${sysIcon(k)}<b>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])}</b><span>${SYSLINE[k]||''}</span></li>`).join('')}</ul>`:''})()}${gx}`);
 log(`突破成功，晋入${next.n}！`,'good');if(S.law&&lawPts()>0&&!gains)log(`${LAWM[S.law].n}领悟第 ${lawPts()} 层`,'good');if(!noFx)FX.push({k:'bt'});recalc();checkDao();return okHtml}
