@@ -33,7 +33,7 @@ ledSnap();render();fast();
 (function(){const lv=S.meta.lastVer||((S.meta.lives>1||L('cult')>1)?'0.46.1':null);S.meta.lastVer=VERSION;if(!lv||lv===VERSION||!S.root.length)return;const list=[];for(const c of CHANGELOG){if(c[0]===lv)break;list.push(c)}if(!list.length)return;
 const show=(n=0)=>{if(!$('#modal').hidden&&n<40){setTimeout(()=>show(n+1),500);return}modal(`<h3>本次更新 · v${VERSION}</h3><p class="tool">上次玩的是 v${lv}，之后有这些变化（旧存档可以直接继续）：</p><div class="wnew">${list.slice(0,8).map(c=>`<h4>v${c[0]} <span class="tool">${c[1]}</span></h4><ul class="tl">${c[2].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</div>${list.length>8?`<p class="tool">更早的 ${list.length-8} 个版本在玉简里查看。</p>`:''}`)};setTimeout(show,800)})();
 /* v0.89 功法改造：老存档读档时说明一次 */
-(function(){if(S.meta.gfNote||!S.root.length||!S.gf.length)return;S.meta.gfNote=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal('<h3>功法改造</h3><p>功法不再需要运转，学会即永久生效。熟练会随斩妖、修炼、技艺自动增长，同类加成有上限，详见「功法」页。</p>')};setTimeout(show,1500)})();
+(function(){if(S.meta.gfNote||!S.root.length||!S.gf.length)return;S.meta.gfNote=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal('<h3>功法改造</h3><p>功法不再需要运转，学会即永久生效。熟练会随斩妖、修炼、技艺自动增长，同类加成有上限，详见「功法」页。魔修的吞噬与吸血现在是入魔后自带的。</p>')};setTimeout(show,1500)})();
 /* 悬停说明：替换浏览器自带的 title 提示，用游戏自己的样式显示 */
 (function(){const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);let cur=null,lp=null;
 const take=el=>{if(el.hasAttribute&&el.hasAttribute('title')){el.dataset.tip=el.getAttribute('title');el.removeAttribute('title')}const t=el.querySelector&&el.querySelector(':scope>title');if(t){el.dataset.tip=t.textContent;t.remove()}return el.dataset&&el.dataset.tip};
