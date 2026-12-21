@@ -54,3 +54,6 @@ setInterval(()=>{if(cur&&!cur.isConnected)hide()},250)})();
 /* 场景：收起状态、减少动画、滚动时缩小 */
 document.body.classList.toggle('stcol',!!S.meta.stc);document.body.classList.toggle('rm',!!S.meta.rm);
 {let mini=false;addEventListener('scroll',()=>{const m=mini?scrollY>40:scrollY>260;if(m!==mini){mini=m;document.body.classList.toggle('stmini',m)}},{passive:true})}
+
+/* v0.91 老存档读档送的令符：说明一次 */
+(function(){const G=S.lfGift;if(!G||G.shown)return;G.shown=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal(`<h3>秘境令符</h3><p>从这一版起，进一趟秘境（打到宝箱为止）要耗一张同阶的秘境令符，没有令符进不去；令符在制符页制作，配方要用到斩妖、采集、布阵和制符，可以交给傀儡或弟子代工，不能买卖。</p><p>作为补偿，已按你当前的境界送了你 <b>${G.n} 张${ITEMS[G.k].n}</b>。秘境宝箱里的灵石和普通掉落也相应提高了，算上做令符的时间，刷秘境的收益是同阶野外的两倍半左右。</p>`)};setTimeout(show,1200)})();
