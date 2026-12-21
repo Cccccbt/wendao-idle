@@ -8,7 +8,7 @@ const TESTMODE=(()=>{try{return localStorage.getItem('wendao-mode')==='test'}cat
 const KEY=TESTMODE?'wendao-test-v5':'wendao-full-v5';let TSPD=1,NOSAVE=false;
 const PSPD=2.4;
 
-function freshMeta(){return {guide:{i:0,off:false,done:false},lives:1,daoxin:0,perks:{},zheng:false,mo:false,relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
+function freshMeta(){return {guide:{i:0,off:true,done:true},seen:{},help:{},lit:{},lives:1,daoxin:0,perks:{},zheng:false,mo:false,relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
 function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,sv:VERSION,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
@@ -334,7 +334,7 @@ if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W){const q=LAYERXP[9]/(GFHOUR*3600)*a.t*mstM();if(a.sk==='cult')gfGrow('cult',q);gfGrow(a.sk,q)}
 checkInsight(a.sk);
-if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;dfGain(a,2,W);gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;dfGain(a,1,W);
+if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;litNote('burn',a.id);dfGain(a,2,W);gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;dfGain(a,1,W);
 if(Math.random()<.25)add('yaozha',1)}
 let got=null;const dbl=!a.zbao&&Math.random()<(B['dbl_'+a.sk]||0)?2:1;
 if(a.out)for(const o in a.out){const more=a.sk==='alch'&&Math.random()<dfE(a).more?1:0;add(o,a.out[o]*dbl+more);if(more&&!W&&!gains)FX.push({k:'txt',who:'p',v:'多出一炉',c:'#f2d36b'});got=o}
@@ -504,7 +504,7 @@ function harvestAll(){syncPlots();S.farm.forEach((p,i)=>{const s=p.seed;if(harve
 
 /* ---------- 战斗 ---------- */
 const C={mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,fuT:0,ov:0,fresh:1,capS:-1,stA:0,rfA:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,sh:0,dmgBy:{},taken:0,resp:.5,pAt:0,mAt:0,sumT:0,lastEl:null,cyc:0,heal:0,fl:0,flId:null};
-function elMult(el,m){if(!el||el==='魂')return 1;let x=1+(B['el_'+el]||0);if(KE[el]===m.el)x*=1.3;else if(KE[m.el]===el)x*=.8;if(hasEl(el))x*=1+RTB*(B.elx?2:1);
+function elMult(el,m){if(!el||el==='魂')return 1;let x=1+(B['el_'+el]||0);if(KE[el]===m.el){x*=1.3;litKe(m,'五行克制')}else if(KE[m.el]===el){x*=.8;litKe(m,'被克制')}if(hasEl(el))x*=1+RTB*(B.elx?2:1);
 const af=S.dgRun?DGS.find(d=>d.id===S.dgRun.id).afx:[];if(af.includes('huomai')){if(el==='火')x*=1.3;if(el==='水')x*=.8}return x}
 function curMon(){if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);const list=[...d.list];if(S.dgRun.hidden)list.splice(list.length-1,0,'__hidden');const id=list[S.dgRun.i];return id==='__hidden'?null:MONM[id]}return MONM[S.act.id]}
 /* 首领不在寻常斩妖之列：本地妖兽斩满 BOSSN 只才会现身 */
@@ -851,7 +851,7 @@ function easyMon(m){if(m.cls!==2)return null;const mp=MAPS.find(x=>x.mons.includ
 function pillOutRetreat(m){if(m.cls!==2||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const pm=easyMon(m);if(!pm)return false;S.act.id=pm.id;C.flId=null;if(!gains)log(`${ITEMS[S.food].n}用尽，退回去打${pm.n}`,'warn');return true}
 /* 野外普通妖兽战败：疗伤 20 秒后继续；同一目标连败 3 次，退回本图的一类妖兽（连败计数在 C 上，不进存档） */
 function defeatWild(m){if(m.boss||m.war||m.jz||m.qy||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id)return false;
-if(C.flId!==m.id){C.flId=m.id;C.fl=0}C.fl++;C.mon=null;C.fresh=1;C.ov=0;C.heal=20;S.hp=1;S.mp=Math.min(S.mp,maxMp());dirty=true;force=true;
+if(C.flId!==m.id){C.flId=m.id;C.fl=0}C.fl++;C.mon=null;C.fresh=1;C.ov=0;C.heal=20;litNote('def');S.hp=1;S.mp=Math.min(S.mp,maxMp());dirty=true;force=true;
 if(C.fl>=3){const pm=easyMon(m);C.fl=0;if(pm){S.act.id=pm.id;C.flId=null;if(!gains)log(`连败三次，退回去打${pm.n}`,'warn')}else{C.heal=0;S.hp=maxHp();if(!gains)log(`连败三次，${m.n}已是这里最轻松的妖兽，只好停手`,'warn');stop();return true}}else if(!gains)log(`你被${m.n}重创，疗伤 20 秒后再战`,'warn');return true}
 /* 丹药服用规则：阈值、保留颗数、回灵丹只在首领战用 */
 const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null)p.hp=40;if(p.mp==null)p.mp=30;if(p.hk==null)p.hk=0;if(p.mk==null)p.mk=0;if(p.mb==null)p.mb=false;if(p.sw==null)p.sw=50;return p};
@@ -866,7 +866,7 @@ function bossRec(m,win){if(!m||!(m.boss||m.yw)||m.war||m.jz||m.qy||m.cc||m.ccb||
 function win(m){bossRec(m,1);const _g0=growPre(m);mstatRec(m);C.fl=0;C.ov=!m.boss&&C.mhp<0?-C.mhp:0;S.meta.st.kills++;whKill(m);if(m.boss&&!m.war&&!m.jz&&!m.qy)zzRoll(null,.05,20,`斩${m.n}，得其镇压之印`,[ZZM.ta]);if(B.kw_devour)S.hp=Math.min(maxHp(),S.hp+maxHp()*.05*B.kw_devour);if(MAPS[3]&&MAPS[3].mons.includes(m.id))gwAwk('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(1),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(gains)gains.gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0)+resB(m).drop)){if(add(id,q)){got.push(ITEMS[id].n+(q>1?'×'+q:''));S.loot.it[id]=(S.loot.it[id]||0)+q;if(!gains)FX.push({k:'item',id})}}});
-if(m.id==='shanxiao'&&S.bt<1&&S.meta.guide&&!S.meta.guide.off&&(S.bank.yd1||0)+(S.st.acts.x2||0)<3){add('yd1',1);if(!gains)log('得一阶妖丹（新手保底）','good')}
+if(m.id==='shanxiao'&&S.bt<1&&(S.bank.yd1||0)+(S.st.acts.x2||0)<3){add('yd1',1);if(!gains)log('得一阶妖丹（新手保底）','good')}
 if(m.gd){const pk='yb:'+m.gd[0];S.pity=S.pity||{};S.pity[pk]=(S.pity[pk]||0)+1;if(Math.random()<m.gd[1]*(1+(B.drop||0))||S.pity[pk]>=Math.ceil(3/m.gd[1])){S.pity[pk]=0;dropYb(m.gd[0],m)}}spDrop(m);const first=!S.kills[m.id];growWin(m,first,_g0);S.kills[m.id]=(S.kills[m.id]||0)+1;S.st.kills++;resKill(m);qyWin(m);qlPt('jian',1);if(KEYDROP[m.id]){const [k,p,why]=KEYDROP[m.id];if(!has(k)){S.pity=S.pity||{};S.pity[k]=(S.pity[k]||0)+1;if(Math.random()<p||S.pity[k]>=Math.ceil(2.5/p)){S.pity[k]=0;add(k,1);log(`${why}！秘境「${DGS.find(d=>d.key===k).n}」已出现在秘境列表`,'good');force=true}}}S.meta.codex.mons[m.id]=1;
 if(C.lastEl&&C.lastEl!=='魂')S.st.elKills[C.lastEl]=(S.st.elKills[C.lastEl]||0)+1;
 addSha(m.boss?5:.5);
@@ -1081,7 +1081,7 @@ function breakthrough(){tribStart()}
 function finishBreak(usePill,extra,noFx,tier){if(usePill)S.st.pill=1;const next=REALMS[S.bt+1],bi=S.bt;
 S.bt++;let gx=jieGrant(bi,tier||0);if(S.bt===3&&!S.pups.some(p=>p.kind==='yy')){S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});gx+='<p>元婴可离体：多了一个<b>元婴分身</b>，能同时去做另一件事（修炼页里派工）。</p>'}if(S.bt===4)gx+='<p>化神之后，可于修炼页参悟一条大道（法则），随修为精进逐层领悟。化神大圆满后还要渡圆满劫，渡过才能轮回。</p>';S.dun=0;capLogged=false;S.hp=maxHp();S.mp=maxMp();
 if(S.bt===3){if(S.demon)S.meta.mo=true;else S.meta.zheng=true}
-const okHtml=(`<h3>渡劫成功</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p></p><div class="unl"><span>${sysIcon('combat')}新地图「${MAPS[S.bt].n}」</span><span>${sysIcon('zs')}法术栏位 +1（共 ${spellSlots()} 格）</span>${Object.keys(GATE).filter(k=>GATE[k]===S.bt).map(k=>`<span>${sysIcon(k)}${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])}</span>`).join('')}${S.bt===2?`<span>${sysIcon('dao')}大道雏形</span>`:''}${S.bt===4?`<span>${sysIcon('kui')}身外化身配方</span>`:''}</div>${gx}`);
+const okHtml=(`<h3>渡劫成功</h3>${extra}<p>你踏入了 <b>${next.n}</b> 境界！伤害 ×${rm().toFixed(1)}，气血上限 +100。</p><p></p><div class="unl"><span>${sysIcon('combat')}新地图「${MAPS[S.bt].n}」</span><span>${sysIcon('zs')}法术栏位 +1（共 ${spellSlots()} 格）</span>${S.bt===2?`<span>${sysIcon('dao')}大道雏形</span>`:''}${S.bt===4?`<span>${sysIcon('kui')}身外化身配方</span>`:''}</div>${(()=>{const ks=Object.keys(GATE).filter(k=>GATE[k]===S.bt);return ks.length?`<ul class="unl2">${ks.map(k=>`<li>${sysIcon(k)}<b>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])}</b><span>${SYSLINE[k]||''}</span></li>`).join('')}</ul>`:''})()}${gx}`);
 log(`突破成功，晋入${next.n}！`,'good');if(S.law&&lawPts()>0&&!gains)log(`${LAWM[S.law].n}领悟第 ${lawPts()} 层`,'good');if(!noFx)FX.push({k:'bt'});recalc();checkDao();return okHtml}
 
 
