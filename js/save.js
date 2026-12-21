@@ -81,6 +81,12 @@ const MIGS=[
   if(vis&&(!allow||allow.has(k))){M.seen[k]=1;M.help[k]=1}}
  if(!midG||(g.i||0)>=1){M.lit.ke=M.lit.def=M.lit.burn=M.lit.sha=1}
  M.guide={i:99,off:true,done:true}}],
+['0.101.0',(S,note)=>{/* 灵根根骨密令：本世道号正好是密令的，补记进天机录和本世的「由哪条密令定下」，不补发任何东西；仍带着定向灵根的，退 120 道心（只补不拿） */
+ const M=S.meta=S.meta||{};if(M.tjV!=null)return;M.tjV=1;
+ const pk=M.perks=M.perks||{};if(pk.dinggen){pk.dinggen=0;M.daoxin=(M.daoxin||0)+120;note('定向灵根已取消，退回 120 道心。想定灵根，测灵时写对道号即可。')}
+ const t=S.daohao,sec=t&&Object.prototype.hasOwnProperty.call(SECRET,t)?SECRET[t]:null;
+ if(sec&&!sec.ni){const mi=S.mi=S.mi||{r:'',g:'',rn:'',gn:''};let used=false;if(sec.root&&((S.tested||0)&1)){mi.r=t;used=true}if(sec.gu&&((S.tested||0)&2)){mi.g=t;used=true}
+  if(used){M.tj=M.tj||{};if(!M.tj[t])M.tj[t]={l:M.lives||1,n:1}}}}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -122,6 +128,7 @@ const MIGNOTE=[
 ['0.99.0',o=>(o.bt||0)>=2,'聚灵阵多了第四、五档；自建宗门后宗门页多了「供养」下拉（默认都是关，不影响你现在的东西）。'],
 ['0.100.0',o=>!!(o.meta&&o.meta.guide&&!o.meta.guide.off&&(o.meta.guide.i||0)<15&&(o.bt||0)<1),'新手引导已取消，所有炼气期系统直接开放；还没看过的系统在左栏带光点，悬停有说明。',1],
 ['0.100.0',()=>true,'新手引导和各境界的道途清单改为左栏光点、悬停说明和玉简里的「修行指南」；没有「下一步」提示了。'],
+['0.101.0',()=>true,'测灵碑道号新增一批天机密令（整句道号一致才生效，每世可用、免费，只定灵根的系和根骨的门）；根骨由密令定下后不能重验；玉简修行指南末尾新增「天机录」。',0],
 ['0.99.0',()=>true,'人界圆满的「全部功法」不含魔道功法（按 58 部算）；净化魔种的 20 道心改为选定时即刻入账；坊市常驻货补齐破境丹用料（梧桐木、雷击木、灵晶）。'],
 ];
 
