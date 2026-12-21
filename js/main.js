@@ -1,4 +1,6 @@
 /* ===================== 启动与主循环 ===================== */
+/* 读档失败（见 save.js）：只弹保护窗口，不再往下启动，免得用空白新档覆盖原存档 */
+if(LOADFAIL){failUI();throw new Error('存档保护：读档失败，已停止启动')}
 recalc();checkSpells();syncPlots();
 if(!S.orders.length)genOrders();
 while(S.sect.q.length<3)S.sect.q.push(genQuest());
@@ -29,15 +31,9 @@ saveT+=dt;if(saveT>5){saveT=0;save()}
 addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 ledSnap();render();fast();
-/* 更新后第一次进来：弹出这期间的更新内容 */
-(function(){const lv=S.meta.lastVer||((S.meta.lives>1||L('cult')>1)?'0.46.1':null);S.meta.lastVer=VERSION;if(!lv||lv===VERSION||!S.root.length)return;const list=[];for(const c of CHANGELOG){if(c[0]===lv)break;list.push(c)}if(!list.length)return;
+/* 更新后第一次进来：老存档弹「变更说明」（只列和这份存档有关的条目，见 save.js），没有的话弹这期间的更新日志 */
+(function(){const lv=S.meta.lastVer||((S.meta.lives>1||L('cult')>1)?'0.46.1':null);S.meta.lastVer=VERSION;{const N=S.meta.migNote;if(N&&!N.shown&&S.root.length){N.shown=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal(noteHtml(N))};setTimeout(show,800);return}}if(!lv||lv===VERSION||!S.root.length)return;const list=[];for(const c of CHANGELOG){if(c[0]===lv)break;list.push(c)}if(!list.length)return;
 const show=(n=0)=>{if(!$('#modal').hidden&&n<40){setTimeout(()=>show(n+1),500);return}modal(`<h3>本次更新 · v${VERSION}</h3><p class="tool">上次玩的是 v${lv}，之后有这些变化（旧存档可以直接继续）：</p><div class="wnew">${list.slice(0,8).map(c=>`<h4>v${c[0]} <span class="tool">${c[1]}</span></h4><ul class="tl">${c[2].map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}</div>${list.length>8?`<p class="tool">更早的 ${list.length-8} 个版本在玉简里查看。</p>`:''}`)};setTimeout(show,800)})();
-/* v0.90 突破与劫：老存档读档时说明一次（品阶补记、旧品阶加成作废、道心补偿） */
-(function(){const M=S.jieMig;if(!M||M.shown||!M.bt)return;M.shown=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal(`<h3>突破与劫</h3><p>五次突破现在都要渡劫（筑基、金丹为小劫，化神圆满后还有圆满劫，渡过才能轮回）。渡劫前可选三档，品阶只看渡过的那一档，根基评分取消。</p><p>你已突破的 ${M.bt>=4?4:M.bt} 个境界按第一档补记品阶：${[0,1,2,3].filter(i=>jieT(i)!=null).map(i=>JIE[i].names[jieT(i)]).join('、')}。原来按根基分得的品阶加成作废。</p>${M.c?`<p>作为补偿，按原来的品阶一次性发给你 <b>${M.c} 道心</b>：${M.rows.filter(r=>r[1]).map(r=>`${r[0]} ${r[1]}`).join('、')}。</p>`:'<p>原来的品阶都是最低一级，没有道心补偿。</p>'}<p class="tool">修为获取从这一版起在筑基、金丹、元婴、化神分别除以 ${CULTK.slice(1).join('、')}，已有修为不扣。</p>`)};setTimeout(show,1200)})();
-/* v0.95 轮回：退还作废的道心天赋，说明一次 */
-(function(){const M=S.meta.lhMig;if(!M||M.shown)return;M.shown=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal(`<h3>轮回改动</h3><p>前世传承改为只影响下一世的培养进度，不再改变测灵结果。「灵根改良」「定向灵根」作废，已买的按原价退还 <b>${M.c} 道心</b>：${M.rows.map(r=>`${r[0]} ${r[1]}`).join('、')}。</p><p>新的前世传承（灵根传承、根骨传承、体质传承）在轮回页购买，轮回时三选一。功法现在全部跨世保留。</p>`)};setTimeout(show,1800)})();
-/* v0.89 功法改造：老存档读档时说明一次 */
-(function(){if(S.meta.gfNote||!S.root.length||!S.gf.length)return;S.meta.gfNote=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal('<h3>功法改造</h3><p>功法不再需要运转，学会即永久生效。熟练会随斩妖、修炼、技艺自动增长，同类加成有上限，详见「功法」页。魔修的吞噬与吸血现在是入魔后自带的。</p>')};setTimeout(show,1500)})();
 /* 悬停说明：替换浏览器自带的 title 提示，用游戏自己的样式显示 */
 (function(){const tip=document.createElement('div');tip.id='tip';tip.hidden=true;document.body.appendChild(tip);let cur=null,lp=null;
 const mxy={x:0,y:0};document.addEventListener('mousemove',e=>{mxy.x=e.clientX;mxy.y=e.clientY},{passive:true});
@@ -58,5 +54,3 @@ setInterval(()=>{if(cur&&!cur.isConnected){const e=document.elementFromPoint(mxy
 document.body.classList.toggle('stcol',!!S.meta.stc);document.body.classList.toggle('rm',!!S.meta.rm);
 {let mini=false;addEventListener('scroll',()=>{const m=mini?scrollY>40:scrollY>260;if(m!==mini){mini=m;document.body.classList.toggle('stmini',m)}},{passive:true})}
 
-/* v0.91 老存档读档送的令符：说明一次 */
-(function(){const G=S.lfGift;if(!G||G.shown)return;G.shown=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal(`<h3>秘境令符</h3><p>从这一版起，进一趟秘境（打到宝箱为止）要耗一张同阶的秘境令符，没有令符进不去；令符在制符页制作，配方要用到斩妖、采集、布阵和制符，可以交给傀儡或弟子代工，不能买卖。</p><p>作为补偿，已按你当前的境界送了你 <b>${G.n} 张${ITEMS[G.k].n}</b>。秘境宝箱里的灵石和普通掉落也相应提高了，算上做令符的时间，刷秘境的收益是同阶野外的两倍半左右。</p>`)};setTimeout(show,1200)})();
