@@ -489,7 +489,7 @@ const bossC=mp=>{S.bossC=S.bossC||{};const k=mpK(mp);if(S.bossC[k]==null)S.bossC
 const bossOk=mp=>bossC(mp)>=BOSSN;
 function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;bossC(mp);S.bossC[mpK(mp)]=0;const nm=mp.mons[mp.mons.length-1];S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（先去斩${MONM[nm].n}）`,'warn');force=true}
 function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.act.id=mp.boss;S.bossLoop=null;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
-function fight(id){if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
+function fight(id){if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
 S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 /* 令符用完：退出秘境，回到进来之前做的事 */
 function dgLeave(d){const b=S.dgBack;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id)}else start(b.id)}force=true}
@@ -552,9 +552,9 @@ const zhuanMul=m=>{if(!m)return 1;const n=S.spells.slice(0,spellSlots()).filter(
 const wsOf=m=>(C.ws||{})[m]||0;
 const wuPow=()=>(10+wAtk()*2+fistAtk()*(eqG('weapon')?1:2))*(1+L('ti')*.03)*rmP(false)*wuP();
 function wuStack(men,m,d,crit){C.ws=C.ws||{拳:0,掌:0,腿:0,剑:0};const W=C.ws,n=1+WUEXTRA;
- if(men==='拳'){if(C.burn>0){const e=Math.round(meleeMax()*.15*(1+WUK.burnLk*W.拳));C.mhp-=e;C.fd['联动']=(C.fd['联动']||0)+e;ft('引燃 '+fmt(e),'#ff8a3a')}
+ if(men==='拳'){if(C.burn>0){const e=mDir(Math.round(meleeMax()*.15*(1+WUK.burnLk*W.拳)*ywLk()));C.mhp-=e;C.fd['联动']=(C.fd['联动']||0)+e;ft('引燃 '+fmt(e),'#ff8a3a')}
   W.拳=Math.min(5,W.拳+n);if(W.拳>=5){const e=Math.round(d*WUK.beng);W.拳=0;C.mhp-=e;C.fd['崩解']=(C.fd['崩解']||0)+e;S.st.beng=(S.st.beng||0)+1;ft('崩解 '+fmt(e),'#e8b06a')}}
- else if(men==='掌'){W.掌=Math.min(5,W.掌+n);if(C.sh>0){const e=Math.round(C.sh*WUK.shLk);C.mhp-=e;C.fd['联动']=(C.fd['联动']||0)+e;ft('罡劲 '+fmt(e),'#d9b07a')}}
+ else if(men==='掌'){W.掌=Math.min(5,W.掌+n);if(C.sh>0){const e=mDir(Math.round(C.sh*WUK.shLk*ywLk()));C.mhp-=e;C.fd['联动']=(C.fd['联动']||0)+e;ft('罡劲 '+fmt(e),'#d9b07a')}}
  else if(men==='腿'){if((C.downImm||0)<=0){W.腿=Math.min(5,W.腿+n);if(W.腿>=5){W.腿=0;C.down=WUK.down*(m.boss?.5:1);C.downImm=WUK.downImm+C.down;S.st.down=(S.st.down||0)+1;if(C.bm&&C.bm.cast)bossBreak('（倒地）');ft('倒地','#e8c56a')}}}
  else if(men==='剑'){W.剑=Math.min(5,W.剑+n+(C.poison>0?1:0))}
  if(crit){const cap=5+(B.shockCap||0);C.shock=Math.min(cap,(C.shock||0)+1)}
@@ -581,7 +581,7 @@ if(!gains){if(!fa&&b.fx!=='sword')C.pAt=performance.now();if(b.fx)FX.push({k:'sp
 const ft=(v,c)=>{if(!gains)FX.push({k:'txt',who:'m',v,c})};
 function resetC(){Object.assign(C,{ws:{拳:0,掌:0,腿:0,剑:0},down:0,downImm:0,jieshi:0,lastMen:null,wuT:{},yqCd:0,zyB:0,zyBurst:false,fd:{},ft:0,fuT:0,ov:0,fresh:1,capS:-1,stA:0,rfA:0,zy:0,dodgeT:0,mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,dmgBy:{},taken:0,resp:.5,sumT:0,heal:0,fl:0,flId:null})}
 /* 法宝威压：高阶妖兽与首领有护体罡气、凶威，法宝阶位不够就破不开、扛不住 */
-const monTier=m=>{if(!m||m.war||m.jz)return 0;const i=MAPS.findIndex(x=>x.mons.includes(m.id)||x.boss===m.id);if(i<0)return 0;return m.boss?i+1:Math.max(0,i-1)};
+const monTier=m=>{if(!m||m.war||m.jz)return 0;if(m.yw)return m.ywMap+1;const i=MAPS.findIndex(x=>x.mons.includes(m.id)||x.boss===m.id);if(i<0)return 0;return m.boss?i+1:Math.max(0,i-1)};
 const gTier=sl=>{const g=eqG(sl);return g?GEAR[g.b].tier+(S.benming===g.u?.5:0):sl==='weapon'?bodyIdx():0};/* 空手：肉身即兵器，阶位 = 炼体关数 */
 function gearPen(m){const t=monTier(m),dw=Math.max(0,t-gTier('weapon')),da=Math.max(0,t-gTier('armor')),bo=m&&m.boss;return {dw,da,out:dw?Math.pow(bo?.7:.75,dw):1,inn:1+da*(bo?.5:.25)}}
 function hitMon(d,src,kw){
@@ -589,21 +589,22 @@ const m=C.mon;if(!m||d<=0)return 0;d*=gearPen(m).out;
 kw={...(kw||{})};
 if(C.bm){if(C.bm.ar){d*=1-.1*C.bm.ar;if(kw.pierce&&Math.random()<Math.min(1,kw.pierce+.2)){C.bm.ar--;ft('骨甲碎','#d8c8a8')}}if(C.bm.sh>0)d*=.3}
 /* 联动 · 碎冰：武技打在冰封的敌人身上，冰碎重创 */
-if(C.frozen>0&&HITSP&&HITSP.k==='wu'){d*=1.6;S.st.suibing=(S.st.suibing||0)+1;C.frozen=0;C.ccImm=m.boss?3:2;ft('碎冰','#bfe8ff')}
+if(C.frozen>0&&HITSP&&HITSP.k==='wu'){d*=1.6*ywLk();S.st.suibing=(S.st.suibing||0)+1;C.frozen=0;C.ccImm=m.boss?3:2;ft('碎冰','#bfe8ff')}
 /* 联动 · 毒蚀：木系法术每层毒 +6% */
 if(HITSP&&HITSP.el==='木'&&C.poison)d*=1+.06*C.poison;
 /* 联动 · 引爆：高阶火法引爆全部灼烧，每层 +40% */
 if(HITSP&&HITSP.det&&C.burn){d*=1+.4*C.burn;ft('引爆×'+C.burn,'#ff8a3a');C.burn=0;S.st.det=(S.st.det||0)+1}
 if(Math.random()<(kw.crit||0)+(B.crit||0)+(C.shock||0)*.04+aff('crit')+gSum('crit')){d*=1.8+(B.critDmg||0);C.crits=(C.crits||0)+1;C.wc=1;kw.__c=1}
 if(S.demon&&shaR()>=.5)d*=1+(B.demonDmg||0);
-{const W=C.ws||{};if(HITMEN&&W.拳)d*=1+WUK.zhen*W.拳;if(W.掌)d*=1+WUK.pojia*W.掌*(HITSP&&HITSP.k==='fa'&&HITSP.el==='金'?2:1)}
+{const W=C.ws||{};if(HITMEN&&W.拳)d*=1+WUK.zhen*W.拳;if(W.掌){const jl=HITSP&&HITSP.k==='fa'&&HITSP.el==='金';d*=(1+WUK.pojia*W.掌*(jl?2:1))*(jl?ywLk():1)}}
 d*=1+(B.dmg||0)+(m.boss?(B.bossDmg||0):(B.mobDmg||0))+resB(m).dmg;
 if(S.dgRun&&S.demon&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('yinsha'))d*=1.2;
 const th=kw.thunder||0;if(th&&Math.random()<th){{const cap=5+(B.shockCap||0);if((C.shock||0)===cap-1)S.st.shock5=(S.st.shock5||0)+1;C.shock=Math.min(cap,(C.shock||0)+1)}let e=d*.4*(C.frozen>0?2:1);if(S.dgRun&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('leiyu'))e*=1.5;d+=e}
 d=Math.round(d);
 if(kw.pierce)d=Math.round(d*(1+.25*kw.pierce));if(C.msh>0){const sh=d*(1-Math.min(1,kw.pierce||0)*.7),a=Math.min(C.msh,sh);C.msh-=a;d-=Math.round(a)}
+if(C.yw){const r=ywHit(d,src);if(r<0)return -r-1;d=r}
 if(C.bm&&C.bm.cast){C.bm.cast.d+=d;if(C.bm.cast.d>=m.hp*.06)bossBreak()}C.mhp-=d;if(d>0){if(HITMEN)wuStack(HITMEN,m,d,kw.__c);else if(HITSP&&HITSP.k==='fa')C.zy=Math.min(zyMax(),(C.zy||0)+WUK.zyHit)}C.dmgBy[src]=(C.dmgBy[src]||0)+d+1;{const cat=HITCAT||({ti:'普攻',fa:'法术',shen:'法术',fu:'符箓',yushou:'灵兽',kui:'战傀'})[src]||'其他';C.fd[cat]=(C.fd[cat]||0)+d;const MS=S.meta.st;if(d>MS.maxHit)MS.maxHit=Math.round(d);MS.dmg+=d}
-if(kw.burn&&Math.random()<Math.min(1,kw.burn)){{const bc=5+(B.burnCap||0);C.burn=Math.min(bc,C.burn+Math.max(1,Math.floor(kw.burn)));if(C.burn>=bc){const e=Math.round(meleeMax()*.3*bc*4);C.mhp-=e;C.burn=0;if(!gains)FX.push({k:'txt',who:'m',v:'灼爆 '+e,c:'#ff8a3a'})}}}
+if(kw.burn&&Math.random()<Math.min(1,kw.burn)){{const bc=5+(B.burnCap||0);C.burn=Math.min(bc,C.burn+Math.max(1,Math.floor(kw.burn)));if(C.burn>=bc){const e=mDir(Math.round(meleeMax()*.3*bc*4));C.mhp-=e;C.burn=0;if(!gains)FX.push({k:'txt',who:'m',v:'灼爆 '+e,c:'#ff8a3a'})}}}
 if(kw.poison&&Math.random()<Math.min(1,kw.poison)){const pc=10+(B.poisonCap||0);if(C.poison===pc-1)S.st.pois10=(S.st.pois10||0)+1;C.poison=Math.min(pc,C.poison+1)}
 const fz=(kw.freeze||0)+(S.dgRun&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('hantan')?.1:0);
 if(C.bm&&C.bm.cast&&((fz&&Math.random()<fz)||(kw.stun&&Math.random()<kw.stun)))bossBreak('（控制）');const ccOk=C.frozen<=0&&C.stun<=0&&(C.ccImm||0)<=0,ccM=m.boss?.5:1;if(C.down>0&&HITSP&&HITSP.el==='水'&&C.frozen<=0){C.frozen=1.5*ccM;C.ccN=(C.ccN||0)+1;ft('冰封','#bfe8ff')}else{const stP=(kw.stun||0)+(HITSP&&HITSP.el==='土'&&kw.stun?WUK.stunLk*wsOf('掌'):0);kw.stun=stP}if(ccOk&&fz&&Math.random()<fz){C.frozen=1.5*ccM;C.ccN=(C.ccN||0)+1}else if(ccOk&&kw.stun&&Math.random()<kw.stun){C.stun=1*ccM;C.ccN=(C.ccN||0)+1}
@@ -622,7 +623,7 @@ if(S.dgRun&&!m){dgHiddenChest();return}
 if(m&&pillOutRetreat(m))m=curMon();
 /* 妖兽身上的状态每只都清；出手计时、招式冷却、战意、灵兽战傀与攻击符计时在普通妖兽之间保留（出手不清零），
    换目标、战败、首领出场才清零；首领开场带五成战意。打死普通妖兽溢出的伤害（余劲）带到下一只普通妖兽，首领不吃 */
-C.mon=m;C.ws={拳:0,掌:0,腿:0,剑:0};C.down=0;C.downImm=0;C.bm={t:0,ar:(BOSSM[m.id]&&BOSSM[m.id].ar0)||0,sh:0,cast:null,ph:1,nc:0,ns:0};C.pburn=0;C.pfz=0;C.chill=0;C.shock=0;C.chain=0;C.lastSp=null;C.wxT={};C.wxCd=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.mt=0;C.burn=0;C.poison=0;C.frozen=0;C.stun=0;C.ccImm=0;C.dmgBy={};C.taken=0;C.sumT=0;
+C.mon=m;C.yw=m.yw?{sh:0,hun:[],bl:0,bt:0,ts:0,tl:0,th:0,rage:false,lk:0}:null;C.ws={拳:0,掌:0,腿:0,剑:0};C.down=0;C.downImm=0;C.bm={t:0,ar:(BOSSM[m.id]&&BOSSM[m.id].ar0)||0,sh:0,cast:null,ph:1,nc:0,ns:0};C.pburn=0;C.pfz=0;C.chill=0;C.shock=0;C.chain=0;C.lastSp=null;C.wxT={};C.wxCd=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.mt=0;C.burn=0;C.poison=0;C.frozen=0;C.stun=0;C.ccImm=0;C.dmgBy={};C.taken=0;C.sumT=0;
 if(m.boss||C.fresh){C.pt=0;C.spt=[0,0,0,0];C.zy=0;C.bt={};C.kt=0;C.fuT=0;C.jieshi=0;C.lastMen=null;C.wuT={};C.yqCd=0;C.zyB=0;C.zyBurst=false}C.fresh=0;
 if(m.boss){C.zy=zyMax()*.5;C.ov=0}else if(C.ov>0){C.mhp-=C.ov;C.ov=0}
 dirty=true}return}
@@ -632,7 +633,8 @@ if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Mat
 if(!C.jq&&(S.mpStrat||'jq')==='jq'){const mc=Math.min(minSpCost(),bsCost(curBs())||Infinity);if(isFinite(mc)&&S.mp<mc&&!mpFoodOk()){C.jq=true;S.st.jq=(S.st.jq||0)+1;if(!gains)FX.push({k:'txt',who:'p',v:'聚气',c:'#7fb8f0'})}}
 if(C.jq){S.mp=Math.min(mpx,S.mp+dt*mpx*.08);if(S.mp>=mpx*.6||(S.mpFood&&has(S.mpFood)))C.jq=false}
 // 持续伤害
-if(C.pfz>0)C.pfz-=dt;C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;if(C.pburn>0){C.pburn--;const e=Math.round(m.atk*.4*(1-redT()));S.hp=Math.max(1,S.hp-e);C.taken+=e}const base=meleeMax()*.15;if(C.burn){const d=Math.round(base*C.burn*(1+WUK.burnLk*wsOf('拳')));C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=Math.round(base*.6*C.poison*(1+WUK.poisLk*wsOf('剑')));C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
+if(C.pfz>0)C.pfz-=dt;C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;if(C.pburn>0){C.pburn--;const e=Math.round(m.atk*.4*(1-redT()));S.hp=Math.max(1,S.hp-e);C.taken+=e}const base=meleeMax()*.15;if(C.burn){const d=mDir(Math.round(base*C.burn*(1+WUK.burnLk*wsOf('拳'))*(wsOf('拳')?ywLk():1)));C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=mDir(Math.round(base*.6*C.poison*(1+WUK.poisLk*wsOf('剑'))*(wsOf('剑')?ywLk():1)));C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
+if(C.yw&&ywTick(m,dt))return;
 if(C.mhp<=0){win(m);return}
 // 基础战法
 {const b=curBs();C.bsCur=b.id;if(!C.jq&&!(C.pfz>0))C.pt+=dt;const iv=bsIv(b)/(b.ty==='wu'&&(C.zy||0)>=zyMax()*.8?1+WUK.zy80:1);if(C.pt>=iv){C.pt-=iv;doBasic(b,m);if(C.mhp<=0){win(m);return}}}
@@ -689,17 +691,57 @@ const ev=L('cult')+aDef()*1.5+S.bt*10+(B.eva||0)+10,ch=clamp((m.atk+10)/(m.atk+1
 const fb=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time);
 if(fb.length&&Math.random()<.3){const b=pick(fb);if(Math.random()<ch){const d=Math.max(1,Math.round(rnd(1,m.atk)*mult*.8));b.hp-=d;if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}return}
 let d=0;if(Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12);C.jieshi=Math.min(5,(C.jieshi||0)+1);if(C.dodgeT>0)gwAwk('木');if(C.dodgeT>0&&C.mon){const c=hitMon(meleeMax()/rm()*rmP(false)*.8*guMen('身法'),'ti',meleeKw());if(!gains)FX.push({k:'txt',v:'反击 -'+c,c:'#ffe07a'})}}
-if(Math.random()<ch){C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(rnd(1,m.atk)*mult*gearPen(m).inn*(1-redT())*(1-resB(m).red))-Math.floor(aDef()*.4));
+if(Math.random()<ch){C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(rnd(1,m.atk)*mult*ywAtkM()*gearPen(m).inn*(1-redT())*(1-resB(m).red))-Math.floor(aDef()*.4));
 if(C.sh<=0&&S.fuD&&has(S.fuD)){const it=ITEMS[S.fuD];fuUse(S.fuD);C.sh=Math.round(it.pw*(1+L('fu')*.02)*(1+(B.fu||0)))}
 if(C.sh>0){const a=Math.min(C.sh,d);C.sh-=a;d=Math.round(d-a)}
-/* 首领单次伤害（含蓄力大招、感电追加）最多打掉气血上限 60%，狂暴阶段不限 */const bcap=m.boss&&!(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage)?Math.round(maxHp()*.6):Infinity;d=Math.min(d,bcap);
-S.hp-=d;C.taken+=d;
+/* 首领单次伤害（含蓄力大招、感电追加）最多打掉气血上限 60%，狂暴阶段不限 */const bcap=m.boss&&!(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage)&&!(C.yw&&C.yw.rage)?Math.round(maxHp()*.6):Infinity;d=Math.min(d,bcap);
+S.hp-=d;C.taken+=d;if(d>0&&C.yw)ywBite(m);
 /* 妖兽技能 */const mk=m.kw||{};if(d>0){if(mk.burn&&Math.random()<.3)C.pburn=3;if(mk.thunder&&Math.random()<.3){const e=Math.min(Math.round(d*.3),bcap-d);S.hp-=e;C.taken+=e}if((mk.freeze||mk.stun)&&Math.random()<Math.min(.3,(mk.freeze||0)+(mk.stun||0))&&!(C.pfz>0)){C.pfz=1;ft('你被'+(mk.freeze?'冰封':'震魂'),'#bfe8ff')}if(mk.steal&&C.mon)C.mhp=Math.min(m.hp,C.mhp+d*mk.steal*3)}
 const rf=(B.kw_reflect||0)+aff('reflect');if(rf&&d>0)hitMon(d*rf*(C.sh>0?1.5:1)*3,'ti',{})}
 if(!gains){C.mAt=performance.now();FX.push({k:'dmg',who:'p',v:d,tag})}
 if(S.hp<maxHp()*potC().hp/100)eat();if(S.mp<maxMp()*potC().mp/100)drinkMp();
 if(S.hp>0&&S.retreat&&S.hp/maxHp()<S.retreat){log(`气血低于 ${Math.round(S.retreat*100)}%，自动撤离。${S.dgRun?'这趟秘境到此为止，已得的东西都在。':''}`,'warn');stop();return}
 if(S.hp<=0&&m.war){S.hp=Math.round(maxHp()*.3);log(`你被${m.n}重创`,'warn');warOut(true);stop();return}if(S.hp<=0){if(defeatWild(m))return;S.hp=maxHp();log(`你被${m.n}重创，遁回洞府疗伤。${S.dgRun?'这一趟秘境到此为止，已得的东西都在。':''}`,'warn');stop()}}
+/* ---------- 妖王（规格 09A）：第四类妖兽，每图一只；一次挑战耗一份引子，打完（胜负）即停，离线不打 ---------- */
+const ywOf=id=>YW.find(y=>y.id===id);
+const ywCur=()=>C.yw&&C.mon&&C.mon.yw?ywOf(C.mon.id):null;
+const ywBoss=y=>MONM[MAPS[y.map].boss];
+const ywOpen=y=>(S.kills[MAPS[y.map].boss]||0)>=YWOPEN;
+const ywWins=()=>YW.filter(y=>(S.kills[y.id]||0)>0).length;
+const ywLk=()=>{const y=ywCur();if(!y||!y.mech.link)return 1;C.yw.lk++;return y.mech.link};
+const ywZhen=()=>S.zc.some(z=>{const b=(ITEMS[z.id]||{}).zb||{};return !!(b.red||b.eva)});
+function ywWhy(y){const mp=MAPS[y.map];if(S.bt<mp.req)return `需${REALMS[mp.req].n}境界`;if(!ywOpen(y))return `${ywBoss(y).n}本世已斩 ${S.kills[mp.boss]||0}/${YWOPEN} 次`;
+for(const [id,n] of y.yin)if(!has(id,n))return `引子不够：${ITEMS[id].n} ${fmt(S.bank[id]||0)}/${n}`;if(S.gold<YWYIN[y.map])return `引子不够：灵石 ${fmt(S.gold)}/${fmt(YWYIN[y.map])}`;return ''}
+function ywFight(id){const y=ywOf(id);if(!y)return;if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}
+if(S.act&&S.act.sk==='combat'&&S.act.id===id){stop();return}
+const w=ywWhy(y);if(w){log(`${y.n}：${w}`,'warn');return}
+y.yin.forEach(([k,n])=>add(k,-n));S.gold-=YWYIN[y.map];S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id};S.dgRun=null;S.dgBack=null;resetC();S.hp=maxHp();S.mp=maxMp();log(`献上引子，${y.n}现身！`,'warn');force=true}
+function ywWin(m){const y=ywOf(m.id);if(!y)return;const n=S.kills[m.id]||0,mp=MAPS[y.map];S.yw=S.yw||{};
+if(n===1){const got=[];if(!S.gf.includes(y.gf)){learnGf(y.gf,`斩${y.n}，悟得《${GFM[y.gf].n}》`);got.push(`《${GFM[y.gf].n}》`)}if(!has(y.pu)){add(y.pu,1);got.push(ITEMS[y.pu].n)}
+ if(S.bt<=mp.req){S.meta.daoxin+=YWDX[y.map];S.meta.ywT=S.meta.ywT||{};S.meta.ywT[y.i]=1;got.push(`道心 ${YWDX[y.map]}（同阶首通，记入图鉴）`)}
+ log(`首斩${y.n}！得 ${got.join('、')}`,'good');if(!gains)FX.push({k:'insight',t:`斩 ${y.n}`})}
+else{const by='by_'+mp.boss,got=[];add(by,3);got.push(`${ITEMS[by].n} ×3`);if(n%3===0){add(y.sui,1);got.push(ITEMS[y.sui].n)}log(`斩${y.n}（第 ${n} 次），得 ${got.join('、')}`,'good')}
+S.meta.codex.mons[m.id]=1;force=true}
+function ywHurt(e,tag,c){e=Math.round(e);if(C.sh>0){const a=Math.min(C.sh,e);C.sh-=a;e-=Math.round(a)}if(e<=0)return false;S.hp-=e;C.taken+=e;if(!gains)FX.push({k:'dmg',who:'p',v:e,tag});
+if(S.hp<maxHp()*potC().hp/100)eat();if(S.hp<=0){S.hp=maxHp();log(`你被${C.mon.n}${tag?'的'+tag:''}重创，遁回洞府疗伤。引子已经耗掉了`,'warn');stop();return true}return false}
+/* 每帧：狂暴、流血、水盾、落雷、分魂。返回 true 表示战斗已结束 */
+function ywTick(m,dt){const Y=C.yw,y=ywOf(m.id);if(!Y||!y)return false;const M=y.mech,t=C.ft||0;
+if(!Y.rage&&t>=y.rage){Y.rage=true;ft('狂暴','#ff4a4a');if(!gains)log(`${y.n}狂暴了，攻击 ×3！`,'warn')}
+if(M.bleed&&Y.bl>0){Y.bt+=dt;if(Y.bt>=1){Y.bt-=1;if(ywHurt(maxHp()*M.bleed*Y.bl,'流血'))return true}}
+if(M.shield){Y.ts+=dt;if(Y.ts>=M.shEvery){Y.ts-=M.shEvery;Y.sh+=m.hp*M.shield;ft('水盾','#7fb8f0')}}
+if(M.bolt){Y.tl+=dt;if(Y.tl>=M.boltEvery){Y.tl-=M.boltEvery;ft('落雷','#ffe07a');if(ywHurt(maxHp()*M.bolt*(ywZhen()?1-M.zhenCut:1),'落雷'))return true}}
+if(M.hun){Y.th+=dt;if(Y.th>=M.hunEvery){Y.th-=M.hunEvery;for(let k=0;k<M.hunN;k++)Y.hun.push(m.hp*M.hun);ft('分魂 ×'+M.hunN,'#c890ff')}}
+return false}
+/* 打在妖王身上的一击：分魂吸走灵兽战傀的伤害、有分魂时本体减伤、水盾先挡（攻击符打盾 ×3）。返回 <0 表示这一击打在分魂上（值 = -(伤害+1)） */
+function ywHit(d,src){const Y=C.yw,y=ywOf(C.mon.id);if(!Y||!y)return d;const M=y.mech;
+if(Y.hun.length){if(src==='yushou'||src==='kui'){const e=d*(M.hunK||1);Y.hun[0]-=e;if(Y.hun[0]<=0){Y.hun.shift();ft('分魂散','#c890ff')}C.fd['分魂']=(C.fd['分魂']||0)+e;return -Math.round(e)-1}d=d*(1-M.hunCut)}
+if(Y.sh>0){const k=src==='fu'?M.fuK:1,e=d*k,a=Math.min(Y.sh,e);Y.sh-=a;d=(e-a)/k;if(Y.sh<=0){Y.sh=0;ft('水盾破','#7fb8f0')}}
+return Math.round(d)}
+/* 不经 hitMon 的直接伤害（持续伤害、引燃、罡劲、灼爆）也吃水盾与分魂减伤 */
+function mDir(e){if(!C.yw)return e;const r=ywHit(e,'dot');return r<0?0:r}
+const ywAtkM=()=>{const Y=C.yw;if(!Y)return 1;const y=ywCur();return (Y.rage?3:1)*(y&&y.mech.shield&&Y.sh>0?1+y.mech.shAtk:1)};
+function ywBite(m){const Y=C.yw,y=ywOf(m.id);if(Y&&y&&y.mech.bleed&&Y.bl<y.mech.bleedMax){Y.bl++;Y.bt=Math.min(Y.bt,.99)}}
+function ywPill(){const Y=C.yw,y=ywCur();if(Y&&y&&y.mech.bleed&&Y.bl>0){Y.bl=Math.max(0,Y.bl-y.mech.pillClr);ft('止血','#7fcf7a')}}
 /* 本图的一类（轻松）妖兽；本身就是一类或找不到则返回 null */
 function easyMon(m){if(m.cls!==2)return null;const mp=MAPS.find(x=>x.mons.includes(m.id));return mp?mp.mons.map(id=>MONM[id]).find(x=>x.cls===1)||null:null}
 /* 打二类妖兽时设置了自动服的回复丹却已用尽：退回本图一类（丹补上不自动切回） */
@@ -716,7 +758,7 @@ function drinkMp(){const f=S.mpFood;if(!mpFoodOk())return;if((C.mpdT||0)>S.time)
 const MSTAT={};let LASTWIN=0,PILLN=0;
 function mstatRec(m){if(gains||m.boss||!m.cls)return;const dt=S.time-LASTWIN;LASTWIN=S.time;const pn=PILLN;PILLN=0;if(dt<=0||dt>60)return;const a=MSTAT[m.id]=MSTAT[m.id]||[];a.push([dt,pn]);if(a.length>20)a.shift()}
 const mstat=id=>{const a=MSTAT[id];if(!a||!a.length)return null;const t=a.reduce((x,y)=>x+y[0],0),p=a.reduce((x,y)=>x+y[1],0);return{sec:t/a.length,ph:p/t*3600}};
-function eat(){const f=S.food;if(f&&(S.bank[f]||0)>potC().hk){add(f,-1);PILLN++;S.st.pill=1;S.hp=Math.min(maxHp(),S.hp+ITEMS[f].heal);if(ITEMS[f].demon)addSha(5);if(!gains)FX.push({k:'heal'})}}
+function eat(){const f=S.food;if(f&&(S.bank[f]||0)>potC().hk){add(f,-1);PILLN++;ywPill();S.st.pill=1;S.hp=Math.min(maxHp(),S.hp+ITEMS[f].heal);if(ITEMS[f].demon)addSha(5);if(!gains)FX.push({k:'heal'})}}
 function win(m){const _g0=growPre(m);mstatRec(m);C.fl=0;C.ov=!m.boss&&C.mhp<0?-C.mhp:0;S.meta.st.kills++;whKill(m);if(m.boss&&!m.war&&!m.jz&&!m.qy)zzRoll(null,.05,20,`斩${m.n}，得其镇压之印`,[ZZM.ta]);if(B.kw_devour)S.hp=Math.min(maxHp(),S.hp+maxHp()*.05*B.kw_devour);if(MAPS[3]&&MAPS[3].mons.includes(m.id))gwAwk('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(1),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(gains)gains.gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0)+resB(m).drop)){if(add(id,q)){got.push(ITEMS[id].n+(q>1?'×'+q:''));S.loot.it[id]=(S.loot.it[id]||0)+q;if(!gains)FX.push({k:'item',id})}}});
@@ -735,10 +777,10 @@ if(S.tame&&!m.boss&&has('fu_yushou')&&S.beasts.length<beastCap()){add('fu_yushou
 // 宗门任务
 // 顿悟
 if((m.boss&&first)||S.hp<maxHp()*.15){if(Math.random()<.1){if(S.xp.cult>=cultCap()){S.dun=Math.min(.2,S.dun+.05);log(`生死之间，你忽有所悟，瓶颈松动（渡劫雷威 -${pct(S.dun)}）`,'good')}else{gainXp('cult',m.xp*2);log('战中顿悟，修为大涨！','good')}}}
-if(!gains&&!m.war)log(`斩杀${m.n}，得灵石 ${g}${got.length?'、'+got.join('、'):''}`,got.length?'good':'');
+if(!gains&&!m.war&&!m.yw)log(`斩杀${m.n}，得灵石 ${g}${got.length?'、'+got.join('、'):''}`,got.length?'good':'');
 if(m.boss&&first)force=true;
 if(m.id==='sect_rival'||m.id==='zongzhu'){becomeLeader(m.id==='zongzhu'?'cuan':'ji');stop();return}
-if(m.jz){C.mon=null;if(!gains)FX.push({k:'kill'});jzWin(m);return}if(m.war){C.mon=null;C.resp=1.2;dirty=true;if(!gains)FX.push({k:'kill'});warKill(m);return}
+if(m.yw){C.mon=null;if(!gains)FX.push({k:'kill'});ywWin(m);stop();return}if(m.jz){C.mon=null;if(!gains)FX.push({k:'kill'});jzWin(m);return}if(m.war){C.mon=null;C.resp=1.2;dirty=true;if(!gains)FX.push({k:'kill'});warKill(m);return}
 if(!gains)FX.push({k:'kill'});
 demonEvents();if(m.boss&&!m.war&&!m.jz&&!['sect_rival','zongzhu'].includes(m.id))bossKill(m);else if(!m.boss)bossCount(m);
 if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);S.dgRun.i++;const len=d.list.length+(S.dgRun.hidden?1:0);let lfOut=false;if(S.dgRun.i>=len){dgChest(d);S.dgRun.i=0;S.dgRun.hidden=L('shen')>=d.hidden?.shen;const lf='lf'+(d.req+1);if(has(lf))add(lf,-1);else lfOut=true}if(lfOut){C.mon=null;dirty=true;dgLeave(d);return}const nm=curMon();if(nm)S.act.id=nm.id}
@@ -1328,6 +1370,7 @@ function buyPerk(id){const p=PERKS.find(x=>x.id===id),l=S.meta.perks[id]||0;if(l
 
 /* ---------- 离线 ---------- */
 function offline(sec,show){
+if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].yw){log('闭关期间不挑战妖王，已撤离','warn');stop()}
 sec=Math.min(sec,8*3600+(B.offline||0)*3600);
 gains={items:{},xp:{},gold:0};
 const what=!S.act?'静养':S.act.sk==='combat'?(S.dgRun?'闯荡'+DGS.find(d=>d.id===S.dgRun.id).n:'斩妖'):(ALLACT[S.act.id].n||SK[S.act.sk].n);
