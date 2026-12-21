@@ -213,3 +213,5 @@
 ## 连续奇遇与主题秘境（v0.68）
 - 奇缘 QYC（data.js）：sk/lv/p 触发（complete 里 qyRoll，带保底），steps 类型 need（条件+按钮）/cost（耗材按钮）/fight（专属对手 qy_guard、qy_xinmo，MON.qy 不进图鉴研究）/wait（秒）/cnt（计数差）。状态 S.qy[id]={s,t0,b0,done}，加成累进 S.qyB（recalc SRC「奇缘」），历世次数 S.meta.qy。qyCheck 在 checkAch 里推进 wait/cnt。UI：每页顶部 qyPanel，图鉴「奇缘」。
 - 主题秘境：DGS 带 theme/key，持有钥匙物品 k_* 才出现，不上世界地图，不计 dgall。KEYDROP：雷鹰→雷泽令，炎龙→龙族遗骨（保底）。
+
+- v0.99.0 灵石新去处：聚灵阵 S.lsz 0-5（LSZK 1/3/7/12/20，加成 4/8/12/15/18%，第四档静室≥9、第五档另需元婴），灵石不够一小时量时 lszDown 降档；宗门供养 S.meta.town.gy 0-3（GYM 产出 ×1.2/1.4/1.7、GYD 守宗 +10/20/35%、GYE 弟子代工 +5/10/15%，每小时耗灵石 GYC），gyPay 每个结算周期先扣库银再扣宗主灵石，不够降档；加成产出用 t.gyc 存零头，长期恰好是倍数。
