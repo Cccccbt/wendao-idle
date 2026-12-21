@@ -14,7 +14,7 @@ const tpP=(t,cls)=>t?`<p class="ttp ${cls||''}">${t}</p>`:'';
 const NAVD={combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'镇守一方的妖王，每只考一个系统。',sect:'本宗、诸宗传承与自建宗门。',dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',bank:'所有材料、丹药与符箓。',gear:'法宝与装备。',shop:'坊市买卖。'};
 
 /* 左栏一行：等级与上限、上限何时提高、离下一级多远、现在给的加成、下一个解锁 */
-TIPS.nav=k=>{const h=navTip(k);if(!(S.meta.seen||{})[k]){(S.meta.seen=S.meta.seen||{})[k]=1;dirty=true}return h};
+TIPS.nav=k=>{if(!gAllow(k)){const e=NAV.find(x=>x[0]===k);return tpH((e&&e[1])||(SK[k]&&SK[k].n)||k,'未开放')+tpP(gLockTip(k),'bad')+(SYSLINE[k]?tpP(SYSLINE[k]):'')}const h=navTip(k);if(!(S.meta.seen||{})[k]){(S.meta.seen=S.meta.seen||{})[k]=1;dirty=true}return h};
 function navTip(k){const fresh=!(S.meta.seen||{})[k],ln=SYSLINE[k]?tpP(SYSLINE[k],fresh?'new':''):'';
  if(!SK[k]){const d=NAVD[k];const e=NAV.find(x=>x[0]===k);return d?tpH(e?e[1]:k)+ln+tpP(d):'';}
  if(!gateOk(k))return tpH(SK[k].n)+tpP(`要到${REALMS[GATE[k]].n}才能修习`,'bad');

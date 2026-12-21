@@ -747,7 +747,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.jiesel){S.jieSel=+t.value;tribModal()}});
 const CHOPEN=new Set([CHANGELOG[0][0]]);let CHALL=false;
 function chlHtml(){const row=([v,d,xs])=>{const hd=xs[0].split(/[：。]/)[0].slice(0,26),o=CHOPEN.has(v);return `<li class="chr"><button class="chb" data-chv="${v}" aria-expanded="${o}"><b>v${v}</b><small>${d}</small><span class="chh">${hd}</span><i>${o?'▾':'▸'}</i></button><ul class="tl chx"${o?'':' hidden'}>${xs.map(x=>`<li>${x}</li>`).join('')}</ul></li>`};const N=5;return `<ul class="tl chl">${CHANGELOG.slice(0,N).map(row).join('')}</ul>${CHANGELOG.length>N?`<button class="btn chm" data-chall="1">${CHALL?'收起早期版本':`展开早期版本（${CHANGELOG.length-N} 个）`}</button>${CHALL?`<ul class="tl chl">${CHANGELOG.slice(N).map(row).join('')}</ul>`:''}`:''}`}
-function vOpt(){return `${TESTMODE?`<div class="fig"><h3>测试模式</h3><p>正在测试模式中。测试存档和正式存档分开。</p><div class="acts"><button class="btn pri" data-x="tquit">退出测试模式</button></div></div>`:''}<div class="sh"><button class="big yjk" data-yj="1" aria-label="玉简">${icon('slip','#7fd0b8')}</button><div><h2>玉简</h2><p>进度每 5 秒自动保存在这个浏览器里。换设备时，复制存档码过去导入即可。</p></div></div><div class="ctrl"><span><b>减少动画</b> 关掉飘字、粒子、闪光和天气，场景只保留基本动作。</span><button class="btn ${S.meta.rm?'pri':''}" data-rmt="1">${S.meta.rm?'已开启':'开启'}</button></div><div class="ctrl"><span><b>修为圆满后</b> 妖丹、妖元丹这类耗材的修炼动作默认停下，免得白白吃光。开启后会继续炼化，只涨熟练度。</span><button class="btn ${S.meta.capGo?'pri':''}" data-capgo="1">${S.meta.capGo?'继续炼化':'自动停下'}</button></div><div class="ctrl"><span><b>场景</b> 点场景右上角的 ▴ 可以收起；往下滚动时场景会自动缩小。</span><button class="btn" data-stc="1">${S.meta.stc?'展开场景':'收起场景'}</button></div><div class="fig"><h3>版本 v${VERSION} <span class="tool">${VDATE}</span></h3>${chlHtml()}</div>
+function vOpt(){return `${TESTMODE?`<div class="fig"><h3>测试模式</h3><p>正在测试模式中。测试存档和正式存档分开。</p><div class="acts"><button class="btn pri" data-x="tquit">退出测试模式</button></div></div>`:''}<div class="sh"><button class="big yjk" data-yj="1" aria-label="玉简">${icon('slip','#7fd0b8')}</button><div><h2>玉简</h2><p>进度每 5 秒自动保存在这个浏览器里。换设备时，复制存档码过去导入即可。</p></div></div><div class="ctrl"><span><b>减少动画</b> 关掉飘字、粒子、闪光和天气，场景只保留基本动作。</span><button class="btn ${S.meta.rm?'pri':''}" data-rmt="1">${S.meta.rm?'已开启':'开启'}</button></div><div class="ctrl"><span><b>修为圆满后</b> 妖丹、妖元丹这类耗材的修炼动作默认停下，免得白白吃光。开启后会继续炼化，只涨熟练度。</span><button class="btn ${S.meta.capGo?'pri':''}" data-capgo="1">${S.meta.capGo?'继续炼化':'自动停下'}</button></div>${gOn()?'<div class="ctrl"><span><b>入门引导</b> 正在跟着炼气期引导走。跳过后所有系统直接开放，引导不再出现。</span><button class="btn" data-gskip="1">跳过入门</button></div>':''}<div class="ctrl"><span><b>场景</b> 点场景右上角的 ▴ 可以收起；往下滚动时场景会自动缩小。</span><button class="btn" data-stc="1">${S.meta.stc?'展开场景':'收起场景'}</button></div><div class="fig"><h3>版本 v${VERSION} <span class="tool">${VDATE}</span></h3>${chlHtml()}</div>
 ${guideSec()}<div class="fig"><h3>导出</h3><textarea id="exp" readonly></textarea><div><button class="btn pri" data-x="copy">复制存档码</button></div></div>
 <div class="fig"><h3>导入</h3><textarea id="imp" placeholder="粘贴存档码"></textarea><div class="acts"><button class="btn pri" data-x="load">读取存档</button><button class="btn" data-x="reset">彻底重来（连轮回也清空）</button></div></div>${vSave()}`}
 
@@ -809,22 +809,60 @@ const VIEWS={ach:vAch,zs:vZs,test:vTest,combat:vCombat,dg:vDg,yw:vYw,sect:vSect,
 const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀、战阵、本命法宝。',farm:'灵田：种下灵种，定时收获灵草。',fu:'制符：画符箓，战斗与渡劫都用得上。',yushou:'御兽：收服与培养灵兽，陪你出战或干活。',sect:'宗门：六大宗门任选其一，接任务、换宝物、一路做到宗主。',dong:'洞府：开辟自己的洞府，建静室、丹房、灵泉。',zhen:'布阵：炼制阵盘，生活阵加经验，战阵助斗法。',dg:'秘境：一层层闯关，尽头有首领和宝箱。',dao:'道果：满足条件凝结道果，装配后永久加成。',kui:'傀儡术：炼制傀儡替你干活或出战。'};
 /* 只显示本境界能解锁的系统 */
 const navVis=k=>k==='yw'?MAPS.some(mp=>(S.kills[mp.boss]||0)>0)||ywWins()>0:gateOk(k)&&!(SK[k]&&SK[k].req&&S.bt<SK[k].req);
+/* ---------- 炼气期新手引导（规格 20：v0.100 删掉的 15 步硬引导，修好毛病后恢复） ---------- */
+const GA=id=>S.st.acts[id]||0;
+const GUIDE=[
+['cult','踏上仙途','在「修炼」开始「静坐吐纳」。挂着它，修为会自己涨。',()=>[GA('x1'),10],'次'],
+['herb','寻凝露草','去「寻灵草」寻凝露草 8 株：炼 3 颗回春丹要 6 株，多备 2 株。',()=>[GA('h1'),8],'株'],
+['wood','取青竹','「取灵木」取青竹 12 根：炼丹、炼赤铜锭、打青锋剑都要用。',()=>[GA('w1'),12],'根'],
+['alch','炼回春丹','「炼丹」用 2 株凝露草加 1 根青竹炼一颗。炸炉不算，缺料回去再采。',()=>[(S.st.ok||{}).a1||0,3],'颗'],
+['combat','第一次斩妖','打开「斩妖」，点青岚山，挑一只山魈开打。',()=>[S.meta.st.kills,1],'只'],
+['combat','斩妖十只','继续斩山魈，收集一阶妖丹。下面的「斗法配置」能换招式、装备和丹药。',()=>[S.meta.st.kills,10],'只'],
+['cult','修炼到 5 级','回「修炼」静坐吐纳到 5 级。斩妖本身不涨修为。',()=>[L('cult'),5],'级'],
+['cult','炼化妖丹','「炼化一阶妖丹」比静坐快得多，每次耗 1 颗妖丹。',()=>[GA('x2'),3],'次'],
+['mine','掘赤铜','「掘灵矿」掘赤铜矿 10 块，炼一块赤铜锭要 2 块。',()=>[GA('m1'),10],'块'],
+['forge','炼器到 3 级','「炼器」用赤铜矿加青竹炼赤铜锭，练到 3 级才能打法宝。',()=>[L('forge'),3],'级'],
+['forge','打一把青锋剑','用 2 块赤铜锭加 2 根青竹，打造青锋剑。',()=>[S.gear.length,1],'件'],
+['combat','穿上法宝','斩妖页「斗法配置」里点人形上的飞剑格，选青锋剑穿上。',()=>[SLOTS.some(sl=>S.eq[sl])?1:0,1],'件'],
+['ti','打熬肉身','「炼体」涨气血和减伤，以后渡劫全靠它。',()=>[L('ti'),5],'级'],
+['zs','看看招式','招式越用越熟，九层圆满会进阶。打开「招式」页看看。',()=>[S.view==='zs'||Object.values(S.shm).some(x=>x>=MOVEXP[1])?1:0,1],''],
+['cult','排个挂机队列','给「炼化一阶妖丹」点右上角 ⏱，设次数后加入队列；再给「静坐吐纳」也排一项。',()=>[Math.min(2,S.queue.length+(S.goal?1:0)),2],'项']];
+const GFREE=['opt','bank','gear','shop','ach','codex','ledger','test'];
+const HG=()=>S.meta.hg||(S.meta.hg={i:99,off:true,done:true});
+function gOn(){const g=S.meta.hg;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<1&&!TESTMODE&&S.root.length)}
+function gAllow(k){if(!gOn()||GFREE.includes(k))return true;return GUIDE.slice(0,S.meta.hg.i+1).some(st=>st[0]===k)}
+/* 锁住的系统第几步开放（不在 15 步里的，入门后开放） */
+function gUnlockAt(k){const i=GUIDE.findIndex(st=>st[0]===k);return i<0?-1:i}
+function gLockTip(k){const i=gUnlockAt(k);return i<0?'完成入门引导后开放':`完成入门第 ${i+1} 步「${GUIDE[i][1]}」后开放`}
+const gDone=st=>{const [c,n]=st[3]();return c>=n};
+let GDOPEN=-1;
+function guideStep(){const g=S.meta.hg;if(!g||g.off||g.done&&g.i>=GUIDE.length)return null;if(!S.root.length)return g;if(S.bt>=1&&g.i<GUIDE.length)g.i=GUIDE.length;
+ const was=g.i;while(g.i<GUIDE.length&&gDone(GUIDE[g.i]))g.i++;
+ if(g.i!==was){dirty=force=true;GDOPEN=-1;if(g.i>=GUIDE.length&&S.bt<1&&!g.logged){g.logged=1;log('入门引导完成，各系统都已开放。','good')}}
+ return g}
+function guideBar(){const g=guideStep();if(!g||g.off||!S.root.length)return '';
+ if(g.i>=GUIDE.length){return g.done||S.bt>=1||S.meta.lives>1?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>恭喜，踏上仙途了</b><span class="gdc">修炼 ${L('cult')} / 20 级</span></div><p>修炼到 20 级大圆满，修炼页会出现「突破」。所有系统都已开放，可以自由探索；想查某个系统，看「玉简」里的修行指南。</p><div class="gda"><button class="chip" data-gdone="1">收起</button></div></div>`}
+ const [pg,t,d,f,u]=GUIDE[g.i],[c,n]=f(),open=GDOPEN===g.i;
+ return `<div class="gdb${open?' gdo':''}" data-gstep="${g.i}"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}<button class="gdsk" data-gskip="1">跳过入门</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}<button class="chip gdx" data-gdx="${g.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
+let GSHK=null;function gShakeApply(){if(!GSHK||performance.now()>GSHK.until){GSHK=null;return}const b=document.querySelector(`#navList [data-go="${GSHK.k}"]`);if(b)b.classList.add('shk');const gb=document.querySelector('.gdb');if(gb)gb.classList.add('shake')}
+function gShake(k){GSHK={k,until:performance.now()+450};dirty=force=true;render();setTimeout(()=>{if(GSHK&&performance.now()>=GSHK.until)GSHK=null},500)}
+function gSkip(){modal('<h3>跳过入门引导？</h3><p>跳过后所有系统直接开放，引导不再出现。</p>',()=>{const g=HG();g.i=GUIDE.length;g.off=true;g.done=true;log('已跳过入门引导，所有系统开放。','');force=dirty=true;save()},'跳过','取消')}
 const NEXTN=()=>S.bt<4?REALMS[S.bt+1].n:'';
 const SLOTHINT={food:'<p class="tool">去「炼丹」炼回春丹。<a href="#" data-go="alch">前往炼丹</a></p>',mpFood:'<p class="tool">炼丹 3 级可炼「回灵散」（凝露草 ×3）。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」，筑基后开放。</p>',fuD:'<p class="tool">护身符来自「制符」，筑基后开放。</p>',sp:'<p class="tool">法术和武技要先学会：秘籍可在坊市、宗门宝库、首领掉落中获得，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
 function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
-if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
+guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.hg.i][0];if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
 const v=S.view;(S.meta.seen=S.meta.seen||{})[v]=1;
 {const q=$('#qyb');if(q)q.hidden=true}/* 手机上的「最近去过」快捷栏 */{const rc=S.meta.rc=(S.meta.rc||[]).filter(x=>x!==v&&x!=='test');rc.unshift(v);rc.length=Math.min(rc.length,7);const nm=k=>SK[k]?SK[k].n:((NAV.find(x=>x[0]===k)||[])[1]||k),el=$('#rcnt');if(el)el.innerHTML=rc.length>1?'<em>最近</em>'+rc.map(k=>`<button class="${k===v?'on':''}" data-go="${k}">${sysIcon(k)}${nm(k)}</button>`).join(''):''}
 if(S.dead){$('#view').innerHTML=vRebirth();$('#stage').hidden=true}
-else{$('#stage').hidden=false;if(v!=='opt'||force){$('#above').innerHTML=evCard()+marchCard();$('#view').innerHTML=(!gateOk(v)?lockedView(v):(VIEWS[v]||(()=>vSkill(v)))());foldHeads($('#view'));if(v==='opt')$('#exp').value=enc()}}
+else{$('#stage').hidden=false;if(v!=='opt'||force){$('#above').innerHTML=evCard()+marchCard()+(v==='opt'?'':guideBar());$('#view').innerHTML=(!gateOk(v)?lockedView(v):(VIEWS[v]||(()=>vSkill(v)))());foldHeads($('#view'));if(v==='opt')$('#exp').value=enc()}}
 document.body.dataset.sg=v==='combat'||v==='dg'||v==='yw'?'b':SK[v]?'m':'s';
 {const tI=NAV.findIndex(x=>x[0]==='!'),NL=NAV.slice(0,tI),NT=NAV.slice(tI+1);
 $('#navList').innerHTML=NL.filter((e,i,A)=>{if(e[0]==='#'){let j=i+1;while(j<A.length&&A[j][0]!=='#'){if(navVis(A[j][0]))return true;j++}return false}return navVis(e[0])}).map(([k,n,ic])=>{if(k==='#')return `<h5>${n}</h5>`;
 const ywF=S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].yw,run=S.act&&(S.act.sk===k||(k==='dg'&&S.dgRun)||(k==='combat'&&S.act.sk==='combat'&&!S.dgRun&&!ywF)||(k==='yw'&&ywF)),lock=(SK[k]&&SK[k].req&&S.bt<SK[k].req)||!gateOk(k);
 const lab=n||SK[k].n,lv=!gateOk(k)?`<i class="lc">${REALMS[GATE[k]].n}</i>`:SK[k]?`${L(k)} <i class="lc">/ ${lvCap(k)}</i>`:k==='sect'&&inSect()?RANKS[S.sect.rank].n.slice(0,2):k==='dong'?(DONGG[S.dong.g]||''):k==='gf'?`${S.gf.length} 部`:k==='yw'?`已胜 ${ywWins()} / ${YW.length}`:'';
-const nw=!(S.meta.seen||{})[k];
-return `<button data-go="${k}" data-tipk="nav:${k}" class="${S.view===k?'on':''} ${run?'run':''} ${lock?'lk':''}">${ic?icon(ic,'#7fd0b8'):icon(SK[k].ic,SK[k].c)}<span>${lab}${nw?'<i class="nd" aria-label="新"></i>':''}</span><small>${lv}${run?' ●':''}</small></button>`}).join('');
+const gl=!gAllow(k),gd=gOn()&&GUIDE[S.meta.hg.i][0]===k&&S.view!==k,nw=!gl&&!gd&&!(S.meta.seen||{})[k];
+return `<button data-go="${k}" data-tipk="nav:${k}" class="${S.view===k?'on':''} ${run?'run':''} ${lock?'lk':''} ${gl?'glk':''} ${gd?'gd':''}">${ic?icon(ic,'#7fd0b8'):icon(SK[k].ic,SK[k].c)}<span>${lab}${gl?'<svg class="glki" viewBox="0 0 24 24" aria-label="未开放"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>':''}${nw?'<i class="nd" aria-label="新"></i>':''}</span><small>${lv}${run?' ●':''}</small></button>`}).join('');
 $('#navTools').innerHTML=NT.map(([k,n,ic])=>`<button data-go="${k}" class="${S.view===k?'on':''}" title="${n}" aria-label="${n}">${icon(ic,'#7fd0b8')}</button>`).join('')}
 {const k=S.view,ent=NAV.find(x=>x[0]===k),nm=ent?(ent[1]||SK[k]?.n||''):'',ic=ent&&ent[2]?icon(ent[2],'#7fd0b8'):SK[k]?icon(SK[k].ic,SK[k].c):'';$('#abTitle').innerHTML=`${ic}<span>${nm}</span>${SK[k]?`<small>${L(k)}/${lvCap(k)}</small>`:''}`;placeStat()}
 renderShell();
@@ -834,7 +872,7 @@ $('#age').innerHTML=`第 <b>${S.meta.lives}</b> 世`;
 $('#sha').hidden=S.sha<1;$('#sha').innerHTML=`煞 <b>${Math.round(shaR()*100)}%</b>`;
 const n=$('#now');if(!S.act)n.textContent='静候中';else if(S.act.sk==='combat')n.textContent=S.dgRun?`秘境：${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中 ${Math.ceil(C.heal)} 秒`:`斩妖：${MONM[S.act.id].n}`;else{const a=ALLACT[S.act.id];n.innerHTML=`${actName(a)} ${bar(0,'np')}`}
 if(!S.dead)stageSync();
-litApply();dirty=false;force=false}
+litApply();gShakeApply();dirty=false;force=false}
 /* 进度条逐帧推进：在两次逻辑 tick 之间按已过时间插值 */
 function smoothBars(now){const e=Math.min(.15,Math.max(0,(now-lastTickAt)/1000));
 const w=(id,p)=>{const el=document.getElementById(id);if(el)el.style.width=clamp(p*100,0,100)+'%'};
@@ -856,7 +894,7 @@ if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/CROPS[p.seed].t
 /* ---------- 交互 ---------- */
 document.addEventListener('click',e=>{
 const b=e.target.closest('button,a[data-go],g[data-cmap],g[data-go],g[data-stab],g[data-ttab],g[data-terr]');if(!b||b.disabled)return;const d=b.dataset;if(b.tagName==='A')e.preventDefault();
-if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;cTab='mon';window.scrollTo({top:$('#view').offsetTop-60})}else if(d.bankf){bankF=d.bankf;force=true}else if(d.actf){const [k,c]=d.actf.split(':');actF[k]=c;force=true}else if(d.go&&SK[d.go]&&!navVis(d.go)){log(`${SK[d.go].n}要到${REALMS[GATE[d.go]].n}才开放。`,'warn')}else if(d.go){closeDrawer();S.view=d.go;(S.meta.seen=S.meta.seen||{})[d.go]=1;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
+if(d.cmap!==undefined){S.cmap=+d.cmap<0?-1:+d.cmap;cTab='mon';window.scrollTo({top:$('#view').offsetTop-60})}else if(d.bankf){bankF=d.bankf;force=true}else if(d.actf){const [k,c]=d.actf.split(':');actF[k]=c;force=true}else if(d.go&&SK[d.go]&&!navVis(d.go)){log(`${SK[d.go].n}要到${REALMS[GATE[d.go]].n}才开放。`,'warn')}else if(d.go&&!gAllow(d.go)){closeDrawer();window.scrollTo({top:0});gShake(d.go)}else if(d.gdx!==undefined){GDOPEN=GDOPEN===+d.gdx?-1:+d.gdx;force=dirty=true}else if(d.gdone){HG().done=true;force=dirty=true}else if(d.gskip){gSkip();return}else if(d.go){closeDrawer();S.view=d.go;(S.meta.seen=S.meta.seen||{})[d.go]=1;window.scrollTo({top:0});if(d.go==='sect')while(S.sect.q.length<3)S.sect.q.push(genQuest())}
 else if(d.qhelp){qHelp();return}else if(d.logall){LOGALL=!LOGALL;force=true;dirty=true}else if(d.qyt){QYOPEN=!QYOPEN;force=dirty=true}else if(d.chv){const w=b.nextElementSibling;if(w){w.hidden=!w.hidden;if(w.hidden)CHOPEN.delete(d.chv);else CHOPEN.add(d.chv);b.setAttribute('aria-expanded',!w.hidden);b.querySelector('i').textContent=w.hidden?'▸':'▾'}return}else if(d.chall){CHALL=!CHALL;force=dirty=true}else if(d.shq){(S.meta.help=S.meta.help||{})[S.view]=1;document.querySelectorAll('.shq.lit').forEach(x=>x.classList.remove('lit'));const sh=b.closest('.sh'),w=sh&&sh.querySelector('.shx');if(w){w.hidden=!w.hidden;if(w.hidden)SHOPEN.delete(d.shq);else SHOPEN.add(d.shq);b.setAttribute('aria-expanded',!w.hidden)}return}
 else if(d.start){S.goal=null;start(d.start);setTimeout(ledRefresh,0)}else if(d.fight)fight(d.fight);else if(d.yw)ywFight(d.yw);else if(d.qtog){S.meta.qopen=!S.meta.qopen;force=true}else if(d.cs){cSec=d.cs;force=true}else if(d.stc){S.meta.stc=!S.meta.stc;document.body.classList.toggle('stcol',!!S.meta.stc);const b=document.querySelector('.stc');if(b)b.textContent=S.meta.stc?'▾':'▴'}else if(d.evo!==undefined&&d.evo!==''){evPick(+d.evo);return}else if(d.qiyu){if(S.ev&&S.ev.pend)evShow(S.ev.pend);return}else if(d.capgo){S.meta.capGo=!S.meta.capGo;force=true}else if(d.rmt){S.meta.rm=!S.meta.rm;document.body.classList.toggle('rm',!!S.meta.rm);force=true}else if(d.mtab){cTab=d.mtab;force=true}else if(d.dg)enterDg(d.dg);else if(d.stop)stop();
 else if(d.bt==='pre')tribModal();else if(d.bt){$('#modal').hidden=true;breakthrough()}else if(d.sel)sel=d.sel==='-'?null:d.sel;else if(d.use)useItem(d.use);else if(d.zhen)placeZhen(d.zhen);

@@ -93,6 +93,8 @@ const MIGS=[
   if(a){if(p.kind==='avatar')bad=true;else if(p.kind==='yy')bad=!['ti','fa','shen'].includes(a.sk)||!!a.self||!!a.stg||!!a.tool;else if(p.kind==='labor')bad=!GATHER.includes(a.sk);else if(p.kind==='craft')bad=!['alch','forge','fu','zhen'].includes(a.sk)||!!a.tool||!!a.zbao||!!a.gin||(a.sk==='alch'&&Object.keys(a.out||{}).some(o=>['zhuji','jinyuan','ningying','huashen'].includes(o)))||!sd[a.id]}
   if(bad&&['avatar','yy','labor','craft'].includes(p.kind)){p.job=null;p.prog=0;n++}});
  if(n)note('帮手重新分工：分身只管修行，化身只管历练，劳作傀采集，工匠傀加工。原先派的活已停，请重新安排。')}],
+['0.107.0',(S,note)=>{/* 恢复炼气期新手引导：新字段 meta.hg；所有老存档视为已完成，不补引导、不上锁 */
+ const M=S.meta=S.meta||{};if(!M.hg)M.hg={i:99,off:true,done:true}}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
