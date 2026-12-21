@@ -26,7 +26,7 @@ yd5:{n:'五阶妖丹',ic:'core',c:'#ff5ac8',v:2400},yy1:{n:'一阶妖元丹',ic:
 yd1:{n:'一阶妖丹',ic:'core',c:'#d0603a',v:15},yd2:{n:'二阶妖丹',ic:'core',c:'#8a3ad0',v:45},yd3:{n:'三阶妖丹',ic:'core',c:'#3a8ad0',v:120},yd4:{n:'四阶妖丹',ic:'core',c:'#f2b632',v:300},
 yaogu:{n:'妖骨',ic:'bone',c:'#efe6d2',v:10,d:'炼器与傀儡的材料'},yaoxue:{n:'妖血',ic:'blood',c:'#b3261e',v:10,d:'炼体、灵墨的材料'},yaopi:{n:'妖皮',ic:'skin',c:'#b9874a',v:8,d:'制御兽符的材料'},yaohun:{n:'妖魂',ic:'soul',c:'#c890ff',v:25,d:'炼化以涨神识'},yaorou:{n:'妖兽肉',ic:'meat',c:'#c86a5a',v:5,d:'灵兽饲料'},
 // 丹药
-huichun:{n:'回春丹',ic:'pill',c:'#f28aa0',v:8,heal:40},peiyuan:{n:'培元丹',ic:'pill',c:'#e67a3a',v:35,heal:150},huanhun:{n:'九转还魂丹',ic:'pill',c:'#d0304e',v:130,heal:450},
+huichun:{n:'回春丹',ic:'pill',c:'#f28aa0',v:8,heal:90},peiyuan:{n:'培元丹',ic:'pill',c:'#e67a3a',v:35,heal:250},huanhun:{n:'九转还魂丹',ic:'pill',c:'#d0304e',v:130,heal:450},
 juqi:{n:'聚气丹',ic:'pill',c:'#8fe0b0',v:12,d:'服丹炼气时消耗'},yaoyu:{n:'药浴丹',ic:'pill',c:'#e6a23a',v:14,d:'药浴淬体时消耗'},
 qingxin:{n:'清心丹',ic:'pill',c:'#cfe8ff',v:20,use:'qingxin',d:'服用后煞气 -30'},anxiang:{n:'安神香',ic:'pill',c:'#b8a0e0',v:29,d:'点香观想，涨神识'},
 shoudan:{n:'兽丹',ic:'pill',c:'#d9b07a',v:30,d:'喂给灵兽大涨经验，也是灵兽进化材料'},
@@ -849,26 +849,26 @@ const REALMS=[{n:'炼气',cap:20,life:100},{n:'筑基',cap:40,life:220},{n:'金�
 
 /* ---- 妖兽 ---- */
 const MON=[
-{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:45,atk:8,def:0,spd:2.8,xp:12,gold:[1,4],drops:[['yd1',.25,1],['yaogu',.2,1],['yaorou',.3,1]],work:{herb:.1},wn:'寻灵草 +10%'},
-{id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:110,atk:13,def:5,spd:2.6,xp:25,gold:[3,9],drops:[['yd1',.35,1],['yaopi',.3,1],['yaoxue',.2,1]],work:{burnRed:.5},wn:'炸炉 -50%',kw:{burn:1}},
-{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:220,atk:20,def:12,spd:2.4,xp:45,gold:[6,16],drops:[['yd1',.5,1],['yaogu',.4,1],['yaopi',.3,1],['yaorou',.4,1]],work:{wood:.1},wn:'取灵木 +10%',kw:{combo:.2}},
-{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:900,atk:30,def:18,spd:2.2,xp:200,gold:[60,100],drops:[['mu_jp',.05,1],['yd1',1,3],['yaopi',1,2]],kw:{burn:2}},
-{id:'skel',n:'白骨魔',sp:'skull',col:['#ece6d8','#ccc','#7ff0d0'],el:'金',hp:320,atk:22,def:28,spd:2.2,xp:90,gold:[20,45],drops:[['yd2',.3,1],['yaogu',.6,1],['yaohun',.2,1]],work:{lingjing:.5},wn:'灵晶几率 +50%',kw:{reflect:.1}},
-{id:'snake',n:'碧鳞蟒',sp:'snake',col:['#3f8a4a','#bfe8a0','#ffd23a'],el:'木',hp:420,atk:26,def:24,spd:2.4,xp:110,gold:[25,55],drops:[['yd2',.35,1],['yaopi',.5,1],['yaoxue',.4,1]],work:{farm:.2},wn:'灵田增产 20%',kw:{poison:1}},
-{id:'jiao',n:'黑水蛟',sp:'jiao',col:['#1f4a5a','#d8e4ea','#ffe07a'],el:'水',hp:600,atk:30,def:38,spd:2.6,xp:150,gold:[40,90],drops:[['yd2',.5,1],['yaoxue',.5,1],['yaorou',.5,1]],work:{mine:.1},wn:'掘灵矿 +10%',kw:{freeze:.2}},
-{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:1800,atk:42,def:52,spd:2,xp:700,gold:[300,500],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['yaohun',1,2],['lingjing',1,1]],kw:{reflect:.15}},
-{id:'huoling',n:'火灵',sp:'wisp',col:['#ff7a3a','#ffd23a','#fff'],el:'火',hp:1100,atk:55,def:60,spd:2.2,xp:300,gold:[60,120],drops:[['yd3',.3,1],['yaohun',.4,1]],work:{alch:.1},wn:'炼丹 +10%',kw:{burn:1}},
-{id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:1500,atk:60,def:80,spd:2.5,xp:360,gold:[70,140],drops:[['yd3',.35,1],['yaopi',.6,1],['yaogu',.5,1]],work:{mine:.15},wn:'掘灵矿 +15%',kw:{reflect:.15}},
-{id:'leiying',n:'雷鹰',sp:'bird',col:['#5a6af0','#2a3a8a','#ffe07a'],el:'金',hp:1300,atk:70,def:70,spd:2,xp:400,gold:[80,160],drops:[['yd3',.4,1],['yaoxue',.5,1]],kw:{thunder:1},work:{mount:1},wn:'适合当坐骑'},
-{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:6000,atk:95,def:110,spd:2.2,xp:2500,gold:[1200,2000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
-{id:'bingpo',n:'冰魄',sp:'wisp',col:['#bfe8ff','#ffffff','#3a6af0'],el:'水',hp:3500,atk:120,def:140,spd:2.2,xp:900,gold:[150,300],drops:[['yd4',.4,1],['yaohun',.5,1]],kw:{freeze:.25},work:{shen:.1},wn:'神识 +10%'},
-{id:'yinhun',n:'阴魂',sp:'wisp',col:['#4a3a6a','#8a7aaa','#7ff0d0'],el:'土',hp:3000,atk:130,def:120,spd:2,xp:950,gold:[150,300],drops:[['yaohun',.7,2],['yd4',.4,1]],kw:{stun:.15}},
-{id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:5000,atk:140,def:180,spd:2.8,xp:1100,gold:[200,380],drops:[['yd4',.5,1],['yaogu',.6,2]],kw:{reflect:.2},work:{cult:.1},wn:'修炼 +10%'},
-{id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:20000,atk:200,def:240,spd:2.4,xp:8000,gold:[4000,6000],drops:[['shui_jp',.15,1],['bingsui',.05,1],['tu_jp',.1,1],['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
-{id:'tianmo',n:'天魔',sp:'demon',col:['#4a1a3a','#8a2a5a','#ff3a3a'],el:'金',hp:9000,atk:260,def:300,spd:2,xp:2600,gold:[400,700],drops:[['yd5',.4,1],['yaohun',.6,2]],kw:{steal:.1}},
-{id:'xingshou',n:'星兽',sp:'star',col:['#ffd76a','#fff','#3a3a8a'],el:'土',hp:12000,atk:280,def:340,spd:2.4,xp:3000,gold:[450,800],drops:[['yd5',.5,1],['yaogu',.7,2]],work:{forge:.15},wn:'炼器 +15%'},
-{id:'jinwu',n:'金乌',sp:'crow',col:['#1a1a1a','#3a2a1a','#ffd23a'],el:'火',hp:10000,atk:320,def:280,spd:2,xp:3200,gold:[500,900],drops:[['yd5',.5,1],['yaoxue',.6,2]],kw:{burn:2},work:{mount:1},wn:'适合当坐骑'},
-{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:60000,atk:420,def:420,spd:2,xp:20000,gold:[15000,25000],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
+{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:198,atk:9,bh:45,ba:8,def:0,spd:2.8,xp:12,gold:[1,4],drops:[['yd1',.25,1],['yaogu',.2,1],['yaorou',.3,1]],work:{herb:.1},wn:'寻灵草 +10%'},
+{id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:349,atk:10,bh:110,ba:13,def:5,spd:2.6,xp:25,gold:[3,9],drops:[['yd1',.35,1],['yaopi',.3,1],['yaoxue',.2,1]],work:{burnRed:.5},wn:'炸炉 -50%',kw:{burn:1}},
+{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:358,atk:16,bh:220,ba:20,def:12,spd:2.4,xp:45,gold:[6,16],drops:[['yd1',.5,1],['yaogu',.4,1],['yaopi',.3,1],['yaorou',.4,1]],work:{wood:.1},wn:'取灵木 +10%',kw:{combo:.2}},
+{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:713,atk:23,def:18,spd:2.2,xp:200,gold:[60,100],drops:[['mu_jp',.05,1],['yd1',1,3],['yaopi',1,2]],kw:{burn:2}},
+{id:'skel',n:'白骨魔',sp:'skull',col:['#ece6d8','#ccc','#7ff0d0'],el:'金',hp:2882,atk:37,bh:320,ba:22,def:28,spd:2.2,xp:90,gold:[20,45],drops:[['yd2',.3,1],['yaogu',.6,1],['yaohun',.2,1]],work:{lingjing:.5},wn:'灵晶几率 +50%',kw:{reflect:.1}},
+{id:'snake',n:'碧鳞蟒',sp:'snake',col:['#3f8a4a','#bfe8a0','#ffd23a'],el:'木',hp:1453,atk:29,bh:420,ba:26,def:24,spd:2.4,xp:110,gold:[25,55],drops:[['yd2',.35,1],['yaopi',.5,1],['yaoxue',.4,1]],work:{farm:.2},wn:'灵田增产 20%',kw:{poison:1}},
+{id:'jiao',n:'黑水蛟',sp:'jiao',col:['#1f4a5a','#d8e4ea','#ffe07a'],el:'水',hp:2189,atk:60,bh:600,ba:30,def:38,spd:2.6,xp:150,gold:[40,90],drops:[['yd2',.5,1],['yaoxue',.5,1],['yaorou',.5,1]],work:{mine:.1},wn:'掘灵矿 +10%',kw:{freeze:.2}},
+{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:3151,atk:110,def:52,spd:2,xp:700,gold:[300,500],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['yaohun',1,2],['lingjing',1,1]],kw:{reflect:.15}},
+{id:'huoling',n:'火灵',sp:'wisp',col:['#ff7a3a','#ffd23a','#fff'],el:'火',hp:6267,atk:40,bh:1100,ba:55,def:60,spd:2.2,xp:300,gold:[60,120],drops:[['yd3',.3,1],['yaohun',.4,1]],work:{alch:.1},wn:'炼丹 +10%',kw:{burn:1}},
+{id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:9321,atk:86,bh:1500,ba:60,def:80,spd:2.5,xp:360,gold:[70,140],drops:[['yd3',.35,1],['yaopi',.6,1],['yaogu',.5,1]],work:{mine:.15},wn:'掘灵矿 +15%',kw:{reflect:.15}},
+{id:'leiying',n:'雷鹰',sp:'bird',col:['#5a6af0','#2a3a8a','#ffe07a'],el:'金',hp:12629,atk:102,bh:1300,ba:70,def:70,spd:2,xp:400,gold:[80,160],drops:[['yd3',.4,1],['yaoxue',.5,1]],kw:{thunder:1},work:{mount:1},wn:'适合当坐骑'},
+{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:24171,atk:137,def:110,spd:2.2,xp:2500,gold:[1200,2000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
+{id:'bingpo',n:'冰魄',sp:'wisp',col:['#bfe8ff','#ffffff','#3a6af0'],el:'水',hp:27040,atk:151,bh:3500,ba:120,def:140,spd:2.2,xp:900,gold:[150,300],drops:[['yd4',.4,1],['yaohun',.5,1]],kw:{freeze:.25},work:{shen:.1},wn:'神识 +10%'},
+{id:'yinhun',n:'阴魂',sp:'wisp',col:['#4a3a6a','#8a7aaa','#7ff0d0'],el:'土',hp:57893,atk:203,bh:3000,ba:130,def:120,spd:2,xp:950,gold:[150,300],drops:[['yaohun',.7,2],['yd4',.4,1]],kw:{stun:.15}},
+{id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:45134,atk:157,bh:5000,ba:140,def:180,spd:2.8,xp:1100,gold:[200,380],drops:[['yd4',.5,1],['yaogu',.6,2]],kw:{reflect:.2},work:{cult:.1},wn:'修炼 +10%'},
+{id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:53936,atk:576,def:240,spd:2.4,xp:8000,gold:[4000,6000],drops:[['shui_jp',.15,1],['bingsui',.05,1],['tu_jp',.1,1],['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
+{id:'tianmo',n:'天魔',sp:'demon',col:['#4a1a3a','#8a2a5a','#ff3a3a'],el:'金',hp:96444,atk:250,bh:9000,ba:260,def:300,spd:2,xp:2600,gold:[400,700],drops:[['yd5',.4,1],['yaohun',.6,2]],kw:{steal:.1}},
+{id:'xingshou',n:'星兽',sp:'star',col:['#ffd76a','#fff','#3a3a8a'],el:'土',hp:143669,atk:442,bh:12000,ba:280,def:340,spd:2.4,xp:3000,gold:[450,800],drops:[['yd5',.5,1],['yaogu',.7,2]],work:{forge:.15},wn:'炼器 +15%'},
+{id:'jinwu',n:'金乌',sp:'crow',col:['#1a1a1a','#3a2a1a','#ffd23a'],el:'火',hp:161628,atk:308,bh:10000,ba:320,def:280,spd:2,xp:3200,gold:[500,900],drops:[['yd5',.5,1],['yaoxue',.6,2]],kw:{burn:2},work:{mount:1},wn:'适合当坐骑'},
+{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:462930,atk:816,def:420,spd:2,xp:20000,gold:[15000,25000],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
 {id:'xuehe',n:'血河老祖',sp:'demon',col:['#6a0a0a','#b3261e','#ffd23a'],boss:1,el:'水',hp:9000,atk:90,def:100,spd:2.2,xp:3000,gold:[2000,3000],drops:[['yd3',1,4],['leijie',.5,1]],kw:{steal:.15}},
 {id:'sect_rival',n:'宗门大比·首席',sp:'rival',col:['#2f6a8a','#fff','#bfe8ff'],boss:1,el:'金',hp:25000,atk:240,def:280,spd:2.2,xp:5000,gold:[0,0],drops:[]},
 {id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
@@ -1011,8 +1011,9 @@ const VAULT=[['mj_jianqi',600],['mj_tiangang',600],['zhuji',60],['jinyuan',250],
 const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qingxin',30],['wudao',80]];
 /* 宗门：bt 入门境界；req 入门考核；el 亲和灵根（+3% 全部经验）；b 门人加成；gf 藏经阁可学；v 宝库特产；qs 任务偏向技艺；kq 斩妖任务占比 */
 /* 版本号：每次更新时改这里 */
-const VERSION='0.83.0',VDATE='2026-12-21';
+const VERSION='0.84.0',VDATE='2026-12-21';
 const CHANGELOG=[
+  ['0.84.0','2026-12-21',['战斗骨架重做：普通妖兽之间不再清零。基础战法的出手计时、招式冷却、战意、灵兽与战傀的出手计时、攻击符计时都接着上一只算，不用每只妖兽重新等第一轮冷却；妖兽身上的灼烧、中毒、冰冻、护盾等照旧每只清掉。换目标、战败、首领出场、进秘境、宗门战仍从零开始','余劲：打死普通妖兽时多出来的伤害全部带到下一只普通妖兽身上，出场即扣；首领不吃余劲，秘境里普通妖兽之间也吃','妖兽死后出场间隔 1.2 秒改 0.5 秒（宗门战、秘境隐藏关不变）','五图 15 只妖兽和 5 只首领的气血、攻击按新战斗重新标定（同阶标准配装：每图第一类妖兽约 5 秒一只，其余约 9 秒，首领约 20 秒）。经验、灵石、掉落不变。灵兽的气血攻击仍按妖兽原来的数值算，不受影响','空手的兵器阶位 = 炼体关数（原先打八五折，空手永远比同阶首领低一阶）','首领战开场带五成战意','吸血回复与妖兽反震伤害各自每秒合计不超过气血上限的 0.5%，超出部分作废','兵器比首领低一阶时，伤害折扣 ×0.55 改 ×0.7（普通妖兽 ×0.75 与法衣承伤惩罚不变）','回春丹回复 40 → 90，培元丹 150 → 250']],
   ['0.83.0','2026-12-21',['界面重构第一步：只换外壳，页面里的内容和玩法、数值都没动','电脑宽屏改成三栏（左栏系统列表、中间主栏、右栏），最宽 1600；中等宽度时右栏排到主栏下面；手机照旧是抽屉菜单 + 顶条，右栏排到页面最下面','左栏重新分组：修行、历练（斩妖、秘境）、采集、百艺（御兽并进来）、宗门（宗门、洞府）、道途、行囊；原来的「历练」页改名「斩妖」；每项右侧写「等级 / 当前境界上限」，宗门写身份、洞府写档次、功法写部数；账簿、成就、图鉴、玉简收成左栏底部一排小图标','主栏顶部新增一条：当前系统的图标、名字、等级与离下一级的经验，右侧是道号与境界、灵石、第几世和正在做的事','场景画放到主栏最上面，是每页最大的一块（斩妖、秘境约 400 高，技艺页约 340，其余约 200），电脑上不再跟着滚动；你的气血条叠在画面左下（技艺页同时显示当前动作进度），对手气血条叠在右下','右栏三块：挂机队列（空时写「队列为空」）、同时在做（本体、弟子、傀儡、分身和化身各一行）、消息（最近 8 条，可展开全部；有进行中的奇缘时上面多一行可点开的提示）','撤掉每页顶部的常驻面板：追踪目标不再显示（相关按钮也隐藏，存档字段保留），奇缘挪进右栏；新手引导、奇遇、宗门战行军仍在场景画下面；各页页头的大段说明收成页名旁的「？」，点开才看']],
   ['0.82.0','2026-12-21',['战败不再空转：野外普通妖兽战败后，进入 20 秒「疗伤」（气血线性回满，不出怪），结束后继续打原来的目标；同一只妖兽连败三次，自动退回同一张图里前一只，已是第一只就停手并写明原因。首领、秘境、宗门战、剑冢不变，离线结算同样适用','修正：测灵碑、验骨台弹出后刷新或关页，仪式不再丢失——只要测灵或验骨还没做完，下次进游戏会重新弹出（老存档只在刚开局一小时内补）','修正：转世后自建了宗门，炼气期宗门页也能进了','清理洗练残留：坊市珍宝法宝不再写「词条随机」，灵晶说明去掉洗练，道果「百炼成钢」的洗练消耗减半换成炼器经验 +5%（仍带炼器品质 +1），删掉不再使用的洗练分支','修正：「练到 N 级」目标的预计时间多算了一级','《掌心雷》玉简只在常驻货架卖，不再出现在珍宝栏；珍宝栏的玉简也不再重复常驻货架上有的','修正：灵气爆招式卡「附带」后为空；新开宗时升仙大会显示「0 秒后换一批」；收购单的主题文案现在直接写所收的物品','队列：当前在做不限次数的事时，这一次做完就切到队列的下一项；队列里缺材料的项被跳过时，会在日志里写明缺什么；离线时队列和挂机目标也会推进','灵田：作物成熟后自动收获，种子够的话补种同一种，离线同样生效']],
   ['0.81.1','2026-12-20',['图鉴十五项的圆满一律改为集齐，不再有 80%、90% 的折扣', '核对了全部物品和法宝的来源：唯一得不到的是「青岚灵髓」（木灵根异变为风灵根），现在青岚祖地的宝箱里有 4% 几率出', '灵兽形态的总数改为实际能收服的形态：15 种可收服的妖兽，每种本相加六种进化形态，共 105 种（以前写的 75 是随手估的，首领和奇缘妖兽本来就收服不了）', '修正：基础战法的总数把进阶战法算了两遍（39），实际是 26 种', '物品和成就只算现有的条目，旧存档里已删掉的东西不再计入']],
