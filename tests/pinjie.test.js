@@ -6,7 +6,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html',SHOT=process.env.S
 await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2}],['390',devices['iPhone 13']]].map(async([nm,o])=>{
  const cx=await br.newContext({...o,defaultBrowserType:undefined}),pg=await cx.newPage(),errs=[];pg.setDefaultTimeout(8000);pg.on('pageerror',e=>errs.push(e.message));
  const shot=n=>SHOT?pg.screenshot({path:`${SHOT}/${n}-${nm}.png`}):null,quiet=()=>pg.evaluate(()=>{$('#modal').hidden=true;document.querySelectorAll('.btcut').forEach(e=>e.remove());document.body.classList.remove('btc')});
- const look=()=>pg.evaluate(()=>({marks:[...document.querySelectorAll('#view .jm .jmk')].map(e=>e.classList[1]).join(),cur:[...document.querySelectorAll('#view .jm')].findIndex(e=>e.classList.contains('cur')),col:getComputedStyle($('#realm b[class^=jc]')).color,ring:document.querySelectorAll('#stage .jg').length,dust:document.querySelectorAll('#stage .jgm').length,row:new Set([...document.querySelectorAll('#view .jm')].map(e=>Math.round(e.getBoundingClientRect().bottom))).size,ov:document.documentElement.scrollWidth-innerWidth}));
+ const look=()=>pg.evaluate(()=>({marks:[...document.querySelectorAll('#view .jm .jmk')].map(e=>e.classList[1]).join(),cur:[...document.querySelectorAll('#view .jm')].findIndex(e=>e.classList.contains('cur')),col:getComputedStyle($('#realm b[class^=jc]')).color,ring:document.querySelectorAll('#stage .jgl').length,dust:document.querySelectorAll('#stage .jgm').length,row:new Set([...document.querySelectorAll('#view .jm')].map(e=>Math.round(e.getBoundingClientRect().bottom))).size,ov:document.documentElement.scrollWidth-innerWidth}));
  const cols=[];
  for(const t of [0,1,2]){
   await pg.goto(URL);await pg.evaluate(()=>{NOSAVE=true;localStorage.clear();localStorage.setItem('wendao-mode','test')});await pg.reload();await pg.waitForTimeout(600);
@@ -40,10 +40,12 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  /* 各场景：有角色的都带灵光，关掉后全没有 */
  await pg.evaluate(()=>{S.jie[4]=2});
  const scenes=()=>pg.evaluate(async()=>{const r={},w=()=>new Promise(f=>setTimeout(f,120));S.hp=maxHp();
-  for(const [v,a] of [['cult','x1'],['ti','t1'],['ti','tx0'],['herb'],['wood'],['mine'],['forge'],['fa','fa1'],['zhen'],['yushou'],['dong'],['dg'],['combat']]){stop();if(ACT[v]){const id=a||ACT[v].find(x=>!x.self||1).id;S.act={id,sk:v,t:0,dur:9e9}}S.view=v;stKey='';stageSync();r[v+(a||'')]=document.querySelectorAll('#stage .jg').length;await w()}S.act=null;return r});
+  for(const [v,a] of [['cult','x1'],['ti','t1'],['ti','tx0'],['herb'],['wood'],['mine'],['forge'],['fa','fa1'],['zhen'],['yushou'],['dong'],['dg'],['combat']]){stop();if(ACT[v]){const id=a||ACT[v].find(x=>!x.self||1).id;S.act={id,sk:v,t:0,dur:9e9}}S.view=v;stKey='';stageSync();r[v+(a||'')]=document.querySelectorAll('#stage .jgl').length;await w()}S.act=null;return r});
  let s=await scenes();ck(nm+' 各场景有灵光',Object.values(s).every(x=>x===1),s);
  await pg.evaluate(()=>{S.act=null;S.view='combat';fight(MAPS[0].mons[0]);force=dirty=true});await pg.waitForTimeout(700);ck(nm+' 战斗中有灵光',(await look()).ring===1,await look());await shot('斩妖-第三档');
  await pg.evaluate(()=>{stop();S.view='opt';force=dirty=true});await pg.waitForTimeout(400);await quiet();await pg.locator('[data-glow]').click();await pg.waitForTimeout(300);
  s=await scenes();ck(nm+' 关掉开关全部无灵光',Object.values(s).every(x=>x===0),s);
+ const FX='#stage :is(.jg,.jsp,.jfl,.jda,.jqi,.jms,.jpt)',fx=off=>pg.evaluate(async([FX,off])=>{const r=[];S.meta.noGlow=off;S.view='cult';S.act={id:'x1',sk:'cult',t:0,dur:9e9};for(let b=0;b<=5;b++)for(const t of b?[0,1,2]:[0]){S.bt=Math.min(4,b);S.jie={};for(let i=0;i<b;i++)S.jie[i]=t;stageSync();r.push([b,t,document.querySelectorAll(FX).length,$('#stage svg').innerHTML.length])}S.act=null;return r},[FX,off]);
+ const on=await fx(false),of=await fx(true);ck(nm+' 境界异象：每个境界每档都不同，关掉后全无',new Set(on.map(x=>x[3])).size===16&&on.every((x,i)=>x[3]>of[i][3])&&of.every(x=>x[2]===0),[on,of]);
  ck(nm+' 无报错',!errs.length,errs);await cx.close()}));
 await br.close();console.log(bad?`${bad} 项失败`:'全部通过');process.exit(bad?1:0)})();

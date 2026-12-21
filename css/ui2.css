@@ -216,3 +216,11 @@ body.rm .jg,body.rm .jgm{animation:none}@media(prefers-reduced-motion:reduce){.j
 #stage .sbj .jmr{gap:4px;align-items:center}#stage .sbj .jm{min-width:0;flex:none;flex-direction:row;gap:5px}
 #stage .sbj .jmk{width:26px;height:26px}#stage .sbj .cur .jmk{width:34px;height:34px}#stage .sbj .jm:not(.cur) small{display:none}
 @media(max-width:760px){#stage .sbj{padding:2px 5px}#stage .sbj .jmr{gap:1px}#stage .sbj .jmk{width:20px;height:20px}#stage .sbj .cur .jmk{width:25px;height:25px}#stage .sbj .jm small{display:none}#stage .sbr:not([hidden])~.sbj{display:none}}
+/* 境界异象 */
+.jsp{transform-box:fill-box;transform-origin:center;animation:jsp 20s linear infinite}.jsp.rv{animation-direction:reverse}@keyframes jsp{to{transform:rotate(360deg)}}
+.jfl{animation:jfl 4s ease-in-out infinite}@keyframes jfl{50%{transform:translateY(-4px)}}
+.jda{animation:jda 3s linear infinite}@keyframes jda{to{stroke-dashoffset:-24}}
+.jqi{stroke-dasharray:26 90;opacity:.55;animation:jqi 4.5s linear infinite}@keyframes jqi{from{stroke-dashoffset:26}to{stroke-dashoffset:-90}}
+.jms{animation:jms 6.5s linear infinite}@keyframes jms{0%,60%{transform:translate(60px,-26px);opacity:0}70%{opacity:1}100%{transform:translate(-90px,40px);opacity:0}}
+.jpt{opacity:.8;animation:jpt 7s linear infinite}@keyframes jpt{0%{transform:translate(0,-30px) rotate(0);opacity:0}15%{opacity:.85}100%{transform:translate(-40px,130px) rotate(300deg);opacity:0}}
+body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced-motion:reduce){.jsp,.jfl,.jda,.jqi,.jms,.jpt{animation:none}}
