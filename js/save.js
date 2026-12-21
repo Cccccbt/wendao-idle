@@ -66,6 +66,9 @@ const MIGS=[
 ['0.95.0',(S,note)=>{/* 轮回：影响测灵的旧道心天赋（灵根改良、定向灵根）作废，按原价退道心；补记传承份数 */
  const M=S.meta;if(M.lhV!=null)return;M.lhV=1;const pk=M.perks=M.perks||{};let c=0;const rows=[];const lr=pk.root||0;if(lr){let v=0;for(let l=0;l<lr;l++)v+=20+l*30;c+=v;rows.push([`灵根改良 ${lr} 级`,v]);pk.root=0}if(pk.dinggen){c+=120;rows.push(['定向灵根',120]);pk.dinggen=0}if(c){M.daoxin=(M.daoxin||0)+c;M.lhMig={c,rows,shown:1}}M.ccN=M.ccN||{};for(const id in (S.cc||{}))M.ccN[id]=(M.ccN[id]||0)+((S.cc[id]||{}).n||0);if(S.hd)M.hdHad=1;
  if(c)note(`「灵根改良」「定向灵根」作废（它们会改测灵结果），已按原价退还 ${c} 道心（${rows.map(r=>r[0]).join('、')}）。`)}],
+['0.98.1',(S,note)=>{/* 轮回三步：补「本世已结算」标记。旧流程停在转世页的（S.dead）道心还没入账，进页面时按新流程结算一次 */
+ if(S.lhV!=null)return;S.lhV=1;if(S.lhSet===undefined)S.lhSet=null;
+ if(S.dead&&!S.lhSet)note('轮回改为三步：先结算本世道心，再在「转世准备」里买道心天赋、选前世传承，最后确认。你停在转世页，这一世的道心会在打开时结算。')}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -100,12 +103,18 @@ const MIGNOTE=[
 ['0.95.0',o=>(o.bt||0)>=4,'化神大圆满后要渡过圆满劫才能轮回。'],
 ['0.97.0',o=>(o.queue||[]).length>0&&(o.queue||[]).length<=QMAX-(o.goal?1:0),'队列改为最多五项，可设「做 N 次 / 练到 N 级 / 凑够 N 个」。',1],
 ['0.97.0',o=>(o.queue||[]).length>QMAX-(o.goal?1:0),o=>`队列改为最多五项，多出的 ${(o.queue||[]).length-Math.max(0,QMAX-(o.goal?1:0))} 项转入「待排」，前面做完自动补上。`,1],
+['0.98.1',()=>true,'破境丹的炼丹等级降低：筑基丹 8、金元丹 20、凝婴丹 40、化神丹 60；筑基丹的赤炎花换成青叶草，金元丹的玄冰莲换成安神草。'],
+['0.98.1',o=>(o.bt||0)>=4&&!o.dead,'轮回改为三步：先结算本世道心，再用结算后的道心在「转世准备」里买天赋、选前世传承，最后确认。',1],
+['0.98.1',o=>(o.bt||0)>=0&&Object.keys(((o.dgc||{}).clears)||{}).length>0,'秘境宝箱灵石提高（落霞、万骨冢、焚天、寒渊），重复刷秘境更划算；入口悬停可看上次结果。'],
+['0.98.1',played,'二类妖兽对症：疗伤丹、回灵丹、防御符、战傀随行四样改为伤害 -15%，五行灵兽和战阵仍是 -30%。'],
 ];
 
 /* ---------- 每次读档都做的整理（补缺省字段、修不变量），可重复执行 ---------- */
 function normalize(S){
  {const M=S.meta;M.jieMax=M.jieMax||{};for(const i in (S.jie||{}))if(S.jie[i]!=null)M.jieMax[i]=Math.max(M.jieMax[i]??-1,S.jie[i]);for(const i in (M.jie3||{}))M.jieMax[i]=2}
  if(S.dead&&!((S.bt||0)>=4&&S.jie&&S.jie[4]!=null))S.dead=false;
+ /* v0.98.1 本世已结算（S.lhSet）就停在转世准备，不能回到这一世接着玩 */
+ if(S.lhSet&&(S.bt||0)>=4&&S.jie&&S.jie[4]!=null)S.dead=true;
  if(!S.gw){const ob={};[S.body,...(S.bodies||[])].forEach(x=>{if(x)ob[x]=1});S.gw={jp:{},sui:0,awk:{'金':Math.max(0,(S.bt||0)-2)},old:{mut:{...(S.mut||{})},body:ob}}}
  if(!S.guP)S.guP={};
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));

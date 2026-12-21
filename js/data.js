@@ -330,13 +330,13 @@ mine:[{id:'m1',lv:1,t:3,xp:10,out:{chitong:1}},{id:'mzs',lv:6,t:3.5,xp:14,out:{z
 {id:'mx12',lv:94,t:7.3,xp:4302,out:{xirang:1}}],
 alch:[
 {id:'a1',lv:1,t:2,xp:8,in:{ningl:2,zhu:1},out:{huichun:1}},{id:'a2',lv:6,t:3,xp:18,in:{ningl:2,chiyan:1},out:{juqi:1}},
-{id:'a3',lv:8,t:3,xp:20,in:{chiyan:1,ningl:2},out:{yaoyu:1}},{id:'a4',lv:12,t:5,xp:60,in:{chiyan:3,wutong:2,yd1:3},out:{zhuji:1}},
+{id:'a3',lv:8,t:3,xp:20,in:{chiyan:1,ningl:2},out:{yaoyu:1}},{id:'a4',lv:8,t:5,xp:60,in:{qingye:3,wutong:2,yd1:3},out:{zhuji:1}},
 {id:'a5',lv:14,t:3,xp:28,in:{anshen:1,ningl:2},out:{qingxin:1}},{id:'a6',lv:16,t:3.5,xp:35,in:{linggu:3,yd1:1},out:{shoudan:1}},
 {id:'a7',lv:18,t:3,xp:30,in:{anshen:2,linggu:1},out:{anxiang:1}},{id:'a8',lv:20,t:3,xp:35,in:{chiyan:2,xuanbing:1},out:{peiyuan:1}},
-{id:'a10',lv:30,t:6,xp:180,in:{xuanbing:3,leiji:2,yd2:3,lingjing:1},out:{jinyuan:1}},
+{id:'a10',lv:20,t:6,xp:180,in:{anshen:3,leiji:2,yd2:3,lingjing:1},out:{jinyuan:1}},
 {id:'a11',lv:34,t:5,xp:110,in:{anshen:3,lingzhi:1},out:{wudao:1}},{id:'a12',lv:38,t:4,xp:90,in:{lingzhi:2,xuanbing:2},out:{huanhun:1}},
-{id:'a13',lv:42,t:7,xp:260,in:{lingzhi:3,lingjing:2},out:{xisui:1}},{id:'a14',lv:50,t:8,xp:500,in:{lingzhi:4,jianmu:3,yd3:3,lingjing:2},out:{ningying:1}},
-{id:'a15',lv:70,t:10,xp:1400,in:{lingzhi:6,jianmu:5,yd4:3,lingjing:4},out:{huashen:1}},
+{id:'a14',lv:40,t:8,xp:500,in:{lingzhi:4,jianmu:3,yd3:3,lingjing:2},out:{ningying:1}},{id:'a13',lv:42,t:7,xp:260,in:{lingzhi:3,lingjing:2},out:{xisui:1}},
+{id:'a15',lv:60,t:10,xp:1400,in:{lingzhi:6,jianmu:5,yd4:3,lingjing:4},out:{huashen:1}},
 {id:'a16',lv:10,t:3,xp:40,in:{yaoxue:3,chiyan:2},out:{xuedan:1},demon:1},
 {id:'ax0',lv:22,t:4.5,xp:51,in:{chiyan:2,xuanbing:1,qingye:2},out:{huiyuan:1}},
 {id:'ax1',lv:25,t:4.6,xp:63,in:{ziyun:2,ningl:2},out:{zifu:1}},
@@ -962,10 +962,10 @@ const MAPS=[
 /* ---- 秘境 ---- */
 const AFX={huomai:{n:'火脉之地',d:'火系 +30%，水系 -20%'},luan:{n:'灵气紊乱',d:'法术冷却 +50%'},yinsha:{n:'阴煞之地',d:'煞气增长 ×2；魔修伤害 +20%'},hantan:{n:'寒潭',d:'冰封几率 +10%'},leiyu:{n:'雷域',d:'雷击伤害 ×1.5'}};
 const DGS=[
-{id:'luoxia',n:'落霞秘境',req:0,list:['shanxiao','fox','fox','wolf','huwang'],afx:['huomai'],first:{gf:'yufeng'},gold:[620,930],loot:[['wudao',.3,1],['xisui',.03,1],['fu_ling',.3,1],['s_lingzhi',.1,1]],hidden:{shen:15,loot:[['lingjing',1,2],['xuehe_clue',.3,1]]},beast:'fox'},
-{id:'wangu',n:'万骨冢',req:1,list:['skel','skel','snake','gujiang'],afx:['yinsha'],first:{gf:'baigu'},gold:[5800,8700],loot:[['yd2',.6,25],['yaohun',.6,25],['lingjing',.4,12],['xisui',.08,1]],hidden:{shen:30,loot:[['lingmai',.3,1],['xuehe_clue',.5,1]]},beast:'gujiang'},
-{id:'fentian',n:'焚天秘境',req:2,seal:1,list:['huoling','shixie','leiying','yanlong'],afx:['huomai','luan'],first:{gf:'sanmei'},gold:[18000,27000],loot:[['yd3',.6,25],['lingjing',.6,25],['lingmai',.15,1],['wudao',.5,1]],hidden:{shen:45,loot:[['leijie',.4,1],['lingmai',.3,1]]},beast:'yanlong'},
-{id:'hanyuan',n:'寒渊秘境',req:3,seal:1,list:['bingpo','yinhun','haishou','xuanwu'],afx:['hantan','luan'],first:{gf:'xuanming'},gold:[55000,82000],loot:[['yd4',.6,25],['lingjing',.8,35],['lingmai',.2,1]],hidden:{shen:60,loot:[['leijie',.6,1]]},beast:'xuanwu'},
+{id:'luoxia',n:'落霞秘境',req:0,list:['shanxiao','fox','fox','wolf','huwang'],afx:['huomai'],first:{gf:'yufeng'},gold:[900,1200],loot:[['wudao',.3,1],['xisui',.03,1],['fu_ling',.3,1],['s_lingzhi',.1,1]],hidden:{shen:15,loot:[['lingjing',1,2],['xuehe_clue',.3,1]]},beast:'fox'},
+{id:'wangu',n:'万骨冢',req:1,list:['skel','skel','snake','gujiang'],afx:['yinsha'],first:{gf:'baigu'},gold:[13800,16700],loot:[['yd2',.6,25],['yaohun',.6,25],['lingjing',.4,12],['xisui',.08,1]],hidden:{shen:30,loot:[['lingmai',.3,1],['xuehe_clue',.5,1]]},beast:'gujiang'},
+{id:'fentian',n:'焚天秘境',req:2,seal:1,list:['huoling','shixie','leiying','yanlong'],afx:['huomai','luan'],first:{gf:'sanmei'},gold:[82000,91000],loot:[['yd3',.6,25],['lingjing',.6,25],['lingmai',.15,1],['wudao',.5,1]],hidden:{shen:45,loot:[['leijie',.4,1],['lingmai',.3,1]]},beast:'yanlong'},
+{id:'hanyuan',n:'寒渊秘境',req:3,seal:1,list:['bingpo','yinhun','haishou','xuanwu'],afx:['hantan','luan'],first:{gf:'xuanming'},gold:[175000,202000],loot:[['yd4',.6,25],['lingjing',.8,35],['lingmai',.2,1]],hidden:{shen:60,loot:[['leijie',.6,1]]},beast:'xuanwu'},
 {id:'tianwai',n:'天外魔域',req:4,seal:1,list:['tianmo','xingshou','jinwu','tianmozun'],afx:['leiyu','yinsha'],first:{gf:'taishang'},gold:[320000,480000],loot:[['yd4',1,50],['lingjing',1,60]],hidden:{shen:80,loot:[['leijie',1,2]]},beast:'jinwu'},
 {id:'zudi',n:'青岚祖地',req:2,sect:2,list:['skel','huoling','shixie','yanlong'],afx:['leiyu'],first:{gf:'qinglan'},gold:[19000,29000],loot:[['yd3',.5,25],['wudao',.6,1],['lingjing',.5,25],['fengsui',.04,1]],d:'宗门秘境，真传弟子以上可入'},
 {id:'yaowang',n:'药王遗府',req:2,theme:1,key:'k_yaowang',list:['snake','snake','huoling','shixie'],afx:['huomai'],first:{},gold:[20000,31000],loot:[['tianxin',.6,25],['xueputi',.6,35],['wannian',.3,12],['df_mingxin',.04,1],['df_wufa',.04,1]],hidden:{shen:50,loot:[['xianling',.5,1]]},d:'主题秘境：灵药与失传丹方。持药王令可入'},
@@ -1084,7 +1084,8 @@ const BYPCAP=24;
 /* 灵兽与战傀伤害按境界重标（规格 10 D4）：标准配装、同阶同等投入的一只出战灵兽、一具战傀各占总伤害 10%~15% */
 const BEASTM=[1.6,2.55,2.2,3.37,3.7],PUPM=[1,1,1,4.3,10.1];
 /* ---- 二类妖兽对症（v0.94 规格 10 C）----
-   每只二类妖兽两样对症配件（分属不同系统），带着任一样受它的伤害 -30%，两样不叠加。
+   每只二类妖兽两样对症配件（分属不同系统），带着任一样受它的伤害降低，两样不叠加（取高的）。
+   v0.98.1：本来就带着的配件（疗伤丹、回灵丹、防御符、战傀随行）-15%，要专门准备的（指定五行灵兽、迷踪/杀阵类战阵）-30%。
    配件类：fuD 装备了防御符；zhM 布着迷踪类战阵（迷踪、两仪微尘、混元一气）；zhS 布着杀阵类战阵（诛邪、万剑、都天、诛仙、血煞）；hp 配了疗伤丹；mp 配了回灵丹；el:X 出战灵兽里有 X 系；kui 有战傀随行 */
 const DZK={
 fox:[['el:水','水系灵兽压住火气'],['fuD','防御符的护盾挡住灼烧']],
@@ -1097,6 +1098,7 @@ yinhun:[['mp','回灵丹安神定魂'],['kui','战傀无魂，不惧震魂']],
 haishou:[['kui','战傀不怕反震'],['zhS','杀阵破开龟甲']],
 xingshou:[['fuD','防御符的护盾扛住星力'],['hp','疗伤丹稳住气血']],
 jinwu:[['el:水','水系灵兽压住金乌之火'],['zhM','迷踪阵避开火鸦']]};
+const DZW={hp:.15,mp:.15,fuD:.15,kui:.15},dzW=c=>DZW[c]??.3;
 const DZN={fuD:'防御符',zhM:'迷踪类战阵',zhS:'杀阵类战阵',hp:'疗伤丹',mp:'回灵丹',kui:'战傀随行'};
 /* 洞府加成类设施每级加成（规格 10 D：按品阶分档，使每品阶回本比落在 1.5～3，改前一律 5%/4%） */
 const DONGP={jingshi:[.085,.05,.05,.05],leichi:[0,0,.08,.065],yanghun:[0,.08,.08,.08],danfang:[.1,.1,.1,.1],qishi:[.1,.1,.1,.1],fushi:[.1,.1,.1,.1]};
@@ -1138,8 +1140,9 @@ const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qi
 /* 版本号：每次更新时改这里 */
 /* 三路各自的境界伤害系数（取代通用的 1+境界×0.5 与 v0.84 的临时拉平表）：法术 / 空手武技 / 持兵器武技 */
 const RMK={fa:[0.992,1.503,2.394,2.799,3.203],quan:[1.069,1.113,0.71,0.869,1.059],jian:[0.581,0.745,1.172,1.699,2.15]};
-const VERSION='0.98.0',VDATE='2026-12-21';
+const VERSION='0.98.1',VDATE='2026-12-21';
 const CHANGELOG=[
+  ['0.98.1','2026-12-21',['轮回改为三步：点「轮回转世」后先结算本世道心（本世所得、圆满劫品阶加成、跨世挑战、此刻达成的收集），页面列出每一项来源和合计；再进入「转世准备」，用结算后的道心买道心天赋（前世记忆、宿世积蓄、宿慧、遗物、灵根/根骨/体质传承、遗泽等），选遗物、来世身份、前世传承和遗泽，对这一次转世就生效；最后确认转世，确认框列出带走和清掉的东西。结算后刷新页面不会重复结算，也不能回到这一世接着修炼。价格不变','破境丹的炼丹等级降低，最速档在渡劫前就能自己炼：筑基丹 12→8、金元丹 30→20、凝婴丹 50→40、化神丹 70→60，经验和原料数量不变；筑基丹的赤炎花（寻灵草 10 级）换成青叶草，金元丹的玄冰莲（寻灵草 22 级）换成安神草','渡劫推演：煞气到「杀意凌然」及以上时，道心一行下面用红字提醒（冲霄时心魔 +50%），带「去静坐」按钮；推演过不了时写明败因是气血还是道心，道心不够时提示「神识每级 +12 道心」','二类妖兽对症：本来就带着的四样（疗伤丹、回灵丹、防御符、战傀随行）伤害 -30% 改为 -15%；要专门准备的五行灵兽、迷踪/杀阵类战阵仍是 -30%。对手按钮的对症标签写出每样各减多少','界面：修炼页动作卡片排在场景画下面第一块，境界卡和说明挪到卡片后面；秘境页秘境列表排在最前，斗法配置和说明挪到列表后面','测灵仪式没做完前，修炼页不显示灵根（新档和转世后）；功法页和轮回确认框的功法数用同一个口径（未入魔时写「x / 58 部（魔道功法另计）」）；化神大圆满后不再提示「金丹已成，可以选一条大道了」','秘境重复收益：只加宝箱灵石（掉落、首通宝藏、沿途妖兽、令符配方都不动）。落霞 620～930→900～1,200，万骨冢 5,800～8,700→13,800～16,700，焚天 1.8～2.7 万→8.2～9.1 万，寒渊 5.5～8.2 万→17.5～20.2 万，天外不变；境界末重复刷一趟（含制符整链）约是野外最好二类妖兽的 1.4～1.7 倍','秘境入口悬停（手机长按「进入」）显示上次结果：通关，或败在第几关哪只、它还剩几成气血，自己判断再不再进；战败撤离照旧不退令符']],
   ['0.98.0','2026-12-21',['存档保护（规格 14，不改数值和玩法）：存档里写入版本号，读档时按版本依次迁移（v0.81 → … → 当前），以前各版零散的兼容处理收拢到一处；同一个存档读几次结果都一样，一次性补偿（旧品阶道心、10 张令符、退还的道心天赋）只发一次','迁移前自动备份原存档（带时间和版本号，最多留最近 3 份，测试存档和正式存档各自分开）；导入、还原、彻底重来之前也先备份当前进度。玉简页新增「存档保护」：查看、还原、导出备份，再看变更说明，把存档下载为文件','老存档第一次读进新版本时弹一次「变更说明」，只列和这份存档有关的条目，每条一句话：上面是影响你这份存档的（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），其余收进默认收起的「其他变更」（取代原来分开弹的劫档、令符、功法、轮回几个说明）；迁移只补不拿，已得的成就、称号、奖励一律保留','读档出错（存档被截断、字段损坏、升级途中出错、存档来自更新的版本）时不覆盖原存档，弹出说明，可复制或下载原存档、还原上一份备份；都不行时可以放弃这份存档从头开始（再确认一次，读不出的原档另存一格「放弃的原存档」，不占 3 份备份名额，以后还能还原）','自动存档写入前先校验，先写临时键再替换正式键，写到一半也能从临时键读回；导入时先校验结构和版本，更高版本的存档拒绝导入','修正：导入存档不再跳过老存档的迁移；寻灵草页场景里一株灵草的图形参数写错，控制台报错']],
   ['0.97.0','2026-12-21',['队列改版（规格 13）：最多五项（含正在做的），已满再加提示「队列已满」；右栏队列每项带所属系统图标、动作名、目标、上移下移和移出','设目标改用下拉：做 N 次、练到 N 级、凑够 N 个某物（斩妖是斩 N 只，首领是斩 N 次）；旧的「用到剩几个」保留；斩妖对手按钮右键或长按也能排队，妖王、渡劫、宗门夺取不能排','一键排产、收购单排产放不进五格的进「待排」，前面的做完自动补进来；老存档超出五项的自动转入待排','「做完后」改为 停下 / 回去打坐 / 回到排队之前在做的事，新档默认回到原来的事；缺材料或条件不够的项跳过并记一条消息']],
   ['0.96.0','2026-12-21',['界面页面模板（规格 12，不改数值和玩法）：技艺页、斩妖、秘境、妖王、宗门战斗都用统一模板','技艺页：动作卡片显示图标、名字、要求等级、每次几秒、经验、材料（带图标，缺的标红）、进度条；没到等级的卡片不再隐藏，置灰并写「还差几级」；点卡片开始做，右键或长按加入队列（弹出设目标的框）；特有面板（丹方参悟、剑冢、材料来源等）挪到卡片格下面','斩妖页：顶上地点下拉和对手按钮（带类别标签），下面三栏——我方、敌方、战利品，招式栏一排显示图标、层数、冷却，另有本地图掉落一览；斗法配置、属性统计改成页内标签','统一的悬停浮层：电脑悬停、手机长按、键盘聚焦都能出；左栏、动作卡片、物品、招式、对手按钮、置灰的卡片各有内容；重绘后鼠标还在目标上时自动重新出现','消息、战利品、掉落、卡片材料里的物品名都带物品图标']],

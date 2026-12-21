@@ -3,6 +3,9 @@
 
 /* ---------- 悬停浮层的内容（main.js 的 #tip 来取） ---------- */
 const TIPS={};
+/* v0.98.1 秘境入口：上次结果（通关，或败于哪只、它剩几成气血），让玩家自己判断再不再进 */
+TIPS.dg=id=>{const d=DGS.find(x=>x.id===id);if(!d)return '';const L0=((S.dgc||{}).last||{})[id],ago=L0?Math.max(0,S.time-(L0.t||0)):0,agoT=ago<60?'刚才':ago<3600?`${Math.floor(ago/60)} 分钟前`:`${Math.floor(ago/3600)} 小时前`;
+return tpH(d.n,`需${REALMS[d.req].n} · 已通关 ${fmt(S.dgc.clears[id]||0)} 次`)+(!L0?tpP('这一世还没闯过。'):L0.ok?tpR('上次',`<b class="tok">通关</b>（${agoT}）`):tpR('上次',`<b class="tno">败于第 ${L0.i} / ${L0.n} 关 ${L0.m}${L0.boss?'（首领）':''}</b>`)+tpR('它还剩',`${Math.round(L0.mhp*100)}% 气血`)+tpP(`${agoT}。${L0.mhp<=.25?'差一点就过了。':L0.mhp>=.7?'差得还远，先把配装练上去。':''}`))+tpP(`入场令符 ${ITEMS['lf'+(d.req+1)].n} ×${S.bank['lf'+(d.req+1)]||0}，战败撤离不退。`)};
 function tipOf(k){const i=k.indexOf(':'),f=TIPS[k.slice(0,i)];if(!f)return '';try{return f(k.slice(i+1))||''}catch(e){return ''}}
 const tpI=(id,n,have)=>{const I=ITEMS[id];return `<span class="tii ${have===false?'no':''}">${icon(I.ic,I.c)}${I.n}${n?' ×'+fmt(n):''}</span>`};
 const tpH=(t,sub)=>`<div class="tth"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>`;
@@ -79,7 +82,9 @@ function vSkill(k){
 if(k==='farm')return vFarm();if(k==='yushou')return vBeast();
 const all=ACT[k].filter(a=>(!a.demon||S.demon)&&(!a.pu||has(a.pu))),top=(TOPS[k]||(()=>''))(),nc=S.bt<4?LVCAP[S.bt+1]:99;
 const far=a=>k!=='cult'&&(a.lv>nc||(a.req&&a.req>S.bt+1)),acts=all.filter(a=>!far(a)),hi=all.filter(far);
-return `${k==='cult'?top:''}${skillHead(k)}${actList(k,acts)}${hi.length?`<button class="hibar" data-hiact="${k}">${hiOpen[k]?'▾':'▸'} 更高境界（${hi.length} 项）</button>${hiOpen[k]?`<div class="grid">${hi.map(actCard).join('')}</div>`:''}`:''}${k==='cult'?'':top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}${k==='kui'&&S.bt>=3?vPups():''}`}
+/* v0.98.1 修炼页：动作卡片排在场景画下面第一块，境界卡和说明放到卡片后面 */
+const hiH=hi.length?`<button class="hibar" data-hiact="${k}">${hiOpen[k]?'▾':'▸'} 更高境界（${hi.length} 项）</button>${hiOpen[k]?`<div class="grid">${hi.map(actCard).join('')}</div>`:''}`:'';
+return `${k==='cult'?actList(k,acts)+hiH+top+skillHead(k):skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}${k==='kui'&&S.bt>=3?vPups():''}`}
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('[data-roadex]');if(r){S.meta.roadOpen=!S.meta.roadOpen;force=true;dirty=true;return}const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
 
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
