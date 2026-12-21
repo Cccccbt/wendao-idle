@@ -320,7 +320,7 @@ TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&A
  if(cur){const t=dur(cur)/pupEff(p);h+='<div class="tts">正在做</div>'+tpR(`${icon(actIt(cur).ic,actIt(cur).c)} ${actName(cur)}`,`${t>=100?tFmt(t):t.toFixed(1)+' 秒'}一次`);const w=canDo(cur);if(w)h+=tpP(w,'bad')}
  h+=tpP(pupFree(p)?'经验按原规则计入本体。':'经验减半计入本体。','hint');return h};
 TIPS.pupg=k=>k==='lab'?tpH('劳作傀儡',`同时在工上限 ${pupCap()}`)+tpR('洞府 · 傀儡房',`${S.dong.b.kuifang} 具`)+tpR('傀儡术每 20 级',`${Math.floor(L('kui')/20)} 具`)+tpP('工匠与劳作同算。每做完一次按品阶耗灵石、磨损 0.2 耐久，耐久用玄铁锭修满。')
- :tpH('战傀',`神识 ${shenUsed()} / ${shenCap()}`)+tpP('随行的战傀每具占神识（品阶 ×5，炼尸傀 15），与战斗阵、本命法宝共用神识。')+tpP('斗法配置的方案会一起记下哪些战傀随行。','hint');
+ :tpH('战傀',`神识 ${shenUsed()} / ${shenCap()}`)+tpP('随行的战傀每具占神识（品阶 ×5，炼尸傀 15），与战斗阵、本命法宝共用神识。')+tpP('招式配置的方案会一起记下哪些战傀随行。','hint');
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pjsk){PJSK[t.dataset.pjsk]=t.value;force=true;dirty=true}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pupstop]');if(!b)return;S.pups.forEach(p=>{if(['labor','craft'].includes(p.kind))p.job=null});force=true;dirty=true});
 
