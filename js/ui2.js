@@ -47,10 +47,11 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
  h+=tpR('每次',`${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':Math.round(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}`);
  if(!a.tool&&!a.pup)h+=tpR('熟练度',`${mlv(a.id)} / 30 · 已做 ${fmt(S.mast[a.id]||0)} 次`);
  const sh=why&&!lack&&/缺少|不足/.test(why);if(!lack&&(!why||sh))h+=tpP(sh?'材料齐了再点开始；右键或长按可先加入队列':'点击开始，右键或长按加入队列','hint');
+if(typeof maiTip==='function')h+=maiTip('a:'+id,1).replace(/<p class="ttp hint">[^<]*<\/p>$/,'<p class="ttp hint">点右上角「脉」看完整脉络</p>');
 return h};
 
 /* 物品：用途、持有数、来源 */
-TIPS.item=id=>{const I=ITEMS[id];if(!I)return '';const fx=itemFx(id),s=itemSrc(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+tpP(fx||I.d||'')+(s?tpR('来源',s.t):'')};
+TIPS.item=id=>{const I=ITEMS[id];if(!I)return '';const fx=itemFx(id),s=itemSrc(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+tpP(fx||I.d||'')+(s?tpR('来源',s.t):'')+(typeof maiTip==='function'?maiTip('i:'+id):'')};
 
 /* 招式：层数、伤害、冷却、联动 */
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')};
@@ -83,8 +84,9 @@ ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?(/已圆满/.test(why)?'已圆满':'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
 const QB=`<button class="qbtn" data-goal="${a.id}" aria-label="设目标或加入队列"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 7v4l3 2M8 2h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>`;
-if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk ${a.demon?'dm':''}">${body}</div></div>`;
-return `<div class="cardw" ${tp} data-aid="${a.id}"><button class="card ${on?'on':''} ${a.demon?'dm':''} ${short?'sh':''}" data-start="${a.id}" ${short&&!on?'disabled':''}>${body}</button>${QB}</div>`}
+if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk ${a.demon?'dm':''}">${body}</div>${maiActSeen(a)?`<button class="maib" data-mai="a:${a.id}" aria-label="看完整脉络">脉</button>`:''}</div>`;
+const MB=`<button class="maib" data-mai="a:${a.id}" aria-label="看完整脉络">脉</button>`;
+return `<div class="cardw" ${tp} data-aid="${a.id}"><button class="card ${on?'on':''} ${a.demon?'dm':''} ${short?'sh':''}" data-start="${a.id}" ${short&&!on?'disabled':''}>${body}</button>${QB}${MB}</div>`}
 
 const hiOpen={};
 function vSkill(k){
@@ -291,7 +293,7 @@ function pupCard(p){
  const yb=p.kind==='yy'&&cur&&!hasMat(cur)?yyBase(cur.sk):null,ca=yb||cur;
  const st=cur?`<span class="pjob">${icon(actIt(ca).ic,actIt(ca).c)}<span>${SK[cur.sk].n} · ${actName(ca)}${yb?'（缺料）':''}${p.rot?' · 轮修':''}</span></span>${bar(p.prog/dur(ca)*100,'pj'+p.u)}`:`<span class="pidle ${broke?'bad':''}">${broke?'磨损殆尽':p.rot?'轮修 · 三门已齐平':'闲置'}</span>`;
  const durB=pupFree(p)?'':`<span class="pdur ${p.dur<30?'lo':''}" title="耐久 ${Math.round(p.dur)} / 100"><i style="width:${clamp(p.dur,0,100)}%"></i></span>`;
- const rep=!pupFree(p)&&p.dur<100?`<div class="pact"><button class="btn sm" data-repair="${p.u}" data-tipk="item:tieding" ${has('tieding')?'':'disabled'}>修 · 耐久 ${Math.round(p.dur)}</button></div>`:'';
+ const rep=!pupFree(p)&&!p.nr&&p.dur<100?`<div class="pact"><button class="btn sm" data-repair="${p.u}" data-tipk="item:tieding" ${has('tieding')?'':'disabled'}>修 · 耐久 ${Math.round(p.dur)}</button></div>`:'';
  return `<div class="pupc ${cur?'on':''}">${head}${durB}</div><div class="pst">${st}</div>${rep}</div>`}
 /* v0.106：派工下拉放在右栏「同时在做」每一行末尾（C 要求），名册卡片只显示状态 */
 /* 傀儡要修时，下拉顶部多一项「修理」（耗 1 玄铁锭） */

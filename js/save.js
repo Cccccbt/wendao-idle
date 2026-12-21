@@ -55,6 +55,10 @@ function sgMigrate(S){const M=S.meta=S.meta||{};if(M.sg)return;const bt=S.bt||0,
  if((S.gf||[]).length)d.gf=1;if(bt>=1)d.grow=1;if(bt>=4||((S.jie||{})[4]!=null))d.life=1;
  if(MAPS.some(mp=>((S.kills||{})[mp.boss]||0)>=YWOPEN))d.yw=1
  M.sg={d,p:{},cur:null,off:false}}
+/* v0.110 先尝后造（规格 22） 老存档：已达到发放时机的一律记为已发，不补发（save.js 的迁移调用） */
+function smpMigrate(S){const M=S.meta.smp=S.meta.smp||{},k=S.kills||{},bt=S.bt||0,lv=lvl((S.xp||{}).cult||0);
+ if((S.meta.lives||1)>1){['yy1','fu','yy2','hufa','lf3','jx','jp','kui','dz'].forEach(x=>M[x]=1);return}
+ if(k.huwang||lv>=12)M.yy1=1;if(bt>=1)M.fu=1;if(k.gujiang){M.yy2=1;M.jp=1}if(bt>=2){M.hufa=1;M.lf3=1}if(k.yanlong)M.jx=1;if(bt>=3)M.kui=1;if(bt>=4||(S.meta.codex&&S.meta.codex.mons||{}).yinhun)M.dz=1}
 const MIGS=[
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、煞气改绝对值、宗门 id */
  if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;if(S.demon||S.meta.mo)S.st.mo=1}}
@@ -103,6 +107,7 @@ const MIGS=[
 ['0.107.0',(S,note)=>{/* 恢复炼气期新手引导：新字段 meta.hg；所有老存档视为已完成，不补引导、不上锁 */
  const M=S.meta=S.meta||{};if(!M.hg)M.hg={i:99,off:true,done:true}}],
 ['0.108.0',(S,note)=>{/* 各系统上手引导：已开放的系统记为已引导 */sgMigrate(S)}],
+['0.110.0',(S,note)=>{/* 先尝后造：已达到发放时机的样品记为已发，不补发 */smpMigrate(S)}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -147,6 +152,7 @@ const MIGNOTE=[
 ['0.101.0',()=>true,'测灵碑道号新增一批天机密令（整句道号一致才生效，每世可用、免费，只定灵根的系和根骨的门）；根骨由密令定下后不能重验；玉简修行指南末尾新增「天机录」。',0],
 ['0.106.0',o=>(o.pups||[]).some(p=>p&&['labor','craft','yy','avatar'].includes(p.kind)),'帮手一类事只归一种：弟子做 40 级以下采集和令符，劳作傀只采集，工匠傀只加工（配方等级到傀的阶位上限，须你亲手做成过），元婴分身只修炼体、炼法、神识且不超过本体修炼等级，身外化身替你斩妖、重复打秘境（半速、不得经验，合计收益不超过本体）。'],
 ['0.99.0',()=>true,'人界圆满的「全部功法」不含魔道功法（按 58 部算）；净化魔种的 20 道心改为选定时即刻入账；坊市常驻货补齐破境丹用料（梧桐木、雷击木、灵晶）。'],
+['0.110.0',()=>true,'物品和动作的悬停里多了「脉络」（来处、去处各两层，带数值），点物品可看完整脉络图；没见过的东西显示成「？？？」。'],
 ];
 
 /* ---------- 每次读档都做的整理（补缺省字段、修不变量），可重复执行 ---------- */

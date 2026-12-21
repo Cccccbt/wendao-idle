@@ -6,7 +6,7 @@ if(!S.orders.length)genOrders();
 while(S.sect.q.length<3)S.sect.q.push(genQuest());
 let achT=0;
 let ledT=0;
-function sideTick(){achT+=.1;if(achT>3){achT=0;checkAch()}ledT+=.1;if(ledT>=20){ledT=0;ledSnap();evTick()}
+function sideTick(){achT+=.1;if(achT>3){achT=0;checkAch();smpTick()}ledT+=.1;if(ledT>=20){ledT=0;ledSnap();evTick()}
 if(S.sect.missionPay&&S.time>=S.sect.mission){S.sect.missionPay=0;const c=80+S.bt*40;addContrib(c);add('yd'+Math.min(4,S.bt+1),2);log(`带队任务归来：贡献 +${c}，妖丹 ×2`,'good')}
 if(S.time%30<.11)checkDao();
 }
