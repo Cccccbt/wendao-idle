@@ -63,7 +63,7 @@ function actCard(a){
 if(a.pu&&!has(a.pu)){const P=ITEMS[a.pu];return `<div class="fig pulock"><h3>${icon('slip',P.c)} ${actName(a)} <span class="rwtag">未得器谱</span></h3><p class="tool">需要「${P.n}」。${P.d.split('来源：')[1]?'来源：'+P.d.split('来源：')[1]:''}</p><p class="tool">合铸：${a.gin.map(b=>GEAR[b].n).join('、')}</p></div>`}
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0],lack=actLvLeft(a);
 const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.tool.t]}:a.gear?{n:GEAR[a.gear].n,ic:GEAR[a.gear].slot==='weapon'?'sword':'robe',c:GEAR[a.gear].c}:a.pup?{n:a.pup.kind==='avatar'?'身外化身':(a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')),ic:'puppet',c:['#b9874a','#b9874a','#5c6470','#a8e4ff','#ffd76a','#f2b632'][a.pup.tier]}:o?ITEMS[o]:{n:a.n,ic:SK[k].ic,c:SK[k].c};
-const owned=a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
+const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
 const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${slotIc('weapon',GEAR[b].c)} ${GEAR[b].n}<em>${n?'闲置 '+n:RWSRC(b)}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
@@ -124,7 +124,7 @@ return `<div class="fig me"><h3>你</h3><p class="tool">${realmName()} · 战力
 <div class="kv"><span>兵器</span><b>${w?gName(w):'徒手'}</b><span>法衣</span><b>${a?gName(a):'粗布道袍'}</b></div>
 <div class="kv bag"><span>带着</span>${f&&has(f)?`<span class="tii" data-tipk="item:${f}">${icon(ITEMS[f].ic,ITEMS[f].c)}${ITEMS[f].n} ${fmt(S.bank[f])}</span>`:'<span class="tool">未带疗伤丹</span>'}${mf&&has(mf)?`<span class="tii" data-tipk="item:${mf}">${icon(ITEMS[mf].ic,ITEMS[mf].c)}${ITEMS[mf].n} ${fmt(S.bank[mf])}</span>`:''}${fuDefs().map(k=>S.bank[k]?`<span class="tii" data-tipk="item:${k}">${icon(ITEMS[k].ic,ITEMS[k].c)}${ITEMS[k].n} ${fmt(S.bank[k])}</span>`:'').join('')}</div></div>`}
 function foeCol(m,cm,inC){
-return `<div class="fig foe">${cm?`<div class="top"><span class="spr">${sprite(cm)}</span><div><h3>${cm.n}</h3><p class="tool">${elDot(cm.el)}属${clsTag(cm)}</p></div></div>${monStats(cm)}
+return `<div class="fig foe">${cm?`<div class="top"><span class="spr">${sprite(cm)}</span><div><h3>${cm.n}</h3><p class="tool">${elDot(cm.el)}属${clsTag(cm)}${cm.id===(S.act&&S.act.id)?fbkChip():''}</p></div></div>${monStats(cm)}
 <div class="row"><span>气血</span><span id="mhpt"></span></div>${bar(C.mhp/cm.hp*100,'mhp','hp')}
 <div class="row"><span>出手</span><span>间隔 ${cm.spd} 秒</span></div>${bar(0,'mt','tm')}
 <div class="pst" id="mst"></div>
@@ -297,7 +297,7 @@ function pupMenu(p){
  const cat=a=>{try{return catOf(a)||''}catch(e){return ''}};
  for(const k in by){const l=by[k],co=[];l.forEach(a=>{const c=cat(a);if(!co.includes(c))co.push(c)});
   h+=`<optgroup label="${SK[k].n}" data-ic="${SK[k].ic}|${SK[k].c}">${l.sort((a,b)=>co.indexOf(cat(a))-co.indexOf(cat(b))||a.lv-b.lv).map(a=>{const cap=p.kind==='yy'&&yyCap(a.sk),it=actIt(a);return `<option value="${a.id}" data-ic="${it.ic}|${it.c}" data-cat="${cat(a)}" data-sub="${a.lv} 级${cap?' · 已齐平':''}" ${!p.rot&&p.job===a.id?'selected':''} ${cap?'disabled':''}>${actName(a)}</option>`}).join('')}</optgroup>`}
- if(!jobs.length)h+=`<option value="__keep" disabled>暂无可派的活</option>`;
+ if(!jobs.length){const w={labor:'本体亲手采过的才派得动',dz:'本体亲手采过的才派得动',craft:'本体亲手做成过的配方才派得动'}[p.kind]||'';h+=`<option value="__keep" disabled${w?` data-sub="${w}"`:''}>暂无可派的活</option>`}
  return `<select data-pjob="${p.u}" data-cls="rdsel" data-tabs="1" aria-label="${pupName(p)}派工">${h}</select>`}
 function vPups(){if(!S.pups.length)return '';
  const lab=S.pups.filter(p=>['labor','craft'].includes(p.kind)),war=S.pups.filter(p=>p.kind==='war'),hel=S.pups.filter(pupFree);

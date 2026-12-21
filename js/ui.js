@@ -245,7 +245,9 @@ let cTab='mon';
 const TIERN=['','一阶','二阶','三阶','四阶','五阶','六阶'];
 function penTag(x){const t=monTier(x);if(!t)return '';const p=gearPen(x);return `<span class="pen ${p.dw||p.da?'bad':'ok'}">${x.boss?'首领罡气':'妖威'} · 需${TIERN[t]}法宝${p.dw||p.da?`：${p.dw?`兵器差 ${p.dw} 阶，伤害 ×${p.out.toFixed(2)}`:''}${p.dw&&p.da?'；':''}${p.da?`法衣差 ${p.da} 阶，受伤 ×${p.inn.toFixed(2)}`:''}`:' ✓'}</span>`}
 function resTag(x){if(RESX.has(x.id))return '';const l=resLv(x),n=resNext(x);return ` · <span class="rs r${l}" title="${l?`研究「${RESN[l]}」：${RESD.slice(0,l).join('；')}`:'尚未研究'}${n?`\n下一层「${RESN[l+1]}」（累计斩 ${n}）：${RESD[l]}`:''}">研究·${RESN[l]}${n?` ${fmt(resK(x.id))}/${fmt(n)}`:''}</span>`}
-const CLSN={1:'轻松',2:'耗丹',3:'首领'};
+const CLSN={1:'轻松',2:'耗丹',3:'首领',4:'妖王'};
+/* 退怪标记：一直挂着，悬停看从哪只退回、为什么 */
+function fbkChip(){const f=fbkNow();return f?` <em class="fbk" data-tip="${fbkTip(f)}">${f.w==='丹'?'缺丹退回':'连败退回'}</em>`:''}
 function clsTag(x){return x.cls?`<em class="cls c${x.cls}">${CLSN[x.cls]}</em>`:x.boss?'<em>首领</em>':''}
 function mstatTag(x){const t=mstat(x.id);return t?`<span class="pen ok" title="最近 20 只的滚动平均，不进存档">实测 · 约 ${t.sec.toFixed(1)} 秒一只${x.cls===2?`，每小时耗丹约 ${Math.round(t.ph)} 颗`:''}</span>`:''}
 function dzTag(x){const z=DZK[x.id];if(!z||!S.kills[x.id])return '';const cut=dzCut(x),on=cut>0;return `<span class="pen ${on?'ok':''}" title="带着下面任意一样，受${x.n}的伤害降低，两样不叠加（取高的）：\n${z.map(([c,w])=>(DZN[c]||c.startsWith('el:')&&c.slice(3)+'系灵兽出战')+' -'+Math.round(dzW(c)*100)+'% · '+w).join('\n')}">对症 · ${z.map(([c])=>(DZN[c]||c.slice(3)+'系灵兽')+' -'+Math.round(dzW(c)*100)+'%').join(' / ')}${on?` ✓ 已带 -${Math.round(cut*100)}%`:''}</span>`}
@@ -695,7 +697,7 @@ modal(`<h3>${TB.n}</h3><p class="tool">${TB.yuan?'化神圆满，不升境界；
 <h4>你的状态</h4><ul class="tbs2">${row('气血',1,fmt(T0.hpMax))}${row('灵力',1,fmt(T0.mpMax)+'（燃灵成盾，1 点灵力挡 1 点雷伤）')}${row('雷伤减免',1,'剩 '+pct(tribMul(T0))+'（最低剩 25%）')}${row('法衣防御',aDef()>0,fmt(Math.round(aDef()*2)))}${row('飞剑斩雷',!!S.eq.weapon,S.eq.weapon?`每道最多斩 ${fmt(Math.round(wAtk()*3))}（不超过雷力的 20%）`:'没装飞剑')}${row('淬体回复',L('ti')>0,`每扛一道 +${pct(Math.min(.08,L('ti')/1000))} 气血`)}${T0.hasDx?row('道心',1,`${fmt(T0.dxMax)}（神识减免 ${pct(shenRed())}）`)+shaWarn():''}${S.demon?row('血盾',S.sha>=shaMax()*.2,`煞气 ${Math.round(shaR()*100)}%，每 20% 凝 ${fmt(Math.round(T0.hpMax*.15))} 护盾`):''}</ul>
 <h4>渡劫准备</h4><ul class="tbs2">${row('护法阵盘',T0.useZ,T0.useZ?`阵法耐久 ${fmt(T0.zd)}`:'没有')}${row('护身符',fu.length,fu.length?fu.map(k=>ITEMS[k].n+'×'+S.bank[k]).join('、'):'没有')}${row('疗伤丹',S.food&&has(S.food),S.food&&has(S.food)?ITEMS[S.food].n+'×'+S.bank[S.food]:'没设或没有')}${row('回灵丹',S.mpFood&&has(S.mpFood),S.mpFood&&has(S.mpFood)?ITEMS[S.mpFood].n+'×'+S.bank[S.mpFood]:'没设或没有')}${row(ITEMS[tribPill()].n,T0.usePill,T0.usePill?'雷伤 ×0.85':'没有')}${TB.small?row('护法符',T0.useHf,T0.useHf?'雷威 -5%（计入降雷威上限）':'没有'):''}${row('战傀护法',T0.war,T0.war?'雷伤 ×0.8':'没有')}${row('渡劫功法',(B.trib||0)>0,(B.trib||0)>0?'雷伤 -'+pct(Math.min(.5,B.trib)):'没有')}</ul>
 <h4>劫后收获</h4><p class="tool">扛劫的手段不同，劫后所得也不同（按上面的预估，扛过才算）：</p><ul class="tbs2">${Object.values(TGK).map(g=>{const ok=a.ok&&g.c(a);return `<li><span style="white-space:nowrap">${g.n}</span><span ${ok?'class="tok"':'style="color:var(--mut)"'}>${ok?'✓ 预计可得 ':''}${g.d}：${g.g||fxText(g.b)}</span></li>`}).join('')}</ul>
-</details><h4>天机推演 · 第${'一二三'[tier]}档</h4><p>推演结果 <b style="color:${verdict[1]}">${verdict[0]}</b>　预计剩余${T0.hasDx?'余力（气血与道心取低）':'气血'} ${hpP(e.w)}%～${hpP(e.b)}%（雷势 +3% ～ -3%）</p>${failWhy(e)}
+</details><h4>天机推演 · 第${'一二三'[tier]}档</h4><p>推演结果 <b style="color:${verdict[1]}">${verdict[0]}</b>　预计剩余${T0.hasDx?'余力（气血与道心取低）':'气血'} ${Math.min(hpP(e.w),hpP(e.b))}%～${Math.max(hpP(e.w),hpP(e.b))}%（雷势浮动 ±3%）</p>${failWhy(e)}
 <p class="tool">推演按「自动应劫」计算。阵盘、破境丹${TB.small?'、护法符':''}在引动时各耗一个；丹药和护身符用多少耗多少。</p>`,()=>tribStart(),'引动'+(TB.small?'小劫':'天劫'),'继续准备')}
 /* 渡劫场景：劫云、护法阵、护盾、人物、落雷与飘字 */
 function tribScene(T){const cl=[[120,30,90],[250,18,110],[390,26,120],[520,20,100],[330,44,140],[180,50,80],[470,52,90]];
@@ -740,7 +742,7 @@ if(!T.done){const nx=T.pow[T.i],sh=T.msh+T.fsh;q('.tbst').innerHTML=`<div class=
 else{q('.tbst').innerHTML='';q('.tbbt').hidden=true;if(!q('.tbres'))q('.tbend').innerHTML=tribResult(T)}
 if(tribSeen!==T.bolts.length){tribSeen=T.bolts.length;q('.tblog').innerHTML=T.bolts.map(boltLine).join('')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tb]');if(!b||!TRB)return;const k=b.dataset.tb,T=TRB;if(k==='auto')return;e.preventDefault();
-if(k==='eat'){if(T.cdF<=0)tribEat(T)}else if(k==='burn')tribBurn(T,T.mpMax*.3);else if(k==='fu')tribFu(T);else if(k==='blood')tribBlood(T);else if(k==='ff'){let g=0;while(!T.done&&g++<9999)tribStep(T,.25);tribEnd()}
+if(k==='eat'){if(T.cdF<=0)tribEat(T)}else if(k==='burn')tribBurn(T,T.mpMax*.3);else if(k==='fu')tribFu(T);else if(k==='blood')tribBlood(T);else if(k==='ff'){let g=0;while(!T.done&&g++<9999)tribStep(T,.25);T.ev=T.ev.filter(e=>e.k==='hit').slice(-1);/* 直接结算：只播最后一道雷，飘字不叠成一团，逐雷记录看下方 */tribEnd()}
 else if(k==='close')tribClose();else if(k.startsWith('go:')){tribClose();S.view=k.slice(3);force=dirty=true}tribDraw()});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.tb==='auto'&&TRB)TRB.auto=t.checked});
 /* 渡劫弹窗选档：换档后重新推演 */
@@ -788,7 +790,7 @@ else if(k==='full'){S.hp=maxHp();S.mp=maxMp()}
 else if(k==='contrib')addContrib(10000);
 else if(k==='lvall'){const n=clamp(+$('#tlv').value||1,1,99);for(const s in SK)if(s!=='cult')S.xp[s]=XPT[n-1]||0;checkSpells()}
 else if(k==='lvone'){const s=$('#tsk').value,n=clamp(+$('#tlv1').value||1,1,99);S.xp[s]=XPT[n-1]||0;checkSpells();log(`测试：${SK[s].n}设为 ${n} 级`,'')}
-else if(k==='bt'){S.bt=+v;recalc();S.xp.cult=cultCap();checkSpells()}
+else if(k==='bt'){S.bt=+v;if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});recalc();S.xp.cult=cultCap();checkSpells()}
 else if(k==='trib')FX.push({k:'trib',ok:true,xm:S.demon});
 else if(k==='allspl')SPL.forEach(x=>{if(!S.spl.includes(x.id)){S.spl.push(x.id)}});
 else if(k==='allgf')GF.forEach(g=>{if(!S.gf.includes(g.id))S.gf.push(g.id)});
@@ -1085,7 +1087,9 @@ const MOB=matchMedia('(max-width:760px)');
 
 /* ---------- 界面框架（v0.83.0）：顶条、右栏、页头说明折叠 ---------- */
 let LOGALL=false,QYOPEN=false;const SHOPEN=new Set();
-function skProg(k){const lv=L(k),cap=lvCap(k);if(lv>=cap)return {p:100,t:'已到当前境界上限'};const xp=S.xp[k]||0,cur=XPT[lv-1]||0,nx=XPT[lv];const need=Math.max(0,Math.ceil(nx-xp));return {p:Math.max(0,Math.min(100,(xp-cur)/(nx-cur)*100)),t:`距下一级 ${fmt(need)}`}}
+/* 顶栏进度：等级到顶、修为圆满（可渡劫）是两回事，分开写（M08） */
+function skProg(k){const lv=L(k),cap=lvCap(k);if(lv>=cap){const c=k==='cult';if(atCap(k))return {p:100,t:c?(S.bt<4?'大圆满 · 可渡劫':jieT(4)==null?'大圆满 · 可渡圆满劫':'大圆满 · 圆满劫已渡'):'已到当前境界上限'};
+ const xp=S.xp[k]||0,cx=c?cultCap():XPT[cap]-1,cur=XPT[lv-1]||0;return {p:Math.max(0,Math.min(100,(xp-cur)/Math.max(1,cx-cur)*100)),t:`等级已满 · 距${c?'大圆满':'本境上限'} ${fmt(Math.max(0,Math.ceil(cx-xp)))}`}}const xp=S.xp[k]||0,cur=XPT[lv-1]||0,nx=XPT[lv];const need=Math.max(0,Math.ceil(nx-xp));return {p:Math.max(0,Math.min(100,(xp-cur)/(nx-cur)*100)),t:`距下一级 ${fmt(need)}`}}
 function renderShell(){const k=S.view,ent=NAV.find(x=>x[0]===k),nm=ent?(ent[1]||(SK[k]&&SK[k].n)||''):(SK[k]?SK[k].n:'');
 const ic=ent&&ent[2]?icon(ent[2],'#7fd0b8'):SK[k]?icon(SK[k].ic,SK[k].c):'';let ex='';
 if(SK[k]){const pg=skProg(k);ex=`<div class="tbx"><span>${L(k)} <i class="lc">/ ${lvCap(k)}</i> 级 · <span id="tbxt">${pg.t}</span></span><span class="bar"><i id="tbxp" style="width:${pg.p}%"></i></span></div>`}
@@ -1094,7 +1098,7 @@ const tl=$('#tbl');if(tl){const h=`${ic}<b>${nm}</b>${ex}`;if(tl.dataset.h!==h){
 $('#rq').innerHTML=queuePanel()||`<div class="rqe">${icon('slip','#7fd0b8')}<span>队列为空</span>${qHelpBtn()}</div>`;
 /* 右栏 · 同时在做 */
 {const rows=[],a=S.act&&ALLACT[S.act.id];
-if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中`:`斩妖 · ${MONM[S.act.id].n}`,'本体']);
+if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中`:`斩妖 · ${MONM[S.act.id].n}${fbkChip()}`,'本体']);
 else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else rows.push([icon('wheel','#7fd0b8'),'静候中','本体']);
 /* 同一种帮手排在一起：分身、化身、劳作傀、工匠傀、战傀、弟子 */
 const KO={yy:0,avatar:1,labor:2,craft:3,war:4,dz:5};let lastK=null;[...S.pups].sort((a,b)=>(KO[a.kind]??9)-(KO[b.kind]??9)||(b.tier||0)-(a.tier||0)||a.u-b.u).forEach(p=>{const r=pupDoing(p);if(r){r[5]=p;r[6]=p.kind!==lastK;lastK=p.kind;rows.push(r)}});

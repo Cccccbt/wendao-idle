@@ -177,3 +177,13 @@ div.card.lk .cta{color:var(--mut)}
 .gdhl{box-shadow:0 0 0 2px #f2c14e,0 0 10px #f2c14e88!important;animation:gdhl 1.6s ease-in-out infinite}
 @keyframes gdhl{50%{box-shadow:0 0 0 2px #f2c14e66,0 0 4px #f2c14e44}}
 @media(prefers-reduced-motion:reduce){.gdhl{animation:none}}
+em.cls.c3{display:inline;margin-bottom:0}
+/* v0.108.1 自动退怪标记 */
+em.fbk{font-style:normal;font-size:11px;padding:0 6px;margin-left:6px;border-radius:6px;background:#e2483a26;color:#ff8a7a;white-space:nowrap;cursor:help}
+/* v0.108.1 手机：奇遇和引导同时出现时都收紧（M12）——奇遇选项并排，引导只留标题一行，点「展开」看说明 */
+@media(max-width:640px){
+ .evcard{padding:8px 10px;margin-bottom:8px}.evcard p{margin:2px 0 6px;font-size:13px;line-height:1.45}
+ #above .evcard .evo{display:flex!important;flex-wrap:wrap;gap:6px;margin-top:4px}.evcard .evo .btn{flex:0 1 auto;width:auto;min-width:0;padding:5px 10px;font-size:13px}
+ #above .evcard~.gdb{padding:6px 10px}
+ #above .evcard~.gdb:not(.gdo) p,#above .evcard~.gdb:not(.gdo) .gdbar{display:none}
+}
