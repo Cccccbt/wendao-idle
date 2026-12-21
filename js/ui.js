@@ -1006,7 +1006,7 @@ ${[[120,92],[120,130],[120,170]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="
 <circle cx="120" cy="120" r="60" class="bglow" filter="url(#bblur)"/></svg>`}
 function bodyModal(){if(MI().g){S.tested|=2;bodyReveal();return}modal(`<h3>验骨台 · 验根骨</h3><div class="stele2">${boneSvg(false)}</div><label class="dh">以何心念运转灵力<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label>${BODYHINT()}${BODYODDS()}<div class="acts"><button class="btn pri" data-bodyroll="1">运转灵力，探查经脉</button></div>`)}
 function bodyReveal(){modal(`<h3>验骨台 · 验根骨</h3><div class="stele2">${boneSvg(true)}</div><div class="reveal dl">${S.daohao?`<p class="dhq">「${esc(S.daohao)}」</p><p class="tool dhb">${secOf(MI().g)?`<b class="tj">天机感应：${secOf(MI().g).msg}</b>${MI().gn?`<br>${MI().gn}`:''}`:biasTxt(S.daohao,'body')}</p>`:''}${guDesc()}${bodyDesc()}</div>
-<div class="acts reveal dl">${canRe('rb')&&!MI().g?`<button class="btn" data-rebody="1">重验根骨（还剩 ${S.rb} 次）</button>`:''}<button class="btn pri" data-x="mclose">踏上仙途</button></div><p class="tool reveal dl">目标：修炼至大圆满，一路突破到化神。</p>`)}
+<div class="acts reveal dl">${canRe('rb')&&!MI().g?`<button class="btn" data-rebody="1">重验根骨（还剩 ${S.rb} 次）</button>`:''}<button class="btn pri" data-x="mclose">踏上仙途</button></div>`)}
 
 /* ---------- 自绘下拉选单：替换浏览器自带的选择器（手机上是底部弹出面板，电脑上是贴着按钮的浮层） ---------- */
 function enhanceSelects(root=document){root.querySelectorAll('select:not([data-ui])').forEach(sel=>{sel.dataset.ui='1';
