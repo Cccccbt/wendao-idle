@@ -6,6 +6,10 @@ const TIPS={};
 /* v0.98.1 秘境入口：上次结果（通关，或败于哪只、它剩几成气血），让玩家自己判断再不再进 */
 TIPS.dg=id=>{const d=DGS.find(x=>x.id===id);if(!d)return '';const L0=((S.dgc||{}).last||{})[id],ago=L0?Math.max(0,S.time-(L0.t||0)):0,agoT=ago<60?'刚才':ago<3600?`${Math.floor(ago/60)} 分钟前`:`${Math.floor(ago/3600)} 小时前`;
 return tpH(d.n,`需${REALMS[d.req].n} · 已通关 ${fmt(S.dgc.clears[id]||0)} 次`)+(!L0?tpP('这一世还没闯过。'):L0.ok?tpR('上次',`<b class="tok">通关</b>（${agoT}）`):tpR('上次',`<b class="tno">败于第 ${L0.i} / ${L0.n} 关 ${L0.m}${L0.boss?'（首领）':''}</b>`)+tpR('它还剩',`${Math.round(L0.mhp*100)}% 气血`)+tpP(`${agoT}。${L0.mhp<=.25?'差一点就过了。':L0.mhp>=.7?'差得还远，先把配装练上去。':''}`))+tpP(`入场令符 ${ITEMS['lf'+(d.req+1)].n} ×${S.bank['lf'+(d.req+1)]||0}，战败撤离不退。`)};
+/* v0.109.0 品阶印记：这一世渡的档与加成、历世最高；没到最高档只列更高档的名字，不写做法 */
+TIPS.jie=k=>{const i=+k,J=JIE[i],t=jieT(i),mx=Math.max((S.meta.jieMax||{})[i]??-1,t??-1);
+return tpH(t==null?TRIB[i].n:J.names[t],t==null?'这一世未渡':`${TRIB[i].n} · 第${'一二三'[t]}档`)+(t==null?'':jieRwd(i,t).map((x,n)=>tpP(n?x:J.d(t))).join(''))+tpR('历世最高',mx<0?'未渡过':J.names[mx])+(t!=null&&t<2?tpP(`更高品阶：${J.names.slice(t+1).join('、')}`,'dim'):'')};
+TIPS.jies=()=>tpH(realmName(),'五次突破的品阶')+jieMarks(false);
 function tipOf(k){const i=k.indexOf(':'),f=TIPS[k.slice(0,i)];if(!f)return '';try{return f(k.slice(i+1))||''}catch(e){return ''}}
 const tpI=(id,n,have)=>{const I=ITEMS[id];return `<span class="tii ${have===false?'no':''}">${icon(I.ic,I.c)}${I.n}${n?' ×'+fmt(n):''}</span>`};
 const tpH=(t,sub)=>`<div class="tth"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>`;

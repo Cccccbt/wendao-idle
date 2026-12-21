@@ -137,6 +137,9 @@ const isHundun=()=>!!S.hd;
 /* 劫档（v0.90）：S.jie[次] = 渡过的档 0/1/2，次 0～4 = 筑基小劫、金丹小劫、元婴天劫、化神天劫、圆满劫 */
 const jieT=i=>(S.jie||{})[i];
 const jieName=i=>jieT(i)==null?'':JIE[i].names[jieT(i)];
+/* 外显（顶条颜色、角色灵光、境界卡放大的那枚）看哪一次突破：当前境界那次；圆满劫渡过后看圆满劫；炼气期为 -1 */
+const jieCur=()=>S.bt>=4&&jieT(4)!=null?4:S.bt-1;
+const jieCurT=()=>{const t=jieT(jieCur());return t==null?-1:t};
 const lawMul=()=>jieT(3)==null?1:JIE[3].law[jieT(3)];
 /* 一档的全部奖励文字 */
 function jieRwd(i,t){const J=JIE[i],g=J.g[t],o=[`${J.names[t]}：${J.d(t)}`];if(g[0])o.push(`伤害 +${+(g[0]*100).toFixed(1)}%、全部经验 +${+(g[1]*100).toFixed(1)}%${i===4?'（下一世生效）':''}`);if(t===2)o.push(`道心 +${J.dx3}，功法《${GFM[J.gf].n}》，记入图鉴`);return o}
