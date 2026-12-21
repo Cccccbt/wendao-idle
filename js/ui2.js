@@ -51,7 +51,7 @@ if(typeof maiTip==='function')h+=maiTip('a:'+id,1).replace(/<p class="ttp hint">
 return h};
 
 /* 物品：用途、持有数、来源 */
-TIPS.item=id=>{const I=ITEMS[id];if(!I)return '';const fx=itemFx(id),s=itemSrc(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+tpP(fx||I.d||'')+(s?tpR('来源',s.t):'')+(typeof maiTip==='function'?maiTip('i:'+id):'')};
+TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemFx(id),s=itemSrc(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+tpP(fx||I.d||'')+(s?tpR('来源',s.t):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
 
 /* 招式：层数、伤害、冷却、联动 */
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')};
