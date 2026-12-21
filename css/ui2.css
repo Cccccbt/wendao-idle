@@ -108,3 +108,6 @@ div.card.lk .cta{color:var(--mut)}
 .gsec summary{cursor:pointer;list-style:none}.gsec summary::-webkit-details-marker{display:none}.gsec[open] summary{margin-bottom:8px}
 .gsg h5{margin:10px 0 4px;color:var(--mut);font-size:12px}.gsr{display:grid;grid-template-columns:110px 70px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:13px;align-items:start}.gsr.dim{opacity:.55}.gsn{display:flex;align-items:center;gap:5px}.gsn svg{width:16px;height:16px;flex:none}.gsw{color:var(--mut);font-size:12px}.gsd small{color:var(--mut)}
 @media(max-width:640px){.gsr{grid-template-columns:90px 1fr}.gsw{display:none}}
+
+/* v0.100.1 成功率：和同行字一样大，低于 100% 才用强调色 */
+.card .meta b.rate{font-weight:inherit;font-size:inherit;color:inherit}.card .meta b.rate.lo{color:#f2c14e}
