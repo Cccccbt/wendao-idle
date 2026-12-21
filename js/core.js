@@ -11,7 +11,7 @@ const PSPD=2.4;
 function freshMeta(){return {guide:{i:0,off:false,done:false},lives:1,daoxin:0,perks:{},zheng:false,mo:false,relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
 function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
-return {v:5,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
+return {v:5,sv:VERSION,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
 mast:{},pool:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
 pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'back',qBack:null,pend:[],presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,sha:0,demon:false,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
 farm:[],beasts:[],pups:[],uid:1,tame:false,stg:{ti:0,shen:0},
@@ -24,10 +24,9 @@ st:{chalV:1,kills:0,burns:0,forged:0,tamed:0,pups:0,harvest:0,fuUsed:0,zhenPlace
 warned:{},last:Date.now()};
 }
 let S;
-try{const o=JSON.parse(localStorage.getItem(KEY));S=o&&o.v===5?o:null}catch(e){S=null}
-if(!S)S=freshLife(freshMeta());
-(function mend(){/* v0.95 轮回：影响测灵的旧道心天赋（灵根改良、定向灵根）作废，按原价退道心；补记劫的最高档、传承份数；没渡圆满劫的「已死」状态撤回 */try{const M=S.meta;if(M&&M.lhV==null){M.lhV=1;const pk=M.perks=M.perks||{};let c=0;const rows=[];const lr=pk.root||0;if(lr){let v=0;for(let l=0;l<lr;l++)v+=20+l*30;c+=v;rows.push([`灵根改良 ${lr} 级`,v]);pk.root=0}if(pk.dinggen){c+=120;rows.push(['定向灵根',120]);pk.dinggen=0}if(c){M.daoxin=(M.daoxin||0)+c;M.lhMig={c,rows}}M.ccN=M.ccN||{};for(const id in (S.cc||{}))M.ccN[id]=(M.ccN[id]||0)+((S.cc[id]||{}).n||0);if(S.hd)M.hdHad=1}if(S.dead&&!((S.bt||0)>=4&&S.jie&&S.jie[4]!=null))S.dead=false}catch(e){}/* v0.94 灵兽不再劳作（收回）；记下本体做过的活动，供弟子傀儡代工 */if(S.wkV==null){S.wkV=1;(S.beasts||[]).forEach(b=>{if(b.role&&b.role.startsWith('work'))b.role='idle'});S.sd={};for(const id in (S.mast||{}))if(S.mast[id]>0)S.sd[id]=1}/* v0.91 老存档送 10 张同阶令符（只送一次，main.js 弹一次说明） */if(S.lfV==null){S.lfV=1;if((S.time||0)>600||(S.bt||0)>0){const k='lf'+(Math.min(S.bt||0,4)+1);S.bank=S.bank||{};S.bank[k]=(S.bank[k]||0)+10;S.lfGift={k,n:10}}}/* v0.90 劫档：已突破的境界按第一档补记；旧品阶加成作废，按原品阶一次性补道心（本境界里从低到高每高一级 5 点） */if(S.jieV==null){S.jieV=1;S.jie={};const bt=S.bt||0,G=S.grade||{};for(let i=0;i<Math.min(4,bt);i++)S.jie[i]=0;let c=0;const rows=[];for(const b of [1,2,3])if(b<=bt&&G[b]>0&&GRADE_OLD[b]){c+=G[b]*5;rows.push([GRADE_OLD[b][G[b]]||'',G[b]*5])}S.jieMig={c,rows,bt,paid:0}}/* v0.95 劫的最高档记入图鉴（每次读档取最大值，可重复执行） */{const M=S.meta;if(M){M.jieMax=M.jieMax||{};for(const i in (S.jie||{}))if(S.jie[i]!=null)M.jieMax[i]=Math.max(M.jieMax[i]??-1,S.jie[i]);for(const i in (M.jie3||{}))M.jieMax[i]=2}}try{if(!S.gw){const ob={};[S.body,...(S.bodies||[])].forEach(x=>{if(x)ob[x]=1});S.gw={jp:{},sui:0,awk:{'金':Math.max(0,(S.bt||0)-2)},old:{mut:{...(S.mut||{})},body:ob}}}if(!S.guP)S.guP={};if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;if(S.demon||S.meta.mo)S.st.mo=1}}if(S.shaV2==null){S.shaV2=1;S.sha=(S.sha||0)/100*SHAMAX[Math.min(S.bt||0,4)]*(S.demon?1.5:1)}if(S.meta.ach&&S.meta.ach.dgall&&!DGS.filter(d=>d.id!=='xuehe'&&d.id!=='zudi'&&!d.theme).every(d=>S.dgc&&S.dgc.firsts&&S.dgc.firsts[d.id])){delete S.meta.ach.dgall;if(S.meta.title==='踏遍秘境'||S.meta.title==='dgall')S.meta.title=null}}catch(e){}if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}{const fm=freshMeta();if(S.meta)for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(S.meta)for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k]}const f=freshLife(S.meta||freshMeta());for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});if(S.jieMig&&!S.jieMig.paid){S.meta.daoxin=(S.meta.daoxin||0)+S.jieMig.c;S.jieMig.paid=1}})();
-const save=()=>{if(NOSAVE)return;S.last=Date.now();S.logs=LOG.slice(0,30);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* 读档、迁移、备份、出错保护都在 save.js */
+S=loadSave();
+const save=()=>{if(NOSAVE||LOADFAIL)return;S.last=Date.now();S.logs=LOG.slice(0,30);writeSave(S)};
 
 /* ---------- 基础取值 ---------- */
 const L=k=>lvl(S.xp[k]);
@@ -1545,7 +1544,7 @@ const parts=ins.map(x=>x.have/x.need).concat(gin.map(x=>x.ok?1:0)),lvOk=L(a.sk)>
 function trackPlan(id){const a=ALLACT[id];if(!a)return;const {plan,miss}=planItems(Object.entries(a.in||{}));(a.gin||[]).forEach(b=>{if(!rwFree(b))miss.push(GEAR[b].n)});
 if(!canDo(a,1))plan.push({id,g:{type:'n',v:1}});const qr=qAddBulk(plan);log(plan.length?`已为「${actName(a)}」排进队列 ${qr.q} 项${qr.p?`、待排 ${qr.p} 项`:''}${miss.length?`；${[...new Set(miss)].join('、')}要另外去找`:''}`:`「${actName(a)}」现在排不了：${[...new Set(miss)].join('、')||canDo(a,1)}`,'');if(!S.act&&plan.length)nextInQueue();force=true}
 /* ---- 规格 13：队列 ---- 最多五项（含正在做的），超出的进「待排」；战斗项带 f:1，id 是妖兽 id */
-const QMAX=5;
+/* QMAX 在 save.js */
 const mapOfMon=id=>MAPS.findIndex(x=>x.mons.includes(id)||x.boss===id);
 const goalName=g=>g.f?(MONM[g.id]?MONM[g.id].n:''):(ALLACT[g.id]?actName(ALLACT[g.id]):'');
 function goalAlive(g){if(!g)return false;if(g.f)return !!(S.act&&S.act.sk==='combat'&&!S.dgRun&&(S.act.id===g.id||(g.bm>=0&&mapOfMon(S.act.id)===g.bm)));return !!(S.act&&S.act.id===g.id)}
@@ -1557,7 +1556,7 @@ function fightStart(id){const i=mapOfMon(id),mp=MAPS[i],m=MONM[id];let tid=id;if
 function qRemember(){if(!S.goal&&!S.queue.length&&S.act&&!S.dgRun&&!(S.act.sk==='combat'&&MONM[S.act.id]&&(MONM[S.act.id].yw||MONM[S.act.id].cc||MONM[S.act.id].ccb)))S.qBack=S.act.sk==='combat'?{f:1,id:S.act.id}:{id:S.act.id}}
 function startGoal(id,g,f){g=g||{type:'none'};if(f){if(fightWhy(id))return false;qRemember();if(!fightStart(id))return false;S.goal={id,f:1,...g,done:0,k0:S.kills[id]||0,bm:mapOfMon(id)};return true}
  const a=ALLACT[id];if(!a||canDo(a))return false;qRemember();start(id);S.goal={id,...g,done:0,x0:S.xp[a.sk]||0,b0:g.item?(S.bank[g.item]||0):0};return true}
-S.pend=S.pend||[];S.queue=S.queue||[];{const keep=Math.max(0,QMAX-(S.goal?1:0));if(S.queue.length>keep)S.pend=S.queue.splice(keep).concat(S.pend)}if(!['stop','cult','back'].includes(S.qEnd))S.qEnd='cult';
+/* 老存档队列超出五项转入待排：见 save.js normalize */
 function qFill(){S.pend=S.pend||[];const cur=S.goal&&goalAlive(S.goal)?1:0;while(S.pend.length&&S.queue.length+cur<QMAX)S.queue.push(S.pend.shift())}
 /* 手动加一项：满了返回 false；没在做带目标的事时，战斗项马上开始，其余等当前这一次做完 */
 function qAdd(it){if(qSlots()>=QMAX){log('队列已满','warn');window.QFL=performance.now();force=true;setTimeout(()=>{force=true;dirty=true},1700);return false}qRemember();S.queue.push(it);if(!S.act||(it.f&&S.act.sk==='combat'&&(!S.goal||S.goal.type==='none')))nextInQueue();force=true;return true}

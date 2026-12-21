@@ -733,7 +733,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.datas
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.jiesel){S.jieSel=+t.value;tribModal()}});
 function vOpt(){return `${TESTMODE?`<div class="fig"><h3>测试模式</h3><p>正在测试模式中。测试存档和正式存档分开。</p><div class="acts"><button class="btn pri" data-x="tquit">退出测试模式</button></div></div>`:''}<div class="sh"><button class="big yjk" data-yj="1" aria-label="玉简">${icon('slip','#7fd0b8')}</button><div><h2>玉简</h2><p>进度每 5 秒自动保存在这个浏览器里。换设备时，复制存档码过去导入即可。</p></div></div><div class="ctrl"><span><b>减少动画</b> 关掉飘字、粒子、闪光和天气，场景只保留基本动作。</span><button class="btn ${S.meta.rm?'pri':''}" data-rmt="1">${S.meta.rm?'已开启':'开启'}</button></div><div class="ctrl"><span><b>修为圆满后</b> 妖丹、妖元丹这类耗材的修炼动作默认停下，免得白白吃光。开启后会继续炼化，只涨熟练度。</span><button class="btn ${S.meta.capGo?'pri':''}" data-capgo="1">${S.meta.capGo?'继续炼化':'自动停下'}</button></div><div class="ctrl"><span><b>场景</b> 点场景右上角的 ▴ 可以收起；往下滚动时场景会自动缩小。</span><button class="btn" data-stc="1">${S.meta.stc?'展开场景':'收起场景'}</button></div><div class="fig"><h3>版本 v${VERSION} <span class="tool">${VDATE}</span></h3><ul class="tl chl">${CHANGELOG.map(([v,d,xs])=>`<li><b>v${v}</b><small>${d}</small><ul class="tl">${xs.map(x=>`<li>${x}</li>`).join('')}</ul></li>`).join('')}</ul></div>
 <div class="fig"><h3>导出</h3><textarea id="exp" readonly></textarea><div><button class="btn pri" data-x="copy">复制存档码</button></div></div>
-<div class="fig"><h3>导入</h3><textarea id="imp" placeholder="粘贴存档码"></textarea><div class="acts"><button class="btn pri" data-x="load">读取存档</button><button class="btn" data-x="reset">彻底重来（连轮回也清空）</button></div></div>`}
+<div class="fig"><h3>导入</h3><textarea id="imp" placeholder="粘贴存档码"></textarea><div class="acts"><button class="btn pri" data-x="load">读取存档</button><button class="btn" data-x="reset">彻底重来（连轮回也清空）</button></div></div>${vSave()}`}
 
 /* ---------- 测试模式：独立存档，随意改数值 ---------- */
 let YJ=[];const TPW='f6dfc7618739e57d26131b7dd925cfdf96d82fcc5268342dd639fab1530a02c6';
@@ -947,9 +947,9 @@ else if(d.x==='mclose'){$('#modal').hidden=true;return}
 else if(d.x==='mok'){$('#modal').hidden=true;const f=mOk;mOk=null;if(f)f();dirty=force=true;return}
 else if(d.x==='mno'){$('#modal').hidden=true;const f=mCancel;mCancel=null;if(f)f();dirty=force=true;return}
 else if(d.x==='copy'){const t=$('#exp');t.value=enc();navigator.clipboard.writeText(t.value).then(()=>log('存档码已复制','good')).catch(()=>{t.select();log('请手动复制')});return}
-else if(d.x==='load'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('#imp').value.trim()))));if(o.v!==5)throw 0;S=o;recalc();resetC();save();log('存档已读取','good')}catch(err){log('存档码无效','warn')}}
+else if(d.x==='load'){svImport($('#imp').value);return}/* 导入先校验、备份当前存档，再刷新走读档迁移（save.js） */
 else if(d.x==='tquit'){setMode(false);return}
-else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度、轮回、道心、宗门都会清空，无法撤销。</p>',()=>{S=freshLife(freshMeta());applyRoot(rollFull());resetC();LOG=[];save();recalc();rootModal(true)});return}
+else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度、轮回、道心、宗门都会清空。清空前会自动备份一份，可在下面「存档保护」还原。</p>',()=>{backupPush(JSON.stringify(S),VERSION,'重来前');S=freshLife(freshMeta());applyRoot(rollFull());resetC();LOG=[];save();recalc();rootModal(true)});return}
 else return;
 dirty=true;force=true;save()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value||null;

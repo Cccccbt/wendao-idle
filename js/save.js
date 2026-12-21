@@ -1,0 +1,209 @@
+/* ===================== 存档保护（规格 14） =====================
+   读档：校验 → 备份 → 按版本依次迁移 → 每次读档都做的整理 → 记下变更说明
+   写档：先校验能被解析，先写临时键再写正式键
+   出错：不覆盖原存档，弹出说明，可导出原存档或还原备份
+   本文件只定义函数，由 core.js 在 KEY、freshLife 定义之后调用 loadSave()。 */
+const QMAX=5;
+const BAKN=3;
+let SAVE_RAW=null,LOADFAIL=null,BOOT=true;
+const bakKey=()=>KEY+'-bak',tmpKey=()=>KEY+'-tmp';
+const vcmp=(a,b)=>{const x=String(a||'0').split('.').map(n=>+n||0),y=String(b||'0').split('.').map(n=>+n||0);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d<0?-1:1}return 0};
+/* 存档的版本：v0.98 起写在 sv；更早的用上次读它的版本（meta.lastVer）；再早的从头迁移 */
+const saveVer=o=>(o&&(o.sv||(o.meta&&o.meta.lastVer)))||'0.0.0';
+const tryParse=s=>{try{return s==null?null:JSON.parse(s)}catch(e){return null}};
+const isObj=x=>x!=null&&typeof x==='object'&&!Array.isArray(x);
+const enc64=s=>btoa(unescape(encodeURIComponent(s)));
+const dec64=s=>decodeURIComponent(escape(atob(String(s).replace(/\s+/g,''))));
+
+/* ---------- 结构校验：返回出错说明，没问题返回空串 ---------- */
+function checkSave(o){
+if(!isObj(o))return '不是存档数据';
+if(o.v!==5)return `存档格式标记不对（v = ${JSON.stringify(o.v)}）`;
+for(const k of ['meta','xp','bank'])if(!isObj(o[k]))return `「${k}」损坏`;
+for(const k of ['root','gear'])if(!Array.isArray(o[k]))return `「${k}」损坏`;
+for(const k of ['kills','mast','eq','sect','dong','st','grade','jie','pool','buffs','tools'])if(o[k]!==undefined&&!isObj(o[k]))return `「${k}」损坏`;
+for(const k of ['spells','spl','gf','queue','pend','beasts','pups','farm','orders','fights'])if(o[k]!==undefined&&o[k]!==null&&!Array.isArray(o[k]))return `「${k}」损坏`;
+if(!Number.isInteger(o.bt)||o.bt<0||o.bt>=REALMS.length)return `境界「bt」损坏（${JSON.stringify(o.bt)}）`;
+for(const k of ['gold','time','hp','mp','age'])if(o[k]!=null&&typeof o[k]!=='number')return `「${k}」损坏（${JSON.stringify(o[k]).slice(0,40)}）`;
+for(const k of ['xp','bank','kills','mast'])if(isObj(o[k]))for(const i in o[k])if(o[k][i]!=null&&typeof o[k][i]!=='number')return `「${k}.${i}」损坏（${JSON.stringify(o[k][i]).slice(0,40)}）`;
+const M=o.meta;
+for(const k of ['codex','perks','st','ach'])if(M[k]!==undefined&&M[k]!==null&&!isObj(M[k]))return `「meta.${k}」损坏`;
+for(const k of ['daoxin','lives'])if(M[k]!=null&&typeof M[k]!=='number')return `「meta.${k}」损坏`;
+if(o.sv!=null&&typeof o.sv!=='string')return '版本号「sv」损坏';
+for(const g of o.gear)if(!isObj(g))return '「gear」里有损坏的法宝';
+return ''}
+/* 数值里的 null（多半是以前算出 NaN 存进去的）按 0 计，返回修了几处 */
+function fixNums(o){let n=0;
+for(const k of ['xp','kills','mast'])if(isObj(o[k]))for(const i in o[k])if(o[k][i]==null){o[k][i]=0;n++}
+for(const i in o.bank)if(o.bank[i]==null){delete o.bank[i];n++}
+if(o.gold===null){o.gold=0;n++}if(o.time===null){o.time=0;n++}if(o.hp===null){o.hp=1;n++}if(o.mp===null){o.mp=0;n++}
+if(o.meta.daoxin===null){o.meta.daoxin=0;n++}
+return n}
+
+/* ---------- 备份：每个存档键各自最多留 3 份 ---------- */
+function bakList(){const a=tryParse((()=>{try{return localStorage.getItem(bakKey())}catch(e){return null}})());return Array.isArray(a)?a.filter(b=>b&&typeof b.raw==='string'):[]}
+function bakWrite(list){for(;;){try{localStorage.setItem(bakKey(),JSON.stringify(list));return true}catch(e){if(!list.length)return false;list.shift()}}}
+function backupPush(raw,ver,why){if(typeof raw!=='string'||!raw)return false;const list=bakList();list.push({t:Date.now(),ver:ver||'?',why:why||'',raw});while(list.length>BAKN)list.shift();return bakWrite(list)}
+
+/* ---------- 迁移链：按版本从低到高，只跑比存档版本新的；每一步另有标记，跑两次结果也一样 ----------
+   note(文字) 记一条只和这个存档有关的变更说明 */
+const MIGS=[
+['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、煞气改绝对值、宗门 id、踏遍秘境成就复核 */
+ if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;if(S.demon||S.meta.mo)S.st.mo=1}}
+ /* 煞气改绝对值（v0.66 以前）：原来的换算写在 SHAMAX 定义之前，读档时一直报错被吞掉、从没生效过，之后的版本都把 sha 当绝对值用了；这里只补标记，不再换算 */
+ if(S.shaV2==null)S.shaV2=1;
+ if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}
+ if(S.meta.ach&&S.meta.ach.dgall&&!DGS.filter(d=>d.id!=='xuehe'&&d.id!=='zudi'&&!d.theme).every(d=>S.dgc&&S.dgc.firsts&&S.dgc.firsts[d.id])){delete S.meta.ach.dgall;if(S.meta.title==='踏遍秘境'||S.meta.title==='dgall')S.meta.title=null}}],
+['0.90.0',(S,note)=>{/* 劫档：已突破的境界按第一档补记；旧品阶加成作废，按原品阶一次性补道心（本境界里从低到高每高一级 5 点） */
+ if(S.jieV!=null)return;S.jieV=1;S.jie={};const bt=S.bt||0,G=S.grade||{};for(let i=0;i<Math.min(4,bt);i++)S.jie[i]=0;let c=0;const rows=[];for(const b of [1,2,3])if(b<=bt&&G[b]>0&&GRADE_OLD[b]){c+=G[b]*5;rows.push([GRADE_OLD[b][G[b]]||'',G[b]*5])}S.jieMig={c,rows,bt,paid:0,shown:1};
+ if(bt>=1)note(`五次突破都要渡劫，渡前可选三档；你已突破的 ${Math.min(4,bt)} 个境界按第一档补记品阶，旧品阶加成作废${c?`，按原品阶补偿 ${c} 道心（${rows.map(r=>r[0]).join('、')}）`:''}。`)}],
+['0.91.0',(S,note)=>{/* 秘境令符：老存档送 10 张同阶令符，只送一次 */
+ if(S.lfV!=null)return;S.lfV=1;if((S.time||0)>600||(S.bt||0)>0){const k='lf'+(Math.min(S.bt||0,4)+1);S.bank[k]=(S.bank[k]||0)+10;S.lfGift={k,n:10,shown:1};note(`进一趟秘境要耗一张同阶秘境令符（制符页制作，不能买卖），已送你 10 张${ITEMS[k]?ITEMS[k].n:'令符'}。`)}}],
+['0.94.0',(S,note)=>{/* 灵兽不再劳作（收回）；记下本体做过的活动，供弟子傀儡代工 */
+ if(S.wkV!=null)return;S.wkV=1;let n=0;(S.beasts||[]).forEach(b=>{if(b.role&&String(b.role).startsWith('work')){b.role='idle';n++}});S.sd={};for(const id in (S.mast||{}))if(S.mast[id]>0)S.sd[id]=1;
+ if(n)note(`灵兽不再劳作，原来劳作的 ${n} 只已收回；灵兽改为养着就按小时产副产物（离线也产）。`)}],
+['0.95.0',(S,note)=>{/* 轮回：影响测灵的旧道心天赋（灵根改良、定向灵根）作废，按原价退道心；补记传承份数 */
+ const M=S.meta;if(M.lhV!=null)return;M.lhV=1;const pk=M.perks=M.perks||{};let c=0;const rows=[];const lr=pk.root||0;if(lr){let v=0;for(let l=0;l<lr;l++)v+=20+l*30;c+=v;rows.push([`灵根改良 ${lr} 级`,v]);pk.root=0}if(pk.dinggen){c+=120;rows.push(['定向灵根',120]);pk.dinggen=0}if(c){M.daoxin=(M.daoxin||0)+c;M.lhMig={c,rows,shown:1}}M.ccN=M.ccN||{};for(const id in (S.cc||{}))M.ccN[id]=(M.ccN[id]||0)+((S.cc[id]||{}).n||0);if(S.hd)M.hdHad=1;
+ if(c)note(`「灵根改良」「定向灵根」作废（它们会改测灵结果），已按原价退还 ${c} 道心（${rows.map(r=>r[0]).join('、')}）。`)}],
+];
+function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
+
+/* ---------- 只和这个存档有关的变更说明：按读档前的样子判断 ---------- */
+const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
+const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
+const MIGNOTE=[
+['0.82.0',played,'野外战败不再空转：先疗伤 20 秒再接着打，同一只连败三次退回前一只。'],
+['0.82.0',o=>(o.farm||[]).some(p=>p&&p.seed),'灵田作物成熟后自动收获，种子够就补种同一种，离线也算。'],
+['0.83.0',()=>true,'界面换成左栏系统列表、中间主栏、右栏队列与消息，场景画在每页正中；悬停（手机长按）可看说明。'],
+['0.83.0',o=>(o.track||[]).length>0,'追踪目标不再显示（记录仍在存档里）。'],
+['0.84.0',played,'战斗重做：普通妖兽之间不再清零，多出的伤害带到下一只，出场间隔 0.5 秒；妖兽和首领的气血攻击重新标定。'],
+['0.84.0',o=>(o.bank.huichun||0)+(o.bank.peiyuan||0)>0,'回春丹回复 40 改 90，培元丹 150 改 250。'],
+['0.85.0',played,'妖兽分成一类（轻松）、二类（耗丹）和首领；打二类没丹了自动退回本图一类。'],
+['0.86.0',o=>(o.root||[]).length>0,'灵根只管法术（同系加成 +30% 改 +15%），新的「根骨」只管武技，你的根骨已按存档自动验出。'],
+['0.86.0',o=>Object.keys(o.mut||{}).length>0||!!o.body||!!o.hd||(o.bodies||[]).length>0,'你已有的异变、特殊体质、混沌灵根照旧保留原效果；以后新得的改为后天培养。'],
+['0.87.0',hasWu,'武技分拳掌腿剑身法五门，各叠一种状态，按顺序接招有连携，法术与武技之间有联动。'],
+['0.88.0',o=>Object.values(o.rootP||{}).some(v=>v>0),'灵根提纯每次改为该系法术 +5%（原 +10%），已提纯的次数保留。'],
+['0.88.0',o=>(o.bank.xisui||0)>0,'洗髓丹不再重测灵根，改作易筋（换一门根骨）的材料。'],
+['0.89.0',o=>(o.gf||[]).length>0,'功法不再需要运转，学会即永久生效，熟练随斩妖、修炼、技艺自动增长，同类加成有上限。'],
+['0.89.0',o=>!!o.demon,'入魔后自带吞噬、吸血和煞气伤害，不再依赖血河经。'],
+['0.91.0',o=>(o.gear||[]).some(g=>(g.jx||0)>0),'祭炼按法宝阶位重新定价，已祭炼的层数不退不补。'],
+['0.91.0',o=>Object.values((o.dong||{}).b||{}).some(v=>v>0),'洞府建筑的灵石造价 ×3，已建好的不补收。'],
+['0.92.0',o=>MON.some(m=>m.boss&&(o.kills||{})[m.id]>0),'每张地图新增一只妖王，本图首领本世斩满 10 次后开启。'],
+['0.93.0',o=>(o.bt||0)>=2,'宗门页新增「诸宗传承」：金丹起可论道或强夺各宗的三份传承。'],
+['0.94.0',o=>(o.beasts||[]).length>0&&!(o.beasts||[]).some(b=>b.role&&String(b.role).startsWith('work')),'灵兽养着就按小时产副产物（离线也产），不再劳作。'],
+['0.94.0',o=>(o.pups||[]).length>0,'采集可交给弟子、傀儡代工，只有本体亲自做过的活才能派。'],
+['0.94.1',o=>(o.pups||[]).some(p=>p&&p.kind==='war'),'战傀制造材料 ×5，已造好的不补收。'],
+['0.95.0',o=>(o.gf||[]).length>0,'功法从这一版起随轮回保留（连同熟练层数）。'],
+['0.95.0',o=>((o.meta.perks||{}).wisdom||0)>0,'宿慧每级全部经验 +5% 改为 +12%。'],
+['0.95.0',o=>(o.bt||0)>=4,'化神大圆满后要渡过圆满劫才能轮回。'],
+['0.97.0',o=>(o.queue||[]).length>0&&(o.queue||[]).length<=QMAX-(o.goal?1:0),'队列改为最多五项，可设「做 N 次 / 练到 N 级 / 凑够 N 个」。'],
+['0.97.0',o=>(o.queue||[]).length>QMAX-(o.goal?1:0),o=>`队列改为最多五项，多出的 ${(o.queue||[]).length-Math.max(0,QMAX-(o.goal?1:0))} 项转入「待排」，前面做完自动补上。`],
+['0.98.0',()=>true,'读档前已自动备份原存档，可在玉简页「存档保护」里还原。'],
+];
+
+/* ---------- 每次读档都做的整理（补缺省字段、修不变量），可重复执行 ---------- */
+function normalize(S){
+ {const M=S.meta;M.jieMax=M.jieMax||{};for(const i in (S.jie||{}))if(S.jie[i]!=null)M.jieMax[i]=Math.max(M.jieMax[i]??-1,S.jie[i]);for(const i in (M.jie3||{}))M.jieMax[i]=2}
+ if(S.dead&&!((S.bt||0)>=4&&S.jie&&S.jie[4]!=null))S.dead=false;
+ if(!S.gw){const ob={};[S.body,...(S.bodies||[])].forEach(x=>{if(x)ob[x]=1});S.gw={jp:{},sui:0,awk:{'金':Math.max(0,(S.bt||0)-2)},old:{mut:{...(S.mut||{})},body:ob}}}
+ if(!S.guP)S.guP={};
+ if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
+ {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
+ const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
+ if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];
+ for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
+ if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
+ if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
+ if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});
+ if(S.jieMig&&!S.jieMig.paid){S.meta.daoxin=(S.meta.daoxin||0)+S.jieMig.c;S.jieMig.paid=1}
+ /* 队列最多五项（含正在做的），多出的转入待排 */
+ S.pend=S.pend||[];S.queue=S.queue||[];{const keep=Math.max(0,QMAX-(S.goal?1:0));if(S.queue.length>keep)S.pend=S.queue.splice(keep).concat(S.pend)}if(!['stop','cult','back'].includes(S.qEnd))S.qEnd='cult';
+}
+
+/* ---------- 读档 ---------- */
+function loadFail(raw,why,kind){LOADFAIL={raw,why,kind:kind||'bad'};NOSAVE=true;const f=freshLife(freshMeta());S=f;try{normalize(f)}catch(e){}return f}
+function loadSave(){
+ let raw=null,tmp=null;try{raw=localStorage.getItem(KEY);tmp=localStorage.getItem(tmpKey())}catch(e){}
+ /* 上次写到一半：临时键是好的、且比正式键新（或正式键坏了）就用临时键 */
+ let src=raw;if(tmp!=null){const t=tryParse(tmp);if(t&&!checkSave(t)){const r=tryParse(raw);if(!r||checkSave(r)||(t.last||0)>=(r.last||0))src=tmp}}
+ if(src==null){const f=freshLife(freshMeta());S=f;normalize(f);return f}
+ SAVE_RAW=src;
+ return readSave(src)}
+function readSave(src){
+ let o;try{o=JSON.parse(src)}catch(e){return loadFail(src,'存档数据不完整，没法解析（可能是写到一半或被截断了）。')}
+ const bad=checkSave(o);if(bad)return loadFail(src,`存档里的${bad}。`);
+ const from=saveVer(o);
+ if(vcmp(from,VERSION)>0)return loadFail(src,`这份存档来自更新的版本 v${from}，当前页面是 v${VERSION}，读进来可能丢东西。请刷新页面换到新版本再读。`,'newer');
+ const rows=[];
+ try{
+  S=o;const fixed=fixNums(o);
+  if(vcmp(from,VERSION)<0){
+   const snap=JSON.parse(src);fixNums(snap);
+   for(const [ver,cond,txt] of MIGNOTE)if(vcmp(ver,from)>0&&cond(snap))rows.push([ver,typeof txt==='function'?txt(snap):txt]);
+   backupPush(src,from,'升级前');
+  }
+  runMigs(o,from,(ver,t)=>rows.push([ver,t]));
+  normalize(o);
+  if(fixed)rows.push([VERSION,`存档里有 ${fixed} 处坏掉的数值（空值），已按 0 计。`]);
+ }catch(e){return loadFail(src,`把存档升级到 v${VERSION} 时出错：${e&&e.message||e}`)}
+ if(vcmp(from,VERSION)<0&&rows.length){rows.sort((a,b)=>vcmp(a[0],b[0]));o.meta.migNote={from,to:VERSION,t:Date.now(),rows,shown:0}}
+ o.sv=VERSION;
+ return o}
+
+/* ---------- 写档：先校验，先写临时键再写正式键 ---------- */
+let saveWarnT=0;
+function saveWarn(t){if(Date.now()-saveWarnT<60000)return;saveWarnT=Date.now();try{log(t,'warn')}catch(e){}}
+function writeSave(o){let str;
+ try{str=JSON.stringify(o);const p=JSON.parse(str),bad=checkSave(p);if(bad)throw new Error(bad)}catch(e){saveWarn(`存档校验没通过，这次没有写入：${e&&e.message||e}`);return false}
+ const put=()=>{localStorage.setItem(tmpKey(),str);localStorage.setItem(KEY,str);localStorage.removeItem(tmpKey())};
+ try{put();return true}catch(e){
+  /* 多半是空间满了：先丢最旧的备份再试 */
+  try{localStorage.removeItem(tmpKey())}catch(e2){}
+  const list=bakList();while(list.length){list.shift();bakWrite(list);try{put();return true}catch(e3){try{localStorage.removeItem(tmpKey())}catch(e4){}}}
+  saveWarn('浏览器的存储空间不够，存档没写进去。请在玉简页导出存档码保存。');return false}}
+
+/* ---------- 读档后初始化出错（存档里某个值让游戏跑不起来）：同样走保护流程 ---------- */
+addEventListener('error',e=>{if(!BOOT||LOADFAIL||SAVE_RAW==null)return;if(e.filename&&!/\/js\/[a-z0-9]+\.js/.test(e.filename))return;
+ LOADFAIL={raw:SAVE_RAW,why:`读档后游戏没能正常启动：${e.message||e.error}`,kind:'boot'};NOSAVE=true;setTimeout(failUI,0)});
+
+/* ---------- 界面 ---------- */
+const bakWhen=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
+function svDownload(str,name){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
+const svFile=v=>`问道长生存档-v${v}-${bakWhen(Date.now()).replace(/[ :]/g,'-')}.txt`;
+/* 出错时的弹窗：不能关掉；只给导出和还原 */
+function failUI(){const F=LOADFAIL;if(!F||typeof modal!=='function')return;const bk=bakList(),last=bk[bk.length-1];
+ modal(`<h3>${F.kind==='newer'?'存档版本比页面新':'存档没能读出来'}</h3><p>${F.why}</p><p>原存档没有被改动，在你选择之前也不会被覆盖。可以先导出原存档保存好，再还原上一份自动备份。</p>
+<div class="fig"><h4>原存档</h4><textarea id="svRaw" readonly style="width:100%;height:70px">${enc64(F.raw)}</textarea><div class="acts"><button class="btn pri" data-sv="rawcopy">复制原存档</button><button class="btn" data-sv="rawdl">下载为文件</button></div></div>
+<div class="fig"><h4>上一份备份</h4>${last?`<p>${bakWhen(last.t)} · v${last.ver}${last.why?' · '+last.why:''}</p><div class="acts"><button class="btn pri" data-sv="bakres:${bk.length-1}">还原这份备份</button></div>`:'<p class="tool">这个浏览器里还没有自动备份。</p>'}</div>
+<p class="tool">都不行的话：<button class="btn sm" data-sv="wipe">放弃这份存档，从头开始</button>（备份保留）</p>`);
+ const mx=document.getElementById('mx');if(mx)mx.hidden=true}
+setInterval(()=>{if(LOADFAIL&&typeof $==='function'&&$('#modal')&&$('#modal').hidden)failUI()},1000);
+/* 玉简页里的「存档保护」一栏 */
+function vSave(){const bk=bakList();const N=S.meta.migNote;
+ return `<div class="fig"><h3>存档保护</h3><p>每次版本升级、导入或还原之前，都会把原来的存档自动备份一份，最多留最近 ${BAKN} 份（测试存档和正式存档各自分开）。</p>
+${bk.length?`<table class="tl svbak"><tbody>${bk.map((b,i)=>`<tr><td>${bakWhen(b.t)}</td><td>v${b.ver}</td><td>${b.why||''}</td><td class="tool">${Math.ceil(b.raw.length/1024)} KB</td><td><button class="btn sm" data-sv="bakres:${i}">还原</button> <button class="btn sm" data-sv="bakexp:${i}">导出</button></td></tr>`).reverse().join('')}</tbody></table>`:'<p class="tool">还没有备份。</p>'}
+<div class="acts">${N?`<button class="btn" data-sv="note">再看变更说明（v${N.from} → v${N.to}）</button>`:''}<button class="btn" data-sv="dl">把当前存档下载为文件</button></div></div>`}
+function noteHtml(N){return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后和你有关的变化（每条一句，旧存档可以直接继续）：</p><ul class="tl">${N.rows.map(r=>`<li><span class="tool">v${r[0]}</span> ${r[1]}</li>`).join('')}</ul><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
+function svRestore(i){const bk=bakList(),b=bk[i];if(!b)return;
+ const p=tryParse(b.raw),bad=p?checkSave(p):'数据不完整';const nv=p&&vcmp(saveVer(p),VERSION)>0;
+ if(bad||nv){modal(`<h3>这份备份读不了</h3><p>${bad?'备份里的'+bad:'备份来自更新的版本'}。</p>`);return}
+ modal(`<h3>还原备份？</h3><p>还原到 ${bakWhen(b.t)}（v${b.ver}${b.why?' · '+b.why:''}）的存档。${LOADFAIL?'':'当前进度会先另存为一份备份。'}</p>`,()=>{
+  if(!LOADFAIL){try{backupPush(JSON.stringify(S),VERSION,'还原前')}catch(e){}}
+  try{localStorage.setItem(KEY,b.raw);localStorage.removeItem(tmpKey())}catch(e){modal('<h3>还原失败</h3><p>浏览器存储写不进去。</p>');return}
+  NOSAVE=true;location.reload()},'还原')}
+/* 导入：先校验结构和版本，认不出的更高版本拒绝；通过后写入原样存档并刷新，由读档流程迁移和备份 */
+function svImport(txt){let o;try{o=JSON.parse(dec64(txt.trim()))}catch(e){modal('<h3>存档码无效</h3><p>解不开这段存档码，可能没复制完整。</p>');return}
+ const bad=checkSave(o);if(bad){modal(`<h3>存档码无效</h3><p>存档里的${bad}。</p>`);return}
+ const v=saveVer(o);if(vcmp(v,VERSION)>0){modal(`<h3>不能导入</h3><p>这份存档来自更新的版本 v${v}，当前页面是 v${VERSION}。请刷新页面换到新版本再导入。</p>`);return}
+ modal(`<h3>读取这份存档？</h3><p>${o.daohao?`道号「${o.daohao}」，`:''}${REALMS[o.bt].n}，第 ${o.meta.lives||1} 世，存档版本 v${v}。当前进度会先另存为一份备份。</p>`,()=>{
+  try{backupPush(JSON.stringify(S),VERSION,'导入前');localStorage.setItem(KEY,JSON.stringify(o));localStorage.removeItem(tmpKey())}catch(e){modal('<h3>导入失败</h3><p>浏览器存储写不进去。</p>');return}
+  NOSAVE=true;location.reload()},'读取')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sv]');if(!b)return;const [k,v]=b.dataset.sv.split(':');
+ if(k==='rawcopy'){const t=document.getElementById('svRaw');if(t){t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(()=>{try{document.execCommand('copy')}catch(e){}})}}
+ else if(k==='rawdl'&&LOADFAIL)svDownload(enc64(LOADFAIL.raw),svFile('原存档'));
+ else if(k==='bakres')svRestore(+v);
+ else if(k==='wipe'&&LOADFAIL)modal('<h3>放弃这份存档？</h3><p>读不出的原存档会被清掉，从头开始一个新档；自动备份都还在，玉简页可以看到。清掉前请先复制或下载原存档。</p>',()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(tmpKey())}catch(e){}LOADFAIL=null;NOSAVE=true;location.reload()},'清掉重来');
+ else if(k==='bakexp'){const b2=bakList()[+v];if(b2)svDownload(enc64(b2.raw),svFile(b2.ver))}
+ else if(k==='dl'){try{svDownload(enc64(JSON.stringify(S)),svFile(VERSION))}catch(e){}}
+ else if(k==='note'&&S.meta.migNote)modal(noteHtml(S.meta.migNote));
+ else if(k==='imp'){const t=document.getElementById('imp');if(t)svImport(t.value)}});
