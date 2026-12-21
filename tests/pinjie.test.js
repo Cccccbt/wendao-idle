@@ -29,6 +29,14 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  await quiet();const m=pg.locator('#view .jm').nth(1);await m.evaluate(e=>e.scrollIntoView({block:'center'}));await pg.waitForTimeout(500);if(o.hasTouch)await m.evaluate(e=>{const r=e.getBoundingClientRect(),t=new Touch({identifier:1,target:e,clientX:r.left+r.width/2,clientY:r.top+r.height/2});e.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t]}))});else await m.hover();await pg.waitForTimeout(700);
  ck(nm+' 悬停浮层出现',await pg.locator('#tip').isVisible());await shot('印记悬停');
  if(!o.hasTouch){await pg.locator('#realm').hover();await pg.waitForTimeout(300);ck(nm+' 顶条悬停五枚',await pg.locator('#tip .jm').count()===5);await shot('顶条悬停');await pg.mouse.move(5,5)}
+ /* 场景画右下角的印记 */
+ await pg.evaluate(()=>scrollTo(0,0));await pg.waitForTimeout(500);await quiet();
+ const j=await pg.evaluate(()=>{const e=$('#stage .sbj'),b=e.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),l=$('#stage .sbl').getBoundingClientRect();return {n:e.querySelectorAll('.jmk').length,names:[...e.querySelectorAll('small')].filter(x=>x.offsetWidth).map(x=>x.textContent).join(),in:b.width>0&&b.right<=s.right&&b.bottom<=s.bottom&&b.top>=s.top,clear:b.left>=l.right,tip:e.querySelectorAll('[data-tipk^="jie:"]').length}});
+ ck(nm+' 场景画右下角印记',j.n===5&&j.names===(o.hasTouch?'':'大成道果')&&j.in&&j.clear&&j.tip===5,j);await shot('场景印记');
+ await pg.evaluate(()=>{fight(MAPS[0].mons[0]);S.view='cult';force=dirty=true});await pg.waitForFunction(()=>!$('#sbr').hidden);await pg.waitForTimeout(100);
+ const k=await pg.evaluate(()=>{const e=$('#stage .sbj').getBoundingClientRect(),r=$('#sbr').getBoundingClientRect();return [$('#sbr').hidden,e.width,e.bottom,r.top]});
+ ck(nm+' 斩妖时不压妖兽血条',!k[0]&&(o.hasTouch?k[1]===0:k[1]>0&&k[2]<=k[3]),k);await shot('场景印记-斩妖中');
+ await pg.evaluate(()=>{stop();S.view='herb';force=dirty=true});await pg.waitForTimeout(300);ck(nm+' 别的页不显示',await pg.locator('#stage .sbj').count()===0);
  /* 各场景：有角色的都带灵光，关掉后全没有 */
  await pg.evaluate(()=>{S.jie[4]=2});
  const scenes=()=>pg.evaluate(async()=>{const r={},w=()=>new Promise(f=>setTimeout(f,120));S.hp=maxHp();
