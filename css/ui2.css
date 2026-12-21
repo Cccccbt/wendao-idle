@@ -210,3 +210,9 @@ body.rm .jg,body.rm .jgm{animation:none}@media(prefers-reduced-motion:reduce){.j
 #tip:has(.jmr){max-width:310px}
 /* 劫渡完后收起应劫按钮（原来 display:flex 盖过了 hidden，结果页上方还留着一排点不动的按钮） */
 .tbbt[hidden]{display:none}
+/* 修炼页场景画右下角的印记：和左下角气血条对称，只写当前那枚的品阶名；正在斩妖时让到妖兽血条上方，手机上让位不显示 */
+#stage .sbj{position:absolute;right:0;bottom:0;pointer-events:auto;background:#0a1517b8;border:1px solid #ffffff22;border-radius:10px;padding:4px 9px}
+#stage .sbr:not([hidden])~.sbj{bottom:calc(100% + 6px)}
+#stage .sbj .jmr{gap:4px;align-items:center}#stage .sbj .jm{min-width:0;flex:none;flex-direction:row;gap:5px}
+#stage .sbj .jmk{width:26px;height:26px}#stage .sbj .cur .jmk{width:34px;height:34px}#stage .sbj .jm:not(.cur) small{display:none}
+@media(max-width:760px){#stage .sbj{padding:2px 5px}#stage .sbj .jmr{gap:1px}#stage .sbj .jmk{width:20px;height:20px}#stage .sbj .cur .jmk{width:25px;height:25px}#stage .sbj .jm small{display:none}#stage .sbr:not([hidden])~.sbj{display:none}}
