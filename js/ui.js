@@ -123,7 +123,7 @@ function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-L
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(gfScl(g.p,gfMult(id))).split('，'),d:'永久：九层时 '+fxText(gfScl(g.p,2))}}
 /* 丹药服用规则面板 */
 function potPanel(){const p=potC(),sel=(k,vals,u)=>`<select data-pot="${k}">${vals.map(v=>`<option value="${v}" ${p[k]===v?'selected':''}>${v}${u}</option>`).join('')}</select>`;
-return `<div class="potp"><div><b>疗伤丹</b> 气血低于 ${sel('hp',[20,30,40,50,60],'%')} 时服用，保留 ${sel('hk',[0,5,10,20,50],' 颗')}</div><div><b>回灵丹</b> 灵力低于 ${sel('mp',[10,20,30,40,50],'%')} 时服用，保留 ${sel('mk',[0,5,10,20,50],' 颗')} <label><input type="checkbox" data-pot="mb" ${p.mb?'checked':''}> 只在首领战用</label></div><p class="tool">保留的那几颗不会被自动吃掉，留给首领、秘境或渡劫。</p></div>`}
+return `<div class="potp"><div><b>疗伤丹</b> 气血低于 ${sel('hp',[20,30,40,50,60],'%')} 时服用，保留 ${sel('hk',[0,5,10,20,50],' 颗')}</div><div><b>回灵丹</b> 灵力低于 ${sel('mp',[10,20,30,40,50],'%')} 时服用，保留 ${sel('mk',[0,5,10,20,50],' 颗')} <label><input type="checkbox" data-pot="mb" ${p.mb?'checked':''}> 只在首领战用</label></div><div><b>疗伤丹用尽时</b> <select data-potout="1">${[['easy','退去打本图轻松的妖兽'],['stop','停手静候'],['hard','继续硬打']].map(([k,t])=>`<option value="${k}" ${(p.out||'easy')===k?'selected':''}>${t}</option>`).join('')}</select></div><p class="tool">保留的那几颗不会被自动吃掉，留给首领、秘境或渡劫。</p></div>`}
 /* 系统图标：技艺用自己的图标，其余取导航栏图标 */
 function sysIcon(k){if(SK[k])return icon(SK[k].ic,SK[k].c);const n=NAV.find(x=>x[0]===k);return icon(n&&n[2]||'codex','#e8c56a')}
 function itCardO(k,kind){const it=ITEMS[k];const st=kind==='mpFood'?[`回复灵力 ${it.mp}`]:kind==='food'?[`回复气血 ${it.heal}`]:[it.fk==='atk'?`伤害 ${it.pw}`:`护盾 ${it.pw}`].concat(it.el?[it.el+'系']:[]);
@@ -303,7 +303,7 @@ function sectVault(x){const m=new Map(VBASE);(x.v||[]).forEach(([id,c])=>m.set(i
 function sectCard(x){const why=sectReq(x),aff=x.el&&S.root.includes(x.el),ms=MASTERS.filter(m=>m.sect===x.id);
 return `<div class="fig sectc" style="--c:${x.c}"><div class="top">${icon('flag',x.c)}<div><h3>${x.n}</h3><span class="row">${x.tag}</span></div></div><p>${x.d}</p>
 <div class="fxr"><span class="fxl">门人</span>${fxChips(x.b)}</div>
-${x.el?`<div class="fxr"><span class="fxl">亲和</span><span class="zchip ${aff?'on':''}">${x.el}灵根 · 全部经验 +3%${aff?' ✓':''}</span></div>`:''}
+${x.el?`<div class="fxr"><span class="fxl">亲和</span><span class="zchip ${aff?'on':''}">${x.el}灵根 · ${fxText(sectAff(x))}${aff?' ✓':''}</span></div>`:''}
 <div class="fxr"><span class="fxl">师承</span>${ms.map(m=>`<span class="zchip">${m.n}</span>`).join('')}</div>
 <div class="fxr"><span class="fxl">考核</span><span class="zchip ${why?'':'on'}">${sectReqTxt(x)}${why?'':' ✓'}</span></div>
 ${why?`<p class="tool">${why}</p>`:''}<div><button class="btn pri" data-join="${x.id}" ${why?'disabled':''}>拜入${x.n}</button></div></div>`}
@@ -348,10 +348,10 @@ const s=S.sect,t=S.meta.town,x=curSect();
 const pg=S.bt>=CCOPEN[0]?(S.sectPg||'main'):'main',tabs=S.bt>=CCOPEN[0]?`<div class="tabs" role="tablist"><button role="tab" class="${pg==='main'?'on':''}" data-spg="main">${t&&s.own?'自建宗门':inSect()?'本宗':'拜山'}</button><button role="tab" class="${pg==='cc'?'on':''}" data-spg="cc">诸宗传承</button></div>`:'';
 if(pg==='cc')return `<div class="sh"><span class="big">${icon('flag','#c0303a')}</span><div><h2>诸宗传承</h2><ul class="tl"><li>金丹起可上门夺取各宗传承：真传弟子（兵器谱）→ 传功长老（一招一方）→ 宗主（专属玩法），必须按顺序打</li><li>论道：先献礼、打完冷却 2 小时，没有后果；强夺：不献礼、可连打、每场多拿一件宝库藏品，但涨煞气、被记仇、此宗山门对你关闭</li><li>一世最多夺 ${CCMAX} 家，转世清空；自建宗门后会有被夺之宗来犯，守不住就封存一份</li></ul></div></div>${tabs}${ccPanel()}`;
 if(t&&s.own)return `<div class="sh"><span class="big">${icon('flag','#2f8f7a')}</span><div><h2>${t.name}</h2><p>你是一宗之主。</p></div></div>`+tabs+vTown(t);
-if(!inSect()){let h=`<div class="sh"><span class="big">${icon('flag','#2f8f7a')}</span><div><h2>拜山入宗</h2><ul class="tl"><li>每个宗门擅长的方向不同，门人加成、师父、藏经阁、宝库、任务都不一样</li><li>灵根和宗门亲和，全部经验再 +3%</li><li>可以改投他宗，但身份和贡献清零，叛出的宗门不会再收你</li></ul></div></div>`;
+if(!inSect()){let h=`<div class="sh"><span class="big">${icon('flag','#2f8f7a')}</span><div><h2>拜山入宗</h2><ul class="tl"><li>每个宗门擅长的方向不同，门人加成、师父、藏经阁、宝库、任务都不一样</li><li>灵根和宗门亲和另有加成（多为全部经验 +3%）</li><li>可以改投他宗，但身份和贡献清零，叛出的宗门不会再收你</li></ul></div></div>`;
 h+=tabs+`<div class="shop sectg">${SECTS.filter(y=>!!y.demon===!!S.demon||!y.demon).map(sectCard).join('')}</div>`;
 if(S.bt>=2)h+=`<div class="ctrl"><span>或者不入任何宗门，自立门户，在大地图上开宗立派。${S.demon?'你将开创魔宗。':''}</span><button class="btn" data-zili="1">自立门户</button></div>`;return h}
-let h=`<div class="sh"><span class="big">${icon('flag',x.c)}</span><div><h2>${x.n} <span class="tool">${x.tag}</span></h2><p>身份 <b>${RANKS[s.rank].n}</b> · 可用贡献 ${fmt(s.contrib)} · 累计 ${fmt(s.ctotal)}</p><div class="fxr"><span class="fxl">门人</span>${fxChips(x.b)}${x.el&&S.root.includes(x.el)?`<span class="zchip on">${x.el}灵根亲和 +3%</span>`:''}</div></div></div>`;
+let h=`<div class="sh"><span class="big">${icon('flag',x.c)}</span><div><h2>${x.n} <span class="tool">${x.tag}</span></h2><p>身份 <b>${RANKS[s.rank].n}</b> · 可用贡献 ${fmt(s.contrib)} · 累计 ${fmt(s.ctotal)}</p><div class="fxr"><span class="fxl">门人</span>${fxChips(x.b)}${x.el&&S.root.includes(x.el)?`<span class="zchip on" data-tip="${x.el}灵根亲和：${fxText(sectAff(x))}">${x.el}灵根亲和</span>`:''}</div></div></div>`;
 h+=tabs;if(SECTPLAY[x.id])h+=SECTPLAY[x.id]();
 for(const [tab,nm,,,,,rk] of SECTLOC){if(rk&&s.rank<rk)continue;h+=`<h4>${nm}</h4>`;
 if(tab==='dian'){h+=`<div class="ctrl">${s.rank<4?`<span>晋升${RANKS[s.rank+1].n}：累计贡献 ${fmt(RANKS[s.rank+1].at)}，境界${REALMS[RANKS[s.rank+1].bt].n}</span><button class="btn gold" data-promote="1" ${canPromote()?'':'disabled'}>晋升</button>`:'<span>你已是长老。</span>'}</div>`;
@@ -773,7 +773,7 @@ ${MENS.map(m=>`<label>根骨·${m} <select id="tr_gu_${m}"><option value="0">不
 <div class="fig"><h3>资源</h3><div class="acts">${b('gold:10000','灵石 +1 万')}${b('gold:1000000','灵石 +100 万')}${b('mats','所有材料 +100')}${b('books','全部法术玉简')}${b('full','满血满灵')}${b('contrib','宗门贡献 +1 万')}</div></div>
 <div class="fig"><h3>等级</h3><label>所有技能设为 <input id="tlv" type="number" min="1" max="99" value="${TV.tlv||50}" style="width:60px"></label> ${b('lvall','设定')}
 <div style="margin-top:6px"><label>单项 <select id="tsk">${sk.map(k=>`<option value="${k}" ${TV.tsk===k?'selected':''}>${SK[k].n}</option>`).join('')}</select></label> <label>等级 <input id="tlv1" type="number" min="1" max="99" value="${TV.tlv1||30}" style="width:60px"></label> ${b('lvone','设定')}</div></div>
-<div class="fig"><h3>境界</h3><div class="acts">${REALMS.map((r,i)=>b('bt:'+i,r.n,S.bt===i?'pri':'')).join('')}</div><p class="tool">修为直接拉到该境界大圆满，可以马上试突破。</p>${b('trib','播放渡劫动画')}</div>
+<div class="fig"><h3>境界</h3><div class="acts">${REALMS.map((r,i)=>b('bt:'+i,r.n,S.bt===i?'pri':'')).join('')}</div><p class="tool">修为直接拉到该境界大圆满，可以马上试突破。往上跳时逐个境界补发突破奖励（境界数值、新系统、元婴分身等），按 <select id="tstJie">${['第一档','第二档','第三档'].map((n,i)=>`<option value="${i}" ${(S.testJie||0)===i?'selected':''}>${n}</option>`).join('')}</select> 劫发。</p>${b('trib','播放渡劫动画')}</div>
 <div class="fig"><h3>法术与功法</h3><div class="acts">${b('allspl','学会全部法术')}${b('allgf','学会全部功法')}${b('maxly','全部熟练九层')}</div></div>
 <div class="fig"><h3>伙伴</h3><label>加灵兽 <select id="tmon">${mons.map(m=>`<option value="${m.id}">${m.n}</option>`).join('')}</select></label> ${b('beast','收服')}</div>
 <div class="fig"><h3>天地</h3><div class="acts">${b('bosses','击败全部首领（开放秘境）')}${b('ywyin','开启妖王并给引子各 5 份')}${b('rank:4','宗门长老')}${b('leader','成为宗主')}${b('demon','入魔')}${b('sha:100','煞气 100')}${b('sha:0','煞气清零')}</div></div>
@@ -790,7 +790,7 @@ else if(k==='full'){S.hp=maxHp();S.mp=maxMp()}
 else if(k==='contrib')addContrib(10000);
 else if(k==='lvall'){const n=clamp(+$('#tlv').value||1,1,99);for(const s in SK)if(s!=='cult')S.xp[s]=XPT[n-1]||0;checkSpells()}
 else if(k==='lvone'){const s=$('#tsk').value,n=clamp(+$('#tlv1').value||1,1,99);S.xp[s]=XPT[n-1]||0;checkSpells();log(`测试：${SK[s].n}设为 ${n} 级`,'')}
-else if(k==='bt'){S.bt=+v;if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});recalc();S.xp.cult=cultCap();checkSpells()}
+else if(k==='bt'){const to=+v;if(to>S.bt){while(S.bt<to){S.xp.cult=cultCap();finishBreak(false,'',true,S.testJie||0)}}else S.bt=to;recalc();S.xp.cult=cultCap();checkSpells()}
 else if(k==='trib')FX.push({k:'trib',ok:true,xm:S.demon});
 else if(k==='allspl')SPL.forEach(x=>{if(!S.spl.includes(x.id)){S.spl.push(x.id)}});
 else if(k==='allgf')GF.forEach(g=>{if(!S.gf.includes(g.id))S.gf.push(g.id)});
@@ -816,10 +816,10 @@ const GA=id=>S.st.acts[id]||0;
 const GUIDE=[
 ['cult','踏上仙途','在「修炼」开始「静坐吐纳」。挂着它，修为会自己涨。',()=>[GA('x1'),10],'次'],
 ['herb','寻凝露草','去「寻灵草」寻凝露草 8 株：炼 3 颗回春丹要 6 株，多备 2 株。',()=>[GA('h1'),8],'株'],
-['wood','取青竹','「取灵木」取青竹 12 根：炼丹、炼赤铜锭、打青锋剑都要用。',()=>[GA('w1'),12],'根'],
+['wood','取青竹','「取灵木」取青竹 16 根：炼丹、熔炼、打剑都要用。',()=>[GA('w1'),16],'根'],
 ['alch','炼回春丹','「炼丹」用 2 株凝露草加 1 根青竹炼一颗。炸炉不算，缺料回去再采。',()=>[(S.st.ok||{}).a1||0,3],'颗'],
 ['combat','第一次斩妖','打开「斩妖」，点青岚山，挑一只山魈开打。',()=>[S.meta.st.kills,1],'只'],
-['combat','斩妖十只','继续斩山魈，收集一阶妖丹。下面的「招式配置」能换招式、装备和丹药。',()=>[S.meta.st.kills,10],'只'],
+['combat','攒一阶妖丹','气血低时会自动服回春丹；掉落直接进储物袋，妖丹之后炼化要用。',()=>[Math.min(3,(S.bank.yd1||0)+(S.st.acts.x2||0)),3],'颗'],
 ['cult','修炼到 5 级','回「修炼」静坐吐纳到 5 级。斩妖主要得妖丹和材料，修为靠修炼。',()=>[L('cult'),5],'级'],
 ['cult','炼化妖丹','「炼化一阶妖丹」比静坐快得多，每次耗 1 颗妖丹。',()=>[GA('x2'),3],'次'],
 ['mine','掘赤铜','「掘灵矿」掘赤铜矿 10 块，炼一块赤铜锭要 2 块。',()=>[GA('m1'),10],'块'],
@@ -987,11 +987,11 @@ else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度、轮回�
 else return;
 dirty=true;force=true;save()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value||null;
-if(d.zfs){const nm=$('#zfName')?$('#zfName').value:'';ZF[d.zfs]=v||(d.zfs==='suf'?'宗':null);zilModal();if($('#zfName'))$('#zfName').value=nm;return}if(t.id==='lszSel'){lszSet(v);return}if(t.id==='gySel'){gySet(v);return}if(t.id==='pfSel'){S.meta.town.pfight=v==='1';force=true;return}if(d.ccmode){ccS(d.ccmode).mode=v==='qiang'?'qiang':'lun';force=true;return}if(t.id==='food')S.food=v;else if(t.id==='qEnd')S.qEnd=v||'cult';else if(t.id==='retreat')S.retreat=+(v||0);else if(t.id==='fuA')S.fuA=v;else if(t.id==='fuD')S.fuD=v;
+if(d.zfs){const nm=$('#zfName')?$('#zfName').value:'';ZF[d.zfs]=v||(d.zfs==='suf'?'宗':null);zilModal();if($('#zfName'))$('#zfName').value=nm;return}if(t.id==='lszSel'){lszSet(v);return}if(t.id==='tstJie'){S.testJie=+v;return}if(t.id==='gySel'){gySet(v);return}if(t.id==='pfSel'){S.meta.town.pfight=v==='1';force=true;return}if(d.ccmode){ccS(d.ccmode).mode=v==='qiang'?'qiang':'lun';force=true;return}if(t.id==='food')S.food=v;else if(t.id==='qEnd')S.qEnd=v||'cult';else if(t.id==='retreat')S.retreat=+(v||0);else if(t.id==='fuA')S.fuA=v;else if(t.id==='fuD')S.fuD=v;
 else if(d.spslot!==undefined){const i=+d.spslot;S.spells=S.spells.slice(0,spellSlots());while(S.spells.length<=i)S.spells.push(null);if(v&&S.spells.includes(v))S.spells[S.spells.indexOf(v)]=null;S.spells[i]=v;S.spells=S.spells.map(x=>x||null)}
 else if(d.eqs){const sl=d.eqs;S.eq[sl]=v?+v:null;S.hp=Math.min(S.hp,maxHp());recalc()}
 else if(d.gfs){const[sl,i]=d.gfs.split(':');if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][+i]=v;recalc()}
-else if(d.mpst){S.mpStrat=t.value;C.bsSw=false;C.jq=false;force=true}else if(d.zyst){S.zyStrat=t.value==='full'?'full':'now';C.zyBurst=false;force=true}else if(d.pot){const p=potC();p[d.pot]=d.pot==="mb"?t.checked:+t.value}else if(d.gsellq){S.meta.gsell=+t.value}else if(d.warfu){WARFU=t.checked;const v=document.querySelector('[data-wargo]');if(v)warModal(v.dataset.wargo.split(':')[0])}else if(d.dzrole){const x=(S.meta.town.dz||[]).find(q=>q.id===+d.dzrole);if(x)x.role=t.value}else if(d.sham){const M=S.shaM=S.shaM||{mode:'off',hi:90,lo:30};if(d.sham==='mode')M.mode=t.checked?'auto':'off';else M[d.sham]=+t.value;if(!$('#modal').hidden)shaModal()}else if(d.brole)setRole(+d.brole,v||'idle');else if(d.pjob&&v==='__rep'||d.pwar&&v==='__rep'){const p=S.pups.find(x=>x.u===+(d.pjob||d.pwar));if(p&&has('tieding')){add('tieding',-1);p.dur=100;log(`${pupName(p)}修好了`,'good')}force=true}
+else if(d.mpst){S.mpStrat=t.value;C.bsSw=false;C.jq=false;force=true}else if(d.zyst){S.zyStrat=t.value==='full'?'full':'now';C.zyBurst=false;force=true}else if(d.potout){potC().out=t.value;force=true}else if(d.pot){const p=potC();p[d.pot]=d.pot==="mb"?t.checked:+t.value}else if(d.gsellq){S.meta.gsell=+t.value}else if(d.warfu){WARFU=t.checked;const v=document.querySelector('[data-wargo]');if(v)warModal(v.dataset.wargo.split(':')[0])}else if(d.dzrole){const x=(S.meta.town.dz||[]).find(q=>q.id===+d.dzrole);if(x)x.role=t.value}else if(d.sham){const M=S.shaM=S.shaM||{mode:'off',hi:90,lo:30};if(d.sham==='mode')M.mode=t.checked?'auto':'off';else M[d.sham]=+t.value;if(!$('#modal').hidden)shaModal()}else if(d.brole)setRole(+d.brole,v||'idle');else if(d.pjob&&v==='__rep'||d.pwar&&v==='__rep'){const p=S.pups.find(x=>x.u===+(d.pjob||d.pwar));if(p&&has('tieding')){add('tieding',-1);p.dur=100;log(`${pupName(p)}修好了`,'good')}force=true}
 else if(d.pjob)setJob(+d.pjob,v);else if(d.pwar)setPupFight(+d.pwar,v==='1');else if(d.pseed&&v)plant(+d.pseed,v);
 else return;dirty=force=true;save()});
 const ROOTODDS=()=>{return `<details class="dhint"><summary>几率</summary><div class="oddg">${[['天灵根','5%'],['双灵根','15%'],['三灵根','40%'],['四灵根','30%'],['五行伪灵根','10%'],['每系变异','3%'],['混沌灵根','0.5%']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}</div></details>`};
