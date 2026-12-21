@@ -85,7 +85,7 @@ const all=ACT[k].filter(a=>(!a.demon||S.demon)&&(!a.pu||has(a.pu))),top=(TOPS[k]
 const far=a=>(a.lv>nc||(a.req&&a.req>S.bt+1)),acts=all.filter(a=>!far(a)),hi=all.filter(far);
 /* v0.98.1 修炼页：动作卡片排在场景画下面第一块，境界卡和说明放到卡片后面 */
 const hiH=hi.length?`<button class="hibar" data-hiact="${k}">${hiOpen[k]?'▾':'▸'} 更高境界（${hi.length} 项）</button>${hiOpen[k]?`<div class="grid">${hi.map(actCard).join('')}</div>`:''}`:'';
-return `${k==='cult'?actList(k,acts)+hiH+top+skillHead(k):k==='kui'?skillHead(k)+top+(S.bt>=3?vPups():'')+actList(k,acts)+hiH:skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}`}
+return `${k==='cult'?actList(k,acts)+hiH+top+skillHead(k):k==='kui'?skillHead(k)+top+actList(k,acts)+hiH:skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
 
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
@@ -286,15 +286,19 @@ function pupCard(p){
  const rep=!pupFree(p)&&p.dur<100?`<div class="pact"><button class="btn sm" data-repair="${p.u}" data-tipk="item:tieding" ${has('tieding')?'':'disabled'}>修 · 耐久 ${Math.round(p.dur)}</button></div>`:'';
  return `<div class="pupc ${cur?'on':''}">${head}${durB}</div><div class="pst">${st}</div>${rep}</div>`}
 /* v0.106：派工下拉放在右栏「同时在做」每一行末尾（C 要求），名册卡片只显示状态 */
+/* 傀儡要修时，下拉顶部多一项「修理」（耗 1 玄铁锭） */
+const pupRep=p=>!pupFree(p)&&p.dur<100?`<option value="__rep" data-ic="ingot|#4a5260" data-sub="耗 1 玄铁锭 · 有 ${fmt(S.bank.tieding||0)}" ${has('tieding')?'':'disabled'}>修理 · 耐久 ${Math.round(p.dur)}</option>`:'';
 function pupMenu(p){
- if(p.kind==='war'){const can=p.fight||shenUsed()+pupShen(p)<=shenCap();return `<select data-pwar="${p.u}" data-cls="rdsel" aria-label="${pupName(p)}"><option value="0" ${p.fight?'':'selected'}>待命</option><option value="1" ${p.fight?'selected':''} ${can?'':'disabled'}>随你出战${can?'':' · 神识不足'}</option></select>`}
+ if(p.kind==='war'){const can=p.fight||shenUsed()+pupShen(p)<=shenCap();return `<select data-pwar="${p.u}" data-cls="rdsel" aria-label="${pupName(p)}">${pupRep(p)}<option value="0" data-ic="wheel|#8fb8a8" ${p.fight?'':'selected'}>待命</option><option value="1" data-ic="sword|#7fd0b8" ${p.fight?'selected':''} ${can?'':'disabled'}>随你出战${can?'':' · 神识不足'}</option></select>`}
  if(p.kind==='avatar')return avSelect(p);
  const jobs=pupJobs(p),by={};jobs.forEach(a=>(by[a.sk]=by[a.sk]||[]).push(a));
- let h=`<option value="" ${!p.rot&&!p.job?'selected':''}>空闲</option>`;
- if(p.kind==='yy')h+=`<option value="__rot" ${p.rot?'selected':''}>三门轮修</option>`;
- for(const k in by)h+=`<optgroup label="${SK[k].n}">${by[k].sort((a,b)=>a.lv-b.lv).map(a=>{const cap=p.kind==='yy'&&yyCap(a.sk);return `<option value="${a.id}" ${!p.rot&&p.job===a.id?'selected':''} ${cap?'disabled':''}>${actName(a)} · ${a.lv} 级${cap?' · 已齐平':''}</option>`}).join('')}</optgroup>`;
+ let h=pupRep(p)+`<option value="" data-ic="wheel|#8fb8a8" ${!p.rot&&!p.job?'selected':''}>空闲</option>`;
+ if(p.kind==='yy')h+=`<option value="__rot" data-ic="lotus|#c890ff" data-sub="练最低的一门" ${p.rot?'selected':''}>三门轮修</option>`;
+ const cat=a=>{try{return catOf(a)||''}catch(e){return ''}};
+ for(const k in by){const l=by[k],co=[];l.forEach(a=>{const c=cat(a);if(!co.includes(c))co.push(c)});
+  h+=`<optgroup label="${SK[k].n}" data-ic="${SK[k].ic}|${SK[k].c}">${l.sort((a,b)=>co.indexOf(cat(a))-co.indexOf(cat(b))||a.lv-b.lv).map(a=>{const cap=p.kind==='yy'&&yyCap(a.sk),it=actIt(a);return `<option value="${a.id}" data-ic="${it.ic}|${it.c}" data-cat="${cat(a)}" data-sub="${a.lv} 级${cap?' · 已齐平':''}" ${!p.rot&&p.job===a.id?'selected':''} ${cap?'disabled':''}>${actName(a)}</option>`}).join('')}</optgroup>`}
  if(!jobs.length)h+=`<option value="__keep" disabled>暂无可派的活</option>`;
- return `<select data-pjob="${p.u}" data-cls="rdsel" aria-label="${pupName(p)}派工">${h}</select>`}
+ return `<select data-pjob="${p.u}" data-cls="rdsel" data-tabs="1" aria-label="${pupName(p)}派工">${h}</select>`}
 function vPups(){if(!S.pups.length)return '';
  const lab=S.pups.filter(p=>['labor','craft'].includes(p.kind)),war=S.pups.filter(p=>p.kind==='war'),hel=S.pups.filter(pupFree);
  const busy=lab.filter(p=>p.job).length;
@@ -325,9 +329,10 @@ function avState(p){const v=p.av;if(!v)return null;
  if(v.t==='m'){const m=MONM[v.id],r=mrec(v.id);if(!m||!r)return null;const T=r.s/AVSPD,pause=S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===m.id;return {txt:`历练 · ${m.n}${pause?'（本体在打，暂停）':''}`,pr:v.p/T,T,ic:icon('cross','#f2b632'),sub:`${fmt(v.n)} 只`}}
  const d=DGS.find(x=>x.id===v.id),r=dgRec(v.id);if(!d||!r)return null;const T=r.t/AVSPD;return {txt:`${d.n} 第 ${fmt(v.n+1)} 趟`,pr:v.p/T,T,ic:icon('cross','#c890ff'),sub:''}}
 function avSelect(p){const js=avJobs(p);const cur=p.av?p.av.t+':'+p.av.id:'';
- const og=(t,lab)=>{const l=js.filter(j=>j.t===t);return l.length?`<optgroup label="${lab}">${l.map(j=>`<option value="${j.id}" ${cur===j.id?'selected':''} ${j.why&&cur!==j.id?'disabled':''}>${j.n}${j.why&&cur!==j.id?' · '+j.why:j.sub?' · '+j.sub:''}</option>`).join('')}</optgroup>`:''};
+ const mpOf=id=>{const mp=MAPS.find(x=>x.mons.includes(id));return mp?mp.n:''};
+ const og=(t,lab,gic)=>{const l=js.filter(j=>j.t===t);return l.length?`<optgroup label="${lab}" data-ic="${gic}">${l.map(j=>{const m=t==='m'?MONM[j.id.slice(2)]:null,off=j.why&&cur!==j.id;return `<option value="${j.id}" data-ic="${m?'cross|'+(m.cls===2?'#ff8a5a':'#9fe0c8'):'portal|#c890ff'}" data-cat="${m?mpOf(m.id):''}" data-sub="${off?j.why:(j.sub||'')}" ${cur===j.id?'selected':''} ${off?'disabled':''}>${j.n}</option>`}).join('')}</optgroup>`:''};
  const u=avUse(),uc=u>=.995?'avcap hot':'avcap';
- return `<select data-pjob="${p.u}" data-cls="rdsel" aria-label="身外化身历练"><option value="__keep" disabled data-cls="${uc}">化身所得以本体为限，当前已用 ${Math.round(u*100)}%</option><option value="" ${p.av?'':'selected'}>空闲</option>${og('m','斩妖')}${og('d','秘境')}</select>`}
+ return `<select data-pjob="${p.u}" data-cls="rdsel" data-tabs="1" aria-label="身外化身历练"><option value="__keep" disabled data-cls="${uc}">化身所得以本体为限，当前已用 ${Math.round(u*100)}%</option><option value="" data-ic="wheel|#8fb8a8" ${p.av?'':'selected'}>空闲</option>${og('m','斩妖','cross|#f2b632')}${og('d','秘境','portal|#c890ff')}</select>`}
 function avCard(p,head){const st=avState(p);
  return `<div class="pupc ${st?'on':''}">${head}</div><div class="pst">${st?`<span class="pjob">${st.ic}<span>${st.txt}</span></span>${bar(clamp(st.pr,0,1)*100,'pj'+p.u)}`:'<span class="pidle">空闲</span>'}</div></div>`}
 function avTip(p){let h=tpR('速度','本体最近实测的一半')+tpR('所得','灵石与普通掉落，不得经验和稀有之物（妖宝、玉简等），不计斩妖数和煞气');

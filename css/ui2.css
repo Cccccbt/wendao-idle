@@ -148,3 +148,16 @@ div.card.lk .cta{color:var(--mut)}
 #rdo .dl>div .sel.rdsel{flex:0 0 28px!important;width:28px!important;max-width:28px!important;min-width:0!important;min-height:24px;padding:0;justify-content:center;border-radius:6px;background:var(--pan2);border:1px solid var(--line)}
 #rdo .dl .sel.rdsel span{display:none}
 #rdo .dl .sel.rdsel:hover{border-color:var(--jade)}
+/* v0.106.1 派工下拉：图标、小字、分类与标签页 */
+.pk-o .pk-l{display:flex;align-items:center;gap:8px;min-width:0}.pk-o .pk-l>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-o .pk-l svg{width:22px;height:22px;flex:0 0 22px}.pk-o small{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap;font-weight:400}
+.pk-o.avcap .pk-l{gap:0}
+.pk-g{display:flex;align-items:center;gap:6px}.pk-g svg{width:16px;height:16px}
+.pk-c{padding:8px 12px 2px;font-size:11px;color:var(--mut);letter-spacing:.12em;border-top:1px dashed var(--line);margin-top:4px}.pk-sec>.pk-c:first-child{border-top:0;margin-top:0}
+.pk-tabs{position:sticky;top:-4px;z-index:1;display:flex;flex-wrap:wrap;gap:4px;padding:6px 4px;background:var(--pan);border-bottom:1px solid var(--line);margin:-4px -4px 4px}
+.pick.mob .pk-tabs{top:-8px;margin:-8px -8px 4px;padding:8px}
+.pk-tab{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:none;color:var(--mut);font:inherit;font-size:13px;padding:5px 10px 5px 6px;border-radius:999px;cursor:pointer;min-height:32px}
+.pk-tab svg{width:18px;height:18px}.pk-tab:hover{background:var(--pan2)}.pk-tab.on{color:var(--ink);border-color:var(--jade);background:var(--pan2)}
+.pk-sec{display:flex;flex-direction:column}.pk-sec[hidden]{display:none}
+#rdo .dl>div.rdg{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+#rdo .dl>div.rdg:first-child{margin-top:0;border-top:0;padding-top:0}

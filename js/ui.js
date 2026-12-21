@@ -946,7 +946,8 @@ if(d.zfs){const nm=$('#zfName')?$('#zfName').value:'';ZF[d.zfs]=v||(d.zfs==='suf
 else if(d.spslot!==undefined){const i=+d.spslot;S.spells=S.spells.slice(0,spellSlots());while(S.spells.length<=i)S.spells.push(null);if(v&&S.spells.includes(v))S.spells[S.spells.indexOf(v)]=null;S.spells[i]=v;S.spells=S.spells.map(x=>x||null)}
 else if(d.eqs){const sl=d.eqs;S.eq[sl]=v?+v:null;S.hp=Math.min(S.hp,maxHp());recalc()}
 else if(d.gfs){const[sl,i]=d.gfs.split(':');if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][+i]=v;recalc()}
-else if(d.mpst){S.mpStrat=t.value;C.bsSw=false;C.jq=false;force=true}else if(d.zyst){S.zyStrat=t.value==='full'?'full':'now';C.zyBurst=false;force=true}else if(d.pot){const p=potC();p[d.pot]=d.pot==="mb"?t.checked:+t.value}else if(d.gsellq){S.meta.gsell=+t.value}else if(d.warfu){WARFU=t.checked;const v=document.querySelector('[data-wargo]');if(v)warModal(v.dataset.wargo.split(':')[0])}else if(d.dzrole){const x=(S.meta.town.dz||[]).find(q=>q.id===+d.dzrole);if(x)x.role=t.value}else if(d.sham){const M=S.shaM=S.shaM||{mode:'off',hi:90,lo:30};if(d.sham==='mode')M.mode=t.checked?'auto':'off';else M[d.sham]=+t.value;if(!$('#modal').hidden)shaModal()}else if(d.brole)setRole(+d.brole,v||'idle');else if(d.pjob)setJob(+d.pjob,v);else if(d.pwar)setPupFight(+d.pwar,v==='1');else if(d.pseed&&v)plant(+d.pseed,v);
+else if(d.mpst){S.mpStrat=t.value;C.bsSw=false;C.jq=false;force=true}else if(d.zyst){S.zyStrat=t.value==='full'?'full':'now';C.zyBurst=false;force=true}else if(d.pot){const p=potC();p[d.pot]=d.pot==="mb"?t.checked:+t.value}else if(d.gsellq){S.meta.gsell=+t.value}else if(d.warfu){WARFU=t.checked;const v=document.querySelector('[data-wargo]');if(v)warModal(v.dataset.wargo.split(':')[0])}else if(d.dzrole){const x=(S.meta.town.dz||[]).find(q=>q.id===+d.dzrole);if(x)x.role=t.value}else if(d.sham){const M=S.shaM=S.shaM||{mode:'off',hi:90,lo:30};if(d.sham==='mode')M.mode=t.checked?'auto':'off';else M[d.sham]=+t.value;if(!$('#modal').hidden)shaModal()}else if(d.brole)setRole(+d.brole,v||'idle');else if(d.pjob&&v==='__rep'||d.pwar&&v==='__rep'){const p=S.pups.find(x=>x.u===+(d.pjob||d.pwar));if(p&&has('tieding')){add('tieding',-1);p.dur=100;log(`${pupName(p)}修好了`,'good')}force=true}
+else if(d.pjob)setJob(+d.pjob,v);else if(d.pwar)setPupFight(+d.pwar,v==='1');else if(d.pseed&&v)plant(+d.pseed,v);
 else return;dirty=force=true;save()});
 const ROOTODDS=()=>{return `<details class="dhint"><summary>几率</summary><div class="oddg">${[['天灵根','5%'],['双灵根','15%'],['三灵根','40%'],['四灵根','30%'],['五行伪灵根','10%'],['每系变异','3%'],['混沌灵根','0.5%']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}</div></details>`};
 const BODYODDS=()=>`<details class="dhint"><summary>几率</summary><div class="oddg"><span>通一门</span><b>50%</b><span>通两门</span><b>35%</b><span>通三门</span><b>15%</b></div><p class="tool">五门：拳、掌、腿、剑、身法，哪几门随机。特殊体质不再天生，要靠后天培养。</p></details>`;
@@ -1016,14 +1017,21 @@ function closePicker(){if(picker){picker.remove();picker=null}}
 function openPicker(sel,btn){closePicker();const mob=innerWidth<760;
 const w=document.createElement('div');w.className='pick'+(mob?' mob':'');
 const lab=sel.closest('label'),sr=sel.closest('.sr');const title=sr?sr.querySelector('.sk').textContent:lab?[...lab.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';
-w.innerHTML=`<div class="pk-bg"></div><div class="pk-box" role="listbox">${mob&&title?`<div class="pk-t">${title}</div>`:''}${[...sel.options].map((o,i)=>`${o.parentElement&&o.parentElement.tagName==='OPTGROUP'&&o===o.parentElement.firstElementChild?`<div class="pk-g">${o.parentElement.label}</div>`:''}<button type="button" class="pk-o${i===sel.selectedIndex?' on':''}${o.dataset.cls?' '+o.dataset.cls:''}" data-i="${i}" ${o.disabled?'disabled':''}>${o.textContent}${i===sel.selectedIndex?'<b>✓</b>':''}</button>`).join('')}</div>`;
+/* 选项可带 data-ic="图标|颜色"、data-sub（右侧小字）、data-cat（小分类标题）；optgroup 可带 data-ic；select 带 data-tabs 时每个 optgroup 是一个标签页 */
+const opts=[...sel.options],ico=x=>{const v=x.dataset&&x.dataset.ic;if(!v)return '';const [a,b]=v.split('|');return icon(a,b)};
+const ob=(o,i)=>{const pv=opts[i-1],hd=o.dataset.cat&&(!pv||pv.dataset.cat!==o.dataset.cat||pv.parentElement!==o.parentElement);return `${hd?`<div class="pk-c">${o.dataset.cat}</div>`:''}<button type="button" class="pk-o${i===sel.selectedIndex?' on':''}${o.dataset.cls?' '+o.dataset.cls:''}" data-i="${i}" ${o.disabled?'disabled':''}><span class="pk-l">${ico(o)}<span>${o.textContent}</span></span>${o.dataset.sub?`<small>${o.dataset.sub}</small>`:''}${i===sel.selectedIndex?'<b>✓</b>':''}</button>`};
+const grps=[...sel.querySelectorAll('optgroup')],tabbed=!!sel.dataset.tabs&&grps.length>1;
+let body;if(tabbed){const so=opts[sel.selectedIndex],act=Math.max(0,grps.findIndex(g=>so&&so.parentElement===g));
+ body=`<div class="pk-tabs">${grps.map((g,gi)=>`<button type="button" class="pk-tab${gi===act?' on':''}" data-g="${gi}">${ico(g)}<span>${g.label}</span></button>`).join('')}</div>${opts.map((o,i)=>o.parentElement.tagName==='OPTGROUP'?'':ob(o,i)).join('')}${grps.map((g,gi)=>`<div class="pk-sec" data-g="${gi}" ${gi===act?'':'hidden'}>${opts.map((o,i)=>o.parentElement===g?ob(o,i):'').join('')}</div>`).join('')}`}
+else body=opts.map((o,i)=>`${o.parentElement&&o.parentElement.tagName==='OPTGROUP'&&o===o.parentElement.firstElementChild?`<div class="pk-g">${ico(o.parentElement)}${o.parentElement.label}</div>`:''}${ob(o,i)}`).join('');
+w.innerHTML=`<div class="pk-bg"></div><div class="pk-box${tabbed?' tabbed':''}" role="listbox">${mob&&title?`<div class="pk-t">${title}</div>`:''}${body}</div>`;
 document.body.appendChild(w);picker=w;
 const box=w.querySelector('.pk-box');
-if(!mob){const r=btn.getBoundingClientRect();box.style.minWidth=Math.max(r.width,160)+'px';const below=innerHeight-r.bottom;box.style.left=Math.min(r.left,innerWidth-box.offsetWidth-8)+'px';
-if(below<240&&r.top>below){box.style.bottom=(innerHeight-r.top+4)+'px';box.style.maxHeight=Math.min(360,r.top-12)+'px'}else{box.style.top=(r.bottom+4)+'px';box.style.maxHeight=Math.min(360,below-12)+'px'}}
+if(!mob){const r=btn.getBoundingClientRect();box.style.minWidth=Math.max(r.width,tabbed?340:160)+'px';const MH=tabbed?480:360;const below=innerHeight-r.bottom;box.style.left=Math.min(r.left,innerWidth-box.offsetWidth-8)+'px';
+if(below<240&&r.top>below){box.style.bottom=(innerHeight-r.top+4)+'px';box.style.maxHeight=Math.min(MH,r.top-12)+'px'}else{box.style.top=(r.bottom+4)+'px';box.style.maxHeight=Math.min(MH,below-12)+'px'}}
 const cur=box.querySelector('.on');if(cur)cur.scrollIntoView({block:'nearest'});
 w.querySelector('.pk-bg').onclick=closePicker;
-box.addEventListener('click',e=>{const o=e.target.closest('.pk-o');if(!o||o.disabled)return;sel.selectedIndex=+o.dataset.i;sel._sync();closePicker();/* 下拉打开期间原 select 被重画掉了：临时挂回页面再发 change */const det=!sel.isConnected;if(det)document.body.appendChild(sel);sel.dispatchEvent(new Event('change',{bubbles:true}));if(det)sel.remove()})}
+box.addEventListener('click',e=>{const tb=e.target.closest('.pk-tab');if(tb){e.stopPropagation();box.querySelectorAll('.pk-tab').forEach(x=>x.classList.toggle('on',x===tb));box.querySelectorAll('.pk-sec').forEach(x=>x.hidden=x.dataset.g!==tb.dataset.g);return}const o=e.target.closest('.pk-o');if(!o||o.disabled)return;sel.selectedIndex=+o.dataset.i;sel._sync();closePicker();/* 下拉打开期间原 select 被重画掉了：临时挂回页面再发 change */const det=!sel.isConnected;if(det)document.body.appendChild(sel);sel.dispatchEvent(new Event('change',{bubbles:true}));if(det)sel.remove()})}
 addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
 addEventListener('resize',closePicker);
 new MutationObserver(()=>enhanceSelects()).observe(document.body,{childList:true,subtree:true});
@@ -1045,9 +1053,10 @@ $('#rq').innerHTML=queuePanel()||`<div class="rqe">${icon('slip','#7fd0b8')}<spa
 {const rows=[],a=S.act&&ALLACT[S.act.id];
 if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中`:`斩妖 · ${MONM[S.act.id].n}`,'本体']);
 else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else rows.push([icon('wheel','#7fd0b8'),'静候中','本体']);
-S.pups.forEach(p=>{const r=pupDoing(p);if(r){r[5]=p;rows.push(r)}});
+/* 同一种帮手排在一起：分身、化身、劳作傀、工匠傀、战傀、弟子 */
+const KO={yy:0,avatar:1,labor:2,craft:3,war:4,dz:5};let lastK=null;[...S.pups].sort((a,b)=>(KO[a.kind]??9)-(KO[b.kind]??9)||(b.tier||0)-(a.tier||0)||a.u-b.u).forEach(p=>{const r=pupDoing(p);if(r){r[5]=p;r[6]=p.kind!==lastK;lastK=p.kind;rows.push(r)}});
 /* v0.106：帮手派工都在这里（每行末尾的下拉）；进度条逐帧由 smoothBars 推进，HTML 不变就不重画，免得打断下拉 */
-const html=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id,p])=>`<div class="${id?'idle':''}${p?' rdh':''}">${i}<span ${p?`data-tipk="pup:${p.u}"`:''}>${t}</span><small>${w}</small>${pr!=null&&p?`<i class="rdp"><b id="rdp${p.u}" style="width:0%"></b></i>`:''}${p?pupMenu(p):''}</div>`).join('')}</div>`;
+const html=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id,p,g1])=>`<div class="${id?'idle':''}${p?' rdh':''}${g1?' rdg':''}">${i}<span ${p?`data-tipk="pup:${p.u}"`:''}>${t}</span><small>${w}</small>${pr!=null&&p?`<i class="rdp"><b id="rdp${p.u}" style="width:0%"></b></i>`:''}${p?pupMenu(p):''}</div>`).join('')}</div>`;
 if(html!==RDOH){RDOH=html;$('#rdo').innerHTML=html}}
 /* 右栏 · 奇缘提示 */
 {const L2=QYC.filter(q=>S.qy&&S.qy[q.id]&&!S.qy[q.id].done);$('#rqy').innerHTML=L2.length?`<button class="qyl" data-qyt="1">${icon('slip','#c890ff')}<span>奇缘 · ${L2.length} 件进行中 ${QYOPEN?'▴':'▾'}</span></button>${QYOPEN?qyPanel():''}`:''}
