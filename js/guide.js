@@ -18,8 +18,8 @@ const SG=[
  ['fu','画一张护身符','在「制符」画一张护身符，护身符能在战斗中替你挡一击。',b=>[(S.st.acts.fu||0)-b[0],1],'张'],
  ['combat','带上它','在斩妖页「斗符」栏放上护身符，战斗中会自动使用。',()=>[S.fuD&&has(S.fuD)?1:0,1],'张']]},
 {k:'yushou',n:'御兽',nav:'yushou',pg:['yushou'],open:()=>S.bt>=1,snap:()=>[0],st:[
- ['yushou','收服第一只灵兽','在「御兽」页收服或孵出第一只灵兽，它能陪你出战或干活。',()=>[S.beasts.length,1],'只'],
- ['yushou','设为出战','在灵兽卡片上把它设为出战，斩妖时会一起上阵。',()=>[S.beasts.some(x=>x.role==='fight')?1:0,1],'只']]},
+ ['combat','收服第一只灵兽','斩妖页勾上「收服」并带上御兽符，击败非首领妖兽有几率收服；灵兽蛋也能孵出。',()=>[S.beasts.length,1],'只'],
+ ['yushou','设为出战','在「御兽」页把它设为出战：分担伤害，平时还自己产出副产物。',()=>[S.beasts.some(x=>x.role==='fight')?1:0,1],'只']]},
 {k:'sect',n:'宗门',nav:'sect',pg:['sect'],open:()=>S.bt>=1,snap:()=>[0],st:[
  ['sect','拜入一个宗门','在「宗门」选一家拜入，之后接任务、换宝物、一路做到宗主。',()=>[inSect()?1:0,1],'家'],
  ['sect','看看宝库和任务','在宗门页看一眼任务栏和宝库，做任务攒贡献来换宝物。',()=>[inSect()&&gc0('v_sect')?1:0,1],'']]},
@@ -36,7 +36,7 @@ const SG=[
 {k:'gf',n:'功法',nav:'gf',cond:1,open:()=>S.gf.length>0,snap:()=>[0],st:[
  ['gf','看看功法加成','打开「功法」页，学会的功法永久生效，熟练度会自己涨。',()=>[gc0('v_gf')?1:0,1],'']]},
 {k:'grow',n:'灵根根骨培养',nav:'ti',cond:1,open:()=>GROW.lc.concat(GROW.gc).some(i=>has(i)),snap:()=>[sumP()],st:[
- ['ti','提纯或淬骨一次','材料够了：灵根提纯在灵根弹窗，根骨淬骨在「炼体」页，各做一次。',b=>[sumP()-b[0],1],'次']]},
+ [()=>GROW.lc.some(i=>has(i))?'cult':'ti','提纯或淬骨一次','灵根提纯：在「修炼」页点灵根那一行打开；根骨淬骨：在「炼体」页。',b=>[sumP()-b[0],1],'次']]},
 {k:'yy',n:'元婴分身',nav:'cult',pg:['cult'],open:()=>S.bt>=3,snap:()=>[0],st:[
  ['cult','给分身派一门修行','在右栏「同时在做」给元婴分身选一门修行，它不超过本体修炼等级。',()=>[S.pups.some(p=>p.kind==='yy'&&p.job)?1:0,1],'个']]},
 {k:'kui',n:'傀儡',nav:'kui',pg:['kui'],open:()=>S.bt>=3,snap:()=>[0],st:[
@@ -65,7 +65,7 @@ function sgStep(){if(!sgOn())return;const s=SGS(),v=S.view;(S.meta.gc=S.meta.gc|
  for(const g of SG){if(s.d[g.k]||s.p[g.k]||!g.open())continue;if(!g.cond&&!g.pg.includes(v))continue;
   if(g.st.every(()=>false))continue;s.p[g.k]={i:0,b:g.snap()};s.cur=g.k;dirty=force=true;break}}
 function sgBar(gh){if(gh||!sgOn())return '';const s=SGS(),k=s.cur,g=k&&SGM[k],p=g&&s.p[k];if(!p)return '';
- const [pg,t,d,f,u]=g.st[p.i],[c,n]=f(p.b||[]),open=GDOPEN===100+p.i;
+ const [pg0,t,d,f,u]=g.st[p.i],pg=typeof pg0==='function'?pg0():pg0,[c,n]=f(p.b||[]),open=GDOPEN===100+p.i;
  const chips=Object.keys(s.p).filter(x=>x!==k).map(x=>`<button class="chip sgp" data-sgp="${x}" data-tip="${SGM[x].n}的上手引导还没做完，点这里回去">${SGM[x].n} ›</button>`).join('');
  return `<div class="gdb sgb${open?' gdo':''}"><div class="gdt"><span class="gdn">上手 · ${g.n}${g.st.length>1?` ${p.i+1}/${g.st.length}`:''}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}${chips}<button class="gdsk" data-sgskip="${k}">不用教</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}<button class="chip gdx" data-gdx="${100+p.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
 /* 左栏光点：开放了、还没教完的系统保持亮着 */
