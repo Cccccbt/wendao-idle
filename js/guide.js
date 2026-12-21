@@ -7,16 +7,18 @@ const gc0=k=>(S.meta.gc&&S.meta.gc[k])||0;
 const sumP=()=>Object.values(S.rootP||{}).reduce((a,b)=>a+b,0)+Object.values(S.guP||{}).reduce((a,b)=>a+b,0);
 const pupsX=()=>S.pups.filter(p=>!['dz','yy','avatar'].includes(p.kind));
 const LFS=['lf1','lf2','lf3','lf4','lf5'];
+/* 画成的战斗符（攻击符、护身符）张数，只做符纸、灵墨不算 */
+const fuMade=()=>Object.values(ALLACT).reduce((a,x)=>x.sk==='fu'&&x.out&&Object.keys(x.out).some(o=>ITEMS[o]&&ITEMS[o].fk)?a+(S.st.acts[x.id]||0):a,0);
 /* k 系统；nav 左栏哪一行亮光点；pg 打开哪些页时开始（cond 则条件一到就开始）；open 是否已开放；snap 起点计数；st 步骤 [页, 标题, 说明(≤40 字), f(b)→[已做,要做], 单位] */
 const SG=[
 {k:'shen',n:'神识',nav:'shen',pg:['shen'],open:()=>S.bt>=1,snap:()=>[S.st.acts.shen||0],st:[
  ['shen','观想一次','在「神识」页观想一次。神识上限决定能带几具战傀，也关系心魔劫的道心。',b=>[(S.st.acts.shen||0)-b[0],1],'次']]},
 {k:'farm',n:'灵田',nav:'farm',pg:['farm'],open:()=>S.bt>=1,snap:()=>[S.st.harvest||0],st:[
  ['farm','种下一颗灵种','寻灵草时偶尔得灵种。在「灵田」选一块地种下，等它长大。',b=>[S.farm.some(p=>p.seed)||(S.st.harvest||0)>b[0]?1:0,1],'颗'],
- ['farm','收获一次','种子成熟后点「收获」，灵田就是这样定时出灵草的。',b=>[(S.st.harvest||0)-b[0],1],'次']]},
-{k:'fu',n:'制符',nav:'fu',pg:['fu'],open:()=>S.bt>=1,snap:()=>[S.st.acts.fu||0],st:[
- ['fu','画一张护身符','在「制符」画一张护身符，护身符能在战斗中替你挡一击。',b=>[(S.st.acts.fu||0)-b[0],1],'张'],
- ['combat','带上它','在斩妖页「斗符」栏放上护身符，战斗中会自动使用。',()=>[S.fuD&&has(S.fuD)?1:0,1],'张']]},
+ ['farm','等它成熟','成熟自动收获，闭关也照收；库里还有同种灵种就再耗 1 颗补种。',b=>[(S.st.harvest||0)-b[0],1],'次']]},
+{k:'fu',n:'制符',nav:'fu',pg:['fu'],open:()=>S.bt>=1,snap:()=>[fuMade()],st:[
+ ['fu','画一张火弹符','先做符纸，再用符纸和朱砂画火弹符。护身的金光符要制符 8 级和灵墨。',b=>[fuMade()-b[0],1],'张'],
+ ['combat','带上它','在斩妖页「招式配置 → 丹符」把它放进攻击符栏，战斗中自动打出。',()=>[(S.fuA&&has(S.fuA))||(S.fuD&&has(S.fuD))?1:0,1],'张','fu']]},
 {k:'yushou',n:'御兽',nav:'yushou',pg:['yushou'],open:()=>S.bt>=1,snap:()=>[0],st:[
  ['combat','收服第一只灵兽','斩妖页勾上「收服」并带上御兽符，击败非首领妖兽有几率收服；灵兽蛋也能孵出。',()=>[S.beasts.length,1],'只'],
  ['yushou','设为出战','在「御兽」页把它设为出战：分担伤害，平时还自己产出副产物。',()=>[S.beasts.some(x=>x.role==='fight')?1:0,1],'只']]},
@@ -60,13 +62,13 @@ function sgOn(){const g=S.meta.sg;return !!g&&!g.off&&!TESTMODE&&!S.dead&&S.root
 const sgDone=(g,p)=>{const f=g.st[p.i];if(!f)return true;const [c,n]=f[3](p.b||[]);return c>=n};
 function sgFinish(k,quiet){const s=SGS();s.d[k]=1;delete s.p[k];if(s.cur===k)s.cur=null;if(!quiet)log(`已掌握${SGM[k].n}。`,'good');const nx=Object.keys(s.p)[0];if(nx&&!s.cur)s.cur=nx;dirty=force=true}
 function sgStep(){if(!sgOn())return;const s=SGS(),v=S.view;(S.meta.gc=S.meta.gc||{})['v_'+v]||gflag('v_'+v);
- for(const k of Object.keys(s.p)){const g=SGM[k],p=s.p[k];if(!g){delete s.p[k];continue}const was=p.i;while(p.i<g.st.length&&sgDone(g,p))p.i++;if(p.i>=g.st.length){sgFinish(k);}else if(p.i!==was)dirty=force=true}
+ for(const k of Object.keys(s.p)){const g=SGM[k],p=s.p[k];if(!g){delete s.p[k];continue}if(k==='fu'&&!p.v2){p.v2=1;if(!p.i)p.b=g.snap()}/* v0.108.1 制符第一步改按画成的战斗符计，旧起点作废 */const was=p.i;while(p.i<g.st.length&&sgDone(g,p))p.i++;if(p.i>=g.st.length){sgFinish(k);}else if(p.i!==was)dirty=force=true}
  if(s.cur&&!s.p[s.cur])s.cur=Object.keys(s.p)[0]||null;
  for(const g of SG){if(s.d[g.k]||s.p[g.k]||!g.open())continue;if(!g.cond&&!g.pg.includes(v))continue;
   if(g.st.every(()=>false))continue;s.p[g.k]={i:0,b:g.snap()};s.cur=g.k;dirty=force=true;break}}
 function sgBar(gh){if(gh||!sgOn())return '';const s=SGS(),k=s.cur,g=k&&SGM[k],p=g&&s.p[k];if(!p)return '';
- const [pg0,t,d,f,u]=g.st[p.i],pg=typeof pg0==='function'?pg0():pg0,[c,n]=f(p.b||[]),open=GDOPEN===100+p.i;
+ const [pg0,t,d,f,u,ct]=g.st[p.i],pg=typeof pg0==='function'?pg0():pg0,[c,n]=f(p.b||[]),open=GDOPEN===100+p.i;
  const chips=Object.keys(s.p).filter(x=>x!==k).map(x=>`<button class="chip sgp" data-sgp="${x}" data-tip="${SGM[x].n}的上手引导还没做完，点这里回去">${SGM[x].n} ›</button>`).join('');
- return `<div class="gdb sgb${open?' gdo':''}"><div class="gdt"><span class="gdn">上手 · ${g.n}${g.st.length>1?` ${p.i+1}/${g.st.length}`:''}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}${chips}<button class="gdsk" data-sgskip="${k}">不用教</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${S.view!==pg?`<button class="chip on" data-go="${pg}">前往 ›</button>`:''}<button class="chip gdx" data-gdx="${100+p.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
+ return `<div class="gdb sgb${open?' gdo':''}"><div class="gdt"><span class="gdn">上手 · ${g.n}${g.st.length>1?` ${p.i+1}/${g.st.length}`:''}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}${chips}<button class="gdsk" data-sgskip="${k}">不用教</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${gGoBtn(pg,ct)}<button class="chip gdx" data-gdx="${100+p.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
 /* 左栏光点：开放了、还没教完的系统保持亮着 */
 function sgLit(k){if(!sgOn())return false;const s=SGS();return SG.some(g=>g.nav===k&&!s.d[g.k]&&g.open())}

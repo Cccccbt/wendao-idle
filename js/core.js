@@ -1137,8 +1137,8 @@ if(T.hp<=0||T.dx<=0){T.done=true;T.ok=false;T.xmFail=T.dx<=0}else if(T.i>=T.pow.
 /* 预估下一道雷落到护盾层时还剩多少 */
 function tribNeed(T,r=1){const [P0,k]=T.pow[T.i];let x=P0*r;if(bF(k,'x'))return x*(1-shenRed());const pi=bF(k,'p');x-=swordCut(x);x*=1-rootAff(k);x-=Math.min(T.zd,x*(pi?.175:.35));x*=tribMul(T);x-=Math.min(aDef()*2*(pi?.5:1),x*.25);return Math.max(0,x)}
 /* 手动或自动的应劫手段 */
-function tribEat(T){if(!T.fd||T.hp>=T.hpMax||T.seal>0)return false;const h=ITEMS[S.food].heal;T.fd--;T.food++;const hv=Math.min(h,T.hpMax-T.hp);T.heal+=hv;if(!T.sim)T.ev.push({k:'heal',v:hv});T.hp=Math.min(T.hpMax,T.hp+h);T.cdF=1.5;if(!T.sim){add(S.food,-1);FX.push({k:'heal'})}return true}
-function tribDrink(T){if(!T.mf||T.mp>=T.mpMax)return false;T.mf--;T.mpf++;if(!T.sim)T.ev.push({k:'mp',v:ITEMS[S.mpFood].mp});T.mp=Math.min(T.mpMax,T.mp+ITEMS[S.mpFood].mp);T.cdM=2;if(!T.sim)add(S.mpFood,-1);return true}
+function tribEat(T){if(!T.fd||T.hp>=T.hpMax||T.seal>0)return false;const h=ITEMS[S.food].heal;T.fd--;T.food++;const hv=Math.min(h,T.hpMax-T.hp);T.heal+=hv;if(!T.sim)T.ev.push({k:'heal',v:hv});T.hp=Math.min(T.hpMax,T.hp+h);T.cdF=1.5;if(!T.sim){add(S.food,-1);S.st.pill=1;FX.push({k:'heal'})}return true}
+function tribDrink(T){if(!T.mf||T.mp>=T.mpMax)return false;T.mf--;T.mpf++;if(!T.sim)T.ev.push({k:'mp',v:ITEMS[S.mpFood].mp});T.mp=Math.min(T.mpMax,T.mp+ITEMS[S.mpFood].mp);T.cdM=2;if(!T.sim){add(S.mpFood,-1);S.st.pill=1}return true}
 function tribBurn(T,amt){amt=Math.min(T.mp,Math.round(amt));if(amt<=0)return false;T.mp-=amt;T.msh+=Math.round(amt*SHR);if(!T.sim)T.ev.push({k:'burn',v:Math.round(amt*SHR)});return true}
 function tribFu(T){const k=Object.keys(T.fu).filter(k=>T.fu[k]>0).sort((a,b)=>ITEMS[b].pw-ITEMS[a].pw)[0];if(!k)return false;T.fu[k]--;T.fsh+=fuShield(k);T.fuUsed.push(k);if(!T.sim)T.ev.push({k:'fu',v:fuShield(k),n:ITEMS[k].n});if(!T.sim)add(k,-1);return true}
 /* 魔修：耗 20 煞气凝一层血盾 */
@@ -1189,7 +1189,7 @@ fu:{n:'符悟雷文',c:T=>T.tot.f>=T.tot.p*.1,d:'符箓挡下一成以上',b:{fu
 xue:{n:'血劫重生',c:T=>S.demon&&T.blood>=2,d:'魔修以血盾扛劫两次以上',b:{steal:.02,dmg:.03}},
 dan:{n:'药力化劫',c:T=>T.food>=3,d:'劫中服丹三次以上',b:{xp_alch:.05,hpp:.02}}};
 function tribGain(T){const got=[];S.tg=S.tg||{};for(const k in TGK){const g=TGK[k];if(!g.c(T))continue;if(k==='jian'){const w=eqG('weapon');if(!w||(w.jl||0)>=3)continue;w.jl=(w.jl||0)+1;got.push(`${g.n}：「${gName(w)}」第 ${w.jl} 次淬雷，属性 +8%`);continue}S.tg[k]=(S.tg[k]||0)+1;got.push(`${g.n}：${fxText(g.b)}`)}if(got.length){recalc();log('劫后收获：'+got.join('；'),'good')}return got}
-function tribEnd(){const T=TRB,next=REALMS[T.bt+1],TB=TRIB[T.bt];S.tribPend=null;S.mp=Math.max(0,Math.round(T.mp));
+function tribEnd(){const T=TRB,next=REALMS[T.bt+1],TB=TRIB[T.bt];S.tribPend=null;if(T.usePill||T.food||T.mpf)S.st.pill=1;/* 劫中服丹、回灵、破境丹（成败都算）都破「不服丹」 */S.mp=Math.max(0,Math.round(T.mp));
 S.st.tribDmg=(S.st.tribDmg||0)+T.tot.hp;S.st.zhan=(S.st.zhan||0)+T.tot.j;
 if(!T.ok){S.hp=1;S.jw=Math.min(4,(S.jw||0)+1);log(`渡${TB.n}失败，身受重伤。劫后感悟 ${S.jw} 层：下次天雷 -${S.jw*5}%`,'warn');force=dirty=true;return}
 S.meta.st.trib++;gwAwk('金');if(tribLeft(T)<.1)S.st.tribLow=1;S.jw=0;if(T.hasDx&&T.dx>=T.dxMax*.5)S.st.xinOk=1;if(T.tot.m>T.tot.p*.3)S.st.wanfa=1;if(S.demon&&T.sha0>=shaMax()*.6)S.st.nitian=1;if(T.tot.hp===0)S.st.wushang=1;

@@ -173,3 +173,7 @@ div.card.lk .cta{color:var(--mut)}
 /* ===== v0.108.0 各系统上手引导 ===== */
 .gdb.sgb{border-color:#c58a00;background:linear-gradient(135deg,#2c2a18,#16282a)}.gdb.sgb .gdn{background:#f2d36b}
 .gdb .sgp{font-size:11px;padding:1px 8px;background:#f2d36b22;border-color:#c58a00}
+/* v0.108.1 引导要点的格子：一圈慢慢呼吸的金光 */
+.gdhl{box-shadow:0 0 0 2px #f2c14e,0 0 10px #f2c14e88!important;animation:gdhl 1.6s ease-in-out infinite}
+@keyframes gdhl{50%{box-shadow:0 0 0 2px #f2c14e66,0 0 4px #f2c14e44}}
+@media(prefers-reduced-motion:reduce){.gdhl{animation:none}}
