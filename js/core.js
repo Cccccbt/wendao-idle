@@ -1076,10 +1076,17 @@ const EVENTS=[
 const EVM=Object.fromEntries(EVENTS.map(e=>[e.id,e]));
 function evTick(){if(gains||S.dead||TRB)return;S.ev=S.ev||{done:{},next:S.time+rnd(600,1200)};if(S.time<S.ev.next)return;S.ev.next=S.time+rnd(720,1500);
 const pool=EVENTS.filter(e=>S.bt>=e.bt&&!S.ev.done[e.id]&&e.when());if(!pool.length)return;if(!S.ev.pend){S.ev.pend=pick(pool).id;log(`奇遇：${EVM[S.ev.pend].t.slice(0,16)}……`,'good');force=true}}
-/* 奇遇不弹窗：页面顶部一张卡片，直接在卡片上选，结果写进札记并在卡片上停留片刻 */
+/* 奇遇不弹窗：有奇遇时右下角出现一个小球，点开才展开卡片；结果写进札记并在卡片上停留片刻 */
+let EVOPEN=false,evHtml='';
 function evCard(){const ev=S.ev||{};if(ev.res&&S.time<ev.res[1])return `<div class="evcard res"><b>奇遇</b><p>${ev.res[0]}</p></div>`;const id=ev.pend,e=EVM[id];if(!e)return '';
 return `<div class="evcard"><b>✦ 奇遇</b><p>${e.t}</p><div class="evo">${e.o.map(([n,req],i)=>{const r=req();return `<button class="btn sm ${i===0?'pri':''}" data-evo="${i}" ${r?'disabled':''}>${n.replace('花 灵石',`花 ${fmt(evG()*4)} 灵石`)}${r?`<small>${r}</small>`:''}</button>`}).join('')}</div></div>`}
-function evShow(id){S.ev=S.ev||{done:{},next:0};S.ev.pend=id;force=dirty=true}
+/* 小球与卡片都固定在右下角，不随页面重绘；内容变了才重写，免得按钮在按下时被换掉 */
+function evOrb(){const ev=S.ev||{},on=!S.dead&&!!EVM[ev.pend],q=$('#qyb'),p=$('#qyp');if(!q||!p)return;
+if(EVOPEN&&(S.dead||!(on||ev.res&&S.time<ev.res[1])))EVOPEN=false;
+q.hidden=!on;q.setAttribute('aria-expanded',on&&EVOPEN);document.body.classList.toggle('hasqy',on);
+const h=EVOPEN?evCard():'';if(h!==evHtml){evHtml=h;p.innerHTML=h}p.hidden=!h}
+function evToggle(){EVOPEN=!EVOPEN;if(EVOPEN&&S.ev&&S.ev.pend)S.ev.res=null;evOrb()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&EVOPEN){EVOPEN=false;evOrb()}});
 function evPick(i){const id=S.ev&&S.ev.pend,e=EVM[id];if(!e)return;const o=e.o[i];if(!o||o[1]())return;S.ev.done[id]=1;S.ev.pend=null;S.st.ev=(S.st.ev||0)+1;const r=o[2]();log(`奇遇：${r}`,'good');S.ev.res=[r,S.time+10];if($('#modal')&&!$('#modal').hidden&&!TRB)$('#modal').hidden=true;force=dirty=true;checkDao()}
 
 /* ---------- 魔道 ---------- */
