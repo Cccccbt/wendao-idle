@@ -95,8 +95,16 @@ const hasTown=()=>!!S.meta.town;
 /* ---------- 加成汇总 ---------- */
 let B={};
 const gfMl=id=>layerOf(S.gfm[id]);
-const isCombatGf=g=>Object.keys({...g.p,...g.a}).some(k=>COMBATK.includes(k)||k.startsWith('el_')||k.startsWith('kw_'));
-const gfEquipped=()=>[...S.gfe.main,...S.gfe.aux,...S.gfe.move].filter(Boolean);
+const isCombatGf=g=>Object.keys(g.p).some(k=>COMBATK.includes(k)||['critDmg','mobDmg','mvcd'].includes(k)||k.startsWith('el_')||k.startsWith('kw_'));
+/* 功法熟练按类别自动涨：战斗类随斩妖、修炼类随打坐、技艺类随对应技艺的动作；一部从学会到九层约 18 小时 */
+const GFHOUR=18;
+function gfKind(g){if(g._k)return g._k;let k='cult';if(isCombatGf(g))k='war';else{const ks=Object.keys(g.p),sk=ks.map(x=>/^(xp|spd)_/.test(x)&&x!=='xp_all'&&x!=='xp_cult'?x.replace(/^(xp|spd)_/,''):null).find(x=>x&&SK[x]);if(sk)k=sk}return g._k=k}
+const gfMult=id=>1+Math.floor(gfMl(id)/3)/3;
+/* 已学功法九层与当前层数下的各类别合计（未封顶），再按类别封顶 */
+function gfRaw(){const a={};S.gf.forEach(id=>{const g=GFM[id];if(!g)return;const m=gfMult(id);for(const k in g.p)a[k]=(a[k]||0)+g.p[k]*(k==='sha2xp'?1:m)});return a}
+function gfCapFor(k,a){if(k==='spell')return GFCAPSPELL;if(k.startsWith('el_'))return Math.max(0,GFCAPSPELL-Math.min(a.spell||0,GFCAPSPELL));return gfCapOf(k)}
+function gfCapped(a){const o={};for(const k in a){const c=gfCapFor(k,a);o[k]=c==null?a[k]:Math.min(a[k],c)}return o}
+function gfGrow(kind,amt){let ch=false;S.gf.forEach(id=>{const g=GFM[id];if(!g||gfKind(g)!==kind)return;const l0=gfMl(id);S.gfm[id]=Math.min(LAYERXP[9],(S.gfm[id]||0)+amt);if(gfMl(id)!==l0)ch=true});if(ch)recalc()}
 let BS={};
 function recalc(){
 if(!S.stg){let i=0;[10,25,40,60,80].forEach((v,j)=>{if(L('ti')>=v)i=j+1});S.stg={ti:i,shen:0}}
@@ -106,9 +114,7 @@ const ym=1;
 /* 神识：耳目通明，暴击、闪避、控火都更准 */
 SRC='神识';{const n=L('shen');ad({crit:n*.001,dodge:n*.001,burnRed:n*.004})}SRC='功法';
 SRC='剑冢';if(S.jz&&S.jz.jy>0){const j=jzB();ad({melee:j.melee,crit:j.crit})}SRC='奇遇';if(S.evb)ad(S.evb);SRC='煞气';ad(SHAST[shaSt()].b);SRC='功法';
-const gfOn=new Set(gfEquipped());S.gf.forEach(id=>{const g=GFM[id];if(!g)return;const ml=gfMl(id),cb=isCombatGf(g);ad(g.p,(1+.1*ml)*ym);
-SRC='功法熟练';if(gfOn.has(id)){if(ml>=3)ad(cb?{dmg:.05}:{xp_all:.03});if(ml>=6)ad(cb?{red:.05}:{spd_all:.03})}SRC='功法'});
-SRC='运转功法';gfEquipped().forEach(id=>{const g=GFM[id];if(g)ad(g.a,ym*(gfMl(id)>=9?1.5:1))});
+{const raw=gfRaw();ad(gfCapped(raw))}
 SRC='招式';if(S.spl.includes('kongshui'))ad({farm:.1});SRC='道果';
 S.daoe.forEach(id=>{const d=DAO.find(x=>x.id===id);if(d)ad(d.b)});
 SRC='根基品阶';for(const bt in (S.grade||{}))if(GRADE[bt]&&S.grade[bt]>=0)ad(GRADE[bt].b(S.grade[bt]));
@@ -252,7 +258,7 @@ function qyAdv(id){const q=QYCM[id],o=S.qy[id];o.s++;if(o.s>=q.steps.length){o.d
 function qyGo(id){const st=qyStep(id);if(!st||qyWhy(id)&&!st.fight)return;if(st.fight){if(S.act&&S.act.id===st.fight)return;S.qyF=id;fight(st.fight);return}if(st.cost)for(const k in st.cost)add(k,-st.cost[k]);qyAdv(id)}
 function qyWin(m){if(!m.qy)return;for(const id in (S.qy||{})){const st=qyStep(id);if(st&&st.fight===m.id){qyAdv(id);stop();return}}stop()}
 function qyCheck(){for(const id in (S.qy||{})){const st=qyStep(id);if(st&&(st.wait||st.cnt)&&!qyWhy(id))qyAdv(id)}}
-function spDrop(m){const rr=resB(m).rare;if(DFDROP[m.id])dfRoll(DFDROP[m.id][0],DFDROP[m.id][1]*rr,`${m.n}的精血里凝着一卷丹方`);GF.filter(g=>g.src==='boss'&&g.boss===m.id&&!S.gf.includes(g.id)).forEach(g=>{S.pity=S.pity||{};const k='gf_'+g.id;S.pity[k]=(S.pity[k]||0)+1;if(Math.random()<g.bp*rr||S.pity[k]>=Math.ceil(2.5/g.bp)){S.pity[k]=0;learnGf(g.id,`${m.n}身死，遗藏中有一卷《${g.n}》，你参悟了它！`)}});if(PUDROP[m.id])puRoll(PUDROP[m.id][0],PUDROP[m.id][1]*rr,`${m.n}身死，遗下一卷剑谱`);const x=SPMAT[m.id];if(!x)return;const [id,p]=x;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;
+function spDrop(m){const rr=resB(m).rare;if(DFDROP[m.id])dfRoll(DFDROP[m.id][0],DFDROP[m.id][1]*rr,`${m.n}的精血里凝着一卷丹方`);GF.filter(g=>g.src==='boss'&&g.boss===m.id&&!S.gf.includes(g.id)&&(S.kills[m.id]||0)+1>=g.nth).forEach(g=>learnGf(g.id,`${m.n}身死，遗藏中有一卷《${g.n}》，你参悟了它！`));if(PUDROP[m.id])puRoll(PUDROP[m.id][0],PUDROP[m.id][1]*rr,`${m.n}身死，遗下一卷剑谱`);const x=SPMAT[m.id];if(!x)return;const [id,p]=x;S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;
 if(Math.random()<p*(1+(B.drop||0)+resB(m).sp)||S.pity[id]>=Math.ceil(2.5/p)){S.pity[id]=0;add(id,1);S.loot=S.loot||{g:0,n:0,it:{}};S.loot.it[id]=(S.loot.it[id]||0)+1;if(!gains){FX.push({k:'item',id});log(`${m.n}遗下${ITEMS[id].n}`,'good')}}}
 const pityLeft=mid=>{const x=SPMAT[mid];if(!x)return 0;return Math.max(0,Math.ceil(2.5/x[1])-((S.pity||{})[x[0]]||0))};
 /* 人王剑配方：gin 里的飞剑从法宝囊里取闲置的（品质最低的先用） */
@@ -328,7 +334,7 @@ if(Math.random()<dfE(a).save){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.pu
 if(a.gin){for(const b of a.gin)if(!rwFree(b)){if(!W){log(`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`,'warn');stop()}else w.job=null;return false}a.gin.forEach(b=>{const g=rwFree(b);S.gear=S.gear.filter(x=>x!==g)})}
 if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}S.mast[a.id]=(S.mast[a.id]||0)+1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
-if(!W)gfEquipped().forEach(id=>S.gfm[id]=(S.gfm[id]||0)+mstM());
+if(!W){const q=LAYERXP[9]/(GFHOUR*3600)*a.t*mstM();if(a.sk==='cult')gfGrow('cult',q);gfGrow(a.sk,q)}
 checkInsight(a.sk);
 if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;dfGain(a,2,W);gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${ITEMS[Object.keys(a.out)[0]].n}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;dfGain(a,1,W);
 if(Math.random()<.25)add('yaozha',1)}
@@ -365,14 +371,15 @@ function shaAuto(){const M=S.shaM;if(!M||M.mode!=='auto'||S.dgRun)return;const c
 if(S.act&&S.act.sk==='combat'&&shaR()*100>=M.hi&&!canDo(ALLACT[cv])){S.shaRet=S.act.id;start(cv);if(!gains)log(`煞气 ${Math.round(shaR()*100)}%，自动转去${ALLACT[cv].n}`,'')}
 else if(S.act&&S.act.id===cv&&S.shaRet&&shaR()*100<=M.lo){const r=S.shaRet;S.shaRet=null;fight(r);if(!gains)log('煞气已化去，回去斩妖','')}}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
-function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()});if(!gains)gfOffer(id)}
+/* 悟法丹：指定一部未圆满的功法加熟练（下拉选） */
+const GFPILL=300;
+function gfPillPick(id){const it=ITEMS[id],list=S.gf.filter(x=>GFM[x]&&gfMl(x)<9);if(!list.length){log('没有可以增长熟练的功法。','warn');return}
+modal(`<h3>服下${it.n}</h3><p class="tool">选一部功法，增加 ${GFPILL} 点熟练。</p><div class="ctrl"><label>功法 <select id="gfpillsel">${list.map(x=>`<option value="${x}">${GFM[x].n} · ${LAYERN[gfMl(x)]}</option>`).join('')}</select></label></div>`,()=>{const v=$('#gfpillsel').value;if(!GFM[v]||!has(id)||gfMl(v)>=9)return;add(id,-1);S.gfm[v]=Math.min(LAYERXP[9],(S.gfm[v]||0)+GFPILL);recalc();log(`服下${it.n}，《${GFM[v].n}》增 ${GFPILL} 熟练`,'good');force=dirty=true},'服下')}
+function learnGf(id,msg){if(S.gf.includes(id))return;S.gf.push(id);recalc();log(msg||`习得《${GFM[id].n}》`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()});}
 /* 新功法：对应槽位空着就问一句要不要装上（有弹窗开着就等它关掉） */
-function gfOffer(id,tries=0){const g=GFM[id],arr=S.gfe[g.slot];if(!arr||gfEquipped().includes(id))return;const ix=arr.indexOf(null);if(ix<0)return;
-if(!$('#modal').hidden){if(tries<240)setTimeout(()=>gfOffer(id,tries+1),500);return}
-modal(`<h3>习得《${g.n}》</h3><p>你的${SLOTN[g.slot]}槽还空着，现在装上吗？</p><ul class="tl"><li>${fxText(g.a)}</li><li>常驻：${fxText(g.p)}</li></ul><p class="tool">以后可以在「功法」页或斗法配置里更换。</p>`,()=>{if(S.gfe[g.slot][ix]==null)setSlot('gf:'+g.slot,ix,id);force=dirty=true},'装上','以后再说')}
 function useItem(id){
 const it=ITEMS[id];if(!it||!has(id))return;if(itCat(id)==='pill')S.st.pill=1;
-if(it.use==='gfxp'){const eq=gfEquipped();if(!eq.length){log('没有运转中的功法，服了也白服。','warn');return}add(id,-1);eq.forEach(g=>S.gfm[g]=(S.gfm[g]||0)+80);recalc();log(`服下${it.n}，${eq.map(g=>'《'+GFM[g].n+'》').join('、')}各增 80 熟练`,'good');return}
+if(it.use==='gfxp'){gfPillPick(id);return}
 if(it.use==='mvxp'){add(id,-1);const sp=S.spells.slice(0,spellSlots()).filter(x=>x&&S.spl.includes(x));sp.forEach(x=>{S.shm[x]=(S.shm[x]||0)+20;if(splLv(x)>=9&&SPLM[x].evo)evoMove(x)});const b=BSM[S.bs]||BSM.pugong;S.bsm=S.bsm||{};S.bsm[b.id]=(S.bsm[b.id]||0)+149;bsGain(b);log(`服下${it.n}：招式各增 20 熟练，${b.n}增 150 熟练`,'good');force=true;return}
 if(it.use==='tixp'){add(id,-1);const l=L('ti');gainXp('ti',Math.round((XPT[Math.min(l+1,XPT.length-1)]-XPT[l])*it.tx));log(`服下${it.n}，气血翻涌，炼体大进`,'good');return}
 if(it.use==='lgplant'){lgPlant();return}if(it.use==='beastxp'){const fb=S.beasts.filter(b=>b.role==='fight');if(!fb.length){log('没有出战的灵兽。','warn');return}add(id,-1);fb.forEach(b=>beastXp(b,300));log(`喂下${it.n}，出战灵兽各得 300 经验`,'good');return}
@@ -499,7 +506,7 @@ if(d.seal){if(has('z_pojin'))add('z_pojin',-1);else if(has('fu_pojin'))add('fu_p
 S.act={sk:'combat',id:d.list[0]};S.dgRun={id,i:0,hidden:L('shen')>=d.hidden?.shen};resetC();if(S.dgRun.hidden)log(`神识扫过，你察觉到${d.n}中一处隐藏关卡……`,'good');force=true}
 let HITCAT='',HITSP=null;
 /* ---------- 基础战法 ---------- */
-const spCdOf=sid=>{const sp=SPLM[sid],lv=splLv(sid),wu=sp.k==='wu',cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(1-(B.cdr||0));return sp.cd*(wu?1:cdx)*(lv>=3?.9:1)*(!wu&&faIdx()>=4?.9:1)};
+const spCdOf=sid=>{const sp=SPLM[sid],lv=splLv(sid),wu=sp.k==='wu',cdx=(S.dgRun&&DGS.find(d=>d.id===S.dgRun.id).afx.includes('luan')?1.5:1)*(1-(B.cdr||0));return sp.cd*(wu?1:cdx)*(lv>=3?.9:1)*(!wu&&faIdx()>=4?.9:1)*(sp.dodge?1-(B.mvcd||0):1)};
 const bsLine=root=>{const o=[];let id=root;while(id){o.push(id);id=SPLM[id]&&SPLM[id].evo}return o};
 const elAffT=e=>ELAFF.filter(x=>((S.st.elKills||{})[e]||0)>=x).length;
 const houP=id=>{let p=0;try{p=HOUTZ[id].p(S)}catch(e){}return Math.min(1,p*((S.meta.bodyHad||[]).includes(id)?2:1)/(1-.15*((S.meta.perks||{}).xingti||0)))};/* 前世炼成过的体质，事迹减半 */
@@ -723,7 +730,7 @@ const tot=Object.values(C.dmgBy).reduce((a,b)=>a+b,0)||1;const xpv=m.xp;
 /* 炼体、炼法只能自己修行，斗法不加经验 */for(const k in C.dmgBy)if(k!=='ti'&&k!=='fa')gainXp(k,xpv*C.dmgBy[k]/tot);
 if(C.taken>=3000)S.st.bigFight=1;
 S.beasts.filter(b=>b.role==='fight').forEach(b=>beastXp(b,Math.ceil(xpv/10)));
-gfEquipped().forEach(id=>S.gfm[id]=(S.gfm[id]||0)+mstM());
+gfGrow('war',mstM());
 useWar();
 // 收服
 if(S.tame&&!m.boss&&has('fu_yushou')&&S.beasts.length<beastCap()){add('fu_yushou',-1);S.st.fuUsed++;const ch=Math.min(.8,.25+L('yushou')*.01+resB(m).tame);if(Math.random()<ch){const b=addBeast(m.id);if(b){gainXp('yushou',m.xp);log(`收服了一只${m.n}！`,'good');force=true}}else if(!gains)log(`${m.n}挣脱了御兽符`)}

@@ -588,7 +588,7 @@ ACT.forge.push(
 
 /* ---- v0.63 多用途材料与特殊丹药：丹方需先得到（df_*，留在储物袋即可），未得的配方不显示 ---- */
 Object.assign(ITEMS,{
-wufadan:{n:'悟法丹',ic:'pill',c:'#c890ff',v:300,use:'gfxp',d:'服下后运转中的功法各增 80 熟练'},
+wufadan:{n:'悟法丹',ic:'pill',c:'#c890ff',v:300,use:'gfxp',d:'服下后指定一部功法增 300 熟练'},
 mingxin:{n:'明心丹',ic:'pill',c:'#9fdcff',v:400,use:'mvxp',d:'服下后招式栏里的招式各增 20 熟练，当前基础战法增 150 熟练'},
 shouxuedan:{n:'兽血淬体丹',ic:'pill',c:'#c0503a',v:200,use:'tixp',tx:.2,d:'妖兽精血淬体：炼体经验 +本级所需的 20%'},
 longxuedan:{n:'龙血淬体丹',ic:'pill',c:'#e04a4a',v:1500,use:'tixp',tx:.6,d:'蛟龙精血淬体：炼体经验 +本级所需的 60%'},
@@ -847,7 +847,7 @@ const RTB=.15;/* 灵根同系加成（v0.86 起 +30% 降为 +15%） */
 /* 装备强化基础战法 */
 GEAR.qingfeng.bsb={jifeng:.2};GEAR.xuanjian.bsb={pojunj:.2};GEAR.hanshuang.bsb={bingzhen:.2};GEAR.zxweapon.bsb={b_leiji:.2};
 SPL.filter(x=>x.src==='book').forEach(x=>ITEMS['mj_'+x.id]={n:`《${x.n}》玉简`,ic:'slip',c:x.demon?'#b3261e':'#c890ff',v:Math.round((x.price||x.need*100)/4),d:`${x.k==='wu'?'武技':'法术'}秘籍，在储物袋里参悟即可学会${x.n}（需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级）`});
-/* 熟练层数：研读、战斗施放、功法运转都涨 */
+/* 熟练层数：研读、战斗施放、功法随斩妖、修炼、技艺自动涨 */
 const LAYERXP=[0,50,150,400,900,1800,3200,5200,8000,12000];
 const MOVEXP=[0,10,30,70,140,250,400,600,850,1200];/* 招式熟练：每施放一次 +1 */
 const LAYERN=['未入门','一层','二层','三层','四层','五层','六层','七层','八层','九层·圆满'];
@@ -914,57 +914,65 @@ const DGS=[
 {id:'longzu',n:'龙族遗迹',req:3,theme:1,key:'k_longzu',seal:1,list:['jiao','haishou','haishou','xuanwu'],afx:['hantan'],first:{},gold:[12000,18000],loot:[['nilin',.6,1],['longxian',.8,2],['longxuedan',.3,1],['wuxue',.12,1]],hidden:{shen:70,loot:[['wuxue',.5,1]]},d:'主题秘境：龙血与炼体材料。持龙族遗骨可入'},
 {id:'xuehe',n:'血河秘境',req:2,clue:1,list:['yinhun','tianmo','xuehe'],afx:['yinsha'],first:{gf:'xuehejing'},gold:[3000,4000],loot:[['yaoxue',1,6],['leijie',.4,1]],d:'隐藏秘境，残碑所指之处'}];
 
-/* ---- 功法 ---- slot: main/aux/move；p 被动 a 运转 */
+/* ---- 功法 ---- slot: main/aux/move（槽位只作分类，不再装备）；p 永久加成（学会即生效，九层翻倍） */
 const GF=[
-{id:'changchun',n:'长春功',slot:'main',src:'vault',cost:50,req:0,p:{xp_cult:.05},a:{xp_cult:.2},d:'修炼经验'},
-{id:'hunyuan',n:'混元金身诀',slot:'main',src:'vault',cost:200,req:0,p:{xp_ti:.08},a:{melee:.2,hpp:.15},d:'炼体近战'},
-{id:'jingang',n:'金刚诀',slot:'aux',src:'vault',cost:150,req:1,p:{red:.03},a:{red:.12,kw_reflect:.1},d:'减伤、反震'},
-{id:'shenxing',n:'神行百变',slot:'move',src:'vault',cost:300,req:2,p:{eva:5},a:{eva:40},d:'闪避'},
-{id:'wuxing',n:'五行法典',slot:'main',src:'vault',cost:450,req:2,p:{spell:.05},a:{spell:.3,cdr:.15},d:'法术伤害、冷却'},
-{id:'duer',n:'渡厄真经',slot:'aux',src:'vault',cost:600,req:3,p:{bt:.05},a:{bt:.1,trib:.2},d:'突破与渡劫'},
-{id:'jianjue',n:'青锋剑诀',slot:'aux',src:'master',m:'jian',p:{melee:.05},a:{melee:.25,kw_combo:.1},d:'剑峰独门'},
-{id:'danxin',n:'丹心诀',slot:'aux',src:'master',m:'dan',p:{xp_alch:.05},a:{burnRed:.5,dbl_alch:.1},d:'丹峰独门'},
-{id:'jiugong',n:'九宫阵诀',slot:'aux',src:'master',m:'zhen',p:{xp_zhen:.05,xp_fu:.05},a:{zch:.5,fu:.2},d:'阵峰独门'},
-{id:'yufeng',n:'御风步',slot:'move',src:'dungeon',dg:'luoxia',p:{eva:5},a:{eva:25,spd_all:.05},d:'落霞秘境首通'},
-{id:'baigu',n:'白骨观',slot:'aux',src:'dungeon',dg:'wangu',p:{xp_shen:.05},a:{soul:.3,kw_stun:.1},d:'万骨冢首通'},
-{id:'sanmei',n:'三昧火诀',slot:'main',src:'dungeon',dg:'fentian',p:{el_火:.05},a:{el_火:.4,kw_burn:.15},d:'焚天秘境首通'},
-{id:'xuanming',n:'玄冥真经',slot:'main',src:'dungeon',dg:'hanyuan',p:{el_水:.05},a:{el_水:.4,kw_freeze:.1},d:'寒渊秘境首通'},
-{id:'taishang',n:'太上忘情',slot:'main',src:'dungeon',dg:'tianwai',p:{xp_all:.05},a:{xp_all:.25},d:'天外魔域首通'},
-{id:'qinglan',n:'青岚心经',slot:'aux',src:'dungeon',dg:'zudi',p:{xp_all:.03},a:{xp_all:.1,bt:.05},d:'青岚祖地首通'},
-{id:'caomu',n:'草木长生诀',slot:'aux',src:'insight',isk:'herb',need:800,p:{spd_herb:.05},a:{dbl_herb:.2,farm:.2},d:'寻药感悟'},
-{id:'danhuo',n:'丹火炼心诀',slot:'aux',src:'insight',isk:'alch',need:600,p:{xp_alch:.05},a:{spd_alch:.2,burnRed:.5},d:'炼丹感悟'},
-{id:'tiangong',n:'天工开物',slot:'aux',src:'insight',isk:'forge',need:600,p:{xp_forge:.05},a:{quality:1,spd_forge:.1},d:'炼器感悟'},
-{id:'xingdou',n:'周天星斗图',slot:'aux',src:'insight',isk:'zhen',need:400,p:{xp_zhen:.05},a:{zch:.5,war:.3},d:'布阵感悟'},
-{id:'wanshou',n:'万兽通灵篇',slot:'aux',src:'insight',isk:'yushou',need:500,p:{xp_yushou:.1},a:{beast:.3},d:'御兽感悟'},
-{id:'jinggang2',n:'铁骨铮铮',slot:'main',src:'insight',isk:'ti',need:1000,p:{hpp:.05},a:{melee:.3,red:.08},d:'炼体感悟'},
-{id:'xuehejing',n:'血河经',slot:'main',src:'demon',p:{sha2xp:1},a:{kw_devour:1,steal:.08,demonDmg:.2},d:'魔道传承'}];
-GF.push({id:'dingxin',n:'鼎心诀',slot:'aux',src:'master',m:'dd_dan',p:{xp_alch:.05},a:{dbl_alch:.15,spd_alch:.1},d:'丹鼎谷独门'},
-{id:'tianjian',n:'天剑诀',slot:'aux',src:'master',m:'tj_jian',p:{melee:.05},a:{melee:.3,kw_pierce:.1},d:'天剑阁独门'},
-{id:'wanfu',n:'万符真解',slot:'aux',src:'master',m:'wf_fu',p:{xp_fu:.05},a:{fu:.25,xp_zhen:.1},d:'万符门独门'},
-{id:'yuling',n:'御灵诀',slot:'aux',src:'master',m:'yl_shou',p:{xp_yushou:.05},a:{beast:.25,pupEff:.1},d:'御灵山独门'},
-{id:'xuesha',n:'血煞诀',slot:'aux',src:'master',m:'xh_xue',p:{steal:.02},a:{steal:.06,demonDmg:.15},d:'血河宗独门'});
+{id:'changchun',n:'长春功',slot:'main',src:'vault',cost:50,req:0,p:{xp_cult:.05},d:'修炼经验'},
+{id:'hunyuan',n:'混元金身诀',slot:'main',src:'vault',cost:200,req:0,p:{xp_ti:.06},d:'炼体近战'},
+{id:'jingang',n:'金刚诀',slot:'aux',src:'vault',cost:150,req:1,p:{red:.018},d:'减伤'},
+{id:'shenxing',n:'神行百变',slot:'move',src:'vault',cost:300,req:2,p:{mvcd:.015},d:'身法武技冷却'},
+{id:'wuxing',n:'五行法典',slot:'main',src:'vault',cost:450,req:2,p:{spell:.05},d:'法术伤害'},
+{id:'duer',n:'渡厄真经',slot:'aux',src:'vault',cost:600,req:3,p:{bt:.05},d:'突破与渡劫'},
+{id:'jianjue',n:'青锋剑诀',slot:'aux',src:'master',m:'jian',p:{melee:.04},d:'剑峰独门'},
+{id:'danxin',n:'丹心诀',slot:'aux',src:'master',m:'dan',p:{xp_alch:.02},d:'丹峰独门'},
+{id:'jiugong',n:'九宫阵诀',slot:'aux',src:'master',m:'zhen',p:{xp_zhen:.03,xp_fu:.02},d:'阵峰独门'},
+{id:'yufeng',n:'御风步',slot:'move',src:'dungeon',dg:'luoxia',p:{mvcd:.015},d:'落霞秘境首通'},
+{id:'baigu',n:'白骨观',slot:'aux',src:'dungeon',dg:'wangu',p:{xp_shen:.03},d:'万骨冢首通'},
+{id:'sanmei',n:'三昧火诀',slot:'main',src:'dungeon',dg:'fentian',p:{'el_火':.05},d:'焚天秘境首通'},
+{id:'xuanming',n:'玄冥真经',slot:'main',src:'dungeon',dg:'hanyuan',p:{'el_水':.05},d:'寒渊秘境首通'},
+{id:'taishang',n:'太上忘情',slot:'main',src:'dungeon',dg:'tianwai',p:{xp_all:.0375},d:'天外魔域首通'},
+{id:'qinglan',n:'青岚心经',slot:'aux',src:'dungeon',dg:'zudi',p:{xp_all:.0225},d:'青岚祖地首通'},
+{id:'caomu',n:'草木长生诀',slot:'aux',src:'insight',isk:'herb',need:800,p:{spd_herb:.05},d:'寻药感悟'},
+{id:'danhuo',n:'丹火炼心诀',slot:'aux',src:'insight',isk:'alch',need:600,p:{xp_alch:.02},d:'炼丹感悟'},
+{id:'tiangong',n:'天工开物',slot:'aux',src:'insight',isk:'forge',need:600,p:{xp_forge:.05},d:'炼器感悟'},
+{id:'xingdou',n:'周天星斗图',slot:'aux',src:'insight',isk:'zhen',need:400,p:{xp_zhen:.03},d:'布阵感悟'},
+{id:'wanshou',n:'万兽通灵篇',slot:'aux',src:'insight',isk:'yushou',need:500,p:{xp_yushou:.04},d:'御兽感悟'},
+{id:'jinggang2',n:'铁骨铮铮',slot:'main',src:'insight',isk:'ti',need:1000,p:{hpp:.03},d:'炼体感悟'},
+{id:'xuehejing',n:'血河经',slot:'main',src:'demon',p:{sha2xp:1},d:'魔道传承'}];
+GF.push({id:'dingxin',n:'鼎心诀',slot:'aux',src:'master',m:'dd_dan',p:{xp_alch:.02},d:'丹鼎谷独门'},
+{id:'tianjian',n:'天剑诀',slot:'aux',src:'master',m:'tj_jian',p:{melee:.04},d:'天剑阁独门'},
+{id:'wanfu',n:'万符真解',slot:'aux',src:'master',m:'wf_fu',p:{xp_fu:.02},d:'万符门独门'},
+{id:'yuling',n:'御灵诀',slot:'aux',src:'master',m:'yl_shou',p:{xp_yushou:.02},d:'御灵山独门'},
+{id:'xuesha',n:'血煞诀',slot:'aux',src:'master',m:'xh_xue',p:{steal:.02},d:'血河宗独门'});
 
 /* v0.61 普通功法扩充：小幅属性为主 */
 GF.push(
-{id:'liuyun',n:'流云步',slot:'move',src:'vault',cost:120,req:1,p:{eva:3},a:{eva:20},d:'入门身法'},
-{id:'xueying',n:'血影遁',slot:'move',src:'vault',cost:400,req:2,p:{eva:3},a:{eva:22,steal:.02},d:'魔门遁法',demon:1},
-{id:'lingxi',n:'灵犀诀',slot:'aux',src:'vault',cost:250,req:1,p:{mpSave:.03},a:{mpSave:.12,mpRegen:.3},d:'省灵力'},
-{id:'gengjinjd',n:'庚金剑典',slot:'main',src:'boss',boss:'gujiang',bp:.1,p:{'el_金':.05},a:{'el_金':.35,crit:.04},d:'白骨魔将遗藏'},
-{id:'yimu',n:'乙木长青经',slot:'main',src:'boss',boss:'huwang',bp:.1,p:{'el_木':.05},a:{'el_木':.35,hpp:.06},d:'九尾狐王遗藏'},
-{id:'houtu',n:'厚土载物诀',slot:'main',src:'boss',boss:'xuanwu',bp:.1,p:{'el_土':.05},a:{'el_土':.35,red:.05},d:'玄武真灵遗藏'},
-{id:'suodi',n:'缩地成寸',slot:'move',src:'boss',boss:'yanlong',bp:.1,p:{spd_all:.02},a:{eva:15,spd_all:.06},d:'炎龙遗藏'},
-{id:'poxie',n:'破邪诀',slot:'aux',src:'boss',boss:'tianmozun',bp:.1,p:{bossDmg:.03},a:{bossDmg:.12},d:'天魔尊遗藏'},
-{id:'zhanyao',n:'斩妖诀',slot:'aux',src:'boss',boss:'huwang',bp:.08,p:{mobDmg:.03},a:{mobDmg:.12},d:'九尾狐王遗藏'},
-{id:'baozhan',n:'暴斩诀',slot:'aux',src:'boss',boss:'yanlong',bp:.08,p:{critDmg:.05},a:{crit:.05,critDmg:.15},d:'炎龙遗藏'},
-{id:'leiyin',n:'雷音真诀',slot:'aux',src:'qiyu',p:{'el_金':.03},a:{kw_thunder:.08,critDmg:.1},d:'奇遇所得'},
-{id:'jinghong',n:'惊鸿步',slot:'move',src:'qiyu',p:{eva:3},a:{eva:25,cdr:.04},d:'奇遇所得'},
-{id:'famu',n:'伐木口诀',slot:'aux',src:'insight',isk:'wood',need:800,p:{spd_wood:.05},a:{dbl_wood:.2,xp_wood:.1},d:'取灵木'},
-{id:'kaishan',n:'开山诀',slot:'aux',src:'insight',isk:'mine',need:800,p:{spd_mine:.05},a:{dbl_mine:.2,xp_mine:.1},d:'掘灵矿'},
-{id:'qianji',n:'千机傀儡经',slot:'aux',src:'insight',isk:'kui',need:500,p:{xp_kui:.05},a:{pupEff:.15,xp_kui:.1},d:'傀儡术'},
-{id:'fulu',n:'符箓真形',slot:'aux',src:'insight',isk:'fu',need:600,p:{xp_fu:.05},a:{fu:.15,xp_fu:.1},d:'制符'},
-{id:'lianfa',n:'炼法心诀',slot:'aux',src:'insight',isk:'fa',need:800,p:{xp_fa:.05},a:{spell:.12,xp_fa:.1},d:'炼法'},
-{id:'guanxiang',n:'观想图',slot:'aux',src:'insight',isk:'shen',need:800,p:{xp_shen:.05},a:{xp_shen:.15,soul:.12},d:'神识'},
-{id:'tuna',n:'吐纳法',slot:'main',src:'insight',isk:'cult',need:1500,p:{xp_cult:.03},a:{xp_cult:.15,mpRegen:.2},d:'修炼'});
+{id:'liuyun',n:'流云步',slot:'move',src:'vault',cost:120,req:1,p:{mvcd:.015},d:'入门身法'},
+{id:'xueying',n:'血影遁',slot:'move',src:'vault',cost:400,req:2,p:{mvcd:.015},d:'魔门遁法',demon:1},
+{id:'lingxi',n:'灵犀诀',slot:'aux',src:'vault',cost:250,req:1,p:{mpSave:.03},d:'省灵力'},
+{id:'gengjinjd',n:'庚金剑典',slot:'main',src:'boss',boss:'gujiang',nth:1,p:{'el_金':.0375},d:'白骨魔将首斩获'},
+{id:'yimu',n:'乙木长青经',slot:'main',src:'boss',boss:'huwang',nth:1,p:{'el_木':.05},d:'九尾狐王首斩获'},
+{id:'houtu',n:'厚土载物诀',slot:'main',src:'boss',boss:'xuanwu',nth:1,p:{'el_土':.05},d:'玄武真灵首斩获'},
+{id:'suodi',n:'缩地成寸',slot:'move',src:'boss',boss:'yanlong',nth:1,p:{mvcd:.015},d:'炎龙首斩获'},
+{id:'poxie',n:'破邪诀',slot:'aux',src:'boss',boss:'tianmozun',nth:1,p:{bossDmg:.03},d:'天魔尊首斩获'},
+{id:'zhanyao',n:'斩妖诀',slot:'aux',src:'boss',boss:'huwang',nth:10,p:{mobDmg:.03},d:'九尾狐王第十次斩获'},
+{id:'baozhan',n:'暴斩诀',slot:'aux',src:'boss',boss:'yanlong',nth:10,p:{critDmg:.036},d:'炎龙第十次斩获'},
+{id:'baiguli',n:'白骨裂甲诀',slot:'main',src:'boss',boss:'gujiang',nth:10,p:{melee:.04},d:'白骨魔将第十次斩获'},
+{id:'xuanyue',n:'玄岳镇海经',slot:'aux',src:'boss',boss:'xuanwu',nth:10,p:{hpp:.03},d:'玄武真灵第十次斩获'},
+{id:'tianmobu',n:'天魔不灭体',slot:'aux',src:'boss',boss:'tianmozun',nth:10,p:{red:.018},d:'天魔尊第十次斩获'},
+{id:'leiyin',n:'雷音真诀',slot:'aux',src:'qiyu',p:{'el_金':.0225},d:'奇遇所得'},
+{id:'jinghong',n:'惊鸿步',slot:'move',src:'qiyu',p:{mvcd:.015},d:'奇遇所得'},
+{id:'famu',n:'伐木口诀',slot:'aux',src:'insight',isk:'wood',need:800,p:{spd_wood:.05},d:'取灵木'},
+{id:'kaishan',n:'开山诀',slot:'aux',src:'insight',isk:'mine',need:800,p:{spd_mine:.05},d:'掘灵矿'},
+{id:'qianji',n:'千机傀儡经',slot:'aux',src:'insight',isk:'kui',need:500,p:{xp_kui:.05},d:'傀儡术'},
+{id:'fulu',n:'符箓真形',slot:'aux',src:'insight',isk:'fu',need:600,p:{xp_fu:.02},d:'制符'},
+{id:'lianfa',n:'炼法心诀',slot:'aux',src:'insight',isk:'fa',need:800,p:{xp_fa:.05},d:'炼法'},
+{id:'guanxiang',n:'观想图',slot:'aux',src:'insight',isk:'shen',need:800,p:{xp_shen:.03},d:'神识'},
+{id:'tuna',n:'吐纳法',slot:'main',src:'insight',isk:'cult',need:1500,p:{xp_cult:.03},d:'修炼'});
+/* v0.89 功法只留永久加成：先留 10 个数据位，本版不发放（妖王首通 5 部战斗类、五次突破最高一档的劫 5 部突破与经验类）。 */
+const GFRES={yaowang:5,jie:5};
+/* 类别上限：全部已学功法九层后合计，超出不生效。法术伤害与五行同池（法术 + 该系 ≤ 20%）；未列的键（吸血、省灵力、血河经）不设上限 */
+const GFCAP={melee:.2,hpp:.1,red:.06,bossDmg:.06,mobDmg:.06,critDmg:.06,xp_cult:.15,xp_all:.1,bt:.1,mvcd:.15},GFCAPSPELL=.2,GFCAPSK=.1;
+const gfCapOf=k=>GFCAP[k]!=null?GFCAP[k]:(k.startsWith('xp_')||k.startsWith('spd_'))?GFCAPSK:null;
 const GFM={};GF.forEach(g=>GFM[g.id]=g);
 const GFMAST=[0,100,300,800,2000,5000];
 const SLOTN={main:'主修',aux:'辅修',move:'身法'};
@@ -1028,8 +1036,9 @@ const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qi
 /* 版本号：每次更新时改这里 */
 /* 三路各自的境界伤害系数（取代通用的 1+境界×0.5 与 v0.84 的临时拉平表）：法术 / 空手武技 / 持兵器武技 */
 const RMK={fa:[0.992,1.503,2.394,2.799,3.203],quan:[1.069,1.113,0.71,0.869,1.059],jian:[0.581,0.745,1.172,1.699,2.15]};
-const VERSION='0.88.0',VDATE='2026-12-21';
+const VERSION='0.89.0',VDATE='2026-12-21';
 const CHANGELOG=[
+  ['0.89.0','2026-12-21',['功法改造（规格 06）：功法只留永久加成，定位是奖励。运转槽和运转加成全部取消，学会即永久生效；存档里的槽位字段保留但不再读取','熟练自动增长：战斗类功法随斩妖、修炼类随打坐、技艺类随对应技艺的动作，所有同类已学功法一起涨；一部从学会到九层约 18 小时。每三层加成多三分之一，九层圆满翻倍。原来运转时的三层六层额外加成取消','类别上限（全部已学功法九层后合计，超出不生效）：法术伤害含五行 +20%，武技近战 +20%，气血 +10%，减伤 +6%，对首领、对妖兽、暴击伤害各 +6%，修为经验 +15%，全部经验 +10%，单门技艺经验、采集速度各 +10%，突破成功率 +10%，身法武技冷却 -15%。46 部功法的加成按类别重新标定','闪避不再从功法来，六部身法功法改为「身法武技冷却」','首领遗藏改为必得：每个首领首斩得一部、第十次斩得另一部，去掉原来的几率和保底；新增三部：白骨裂甲诀、玄岳镇海经、天魔不灭体','悟法丹改为指定一部功法增 300 熟练（下拉选）','界面：功法页按类别分组，组头显示当前/上限，每部显示当前加成与九层加成，未得的显示来源；读档时说明功法不再需要运转']],
   ['0.88.0','2026-12-21',['灵根根骨培养线（规格 05C）：异变、特殊体质、混沌灵根、先天道体都改为后天培养，全部按「事迹 + 材料」，没有任何几率','新增 13 种培养材料（占位图标，只用于培养，不能出售）：灵材 蛟珠（黑水蛟）、雷晶（雷鹰）、魂晶（阴魂）、金焰（金乌），骨材 阴骨（白骨魔）、石髓（石蜥）、玄甲片（渊海玄龟）、星核（星兽），掉率两成；五个首领各掉一种「本源」，掉率三成','提纯：每系灵根三次，每次该系法术 +5%（原来 +10%，老存档已提纯的次数保留、按新数值生效），三次分别在筑基、金丹、元婴开放；用该境界灵材 20 / 30 / 40 + 该系精魄 1 + 灵石 1.5 万 / 4 万 / 10 万','淬骨：每门根骨三次，每次该门武技 +5%，开放境界同提纯；用该境界骨材 20 / 30 / 40 + 二 / 三 / 四阶妖丹 5 + 同样的灵石。同门与提纯淬骨合计最多 +30%','精魄保底：首领首斩必掉，之后每五次必掉；也可用 15 个同阶灵材炼一枚。灵髓保底：每十次首领必掉一枚（优先给你还没异变的那一系），也可用 60 个同阶灵材换','改命（金丹起）：引灵添一系 = 目标系精魄 3 + 雷晶 40；易筋换一门 = 石髓 40 + 洗髓丹 1；通脉添一门 = 石髓 60 + 炎龙本源 1。洗髓丹不再重测灵根','灵根异变（金丹起）：原来的觉醒几率去掉，改为事迹做满 + 该系灵髓 1 + 该系已提纯两次。事迹：雷 扛过一次天劫、冰 在寒渊斩妖 300 只、风 身法闪避 500 次、炎 炼丹 1200 次、暗 入魔','特殊体质（金丹起）：原后天体质的事迹 + 对应首领本源 3 + 相关一门已淬骨两次（丹心、灵瞳、玲珑符心任一门即可），事迹做满后到炼体页手动炼成','新觉醒的异变、新炼成的体质，纯数值部分不超过 +10%；焚炎、雷霆、九阴、青木、五行五种五行体质改为「武技带该五行 + 武技伤害 +10%」，不再加法术（焚炎、雷霆、青木五成几率挂灼烧、感电、中毒，九阴一成五冰封）；金刚体改为气血 +10%、减伤 +5%。老存档已有的异变和体质保留原效果','混沌灵根（化神）：五系都提纯满 + 觉醒过三种异变（前世的也算）+ 金焰 350 + 五种灵髓各 1。先天道体（化神）：五门都淬骨满 + 炼成过三种特殊体质（前世的也算）+ 星核 350 + 天魔本源 5，效果全部经验 +10%、突破 +5%、根骨五门皆通','图鉴：前世觉醒过的异变、炼成过的体质，下一世事迹减半','道心天赋「宿世体质」改为：飞升时选一种前世已炼成的特殊体质，来世开局即已炼成并运转','界面：灵根培养在灵根弹窗里，根骨培养和特殊体质在炼体页，每一项写清还缺什么、从哪来','修正：页面脚本的缓存版本号停在 0.85.2，更新后浏览器可能还用旧脚本']],
   ['0.87.0','2026-12-21',['武修机制与法武联动（规格 05B）','武技五门各叠一种状态，挂在妖兽身上，每种最多 5 层，换妖兽清零：拳「震伤」受武技伤害每层 +3%，满层崩解（立刻受最近一击 150% 的伤害）；掌「破甲」受全部伤害每层 +3%，法术也吃；腿「失衡」出手每层慢 4%，满层倒地 1.5 秒（首领减半），之后 8 秒不再叠；剑「剑痕」剑意斩每层 +20% 并消耗。身法「借势」记在自己身上：每次闪避 +1 层，下一次武技每层 +10% 并返还一半战意','连携：按 腿→拳→掌→剑→腿 的顺序接招，这一招 +10%、战意 -20%；一气呵成：15 秒内拳掌腿剑四门都出过，追加一击（武技强度 200%），20 秒一次','同门专精：招式栏里同一门每多一招，该门伤害 +8%，最多 +25%','战意八成以上，武系基础战法出手快 15%；战意全满时下一招 +30% 并多叠两层状态。斗法配置 · 战法新增下拉「战意：有就放 / 攒满再放」','法武联动（每系一去一回）：火 拳打中灼烧的目标立刻结算一层灼烧，震伤每层让灼烧每跳 +8%；水 目标倒地时水法必定冰封（碎冰照旧）；木 剑打中中毒的目标多叠一层剑痕，剑痕每层让中毒 +8%；金 武技暴击让感电 +1 层，破甲对金系法术加伤翻倍；土 自己有护盾时掌法追加护盾值 50% 的伤害，破甲每层让土法震魂 +3%','通用：武技命中回 1% 灵力上限；法术命中 +3 战意；兵器的五行算进法术同系共鸣的位数','招式卡「联动」行写出每门状态、连携和法武联动；战况里显示震伤、破甲、失衡、剑痕、倒地、借势','三路境界系数按首领战重定：同阶首领标准配装三路每秒伤害相差一成以内','已知偏差（设计确认接受）：双修分境界验收，炼气筑基不设下限（实测火拳双修比单修低 5%～6%），金丹不低于单修，元婴 ≥ +8%，化神 +15%～+25%；炼气剑修刷怪约 1020 只/时、筑基火法约 590、化神火法约 910 偏出一类 550～760；金丹首领战三路差 11%。无状态木桩验收作废，以首领战实测为准']],
   ['0.86.0','2026-12-21',['法武归属（规格 05A）：灵根只管法术，新的「根骨」只管武技','根骨五门：拳、掌、腿、剑、身法。每个武技和武系战法都属一门（招式卡上写着，例如「武技·拳·同门」）；普通攻击和归元式持兵器算剑、空手算拳；驭兽吼不属任何门','验骨台改为验根骨：通一门 50%、两门 35%、三门 15%，哪几门随机；写下心念时同一段文字结果不变。根骨里通的门，该门武技伤害 +15%；身法门加闪避反击 +15%','灵根同系法术加成 +30% 降为 +15%；武技不再吃灵根、法宝五行和五行克制','测灵不再随机出异变、混沌灵根和先天体质，这些以后改由后天培养获得（下一步做）。几个天机口令只定灵根，原先给先天体质的改为给根骨（原给先天道体的给三门）','修正来源对齐：护腕、戒指新增「武技强度」（与同阶法器、玉佩的法术威力等量）；法宝暴击对武技也生效；低阶武技也有境界补正','持兵器时拳掌腿武技的肉身加成减半','删除 v0.84 的三路拉平临时表，改为法术、空手武技、持兵器武技各自的境界系数；按刷怪实测重定，三路标准配装每小时斩一类妖兽都在 550～760 只','血魔体的吸血只对武技生效','老存档：已有的异变、混沌灵根、先天体质全部保留不动，并按存档自动补验根骨']],
