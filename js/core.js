@@ -215,7 +215,7 @@ const nl=L(k);if(nl>o){const lp0=k==='cult'&&S.law?lawPts():0;checkSpells();if(k
 /* 法宝囊不设上限；可选：新得的低品质法宝自动卖出（妖宝除外，默认关闭） */
 const gearPrice=g=>Math.round((GEARV[g.b]||GEAR[g.b].tier*40)*(1+.3*g.q));
 const gearFree=g=>!Object.values(S.eq).includes(g.u)&&S.benming!==g.u;
-function gearAdd(g){S.gear.push(g);const th=S.meta.gsell==null?-1:S.meta.gsell;if(!GEAR[g.b].yb&&!rwKeep(g)&&g.q<th&&gearFree(g)){S.gear=S.gear.filter(x=>x!==g);const v=gearPrice(g);S.gold+=v;g.sold=1;gearSoldLog(1,v)}}
+function gearAdd(g){S.gear.push(g);const th=S.meta.gsell==null?-1:S.meta.gsell;if(!GEAR[g.b].yb&&!rwKeep(g)&&g.q<th&&gearFree(g)){S.gear=S.gear.filter(x=>x!==g);const v=gearPrice(g);S.gold+=v;g.sold=1;gearSoldLog(1,v)}if(S.gear.includes(g))autoEq(g)}
 let gsN=0,gsV=0,gsT=0;function gearSoldLog(n,v){gsN+=n;gsV+=v;if(gains)return;clearTimeout(gsT);gsT=setTimeout(()=>{if(gsN)log(`法宝囊：自动卖出 ${gsN} 件低品质法宝，得灵石 ${fmt(gsV)}`,'');gsN=0;gsV=0},400)}
 function newGear(b){
 let q=0;const roll=Math.random()+(B.quality||0)*.15+L('forge')*.004;if(roll>1.15)q=3;else if(roll>.95)q=2;else if(roll>.7)q=1;
