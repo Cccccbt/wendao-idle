@@ -731,7 +731,7 @@ function ywHurt(e,tag,c){e=Math.round(e);if(C.sh>0){const a=Math.min(C.sh,e);C.s
 if(S.hp<maxHp()*potC().hp/100)eat();if(S.hp<=0){S.hp=maxHp();log(`你被${C.mon.n}${tag?'的'+tag:''}重创，遁回洞府疗伤。${C.mon.yw?'引子已经耗掉了':''}`,'warn');stop();return true}return false}
 /* 每帧：狂暴、流血、水盾、落雷、分魂。返回 true 表示战斗已结束 */
 function ywTick(m,dt){const Y=C.yw,y=ywOf(m.id);if(!Y||!y)return false;const M=y.mech,t=C.ft||0;
-if(!Y.rage&&t>=y.rage){Y.rage=true;ft('狂暴','#ff4a4a');if(!gains)log(`${y.n}狂暴了，攻击 ×3！`,'warn')}
+if(!Y.rage&&t>=y.rage){Y.rage=true;ft('狂暴','#ff4a4a');if(!gains)log(`${y.n}狂暴了，攻击 ×3，此后每 10 秒再涨一倍！`,'warn')}
 if(M.bleed&&Y.bl>0){Y.bt+=dt;if(Y.bt>=1){Y.bt-=1;if(ywHurt(maxHp()*M.bleed*Y.bl,'流血'))return true}}
 if(M.shield){Y.ts+=dt;if(Y.ts>=M.shEvery){Y.ts-=M.shEvery;Y.sh+=m.hp*M.shield;ft('水盾','#7fb8f0')}}
 if(M.bolt){Y.tl+=dt;if(Y.tl>=M.boltEvery){Y.tl-=M.boltEvery;ft('落雷','#ffe07a');if(ywHurt(maxHp()*M.bolt*(ywZhen()?1-M.zhenCut:1),'落雷'))return true}}
@@ -751,7 +751,9 @@ if(Y.sh>0){const k=src==='fu'?M.fuK:1,e=d*k,a=Math.min(Y.sh,e);Y.sh-=a;d=(e-a)/k
 return Math.round(d)}
 /* 不经 hitMon 的直接伤害（持续伤害、引燃、罡劲、灼爆）也吃水盾与分魂减伤 */
 function mDir(e){if(!C.yw)return e;const r=ywHit(e,'dot');return r<0?0:r}
-const ywAtkM=()=>{const Y=C.yw;if(!Y)return 1;const y=ywCur(),M=y?y.mech:{};return (Y.rage?3:1)*(M.shield&&Y.sh>0?1+M.shAtk:1)*(M.jsMax&&Y.js>=M.jsMax?M.jsMul:1)*(M.xhEvery&&Y.xh?M.xhMul:1)};
+/* 狂暴递增：到狂暴时间攻击 ×3，此后每 10 秒倍数再 +1（妖王与宗主都适用） */
+const ywRageM=()=>{const Y=C.yw,y=ywCur();if(!Y||!Y.rage||!y)return 1;return 3+Math.floor(Math.max(0,(C.ft||0)-y.rage)/10)};
+const ywAtkM=()=>{const Y=C.yw;if(!Y)return 1;const y=ywCur(),M=y?y.mech:{};return ywRageM()*(M.shield&&Y.sh>0?1+M.shAtk:1)*(M.jsMax&&Y.js>=M.jsMax?M.jsMul:1)*(M.xhEvery&&Y.xh?M.xhMul:1)};
 function ywBite(m,d){const Y=C.yw,y=ywOf(m.id);if(!Y||!y)return;const M=y.mech;if(M.bleed&&Y.bl<M.bleedMax){Y.bl++;Y.bt=Math.min(Y.bt,.99)}
 if(M.burnP)Y.zs=Math.min(M.burnMax,(Y.zs||0)+1);if(M.jsMax){if((Y.js||0)>=M.jsMax){Y.js=0;ft('万剑归一','#bfe8ff')}else Y.js=(Y.js||0)+1}if(M.xhEvery&&Y.xh){Y.xh=0;C.mhp=Math.min(m.hp,C.mhp+d*M.xhSteal)}}
 function ywPill(){const Y=C.yw,y=ywCur();if(Y&&y&&y.mech.bleed&&Y.bl>0){Y.bl=Math.max(0,Y.bl-y.mech.pillClr);ft('止血','#7fcf7a')}}
@@ -813,8 +815,9 @@ function ccInvTick(){if(!hasTown()||!S.sect.own||!ccHeld()){S.ccInv=null;return}
  if(I.ask&&!gains&&S.time<I.ask)return;ccInvGo(false)}
 function ccInvGo(won){const I=S.ccInv,t=S.meta.town;if(!I||!t)return;const v=I.v,x=SECTM[v],ep=ccInvPow(v),mp=townDef(t);S.ccInv=null;if(typeof modalClose==='function')modalClose('ccinv');
  if(won||mp>=ep){t.sw+=3;log(`${x.n}来犯（战力 ${fmt(ep)}），被${won?'你亲手':t.name}击退，声望 +3`,'good')}
+ else if(S.time<(S.ccProt||0)){log(`${x.n}来犯（战力 ${fmt(ep)}，防守 ${fmt(mp)}），宗门元气未复，来敌未能得手`,'warn')}
  else if(gains&&S.ccOff){log(`${x.n}来犯（战力 ${fmt(ep)}），${t.name}苦守未失`,'warn')}
- else{const k=ccSeal(v),lost=Math.floor((t.gold||0)*CCLOSE);t.gold-=lost;if(gains)S.ccOff=1;S.st.ccLost=(S.st.ccLost||0)+1;log(`${x.n}来犯（战力 ${fmt(ep)}，防守 ${fmt(mp)}）！${t.name}失守：${x.n}的「${CCSTG[k-1][2]}」被封存（再胜${CCS[v].zn}取回），库银被劫 ${fmt(lost)}`,'warn')}
+ else{const k=ccSeal(v),lost=Math.floor((t.gold||0)*CCLOSE);t.gold-=lost;S.ccProt=S.time+CCPROT;if(gains)S.ccOff=1;S.st.ccLost=(S.st.ccLost||0)+1;log(`${x.n}来犯（战力 ${fmt(ep)}，防守 ${fmt(mp)}）！${t.name}失守：${x.n}的「${CCSTG[k-1][2]}」被封存（再胜${CCS[v].zn}取回），库银被劫 ${fmt(lost)}`,'warn')}
  force=true}
 /* 在线时亲自迎战：对手是来犯宗的传功长老；胜则击退，败或离阵就交给防守值结算 */
 function ccDefFight(){const I=S.ccInv;if(!I||S.ccDef)return;if(selfMarch()){log('宗主亲征在外，回不来','warn');return}stop();const mid=`cc_${I.v}_z`;S.ccDef={v:I.v};S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id:mid};S.dgRun=null;resetC();S.hp=maxHp();S.mp=maxMp();log(`你亲自迎战${SECTM[I.v].n}来犯之敌！`,'warn');force=true}
