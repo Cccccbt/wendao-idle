@@ -99,13 +99,13 @@ const GRC=[['#1f5550','#2f8f7a'],['#1f4658','#3a7a9a'],['#4a2626','#a0583a'],['#
 const ground=()=>{const g=GRC[Math.min(S.bt,4)];return `<rect y="176" width="640" height="44" fill="${g[0]}"/><path d="M0 176h640" stroke="${g[1]}" stroke-width="2"/>`};
 /* 战斗场景：全部出战灵兽与随行战傀站在你身后，多了分两排、缩小 */
 /* 灵兽站在你左边，战傀在前排挡着；尽量大又不压到人。一两只并肩，三四只分两排（后排垫高、先画）。坐标以 pb（x=120）为原点：左边可用 -84～58，前排 118～250 */
-const BSK=[1.45,1.5,1.55,1.65,1.75];
+const BSCALE=[1.45,1.5,1.55,1.65,1.75];
 function pbZone(a,hi,lo,per,s,wd,up,draw){const out=[];
 for(let r=0;r*per<a.length;r++){const row=a.slice(r*per,(r+1)*per),w=row.map(wd),sum=w.reduce((p,q)=>p+q,0),hr=hi-(r%2?14:0),gap=row.length>1?Math.min(4,(hr-lo-sum)/(row.length-1)):0;let x=hr;
 row.forEach((o,i)=>{const cx=Math.max(lo+w[i]/2,x-w[i]/2);x-=w[i]+gap;out.push(`<g transform="translate(${cx.toFixed(1)} ${-r*up-(i%2?5:0)}) scale(${s})">${draw(o)}</g>`)})}
 return out.reverse().join('')}
 function partnerSvg(bs,ws){const n=bs.length,m=Math.min(6,ws.length),s=n<=1?.98:n<=2?.78:.68,q=m<=2?.95:m<=4?.75:.62;
-return pbZone(bs.slice(0,6),58,-84,n<=4?2:3,s,b=>66*BSK[b.tier]*s,n<=4?44:34,b=>`<g transform="translate(-32 -60)">${bScene(b)}</g>`)
+return pbZone(bs.slice(0,6),58,-84,n<=4?2:3,s,b=>66*BSCALE[b.tier]*s,n<=4?44:34,b=>`<g transform="translate(-32 -60)">${bScene(b)}</g>`)
 +pbZone(ws.slice(0,6),250,118,m<=4?2:3,q,()=>44*q,40*q,()=>`<g transform="scale(2)">${MINI('#d9b34a')}<rect x="-8" y="-40" width="16" height="3" rx="1.5" fill="#d0303a"/></g>`)}
 /* ---- 背景劳作：灵兽、傀儡在一旁干活 ---- */
 function workers(){const ws=[];const jobIc=p=>{const a=p.job&&ALLACT[p.job.id||p.job];return a&&SK[a.sk]?`<g transform="translate(-7 -62) scale(.6)">${icon(SK[a.sk].ic,SK[a.sk].c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`:''};
