@@ -802,54 +802,8 @@ ${guideSec()}<div class="fig"><h3>导出</h3><textarea id="exp" readonly></texta
 /* ---------- 测试模式：独立存档，随意改数值 ---------- */
 let YJ=[];const TPW='f6dfc7618739e57d26131b7dd925cfdf96d82fcc5268342dd639fab1530a02c6';
 function setMode(test){try{save();if(test)localStorage.setItem('wendao-mode','test');else localStorage.removeItem('wendao-mode')}catch(e){}NOSAVE=true;location.reload()}
-/* 测试面板输入值：页面刷新也保留 */
-const TV={};document.addEventListener('input',e=>{const t=e.target;if(t&&['tlv','tsk','tlv1'].includes(t.id))TV[t.id]=t.value},true);document.addEventListener('change',e=>{const t=e.target;if(t&&['tlv','tsk','tlv1'].includes(t.id))TV[t.id]=t.value},true);
-function vTest(){const sk=Object.keys(SK),mons=MON.filter(m=>!['sect_rival','zongzhu','xuehe'].includes(m.id)&&!m.qy);
-const b=(t,l,cls='')=>`<button class="btn ${cls}" data-t="${t}">${l}</button>`;
-return `<div class="sh"><span class="big">${icon('gear','#f2b632')}</span><div><h2>测试模式</h2><p>这里的存档和正式存档分开，怎么改都不影响正式进度。退出后回到正式存档。</p></div></div>
-<div class="fig"><h3>灵根与体质</h3><p>当前：${rootHtml()} ${rootName()}</p><div class="acts"><button class="btn pri" data-retest="root">重测灵根</button><button class="btn pri" data-retest="body">重验体质</button></div><p class="tool">测试模式下重测次数不限，随时可测。</p>
-<h4 style="margin-top:10px">自选</h4><div class="trs">${ELS.map(e=>`<label>${e}灵根 <select id="tr_${e}"><option value="0" ${!S.root.includes(e)?'selected':''}>无</option><option value="1" ${S.root.includes(e)&&!S.mut[e]?'selected':''}>有</option><option value="m" ${S.root.includes(e)&&S.mut[e]?'selected':''}>变异 · ${MUT[e].n}</option></select></label>`).join('')}
-<label>混沌灵根 <select id="tr_hd"><option value="0">否</option><option value="1" ${S.hd?'selected':''}>是（五系齐全）</option></select></label>
-${MENS.map(m=>`<label>根骨·${m} <select id="tr_gu_${m}"><option value="0">不通</option><option value="1" ${guHas(m)?'selected':''}>通</option></select></label>`).join('')}
-<label>先天体质 <select id="tr_body"><option value="">无（凡体）</option>${TIZHI.filter(t=>t.w>0).map(t=>`<option value="${t.id}" ${S.body===t.id?'selected':''}>${t.n}</option>`).join('')}</select></label>
-<label>后天体质 <select id="tr_body2"><option value="">无</option>${Object.keys(HOUTZ).filter(id=>TIZHIM[id]).map(id=>`<option value="${id}" ${S.body2===id?'selected':''}>${TIZHIM[id].n}</option>`).join('')}</select></label></div>
-<div class="acts">${b('setroot','应用自选')}</div><p class="tool">后天体质选中后直接炼成并运转。至少要选一系灵根。</p></div>
-<div class="shop">
-<div class="fig"><h3>时间</h3><p>当前速度 ×${TSPD}</p><div class="acts">${[1,10,50,100].map(n=>b('spd:'+n,'×'+n,TSPD===n?'pri':'')).join('')}</div><div class="acts">${b('off:3600','模拟离线 1 小时')}${b('off:28800','模拟离线 8 小时')}</div></div>
-<div class="fig"><h3>资源</h3><div class="acts">${b('gold:10000','灵石 +1 万')}${b('gold:1000000','灵石 +100 万')}${b('mats','所有材料 +100')}${b('books','全部法术玉简')}${b('full','满血满灵')}${b('contrib','宗门贡献 +1 万')}</div></div>
-<div class="fig"><h3>等级</h3><label>所有技艺设为 <input id="tlv" type="number" min="1" max="99" value="${TV.tlv||50}" style="width:60px"></label> ${b('lvall','设定')}
-<div style="margin-top:6px"><label>单项 <select id="tsk">${sk.map(k=>`<option value="${k}" ${TV.tsk===k?'selected':''}>${SK[k].n}</option>`).join('')}</select></label> <label>等级 <input id="tlv1" type="number" min="1" max="99" value="${TV.tlv1||30}" style="width:60px"></label> ${b('lvone','设定')}</div></div>
-<div class="fig"><h3>境界</h3><div class="acts">${REALMS.map((r,i)=>b('bt:'+i,r.n,S.bt===i?'pri':'')).join('')}</div><p class="tool">修为直接拉到该境界大圆满，可以马上试突破。往上跳时逐个境界补发突破奖励（境界数值、新系统、元婴分身等），按 <select id="tstJie">${['第一档','第二档','第三档'].map((n,i)=>`<option value="${i}" ${(S.testJie||0)===i?'selected':''}>${n}</option>`).join('')}</select> 劫发。</p>${b('trib','播放渡劫动画')}</div>
-<div class="fig"><h3>法术与功法</h3><div class="acts">${b('allspl','学会全部法术')}${b('allgf','学会全部功法')}${b('maxly','全部熟稔九层')}</div></div>
-<div class="fig"><h3>伙伴</h3><label>加灵兽 <select id="tmon">${mons.map(m=>`<option value="${m.id}">${m.n}</option>`).join('')}</select></label> ${b('beast','收服')}</div>
-<div class="fig"><h3>天地</h3><div class="acts">${b('bosses','击败全部首领（开放秘境）')}${b('ywyin','开启妖王并给引子各 5 份')}${b('rank:4','宗门长老')}${b('leader','成为宗主')}</div></div>
-<div class="fig"><h3>存档</h3><div class="acts">${b('wipe','清空测试存档')}${b('exit','退出测试模式','pri')}</div></div>
-</div>`}
-function testAct(t){const [k,v]=t.split(':');if(k==='setroot'){const v2=id=>($('#'+id)||{}).value;const hd=v2('tr_hd')==='1';const root=hd?[...ELS]:ELS.filter(e=>v2('tr_'+e)!=='0'),mut={};ELS.forEach(e=>{if(v2('tr_'+e)==='m'&&root.includes(e))mut[e]=1});if(!root.length){log('至少选一系灵根','warn');return}
-S.tested|=3;applyRoot({root,mut,hd,rootP:S.rootP,body:v2('tr_body')||null,gu:MENS.filter(m=>v2('tr_gu_'+m)==='1')});const b2=v2('tr_body2');S.bodies=S.bodies||[];if(b2&&!S.bodies.includes(b2))S.bodies.push(b2);S.body2=b2||null;recalc();checkSpells&&checkSpells();log(`已设为：${rootName()}${S.body?' · '+TIZHIM[S.body].n:''}${S.body2?' · 后天 '+TIZHIM[S.body2].n:''}`,'good');force=true;return}
-if(k==='spd')TSPD=+v;
-else if(k==='off')offline(+v,true);
-else if(k==='gold')S.gold+=+v;
-else if(k==='mats')Object.keys(ITEMS).forEach(i=>{if(!i.startsWith('mj_'))add(i,100)});
-else if(k==='books')SPL.filter(x=>x.src==='book').forEach(x=>{if(!S.spl.includes(x.id))add('mj_'+x.id,1)});
-else if(k==='full'){S.hp=maxHp();S.mp=maxMp()}
-else if(k==='contrib')addContrib(10000);
-else if(k==='lvall'){const n=clamp(+$('#tlv').value||1,1,99);for(const s in SK)if(s!=='cult')S.xp[s]=XPT[n-1]||0;checkSpells()}
-else if(k==='lvone'){const s=$('#tsk').value,n=clamp(+$('#tlv1').value||1,1,99);S.xp[s]=xpT(s)[n-1]||0;checkSpells();log(`测试：${SK[s].n}设为 ${n} 级`,'')}
-else if(k==='bt'){const to=+v;if(to>S.bt){while(S.bt<to){S.xp.cult=cultCap();finishBreak(false,'',true,S.testJie||0)}}else S.bt=to;recalc();S.xp.cult=cultCap();checkSpells()}
-else if(k==='trib')FX.push({k:'trib',ok:true,xm:false});
-else if(k==='allspl')SPL.forEach(x=>{if(!S.spl.includes(x.id)){S.spl.push(x.id)}});
-else if(k==='allgf')GF.forEach(g=>{if(!S.gf.includes(g.id))S.gf.push(g.id)});
-else if(k==='maxly'){S.spl.forEach(id=>S.shm[id]=MOVEXP[9]);S.gf.forEach(id=>S.gfm[id]=LAYERXP[9])}
-else if(k==='beast'){addBeast($('#tmon').value)}
-else if(k==='ywyin')YW.forEach(y=>{const bs=MAPS[y.map].boss;S.kills[bs]=Math.max(YWOPEN,S.kills[bs]||0);y.yin.forEach(([i,n])=>add(i,n*5));S.gold+=YWYIN[y.map]*5});else if(k==='bosses')MON.forEach(m=>{if(m.boss&&!['sect_rival','zongzhu'].includes(m.id))S.kills[m.id]=Math.max(1,S.kills[m.id]||0)});
-else if(k==='rank'){if(!inSect())S.sect.id='ql';S.sect.rank=+v}
-else if(k==='leader'){if(!inSect())S.sect.id='ql';S.sect.rank=4;becomeLeader('jiren')}
-else if(k==='wipe'){modal('<h3>清空测试存档？</h3><p>只清空测试存档，正式存档不受影响。</p>',()=>{try{localStorage.removeItem(KEY)}catch(e){}NOSAVE=true;location.reload()});return}
-else if(k==='exit'){setMode(false);return}
-recalc();force=dirty=true;save();log('测试：已执行','')}
 const enc=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-const VIEWS={ach:vAch,zs:vZs,test:vTest,combat:vCombat,dg:vDg,yw:vYw,sect:vSect,dong:vDong,gf:vGf,dao:vDao,life:vLife,bank:vBank,gear:vGear,shop:vShop,codex:vCodex,opt:vOpt,ledger:vLedger};
+const VIEWS={ach:vAch,zs:vZs,test:()=>vTest(),combat:vCombat,dg:vDg,yw:vYw,sect:vSect,dong:vDong,gf:vGf,dao:vDao,life:vLife,bank:vBank,gear:vGear,shop:vShop,codex:vCodex,opt:vOpt,ledger:vLedger};
 
 /* ---------- 渲染 ---------- */
 const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀、战阵、本命法宝。',farm:'灵田：种下灵种，定时收获灵草。',fu:'制符：画符箓，战斗与渡劫都用得上。',yushou:'御兽：收服与培养灵兽，陪你出战、产副产物。',sect:'宗门：六大宗门任选其一，接差事、换宝物、一路做到宗主。',dong:'洞府：开辟自己的洞府，建静室、丹房、灵泉。',zhen:'布阵：炼制阵盘，生活阵加经验，战阵助战。',dg:'秘境：一层层闯关，尽头有首领和宝箱。',dao:'道果：满足条件凝结道果，装配后永久加成。',kui:'傀儡术：炼制傀儡替你干活或出战。'};

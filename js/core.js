@@ -26,7 +26,7 @@ warned:{},last:Date.now()};
 let S;
 /* 读档、迁移、备份、出错保护都在 save.js */
 S=loadSave();
-const save=()=>{if(NOSAVE||LOADFAIL)return;S.last=Date.now();S.logs=LOG.slice(0,30);writeSave(S)};
+const save=()=>{if(NOSAVE||LOADFAIL)return;S.last=Date.now();if(TESTMODE)S.tst=1;/* 测试模式动过的存档：正式模式不收 */S.logs=LOG.slice(0,30);writeSave(S)};
 
 /* ---------- 基础取值 ---------- */
 const L=k=>lvl(S.xp[k],xpT(k));
