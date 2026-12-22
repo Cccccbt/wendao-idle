@@ -595,8 +595,9 @@ lieyangdan:{n:'烈阳丹',ic:'pill',c:'#ff8a3a',v:220,use:'buff',bf:'lieyang',se
 hanpodan:{n:'寒魄丹',ic:'pill',c:'#bfe8ff',v:220,use:'buff',bf:'hanpo',sec:600,d:'10 分钟内水系伤害 +20%'},
 leimingdan:{n:'雷鸣丹',ic:'pill',c:'#a88aff',v:220,use:'buff',bf:'leiming',sec:600,d:'10 分钟内金系伤害 +20%'},
 qingmudan:{n:'青木丹',ic:'pill',c:'#8fe0b0',v:220,use:'buff',bf:'qingmu',sec:600,d:'10 分钟内木系伤害 +20%'},
+luxindan:{n:'炉心丹',ic:'pill',c:'#ffb45a',v:260,use:'buff',bf:'luxin',sec:600,d:'10 分钟内全部经验 +10%'},
 houtudan:{n:'厚土丹',ic:'pill',c:'#c9a46a',v:220,use:'buff',bf:'houtu',sec:600,d:'10 分钟内土系伤害 +20%、减伤 +5%'}});
-const BUFFB={lieyang:{'el_火':.2},hanpo:{'el_水':.2},leiming:{'el_金':.2},qingmu:{'el_木':.2},houtu:{'el_土':.2,red:.05},qingxin:{xp_shen:.2},chihe:{men_掌:.15}};
+const BUFFB={lieyang:{'el_火':.2},hanpo:{'el_水':.2},leiming:{'el_金':.2},qingmu:{'el_木':.2},houtu:{'el_土':.2,red:.05},qingxin:{xp_shen:.2},chihe:{men_掌:.15},luxin:{xp_all:.1}};
 const DF=[
 ['wufa','悟法丹',{id:'ad1',lv:22,t:5,xp:70,in:{ziyun:1,anshen:2,yaohun:1},out:{wufadan:1}},'炼丹偶得；丹鼎谷藏经阁'],
 ['mingxin','明心丹',{id:'ad2',lv:30,t:5,xp:90,in:{qingye:2,xuelian:1,songmu:2},out:{mingxin:1}},'炼丹偶得；丹鼎谷藏经阁'],
@@ -604,7 +605,8 @@ const DF=[
 ['longxue','龙血淬体丹',{id:'ad4',lv:52,t:6,xp:240,in:{nilin:1,yaoxue:5,longxian:1},out:{longxuedan:1}},'斩杀黑水蛟偶得'],
 ['lingshou','灵兽丹',{id:'ad5',lv:26,t:4.5,xp:70,in:{yaorou:3,linggu:3,yd2:1},out:{lingshoudan:1}},'炼丹偶得；御兽时偶得'],
 ['qinhe','五行亲和丹',null,'炼丹偶得（一张丹方含五种）'],
-['zhandan','五行战丹',null,'炼丹偶得（一张丹方含五种）']];
+['zhandan','五行战丹',null,'炼丹偶得（一张丹方含五种）'],
+['luxin','炉心丹',{id:'ad6',lv:45,t:6,xp:290,in:{lingzhi:2,longxian:1,yd3:1},out:{luxindan:1}},'奇缘「炉中丹方」']];
 DF.forEach(([id,n,a,src])=>{ITEMS['df_'+id]={n:n+'丹方',ic:'slip',c:'#f2b632',v:2000,pu:1,d:`丹方，留在储物袋里即可：炼丹里可炼${n}。来源：${src}`};if(a)ACT.alch.push({...a,pu:'df_'+id})});
 [['qh_jin',{gengjin:1,baiyin:1,ziyun:1}],['qh_mu',{jianmu:2,qingye:2}],['qh_shui',{xuanbing:2,hanzhu:1}],['qh_huo',{chiyan:3,huolingguo:1}],['qh_tu',{xuanhuang:1,chijin:1,ningl:2}]].forEach(([o,i],k)=>ACT.alch.push({id:'aq'+k,lv:40,t:6,xp:150,in:i,out:{[o]:1},pu:'df_qinhe'}));
 [['lieyangdan',{chiyan:2,huolingshi:1}],['hanpodan',{xuanbing:2,hanjing:1}],['leimingdan',{leiji:2,leijing:1}],['qingmudan',{qingye:2,zitan:1}],['houtudan',{anshen:1,tiemu:1,zhusha:1}]].forEach(([o,i],k)=>ACT.alch.push({id:'az'+k,lv:32,t:5,xp:100,in:i,out:{[o]:1},pu:'df_zhandan'}));
@@ -646,11 +648,13 @@ const STGSRC={ti:'炼体阶段',shen:'神识阶段'};
 for(const k in STG)STG[k].forEach((g,i)=>ACT[k].push({id:'stg_'+k+i,n:'关隘 · '+g.n,lv:g.lv,t:20,xp:g.lv*30,in:g.in,stg:{sk:k,i},d:g.d,self:1}));
 /* 主题秘境的钥匙（留在储物袋即可） */
 Object.assign(ITEMS,{k_yaowang:{n:'药王令',ic:'slip',c:'#8fe0b0',v:3000,pu:1,d:'药王遗府的通行令。来源：奇缘「隐藏药园」'},
+tongling_egg:{n:'通灵兽蛋',ic:'egg',c:'#ffd9a0',v:3000,use:'egg',d:'从斩过的妖兽里选一种孵化，破壳就是灵兽阶。来源：奇缘「幼兽求救」'},
 k_qizong:{n:'器宗残图',ic:'slip',c:'#e08a4a',v:3000,pu:1,d:'太古器宗遗址的残图。来源：奇缘「古修洞府」'},
 k_leize:{n:'雷泽令',ic:'slip',c:'#a88aff',v:3000,pu:1,d:'雷泽的通行令。来源：斩杀雷鹰偶得（有保底）'},
 k_longzu:{n:'龙族遗骨',ic:'slip',c:'#7fd0e0',v:3000,pu:1,d:'指向龙族遗迹的遗骨。来源：斩杀炎龙偶得（有保底）'}});
 const KEYDROP={leiying:['k_leize',.01,'雷鹰羽下藏着一枚雷泽令'],yanlong:['k_longzu',.12,'炎龙的骸骨里有一截龙族遗骨']};
-/* 连续奇遇（奇缘）：某门技艺练到一定程度后偶然触发，分几步推进，最后得永久加成与秘境钥匙。每世可各走一遍 */
+/* 奇缘：某门技艺练到一定程度后偶然触发，分几步推进，最后得永久加成与独有物品。每世可各走一遍。
+   sk='combat' 时按修炼等级算开启（斩妖本身没有等级）；gf 给表里第一部还没学会的功法，都学会了给 gfx */
 const QYC=[
 {id:'dongfu',n:'古修洞府',sk:'mine',lv:30,p:.003,start:'你在矿脉深处挖出一枚残破玉简，字迹斑驳，似乎记着一处古修洞府',steps:[
  {t:'残破玉简上的字迹要以神识才能读出',need:()=>L('shen')>=35?'':'需要神识 35 级',btn:'解读玉简'},
@@ -671,7 +675,24 @@ const QYC=[
  {t:'继续静修，梦境会越来越清晰',cnt:()=>(S.st.acts||{}).cult||0,n:300,u:'次修炼'},
  {t:'以神识追溯梦中的前世',need:()=>L('shen')>=60?'':'需要神识 60 级',btn:'追溯前世'},
  {t:'前世未了的执念化作心魔拦在路上',fight:'qy_xinmo',btn:'斩前世心魔'}],
- b:{xp_all:.03},items:{},daoxin:30,rd:'想起了前世所学（全部经验 +3%），道心 +30'}];
+ b:{xp_all:.03},items:{},daoxin:30,rd:'想起了前世所学（全部经验 +3%），道心 +30'},
+{id:'yihai',n:'前辈遗骸',sk:'combat',lv:40,p:.003,start:'山洞深处，一位前辈的遗骸盘膝而坐，石壁上刻着半篇功法',steps:[
+ {t:'前辈坐化已久，先伐木为棺，让他入土为安',cost:{zitan:30},btn:'安葬前辈'},
+ {t:'石壁上的半篇功法残缺不全，要以神识参悟',need:()=>L('shen')>=45?'':'需要神识 45 级',btn:'参悟石刻'},
+ {t:'参悟的动静惊醒了守洞的妖物',fight:'qy_dongyao',btn:'斩守洞妖物'}],
+ b:{bossDmg:.04},items:{},gf:['leiyin','jinghong'],gfx:{lingjing:20},rd:'承前辈遗泽（首领伤害 +4%），补全了石壁上的功法'},
+{id:'youshou',n:'幼兽求救',sk:'yushou',lv:30,p:.003,start:'林间一只幼兽被兽群围攻，浑身是血，朝你哀鸣',steps:[
+ {t:'幼兽伤得很重，先用丹药吊住性命',cost:{huichun:10},btn:'救下幼兽'},
+ {t:'幼兽醒了，饿得直叫',cost:{yaorou:40},btn:'喂养幼兽'},
+ {t:'幼兽要在厮杀里长出野性，带它斩妖',cnt:()=>S.meta.st.kills,n:200,u:'只妖兽'}],
+ b:{beast:.08,byp:.1},items:{tongling_egg:1},rd:'幼兽归山前衔来一枚兽蛋谢你，从此百兽亲近（灵兽伤害 +8%、灵兽副产物 +10%）'},
+{id:'danfang',n:'炉中丹方',sk:'alch',lv:45,p:.003,start:'丹炉里的火苗忽然扭成一行行古篆，是一张残缺的古丹方',steps:[
+ {t:'古篆转瞬即逝，要以神识记下',need:()=>L('shen')>=40?'':'需要神识 40 级',btn:'抄下古篆'},
+ {t:'残方缺了几味药，只能一炉一炉试',cnt:()=>(S.st.acts||{}).alch||0,n:200,u:'次炼丹'},
+ {t:'只差一味主药，以四阶妖元丹补全',cost:{yy4:3},btn:'补全丹方'}],
+ b:{pillEff:.05,dbl_alch:.05},items:{df_luxin:1},rd:'古方补全（丹药效果 +5%、炼丹双倍 +5%），得「炉心丹丹方」'}];
+/* 几率逐次累加，到开启等级后最迟第 QYMAX 次动作必定开启 */
+const QYMAX=600;
 const QYCM={};QYC.forEach(q=>QYCM[q.id]=q);
 const ZBM={};ZBAO.forEach(z=>ZBM[z.id]=z);
 for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
@@ -939,7 +960,8 @@ const MON=[
 {id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
 /* 奇缘里的专属对手：不在地图上，不进见闻录与研究 */
 MON.push({id:'qy_guard',n:'守府傀儡',sp:'rival',col:['#8a7a5a','#d9c89a','#7ff0d0'],boss:1,qy:1,el:'金',hp:2600,atk:58,def:70,spd:2.4,xp:900,gold:[300,500],drops:[],kw:{reflect:.1}},
-{id:'qy_xinmo',n:'前世心魔',sp:'demon',col:['#2a1a3a','#c890ff','#ff4a8a'],boss:1,qy:1,el:'火',hp:9000,atk:115,def:110,spd:2.2,xp:4000,gold:[1500,2500],drops:[],kw:{burn:1,stun:.1}});
+{id:'qy_xinmo',n:'前世心魔',sp:'demon',col:['#2a1a3a','#c890ff','#ff4a8a'],boss:1,qy:1,el:'火',hp:9000,atk:115,def:110,spd:2.2,xp:4000,gold:[1500,2500],drops:[],kw:{burn:1,stun:.1}},
+{id:'qy_dongyao',n:'守洞妖物',sp:'turtle',col:['#3a4a3a','#6f8a5a','#d9e07a'],boss:1,qy:1,el:'土',hp:19300,atk:110,def:88,spd:2.2,xp:2000,gold:[800,1400],drops:[],kw:{reflect:.1}});
 const MONM={};MON.forEach(m=>MONM[m.id]=m);
 for(const id in YB){const m=MONM[YB[id].from];if(m)m.gd=[id,YB[id].p]}
 const MAPS=[
@@ -1009,8 +1031,8 @@ GF.push(
 {id:'baiguli',n:'白骨裂甲诀',slot:'main',src:'boss',boss:'gujiang',nth:10,p:{melee:.04},d:'白骨魔将第十次斩获'},
 {id:'xuanyue',n:'玄岳镇海经',slot:'aux',src:'boss',boss:'xuanwu',nth:10,p:{hpp:.03},d:'玄武真灵第十次斩获'},
 {id:'tianmobu',n:'天魔不灭体',slot:'aux',src:'boss',boss:'tianmozun',nth:10,p:{red:.018},d:'天魔尊第十次斩获'},
-{id:'leiyin',n:'雷音真诀',slot:'aux',src:'qiyu',p:{'el_金':.0225},d:'奇遇所得'},
-{id:'jinghong',n:'惊鸿步',slot:'move',src:'qiyu',p:{dodge:.01},d:'闪避'},
+{id:'leiyin',n:'雷音真诀',slot:'aux',src:'qy',qy:'yihai',p:{'el_金':.0225},d:'金系伤害'},
+{id:'jinghong',n:'惊鸿步',slot:'move',src:'vault',cost:400,req:3,p:{dodge:.01},d:'闪避'},
 {id:'famu',n:'伐木口诀',slot:'aux',src:'insight',isk:'wood',need:800,p:{spd_wood:.05},d:'取灵木'},
 {id:'kaishan',n:'开山诀',slot:'aux',src:'insight',isk:'mine',need:800,p:{spd_mine:.05},d:'掘灵矿'},
 {id:'qianji',n:'千机傀儡经',slot:'aux',src:'insight',isk:'kui',need:500,p:{xp_kui:.05},d:'傀儡术'},
@@ -1136,8 +1158,9 @@ const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66
 const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[0.827,0.746,0.781,0.666,0.676],掌:[1.51,1.013,1.602,1.31,1.207],腿:[2.111,1.539,1.291,1.427,1.332],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.125.0',VDATE='2026-12-22';
+const VERSION='0.126.0',VDATE='2026-12-22';
 const CHANGELOG=[
+  ['0.126.0','2026-12-22',['弹窗式的奇遇整个去掉，修行时不再有右下角的小球来打断。遇过的奇遇每件补 3 道心，它们留下的本世小加成折成道心（每 1% 折 2 点），已拿到的功法、灵兽、法宝保留','三件题材改成奇缘，奇缘从四条变七条：「前辈遗骸」（斩妖，修炼 40 级起，首领伤害 +4% 和一部功法）、「幼兽求救」（御兽 30 级起，灵兽伤害 +8%、副产物 +10% 和一枚通灵兽蛋）、「炉中丹方」（炼丹 45 级起，丹药效果 +5%、炼丹双倍 +5% 和炉心丹丹方）','每个技艺页右上角多了一个卷轴：悬停看这门技艺有没有奇缘、几级开启，遇到后亮起，点开是三步进度。到了开启等级，几率逐次累加，最迟第 600 次动作必定遇到；遇到时只在消息栏出一条，不弹窗','通灵兽蛋：从斩过的妖兽里选一种孵化，破壳就是灵兽阶。炉心丹：10 分钟内全部经验 +10%','《雷音真诀》由「前辈遗骸」终点给，《惊鸿步》改在各宗藏经阁兑换（元婴，400 贡献）；如果只差惊鸿步，遗骸会补给你惊鸿步']],
   ['0.125.0','2026-12-22',['见闻录新增「物品图鉴」标签：全部 499 种物品和法宝按 16 类摆成图标格，每类有收集进度；没得到过的显示剪影，悬停给出大致来处','得到过的悬停看效果、来处、用途和首次获得的时间与境界，点开看完整脉络；可按已得、未得筛选，也能搜名字。以前得到的没有记时间，写作「早先得到」']],
   ['0.124.0','2026-12-22',['魔道整条取消：入魔、煞气、善缘恶业、魔道招式与战法、血炼、血池、万魂幡、黑市禁药、魔道功法、血魔体、魔种、魔尊转世都去掉了。只剩一条修行路：五系四门九路，加铭刻共鸣','原来煞气清零时才有的修为 +5%、灵力恢复 +10% 改为人人常驻；心魔劫只看道心','「清心化煞」取消，筑基起斩妖直接长修为和神识：每只约本境界修为的 0.0125%，首领十倍，比自己低一个境界的妖兽减半','血河宗成了普通的掌法宗门，人人可拜：门人掌法伤害 +8%、修为 +5%；宝库的血丹换成培元丹，秘方改出赤河丹（十分钟掌法伤害 +15%）；胜过血河老祖后，门人加成在你身上生效','强夺别宗传承保留，代价只剩记仇和山门、宝库对你关闭；开宗后的掠夺、灭门同理','道果换条件：广结善缘（一世交付散修联盟收购单 30 张）、杀伐果断（一世斩妖 5,000 只）、道心坚定（渡化神天劫，心魔一段过后道心不低于三成）、两世同修（原正魔双修，两世都修到元婴）、逆天而行（逆命开局修到元婴）','清心丹改为 10 分钟神识经验 +20%，静心阵盘改为神识经验 +15%；土系灵根圆满的事迹改为炼体 1,200 次','老存档自动改回正道：功法折道心，招式、丹药、阵盘折灵石，血炼折祭炼，血池退妖血，噬魂幡换成极品本路兵器；第一次进游戏会列出这份存档得到了什么。魔修原有的额外加成（煞气伤害、血池、万魂幡等）随魔道取消，打得会比以前慢一些']],
   ['0.123.1','2026-12-22',['悬停说明放回鼠标旁边，不再移到右下角；在目标四周挑挡住按钮最少的一边，不盖住你正指着的东西。停一下才弹、移开就收、手机长按让开手指，这些不变','斩妖「你」栏整理：去掉兵器、法衣那行；「带着」改成图标格，丹药两格（疗伤、回灵）、符两格（攻击、护身），只显示斩妖时真正会自动用的，悬停看什么时候用，点格子就能换']],
@@ -1235,7 +1258,7 @@ const SECTS=[
 {id:'wf',n:'万符门',tag:'正道 · 符阵神识',c:'#c9a6ff',el:'水',d:'以符入道，门中藏有上古阵图。神识修行之法冠绝一方。',req:{sk:'fa',lv:15},b:{xp_fu:.1,xp_zhen:.1,xp_shen:.05},gf:['wuxing','duer','changchun'],v:[['pu_tiangang',2000],['sw_wf',900],['fu_pojin',80],['lingmai',1100],['lingjing',110]],qs:['fu','mine'],kq:.3},
 {id:'yl',n:'御灵山',tag:'正道 · 御兽傀儡',c:'#d9b07a',el:'土',d:'满山灵兽，弟子与兽同修。傀儡术也是此山一绝。',req:{sk:'cult',lv:25},b:{xp_yushou:.1,beast:.1,xp_kui:.08},gf:['changchun','shenxing','jingang'],v:[['pu_tiangang',2000],['sw_yl',900],['shoudan',40],['fu_yushou',50],['leijie',600]],qs:['herb','wood'],kq:.5},
 {id:'xh',n:'血河宗',tag:'掌法 · 血河一脉',c:'#c0303a',el:'',d:'血河之畔的老宗门，门人以掌法立身，一掌既出如大河倒卷。',b:{men_掌:.08,xp_cult:.05},gf:['jingang','duer','hunyuan'],v:[['pu_tiangang',2000],['peiyuan',20],['lingjing',100],['xisui',260]],kq:.7}];
-SECTS.forEach(x=>x.gf.push('liuyun','lingxi'));
+SECTS.forEach(x=>x.gf.push('liuyun','lingxi','jinghong'));
 /* 灵根亲和：默认全部经验 +3%；青岚宗本就有全部经验 +3%，亲和改为寻灵草、灵田经验 +6%（v0.108.1 设计定） */
 const sectAff=x=>x.aff||{xp_all:.03};
 const SECTM={};SECTS.forEach(x=>SECTM[x.id]=x);SECTM.dd.v.push(['df_wufa',1500],['df_mingxin',2000]);

@@ -125,9 +125,9 @@ button{cursor:pointer}
 .cct{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}.cct th,.cct td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}.cct td b{display:block;font-weight:600}.cct td small{display:block;color:var(--mut)}
 .cct td.on{background:#2f8f7a22}.cct td.on small{color:#9fe0c8}.cct td.seal{background:#c0303a22}.cct td.seal small{color:#ff8a8a}.cct td.nx{background:#f2d36b14}.cct td.nx small{color:#f2d36b}.cct td.dim{opacity:.55}.cct select{margin:0 4px 4px 0}.cct th small{display:block;font-weight:400}
 </style>
-<link rel="stylesheet" href="css/ui2.css?v=0.125.0">
-<link rel="stylesheet" href="css/viz.css?v=0.125.0">
-<link rel="stylesheet" href="css/mai.css?v=0.125.0">
+<link rel="stylesheet" href="css/ui2.css?v=0.126.0">
+<link rel="stylesheet" href="css/viz.css?v=0.126.0">
+<link rel="stylesheet" href="css/mai.css?v=0.126.0">
 </head>
 <body>
 <style>
@@ -237,6 +237,7 @@ main{display:flex;flex-direction:column;gap:14px}
 <div id="topbar"><div class="tbl" id="tbl"></div><div class="tbr" id="tbr"><div class="stat"><span class="chip" id="realm"></span><span class="chip"><svg class="ic" viewBox="0 0 32 32"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/><path d="M8 11h16M16 3v26" stroke="#fff8"/></svg><b id="gold">0</b></span><span class="chip" id="age"></span><span class="chip" id="now">静候中</span></div></div></div>
 <div id="rcnt"></div>
 <div id="stage"></div>
+<div id="qyx"></div>
 <div id="above"></div>
 <section id="view"></section>
 </main>
@@ -327,8 +328,6 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 #mbtn{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
 .mcn{font-weight:600;font-style:normal;font-variant-numeric:tabular-nums}
 </style>
-<div id="qyp" role="region" aria-label="奇遇" hidden></div>
-<button id="qyb" type="button" data-qiyu="1" aria-label="奇遇" aria-controls="qyp" aria-expanded="false" title="奇遇" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2q1.6 8.4 10 10-8.4 1.6-10 10-1.6-8.4-10-10 8.4-1.6 10-10z" fill="currentColor"/></svg></button>
 <div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><button id="mx" class="mx" data-x="mclose" aria-label="关闭" hidden><svg class="ichev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button><div id="mbody"></div><div id="mbtn"></div></div></div>
 <style id="shellcss">
 /* v0.83.0 界面框架：三栏布局 */
@@ -409,26 +408,26 @@ body:has(.qp) main{padding-bottom:0}
 [data-tk],[data-tkplan],[data-tktog]{display:none!important}
 #above:empty{display:none}#above{display:flex;flex-direction:column;gap:14px}
 </style>
-<script src="js/art.js?v=0.125.0"></script>
-<script src="js/beastart.js?v=0.125.0"></script>
-<script src="js/gearart.js?v=0.125.0"></script>
-<script src="js/viz.js?v=0.125.0"></script>
-<script src="js/data.js?v=0.125.0"></script>
-<script src="js/save.js?v=0.125.0"></script>
-<script src="js/core.js?v=0.125.0"></script>
-<script src="js/partner.js?v=0.125.0"></script>
-<script src="js/moves.js?v=0.125.0"></script>
-<script src="js/stage.js?v=0.125.0"></script>
-<script src="js/morph.js?v=0.125.0"></script>
-<script src="js/ui.js?v=0.125.0"></script>
-<script src="js/grow.js?v=0.125.0"></script>
-<script src="js/ui2.js?v=0.125.0"></script>
-<script src="js/guide.js?v=0.125.0"></script>
-<script src="js/mai.js?v=0.125.0"></script>
-<script src="js/eff.js?v=0.125.0"></script>
-<script src="js/src.js?v=0.125.0"></script>
-<script src="js/dex.js?v=0.125.0"></script>
-<script src="js/main.js?v=0.125.0"></script>
+<script src="js/art.js?v=0.126.0"></script>
+<script src="js/beastart.js?v=0.126.0"></script>
+<script src="js/gearart.js?v=0.126.0"></script>
+<script src="js/viz.js?v=0.126.0"></script>
+<script src="js/data.js?v=0.126.0"></script>
+<script src="js/save.js?v=0.126.0"></script>
+<script src="js/core.js?v=0.126.0"></script>
+<script src="js/partner.js?v=0.126.0"></script>
+<script src="js/moves.js?v=0.126.0"></script>
+<script src="js/stage.js?v=0.126.0"></script>
+<script src="js/morph.js?v=0.126.0"></script>
+<script src="js/ui.js?v=0.126.0"></script>
+<script src="js/grow.js?v=0.126.0"></script>
+<script src="js/ui2.js?v=0.126.0"></script>
+<script src="js/guide.js?v=0.126.0"></script>
+<script src="js/mai.js?v=0.126.0"></script>
+<script src="js/eff.js?v=0.126.0"></script>
+<script src="js/src.js?v=0.126.0"></script>
+<script src="js/dex.js?v=0.126.0"></script>
+<script src="js/main.js?v=0.126.0"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
