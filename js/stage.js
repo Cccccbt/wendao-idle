@@ -100,13 +100,13 @@ const ground=()=>{const g=GRC[Math.min(S.bt,4)];return `<rect y="176" width="640
 /* 战斗场景：全部出战灵兽与随行战傀站在你身后，多了分两排、缩小 */
 /* 灵兽站在你左边，战傀在前排挡着；尽量大又不压到人。一两只并肩，三四只分两排（后排垫高、先画）。坐标以 pb（x=120）为原点：左边可用 -84～58，前排 118～250 */
 const BSCALE=[1.45,1.5,1.55,1.65,1.75];
-function pbZone(a,hi,lo,per,s,wd,up,draw){const out=[];
+function pbZone(a,hi,lo,per,s,wd,up,draw,reg){const out=[];
 for(let r=0;r*per<a.length;r++){const row=a.slice(r*per,(r+1)*per),w=row.map(wd),sum=w.reduce((p,q)=>p+q,0),hr=hi-(r%2?14:0),gap=row.length>1?Math.min(4,(hr-lo-sum)/(row.length-1)):0;let x=hr;
-row.forEach((o,i)=>{const cx=Math.max(lo+w[i]/2,x-w[i]/2);x-=w[i]+gap;out.push(`<g transform="translate(${cx.toFixed(1)} ${-r*up-(i%2?5:0)}) scale(${s})">${draw(o)}</g>`)})}
+row.forEach((o,i)=>{const cx=Math.max(lo+w[i]/2,x-w[i]/2);x-=w[i]+gap;const cy=-r*up-(i%2?5:0);out.push(`<g transform="translate(${cx.toFixed(1)} ${cy})"><g id="pa${reg(o,cx,cy)}"><g transform="scale(${s})">${draw(o)}</g></g></g>`)})}
 return out.reverse().join('')}
-function partnerSvg(bs,ws){const n=bs.length,m=Math.min(6,ws.length),s=n<=1?.98:n<=2?.78:.68,q=m<=2?.95:m<=4?.75:.62;
-return pbZone(bs.slice(0,6),58,-84,n<=4?2:3,s,b=>66*BSCALE[b.tier]*s,n<=4?44:34,b=>`<g transform="translate(-32 -60)">${bScene(b)}</g>`)
-+pbZone(ws.slice(0,6),250,118,m<=4?2:3,q,()=>44*q,40*q,()=>`<g transform="scale(2)">${MINI('#d9b34a')}<rect x="-8" y="-40" width="16" height="3" rx="1.5" fill="#d0303a"/></g>`)}
+function partnerSvg(bs,ws){const old=pKeep(),n=bs.length,m=Math.min(6,ws.length),s=n<=1?.98:n<=2?.78:.68,q=m<=2?.95:m<=4?.75:.62;
+return pbZone(bs.slice(0,6),58,-84,n<=4?2:3,s,b=>66*BSCALE[b.tier]*s,n<=4?44:34,b=>`<g transform="translate(-32 -60)">${bScene(b)}</g>`,(b,x,y)=>{pReg(old,b.u,b.sp,x,y,s,BSCALE[b.tier]);return b.u})
++pbZone(ws.slice(0,6),250,118,m<=4?2:3,q,()=>44*q,40*q,()=>`<g transform="scale(2)">${MINI('#d9b34a')}<rect x="-8" y="-40" width="16" height="3" rx="1.5" fill="#d0303a"/></g>`,(p,x,y)=>{pReg(old,'p'+p.u,'pup',x,y,q,.8);return 'p'+p.u})}
 /* ---- 背景劳作：灵兽、傀儡在一旁干活 ---- */
 function workers(){const ws=[];const jobIc=p=>{const a=p.job&&ALLACT[p.job.id||p.job];return a&&SK[a.sk]?`<g transform="translate(-7 -62) scale(.6)">${icon(SK[a.sk].ic,SK[a.sk].c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`:''};
 S.beasts.filter(b=>b.role&&b.role.startsWith('work')).slice(0,2).forEach(b=>ws.push(`<g transform="scale(.5)">${bScene(b)}</g>`));
@@ -374,8 +374,7 @@ else if(f.k==='spell'){const col=f.wu?'#ffe07a':ELHEX[f.el]||'#fff',d=playSpell(
 else if(f.k==='fu'){const d=playTalisman(f.c||'#d0303a',f.el);setTimeout(()=>{spawnText(440,60,`${f.n} -${f.v}`,'#f2d36b');burst(440,120,f.c||'#f2d36b',10)},d)}
 else if(f.k==='mpup'){spawnText(200,70,'+'+f.v+' 灵力','#7fb8f0')}
 else if(f.k==='yb'){if(!reduce){const fx=document.getElementById('fx');burst(440,120,'#ff9a3a',24);burst(440,120,'#fff2c0',12)}spawnText(440,50,'妖宝 · '+f.n,'#ff9a3a','big')}
-else if(f.k==='beast'){spawnText(430,100,'-'+f.v,'#ffb03a')}
-else if(f.k==='pup'){spawnText(430,110,'-'+f.v,'#d9b07a')}
+else if(f.k==='beast'||f.k==='pup'||f.k==='bhurt')partnerFx(f,now);
 else if(f.k==='txt')spawnText(f.who==='p'?200:440,50,f.v,f.c);
 else if(f.k==='heal')spawnText(200,60,'服丹','#7fe0c0');
 else if(f.k==='kill')burst(440,130,'#bff3e6',14);}
@@ -486,8 +485,8 @@ for(let i=0;i<26;i++)setA('cw'+i,'cy',(150+(i%3)*5-Math.abs(Math.sin(t*5+i))*3).
 const fbs=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time),fws=S.pups.filter(p=>p.kind==='war'&&p.fight),fk=fbs.map(b=>b.u+':'+b.tier).join()+'|'+fws.map(p=>p.u).join();if(fk!==C.shownB){C.shownB=fk;const g=document.getElementById('pb');if(g)g.innerHTML=partnerSvg(fbs,fws)}
 const lunge=(at,dir)=>{const d=now-at;return d<320&&!reduce?Math.sin(Math.PI*d/320)*70*dir:0};
 setA('ph','transform',`translate(${200+lunge(C.pAt,1)} ${176+Math.sin(t*2)*1.5})`);setA('pw','transform',`translate(6 -40) rotate(${(-35+(now-C.pAt<320&&!reduce?Math.sin(Math.PI*(now-C.pAt)/320)*70:0)).toFixed(1)})`);
-setA('mh','transform',`translate(${440+lunge(C.mAt,-1)} ${176+Math.sin(t*2.4+1)*2})`);
-setA('pb','transform',`translate(120 ${176-Math.abs(Math.sin(t*3))*6})`);
+setA('mh','transform',`translate(${440+lunge(C.mAt,-1)+knockX(now)} ${176+Math.sin(t*2.4+1)*2})`);
+setA('pb','transform','translate(120 176)');partnerFrame(now,t,reduce);
 setA('phb','width',(80*clamp(S.hp/maxHp(),0,1)).toFixed(1));setA('pmb','width',(80*clamp(S.mp/maxMp(),0,1)).toFixed(1));setA('pzb','width',(80*clamp((C.zy||0)/zyMax(),0,1)).toFixed(1));
 setA('jqr','opacity',C.jq?(.18+.1*Math.sin(t*6)).toFixed(2):0);setA('jqr','r',C.jq?(40+Math.sin(t*3)*4).toFixed(1):40);setA('mhb','width',m?(80*clamp(C.mhp/m.hp,0,1)).toFixed(1):0);const mtp=m?clamp(((C.mt||0)+(act&&!C.frozen&&!C.stun?(now-lastTickAt)/1000:0))/m.spd,0,1):0;setA('mtb','width',(80*mtp).toFixed(1));if(m&&m.boss&&!reduce)setA('bossv','opacity',(.75+.25*Math.sin(t*3)).toFixed(2));
 /* 怪物蓄力：出手前身后泛红 */setA('mglow','opacity',m&&!reduce&&mtp>.75?((mtp-.75)*1.6).toFixed(2):0)}
