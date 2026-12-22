@@ -34,11 +34,11 @@ function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.
 
 /* ---------- 浮层里的效率表（两列） ---------- */
 const effR=(k,v,ic)=>`<span>${ic||''}${k}</span><b>${v}</b>`;
-/* 效率表每行前的小图标：次数和经验用所属技艺的图标，熟稔用毛笔（勤学苦练），物品用物品图标 */
-const EFI={hr:k=>icon(SK[k].ic,SK[k].c),fire:()=>icon('brush','#8fd8c0'),ok:()=>icon('ding','#f2b632'),gem:()=>icon('gem','#7fe0c0'),bag:()=>icon('bag','#c9a26a'),up:()=>icon('star','#f2b632'),it:i=>icon(ITEMS[i].ic,ITEMS[i].c),sw:()=>icon('sword','#e0584a'),pill:()=>icon('pill','#f28aa0')};
+/* 效率表每行前的小图标：次数和经验用所属技艺的图标，熟稔几行不配图标，物品用物品图标 */
+const EFI={hr:k=>icon(SK[k].ic,SK[k].c),ok:()=>icon('ding','#f2b632'),gem:()=>icon('gem','#7fe0c0'),bag:()=>icon('bag','#c9a26a'),up:()=>icon('star','#f2b632'),it:i=>icon(ITEMS[i].ic,ITEMS[i].c),sw:()=>icon('sword','#e0584a'),pill:()=>icon('pill','#f28aa0')};
 function effTable(E,full){if(!E)return '';const k=E.a.sk,H=EFI.hr(k),r=[effR('每小时',`${effN(E.nH)} 次`,H)];
  if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE),H),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':''),H));
- if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次熟稔','1',EFI.fire()),effR('每小时熟稔',effN(E.mH),EFI.fire()));if(E.ml<30)r.push(effR(`熟稔 ${E.ml + 1} 档`,`还要 ${fmt(E.mNext)} 次`,EFI.fire()))}
+ if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次熟稔','1'),effR('每小时熟稔',effN(E.mH)));if(E.ml<30)r.push(effR(`熟稔 ${E.ml + 1} 档`,`还要 ${fmt(E.mNext)} 次`))}
  if(E.succ<1)r.push(effR('成功率',pct(E.succ),EFI.ok()));
  const oi=Object.entries(E.out).filter(([,n])=>n>0);if(oi.length)r.push(...oi.map(([i,n])=>effR(`产 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
  const ii=Object.entries(E.inp);if(ii.length)r.push(...ii.map(([i,n])=>effR(`耗 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
