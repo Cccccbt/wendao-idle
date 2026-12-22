@@ -42,11 +42,10 @@ TIPS.mai=id=>{const a=ALLACT[id];return a?`${tpH(actName(a))}${maiTip('a:'+id,tr
 TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.out)[0],fx=actFx(a,o),why=canDo(a),lack=actLvLeft(a);
  let h=tpH(actName(a),`${SK[a.sk].n} ${a.lv} 级`);
  if(fx)h+=tpP(fx);else if(a.d)h+=tpP(a.d);
- if(cultYd(a))h+=tpP('妖丹从斩妖来','hint');
  if(lack)h+=tpP(`还差 ${lack} 级${a.lv>lvCap(a.sk)?`（本境界上限 ${lvCap(a.sk)}，${NEXTN()}后可达）`:''}`,'bad')+tpP(a.lv>lvCap(a.sk)?'':`多做「${SK[a.sk].n}」里低级的动作，积累经验升级`,'hint');else if(why&&!/缺少|不足/.test(why))h+=tpP(why,'bad');
  const ins=Object.entries(a.in||{});if(ins.length||(a.gin||[]).length){h+='<div class="tts">材料</div>';
-  (a.gin||[]).forEach(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;h+=tpR(GEAR[b].n,n?`闲置 ${n}`:RWSRC(b),n?'':'bad')});
-  ins.forEach(([i,n])=>{const have=S.bank[i]||0,s=have<n?itemSrc(i):null;h+=tpR(tpI(i,n,have>=n),`${fmt(have)}${s?` · ${s.t}`:''}`,have>=n?'':'bad')})}
+  (a.gin||[]).forEach(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;h+=tpR(GEAR[b].n,n?`闲置 ${n}`:'未有',n?'':'bad')});
+  ins.forEach(([i,n])=>{const have=S.bank[i]||0;h+=tpR(tpI(i,n,have>=n),fmt(have),have>=n?'':'bad')})}
  const f=a.sk==='alch'?burnP(a):0;if(f>0)h+=tpR('炸炉率',pct(f));
  h+=tpR('每次',`${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${Math.round(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}`);
  if(!a.tool&&!a.pup)h+=tpR('熟稔',`${mlv(a.id)} / 30 · 已做 ${fmt(S.mast[a.id]||0)} 次`);
@@ -54,8 +53,8 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
 if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+effTable(effA(a));if(typeof maiTip==='function')h+=maiTip('a:'+id,1);
 return h};
 
-/* 物品：用途、持有数、来源 */
-TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemFx(id),s=itemSrc(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+tpP(fx||I.d||'')+(s?tpR('来源',s.t):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
+/* 物品：效果、持有数；来处去处只看脉络 */
+TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemFx(id)||(useOnly(I.d)?'':I.d);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+(fx?tpP(fx):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
 
 /* 招式：层数、伤害、冷却、联动 */
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')+(SPLM[id]&&SPLM[id].dmg?`<div class="tts srh"><span>单次伤害</span><b>约 ${fmt(splDmg(SPLM[id]))}</b></div>`+stHtml(SX.mv(id)).replace(/^<div class="tth">.*?<\/div>/,''):'')};
@@ -79,7 +78,7 @@ const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.too
 const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
-const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:RWSRC(b)}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
+const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
 /* 剩余可做次数写进熟稔那一行（不另起一行，卡片高度不跳） */
 const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
