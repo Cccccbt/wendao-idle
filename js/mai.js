@@ -93,7 +93,7 @@ function maiBuild(){
  /* 10. 物品本身的直接用法：战斗服丹、用符、布阵、储物袋里使用、渡劫自动服；法宝穿戴 */
  for(const id in ITEMS){const I=ITEMS[id],me='i:'+id;
   if(I.heal)maiE(me,mFx('heal:'+id,{sys:'combat',lab:()=>`战斗中回复气血 ${I.heal}`}));
-  if(I.mp)maiE(me,mFx('mp:'+id,{sys:'combat',lab:()=>`斗法中回复灵力 ${I.mp}`}));
+  if(I.mp)maiE(me,mFx('mp:'+id,{sys:'combat',lab:()=>`战斗中回复灵力 ${I.mp}`}));
   if(I.fk)maiE(me,mFx('fu:'+id,{sys:'combat',lab:()=>`${I.fk==='atk'?'符伤':'护盾'} ${I.pw}`}));
   if(I.zb)maiE(me,mFx('zb:'+id,{sys:'zhen',lab:()=>`布阵：${fxText(I.zb)}`}));
   if(I.use)maiE(me,mFx('use:'+id,{sys:'bank',lab:()=>String(I.d||'直接使用').split(/[；。]/)[0]}));
