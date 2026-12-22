@@ -194,7 +194,7 @@ function maiGlyph(aid){if(aid&&MAIGL[aid])return MAIGL[aid];let L=[],R=[];
  const h=`<svg class="mgl" viewBox="${!nl&&nr?10:nl&&!nr?-10:0} 0 52 24" aria-hidden="true">${side(nl,L,4,26)}${side(nr,R,48,26)}<circle cx="26" cy="12" r="5" class="mgc"/></svg>`;if(aid&&MAI.ok)MAIGL[aid]=h;return h}
 const maiBtn=aid=>`<button class="maib" data-mai="a:${aid}" data-tipk="mai:${aid}" aria-label="看完整脉络：从哪来、有什么用">${maiGlyph(aid)}</button>`;
 /* 悬停小图：和完整脉络图一样按列排、用分道彩色连线（电脑横排，手机竖排） */
-function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches||innerWidth>1100/* 右栏窄，竖着排 */,maxR=mob?2:3,cols={},E=[];let moreR=0,moreL=0;
+function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob?2:3,cols={},E=[];let moreR=0,moreL=0;
  const add=(c,t)=>{const L=cols[c]=cols[c]||[];let i=L.indexOf(t);if(i<0){i=L.length;L.push(t)}return c+':'+i},ed=(x,y)=>{if(!E.includes(x+'>'+y))E.push(x+'>'+y)},C='0:0';cols[0]=[id];
  const right=rows=>rows.forEach(ch=>{let prev=C;ch.forEach((t,j)=>{const k=add(j+1,t);ed(prev,k);prev=k})});
  if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t);ins.slice(0,3).forEach(t=>{const k=add(-1,t);ed(k,C);const s=maiMain(t);if(s&&!mob)ed(add(-2,s),k)});moreL=Math.max(0,ins.length-3);
