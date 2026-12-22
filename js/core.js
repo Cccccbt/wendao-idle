@@ -547,23 +547,25 @@ function bKw(b){return {...(bSk(b).kw||{}),...(b.old&&b.old.kw||{})}}
 /* 每只灵兽自己的计数：第几击、炉心层数；换首领或重新开战时清零 */
 const bCnt=b=>{C.bk=C.bk||{};return C.bk[b.u]=C.bk[b.u]||{n:0,h:0}};
 /* 灵兽打一下（平时出手与围攻共用） */
-function bStrike(b,m,mul){const k=bKw(b),K=bSk(b),c=bCnt(b),d=bAtk(b)*mul*elMult(MONM[b.sp].el,m),big=K.every&&++c.n>=K.every;let x=1;if(big)c.n=0;
-if(b.sp==='xingshou'&&big){x=K.m;ft('坠星','#b9a4ff')}
-if(b.sp==='jinwu'&&C.mhp>m.hp*K.hp)x=K.m;
+function bStrike(b,m,mul){const k=bKw(b),K=bSk(b),c=bCnt(b),d=bAtk(b)*mul*elMult(MONM[b.sp].el,m),big=K.every&&++c.n>=K.every;let x=1,trig=big,lv=c.h,say='',fz=0;if(big)c.n=0;/* trig、lv、say 只给场景动画用 */
+if(k.thunder){k.thunder=Math.random()<k.thunder?1:0;trig=trig||!!k.thunder}
+if(b.sp==='xingshou'&&big){x=K.m;say='坠星'}
+if(b.sp==='jinwu'&&C.mhp>m.hp*K.hp){x=K.m;trig=true}
+const st0=C.stun;
 if(b.sp==='shanxiao'||b.sp==='fox'&&C.burn>0||b.sp==='snake'&&C.poison>0)x=K.m;
 if(b.sp==='huoling'){x=1+K.x*c.h;c.h=Math.min(K.max,c.h+1)}
-let r=hitMon(d*x,'yushou',k);
+let r=hitMon(d*x,'yushou',k);if(b.sp==='yinhun'&&st0<=0&&C.stun>0)trig=true;
 if(C.mon&&C.mhp>0){
-if(b.sp==='wolf'&&Math.random()<K.p){r+=hitMon(d*K.m,'yushou',k);ft('连咬','#f2d36b')}
-if(b.sp==='bingpo'&&Math.random()<K.p){const f0=C.frozen;chillAdd(K.n1,m);if(f0<=0&&C.frozen>0)C.frozen*=K.fz}/* 灵兽冻住的时间比你的水法短 */
+if(b.sp==='wolf'&&Math.random()<K.p){r+=hitMon(d*K.m,'yushou',k);trig=true;say='连咬'}
+if(b.sp==='bingpo'&&Math.random()<K.p){const f0=C.frozen;chillAdd(K.n1,m);trig=true;if(f0<=0&&C.frozen>0){C.frozen*=K.fz;fz=1}}/* 灵兽冻住的时间比你的水法短 */
 if(b.sp==='jiao')C.mt=Math.max(0,C.mt-K.t*(m.boss?.5:1));
 if(b.sp==='tianmo')C.weak=Math.min(K.max,(C.weak||0)+K.x)}
-if(b.sp==='haishou'&&big){const mx=maxHp();C.sh=Math.max(C.sh||0,Math.min(mx*K.cap,(C.sh||0)+mx*K.sh));ft('玄甲','#5aa0b0')}
-ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u})}
+if(b.sp==='haishou'&&big){const mx=maxHp();C.sh=Math.max(C.sh||0,Math.min(mx*K.cap,(C.sh||0)+mx*K.sh));say='玄甲'}
+ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u,sp:b.sp,tier:b.tier,trig,lv,fz,t:say})}
 /* 灵兽挨打 d：石肤减半；炉心熄一层；骨刺弹回所受伤害再补上自身攻击 */
-function bHurt(b,m,d){const K=bSk(b);if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
-if(b.sp==='skel'&&C.mon&&C.mhp>0)ft('骨刺 '+fmt(hitMon((d+bAtk(b)*K.m)*elMult(MONM[b.sp].el,m),'yushou',{})),'#ece6d8');
-b.hp-=d}
+function bHurt(b,m,d){const K=bSk(b);let back=0;if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
+if(b.sp==='skel'&&C.mon&&C.mhp>0)back=hitMon((d+bAtk(b)*K.m)*elMult(MONM[b.sp].el,m),'yushou',{});
+b.hp-=d;if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,v:d,back:back&&fmt(back),down:b.hp<=0})}}
 /* 妖兽这一下打谁：平时三成几率打出战灵兽；有石蜥时提到四成五，多出来的都由石蜥挡 */
 function bTaker(){const fb=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time);if(!fb.length)return null;const r=Math.random(),sx=fb.filter(b=>b.sp==='shixie');
 if(r<.3)return pick(fb);return sx.length&&r<BSK.shixie.p?pick(sx):null}
@@ -926,7 +928,7 @@ if(C.mhp<=0){win(m);return}
 S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time).forEach(b=>{C.bt[b.u]=(C.bt[b.u]||0)+dt;if(C.bt[b.u]>=(ylqOn(b.sp,3)?2.5:3)&&S.mp>=2){C.bt[b.u]=0;S.mp-=2;if(C.mhp>0)bStrike(b,m,1);beastXp(b,1)}});
 if(C.mhp<=0){win(m);return}
 // 战傀
-const wp=S.pups.filter(p=>p.fight);if(wp.length){C.kt+=dt;if(C.kt>=3){C.kt=0;wp.forEach(p=>{const r=hitMon(p.tier*20*(1+L('kui')*.03)*rm()*PUPM[Math.min(4,S.bt)]*(p.corpse?1.5:1)*(1+(B.war||0)),'kui',{});if(!gains)FX.push({k:'pup',v:r})})}}
+const wp=S.pups.filter(p=>p.fight);if(wp.length){C.kt+=dt;if(C.kt>=3){C.kt=0;wp.forEach(p=>{const r=hitMon(p.tier*20*(1+L('kui')*.03)*rm()*PUPM[Math.min(4,S.bt)]*(p.corpse?1.5:1)*(1+(B.war||0)),'kui',{});if(!gains)FX.push({k:'pup',v:r,u:p.u,corpse:p.corpse})})}}
 if(C.mhp<=0){win(m);return}
 // 妖兽出手
 if(C.downImm>0)C.downImm-=dt;if(C.thaw>0)C.thaw-=dt;
@@ -937,7 +939,7 @@ if(C.mt>=m.spd){C.mt-=m.spd;monHit(m,1)}}
 function monHit(m,mult,tag){
 const ev=L('cult')+aDef()*1.5+S.bt*10+(B.eva||0)+10,ch=clamp((m.atk+10)/(m.atk+10+ev*.8),.1,.95)*(C.dodgeT>0?.35:1)*Math.max(.4,1-gSum('dodge')-(B.dodge||0));
 if(C.weak)mult*=1-C.weak;/* 天魔噬元 */const tk=bTaker();
-if(tk){const b=tk;if(Math.random()<ch){const d=Math.max(1,Math.round(rnd(1,m.atk)*mult*.8));bHurt(b,m,d);if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}return}
+if(tk){const b=tk;if(Math.random()<ch){const d=Math.max(1,Math.round(rnd(1,m.atk)*mult*.8));bHurt(b,m,d);if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}else if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,miss:1})}return}
 let d=0;if(Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12);gwAwk('木')}
 if(Math.random()<ch){C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(rnd(1,m.atk)*mult*ywAtkM()*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m)))-Math.floor(aDef()*.4));
 if(C.sh<=0&&S.fuD&&has(S.fuD)){const it=ITEMS[S.fuD];fuUse(S.fuD);C.sh=Math.round(it.pw*(1+L('fu')*.02)*(1+(B.fu||0)))}
