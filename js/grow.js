@@ -7,7 +7,7 @@ const gwHave=id=>id==='gold'?S.gold:(S.bank[id]||0);
 function gwCan(c){if(!c)return false;if(S.bt<(c.bt||0))return false;for(const id in c.items)if(gwHave(id)<c.items[id])return false;return S.gold>=(c.gold||0)}
 function gwPay(c){for(const id in c.items)add(id,-c.items[id]);S.gold-=c.gold||0}
 /* 材料清单：缺的标红并写来源 */
-function gwList(c){const o=[];for(const id in c.items){const h=gwHave(id),n=c.items[id],ok=h>=n;o.push(`<span class="${ok?'gwok':'gwno'}">${ITEMS[id]?ITEMS[id].n:id} ${fmt(Math.min(h,n))}/${fmt(n)}${ok?'':GSRC[id]?`<small>（${GSRC[id]}）</small>`:''}</span>`)}
+function gwList(c){const o=[];for(const id in c.items){const h=gwHave(id),n=c.items[id],ok=h>=n;o.push(`<span class="${ok?'gwok':'gwno'}"${ITEMS[id]?` data-tipk="item:${id}"`:''}>${ITEMS[id]?icon(ITEMS[id].ic,ITEMS[id].c)+ITEMS[id].n:id} ${fmt(Math.min(h,n))}/${fmt(n)}${ok?'':GSRC[id]?`<small>（${GSRC[id]}）</small>`:''}</span>`)}
 if(c.gold)o.push(`<span class="${S.gold>=c.gold?'gwok':'gwno'}">灵石 ${fmt(c.gold)}</span>`);if(c.bt&&S.bt<c.bt)o.push(`<span class="gwno">${REALMS[c.bt].n}开放</span>`);return o.join(' · ')}
 const gwBtn=(key,c,lab,extra='')=>`<button class="btn sm ${gwCan(c)?'gold':''}" data-gw="${key}" ${gwCan(c)?'':'disabled'} ${extra}>${lab}</button>`;
 const gwTier=()=>Math.min(Math.max(S.bt,1),4)-1; /* 同阶灵材：按当前境界，炼气按筑基算 */

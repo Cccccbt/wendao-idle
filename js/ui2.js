@@ -47,11 +47,11 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
  h+=tpR('每次',`${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':Math.round(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}`);
  if(!a.tool&&!a.pup)h+=tpR('熟练度',`${mlv(a.id)} / 30 · 已做 ${fmt(S.mast[a.id]||0)} 次`);
  const sh=why&&!lack&&/缺少|不足/.test(why);if(!lack&&(!why||sh))h+=tpP(sh?'材料齐了再点开始；右键或长按可先加入队列':'点击开始，右键或长按加入队列','hint');
-if(typeof maiTip==='function')h+=maiTip('a:'+id,1).replace(/<p class="ttp hint">[^<]*<\/p>$/,'<p class="ttp hint">点右上角「脉」看完整脉络</p>');
+if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+effTable(effA(a));if(typeof maiTip==='function')h+=maiTip('a:'+id,1);
 return h};
 
 /* 物品：用途、持有数、来源 */
-TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemFx(id),s=itemSrc(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+tpP(fx||I.d||'')+(s?tpR('来源',s.t):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
+TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemFx(id),s=itemSrc(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+tpP(fx||I.d||'')+(s?tpR('来源',s.t):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
 
 /* 招式：层数、伤害、冷却、联动 */
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')};
@@ -76,10 +76,12 @@ const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.ge
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
 const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${slotIc('weapon',GEAR[b].c)} ${GEAR[b].n}<em>${n?'闲置 '+n:RWSRC(b)}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
+/* 剩余可做次数写进熟练度那一行（不另起一行，卡片高度不跳） */
+const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
 const req=`<span class="req ${lvLk||(hardLk&&!/已圆满/.test(why))?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':a.lv>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${a.demon?'<span class="demon">魔道</span>':''}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
-${req}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`${Math.round(xpGain(a))} ${unit}${cultPh(a)}`}${k==='alch'&&burnP(a)>0?` · <b class="rate lo">成功 ${Math.round((1-burnP(a))*100)}%</b>`:''}</span>
-${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">熟练度 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次</span>`}
+${req}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`${fmt(Math.round(effXpEach(a)))} ${unit}`}${k==='alch'&&burnP(a)>0?` · <b class="rate lo">成功 ${Math.round((1-burnP(a))*100)}%</b>`:''}${a.blood||a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${fmt(Math.round(effXpEach(a)*3600/dur(a)))} ${unit}</span>`}</span>
+${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">熟练度 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次${cnd}</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?(/已圆满/.test(why)?'已圆满':'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
@@ -327,7 +329,7 @@ TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&A
  if(p.kind==='dz')h+=tpR('能做的活','采集 40 级以内（本体做过的）、令符');
  else if(p.kind==='yy')h+=tpR('上限',`各门不超过本体修炼 ${L('cult')} 级`)+tpR('现在',YYSK.map(k=>`${SK[k].n} ${L(k)}`).join(' · '))+tpP('「三门轮修」：自动练三门里等级最低、未到上限的一门，用仓库里有料的最好动作，会用掉仓库里的修行耗材；本体修炼升级后自动继续。缺料时改做该门不耗材的基础动作。','hint');
  else{const c=pupLvCap(p);h+=tpR('能做的活',p.kind==='labor'?`采集 ${c} 级以内（本体做过的）`:`炼丹、炼器、制符、布阵 ${c} 级以内（本体做成过的；破境丹除外）`)+tpR('每次耗',`${p.tier} 灵石`)+tpR('耐久',`${Math.round(p.dur)} / 100 · 每次 -0.2`)+(p.dur>0?tpR('还能做',`约 ${fmt(Math.ceil(p.dur/.2))} 次`):'')}
- if(cur){const t=dur(cur)/pupEff(p);h+='<div class="tts">正在做</div>'+tpR(`${icon(actIt(cur).ic,actIt(cur).c)} ${actName(cur)}`,`${t>=100?tFmt(t):t.toFixed(1)+' 秒'}一次`);const w=canDo(cur);if(w)h+=tpP(w,'bad')}
+ if(cur){const t=dur(cur)/pupEff(p);h+='<div class="tts">正在做</div>'+tpR(`${icon(actIt(cur).ic,actIt(cur).c)} ${actName(cur)}`,`${t>=100?tFmt(t):t.toFixed(1)+' 秒'}一次`);const w=canDo(cur);if(w)h+=tpP(w,'bad');else if(p.dur>0&&typeof effA==='function')h+='<div class="tts">效率</div>'+effTable(effA(cur,p),false)}
  h+=tpP(pupFree(p)?'经验按原规则计入本体。':'经验减半计入本体。','hint');return h};
 TIPS.pupg=k=>k==='lab'?tpH('劳作傀儡',`同时在工上限 ${pupCap()}`)+tpR('洞府 · 傀儡房',`${S.dong.b.kuifang} 具`)+tpR('傀儡术每 20 级',`${Math.floor(L('kui')/20)} 具`)+tpP('工匠与劳作同算。每做完一次按品阶耗灵石、磨损 0.2 耐久，耐久用玄铁锭修满。')
  :tpH('战傀',`神识 ${shenUsed()} / ${shenCap()}`)+tpP('随行的战傀每具占神识（品阶 ×5，炼尸傀 15），与战斗阵、本命法宝共用神识。')+tpP('招式配置的方案会一起记下哪些战傀随行。','hint');
