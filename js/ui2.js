@@ -45,7 +45,7 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
   ins.forEach(([i,n])=>{const have=S.bank[i]||0,s=have<n?itemSrc(i):null;h+=tpR(tpI(i,n,have>=n),`${fmt(have)}${s?` · ${s.t}`:''}`,have>=n?'':'bad')})}
  const f=a.sk==='alch'?burnP(a):0;if(f>0)h+=tpR('炸炉率',pct(f));
  h+=tpR('每次',`${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':Math.round(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}`);
- if(!a.tool&&!a.pup)h+=tpR('火候',`${mlv(a.id)} / 30 · 已做 ${fmt(S.mast[a.id]||0)} 次`);
+ if(!a.tool&&!a.pup)h+=tpR('熟稔',`${mlv(a.id)} / 30 · 已做 ${fmt(S.mast[a.id]||0)} 次`);
  const sh=why&&!lack&&/缺少|不足/.test(why);if(!lack&&(!why||sh))h+=tpP(sh?'材料齐了再点开始；右键或长按可先加入队列':'点击开始，右键或长按加入队列','hint');
 if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+effTable(effA(a));if(typeof maiTip==='function')h+=maiTip('a:'+id,1);
 return h};
@@ -76,12 +76,12 @@ const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.ge
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
 const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${slotIc('weapon',GEAR[b].c)} ${GEAR[b].n}<em>${n?'闲置 '+n:RWSRC(b)}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
-/* 剩余可做次数写进火候那一行（不另起一行，卡片高度不跳） */
+/* 剩余可做次数写进熟稔那一行（不另起一行，卡片高度不跳） */
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
 const req=`<span class="req ${lvLk||(hardLk&&!/已圆满/.test(why))?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':a.lv>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${a.demon?'<span class="demon">魔道</span>':''}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
 ${req}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`${fmt(Math.round(effXpEach(a)))} ${unit}`}${k==='alch'&&burnP(a)>0?` · <b class="rate lo">成功 ${Math.round((1-burnP(a))*100)}%</b>`:''}${a.blood||a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${fmt(Math.round(effXpEach(a)*3600/dur(a)))} ${unit}</span>`}</span>
-${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">火候 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次${cnd}</span>`}
+${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">熟稔 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次${cnd}</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?(/已圆满/.test(why)?'已圆满':'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
@@ -268,7 +268,7 @@ function guideSec(){const shown=k=>k==='opt'||k==='bank'||k==='gear'||k==='shop'
  let g='',rows='';for(const [k,n] of NAV){if(k==='#'||k==='!'){if(rows)g+=rows+'</div>';rows=k==='#'?`<div class="gsg"><h5>${n}</h5>`:`<div class="gsg"><h5>${n}</h5>`;continue}
   const nm=n||(SK[k]&&SK[k].n)||k,vis=shown(k);rows+=`<div class="gsr ${vis?'':'dim'}"><span class="gsn">${sysIcon(k)}${nm}</span><span class="gsw">${guideWhen(k)}</span><span class="gsd">${vis?`${SYSLINE[k]||''}<br><small>${SYSLINK[k]||''}</small>`:'到时自见'}</span></div>`}
  if(rows)g+=rows+'</div>';
- const lh=`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及火候层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
+ const lh=`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及熟稔层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
  const open=S.meta.gsOpen;return `<details class="fig gsec" data-gs="1" ${open?'open':''}><summary><b>修行指南</b><span class="tool"> · 想查才看；每个系统一句话、何时出现、和谁联动（上游 → 下游）</span></summary>${g}<h4>五行克制</h4><p>金克木、木克土、土克水、水克火、火克金。出手五行克制对方：伤害 +30%、法术更容易命中；被对方克制：伤害 -20%。妖兽卡片上的「弱点」就是克它的五行。</p><h4>煞气</h4><p>斩妖每只 +0.5%，首领 +5%；静坐吐纳每次 -1%。煞气分五档，到「杀意凌然」起会加重渡劫的心魔，冲霄时心魔 +50%。闭关修炼前先把煞气化到两成以下，能多得 5% 修为。筑基后可修「清心化煞」，把煞气化为修为。</p><h4>队列</h4>${QHELP}${lh}${tjLu()}</details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gs)S.meta.gsOpen=d.open},true);
 
