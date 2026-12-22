@@ -65,13 +65,13 @@ const MIGS=[
  /* 煞气改绝对值（v0.66 以前）：原来的换算写在 SHAMAX 定义之前，读档时一直报错被吞掉、从没生效过，之后的版本都把 sha 当绝对值用了；这里只补标记，不再换算 */
  if(S.shaV2==null)S.shaV2=1;
  if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}
- /* 「踏遍秘境」成就复核不补跑：迁移只补不拿，已得的成就、称号、奖励一律保留；今后新达成按 checkAch 里的正确条件判定 */}],
+ /* 「踏遍秘境」成就复核不补跑：迁移只补不拿，已得的成就、名号、奖励一律保留；今后新达成按 checkAch 里的正确条件判定 */}],
 ['0.90.0',(S,note)=>{/* 劫档：已突破的境界按第一档补记；旧品阶加成作废，按原品阶一次性补道心（本境界里从低到高每高一级 5 点） */
  if(S.jieV!=null)return;S.jieV=1;S.jie={};const bt=S.bt||0,G=S.grade||{};for(let i=0;i<Math.min(4,bt);i++)S.jie[i]=0;let c=0;const rows=[];for(const b of [1,2,3])if(b<=bt&&G[b]>0&&GRADE_OLD[b]){c+=G[b]*5;rows.push([GRADE_OLD[b][G[b]]||'',G[b]*5])}S.jieMig={c,rows,bt,paid:0,shown:1};
  if(bt>=1)note(`五次突破都要渡劫，渡前可选三档；你已突破的 ${Math.min(4,bt)} 个境界按第一档补记品阶，旧品阶加成作废${c?`，按原品阶补偿 ${c} 道心（${rows.map(r=>r[0]).join('、')}）`:''}。`)}],
 ['0.91.0',(S,note)=>{/* 秘境令符：老存档送 10 张同阶令符，只送一次 */
  if(S.lfV!=null)return;S.lfV=1;if((S.time||0)>600||(S.bt||0)>0){const k='lf'+(Math.min(S.bt||0,4)+1);S.bank[k]=(S.bank[k]||0)+10;S.lfGift={k,n:10,shown:1};note(`进一趟秘境要耗一张同阶秘境令符（制符页制作，不能买卖），已送你 10 张${ITEMS[k]?ITEMS[k].n:'令符'}。`)}}],
-['0.94.0',(S,note)=>{/* 灵兽不再劳作（收回）；记下本体做过的活动，供弟子傀儡代工 */
+['0.94.0',(S,note)=>{/* 灵兽不再劳作（收回）；记下本体做过的活动，供弟子傀儡代劳 */
  if(S.wkV!=null)return;S.wkV=1;let n=0;(S.beasts||[]).forEach(b=>{if(b.role&&String(b.role).startsWith('work')){b.role='idle';n++}});S.sd={};for(const id in (S.mast||{}))if(S.mast[id]>0)S.sd[id]=1;
  if(n)note(`灵兽不再劳作，原来劳作的 ${n} 只已收回；灵兽改为养着就按小时产副产物（离线也产）。`)}],
 ['0.95.0',(S,note)=>{/* 轮回：影响测灵的旧道心天赋（灵根改良、定向灵根）作废，按原价退道心；补记传承份数 */
@@ -98,7 +98,7 @@ const MIGS=[
  const t=S.daohao,sec=t&&Object.prototype.hasOwnProperty.call(SECRET,t)?SECRET[t]:null;
  if(sec&&!sec.ni){const mi=S.mi=S.mi||{r:'',g:'',rn:'',gn:''};let used=false;if(sec.root&&((S.tested||0)&1)){mi.r=t;used=true}if(sec.gu&&((S.tested||0)&2)){mi.g=t;used=true}
   if(used){M.tj=M.tj||{};if(!M.tj[t])M.tj[t]={l:M.lives||1,n:1}}}}],
-['0.106.0',(S,note)=>{/* 帮手分工（规格 19）：分身只修炼体炼法神识，化身只历练，劳作傀只采集，工匠傀只加工（须本体做成过、不做破境丹工具本命祭炼）；不合新分工的任务清成空闲 */
+['0.106.0',(S,note)=>{/* 帮手分工（规格 19）：分身只修炼体炼法神识，化身只历练，劳作傀只采集，工匠傀只加工（须本体做成过、不做破境丹工具本命祭炼）；不合新分工的差事清成待命 */
  if(S.hpV!=null)return;S.hpV=1;let n=0;const sd=S.sd||{};
  (S.pups||[]).forEach(p=>{if(!p||!p.job)return;const a=ALLACT[p.job];let bad=!a;
   if(a){if(p.kind==='avatar')bad=true;else if(p.kind==='yy')bad=!['ti','fa','shen'].includes(a.sk)||!!a.self||!!a.stg||!!a.tool;else if(p.kind==='labor')bad=!GATHER.includes(a.sk);else if(p.kind==='craft')bad=!['alch','forge','fu','zhen'].includes(a.sk)||!!a.tool||!!a.zbao||!!a.gin||(a.sk==='alch'&&Object.keys(a.out||{}).some(o=>['zhuji','jinyuan','ningying','huashen'].includes(o)))||!sd[a.id]}
@@ -152,6 +152,7 @@ const MIGNOTE=[
 ['0.101.0',()=>true,'测灵碑道号新增一批天机密令（整句道号一致才生效，每世可用、免费，只定灵根的系和根骨的门）；根骨由密令定下后不能重验；玉简修行指南末尾新增「天机录」。',0],
 ['0.106.0',o=>(o.pups||[]).some(p=>p&&['labor','craft','yy','avatar'].includes(p.kind)),'帮手一类事只归一种：弟子做 40 级以下采集和令符，劳作傀只采集，工匠傀只加工（配方等级到傀的阶位上限，须你亲手做成过），元婴分身只修炼体、炼法、神识且不超过本体修炼等级，身外化身替你斩妖、重复打秘境（半速、不得经验，合计收益不超过本体）。'],
 ['0.99.0',()=>true,'人界圆满的「全部功法」不含魔道功法（按 58 部算）；净化魔种的 20 道心改为选定时即刻入账；坊市常驻货补齐破境丹用料（梧桐木、雷击木、灵晶）。'],
+['0.111.1',()=>true,'一些叫法改了：熟练度→火候、精通池→灵感、技能→技艺、图鉴→见闻录、任务→差事、称号→名号、首通→首破、空闲/派工/代工→待命/差遣/代劳。数值规则不变。'],
 ['0.111.0',()=>true,'动作和物品的悬停多了「效率」（每小时次数、经验、火候，剩余可做几次）；炼丹新增延寿丹丹方（30 级）。'],
 ['0.110.0',()=>true,'物品和动作的悬停里多了「脉络」（来处、去处各两层，带数值），点物品可看完整脉络图；没见过的东西显示成「？？？」。'],
 ];
