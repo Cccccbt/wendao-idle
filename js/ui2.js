@@ -328,6 +328,9 @@ function vPups(){if(!S.pups.length)return '';
  return `<div class="pupw"><p class="tool">差遣在右栏「同时在做」：每一行末尾的下拉。</p>${grp('劳作傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
 ${grp('战傀',`神识 ${shenUsed()} / ${shenCap()}`,'pupg:war',war)}
 ${grp('分身、化身与弟子','不耗灵石，不磨损','',hel)}<div class="pgh"><b>炼制傀儡</b></div></div>`}
+/* 五阶样子一览：悬停阶位或进化按钮时看，还没到过的阶位显示剪影 */
+TIPS.bst=u=>{const b=S.beasts.find(x=>x.u===+u);if(!b)return '';const top=b.tier>=4,f=S.meta.codex.forms;
+return tpH(MONM[b.sp].n,`${BTIER[b.tier][0]} · ${b.lv}/${bLvCap(b)} 级`)+`<div class="bs5">${BTIER.map(([n,c],i)=>`<span class="${i===b.tier?'on':''}${i>b.tier&&!f[b.sp+':'+i]?' dim':''}" style="--c:${c}">${bSprite(b.sp,i)}<i>${n}</i></span>`).join('')}</div>`+tpR('攻击、气血',`×${+(1+b.tier*.6).toFixed(1)}${top?'':` → ×${+(1.6+b.tier*.6).toFixed(1)}`}`)+(top?'':tpR('等级上限',`${bLvCap(b)} → ${bLvCap(b)+10}`)+tpR(`${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)} 兽丹`,`${evoNeed(b)}（有 ${fmt(S.bank.shoudan||0)}）`,has('shoudan',evoNeed(b))?'':'bad')+tpR('需要等级',`${bLvCap(b)}`,b.lv>=bLvCap(b)?'':'bad'))+(b.old?tpP('以前选过形态，那时得的特技一直保留。','hint'):'')};
 TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&ALLACT[p.job];
  let h=tpH(pupName(p),p.kind==='war'?'战傀':pupFree(p)?'':`${PUPN[p.tier]||''}`);
  if(p.kind==='war'){const hit=pupHit(p);

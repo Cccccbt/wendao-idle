@@ -180,7 +180,7 @@ ${row('战意',`<select data-zyst="1">${[['now','有就放'],['full','攒满再�
 else if(tab==='eq'){body=dollHtml()+`<a class="lnk more" href="#" data-go="gear">法宝囊 · 升品与祭炼 ›</a>`}
 else if(tab==='fu'){body=`<div class="slg">${[['food','疗伤丹'],['mpFood','回灵丹'],['fuA','攻击符'],['fuD','护身符']].map(([k,n])=>{const v=S[k];return slCard(v&&ITEMS[v]?{...itCardO(v,k),tag:n,attr:`data-slot="${k}|0"`,hl:gHl(k)&&!has(v)}:{n:`${n} · 不用`,attr:`data-slot="${k}|0"`,hl:gHl(k)})}).join('')}</div>${potPanel()}`}
 else if(tab==='pet'){const fb=S.beasts.filter(b=>b.role==='fight').length,wars=S.pups.filter(p=>p.kind==='war');
-body=`<p class="sk2">出战灵兽 ${fb}/${fightBeastCap()}</p><div class="chips">${S.beasts.map(b=>`<button class="chip ${b.role==='fight'?'on':''}" data-bfight="${b.u}" ${b.inj>S.time?'disabled':''}><span class="ci">${sprite(MONM[b.sp])}</span>${bName(b)}${b.inj>S.time?' · 重伤':b.role!=='fight'&&b.role!=='idle'?' · 忙':''}</button>`).join('')||'<span class="si">还没有灵兽</span>'}</div>
+body=`<p class="sk2">出战灵兽 ${fb}/${fightBeastCap()}</p><div class="chips">${S.beasts.map(b=>`<button class="chip ${b.role==='fight'?'on':''}" data-bfight="${b.u}" ${b.inj>S.time?'disabled':''}><span class="ci">${bSprite(b.sp,b.tier)}</span>${bName(b)}${b.inj>S.time?' · 重伤':b.role!=='fight'&&b.role!=='idle'?' · 忙':''}</button>`).join('')||'<span class="si">还没有灵兽</span>'}</div>
 <p class="sk2">随行战傀</p><div class="chips">${wars.map(p=>`<button class="chip ${p.fight?'on':''}" data-pupfight="${p.u}"><span class="ci">${icon('puppet','#d9b34a')}</span>${pupName(p)}</button>`).join('')||'<span class="si">元婴后可在傀儡术造战傀</span>'}</div>`}
 else if(tab==='zc'){const pans=Object.keys(ITEMS).filter(k=>ITEMS[k].zl&&ITEMS[k].zl!=='life'&&has(k));
 body=(S.zc.map(z=>row(`<span class="ci">${icon('pan',ITEMS[z.id].c)}</span>`+ITEMS[z.id].n,`<span class="sv">余 ${z.ch} 次</span>`,'每斩一妖耗 1 次')).join('')||row('战阵','<span class="sv">未布</span>','占 5 神识'))+`<p class="sk2">可布阵盘</p><div class="chips">${pans.map(k=>`<button class="chip" data-zhen="${k}"><span class="ci">${icon('pan',ITEMS[k].c)}</span>布 ${ITEMS[k].n} ×${S.bank[k]}</button>`).join('')||'<span class="si">没有战斗阵盘，去阵法里炼制</span>'}</div>`}
@@ -216,18 +216,17 @@ return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/
 /* 灵兽卡：每一行固定占位（名号、等级、攻血、副产物、特技、职责、喂养、进化），同排各卡行行对齐，不留空缺 */
 const BTIER=[['凡兽','#9fb0a8'],['灵兽','#7fd0b8'],['妖兽','#8fb8ff'],['圣兽','#c890ff'],['神兽','#f2b632']];
 const BROLE={idle:['休息','wheel|#8fb8a8'],fight:['出战','sword|#7fd0b8'],mount:['坐骑','step|#e8c56a'],guard:['守山','house|#8fb8ff']};
-const BEVO=['leiji','hanjing','chiyan','linggu','yaoxue','leijie'];
 function bstCard(b){const m=MONM[b.sp],inj=b.inj>S.time,cap=bLvCap(b),top=b.tier>=4,full=b.lv>=cap,[tn,tc]=BTIER[b.tier],by=BYP[b.sp],bi=by&&ITEMS[by[0]],kw=Object.keys(bKw(b));
 const roles=['idle','fight','mount',...(hasTown()?['guard']:[])],mx=by?bypRate(b)*BYPCAP:0,bk=Math.floor(b.byp||0);
-const evo=BEVO.filter(x=>x!=='yaoxue'||S.demon),need=(b.tier+1)*2;
-return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span class="spr">${sprite(m)}</span><div><h3 title="${bName(b)}">${bName(b)}</h3><div class="bsb"><span class="vch" style="color:${tc}">${icon('paw',tc)}${tn}</span><span class="vch el" title="${m.el}系">${elDot(m.el)}</span>${inj?'<span class="vch bad" title="重伤休养中">伤</span>':''}</div></div></div>
+const need=evoNeed(b),ok=full&&!top&&has('shoudan',need),nx=BTIER[Math.min(4,b.tier+1)];
+return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span class="spr t${b.tier}" style="--c:${tc}" data-tipk="bst:${b.u}">${bSprite(b.sp,b.tier)}</span><div><h3 title="${bName(b)}">${bName(b)}</h3><div class="bsb"><span class="vch" style="color:${tc}">${icon('paw',tc)}${tn}</span><span class="vch el" title="${m.el}系">${elDot(m.el)}</span>${inj?'<span class="vch bad" title="重伤休养中">伤</span>':''}</div></div></div>
 <div class="bsl" title="${full?(top?'已到最高等级':'这一阶已满级'):`经验 ${fmt(b.xp)} / ${fmt(b.lv*50)}`}"><small>${b.lv}/${cap} 级</small>${bar(full?100:b.xp/(b.lv*50)*100)}</div>
 <div class="bs2"><span class="bsv" data-tipk="st:ba:${b.u}">${asi('atk')}${fmt(Math.round(bAtk(b)))}</span><span class="bsv" data-tipk="st:bh:${b.u}">${asi('hp')}${fmt(Math.round(b.hp))}<i class="hpl"><u style="width:${clamp(b.hp/bMaxHp(b),0,1)*100}%"></u></i></span></div>
 <div class="bsp" title="${by?`副产物「${bi.n}」：满级满契约每小时 ${by[1]} 个（等于亲自斩这种妖兽每小时所得的四分之一）；灵兽等级与契约阶段各占一半，一级未结契是满值的一成；最多攒 24 小时`:'没有副产物'}">${by?`${icon(bi.ic,bi.c)}<span>${bi.n}<small>${bypRate(b).toFixed(1)}/时</small></span><b>${fmt(bk)}</b><i class="hpl g"><u style="width:${mx?clamp(bk/mx,0,1)*100:0}%"></u></i>`:'<span>无副产物</span>'}</div>
 <div class="bsk">${kw.map(k=>`<span title="特技：${KWN[k]}">${KWG[k]?mvi(...KWG[k]):asi(k)}${KWN[k]}</span>`).join('')||'<span class="no">无特技</span>'}</div>
 <select data-brole="${b.u}" aria-label="职责">${roles.map(v=>`<option value="${v}" data-ic="${BROLE[v][1]}" ${b.role===v?'selected':''}>${BROLE[v][0]}</option>`).join('')}</select>
 <div class="bsf">${['linggu','yaorou','shoudan'].map(f=>`<button class="btn" data-feed="${b.u}:${f}" data-tipk="item:${f}" aria-label="喂${ITEMS[f].n}" ${has(f)?'':'disabled'}>${icon(ITEMS[f].ic,ITEMS[f].c)}<span>喂${ITEMS[f].n}</span></button>`).join('')}</div>
-<div class="bse">${top?`<span class="done">${icon('paw',tc)}已至神兽</span>`:`<em>进<br>化</em>`+evo.map(x=>{const n=x==='leijie'?1:5,ok=full&&has('shoudan',need)&&has(x,n);return `<button class="btn${ok?' gold':''}" data-bevo="${b.u}:${x}" title="进化为「${EVO[x]}」：兽丹 ×${need}（有 ${fmt(S.bank.shoudan||0)}）、${ITEMS[x].n} ×${n}（有 ${fmt(S.bank[x]||0)}）${full?'':` · 需 ${cap} 级`}" aria-label="进化·${EVO[x]}" ${ok?'':'disabled'}>${icon(ITEMS[x].ic,ITEMS[x].c)}<span>${EVO[x]}</span></button>`}).join('')}</div></div>`}
+<div class="bse">${top?`<span class="done">${icon('paw',tc)}已至神兽</span>`:`<button class="btn${ok?' gold':''}" data-bevo="${b.u}" data-tipk="bst:${b.u}" aria-label="进化为${nx[0]}" ${ok?'':'disabled'}><span class="nx">${bSprite(b.sp,b.tier+1)}</span><span>进化</span><span class="cost${has('shoudan',need)?'':' bad'}">${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)}${need}</span></button>`}</div></div>`}
 /* v0.113 每路唯一招牌，一句话说明（数字取自 WUK，调数后自动跟着变） */
 const SIGN={火:['灼烧','#ff7a4a'],水:['冰封','#8fd3ff'],木:['中毒','#7fd46a'],土:['护盾','#d9b07a'],金:['连击','#f2d36b'],拳:['崩解','#e8b06a'],掌:['破甲','#e89a7a'],腿:['倒地','#e8c56a'],剑:['剑意斩','#cfe8ff']};
 function sigText(p){const W=new Proxy({},{get:(_,k)=>SGK[k]?wk(k):WUK[k]}),P=v=>Math.round(v*100)+'%';return ({
@@ -973,7 +972,7 @@ else if(d.tup){tierUp(+d.tup)}
 else if(d.jyre){if(S.meta.jyRe&&!S.jyReT){S.jyReT=1;zcGive('zc_jieyun','前世扛过的劫云，本世重领')}}
 else if(d.gsellall){const th=+d.gsellall,xs=S.gear.filter(g=>g.q<th&&!GEAR[g.b].yb&&!rwKeep(g)&&gearFree(g));let v=0;xs.forEach(g=>v+=gearPrice(g));S.gear=S.gear.filter(g=>!xs.includes(g));S.gold+=v;log(`卖出 ${xs.length} 件闲置法宝，得灵石 ${fmt(v)}`,'');force=true}else if(d.gsell){const g=gearOf(+d.gsell);if(!g||Object.values(S.eq).includes(g.u))return;S.gear=S.gear.filter(x=>x!==g);S.gold+=Math.round((GEARV[g.b]||gT(g)*40)*(1+.3*g.q))}
 else if(d.harv)harvest(+d.harv);else if(d.fert)fert(+d.fert);else if(d.hall)harvestAll();
-else if(d.bypall){bypTake()}else if(d.feed){const[u,f]=d.feed.split(':');feed(+u,f)}else if(d.bevo){const[u,m]=d.bevo.split(':');evolve(+u,m)}
+else if(d.bypall){bypTake()}else if(d.feed){const[u,f]=d.feed.split(':');feed(+u,f)}else if(d.bevo){evolve(+d.bevo)}
 else if(d.pupfight){const p=S.pups.find(x=>x.u===+d.pupfight);setPupFight(p.u,!p.fight)}
 else if(d.repair){const p=S.pups.find(x=>x.u===+d.repair);if(p&&!p.nr&&has('tieding')){add('tieding',-1);p.dur=100}}
 else if(d.t)testAct(d.t);

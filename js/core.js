@@ -521,20 +521,21 @@ S.st.zhenPlaced++;recalc();log(`布下${it.n}（${ch} 次）`,'good');force=true
 
 /* ---------- 灵兽 ---------- */
 const bLvCap=b=>(b.tier+1)*10;
-const bName=b=>`${b.br?b.br+'·':''}${MONM[b.sp].n}`;
-/* 灵兽按妖兽原本的气血攻击算（v0.84 妖兽重标定不影响灵兽） */const bAtk=b=>BEASTM[Math.min(4,S.bt)]*(6+(MONM[b.sp].ba||MONM[b.sp].atk)*.3)*(1+b.lv*.08)*(1+b.tier*.6)*(1+(B.beast||0))*(b.br==='雷劫'?1.3:1)*(1+(ylqOn(b.sp,1)?.1:0)+(ylqOn(b.sp,4)?.15:0));
+const bName=b=>MONM[b.sp].n;
+/* 灵兽按妖兽原本的气血攻击算（v0.84 妖兽重标定不影响灵兽） */const bAtk=b=>BEASTM[Math.min(4,S.bt)]*(6+(MONM[b.sp].ba||MONM[b.sp].atk)*.3)*(1+b.lv*.08)*(1+b.tier*.6)*(1+(B.beast||0))*(b.old&&b.old.atk||1)*(1+(ylqOn(b.sp,1)?.1:0)+(ylqOn(b.sp,4)?.15:0));
 const bMaxHp=b=>Math.round((40+(MONM[b.sp].bh||MONM[b.sp].hp)*.15)*(1+b.lv*.1)*(1+b.tier*.6)*(ylqOn(b.sp,2)?1.15:1));
-function bKw(b){const k={...(MONM[b.sp].kw||{})};const br={雷:{thunder:1},冰:{freeze:.25},火:{burn:1},血:{steal:.08},灵:{},雷劫:{thunder:1,stun:.2}}[b.br]||{};return {...k,...br}}
-function addBeast(sp){if(S.beasts.length>=beastCap()){log('灵兽园已满','warn');return null}const b={u:S.uid++,sp,lv:1,xp:0,tier:0,br:null,hp:0,inj:0,role:'idle'};b.hp=bMaxHp(b);S.beasts.push(b);S.st.tamed++;S.meta.codex.forms[sp]=1;return b}
+/* b.old：v0.118 以前选过形态的灵兽，形态带来的特技和攻击照旧（新进化不再给） */
+function bKw(b){return {...(MONM[b.sp].kw||{}),...(b.old&&b.old.kw||{})}}
+function addBeast(sp){if(S.beasts.length>=beastCap()){log('灵兽园已满','warn');return null}const b={u:S.uid++,sp,lv:1,xp:0,tier:0,hp:0,inj:0,role:'idle'};b.hp=bMaxHp(b);S.beasts.push(b);S.st.tamed++;S.meta.codex.forms[sp]=1;return b}
 function beastXp(b,n){if(b.lv>=bLvCap(b))return;n*=1+(S.dong.b.yanghun||0)*.05;b.xp+=n;while(b.lv<bLvCap(b)&&b.xp>=b.lv*50){b.xp-=b.lv*50;b.lv++;if(!gains)log(`${bName(b)}成长到 ${b.lv} 级`)}b.hp=Math.min(b.hp,bMaxHp(b))}
 function feed(u,item){const b=S.beasts.find(x=>x.u===u);if(!b||!has(item))return;const v={linggu:10,yaorou:25,shoudan:150}[item];if(!v)return;
-if(S.demon&&b.br==='血'){log('魔物无需喂食','warn');return}add(item,-1);beastXp(b,v);ylqPt(b.sp,5);gainXp('yushou',v/5);force=true}
-const EVO={leiji:'雷',hanjing:'冰',chiyan:'火',linggu:'灵',yaoxue:'血',leijie:'雷劫'};
-function evolve(u,mat){const b=S.beasts.find(x=>x.u===u);if(!b||b.tier>=4||b.lv<bLvCap(b))return;const need=(b.tier+1)*2;
-if(mat==='yaoxue'&&!S.demon){log('只有魔修能把灵兽炼成魔物','warn');return}
-if(!has('shoudan',need)||!has(mat,mat==='leijie'?1:5)){log(`进化需要兽丹 ×${need} 和${ITEMS[mat].n} ×${mat==='leijie'?1:5}`,'warn');return}
-add('shoudan',-need);add(mat,mat==='leijie'?-1:-5);b.tier++;b.br=EVO[mat];b.hp=bMaxHp(b);S.meta.codex.forms[b.sp+':'+b.br]=1;gainXp('yushou',200*b.tier);
-log(`${MONM[b.sp].n}进化为${['凡兽','灵兽','妖兽','圣兽','神兽'][b.tier]}·${b.br}！`,'good');recalc();force=true}
+add(item,-1);beastXp(b,v);ylqPt(b.sp,5);gainXp('yushou',v/5);force=true}
+const BTN=['凡兽','灵兽','妖兽','圣兽','神兽'],evoNeed=b=>(b.tier+1)*2;
+const formSeen=b=>{for(let i=0;i<=b.tier;i++)S.meta.codex.forms[i?b.sp+':'+i:b.sp]=1};
+function evoUp(b){b.tier++;b.hp=bMaxHp(b);formSeen(b);gainXp('yushou',200*b.tier);log(`${MONM[b.sp].n}进化为${BTN[b.tier]}！`,'good');if(!gains)FX.push({k:'insight',t:`${MONM[b.sp].n} · ${BTN[b.tier]}`});recalc();force=true}
+function evolve(u){const b=S.beasts.find(x=>x.u===u);if(!b||b.tier>=4||b.lv<bLvCap(b))return;const n=evoNeed(b);
+if(!has('shoudan',n)){log(`进化需要兽丹 ×${n}`,'warn');return}
+add('shoudan',-n);evoUp(b)}
 function setRole(u,role){const b=S.beasts.find(x=>x.u===u);if(!b)return;
 if(role==='fight'&&S.beasts.filter(x=>x.role==='fight').length>=fightBeastCap()){log(`御兽等级只够同时带 ${fightBeastCap()} 只出战`,'warn');return}
 if(role==='mount'){if(b.tier<1&&!MONM[b.sp].fly){log('灵兽需进化一次（或天生善飞）才能当坐骑','warn');return}S.beasts.forEach(x=>{if(x.role==='mount')x.role='idle'})}
@@ -1263,7 +1264,7 @@ S.st.tribDmg=(S.st.tribDmg||0)+T.tot.hp;S.st.zhan=(S.st.zhan||0)+T.tot.j;
 if(!T.ok){S.hp=1;S.jw=Math.min(4,(S.jw||0)+1);log(`渡${TB.n}失败，身受重伤。劫后感悟 ${S.jw} 层：下次天雷 -${S.jw*5}%`,'warn');force=dirty=true;return}
 S.meta.st.trib++;gwAwk('金');if(tribLeft(T)<.1)S.st.tribLow=1;S.jw=0;if(T.hasDx&&T.dx>=T.dxMax*.5)S.st.xinOk=1;if(T.tot.m>T.tot.p*.3)S.st.wanfa=1;if(S.demon&&T.sha0>=shaMax()*.6)S.st.nitian=1;if(T.tot.hp===0)S.st.wushang=1;
 const tx=Math.round(T.tot.hp*2);if(tx)gainXp('ti',tx);T.tx=tx;T.rate=tribRate(T);S.meta.tribR=S.meta.tribR||{};S.meta.tribR[T.bt]=T.rate;
-let extra='';const fb=S.beasts.find(b=>b.role==='fight'&&b.tier>=2&&b.br!=='雷劫');if(fb){fb.br='雷劫';S.meta.codex.forms[fb.sp+':雷劫']=1;extra=`<p>${MONM[fb.sp].n}陪你扛过天劫，蜕变为「雷劫」形态！</p>`}
+let extra='';const fb=S.beasts.find(b=>b.role==='fight'&&b.tier>=2&&b.tier<4);if(fb){if(fb.lv>=bLvCap(fb)){evoUp(fb);extra=`<p>${bName(fb)}陪你扛过天劫，不耗兽丹进化为「${BTN[fb.tier]}」！</p>`}else{const l=fb.lv;fb.lv=Math.min(bLvCap(fb),l+5);fb.hp=bMaxHp(fb);extra=`<p>${bName(fb)}陪你扛过天劫，长了 ${fb.lv-l} 级。</p>`}}
 {const tg=tribGain(T);if(tg.length)extra+=`<h4>劫后收获</h4><ul class="tl">${tg.map(x=>`<li>${x}</li>`).join('')}</ul>`}
 if(TB.yuan){const gx=jieGrant(4,T.tier);if(T.tier>=2){zcGive('zc_jieyun','化神圆满劫扛过最高一档');S.meta.jyRe=1;S.jyReT=1}S.dun=0;S.hp=maxHp();S.mp=maxMp();log(`渡过圆满劫，成就${JIE[4].names[T.tier]}。可以去轮回页轮回转世了。`,'good');T.okHtml=`<h3>圆满劫已渡</h3>${extra}${gx}<p>道果已成，可以去轮回页轮回转世。</p>`;force=dirty=true;return}
 if(typeof smpTrib==='function')extra+=smpTrib(T.bt);T.okHtml=finishBreak(T.usePill,extra,true,T.tier);force=dirty=true}
@@ -1640,12 +1641,12 @@ const COLG={
 wp:{dx:60,b:{sellp:.05,lingjing:.1}},mon:{dx:40,b:{mobDmg:.03}},form:{dx:40,b:{beast:.05}},gf:{dx:50,b:{xp_all:.02}},dao:{dx:40,b:{bt:.01}},
 pu:{dx:50,b:{quality:.1}},df:{dx:50,b:{burnRed:.1}},zb:{dx:80,b:{spd_all:.02}},res:{dx:40,b:{bossDmg:.03}},bs:{dx:40,b:{critDmg:.05}},
 hz:{dx:40,b:{hpp:.03}},rw:{dx:40,b:{melee:.03}},ach:{dx:60,b:{xp_all:.02}},qy:{dx:40,b:{crit:.01}},dgt:{dx:40,b:{red:.01}}};
-/* 可收服的妖兽（非首领、非奇缘专属），每种本相加六种进化形态 */
+/* 可收服的妖兽（非首领、非奇缘专属），每种五个阶位的样子（键：种类、种类:1～4） */
 const TAMEM=()=>MON.filter(m=>!m.boss&&!m.qy);
-function formN(){const sp=new Set(TAMEM().map(m=>m.id)),br=new Set(Object.values(EVO));return Object.keys(S.meta.codex.forms).filter(k=>{const [a,b]=k.split(':');return sp.has(a)&&(b===undefined||br.has(b))}).length}
+function formN(){const sp=new Set(TAMEM().map(m=>m.id));return Object.keys(S.meta.codex.forms).filter(k=>{const [a,b]=k.split(':');return sp.has(a)&&(b===undefined||/^[1-4]$/.test(b))}).length}
 /* [id,名称,历世,总数,圆满所需比例,本世] */
 function colRows(){const c=S.meta.codex,n=o=>Object.keys(o||{}).length,ik=p=>Object.keys(ITEMS).filter(k=>k.startsWith(p)),RM=RESMON(),swN=RWB.reduce((a,b)=>a+b.s.filter(x=>c.items['g_'+x]).length,0);
-return [['wp','物品',Object.keys(c.items).filter(k=>ITEMS[k]||(k.startsWith('g_')&&GEAR[k.slice(2)])).length,Object.keys(ITEMS).length+Object.keys(GEAR).length,1,null],['mon','妖兽',MON.filter(m=>!m.qy&&c.mons[m.id]).length,MON.filter(m=>!m.qy).length,1,null],['form','灵兽形态',formN(),TAMEM().length*(1+Object.keys(EVO).length),1,null],
+return [['wp','物品',Object.keys(c.items).filter(k=>ITEMS[k]||(k.startsWith('g_')&&GEAR[k.slice(2)])).length,Object.keys(ITEMS).length+Object.keys(GEAR).length,1,null],['mon','妖兽',MON.filter(m=>!m.qy&&c.mons[m.id]).length,MON.filter(m=>!m.qy).length,1,null],['form','灵兽阶位',formN(),TAMEM().length*BTN.length,1,null],
 ['gf','功法',n(c.gf),GF.length,1,S.gf.length],['dao','道果',n(c.dao),DAO.length,1,S.dao.length],['pu','器谱',n(c.pu),ik('pu_').length,1,ik('pu_').filter(k=>has(k)).length],['df','丹方',n(c.df),ik('df_').length,1,ik('df_').filter(k=>has(k)).length],
 ['zb','百艺至宝',n(c.zb),ZBAO.length,1,ZBAO.filter(z=>has(z.id)).length],['res','妖兽研究圆满',RM.filter(m=>resLv(m)>=5).length,RM.length,1,null],['bs','基础战法',n(c.bs),BASIC.length,1,(S.bsl||[]).length],
 ['hz','后天体质',n(c.hz),Object.keys(HOUTZ).length,1,(S.bodies||[]).length],['rw','人王剑飞剑',swN,25,1,null],['ach','成就',ACH.filter(a=>!ACHX.has(a[1])&&S.meta.ach[a[1]]).length,ACH.filter(a=>!ACHX.has(a[1])).length,1,null],
@@ -1663,7 +1664,7 @@ const inhSlots=()=>1+(S.meta.perks.chuan||0);
 function inhOpts(){const o=[];
 S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone&&SPLM[id].src!=='start'&&splLv(id)>=9).forEach(id=>o.push({k:'sp:'+id,n:`招式·${SPLM[id].n}（来世已学会，三层）`}));
 /* v0.95 体质只走「体质传承」，遗泽不再带体质 */
-S.beasts.filter(b=>b.tier>=2).forEach(b=>o.push({k:'bs:'+b.u,n:`灵兽血脉·${bName(b)}（来世一阶幼兽${b.br?'，保留'+b.br+'形态':''}）`}));
+S.beasts.filter(b=>b.tier>=2).forEach(b=>o.push({k:'bs:'+b.u,n:`灵兽血脉·${bName(b)}（来世一阶幼兽${b.old?'，保留特技':''}）`}));
 Object.keys(S.bank).filter(id=>S.bank[id]>0&&ITEMS[id]&&/^(pu|df)_/.test(id)).forEach(id=>o.push({k:'it:'+id,n:`秘传·${ITEMS[id].n}（来世仍在袋中）`}));
 return o}
 /* v0.95 前世传承（三选一）：只影响下一世的培养进度。灵根传承 = 前世提纯过的一系；根骨传承 = 前世淬骨过的一门；体质传承 = 前世炼成过的一种特殊体质 */
@@ -1692,7 +1693,7 @@ function inhPrep(keys){const ok=new Set(inhOpts().map(x=>x.k)),out=[];[...new Se
 if(t==='gf')out.push(()=>{const had=S.gf.includes(v),p=S.gfm[v];if(!had)S.gf.push(v);S.gfm[v]=Math.max(S.gfm[v]||0,LAYERXP[3]);IU(['gf',v,had,p])});
 if(t==='sp')out.push(()=>{const had=S.spl.includes(v),p=S.shm[v];if(!had)S.spl.push(v);S.shm[v]=Math.max(S.shm[v]||0,MOVEXP[3]);IU(['sp',v,had,p])});
 if(t==='bd')out.push(()=>{S.bodies=S.bodies||[];const had=S.bodies.includes(v);if(!had)S.bodies.push(v);S.body2=v;IU(['bd',v,had])});
-if(t==='bs'){const b=S.beasts.find(x=>x.u===+v);if(b){const sp=b.sp,br=b.br;out.push(()=>{const n=addBeast(sp);if(n){n.tier=1;n.br=br;n.hp=bMaxHp(n);IU(['bs',n.u])}})}}
+if(t==='bs'){const b=S.beasts.find(x=>x.u===+v);if(b){const sp=b.sp,old=b.old;out.push(()=>{const n=addBeast(sp);if(n){n.tier=1;if(old)n.old=JSON.parse(JSON.stringify(old));formSeen(n);n.hp=bMaxHp(n);IU(['bs',n.u])}})}}
 if(t==='it')out.push(()=>{add(v,1);IU(['it',v])})});return out}
 const IU=e=>{S.inhU=S.inhU||{relic:null,undo:[]};S.inhU.undo.push(e)};
 function rebirth(opts){if(!canAsc())return false;opts=opts||{};

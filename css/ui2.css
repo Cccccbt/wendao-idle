@@ -333,3 +333,8 @@ body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced
 @media(max-width:520px){.shop.bsg{grid-template-columns:1fr 1fr}.bst{padding:10px}.bst .bsh .spr{width:40px;height:40px}.bst h3{font-size:14px}.bsb .vch{font-size:11px;padding:0 4px}.bsv{font-size:13px;padding-left:6px;gap:4px}.bsf .btn,.bse .btn{font-size:11px}.bsl small{font-size:11px;min-width:46px}.rlm.zp>.zrow{grid-template-columns:1fr 1fr}.zp .zrow .chip{padding:4px 7px;font-size:12.5px;gap:5px}}
 .sel span svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
 .dgk .dgft>*{margin:0}.dgk .dgft>.btn,.dgk .dgft>.acts{flex:1 1 0;min-width:0}.dgk .dgft .btn{flex:1;justify-content:center;text-align:center}
+/* v0.118 灵兽阶位：头像边框与五阶一览 */
+.bst .spr[class*=" t"]{box-shadow:inset 0 0 0 1.5px var(--c)}.bst .spr.t0{box-shadow:none}
+.bst .spr.t3,.bst .spr.t4{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 34%,#0b1719),#0b1719 75%)}
+.bse .btn{flex-direction:row;gap:8px;font-size:13px;padding:4px 10px;min-height:40px;width:100%}.bse .nx svg{width:32px;height:32px;display:block}.bse .cost{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.bse .cost.bad{color:#ff8a7a}.bse .btn:disabled .nx{filter:brightness(0);opacity:.45}.bse .done{min-height:40px}
+.bs5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.bs5 span{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;border-radius:8px;padding:3px 1px;background:#0b1719}.bs5 svg{width:46px;height:46px}.bs5 i{font-style:normal;font-size:11px;color:var(--c)}.bs5 .on{border-color:var(--c)}.bs5 .dim svg{filter:brightness(0) invert(.35)}
