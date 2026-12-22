@@ -527,19 +527,19 @@ const bMaxHp=b=>Math.round((40+(MONM[b.sp].bh||MONM[b.sp].hp)*.15)*(1+b.lv*.1)*(
 /* b.old：v0.118 以前选过形态的灵兽，形态带来的特技和攻击照旧（新进化不再给） */
 /* 灵兽特技（v0.120.0 起每种一个，互不共用；与妖兽自己的 kw 无关）。kw 走通用命中效果，其余在 bStrike / bHurt / monHit 里结算；n、ic 给界面用 */
 const BSK={
-shanxiao:{n:'裂石',ic:['rock','#d9b07a'],kw:{pierce:1}},
-fox:{n:'狐火',ic:['ball','#ff8a3a'],kw:{burn:2}},
+shanxiao:{n:'裂石',ic:['rock','#d9b07a'],kw:{pierce:1},m:1.04},
+fox:{n:'狐火',ic:['ball','#ff8a3a'],kw:{burn:2},m:1.16},
 wolf:{n:'连咬',ic:['claw','#f2d36b'],p:.4,m:.8},
-snake:{n:'蟒毒',ic:['vine','#7fcf7a'],kw:{poison:1}},
-skel:{n:'骨刺',ic:['thread','#ece6d8'],m:1},
-jiao:{n:'翻浪',ic:['breath','#5ac0d8'],t:.7},
-huoling:{n:'炉心',ic:['blood','#ff7a3a'],x:.08,max:5},
-shixie:{n:'石肤',ic:['ring','#b8a47a'],p:.5,cut:.5},
-leiying:{n:'雷击',ic:['bolt','#ffe07a'],kw:{thunder:1}},
-bingpo:{n:'冰封',ic:['shard','#bfe6ff'],kw:{freeze:.25}},
-yinhun:{n:'震魂',ic:['soul','#c890ff'],kw:{stun:.65}},
-haishou:{n:'玄甲',ic:['circle','#5aa0b0'],every:4,sh:.05,cap:.2},
-tianmo:{n:'噬元',ic:['palm','#e2483a'],kw:{steal:.1},x:.03,max:.24},
+snake:{n:'蟒毒',ic:['vine','#7fcf7a'],kw:{poison:1},m:1.15},
+skel:{n:'骨刺',ic:['thread','#ece6d8'],m:.9},
+jiao:{n:'翻浪',ic:['breath','#5ac0d8'],t:.8},
+huoling:{n:'炉心',ic:['blood','#ff7a3a'],x:.07,max:5},
+shixie:{n:'石肤',ic:['ring','#b8a47a'],p:.45,cut:.5},
+leiying:{n:'雷击',ic:['bolt','#ffe07a'],kw:{thunder:.4}},
+bingpo:{n:'冰封',ic:['shard','#bfe6ff'],p:.5,n1:1,fz:.5},
+yinhun:{n:'震魂',ic:['soul','#c890ff'],kw:{stun:.8}},
+haishou:{n:'玄甲',ic:['circle','#5aa0b0'],every:4,sh:.08,cap:.2},
+tianmo:{n:'噬元',ic:['palm','#e2483a'],kw:{steal:.1},x:.04,max:.28},
 xingshou:{n:'坠星',ic:['bolt5','#b9a4ff'],every:4,m:2.2},
 jinwu:{n:'烈日',ic:['step','#ffd23a'],hp:.5,m:1.6}};
 const bSk=b=>BSK[b.sp]||{n:'',kw:{}};
@@ -550,10 +550,12 @@ const bCnt=b=>{C.bk=C.bk||{};return C.bk[b.u]=C.bk[b.u]||{n:0,h:0}};
 function bStrike(b,m,mul){const k=bKw(b),K=bSk(b),c=bCnt(b),d=bAtk(b)*mul*elMult(MONM[b.sp].el,m),big=K.every&&++c.n>=K.every;let x=1;if(big)c.n=0;
 if(b.sp==='xingshou'&&big){x=K.m;ft('坠星','#b9a4ff')}
 if(b.sp==='jinwu'&&C.mhp>m.hp*K.hp)x=K.m;
+if(b.sp==='shanxiao'||b.sp==='fox'&&C.burn>0||b.sp==='snake'&&C.poison>0)x=K.m;
 if(b.sp==='huoling'){x=1+K.x*c.h;c.h=Math.min(K.max,c.h+1)}
 let r=hitMon(d*x,'yushou',k);
 if(C.mon&&C.mhp>0){
 if(b.sp==='wolf'&&Math.random()<K.p){r+=hitMon(d*K.m,'yushou',k);ft('连咬','#f2d36b')}
+if(b.sp==='bingpo'&&Math.random()<K.p){const f0=C.frozen;chillAdd(K.n1,m);if(f0<=0&&C.frozen>0)C.frozen*=K.fz}/* 灵兽冻住的时间比你的水法短 */
 if(b.sp==='jiao')C.mt=Math.max(0,C.mt-K.t*(m.boss?.5:1));
 if(b.sp==='tianmo')C.weak=Math.min(K.max,(C.weak||0)+K.x)}
 if(b.sp==='haishou'&&big){const mx=maxHp();C.sh=Math.max(C.sh||0,Math.min(mx*K.cap,(C.sh||0)+mx*K.sh));ft('玄甲','#5aa0b0')}
@@ -562,7 +564,7 @@ ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u})}
 function bHurt(b,m,d){const K=bSk(b);if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
 if(b.sp==='skel'&&C.mon&&C.mhp>0)ft('骨刺 '+fmt(hitMon((d+bAtk(b)*K.m)*elMult(MONM[b.sp].el,m),'yushou',{})),'#ece6d8');
 b.hp-=d}
-/* 妖兽这一下打谁：平时三成几率打出战灵兽；有石蜥时提到五成，多出来的都由石蜥挡 */
+/* 妖兽这一下打谁：平时三成几率打出战灵兽；有石蜥时提到四成五，多出来的都由石蜥挡 */
 function bTaker(){const fb=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time);if(!fb.length)return null;const r=Math.random(),sx=fb.filter(b=>b.sp==='shixie');
 if(r<.3)return pick(fb);return sx.length&&r<BSK.shixie.p?pick(sx):null}
 function addBeast(sp){if(S.beasts.length>=beastCap()){log('灵兽园已满','warn');return null}const b={u:S.uid++,sp,lv:1,xp:0,tier:0,hp:0,inj:0,role:'idle'};b.hp=bMaxHp(b);S.beasts.push(b);S.st.tamed++;S.meta.codex.forms[sp]=1;return b}
