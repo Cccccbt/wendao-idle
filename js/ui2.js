@@ -152,7 +152,7 @@ function foeCol(m,cm,inC){const x=cm||m;if(!x)return `<div class="fig foe"><h3>�
 const row=(k,n,v)=>`<div class="fst"${tipA(n)}>${k==='weak'?msi('weak'):msi(k)}<span>${n}</span><b>${v}</b></div>`,wk=Object.keys(KE).find(k=>KE[k]===x.el);
 return `<div class="fig foe${live?'':' wait'}"><div class="top"><span class="spr">${sprite(x)}</span><div><h3>${x.n}</h3><p class="tool">${elDot(x.el)}属${clsTag(x)}${S.act&&x.id===S.act.id?fbkChip():''}${live?'':`<em class="fwt">${inC?'逼近中':'未开战'}</em>`}</p></div></div>
 <div class="row"><span>${asi('hp')}气血</span><span id="mhpt">${live?'':`${fmt(x.hp)} / ${fmt(x.hp)}`}</span></div>${bar(live?C.mhp/x.hp*100:100,'mhp','hp')}
-<div class="row"><span>${asi('spd')}出手</span><span>间隔 ${x.spd||2.5} 秒</span></div>${bar(0,'mt','tm')}
+<div class="row"><span>${asi('spd')}出手</span><span id="mivt">间隔 ${x.spd||2.5} 秒</span></div>${bar(0,'mt','tm')}
 <div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
 ${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}

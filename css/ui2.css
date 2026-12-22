@@ -382,3 +382,5 @@ body.stcol #stage .qyi{top:3px}
 @media(max-width:760px){.tmaps{grid-template-columns:1fr}.fig.tfil input[type=search]{flex-basis:100%;max-width:none}}
 /* 引导卡标题行：不吃属性格 .gdt 的边框、灰字和居中 */
 .gdb .gdt{padding:0;border:0;background:none;cursor:auto;gap:8px}.gdb .gdt b{margin-left:0;white-space:normal}.gdb .gdt>.gdn{color:#10181a}.gdb .gdt>.gdc{margin-left:auto}
+/* 妖兽被控住：出手条停住变灰 */
+.bar.held i{background:#8fa6b2!important;transition:none!important}.bar.held{outline:1px dashed #8fa6b2;outline-offset:1px}
