@@ -26,7 +26,7 @@ function maiBuild(){
   for(const i in a.out||{})maiE(A.id,mI(i),a.out[i]);
   if(a.gear)maiE(A.id,mG(a.gear),1);
   if(a.tool)maiE(A.id,mFx('tool:'+a.id,{nd:1,sys:a.sk,lab:()=>`${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`}));
-  if(a.pup)maiE(A.id,mFx('pup:'+a.id,{nd:1,sys:'kui',lab:()=>a.pup.kind==='avatar'?'替你历练':a.pup.kind==='war'?'随你出战':'代工采集、加工'}));
+  if(a.pup)maiE(A.id,mFx('pup:'+a.id,{nd:1,sys:'kui',lab:()=>a.pup.kind==='avatar'?'替你历练':a.pup.kind==='war'?'随你出战':'代劳采集、加工'}));
   if(a.pu)maiE(mI(a.pu),A.id,0);
   if(a.seed)maiE(A.id,mI(a.seed),0);
   if(a.sk==='alch'&&a.out&&ITEMS.yaozha)maiE(A.id,'i:yaozha',0);
@@ -113,7 +113,7 @@ function maiExtra(){const X=(key,n,sys,ic)=>mSys('x:'+key,{sys,n,ic:ic||['slip',
  /* 各宗宝库（含诸宗传承新招与秘方、宗门器谱、天罡剑谱） */
  if(typeof SECTS!=='undefined')(Array.isArray(SECTS)?SECTS:Object.values(SECTS)).forEach(x=>{if(!x||!x.n)return;const v=X('sv:'+(x.id||x.n),`${x.n}宝库`,'sect',['flag','#2f8f7a']);
   (typeof sectVault==='function'?sectVault(x):(x.v||[])).forEach(([id])=>{if(ITEMS[id])maiE(v,mI(id),0);else if(GEAR[id])maiE(v,mG(id),0)})});
- /* 诸宗传承：胜传功长老得新招玉简；秘方笺解锁本宗配方 */
+ /* 诸宗传承：胜传功长老得新招玉简；秘方笺解锁本宗方子 */
  if(typeof CCS!=='undefined')for(const id in CCS){const c=CCS[id],sn=(SECTM[id]||{}).n||id,e=X('cc:'+id,`${sn}传承`,'sect',['flag','#2f8f7a']);
   if(ITEMS['mj_'+c.mv])maiE(e,'i:mj_'+c.mv,1);if(ITEMS['ccf_'+id]&&MAI.n['a:'+c.rec])maiE('i:ccf_'+id,'a:'+c.rec,0)}
  /* 宗门器谱：法宝带 sect 的，从该宗宝库来（与上面同一个节点） */
@@ -150,12 +150,12 @@ function maiNum(id){const N=MAI.n[id];
  switch(N.k){case 'i':return `持有 ${fmt(S.bank[N.x]||0)}`;case 'g':{const n=S.gear.filter(g=>g.b===N.x).length;return n?`已有 ${n} 件`:''}
   case 'a':{const a=ALLACT[N.x];return `${SK[a.sk].n} ${a.lv} 级 · ${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(1)+' 秒'}`}
   case 'm':case 'y':return `已斩 ${fmt(S.kills[N.x]||0)}`;case 'd':return `需${REALMS[DGS.find(d=>d.id===N.x).req].n}`;case 'c':return `灵田 ${CROPS[N.x].lv} 级`;default:return ''}}
-/* 见过：得到过（图鉴）、正持有、做过、达到解锁条件，或配方的成品已见过 */
-/* 老存档的图鉴不全：做过产出它或用它的配方、斩过常掉它的妖兽（两成以上），也算见过 */
+/* 见过：得到过（见闻录）、正持有、做过、达到解锁条件，或方子的成品已见过 */
+/* 老存档的见闻录不全：做过产出它或用它的方子、斩过常掉它的妖兽（两成以上），也算见过 */
 function maiIt(id){if((S.meta.codex.items||{})[id]||(S.bank[id]||0)>0)return true;const k='i:'+id,sd=S.sd||{};
  if((MAI.i[k]||[]).some(e=>{const N=MAI.n[e.t];return (N.k==='a'&&(sd[N.x]||maiActLv(ALLACT[N.x])))||(N.k==='m'&&(S.kills[N.x]||0)>0&&(e.p||0)>=.2)}))return true;
  return (MAI.o[k]||[]).some(e=>{const N=MAI.n[e.t];return N.k==='a'&&sd[N.x]})}
-/* 配方已显示：等级够、境界开放、有器谱、魔道已入 */
+/* 方子已显示：等级够、境界开放、有器谱、魔道已入 */
 const maiActLv=a=>!(a.demon&&!S.demon)&&!(a.pu&&!has(a.pu))&&(a.sk==='cult'||gateOk(a.sk))&&L(a.sk)>=a.lv;
 function maiActSeen(a){if(S.sd&&S.sd[a.id])return true;if(a.demon&&!S.demon)return false;if(a.pu&&!has(a.pu))return false;
  if(a.sk!=='cult'&&!gateOk(a.sk))return false;if(L(a.sk)>=a.lv)return true;

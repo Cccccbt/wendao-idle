@@ -50,9 +50,9 @@ const gold=vCard('coin','#f2b632','库银',`<span${tipA(f.net<0?`照这样可维
  `每 60 秒结算一次，产出进储物袋，灵石进宗门库银。\n弟子干活上缴灵石，每人每次领 1 灵石俸禄；升级建筑先用库银。\n入：弟子上缴、城池赋税、声望香火、附庸上缴。出：俸禄。`);
 /* 供养 */
 const gl=gyLv(t),gy=S.bt>=2?vCard('pill','#e98aa8','供养',gl?`每小时 ${fmt(gyCost(gl))}`:'',
- `<select id="gySel" aria-label="供养档位">${GYN.map((n,i)=>`<option value="${i}" ${i===gl?'selected':''}>${n}${i?`（每小时 ${fmt(gyCost(i))}）`:''}</option>`).join('')}</select>${vChips([['body',`产出 ×${GYM[gl]}`,'弟子产出倍率',gl?'g':'dim','#e6c7a0'],['pan',`守宗 +${pct(GYD[gl])}`,'防守加成',gl?'g':'dim','#c890ff'],['gear',`代工 +${pct(GYE[gl])}`,'弟子代工效率',gl?'g':'dim','#9fb8b0']])}`,
- '供养弟子提高产出、守宗和代工效率。\n每次结算先扣库银，不够用你的灵石补，都不够自动降档。不供养时不耗灵石。')
- :vCard('pill','#e98aa8','供养','金丹起',`${vChips([['body','产出','金丹起可供养','dim','#e6c7a0'],['pan','守宗','','dim','#c890ff'],['gear','代工','','dim','#9fb8b0']])}`,'金丹起可供养弟子，提高产出、守宗和代工效率。','dim');
+ `<select id="gySel" aria-label="供养档位">${GYN.map((n,i)=>`<option value="${i}" ${i===gl?'selected':''}>${n}${i?`（每小时 ${fmt(gyCost(i))}）`:''}</option>`).join('')}</select>${vChips([['body',`产出 ×${GYM[gl]}`,'弟子产出倍率',gl?'g':'dim','#e6c7a0'],['pan',`守宗 +${pct(GYD[gl])}`,'防守加成',gl?'g':'dim','#c890ff'],['gear',`代劳 +${pct(GYE[gl])}`,'弟子代劳效率',gl?'g':'dim','#9fb8b0']])}`,
+ '供养弟子提高产出、守宗和代劳效率。\n每次结算先扣库银，不够用你的灵石补，都不够自动降档。不供养时不耗灵石。')
+ :vCard('pill','#e98aa8','供养','金丹起',`${vChips([['body','产出','金丹起可供养','dim','#e6c7a0'],['pan','守宗','','dim','#c890ff'],['gear','代劳','','dim','#9fb8b0']])}`,'金丹起可供养弟子，提高产出、守宗和代劳效率。','dim');
 /* 守山：外敌 + 被夺之宗来犯 */
 const left=20-t.tick%20,ep=Math.round(80*1.25**(t.ev+1)*(tSite(t)==='dao'?.8:1)),mp=townDef(t),I=S.ccInv,held=ccHeld();
 let cc='';if(held){if(I){const ip=ccInvPow(I.v),rem=I.at-S.time;cc=`<div class="vsep"></div><div class="vrow">${vRing(rem<=0?1:1-rem/86400,rem<=0?'临门':rem<3600?Math.ceil(rem/60)+'分':Math.round(rem/3600)+'时',`${SECTM[I.v].n}来犯${rem<=0?'：已兵临山门':`：${tFmt(rem)}后`}\n守不住：封存一份这家的传承，被劫两成库银。`,'#e2483a')}<div class="grow">${vVs(mp,ip,'防守',SECTM[I.v].n,`你握有 ${held} 份夺来的传承，来犯战力随之提高`)}</div></div>`}else cc=`<div class="vsep"></div>${vChips([['seal','暂无宗门来犯',`握有 ${held} 份夺来的传承`,'g','#8fe0b0']])}`}
@@ -72,9 +72,9 @@ if(f.g&&d.g<f.g)return `<div class="bld dim"${tipA(`每级：${f.d(1)}\n洞府�
 const top=l>=mx,ok=S.gold>=k.c&&k.it.every(([i,q])=>has(i,q));
 return `<div class="bld ${top?'max':''}"><div class="bhd"${tipA(`${f.n}\n现在：${l?f.d(l):'未建'}${top?`\n已到当前品阶上限 ${mx} 级`:`\n下一级：${f.d(l+1)}`}`)}>${icon(f.ic,'#7fd0b8')}<b>${f.n}</b><em>${l} / ${mx}</em></div>${vPips(l,mx,top?'var(--gold)':'var(--jade)')}<div class="fx">${l?f.d(l):'<span class="tool">未建</span>'}</div><div class="ft">${top?vChips([['seal','已到上限','洞府品阶提高后上限提高','y','#ffd76a']]):`<span class="vch ${S.gold>=k.c?'':'r'}">${icon('coin','#f2b632')}${fmt(k.c)}</span>${k.it.map(([i,q])=>`<span class="vch ${has(i,q)?'':'r'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)}${has(i,q)?'':ITEMS[i].n}×${q}</span>`).join('')}<button class="btn sm pri" data-dup="${f.id}" ${ok?'':'disabled'}>${l?'升级':'建造'}</button>`}</div></div>`}).join('')}</div>`}
 
-/* ---------- 秘境卡：天象、首通、宝箱、隐藏关、令符都改成带图标的标签，细节悬停看 ---------- */
+/* ---------- 秘境卡：天象、首破、宝箱、隐藏关、令符都改成带图标的标签，细节悬停看 ---------- */
 function dgChips(d){const lf='lf'+(d.req+1),n=S.bank[lf]||0,F=d.first.gf&&GFM[d.first.gf],got=S.dgc.firsts[d.id],hid=d.hidden&&L('shen')>=d.hidden.shen;
-return `<div class="dgc">${vChips(d.afx.map(x=>['',AFX[x].n,AFX[x].d,'y']))}<span class="vchips">${F?`<span class="vch ${got?'g':''}"${tipA(`首通得《${F.n}》${got?'（已得）':''}`)}>${icon('book','#c890ff')}首通${got?' ✓':''}</span>`:''}<span class="vch"${tipA(`宝箱：${fmt(d.gold[0])}–${fmt(d.gold[1])} 灵石`)}>${icon('coin','#f2b632')}${fmt(d.gold[0])}–${fmt(d.gold[1])}</span>${d.loot.map(l=>`<span class="dgl" data-tipk="item:${l[0]}">${icon(ITEMS[l[0]].ic,ITEMS[l[0]].c)}</span>`).join('')}</span><span class="vchips">${d.hidden?`<span class="vch ${hid?'g':'dim'}"${tipA(hid?'神识足以察觉此处的隐藏关卡':'碑文残缺，似乎还藏着什么……')}>${icon('eye',hid?'#c890ff':'#777')}${hid?'隐藏关':'？？？'}</span>`:''}<span class="vch ${n?'':'r'}" data-tipk="item:${lf}">${icon(ITEMS[lf].ic,ITEMS[lf].c)}${ITEMS[lf].n} ×${fmt(n)}</span></span></div>`}
+return `<div class="dgc">${vChips(d.afx.map(x=>['',AFX[x].n,AFX[x].d,'y']))}<span class="vchips">${F?`<span class="vch ${got?'g':''}"${tipA(`首破得《${F.n}》${got?'（已得）':''}`)}>${icon('book','#c890ff')}首破${got?' ✓':''}</span>`:''}<span class="vch"${tipA(`宝箱：${fmt(d.gold[0])}–${fmt(d.gold[1])} 灵石`)}>${icon('coin','#f2b632')}${fmt(d.gold[0])}–${fmt(d.gold[1])}</span>${d.loot.map(l=>`<span class="dgl" data-tipk="item:${l[0]}">${icon(ITEMS[l[0]].ic,ITEMS[l[0]].c)}</span>`).join('')}</span><span class="vchips">${d.hidden?`<span class="vch ${hid?'g':'dim'}"${tipA(hid?'神识足以察觉此处的隐藏关卡':'碑文残缺，似乎还藏着什么……')}>${icon('eye',hid?'#c890ff':'#777')}${hid?'隐藏关':'？？？'}</span>`:''}<span class="vch ${n?'':'r'}" data-tipk="item:${lf}">${icon(ITEMS[lf].ic,ITEMS[lf].c)}${ITEMS[lf].n} ×${fmt(n)}</span></span></div>`}
 
 /* ---------- 诸宗传承：顶部三张数值卡 ---------- */
 function ccTop(t){const n=ccSects().length,held=ccHeld(),own=hasTown()&&S.sect.own,I=S.ccInv;let inv;
@@ -100,7 +100,7 @@ if(m){const fs=S.fights.filter(f=>f.n===m.n),use=fs.length?fs:S.fights,t=use.len
  if(!t)return `<h4>正在斩${m.n}</h4><p class="tool">打完几只后这里会算出每小时收益。</p>`;
  const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2,dm=1+(B.drop||0);let cv=0;const rows=(m.drops||[]).map(([id,p,q])=>{const v=p*dm*q*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v:Math.round(v*10)/10,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${fmt(Math.round(v*cultVal(id)))}`:''}});
  return `<h4>正在斩${m.n}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'平均每场',v:`${t.toFixed(1)}<small> 秒</small>`,tip:`取最近 ${use.length} 场`})}${vTile({ic:'sword',c:'#ff9a7a',l:'只 / 小时',v:fmt(Math.round(kph))})}${vTile({ic:'coin',c:'#f2b632',l:'灵石 / 小时',v:ph(gold*kph)})}${cv?vTile({ic:'core',c:'#f2b632',l:'妖丹折修为',v:ph(cv),tip:'掉落的妖丹全部拿去炼化'}):''}</div>${vRates(rows,'掉落 · 每小时')}`}
-if(!a)return '<p class="tool">现在空闲。开始任意动作后，这里会算出它每小时的收益。</p>';
+if(!a)return '<p class="tool">现在待命。开始任意动作后，这里会算出它每小时的收益。</p>';
 const d=dur(a),n=3600/d,f=a.sk==='alch'?burnP(a):0,rows=[];let lim=Infinity;
 if(a.in)for(const k in a.in){const q=a.in[k]*n,hv=S.bank[k]||0;lim=Math.min(lim,hv/q);rows.push({h:itH(k),n:itN(k),v:-Math.round(q),tipk:'item:'+k,sub:`够 ${hrs2(hv/q)}`,bad:hv/q<1})}
 if(a.out)for(const k in a.out)rows.push({h:itH(k),n:itN(k),v:Math.round(a.out[k]*n*(1-f)*(1+(B['dbl_'+a.sk]||0))),tipk:'item:'+k,sub:f?`炸炉 ${pct(f)}`:''});

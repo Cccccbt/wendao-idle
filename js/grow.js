@@ -32,9 +32,9 @@ const tzOk=id=>!(S.bodies||[]).includes(id)&&houP(id)>=1&&tzCuiOk(id)&&gwCan(tzC
 const mutAll=()=>[...new Set([...Object.keys(S.mut||{}),...(S.meta.mutHad||[])])];
 const tzAll=()=>[...new Set([...(S.bodies||[]),...(S.body&&S.body!=='daoti'?[S.body]:[]),...(S.meta.bodyHad||[]).filter(x=>x!=='daoti')])];
 const hdCost=()=>({bt:4,items:{[GROW.hd.m]:GROW.hd.n,...Object.fromEntries(ELS.map(e=>[SUIOF[e],1]))}});
-const hdConds=()=>[[`五系灵根都提纯满（${ELS.filter(e=>S.root.includes(e)&&((S.rootP||{})[e]||0)>=3).length}/5）`,ELS.every(e=>S.root.includes(e)&&((S.rootP||{})[e]||0)>=3)],[`觉醒过三种异变，前世图鉴也算（${mutAll().length}/3）`,mutAll().length>=GROW.hd.mut]];
+const hdConds=()=>[[`五系灵根都提纯满（${ELS.filter(e=>S.root.includes(e)&&((S.rootP||{})[e]||0)>=3).length}/5）`,ELS.every(e=>S.root.includes(e)&&((S.rootP||{})[e]||0)>=3)],[`觉醒过三种异变，前世见闻录也算（${mutAll().length}/3）`,mutAll().length>=GROW.hd.mut]];
 const dtCost=()=>({bt:4,items:{[GROW.dt.m]:GROW.dt.n,[GROW.dt.by]:GROW.dt.byn}});
-const dtConds=()=>[[`五门根骨都淬骨满（${MENS.filter(m=>guHas(m)&&((S.guP||{})[m]||0)>=3).length}/5）`,MENS.every(m=>guHas(m)&&((S.guP||{})[m]||0)>=3)],[`炼成过三种特殊体质，前世图鉴也算（${tzAll().length}/3）`,tzAll().length>=GROW.dt.body]];
+const dtConds=()=>[[`五门根骨都淬骨满（${MENS.filter(m=>guHas(m)&&((S.guP||{})[m]||0)>=3).length}/5）`,MENS.every(m=>guHas(m)&&((S.guP||{})[m]||0)>=3)],[`炼成过三种特殊体质，前世见闻录也算（${tzAll().length}/3）`,tzAll().length>=GROW.dt.body]];
 
 /* 首领掉落保底：精魄首斩必掉、之后每五次必掉；灵髓每十次首领必掉 */
 function growPre(m){if(!m||!m.boss||m.cls!==3||m.war||m.jz||m.qy)return null;const jp=BOSSJP[m.id];return {jp,jp0:jp?gwHave(jp):0,sui0:Object.values(SUIOF).reduce((a,id)=>a+gwHave(id),0)}}
@@ -54,7 +54,7 @@ else if(k==='yijin'){const f=$('#gwYf')&&$('#gwYf').value,t=$('#gwYt')&&$('#gwYt
 else if(k==='tongmai'){const t=$('#gwTm')&&$('#gwTm').value;if(!MENS.includes(t)||guHas(t))return;c=tongmaiCost();if(!gwCan(c))return;gwPay(c);S.gu=MENS.filter(m=>guHas(m)||m===t);log(`打通${t}门经脉，根骨通${S.gu.length}门`,'good')}
 else if(k==='mut'){if(!mutOk(a))return;gwPay(mutCost(a));tryAwaken(a)}
 else if(k==='tz'){if(!tzOk(a))return;gwPay(tzCost(a));S.bodies=S.bodies||[];S.bodies.push(a);if(!body2On())S.body2=a;log(`炼成特殊体质「${TIZHIM[a].n}」：${tzD(a)}`,'good');if(!gains)FX.push({k:'insight',t:insT()})}
-else if(k==='hd'){if(S.hd||!hdConds().every(x=>x[1])||!gwCan(hdCost()))return;gwPay(hdCost());S.hd=true;S.root=[...ELS];log('五行归一，灵根化为混沌灵根！','good');modal(`<h3>混沌灵根</h3><p>五系灵根交融归一，化作混沌灵根：所有技能 +${pct(RB[1])}，五行伤害全部 +30%，渡劫雷威 -10%。</p>`)}
+else if(k==='hd'){if(S.hd||!hdConds().every(x=>x[1])||!gwCan(hdCost()))return;gwPay(hdCost());S.hd=true;S.root=[...ELS];log('五行归一，灵根化为混沌灵根！','good');modal(`<h3>混沌灵根</h3><p>五系灵根交融归一，化作混沌灵根：所有技艺 +${pct(RB[1])}，五行伤害全部 +30%，渡劫雷威 -10%。</p>`)}
 else if(k==='dt'){if(g.dt||!dtConds().every(x=>x[1])||!gwCan(dtCost()))return;gwPay(dtCost());g.dt=1;S.gu=[...MENS];log('肉身蜕变，炼成先天道体！','good');modal(`<h3>先天道体</h3><p>${TZB2.daoti.d}。</p>`)}
 else return;recalc();force=dirty=true;save()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gw]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();const inModal=!!b.closest('#modal');growAct(b.dataset.gw);if(inModal&&!$('#modal').hidden&&$('#mbody').querySelector('.gwroot'))growRootModal()},true);
