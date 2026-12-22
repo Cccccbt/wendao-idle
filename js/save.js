@@ -374,6 +374,7 @@ function svRestore(i){const bk=bakList(),b=i==='lost'?lostGet():bk[i];if(!b)retu
 /* 导入：先校验结构和版本，认不出的更高版本拒绝；通过后写入原样存档并刷新，由读档流程迁移和备份 */
 function svImport(txt){let o;try{o=JSON.parse(dec64(txt.trim()))}catch(e){modal('<h3>存档码无效</h3><p>解不开这段存档码，可能没复制完整。</p>');return}
  const bad=checkSave(o);if(bad){modal(`<h3>存档码无效</h3><p>存档里的${bad}。</p>`);return}
+ if(o.tst&&!TESTMODE){modal('<h3>不能导入</h3><p>这是测试模式改过的存档，只能在测试模式里读取。你的正式进度没有变化。</p>');return}
  const v=saveVer(o);if(vcmp(v,VERSION)>0){modal(`<h3>不能导入</h3><p>这份存档来自更新的版本 v${v}，当前页面是 v${VERSION}。请刷新页面换到新版本再导入。</p>`);return}
  modal(`<h3>读取这份存档？</h3><p>${o.daohao?`道号「${o.daohao}」，`:''}${REALMS[o.bt].n}，第 ${o.meta.lives||1} 世，存档版本 v${v}。当前进度会先另存为一份备份。</p>`,()=>{
   try{backupPush(JSON.stringify(S),VERSION,'导入前');localStorage.setItem(KEY,JSON.stringify(o));localStorage.removeItem(tmpKey())}catch(e){modal('<h3>导入失败</h3><p>浏览器存储写不进去。</p>');return}

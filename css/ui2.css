@@ -370,3 +370,13 @@ body.stcol #stage .qyi{top:3px}
 .qyb2{width:min(320px,100%);display:grid;gap:3px}.qyb2 small{color:var(--mut)}
 .egg{max-height:46vh;overflow-y:auto}.egg .btn svg{width:28px;height:28px;margin-right:6px}
 .qys .btn small{margin-left:5px}
+/* v0.127.0 测试模式面板 */
+.ttop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}.ttop .seg button{display:inline-flex;align-items:center;gap:5px}.ttop .seg .ic{width:16px;height:16px}
+.tgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:10px 0}.tbx2{display:flex;flex-direction:column;gap:8px;min-width:0}.tbx2 h3{display:flex;align-items:center;gap:7px;margin:0}.tbx2 h3 .ic{width:20px;height:20px}.tbx2 p{margin:0}#tpage .acts{flex-wrap:wrap;gap:6px;margin:0}
+#tpage label{display:inline-flex;align-items:center;gap:6px;font-size:14px}#tpage input{min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);padding:3px 8px;font:inherit}
+.tsk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:10px}#tpage .tsk label{display:flex}.tsk span{flex:1;white-space:nowrap}.tsk input{width:58px}.tsk .ic{width:20px;height:20px}
+.fig.tfil{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0}.tfil input[type=search]{flex:1 1 180px;max-width:280px}#tpage .dxt small{color:var(--mut);font-size:11px}.tsp svg{width:100%;height:100%}.tbx2 h3 .tsp{width:30px;height:30px}
+.trst{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}#tpage h4{margin:14px 0 8px}
+@media(max-width:760px){.tgr{grid-template-columns:1fr}.trst{grid-template-columns:repeat(4,1fr)}.tsk{grid-template-columns:1fr 1fr}#tpage .tsk label{gap:4px;font-size:13px}.tsk input{width:50px}}
+.tmaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 16px}.tmaps .dxg{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:760px){.tmaps{grid-template-columns:1fr}.fig.tfil input[type=search]{flex-basis:100%;max-width:none}}
