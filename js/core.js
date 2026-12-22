@@ -751,6 +751,9 @@ if(b.t>=(b.nc?M.every:M.first)&&C.frozen<=0&&C.stun<=0){b.nc++;b.cast={t:0,d:0};
 return false}
 const bsLv=id=>{const x=(S.bsm||{})[id]||0;let l=0;while(l<9&&x>=BSXP[l+1])l++;return l};
 /* 妖兽出手条推进速度：寒气减速、首领狂暴加速（界面插值也用它） */const monRate=m=>(1-wk('chill')*(C.chill||0))*(1-wk('shiheng')*wsOf('腿'))*(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage?1.3:1)*(C.thaw>0?.6:1);/* 水五件：解冻后出手慢一会儿 */
+/* 妖兽被控住（倒地、冰封、震魂）：出手条与蓄力条都停在原处；界面补帧用 monStep，和 combat 里的结算同一套 */
+const monHeld=()=>C.down>0||C.frozen>0||C.stun>0;
+const monStep=m=>monHeld()||(C.bm&&C.bm.cast)?0:monRate(m);
 const bsIv=b=>b.iv*(bsLv(b.id)>=3?.95:1);
 function bsGain(b){S.bsm=S.bsm||{};const l0=bsLv(b.id);S.bsm[b.id]=(S.bsm[b.id]||0)+mstM();const l=bsLv(b.id);if(l>l0){if(!gains&&l<9)log(`「${b.n}」熟稔到${LAYERN[l]}`,'');if(l>=9&&b.evo&&!S.bsl.includes(b.evo)){const a=BSM[b.evo];S.bsl.push(a.id);if(S.bs===b.id)S.bs=a.id;if(S.bs2===b.id&&!bsCost(a)&&!a.hpc)S.bs2=a.id;log(`基础战法「${b.n}」九层圆满，进阶为「${a.n}」！${a.d}`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()})}}}
 const bsHas=id=>id==='pugong'||(S.bsl||[]).includes(id);

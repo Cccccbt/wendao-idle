@@ -472,7 +472,7 @@ setA('ph','transform',`translate(${(200+(hp.x||0)).toFixed(1)} ${(176+(hp.y||0)+
 {const en=reduce?1:clamp((now-MVW.at)/280,0,1);setA('mh','transform',`translate(${(440+lunge(C.mAt,-1)+(MGH?0:knockX(now))).toFixed(1)} ${(176+Math.sin(t*2.4+1)*2).toFixed(1)})`);setA('mh','opacity',en.toFixed(2))}
 setA('pb','transform','translate(120 176)');partnerFrame(now,t,reduce);
 setA('phb','width',(80*clamp(S.hp/maxHp(),0,1)).toFixed(1));setA('pmb','width',(80*clamp(S.mp/maxMp(),0,1)).toFixed(1));setA('pzb','width',(80*clamp((C.zy||0)/zyMax(),0,1)).toFixed(1));
-setA('jqr','opacity',C.jq?(.18+.1*Math.sin(t*6)).toFixed(2):0);setA('jqr','r',C.jq?(40+Math.sin(t*3)*4).toFixed(1):40);setA('mhb','width',m?(80*clamp(C.mhp/m.hp,0,1)).toFixed(1):nx?80:0);const mtp=m?clamp(((C.mt||0)+(act&&!C.frozen&&!C.stun?(now-lastTickAt)/1000:0))/m.spd,0,1):0;setA('mtb','width',(80*mtp).toFixed(1));if(m&&m.boss&&!reduce)setA('bossv','opacity',(.75+.25*Math.sin(t*3)).toFixed(2));
-/* 怪物蓄力：出手前身后泛红 */setA('mglow','opacity',m&&!reduce&&mtp>.75?((mtp-.75)*1.6).toFixed(2):0)}
+setA('jqr','opacity',C.jq?(.18+.1*Math.sin(t*6)).toFixed(2):0);setA('jqr','r',C.jq?(40+Math.sin(t*3)*4).toFixed(1):40);setA('mhb','width',m?(80*clamp(C.mhp/m.hp,0,1)).toFixed(1):nx?80:0);const mtp=m?clamp(((C.mt||0)+(act?Math.min(.15,Math.max(0,(now-lastTickAt)/1000))*monStep(m):0))/m.spd,0,1):0;setA('mtb','width',(80*mtp).toFixed(1));setA('mtb','fill',m&&monHeld()?'#8fa6b2':'#ffb03a');if(m&&m.boss&&!reduce)setA('bossv','opacity',(.75+.25*Math.sin(t*3)).toFixed(2));
+/* 怪物蓄力：出手前身后泛红 */setA('mglow','opacity',m&&!reduce&&!monHeld()&&mtp>.75?((mtp-.75)*1.6).toFixed(2):0)}
 }
 requestAnimationFrame(frame);
