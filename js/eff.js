@@ -33,21 +33,23 @@ function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.
  return {m,kph,sec:t.sec,xpH:m.xp*kph,goldH:(m.gold[0]+m.gold[1])/2*kph,drops,pillH:t.ph,food,foodT:food&&t.ph>0?(S.bank[food]||0)/t.ph*3600:Infinity}}
 
 /* ---------- 浮层里的效率表（两列） ---------- */
-const effR=(k,v)=>`<span>${k}</span><b>${v}</b>`;
-function effTable(E,full){if(!E)return '';const r=[effR('每小时',`${effN(E.nH)} 次`)];
- if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE)),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':'')));
- if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次火候','1'),effR('每小时火候',effN(E.mH)));if(E.ml<30)r.push(effR(`火候 ${E.ml + 1} 档`,`还要 ${fmt(E.mNext)} 次`))}
- if(E.succ<1)r.push(effR('成功率',pct(E.succ)));
- const oi=Object.entries(E.out).filter(([,n])=>n>0);if(oi.length)r.push(...oi.map(([i,n])=>effR(`产 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`)));
- const ii=Object.entries(E.inp);if(ii.length)r.push(...ii.map(([i,n])=>effR(`耗 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`)));
- if(E.feeH)r.push(effR('耗灵石',`每小时 ${effN(E.feeH)}`));
- r.push(effR('剩余可做',isFinite(E.left)?`${fmt(E.left)} 次`:'不限'));if(isFinite(E.left))r.push(effR('材料可撑',effT(E.leftT)));
- if(!E.atCap){r.push(effR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`));if(full!==false)r.push(effR(E.a.sk==='cult'?'到大圆满':`到本境上限 ${E.toCap.cap}`,`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`))}else r.push(effR('等级','已到本境上限'));
+const effR=(k,v,ic)=>`<span>${ic||''}${k}</span><b>${v}</b>`;
+/* 效率表每行前的小图标：次数和经验用所属技艺的图标，火候用火焰，物品用物品图标 */
+const EFI={hr:k=>icon(SK[k].ic,SK[k].c),fire:()=>icon('flame','#ff9a3a'),ok:()=>icon('ding','#f2b632'),gem:()=>icon('gem','#7fe0c0'),bag:()=>icon('bag','#c9a26a'),up:()=>icon('star','#f2b632'),it:i=>icon(ITEMS[i].ic,ITEMS[i].c),sw:()=>icon('sword','#e0584a'),pill:()=>icon('pill','#f28aa0')};
+function effTable(E,full){if(!E)return '';const k=E.a.sk,H=EFI.hr(k),r=[effR('每小时',`${effN(E.nH)} 次`,H)];
+ if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE),H),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':''),H));
+ if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次火候','1',EFI.fire()),effR('每小时火候',effN(E.mH),EFI.fire()));if(E.ml<30)r.push(effR(`火候 ${E.ml + 1} 档`,`还要 ${fmt(E.mNext)} 次`,EFI.fire()))}
+ if(E.succ<1)r.push(effR('成功率',pct(E.succ),EFI.ok()));
+ const oi=Object.entries(E.out).filter(([,n])=>n>0);if(oi.length)r.push(...oi.map(([i,n])=>effR(`产 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
+ const ii=Object.entries(E.inp);if(ii.length)r.push(...ii.map(([i,n])=>effR(`耗 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
+ if(E.feeH)r.push(effR('耗灵石',`每小时 ${effN(E.feeH)}`,EFI.gem()));
+ r.push(effR('剩余可做',isFinite(E.left)?`${fmt(E.left)} 次`:'不限',EFI.bag()));if(isFinite(E.left))r.push(effR('材料可撑',effT(E.leftT),EFI.bag()));
+ if(!E.atCap){r.push(effR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`,EFI.up()));if(full!==false)r.push(effR(E.a.sk==='cult'?'到大圆满':`到本境上限 ${E.toCap.cap}`,`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`,EFI.up()))}else r.push(effR('等级','已到本境上限',EFI.up()));
  return `<div class="eff">${r.join('')}</div>`}
-function effMTable(X){if(!X)return '';if(X.need)return `<p class="ttp hint">再打 ${X.need} 只才有数据</p>`;
- const r=[effR('每小时',`${effN(X.kph)} 只`),effR('每只用时',X.sec.toFixed(1)+' 秒'),effR('每小时经验',effN(X.xpH)+'<small>（未计加成）</small>'),effR('每小时灵石',effN(X.goldH))];
- Object.entries(X.drops).forEach(([i,n])=>r.push(effR(`掉 ${ITEMS[i].n}`,`每小时 ${effN(n)}`)));
- if(X.pillH>0){r.push(effR('每小时耗丹',effN(X.pillH)));if(X.food)r.push(effR(`${ITEMS[X.food].n}可撑`,effT(X.foodT)))}
+function effMTable(X){if(!X)return '';if(X.need)return `<p class="ttp hint">再打 ${X.need} 只才有数据</p>`;const H=EFI.sw();
+ const r=[effR('每小时',`${effN(X.kph)} 只`,H),effR('每只用时',X.sec.toFixed(1)+' 秒',H),effR('每小时经验',effN(X.xpH)+'<small>（未计加成）</small>',H),effR('每小时灵石',effN(X.goldH),EFI.gem())];
+ Object.entries(X.drops).forEach(([i,n])=>r.push(effR(`掉 ${ITEMS[i].n}`,`每小时 ${effN(n)}`,EFI.it(i))));
+ if(X.pillH>0){r.push(effR('每小时耗丹',effN(X.pillH),EFI.pill()));if(X.food)r.push(effR(`${ITEMS[X.food].n}可撑`,effT(X.foodT),EFI.it(X.food)))}
  return `<div class="eff">${r.join('')}</div>`}
 
 /* ---------- 正在做的事：连续做了多久、多少次（只在内存里） ---------- */
@@ -55,9 +57,9 @@ let EFFRUN=null;const EFFLAST={};
 function effRunTick(){const a=S.act&&S.act.sk!=='combat'&&ALLACT[S.act.id];if(!a){EFFRUN=null;return}EFFLAST[a.sk]=a.id;
  if(!EFFRUN||EFFRUN.id!==a.id)EFFRUN={id:a.id,t0:S.time,m0:S.mast[a.id]||0}}
 function effHud(){const a=S.act&&S.act.sk!=='combat'&&ALLACT[S.act.id];if(!a)return '';effRunTick();const E=effA(a),open=!!S.meta.effOpen;
- let h=`<button class="effh" data-effh="1" aria-expanded="${open}">${open?'▾':'▸'} 每小时 ${effN(E.nH)} 次 · ${E.unit} ${effN(E.xpH)}</button>`;
+ let h=`<button class="effh" data-effh="1" aria-expanded="${open}">${open?'▾':'▸'} ${EFI.hr(a.sk)}每小时 ${effN(E.nH)} 次 · ${E.unit} ${effN(E.xpH)}</button>`;
  if(open){const R=EFFRUN,g=S.goal&&S.goal.id===a.id?goalProg(S.goal,true):null;
-  h+=`<div class="effx">${effTable(E)}<div class="eff">${effR('已连续',`${effT(S.time-R.t0)} · ${fmt((S.mast[a.id]||0)-R.m0)} 次`)}${g&&isFinite(g[2])?effR('距目标',effT(g[2])):''}</div></div>`}
+  h+=`<div class="effx">${effTable(E)}<div class="eff">${effR('已连续',`${effT(S.time-R.t0)} · ${fmt((S.mast[a.id]||0)-R.m0)} 次`,EFI.hr(a.sk))}${g&&isFinite(g[2])?effR('距目标',effT(g[2]),EFI.up()):''}</div></div>`}
  return h}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-effh]');if(!b)return;e.stopPropagation();S.meta.effOpen=!S.meta.effOpen;const x=document.getElementById('sbpe');if(x){x.innerHTML=effHud();x.dataset.h='';effFit(x,0)}});
 /* 展开的效率表：框往上长到场景画顶边，放不下再内部滚动；高度取整行，不出现半截行 */
@@ -74,10 +76,10 @@ function effItemRate(id){let use=0,gain=0;const jobs=[];const a=S.act&&S.act.sk!
  if(S.act&&S.act.sk==='combat'){const X=effM(S.act.id);if(X&&!X.need){if(X.drops[id])gain+=X.drops[id];if(X.food===id)use+=X.pillH}}
  return use||gain?{use,gain,net:gain-use}:null}
 function effItemTip(id){const r=effItemRate(id);if(!r)return '';const have=S.bank[id]||0;
- return `<div class="tts">效率</div>${tpR('按现在的进出',`每小时 ${r.net>=0?'+':'-'}${effN(Math.abs(r.net))}`)}${r.net<0?tpR('可用',effT(have/(-r.net)*3600)):''}`}
+ return `<div class="tts">效率</div><div class="eff e2">${effR('按现在的进出',`每小时 ${r.net>=0?'+':'-'}${effN(Math.abs(r.net))}`,EFI.it(id))}${r.net<0?effR('可用',effT(have/(-r.net)*3600),EFI.bag()):''}</div>`}
 
 /* ---------- 技艺页头的等级条悬停 ---------- */
 TIPS.lvl=k=>{const cur=S.act&&ALLACT[S.act.id]&&ALLACT[S.act.id].sk===k?ALLACT[S.act.id]:null,id=cur?cur.id:EFFLAST[k],a=id&&ALLACT[id];
  let h=tpH(`${SK[k].n} ${L(k)} 级`,k==='cult'?'':`本境上限 ${lvCap(k)}`);if(!a)return h+tpP(`还没在这里做过事，做起来后这里会算到下一级要多久`,'hint');
  const E=effA(a);h+=tpP(`${cur?'按正在做的':'按上一次在本页做的'}「${actName(a)}」估算`,'hint');
- if(E.atCap)return h+tpR('等级','已到本境上限');return h+tpR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`)+tpR(k==='cult'?'到大圆满':'到本境上限',`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`)};
+ if(E.atCap)return h+`<div class="eff e2">${effR('等级','已到本境上限',EFI.up())}</div>`;return h+`<div class="eff e2">${effR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`,EFI.up())}${effR(k==='cult'?'到大圆满':'到本境上限',`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`,EFI.up())}</div>`};
