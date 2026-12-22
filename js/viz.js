@@ -83,7 +83,7 @@ else if(!I||!held)inv=vTile({ic:'pan',c:'#c890ff',l:'来犯',v:'暂无',sub:`防
 else{const ep=ccInvPow(I.v),mp=townDef(t),rem=I.at-S.time;inv=`<div class="vt ${mp>=ep?'':'warn'}"${tipA(ccDefTxt(t))}>${vRing(rem<=0?1:1-rem/86400,rem<=0?'临门':rem<3600?Math.ceil(rem/60)+'分':Math.round(rem/3600)+'时','','#e2483a')}<span class="vtb"><small>${SECTM[I.v].n}来犯</small>${vVs(mp,ep,'防守','来犯')}</span></div>`}
 return `<div class="vtiles cct">${vTile({ic:'flag',c:'#e2483a',l:'已夺宗门',v:`${n}<small>/ ${CCMAX}</small>`,pips:[Math.min(n,CCMAX),CCMAX],bc:'#e2483a',tip:'一世最多夺五家，转世清空'})}${vTile({ic:'book',c:'#c890ff',l:'握有传承',v:`${held}<small> 份</small>`,tip:'每家三份：真传兵器谱、长老一招一方、宗主专属玩法'})}${inv}</div>`}
 /* 玩法说明：右上角一个小标签，悬停看全文 */
-const vInfo=s=>`<span class="vinfo"${tipA(s)}>？ 玩法</span>`;
+const vInfo=s=>`<span class="vinfo"${tipA(s)}>玩法</span>`;
 /* 把「a +1%，b +2%；开局 20 级」这类一句话拆成标签 */
 const vSplit=(txt,cls)=>`<span class="vchips">${String(txt||'').split(/[；;，]\s*/).filter(Boolean).map(t=>`<span class="vch ${cls||''}">${t}</span>`).join('')}</span>`;
 

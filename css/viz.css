@@ -77,8 +77,9 @@
 .dgl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--pan2)}.dgl .ic{width:18px;height:18px}
 .cct{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.cct .vt .vvs{margin:2px 0 0}.cct>.vt:last-child{grid-column:span 2}@media(max-width:700px){.cct>.vt:last-child{grid-column:1/-1}}
 .vinfo{align-self:flex-end;display:inline-flex;align-items:center;gap:3px;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut);cursor:help;margin-bottom:-4px}
+.vinfo::before{content:'';width:14px;height:14px;background:currentColor;-webkit-mask:var(--qmr) center/100% no-repeat;mask:var(--qmr) center/100% no-repeat}
 h4[data-tip],.vch2[data-tip]{cursor:help}
-h4[data-tip]::after,.vch2[data-tip]>b::after{content:'？';display:inline-grid;place-items:center;width:16px;height:16px;margin-left:6px;border-radius:50%;border:1px solid var(--line);font-size:10.5px;color:var(--mut);vertical-align:2px;font-family:system-ui,sans-serif}
+h4[data-tip]::after,.vch2[data-tip]>b::after{content:'';display:inline-block;width:17px;height:17px;margin-left:6px;background:var(--mut);-webkit-mask:var(--qmr) center/100% no-repeat;mask:var(--qmr) center/100% no-repeat;vertical-align:middle;position:relative;top:-1px}
 .fig h3 .vch{font-size:11.5px;padding:0 7px;vertical-align:2px;font-family:system-ui,sans-serif;font-weight:400}
 .fig>.vchips{margin:4px 0}
 /* 账簿进出条 */
