@@ -1748,9 +1748,9 @@ function goalProg(g,cur){if(g&&g.f){const m=MONM[g.id];if(!m)return [0,'',0];con
  if(g.type==='kill'){const dn=cur?Math.max(0,(S.kills[g.id]||0)-(g.k0||0)):0,mp=m.boss&&MAPS[mapOfMon(g.id)];if(mp&&cur&&!bossOk(mp)){const bc=bossC(mp);return [dn/g.v,`引首领 ${bc} / ${BOSSN} · 斩首领 ${dn} / ${g.v}`,(BOSSN-bc)*6+(g.v-dn)*(40+BOSSN*6)]}return [dn/g.v,`${m.boss?'斩首领 ':''}${dn} / ${g.v} ${m.boss?'次':'只'}`,(g.v-dn)*sec]}
  if(g.type==='have'){const have=S.bank[g.item]||0,dr=(m.drops||[]).find(x=>x[0]===g.item),per=dr?dr[1]*dr[2]*(1+(B.drop||0)):0;return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,per>0?Math.max(0,g.v-have)/per*sec:Infinity]}
  return [null,'不限',Infinity]}
-const a=ALLACT[g.id];if(!a)return [0,'',0];const d=dur(a),xpa=Math.max(1,xpGain(a));
+const a=ALLACT[g.id];if(!a)return [0,'',0];const E=typeof effA==='function'?effA(a):null,d=E?E.d:dur(a),xpa=Math.max(1,E?E.xpE:xpGain(a));
 if(!g||g.type==='none')return [null,'不限次数',Infinity];
-if(g.type==='have'){const have=S.bank[g.item]||0,q=(a.out&&a.out[g.item])||0;return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,q>0?Math.max(0,g.v-have)/q*d:Infinity]}
+if(g.type==='have'){const have=S.bank[g.item]||0,q=E?(E.out[g.item]||0):((a.out&&a.out[g.item])||0);return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,q>0?Math.max(0,g.v-have)/q*d:Infinity]}
 if(g.type==='n'){const dn=cur?(g.done||0):0;return [dn/g.v,`${dn} / ${g.v} 次`,(g.v-dn)*d]}
 if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=XPT[cap-1]||0,xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${cap} 级`,Math.max(0,tx-xp)/xpa*d]}
 if(g.type==='item'){const have=S.bank[g.item]||0,per=(a.in&&a.in[g.item])||1,b0=cur&&g.b0?g.b0:have;const p=b0<=g.v?1:(b0-have)/(b0-g.v);return [Math.max(0,Math.min(1,p)),`${ITEMS[g.item]?ITEMS[g.item].n:''} 剩 ${fmt(have)} → ${g.v}`,Math.max(0,have-g.v)/per*d]}

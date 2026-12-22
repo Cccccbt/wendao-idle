@@ -103,7 +103,7 @@ function maiBuild(){
  if(typeof TESTMODE!=='undefined'&&TESTMODE){const o=maiOrphans();console.log(`[脉络] ${Object.keys(MAI.n).length} 个节点，建图 ${MAI.ms.toFixed(1)} ms；无来源 ${o.noSrc.length}：${o.noSrc.join('、')}；无去处 ${o.noUse.length}：${o.noUse.join('、')}`)}}
 /* 补充表：[物品, 来源说明, 去处说明]；说明为空表示那一边已由数据表覆盖 */
 /* 代码里确实没有任何发放的物品（登记在此，自检不再报；待设计决定） */
-const MAINOSRC=['yanshou'];
+const MAINOSRC=[];
 const MAIX=[
  ['pu_tiangang','自建宗门打赢宗门战缴获',''],
  ['pu_renwang','集齐五柄合剑时悟出',''],
@@ -153,8 +153,10 @@ function maiNum(id){const N=MAI.n[id];
 /* 见过：得到过（图鉴）、正持有、做过、达到解锁条件，或配方的成品已见过 */
 /* 老存档的图鉴不全：做过产出它或用它的配方、斩过常掉它的妖兽（两成以上），也算见过 */
 function maiIt(id){if((S.meta.codex.items||{})[id]||(S.bank[id]||0)>0)return true;const k='i:'+id,sd=S.sd||{};
- if((MAI.i[k]||[]).some(e=>{const N=MAI.n[e.t];return (N.k==='a'&&sd[N.x])||(N.k==='m'&&(S.kills[N.x]||0)>0&&(e.p||0)>=.2)}))return true;
+ if((MAI.i[k]||[]).some(e=>{const N=MAI.n[e.t];return (N.k==='a'&&(sd[N.x]||maiActLv(ALLACT[N.x])))||(N.k==='m'&&(S.kills[N.x]||0)>0&&(e.p||0)>=.2)}))return true;
  return (MAI.o[k]||[]).some(e=>{const N=MAI.n[e.t];return N.k==='a'&&sd[N.x]})}
+/* 配方已显示：等级够、境界开放、有器谱、魔道已入 */
+const maiActLv=a=>!(a.demon&&!S.demon)&&!(a.pu&&!has(a.pu))&&(a.sk==='cult'||gateOk(a.sk))&&L(a.sk)>=a.lv;
 function maiActSeen(a){if(S.sd&&S.sd[a.id])return true;if(a.demon&&!S.demon)return false;if(a.pu&&!has(a.pu))return false;
  if(a.sk!=='cult'&&!gateOk(a.sk))return false;if(L(a.sk)>=a.lv)return true;
  const outs=Object.keys(a.out||{});if(outs.some(maiIt)||(a.gear&&S.meta.codex.items['g_'+a.gear]))return true;
@@ -172,48 +174,46 @@ function maiSrcRank(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];retu
 function maiMain(id){const p=MAI.i[id]||[];if(!p.length)return null;return p.map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiSrcRank(a)-maiSrcRank(b))[0]}
 /* 一个效果节点（叶子）或做完直接出效果的动作 */
 const maiDirect=id=>{const N=MAI.n[id];if(N.k==='e')return !N.nd;if(N.k!=='a'||MAI.o[id].length!==1)return false;const F=MAI.n[MAI.o[id][0].t];return F.k==='e'&&!F.nd};
-function maiUseRank(id){const N=MAI.n[id];if(N.k==='e')return 0;if(maiDirect(id))return 10+(N.k==='a'?ALLACT[N.x].lv/100:0);if(N.k==='a')return 100+ALLACT[N.x].lv;if(N.k==='s'&&N.grow)return 300;return 200}
+function maiUseRank(id){const N=MAI.n[id];if(N.k==='e')return 0;if(maiDirect(id))return 10+(N.k==='a'?ALLACT[N.x].lv/100:0);if(N.k==='a'){const a=ALLACT[N.x];return (a.pup||a.tool?400:100)+a.lv}if(N.k==='s'&&N.grow)return 300;return 200}
 function maiUses(id){return (MAI.o[id]||[]).map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiUseRank(a)-maiUseRank(b))}
 
-/* ---------- 悬停里的两行（来处、去处各两层） ---------- */
-const mB=(t,cls)=>`<b class="mai-n ${cls||''}">${t}</b>`;
-const mNm=id=>maiSeen(id)?mB(maiName(id)):mB('？？？','unk');
-/* 往下一层的简短说法：效果直接写数；动作写它出的东西或效果 */
-function maiNext(id,depth){const N=MAI.n[id];if(!maiSeen(id))return mB('？？？','unk');
- if(N.k==='e')return mB(maiName(id),'fx');
- const u=maiUses(id);if(!u.length)return mNm(id);
- if(N.k==='a'&&maiDirect(id))return maiNext(u[0],depth);
- return depth>0?maiNext(u[0],depth-1):mNm(u[0])}
-function maiDownLine(from,c){const N=MAI.n[c];
- if(N.k==='e')return `→ ${maiSeen(c)?mB(maiName(c),'fx'):mB('？？？','unk')}`;
- if(N.k==='a'){const a=ALLACT[N.x],outs=MAI.o[c].map(e=>e.t).filter(t=>MAI.n[t].k!=='e');
-  if(!outs.length){const fx=MAI.o[c][0];return `→ ${mNm(c)}${fx?` → ${maiSeen(c)?maiNext(fx.t,0):mB('？？？','unk')}`:''}`}
-  const y=outs[0],yu=maiUses(y);return `→ ${mNm(y)}<small>（${SK[a.sk].n}）</small>${yu.length?` → ${maiSeen(y)?maiNext(yu[0],0):mB('？？？','unk')}`:''}`}
- const u=maiUses(c).filter(t=>t!==from);return `→ ${mNm(c)}${u.length&&maiSeen(c)?` → ${maiNext(u[0],0)}`:''}`}
-function maiUpLine(id){const p=MAI.i[id]||[];if(!p.length)return '';const s=maiMain(id),N=MAI.n[s],more=p.length>1?`<small> 等 ${p.length} 处</small>`:'';
- if(!maiSeen(s))return `← ${mB('？？？','unk')}${more}`;
- if(N.k==='a'){const a=ALLACT[N.x],ins=MAI.i[s].filter(e=>MAI.n[e.t].k==='i'||MAI.n[e.t].k==='g');
-  return ins.length?`← ${mB(SK[a.sk].n)}：${ins.slice(0,3).map(e=>`${mNm(e.t)}${e.n>1?' ×'+e.n:''}`).join('、')}${ins.length>3?' 等':''}${more}`:`← ${mNm(s)}<small>（${SK[a.sk].n}）</small>${more}`}
- const up=maiMain(s);return `← ${mNm(s)}${up&&MAI.n[up].k!=='i'?'':up?` ← ${mNm(up)}`:''}${more}`}
-function maiTip(id,act,from){if(!MAI.ok)return '';let up='',down=[];
- if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k));
-  up=ins.slice(0,3).map(e=>{const s=maiMain(e.t);return `${mNm(e.t)}${s?' ← '+mNm(s):''}`}).join('；');
-  down=MAI.o[id].map(e=>e.t).map(t=>MAI.n[t].k==='e'?`→ ${maiSeen(t)?mB(maiName(t),'fx'):mB('？？？','unk')}`:`→ ${mNm(t)}${maiUses(t).length?` → ${maiSeen(t)?maiNext(maiUses(t)[0],0):mB('？？？','unk')}`:''}`)}
- else{up=maiUpLine(id);const U=maiUses(id),D=U.filter(maiDirect),P=U.filter(t=>!maiDirect(t)&&MAI.n[t].k==='a'),O=U.filter(t=>!D.includes(t)&&!P.includes(t)),pick=[];
+/* ---------- 悬停里的迷你脉络：带图标的小标签，来处在左、当前居中加亮、去处在右（规格 22 + 设计补充） ---------- */
+function maiChipIc(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return icon(SK[a.sk].ic,SK[a.sk].c)}if(N.k==='e')return icon(SK[N.sys]?SK[N.sys].ic:'lotus',maiCol(N.sys));return maiIc(id)}
+function maiChip(id,cls){const s=maiSeen(id),N=MAI.n[id],fx=N.k==='e',a=N.k==='a'&&!cls?ALLACT[N.x]:null,nm=a&&!a.n&&(a.out||a.gear)?SK[a.sk].n:maiName(id);return `<span class="mc ${s?'':'unk'} ${fx&&s?'fx':''} ${cls||''}" style="--sc:${maiCol(maiSys(id))}">${maiChipIc(id)}<b>${s?nm:'？？？'}</b></span>`}
+const mArr='<i class="ma">→</i>';
+/* 往下一层：动作直接出效果的跳到效果；出东西的跳到东西 */
+function maiStep(id){const N=MAI.n[id],u=MAI.o[id].map(e=>e.t);if(N.k==='a'){const outs=u.filter(t=>MAI.n[t].k!=='e');return outs.length?outs[0]:(u[0]||null)}return maiUses(id)[0]||null}
+/* 一条去处：c 是直接消耗/产出的节点，再往下走一层，末端写数 */
+function maiRow(c){const ch=[c];const n1=maiStep(c);if(n1){ch.push(n1);const N1=MAI.n[n1];if(N1.k!=='e'){const n2=maiStep(n1);if(n2&&MAI.n[n2].k==='e')ch.push(n2);else if(MAI.n[c].k==='a'&&n2)ch.push(n2)}}
+ return ch.slice(0,3).map(t=>maiChip(t)).join(mArr)}
+function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob?2:3;let L0=[],R=[],more=0;
+ if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t);L0=ins.slice(0,3).map(t=>{const s=maiMain(t);return (s&&!mob?maiChip(s)+mArr:'')+maiChip(t)});
+  const outs=MAI.o[id].map(e=>e.t);R=outs.slice(0,maxR).map(t=>MAI.n[t].k==='e'?maiChip(t):maiRow(t));more=Math.max(0,outs.length-maxR)}
+ else{const s=maiMain(id);if(s){const up=maiMain(s),ins=MAI.n[s].k==='a'?MAI.i[s].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t).filter(t=>t!==id):[];
+   L0=[(ins.length&&!mob?maiChip(ins[0])+mArr:up&&MAI.n[up].k!=='i'&&!mob?maiChip(up)+mArr:'')+maiChip(s)];const n=(MAI.i[id]||[]).length;if(n>1)L0.push(`<small>等 ${n} 处</small>`)}
+  const U=maiUses(id),D=U.filter(maiDirect),P=U.filter(t=>!maiDirect(t)&&MAI.n[t].k==='a'),O=U.filter(t=>!D.includes(t)&&!P.includes(t)),pick=[];
   [D[0],P[0],...D.slice(1),...P.slice(1),...O].forEach(t=>{if(t&&!pick.includes(t))pick.push(t)});
-  down=pick.slice(0,3).map(t=>maiDownLine(id,t));if(pick.length>3)down.push(`<small>另有 ${pick.length-3} 种用途</small>`)}
- if(!up&&!down.length)return '';
- return `<div class="tts">脉络</div><div class="mai-t">${up?`<p><span class="mk">来处</span><span>${up}</span></p>`:''}${down.length?`<p><span class="mk">去处</span><span>${down.join('<br>')}</span></p>`:''}</div><p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':(MOB.matches?'轻点':'点击')+'看完整脉络'}</p>`}
+  R=pick.slice(0,maxR).map(maiRow);more=Math.max(0,pick.length-maxR)}
+ if(!L0.length&&!R.length)return '';
+ return `<div class="tts">脉络</div><div class="mmini"><div class="mmL">${L0.length?L0.map(x=>`<div>${x}${mArr}</div>`).join(''):'<small>—</small>'}</div><div class="mmC">${maiChip(id,'ctr')}</div><div class="mmR">${R.map(x=>`<div>${mArr}${x}</div>`).join('')}${more?`<small>另有 ${more} 种${act?'产出':'用途'}</small>`:''}</div></div><p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':act?'点右上角「脉」看完整脉络':(mob?'轻点':'点击')+'看完整脉络'}</p>`}
 
 /* ---------- 完整脉络图（弹层） ---------- */
 let MAIV=null; /* {c, hist:[], ex:{}} */
 function maiOpen(id){if(!MAI.ok||!MAI.n[id])return;if(!maiSeen(id))return;MAIV={c:id,hist:[],ex:{},msg:''};maiDraw()}
+/* 一层里：先按与中心的关系排序（直接产出、主要用途在前），同一系统的动作有 3 个以上就合成一个「炼丹：N 种丹方」节点，点开再展开 */
+const MAIGN={alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'};
+function maiLayer(nx,dir,key){const rk=dir<0?maiSrcRank:maiUseRank;nx.sort((a,b)=>(maiSeen(b)-maiSeen(a))||rk(a)-rk(b));
+ const by={};nx.forEach(t=>{const N=MAI.n[t];if(N.k==='a'){const sk=ALLACT[N.x].sk;(by[sk]=by[sk]||[]).push(t)}});
+ const out=[],done={};nx.forEach(t=>{const N=MAI.n[t],sk=N.k==='a'?ALLACT[N.x].sk:null;
+  if(sk&&by[sk].length>=3&&!MAIV.ex[key+':'+sk]){if(!done[sk]){done[sk]=1;out.push({g:sk,ids:by[sk],key:key+':'+sk})}}else out.push(t)});
+ return out}
 function maiCols(c,dir,depth){const cols=[],seen=new Set([c]);let cur=[c];
- for(let d=0;d<depth;d++){const nx=[];cur.forEach(n=>{const E=dir<0?(MAI.i[n]||[]):(MAI.o[n]||[]);const L2=E.map(e=>e.t).sort(dir<0?(a,b)=>(maiSeen(b)-maiSeen(a))||maiSrcRank(a)-maiSrcRank(b):(a,b)=>(maiSeen(b)-maiSeen(a))||maiUseRank(a)-maiUseRank(b));L2.forEach(t=>{if(!seen.has(t)){seen.add(t);nx.push(t)}})});
-  if(!nx.length)break;cols.push(nx);cur=nx.slice(0,MAIV.ex[(dir<0?'l':'r')+d]?999:6)}
+ for(let d=0;d<depth;d++){const nx=[],key=(dir<0?'l':'r')+d;cur.forEach(n=>{const E=dir<0?(MAI.i[n]||[]):(MAI.o[n]||[]);E.forEach(e=>{if(!seen.has(e.t)){seen.add(e.t);nx.push(e.t)}})});
+  if(!nx.length)break;const L=maiLayer(nx,dir,key);cols.push(L);cur=L.slice(0,MAIV.ex[key]?999:6).filter(x=>typeof x==='string')}
  return cols}
 function maiBox(id,cls){const s=maiSeen(id),sys=maiSys(id);return `<button class="mnd ${s?'':'unk'} ${cls||''}" data-maic="${id}" style="--sc:${maiCol(sys)}"${tipA(s?maiSysN(sys):'尚未见过')}><i class="mst"></i><span class="mic">${maiIc(id)}</span><b>${s?maiName(id):'？？？'}</b>${s&&MAI.n[id].k!=='e'?`<small>${maiNum(id)}</small>`:''}</button>`}
-function maiColH(nodes,key){const lim=MAIV.ex[key]?999:6,sh=nodes.slice(0,lim);return `<div class="mcol" data-mk="${key}">${sh.map(n=>maiBox(n)).join('')}${nodes.length>lim?`<button class="mmore" data-maix="${key}">其余 ${nodes.length-lim} 项</button>`:''}</div>`}
+function maiGBox(G){const S0=SK[G.g],sn=G.ids.filter(maiSeen).length;return `<button class="mnd mgrp" data-maix="${G.key}" data-maig="${G.ids.join(',')}" style="--sc:${S0.c}"${tipA('点开展开这 '+G.ids.length+' 项'+(sn<G.ids.length?'（其中 '+(G.ids.length-sn)+' 项尚未见过）':''))}><i class="mst"></i><span class="mic">${icon(S0.ic,S0.c)}</span><b>${S0.n}：${G.ids.length} 种${MAIGN[G.g]||'做法'}</b><small>点开展开</small></button>`}
+function maiColH(nodes,key){const lim=MAIV.ex[key]?999:6,sh=nodes.slice(0,lim);return `<div class="mcol" data-mk="${key}">${sh.map(n=>typeof n==='string'?maiBox(n):maiGBox(n)).join('')}${nodes.length>lim?`<button class="mmore" data-maix="${key}">其余 ${nodes.length-lim} 项</button>`:''}</div>`}
 function maiDraw(){const V=MAIV;if(!V)return;const mob=MOB.matches,dp=mob?2:3,L0=maiCols(V.c,-1,dp),R0=maiCols(V.c,1,dp);
  const left=L0.map((c,i)=>maiColH(c,'l'+i)).reverse().join(''),right=R0.map((c,i)=>maiColH(c,'r'+i)).join('');
  let o=document.getElementById('maio');if(!o){o=document.createElement('div');o.id='maio';document.body.appendChild(o);
@@ -227,16 +227,16 @@ function maiDraw(){const V=MAIV;if(!V)return;const mob=MOB.matches,dp=mob?2:3,L0
  requestAnimationFrame(maiLines)}
 function maiLines(){const o=document.getElementById('maio');if(!o||o.hidden)return;const g=o.querySelector('.mgr'),svg=o.querySelector('.mln');if(!g||!svg)return;
  const R=g.getBoundingClientRect(),v=o.querySelector('.mpan').classList.contains('v');svg.setAttribute('width',g.scrollWidth);svg.setAttribute('height',g.scrollHeight);
- const pos={};g.querySelectorAll('[data-maic]').forEach(b=>{const r=b.getBoundingClientRect();pos[b.dataset.maic]={x:r.left-R.left+g.scrollLeft,y:r.top-R.top+g.scrollTop,w:r.width,h:r.height,col:b.closest('.mcol')}});
- const cols=[...g.querySelectorAll('.mcol')],ci=el=>cols.indexOf(el);let p='';
- for(const a in pos)(MAI.o[a]||[]).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;
+ const pos={},P=b=>{const r=b.getBoundingClientRect();return {x:r.left-R.left+g.scrollLeft,y:r.top-R.top+g.scrollTop,w:r.width,h:r.height,col:b.closest('.mcol')}};g.querySelectorAll('[data-maic]').forEach(b=>{pos[b.dataset.maic]=P(b)});g.querySelectorAll('[data-maig]').forEach(b=>{const q=P(b);b.dataset.maig.split(',').forEach(t=>{if(!pos[t])pos[t]=q})});
+ const cols=[...g.querySelectorAll('.mcol')],ci=el=>cols.indexOf(el),seenP=new Set();let p='';
+ for(const a in pos)(MAI.o[a]||[]).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;const kk=A.x+','+A.y+'>'+B.x+','+B.y;if(seenP.has(kk))return;seenP.add(kk);
   if(v){const x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y,m=(y1+y2)/2;p+=`<path d="M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}"/>`}
   else{const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2,m=(x1+x2)/2;p+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`}});
  svg.innerHTML=p}
 function maiClose(){MAIV=null;const o=document.getElementById('maio');if(o){o.hidden=true;o.innerHTML=''}}
 /* 点物品（非按钮的物品标签）打开；按钮类的物品格（储物袋）在详情里有入口；动作卡片右上角的「脉」 */
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const m=t.closest('[data-mai]');if(m){e.preventDefault();e.stopPropagation();closeModalIf();maiOpen(m.dataset.mai);return}
- const it=t.closest('[data-tipk^="item:"]');if(!it||it.closest('#maio'))return;if(it.matches('button,a,[data-sel],[data-repair]'))return;e.preventDefault();e.stopPropagation();maiOpen('i:'+it.dataset.tipk.slice(5))},true);
+ const it=t.closest('[data-tipk^="item:"]');if(!it||it.closest('#maio'))return;if(it.matches('button,a,[data-sel],[data-repair]'))return;{const c=t.closest('button,a,input,select,label');if(c&&it.contains(c))return}e.preventDefault();e.stopPropagation();maiOpen('i:'+it.dataset.tipk.slice(5))},true);
 function closeModalIf(){const m=document.getElementById('modal');if(m&&!m.hidden)m.hidden=true}
 
 /* ===================== 先尝后造：样品 =====================
