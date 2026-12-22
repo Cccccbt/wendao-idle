@@ -70,3 +70,4 @@
 .card .meta .ph{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 手机：场景状态框只留效率一行（进度条本来就收起），展开后向上盖住场景画 */
 @media(max-width:760px){body #stage .sbl .sbp:not([hidden]){display:flex}body #stage .sbl .sbp>:not(.sbpe){display:none}body #stage .sbl .sbp{border-top:0;padding-top:0}body #stage .sbl:has(.sbpe .effx){max-width:none!important;width:auto;flex:1}.sbpe .effx .eff{grid-template-columns:auto 1fr auto 1fr;font-size:11px}}
+#tip .eff>span,.sbpe .eff>span{display:flex;align-items:center;gap:4px;white-space:nowrap}#tip .eff>span svg,#stage .sbpe .eff>span svg,#stage .sbpe .effh svg{width:16px;height:16px;flex:0 0 auto;position:static}#stage .sbpe .effh svg{vertical-align:-3px;margin-right:3px;display:inline-block}#tip .eff.e2{grid-template-columns:auto 1fr}
