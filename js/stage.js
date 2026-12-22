@@ -451,12 +451,12 @@ else if(stScene==='dong'){setA('aura','r',(40+8*Math.sin(t*1.5)).toFixed(1));for
 else if(stScene==='combat'){
 const m=act&&act.sk==='combat'?C.mon:null;
 /* 妖兽出场和倒下的画面。伤害在出手那一刻就结算，招式要飞一会儿才打到，所以：
-   死掉的那只留在 #mg 里等最后一击打到（C.land）再倒；下一只趁刷怪空档先走进来，能挨打时已经站好 */
-const nx=!m&&act&&act.sk==='combat'&&!reduce&&!(C.heal>0)&&C.resp<=.4?curMon():null,vm=m||nx,mgE=document.getElementById('mg'),mb=x=>`<g transform="translate(-58 -116) scale(1.8)">${sprBody(x)}</g>`;
-if(C.shown&&!m&&!reduce&&act&&act.sk==='combat'&&mgE){MGH={m:C.shown,at:clamp(C.land||0,now,now+420)};mgE.innerHTML=mb(C.shown)}C.shown=m;
+   死掉的那只留在 #mg 里等最后一击打到（C.land）再倒；倒完空一小会儿，下一只才原地浮现，能挨打时已经站好 */
+const nx=!m&&act&&act.sk==='combat'&&!reduce&&!(C.heal>0)&&C.resp<=.35?curMon():null,vm=m||nx,mgE=document.getElementById('mg'),mb=x=>`<g transform="translate(-58 -116) scale(1.8)">${sprBody(x)}</g>`;
+if(C.shown&&!m&&!reduce&&act&&act.sk==='combat'&&mgE){MGH={m:C.shown,at:clamp(C.land||0,now,now+360)};mgE.innerHTML=mb(C.shown)}C.shown=m;
 if(vm!==MVW.m){MVW.at=m&&MVW.m===undefined?0:now;/* 换页重画时已经在打的那只不用再走一遍出场 */MVW.m=vm;const g=document.getElementById('mh');if(g)g.innerHTML=vm?mb(vm):'';setA('bossv','opacity',vm&&vm.boss?1:0)}
 if(MGH&&(!mgE||!mgE.firstChild))MGH=null;
-if(MGH){const d=(now-MGH.at)/260;if(d>=0&&!MGH.dn){MGH.dn=1;burst(440,130,'#fff',14);spawnText(440,100,'斩','#ffe07a')}if(d>=1){mgE.innerHTML='';MGH=null}else{const q=Math.max(0,d);mgE.setAttribute('transform',`translate(${(440+knockX(now)-22*q).toFixed(1)} 176) rotate(${(-24*q).toFixed(1)}) scale(1 ${(1-.35*q).toFixed(3)})`);mgE.setAttribute('opacity',(1-q*q).toFixed(2))}}
+if(MGH){const d=(now-MGH.at)/220;if(d>=0&&!MGH.dn){MGH.dn=1;burst(440,130,'#fff',14);spawnText(440,100,'斩','#ffe07a')}if(d>=1){mgE.innerHTML='';MGH=null}else{const q=Math.max(0,d);mgE.setAttribute('transform',`translate(${(440+knockX(now)-22*q).toFixed(1)} 176) rotate(${(-24*q).toFixed(1)}) scale(1 ${(1-.35*q).toFixed(3)})`);mgE.setAttribute('opacity',(1-q*q).toFixed(2))}}
 {const nm=document.getElementById('mnm'),w=vm||(MGH&&MGH.m),tx=w?(w.boss?'首领 · ':'')+w.n:'';if(nm&&nm.textContent!==tx)nm.textContent=tx}
 setA('portal','opacity',S.dgRun&&!m?(.6+.3*Math.sin(t*6)).toFixed(2):0);setA('portal','transform',`translate(440 130) rotate(${(t*30)%360})`);
 if(S.dgRun&&S.dgRun.i!==dgI){dgI=S.dgRun.i;if(!reduce){spawnText(320,40,`第 ${dgI+1} 关`,(DGBG[S.dgRun.id]||DGBG.luoxia)[2]);burst(440,130,(DGBG[S.dgRun.id]||DGBG.luoxia)[2],16)}const cp=st.querySelector('.cap');if(cp)cp.textContent=`正在 · ${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${dgI+1} 关`}
@@ -465,7 +465,7 @@ for(let i=0;i<26;i++)setA('cw'+i,'cy',(150+(i%3)*5-Math.abs(Math.sin(t*5+i))*3).
 panSync(st,now);const fbs=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time),fws=S.pups.filter(p=>p.kind==='war'&&p.fight),fk=fbs.map(b=>b.u+':'+b.tier).join()+'|'+fws.map(p=>p.u).join()+'|'+stLeft;if(fk!==C.shownB){C.shownB=fk;const g=document.getElementById('pb');if(g)g.innerHTML=partnerSvg(fbs,fws)}
 const hp=(reduce?null:heroPose(now))||{},lunge=(at,dir)=>{const d=now-at;return d<320&&!reduce?Math.sin(Math.PI*d/320)*70*dir:0};
 setA('ph','transform',`translate(${(200+(hp.x||0)).toFixed(1)} ${(176+(hp.y||0)+Math.sin(t*2)*1.5).toFixed(1)}) rotate(${(hp.r||0).toFixed(1)}) scale(${((hp.sx||1)*(hp.fx||1)).toFixed(3)} ${(hp.sy||1).toFixed(3)})`);setA('ph','opacity',hp.op==null?1:clamp(hp.op,0,1).toFixed(2));/* 境界异象跟着走，不跟着翻身 */setA('pj','transform',`translate(${(200+(hp.x||0)).toFixed(1)} ${(176+(hp.y||0)*.4+Math.sin(t*2)*1.5).toFixed(1)})`);setA('pj','opacity',hp.op==null?1:clamp(hp.op,0,1).toFixed(2));setA('pw','transform',`translate(6 -40) rotate(${(-35+(hp.w||0)).toFixed(1)})`);
-{const en=reduce?1:clamp((now-MVW.at)/280,0,1),e3=1-Math.pow(1-en,3);setA('mh','transform',`translate(${(440+96*(1-e3)+lunge(C.mAt,-1)+(MGH?0:knockX(now))).toFixed(1)} ${(176+Math.sin(t*2.4+1)*2).toFixed(1)})`);setA('mh','opacity',Math.min(1,en*1.6).toFixed(2))}
+{const en=reduce?1:clamp((now-MVW.at)/280,0,1);setA('mh','transform',`translate(${(440+lunge(C.mAt,-1)+(MGH?0:knockX(now))).toFixed(1)} ${(176+Math.sin(t*2.4+1)*2).toFixed(1)})`);setA('mh','opacity',en.toFixed(2))}
 setA('pb','transform','translate(120 176)');partnerFrame(now,t,reduce);
 setA('phb','width',(80*clamp(S.hp/maxHp(),0,1)).toFixed(1));setA('pmb','width',(80*clamp(S.mp/maxMp(),0,1)).toFixed(1));setA('pzb','width',(80*clamp((C.zy||0)/zyMax(),0,1)).toFixed(1));
 setA('jqr','opacity',C.jq?(.18+.1*Math.sin(t*6)).toFixed(2):0);setA('jqr','r',C.jq?(40+Math.sin(t*3)*4).toFixed(1):40);setA('mhb','width',m?(80*clamp(C.mhp/m.hp,0,1)).toFixed(1):nx?80:0);const mtp=m?clamp(((C.mt||0)+(act&&!C.frozen&&!C.stun?(now-lastTickAt)/1000:0))/m.spd,0,1):0;setA('mtb','width',(80*mtp).toFixed(1));if(m&&m.boss&&!reduce)setA('bossv','opacity',(.75+.25*Math.sin(t*3)).toFixed(2));
