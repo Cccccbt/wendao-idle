@@ -178,9 +178,17 @@ const maiDirect=id=>{const N=MAI.n[id];if(N.k==='e')return !N.nd;if(N.k!=='a'||M
 function maiUseRank(id){const N=MAI.n[id];if(N.k==='e')return 0;if(maiDirect(id))return 10+(N.k==='a'?ALLACT[N.x].lv/100:0);if(N.k==='a'){const a=ALLACT[N.x];return (a.pup||a.tool?400:100)+a.lv}if(N.k==='s'&&N.grow)return 300;return 200}
 function maiUses(id){return (MAI.o[id]||[]).map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiUseRank(a)-maiUseRank(b))}
 
+/* ---------- 物品还是动作（v0.128.0）：方框是物品，圆头条是动作（圆章写做什么），点线框是效果 ---------- */
+const MAIVB={cult:'修',ti:'炼',fa:'炼',shen:'悟',herb:'采',wood:'伐',mine:'掘',farm:'种',alch:'炼',forge:'锻',fu:'画',zhen:'布',kui:'造',yushou:'养'},
+ MAIVS={shop:'买',vault:'换',jx:'祭',mk:'铭',trib:'渡',dong:'建',town:'建',dz:'斩'};
+const maiKind=id=>{const k=MAI.n[id].k;return k==='i'||k==='g'?'i':k==='e'?'e':'a'};
+function maiVb(id){const N=MAI.n[id];if(N.k==='a')return MAIVB[ALLACT[N.x].sk]||'做';if(N.k!=='s')return {m:'斩',y:'斩',d:'闯',c:'种',b:'养',q:'缘'}[N.k]||'做';
+ const s=N.id.slice(2);return MAIVS[s]||(/^gw:/.test(s)?'培':/^luck:/.test(s)?'得':/^x:sv/.test(s)?'换':/^x:cc/.test(s)?'战':/^x:zzb/.test(s)?'建':/^zb:/.test(s)?'制':/^x:use/.test(s)?'用':'得')}
+const maiVbH=v=>`<i class="mvb" data-v="${v}" aria-hidden="true"></i>`;
+const MAILEG='<span class="mleg"><span><i></i>物品</span><span><i class="a"></i>动作</span><span><i class="e"></i>效果</span></span>';
 /* ---------- 悬停里的迷你脉络：带图标的小标签，来处在左、当前居中加亮、去处在右（规格 22 + 设计补充） ---------- */
 function maiChipIc(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return icon(SK[a.sk].ic,SK[a.sk].c)}if(N.k==='e')return icon(SK[N.sys]?SK[N.sys].ic:'lotus',maiCol(N.sys));return maiIc(id)}
-function maiChip(id,cls){const s=maiSeen(id),N=MAI.n[id],fx=N.k==='e',a=N.k==='a'&&!cls?ALLACT[N.x]:null,nm=a&&!a.n&&(a.out||a.gear)?SK[a.sk].n:maiName(id);return `<span class="mc ${s?'':'unk'} ${fx&&s?'fx':''} ${cls||''}" style="--sc:${maiCol(maiSys(id))}">${maiChipIc(id)}<b>${s?nm:'？？？'}</b></span>`}
+function maiChip(id,cls){const s=maiSeen(id),N=MAI.n[id],fx=N.k==='e',a=N.k==='a'&&!cls?ALLACT[N.x]:null,nm=a&&!a.n&&(a.out||a.gear)?SK[a.sk].n:maiName(id);return `<span class="mc k${maiKind(id)} ${s?'':'unk'} ${fx&&s?'fx':''} ${cls||''}" style="--sc:${maiCol(maiSys(id))}">${maiKind(id)==='a'?maiVbH(s?maiVb(id):'？'):maiChipIc(id)}<b>${s?nm:'？？？'}</b></span>`}
 /* 往下一层：动作直接出效果的跳到效果；出东西的跳到东西 */
 function maiStep(id){const N=MAI.n[id],u=MAI.o[id].map(e=>e.t);if(N.k==='a'){const outs=u.filter(t=>MAI.n[t].k!=='e');return outs.length?outs[0]:(u[0]||null)}return maiUses(id)[0]||null}
 /* 一条去处：c 是直接消耗/产出的节点，再往下走一层，末端写数 */
@@ -208,7 +216,7 @@ function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob
  const ks=Object.keys(cols).map(Number).sort((x,y)=>x-y);
  const body=ks.map(c=>`<div class="mmk">${cols[c].map((t,i)=>`<span data-mk="${c}:${i}">${maiChip(t,c===0?'ctr':'')}</span>`).join('')}</div>`).join('');
  const note=[moreL?`来处另有 ${moreL} 处`:'',moreR?`另有 ${moreR} 种${act?'产出':'用途'}`:''].filter(Boolean).join(' · ');
- return `<div class="tts">脉络</div><div class="mm2 ${mob?'v':'h'}" data-e="${E.join('|')}"><svg class="mml"></svg>${body}</div>${note?`<small class="mmn">${note}</small>`:''}<p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':from==='btn'?'点开看完整脉络':act?`点右下角 ${maiGlyph()} 看完整脉络`:(mob?'轻点':'点击')+'看完整脉络'}</p>`}
+ return `<div class="tts">脉络</div><div class="mm2 ${mob?'v':'h'}" data-e="${E.join('|')}"><svg class="mml"></svg>${body}</div>${MAILEG}${note?`<small class="mmn">${note}</small>`:''}<p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':from==='btn'?'点开看完整脉络':act?`点右下角 ${maiGlyph()} 看完整脉络`:(mob?'轻点':'点击')+'看完整脉络'}</p>`}
 /* 分道连线：同一间隔里每个来源走自己的线道、颜色各不相同；同一节点的多条线出入点按对端位置错开。E 的每项 {A,B,g}，A/B 带 k x y w h c */
 const MAIPAL=['#7fd0b8','#f2b632','#c890ff','#ff7a3a','#6fb6ff','#f28aa0','#b5e06a','#e0c08a'];
 function maiPaths(E,v){const ax=v?'x':'y',len=v?'w':'h',ctr=q=>q[ax]+q[len]/2,outs={},ins={},gap={},lane={};
@@ -241,8 +249,8 @@ function maiCols(c,dir,depth){const cols=[],seen=new Set([c]);let cur=[c];
  for(let d=0;d<depth;d++){const nx=[],key=(dir<0?'l':'r')+d;cur.forEach(n=>{const E=dir<0?(MAI.i[n]||[]):(MAI.o[n]||[]);E.forEach(e=>{if(!seen.has(e.t)){seen.add(e.t);nx.push(e.t)}})});
   if(!nx.length)break;const L=maiLayer(nx,dir,key);cols.push(L);cur=L.slice(0,MAIV.ex[key]?999:6).filter(x=>typeof x==='string')}
  return cols}
-function maiBox(id,cls){const s=maiSeen(id),sys=maiSys(id);return `<button class="mnd ${s?'':'unk'} ${cls||''}" data-maic="${id}" style="--sc:${maiCol(sys)}"${tipA(s?maiSysN(sys):'尚未见过')}><i class="mst"></i><span class="mic">${maiIc(id)}</span><b>${s?maiName(id):'？？？'}</b>${s&&MAI.n[id].k!=='e'?`<small>${maiNum(id)}</small>`:''}</button>`}
-function maiGBox(G){const S0=SK[G.g],sn=G.ids.filter(maiSeen).length;return `<button class="mnd mgrp" data-maix="${G.key}" data-maig="${G.ids.join(',')}" style="--sc:${S0.c}"${tipA('点开展开这 '+G.ids.length+' 项'+(sn<G.ids.length?'（其中 '+(G.ids.length-sn)+' 项尚未见过）':''))}><i class="mst"></i><span class="mic">${icon(S0.ic,S0.c)}</span><b>${S0.n}：${G.ids.length} 种${MAIGN[G.g]||'做法'}</b><small>点开展开</small></button>`}
+function maiBox(id,cls){const s=maiSeen(id),sys=maiSys(id);return `<button class="mnd k${maiKind(id)} ${s?'':'unk'} ${cls||''}" data-maic="${id}" style="--sc:${maiCol(sys)}"${tipA(s?maiSysN(sys):'尚未见过')}><i class="mst"></i>${maiKind(id)==='a'?maiVbH(s?maiVb(id):'？'):`<span class="mic">${maiIc(id)}</span>`}<b>${s?maiName(id):'？？？'}</b>${s&&MAI.n[id].k!=='e'?`<small>${maiNum(id)}</small>`:''}</button>`}
+function maiGBox(G){const S0=SK[G.g],sn=G.ids.filter(maiSeen).length;return `<button class="mnd ka mgrp" data-maix="${G.key}" data-maig="${G.ids.join(',')}" style="--sc:${S0.c}"${tipA('点开展开这 '+G.ids.length+' 项'+(sn<G.ids.length?'（其中 '+(G.ids.length-sn)+' 项尚未见过）':''))}><i class="mst"></i>${maiVbH(MAIVB[G.g]||'做')}<b>${S0.n}：${G.ids.length} 种${MAIGN[G.g]||'做法'}</b><small>点开展开</small></button>`}
 function maiColH(nodes,key){const lim=MAIV.ex[key]?999:6,sh=nodes.slice(0,lim);return `<div class="mcol" data-mk="${key}">${sh.map(n=>typeof n==='string'?maiBox(n):maiGBox(n)).join('')}${nodes.length>lim?`<button class="mmore" data-maix="${key}">其余 ${nodes.length-lim} 项</button>`:''}</div>`}
 function maiDraw(){const V=MAIV;if(!V)return;const mob=MOB.matches,dp=mob?2:3,L0=maiCols(V.c,-1,dp),R0=maiCols(V.c,1,dp);
  const left=L0.map((c,i)=>maiColH(c,'l'+i)).reverse().join(''),right=R0.map((c,i)=>maiColH(c,'r'+i)).join('');
@@ -252,7 +260,7 @@ function maiDraw(){const V=MAIV;if(!V)return;const mob=MOB.matches,dp=mob?2:3,L0
   addEventListener('keydown',e=>{if(e.key==='Escape'&&MAIV)maiClose()});addEventListener('resize',()=>{if(MAIV)maiLines()})}
  o.hidden=false;
  o.innerHTML=`<div class="mpan ${mob?'v':''}"><div class="mhd"><button class="btn sm" data-maib="1" ${V.hist.length?'':'disabled'}>← 返回上一个</button><b>脉络 · ${maiName(V.c)}</b><span class="mmsg">${V.msg||''}</span><button class="x" data-maiq="1" aria-label="关闭">${crossI}</button></div>
- <div class="mlab"><span>${mob?'↑ 来处':'← 来处'}</span><span>${mob?'↓ 去处':'去处 →'}</span></div>
+ <div class="mlab"><span>${mob?'↑ 来处':'← 来处'}</span>${MAILEG}<span>${mob?'↓ 去处':'去处 →'}</span></div>
  <div class="mgr"><svg class="mln"></svg>${left||'<div class="mcol mnone"><span class="tool">没有来处</span></div>'}<div class="mcol mctr">${maiBox(V.c,'ctr')}</div>${right||'<div class="mcol mnone"><span class="tool">没有去处</span></div>'}</div></div>`;
  requestAnimationFrame(maiLines)}
 /* 连线：每条线从源节点右边、目标节点左边按上下顺序错开出入点（不再挤在同一点），颜色随来源系统；悬停节点时只亮和它相连的线 */
