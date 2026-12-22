@@ -82,28 +82,6 @@ rival:`<path d="M18 62c0-16 6-24 14-24s14 8 14 24z" fill="${c1}"/><circle cx="32
 };
 return (S[m.sp]||S.ape)+(m.boss?`<path d="M22 1l3 7 7-6 7 6 3-7v10H22z" fill="#f2b632" stroke="#8a5a00" stroke-width="1"/>`:'');
 }
-/* 灵兽按阶位变样子：凡兽小而朴素，灵兽额生青玉，妖兽披蓝焰鬃，圣兽紫环双翼，神兽金冠金翼放光。
-   都画在 64×64 里；配饰颜色按阶位，本体颜色逐阶向阶位色靠，认得出是哪种妖兽。box=1 时（卡片、列表）本体收小给配饰留位 */
-const BTC=['#9fb0a8','#5fe0b8','#6fa8ff','#c07cff','#ffc93a'];
-const cMix=(a,b,k)=>{const h=x=>{x=x.replace('#','');if(x.length<6)x=[...x.slice(0,3)].map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(x.substr(i,2),16))},A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
-const BWING=(c,d)=>`<path d="M20 40C10 40 2 32 0 16c6 5 9 5 11 4-3-4-4-8-3-13 5 9 12 12 15 21z" fill="${c}"/><path d="M19 38C12 36 6 30 4 22M20 34C14 28 11 20 10 14" stroke="${d}" stroke-width="1.5" fill="none"/>`;
-const BMIR=x=>x+`<g transform="translate(64 0) scale(-1 1)">${x}</g>`;
-/* 头顶位置：额饰和金冠戴在这里 */
-const BHEAD={ape:[32,15],fox:[32,17],wolf:[32,22],skull:[32,8],jiao:[32,12],snake:[44,8],wisp:[32,7],lizard:[32,15],bird:[32,11],dragon:[32,12],turtle:[54,18],demon:[32,14],star:[32,8],crow:[32,18]};
-function bstBody(sp,tier){const m=MONM[sp],t=clamp(tier|0,0,4),c=BTC[t],o=m.col||['#888888','#cccccc','#ff3a3a'];
- const col=t?[cMix(o[0],c,[0,.04,.08,.1,.14][t]),cMix(o[1],c,[0,.3,.4,.45,.6][t]),t>=3?'#ffffff':o[2]]:[cMix(o[0],'#6f6a62',.3),cMix(o[1],'#8a857a',.35),o[2]];
- const k=[.74,.86,.86,.84,.84][t],[hx,hy]=BHEAD[m.sp]||[32,12],top=t===4?`<g transform="translate(${hx-32} ${hy-13})"><path d="M20 1l5 7 7-9 7 9 5-7-2 15H22z" fill="#ffd23a" stroke="#8a5a00" stroke-width="1.2"/><circle cx="32" cy="10" r="2.6" fill="#e2483a"/></g>`:t?`<path d="M${hx} ${hy-5}l4 6-4 6-4-6z" fill="${c}" stroke="#fff" stroke-width="1"/>`:'',body=`<g transform="translate(32 ${t===4?60:59}) scale(${k}) translate(-32 -58)">${sprBody({...m,col,boss:t===4?0:m.boss})}${top}</g>`;
- const gnd=t?`<ellipse cx="32" cy="58" rx="${20+t*2.5}" ry="4.5" fill="${c}" opacity="${.18+t*.06}"/>`:'';
- if(!t)return body;
- if(t===1)return gnd+body+BMIR(`<path d="M8 56q-5-6 0-12 5 6 0 12z" fill="${c}" opacity=".85"/>`);
- if(t===2)return gnd+`<path d="M32 2l5 11 8-9 1 12 11-5-4 12 10 1-8 9 7 8-10 2 1 9H11l1-9-10-2 7-8-8-9 10-1-4-12 11 5 1-12 8 9z" fill="${c}" opacity=".5"/><path d="M32 9l4 9 7-6 1 10 9-2-4 10 7 4-7 6 2 9H13l2-9-7-6 7-4-4-10 9 2 1-10 7 6z" fill="#bfe0ff" opacity=".35"/>`+body+BMIR(`<path d="M10 58q-6-5-3-12 1 4 3 4 0-5 3-7 3 9-3 15z" fill="${c}"/>`);
- if(t===3)return gnd+`<circle cx="32" cy="28" r="25" fill="${c}" opacity=".16"/><circle cx="32" cy="28" r="25" fill="none" stroke="${c}" stroke-width="2"/><circle cx="32" cy="28" r="21" fill="none" stroke="#ecd6ff" stroke-width="1" stroke-dasharray="3 4"/>`+BMIR(BWING(c,'#f0dcff'))+body+BMIR(`<circle cx="9" cy="50" r="3" fill="${c}" stroke="#fff" stroke-width=".8"/>`);
- return gnd+`<g stroke="${c}" stroke-width="2.4" stroke-linecap="round">${[...Array(16)].map((_,i)=>{const a=i*Math.PI/8,r=i%2?29:32;return `<path d="M${(32+Math.cos(a)*24).toFixed(1)} ${(30+Math.sin(a)*24).toFixed(1)}L${(32+Math.cos(a)*r).toFixed(1)} ${(30+Math.sin(a)*r).toFixed(1)}"/>`}).join('')}</g><circle cx="32" cy="30" r="23" fill="${c}" opacity=".28"/><circle cx="32" cy="30" r="23" fill="none" stroke="#fff3c4" stroke-width="1.5"/>`
-  +BMIR(`<g transform="translate(0 12)">${BWING('#e8872e','#ffd76a')}</g>`+BWING(c,'#fff6d8'))+body
-  +BMIR(`<circle cx="7" cy="52" r="3.4" fill="#fff3c4" stroke="${c}" stroke-width="1.5"/><path d="M14 58q3-5 0-9 6 3 5 9z" fill="#ff9a3a"/>`)}
-const bSprite=(sp,t)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${bstBody(sp,t)}</svg>`;
-/* 场景里不受方框限制：越高阶个头越大，以脚下为准放大 */
-const bScene=b=>{const k=[1.15,1.15,1.3,1.5,1.7][b.tier]||1;return `<g transform="translate(32 60) scale(${k}) translate(-32 -60)">${bstBody(b.sp,b.tier)}</g>`};
 const sprite=m=>`<svg viewBox="0 0 64 64" aria-hidden="true">${sprBody(m)}</svg>`;
 
 /* 招式图标：按动画类型 + 五行配色 */
