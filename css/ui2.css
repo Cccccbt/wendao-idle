@@ -228,3 +228,4 @@ body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced
 .kearr{display:inline-flex;align-items:center;gap:1px;margin:0 4px 0 2px;opacity:.9}.kearr i{font-style:normal;color:#9fb8b0;font-size:12px;line-height:1}.kearr .el{transform:scale(.85)}
 .kerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 4px}.kering{display:inline-flex;flex-direction:column;align-items:center;gap:2px}.kering svg{display:block}.kering .tool{font-size:11px}
 .mbtn .mel{display:inline-flex;align-items:center;gap:0;margin-left:4px;vertical-align:middle}.mbtn .mel .el{transform:scale(.8)}.mbtn .mel .kearr{margin:0}
+.cfg .chip{display:inline-flex;align-items:center;gap:5px}.cfg .chip .ci{display:inline-flex;width:22px;height:22px}.cfg .chip .ci svg{width:100%;height:100%}.cfg .sk .ci{display:inline-flex;width:18px;height:18px;vertical-align:-4px;margin-right:4px}.cfg .sk .ci svg{width:100%;height:100%}
