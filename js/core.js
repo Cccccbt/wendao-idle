@@ -525,7 +525,46 @@ const bName=b=>MONM[b.sp].n;
 /* 灵兽按妖兽原本的气血攻击算（v0.84 妖兽重标定不影响灵兽） */const bAtk=b=>BEASTM[Math.min(4,S.bt)]*(6+(MONM[b.sp].ba||MONM[b.sp].atk)*.3)*(1+b.lv*.08)*(1+b.tier*.6)*(1+(B.beast||0))*(b.old&&b.old.atk||1)*(1+(ylqOn(b.sp,1)?.1:0)+(ylqOn(b.sp,4)?.15:0));
 const bMaxHp=b=>Math.round((40+(MONM[b.sp].bh||MONM[b.sp].hp)*.15)*(1+b.lv*.1)*(1+b.tier*.6)*(ylqOn(b.sp,2)?1.15:1));
 /* b.old：v0.118 以前选过形态的灵兽，形态带来的特技和攻击照旧（新进化不再给） */
-function bKw(b){return {...(MONM[b.sp].kw||{}),...(b.old&&b.old.kw||{})}}
+/* 灵兽特技（v0.120.0 起每种一个，互不共用；与妖兽自己的 kw 无关）。kw 走通用命中效果，其余在 bStrike / bHurt / monHit 里结算；n、ic 给界面用 */
+const BSK={
+shanxiao:{n:'裂石',ic:['rock','#d9b07a'],kw:{pierce:1}},
+fox:{n:'狐火',ic:['ball','#ff8a3a'],kw:{burn:2}},
+wolf:{n:'连咬',ic:['claw','#f2d36b'],p:.4,m:.8},
+snake:{n:'蟒毒',ic:['vine','#7fcf7a'],kw:{poison:1}},
+skel:{n:'骨刺',ic:['thread','#ece6d8'],m:1},
+jiao:{n:'翻浪',ic:['breath','#5ac0d8'],t:.7},
+huoling:{n:'炉心',ic:['blood','#ff7a3a'],x:.08,max:5},
+shixie:{n:'石肤',ic:['ring','#b8a47a'],p:.5,cut:.5},
+leiying:{n:'雷击',ic:['bolt','#ffe07a'],kw:{thunder:1}},
+bingpo:{n:'冰封',ic:['shard','#bfe6ff'],kw:{freeze:.25}},
+yinhun:{n:'震魂',ic:['soul','#c890ff'],kw:{stun:.65}},
+haishou:{n:'玄甲',ic:['circle','#5aa0b0'],every:4,sh:.05,cap:.2},
+tianmo:{n:'噬元',ic:['palm','#e2483a'],kw:{steal:.1},x:.03,max:.24},
+xingshou:{n:'坠星',ic:['bolt5','#b9a4ff'],every:4,m:2.2},
+jinwu:{n:'烈日',ic:['step','#ffd23a'],hp:.5,m:1.6}};
+const bSk=b=>BSK[b.sp]||{n:'',kw:{}};
+function bKw(b){return {...(bSk(b).kw||{}),...(b.old&&b.old.kw||{})}}
+/* 每只灵兽自己的计数：第几击、炉心层数；换首领或重新开战时清零 */
+const bCnt=b=>{C.bk=C.bk||{};return C.bk[b.u]=C.bk[b.u]||{n:0,h:0}};
+/* 灵兽打一下（平时出手与围攻共用） */
+function bStrike(b,m,mul){const k=bKw(b),K=bSk(b),c=bCnt(b),d=bAtk(b)*mul*elMult(MONM[b.sp].el,m),big=K.every&&++c.n>=K.every;let x=1;if(big)c.n=0;
+if(b.sp==='xingshou'&&big){x=K.m;ft('坠星','#b9a4ff')}
+if(b.sp==='jinwu'&&C.mhp>m.hp*K.hp)x=K.m;
+if(b.sp==='huoling'){x=1+K.x*c.h;c.h=Math.min(K.max,c.h+1)}
+let r=hitMon(d*x,'yushou',k);
+if(C.mon&&C.mhp>0){
+if(b.sp==='wolf'&&Math.random()<K.p){r+=hitMon(d*K.m,'yushou',k);ft('连咬','#f2d36b')}
+if(b.sp==='jiao')C.mt=Math.max(0,C.mt-K.t*(m.boss?.5:1));
+if(b.sp==='tianmo')C.weak=Math.min(K.max,(C.weak||0)+K.x)}
+if(b.sp==='haishou'&&big){const mx=maxHp();C.sh=Math.max(C.sh||0,Math.min(mx*K.cap,(C.sh||0)+mx*K.sh));ft('玄甲','#5aa0b0')}
+ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u})}
+/* 灵兽挨打 d：石肤减半；炉心熄一层；骨刺弹回所受伤害再补上自身攻击 */
+function bHurt(b,m,d){const K=bSk(b);if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
+if(b.sp==='skel'&&C.mon&&C.mhp>0)ft('骨刺 '+fmt(hitMon((d+bAtk(b)*K.m)*elMult(MONM[b.sp].el,m),'yushou',{})),'#ece6d8');
+b.hp-=d}
+/* 妖兽这一下打谁：平时三成几率打出战灵兽；有石蜥时提到五成，多出来的都由石蜥挡 */
+function bTaker(){const fb=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time);if(!fb.length)return null;const r=Math.random(),sx=fb.filter(b=>b.sp==='shixie');
+if(r<.3)return pick(fb);return sx.length&&r<BSK.shixie.p?pick(sx):null}
 function addBeast(sp){if(S.beasts.length>=beastCap()){log('灵兽园已满','warn');return null}const b={u:S.uid++,sp,lv:1,xp:0,tier:0,hp:0,inj:0,role:'idle'};b.hp=bMaxHp(b);S.beasts.push(b);S.st.tamed++;S.meta.codex.forms[sp]=1;return b}
 function beastXp(b,n){if(b.lv>=bLvCap(b))return;n*=1+(S.dong.b.yanghun||0)*.05;b.xp+=n;while(b.lv<bLvCap(b)&&b.xp>=b.lv*50){b.xp-=b.lv*50;b.lv++;if(!gains)log(`${bName(b)}成长到 ${b.lv} 级`)}b.hp=Math.min(b.hp,bMaxHp(b))}
 function feed(u,item){const b=S.beasts.find(x=>x.u===u);if(!b||!has(item))return;const v={linggu:10,yaorou:25,shoudan:150}[item];if(!v)return;
@@ -834,8 +873,8 @@ if(S.dgRun&&!m){dgHiddenChest();return}
 if(m&&pillOutRetreat(m)){if(!S.act||S.act.sk!=='combat')return;m=curMon()}
 /* 妖兽身上的状态每只都清；出手计时、招式冷却、战意、灵兽战傀与攻击符计时在普通妖兽之间保留（出手不清零），
    换目标、战败、首领出场才清零；首领开场带五成战意。打死普通妖兽溢出的伤害（余劲）带到下一只普通妖兽，首领不吃 */
-C.mon=m;C.tuLast=0;/* v0.113 反震只认这一场里土法打出的伤害 */C.yw=(m.yw||m.ccb)?{sh:0,hun:[],bl:0,bt:0,ts:0,tl:0,th:0,rage:false,lk:0}:null;C.ws={拳:0,掌:0,腿:0,剑:0};C.down=0;C.downImm=0;C.bm={t:0,ar:(BOSSM[m.id]&&BOSSM[m.id].ar0)||0,sh:0,cast:null,ph:1,nc:0,ns:0};C.pburn=0;C.pfz=0;C.chill=0;C.frN=0;C.bjN=0;C.burnN=0;C.shock=0;C.chain=0;C.lastSp=null;C.wxT={};C.wxCd=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.mt=0;C.burn=mkv('火','pre');C.poison=mkv('木','pre');C.chill=mkv('水','pre');C.tdN=0;C.thaw=0;C.mkh=0;C.mkhP=0;C.frozen=0;C.stun=0;if(C.carry&&!m.boss&&!m.yw){C.poison=Math.max(C.poison,C.carry.p||0);C.ws.掌=Math.max(C.ws.掌,C.carry.z||0)}C.carry=null;C.ws.拳=mkv('拳','pre');C.ws.掌=Math.max(C.ws.掌,mkv('掌','pre'));if(mkv('剑','pre'))C.jy=Math.max(C.jy||0,mkv('剑','pre'));if(mkv('土','pre'))C.sh=Math.max(C.sh||0,maxHp()*mkv('土','pre'));C.ccImm=0;C.dmgBy={};C.taken=0;C.sumT=0;
-if(m.boss||C.fresh){C.pt=0;C.spt=[0,0,0,0];C.zy=0;C.bt={};C.kt=0;C.fuT=0;C.jieshi=0;C.lastMen=null;C.wuT={};C.yqCd=0;C.zyB=0;C.zyBurst=false}C.fresh=0;
+C.mon=m;C.weak=0;C.tuLast=0;/* v0.113 反震只认这一场里土法打出的伤害 */C.yw=(m.yw||m.ccb)?{sh:0,hun:[],bl:0,bt:0,ts:0,tl:0,th:0,rage:false,lk:0}:null;C.ws={拳:0,掌:0,腿:0,剑:0};C.down=0;C.downImm=0;C.bm={t:0,ar:(BOSSM[m.id]&&BOSSM[m.id].ar0)||0,sh:0,cast:null,ph:1,nc:0,ns:0};C.pburn=0;C.pfz=0;C.chill=0;C.frN=0;C.bjN=0;C.burnN=0;C.shock=0;C.chain=0;C.lastSp=null;C.wxT={};C.wxCd=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.mt=0;C.burn=mkv('火','pre');C.poison=mkv('木','pre');C.chill=mkv('水','pre');C.tdN=0;C.thaw=0;C.mkh=0;C.mkhP=0;C.frozen=0;C.stun=0;if(C.carry&&!m.boss&&!m.yw){C.poison=Math.max(C.poison,C.carry.p||0);C.ws.掌=Math.max(C.ws.掌,C.carry.z||0)}C.carry=null;C.ws.拳=mkv('拳','pre');C.ws.掌=Math.max(C.ws.掌,mkv('掌','pre'));if(mkv('剑','pre'))C.jy=Math.max(C.jy||0,mkv('剑','pre'));if(mkv('土','pre'))C.sh=Math.max(C.sh||0,maxHp()*mkv('土','pre'));C.ccImm=0;C.dmgBy={};C.taken=0;C.sumT=0;
+if(m.boss||C.fresh){C.pt=0;C.spt=[0,0,0,0];C.zy=0;C.bt={};C.bk={};C.kt=0;C.fuT=0;C.jieshi=0;C.lastMen=null;C.wuT={};C.yqCd=0;C.zyB=0;C.zyBurst=false}C.fresh=0;
 if(m.boss){C.zy=zyMax()*.5;C.ov=0}else if(C.ov>0){C.mhp-=C.ov;C.ov=0}
 dirty=true}return}
 if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*mpRegen(true));
@@ -882,7 +921,7 @@ if(S.fuA&&has(S.fuA)){C.fuT=(C.fuT||0)+dt;if(C.fuT>=6&&S.mp>=5){C.fuT=0;S.mp-=5;
 const d=it.pw*(1+L('fu')*.02)*(1+(B.fu||0))*elMult(it.el,m);const r=hitMon(d,'fu',{thunder:it.el==='金'?.5:0,burn:it.el==='火'?1:0});if(!gains)FX.push({k:'fu',v:r,n:it.n,c:it.c,el:it.el})}}
 if(C.mhp<=0){win(m);return}
 // 灵兽
-S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time).forEach(b=>{C.bt[b.u]=(C.bt[b.u]||0)+dt;if(C.bt[b.u]>=(ylqOn(b.sp,3)?2.5:3)&&S.mp>=2){C.bt[b.u]=0;S.mp-=2;const r=hitMon(bAtk(b)*elMult(MONM[b.sp].el,m),'yushou',bKw(b));beastXp(b,1);ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u})}});
+S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time).forEach(b=>{C.bt[b.u]=(C.bt[b.u]||0)+dt;if(C.bt[b.u]>=(ylqOn(b.sp,3)?2.5:3)&&S.mp>=2){C.bt[b.u]=0;S.mp-=2;if(C.mhp>0)bStrike(b,m,1);beastXp(b,1)}});
 if(C.mhp<=0){win(m);return}
 // 战傀
 const wp=S.pups.filter(p=>p.fight);if(wp.length){C.kt+=dt;if(C.kt>=3){C.kt=0;wp.forEach(p=>{const r=hitMon(p.tier*20*(1+L('kui')*.03)*rm()*PUPM[Math.min(4,S.bt)]*(p.corpse?1.5:1)*(1+(B.war||0)),'kui',{});if(!gains)FX.push({k:'pup',v:r})})}}
@@ -895,8 +934,8 @@ if(C.mt>=m.spd){C.mt-=m.spd;monHit(m,1)}}
 }
 function monHit(m,mult,tag){
 const ev=L('cult')+aDef()*1.5+S.bt*10+(B.eva||0)+10,ch=clamp((m.atk+10)/(m.atk+10+ev*.8),.1,.95)*(C.dodgeT>0?.35:1)*Math.max(.4,1-gSum('dodge')-(B.dodge||0));
-const fb=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time);
-if(fb.length&&Math.random()<.3){const b=pick(fb);if(Math.random()<ch){const d=Math.max(1,Math.round(rnd(1,m.atk)*mult*.8));b.hp-=d;if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}return}
+if(C.weak)mult*=1-C.weak;/* 天魔噬元 */const tk=bTaker();
+if(tk){const b=tk;if(Math.random()<ch){const d=Math.max(1,Math.round(rnd(1,m.atk)*mult*.8));bHurt(b,m,d);if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}return}
 let d=0;if(Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12);gwAwk('木')}
 if(Math.random()<ch){C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(rnd(1,m.atk)*mult*ywAtkM()*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m)))-Math.floor(aDef()*.4));
 if(C.sh<=0&&S.fuD&&has(S.fuD)){const it=ITEMS[S.fuD];fuUse(S.fuD);C.sh=Math.round(it.pw*(1+L('fu')*.02)*(1+(B.fu||0)))}
@@ -1006,7 +1045,7 @@ function ccUnseal(id){const c=ccS(id);if(c.g){S.gear.push(c.g);c.g=null}c.seal=[
 function ccSpMul(sid){if(sid==='fuhai'){const n=Object.keys(ITEMS).filter(k=>ITEMS[k].fk&&has(k)).length;return 1+.1*Math.min(5,n)}
  if(sid==='wanjian'){const n=wsOf('剑');if(C.ws)C.ws.剑=0;if(n)ft('剑痕 ×'+n,'#e8f6ff');return 1+.25*n}
  if(sid==='xuehedj'){const c=Math.max(0,Math.min(S.hp-1,maxHp()*.1));S.hp-=c;C.xhX=c}return 1}
-function ccPack(m){S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time).forEach(b=>{if(C.mon!==m||C.mhp<=0)return;const r=hitMon(bAtk(b)*1.5*elMult(MONM[b.sp].el,m),'yushou',bKw(b));ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u})})}
+function ccPack(m){S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time).forEach(b=>{if(C.mon!==m||C.mhp<=0)return;bStrike(b,m,1.5)})}
 /* 血池（血河宗专属玩法）：内门起，或夺得血河宗第三份 */
 const xcOn=()=>inSect()&&S.sect.id==='xh'&&S.sect.rank>=1||ccP('xh');
 function xcGive(){if(!xcOn()){log('血河宗门人或夺得血河宗传承方可献祭血池','warn');return}S.xc=S.xc||{L:0,x:0};const z=S.xc;if(z.L>=XCMAX)return;const need=XCNEED[z.L]-z.x,n=Math.min(need,S.bank.yaoxue||0);if(n<=0){log('没有妖血可献','warn');return}add('yaoxue',-n);z.x+=n;if(z.x>=XCNEED[z.L]){z.x=0;z.L++;log(`血池涨至第 ${z.L} 层：有煞气时伤害 +${z.L}%`,'good');if(!gains)FX.push({k:'insight',t:`血池 · 第 ${z.L} 层`})}else log(`献祭妖血 ${n}，血池第 ${z.L+1} 层 ${z.x}/${XCNEED[z.L]}`);force=true}

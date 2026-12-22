@@ -10,7 +10,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
  /* 0.117 的老档：每种形态一只，算出旧规则下的攻击与特技，再读档比对 */
  const want=await pg.evaluate(()=>{S.root=['金','火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;Object.keys(SK).forEach(k=>S.xp[k]=xpT(k)[79]);S.dong.g=4;DONG.forEach(f=>S.dong.b[f.id]=5);recalc();
   const BR=['雷','冰','火','血','灵','雷劫',null],KW={雷:{thunder:1},冰:{freeze:.25},火:{burn:1},血:{steal:.08},灵:{},雷劫:{thunder:1,stun:.2}},w={};S.meta.codex.forms={};
-  ['snake','wolf','jiao','fox','skel','huoling','bingpo'].forEach((sp,i)=>{const b=addBeast(sp);b.tier=i%5;b.lv=bLvCap(b);b.hp=1;const f=BR[i];w[b.u]={n:MONM[sp].n,a:bAtk(b)*(f==='雷劫'?1.3:1),h:bMaxHp(b),k:{...(MONM[sp].kw||{}),...(KW[f]||{})},t:b.tier};b.br=f;if(f)S.meta.codex.forms[sp+':'+f]=1});
+  ['snake','wolf','jiao','fox','skel','huoling','bingpo'].forEach((sp,i)=>{const b=addBeast(sp);b.tier=i%5;b.lv=bLvCap(b);b.hp=1;const f=BR[i];w[b.u]={n:MONM[sp].n,a:bAtk(b)*(f==='雷劫'?1.3:1),h:bMaxHp(b),k:{...(BSK[sp].kw||{}),...(KW[f]||{})},t:b.tier};b.br=f;if(f)S.meta.codex.forms[sp+':'+f]=1});
   ['雷','冰','火','灵','雷劫','血'].forEach(f=>S.meta.codex.forms['snake:'+f]=1);
   S.sv='0.117.0';const t=JSON.stringify(S);NOSAVE=true;localStorage.setItem(KEY,t);return w});
  for(const again of ['','再读一次']){await pg.reload();await pg.waitForTimeout(1000);
@@ -24,7 +24,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
  ck(nm+' 能收服的每种都有专属五阶',sp.n>=17&&!sp.bad.length,sp);
  /* 界面：卡片、招式配置、场景用同一套样子 */
  await pg.evaluate(()=>{S.beasts=[];S.bank.shoudan=100;['snake','wolf','jiao','fox','skel','huoling','bingpo','leiying'].forEach((sp,i)=>{const b=addBeast(sp);b.tier=i%5;b.lv=i===5||i===1?bLvCap(b):bLvCap(b)-3;b.byp=20*i;b.hp=bMaxHp(b)});S.beasts[4].role='fight';S.beasts[3].role='fight';S.view='yushou';force=dirty=true});await pg.waitForTimeout(600);
- const c=await pg.evaluate(()=>({n:document.querySelectorAll('.bst').length,ok:S.beasts.every((b,i)=>{const t=document.createElement('div');t.innerHTML=bSprite(b.sp,b.tier);return document.querySelectorAll('.bst .bsh .spr')[i].innerHTML===t.innerHTML}),btn:document.querySelectorAll('[data-bevo]').length,mat:/雷击木|寒晶/.test($('#view .bsg').innerText),over:document.documentElement.scrollWidth>innerWidth}));
+ const c=await pg.evaluate(()=>({n:document.querySelectorAll('.bst').length,ok:S.beasts.every((b,i)=>{const t=document.createElement('div');t.innerHTML=bSprite(b.sp,b.tier);return document.querySelectorAll('.bst .bsh .spr')[i].innerHTML===t.innerHTML}),btn:document.querySelectorAll('[data-bevo]').length,mat:/雷击木|寒晶/.test([...document.querySelectorAll('#view .bse')].map(e=>e.innerText+e.innerHTML).join()),over:document.documentElement.scrollWidth>innerWidth}));
  ck(nm+' 灵兽卡用阶位样子',c.n===8&&c.ok&&c.btn===7&&!c.mat&&!c.over,c);
  await pg.evaluate(m=>{document.querySelector('.bsg').scrollIntoView();scrollBy(0,m?-165:-20)},nm==='390');await pg.waitForTimeout(500);await shot('灵兽阶位');
  const tip=await pg.evaluate(()=>{const s=tipOf('bst:'+S.beasts[1].u);return [(s.match(/<svg viewBox="0 0 64 64"/g)||[]).length,/NaN|undefined/.test(s)]});ck(nm+' 五阶一览',tip[0]===5&&!tip[1],tip);

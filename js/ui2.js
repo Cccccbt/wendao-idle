@@ -328,9 +328,31 @@ function vPups(){if(!S.pups.length)return '';
  return `<div class="pupw"><p class="tool">差遣在右栏「同时在做」：每一行末尾的下拉。</p>${grp('劳作傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
 ${grp('战傀',`神识 ${shenUsed()} / ${shenCap()}`,'pupg:war',war)}
 ${grp('分身、化身与弟子','不耗灵石，不磨损','',hel)}<div class="pgh"><b>炼制傀儡</b></div></div>`}
+/* 灵兽特技：每条是 [一览里的短句, 悬停里的逐行, 补一句]，数字都从实际参数取 */
+const BSKT={
+shanxiao:K=>[`每击 +${pct(.25*K.kw.pierce)}`,[['每击',`伤害 +${pct(.25*K.kw.pierce)}`],['护盾','七成伤害直接穿过'],['首领骨甲','每击敲碎一层']],'山魈一拳能裂山石。'],
+fox:K=>[`每击灼烧 ${K.kw.burn} 层`,[['每击',`灼烧 +${K.kw.burn} 层`],['满层',`${5+(B.burnCap||0)} 层，灼爆一次`]],'妖兽身上有灼烧时每秒掉血，层数越多越疼。'],
+wolf:K=>[`${pct(K.p)} 再咬一口`,[['几率',pct(K.p)],['再咬一口',`威力 ${pct(K.m)}`]],''],
+snake:()=>['每击中毒 1 层',[['每击','中毒 +1 层'],['最多',`${WUK.poisCap+(B.poisonCap||0)} 层`]],'妖兽中毒时每秒掉血，层数越多越疼。'],
+skel:K=>['挨打时扎回去',[['弹回','所受的全部伤害'],['再加',`自身攻击的 ${pct(K.m)}`]],'妖兽打到白骨魔时触发。'],
+jiao:K=>[`每击推迟妖兽 ${K.t} 秒`,[['每击',`妖兽晚 ${K.t} 秒出手`],['打首领','减半']],'一浪接一浪，妖兽近不了身。'],
+huoling:K=>[`越打越旺，最多 +${pct(K.x*K.max)}`,[['每击后',`伤害 +${pct(K.x)}`],['最多',`${K.max} 层，+${pct(K.x*K.max)}`],['挨打','熄一层']],'换了普通对手，火也不会灭。'],
+shixie:K=>['更常替你挡刀',[['替你挡下的几率',`30% → ${pct(K.p)}`],['自己受伤',`-${pct(K.cut)}`]],'多出来的几率都由石蜥来挡。'],
+leiying:()=>['每击 +40%',[['每击','伤害 +40%'],['感电','+1 层，每层暴击率 +4%'],['最多',`${5+(B.shockCap||0)} 层`]],'感电对你和所有同伴都有用。'],
+bingpo:()=>[`每击寒气 ${WUK.chillN} 层`,[['每击',`寒气 +${WUK.chillN} 层`],['冻住',`${WUK.frz+(B.frzT||0)} 秒`]],`每场第一次叠满 ${WUK.chill0} 层就冻住，之后要 5 层。`],
+yinhun:K=>[`${pct(K.kw.stun)} 震住妖兽`,[['几率',pct(K.kw.stun)],['震住','1 秒，首领减半']],'震住时妖兽不能出手，之后有一小段抗性。'],
+haishou:K=>[`每 ${K.every} 击给你凝盾`,[[`每第 ${K.every} 击`,`你得护盾，气血上限的 ${pct(K.sh)}`],['最多叠到',`气血上限的 ${pct(K.cap)}`]],''],
+tianmo:K=>[`吸血 ${pct(K.kw.steal)}，削妖兽攻击`,[['每击',`伤害的 ${pct(K.kw.steal)} 化作你的气血，打首领减半`],['每击',`妖兽攻击 -${pct(K.x)}`],['最多削到',`-${pct(K.max)}`]],'换了对手重新削。'],
+xingshou:K=>[`每 ${K.every} 击坠星`,[[`每第 ${K.every} 击`,`威力 ×${K.m}`]],'引一颗星砸下来，换了普通对手也接着数。'],
+jinwu:K=>[`妖兽气血过半时 +${pct(K.m-1)}`,[['妖兽气血过半',`每击 +${pct(K.m-1)}`]],'烈日当头，先声夺人。']};
+/* 以前选过形态的老灵兽，形态给的特技另列（和本种特技重复的不再列） */
+const BOLDT={thunder:()=>BSKT.leiying(),freeze:()=>BSKT.bingpo(),burn:v=>BSKT.fox({kw:{burn:v}}),steal:v=>[`吸血 ${pct(v)}`,[['每击',`伤害的 ${pct(v)} 化作你的气血，打首领减半`]],''],stun:v=>BSKT.yinhun({kw:{stun:v}})};
+const bkList=b=>{const K=bSk(b),own=K.kw||{},old=b.old&&b.old.kw||{};return [{k:'own',n:K.n,ic:mvi(...K.ic),t:BSKT[b.sp](K)},...Object.keys(old).filter(k=>!own[k]&&BOLDT[k]).map(k=>({k,n:KWN[k],ic:KWG[k]?mvi(...KWG[k]):asi(k),t:BOLDT[k](old[k]),old:1}))]};
+const bkRows=b=>bkList(b).map(x=>tpR(`${x.ic} ${x.n}`,x.t[0])).join('');
+TIPS.bkw=a=>{const [u,k]=a.split(':'),b=S.beasts.find(x=>x.u===+u),x=b&&bkList(b).find(y=>y.k===k);return x?tpH(`${x.ic} ${x.n}`,`${bName(b)} · 出战时生效`)+x.t[1].map(r=>tpR(...r)).join('')+tpP([x.t[2],x.old?'以前选形态得来的，一直保留。':''].filter(Boolean).join(''),'hint'):''};
 /* 五阶样子一览：悬停阶位或进化按钮时看，还没到过的阶位显示剪影 */
 TIPS.bst=u=>{const b=S.beasts.find(x=>x.u===+u);if(!b)return '';const top=b.tier>=4,f=S.meta.codex.forms;
-return tpH(MONM[b.sp].n,`${BTIER[b.tier][0]} · ${b.lv}/${bLvCap(b)} 级`)+`<div class="bs5">${BTIER.map(([n,c],i)=>`<span class="${i===b.tier?'on':''}${i>b.tier&&!f[b.sp+':'+i]?' dim':''}" style="--c:${c}">${bSprite(b.sp,i)}<i>${n}</i></span>`).join('')}</div>`+tpR('攻击、气血',`×${+(1+b.tier*.6).toFixed(1)}${top?'':` → ×${+(1.6+b.tier*.6).toFixed(1)}`}`)+(top?'':tpR('等级上限',`${bLvCap(b)} → ${bLvCap(b)+10}`)+tpR(`${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)} 兽丹`,`${evoNeed(b)}（有 ${fmt(S.bank.shoudan||0)}）`,has('shoudan',evoNeed(b))?'':'bad')+tpR('需要等级',`${bLvCap(b)}`,b.lv>=bLvCap(b)?'':'bad'))+tpP(bevOf(b.sp).s)+(b.old?tpP('以前选过形态，那时得的特技一直保留。','hint'):'')};
+return tpH(MONM[b.sp].n,`${BTIER[b.tier][0]} · ${b.lv}/${bLvCap(b)} 级`)+`<div class="bs5">${BTIER.map(([n,c],i)=>`<span class="${i===b.tier?'on':''}${i>b.tier&&!f[b.sp+':'+i]?' dim':''}" style="--c:${c}">${bSprite(b.sp,i)}<i>${n}</i></span>`).join('')}</div>`+tpR('攻击、气血',`×${+(1+b.tier*.6).toFixed(1)}${top?'':` → ×${+(1.6+b.tier*.6).toFixed(1)}`}`)+(top?'':tpR('等级上限',`${bLvCap(b)} → ${bLvCap(b)+10}`)+tpR(`${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)} 兽丹`,`${evoNeed(b)}（有 ${fmt(S.bank.shoudan||0)}）`,has('shoudan',evoNeed(b))?'':'bad')+tpR('需要等级',`${bLvCap(b)}`,b.lv>=bLvCap(b)?'':'bad'))+bkRows(b)+tpP(bevOf(b.sp).s)+(b.old?tpP('以前选过形态，那时得的特技一直保留。','hint'):'')};
 TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&ALLACT[p.job];
  let h=tpH(pupName(p),p.kind==='war'?'战傀':pupFree(p)?'':`${PUPN[p.tier]||''}`);
  if(p.kind==='war'){const hit=pupHit(p);

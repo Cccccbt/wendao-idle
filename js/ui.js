@@ -216,14 +216,14 @@ return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/
 /* 灵兽卡：每一行固定占位（名号、等级、攻血、副产物、特技、职责、喂养、进化），同排各卡行行对齐，不留空缺 */
 const BTIER=[['凡兽','#9fb0a8'],['灵兽','#7fd0b8'],['妖兽','#8fb8ff'],['圣兽','#c890ff'],['神兽','#f2b632']];
 const BROLE={idle:['休息','wheel|#8fb8a8'],fight:['出战','sword|#7fd0b8'],mount:['坐骑','step|#e8c56a'],guard:['守山','house|#8fb8ff']};
-function bstCard(b){const m=MONM[b.sp],inj=b.inj>S.time,cap=bLvCap(b),top=b.tier>=4,full=b.lv>=cap,[tn,tc]=BTIER[b.tier],by=BYP[b.sp],bi=by&&ITEMS[by[0]],kw=Object.keys(bKw(b));
+function bstCard(b){const m=MONM[b.sp],inj=b.inj>S.time,cap=bLvCap(b),top=b.tier>=4,full=b.lv>=cap,[tn,tc]=BTIER[b.tier],by=BYP[b.sp],bi=by&&ITEMS[by[0]];
 const roles=['idle','fight','mount',...(hasTown()?['guard']:[])],mx=by?bypRate(b)*BYPCAP:0,bk=Math.floor(b.byp||0);
 const need=evoNeed(b),ok=full&&!top&&has('shoudan',need),nx=BTIER[Math.min(4,b.tier+1)];
 return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span class="spr t${b.tier}" style="--c:${tc}" data-tipk="bst:${b.u}">${bSprite(b.sp,b.tier)}</span><div><h3 title="${bName(b)}">${bName(b)}</h3><div class="bsb"><span class="vch" style="color:${tc}">${icon('paw',tc)}${tn}</span><span class="vch el" title="${m.el}系">${elDot(m.el)}</span>${inj?'<span class="vch bad" title="重伤休养中">伤</span>':''}</div></div></div>
 <div class="bsl" title="${full?(top?'已到最高等级':'这一阶已满级'):`经验 ${fmt(b.xp)} / ${fmt(b.lv*50)}`}"><small>${b.lv}/${cap} 级</small>${bar(full?100:b.xp/(b.lv*50)*100)}</div>
 <div class="bs2"><span class="bsv" data-tipk="st:ba:${b.u}">${asi('atk')}${fmt(Math.round(bAtk(b)))}</span><span class="bsv" data-tipk="st:bh:${b.u}">${asi('hp')}${fmt(Math.round(b.hp))}<i class="hpl"><u style="width:${clamp(b.hp/bMaxHp(b),0,1)*100}%"></u></i></span></div>
-<div class="bsp" title="${by?`副产物「${bi.n}」：满级满契约每小时 ${by[1]} 个（等于亲自斩这种妖兽每小时所得的四分之一）；灵兽等级与契约阶段各占一半，一级未结契是满值的一成；最多攒 24 小时`:'没有副产物'}">${by?`${icon(bi.ic,bi.c)}<span>${bi.n}<small>${bypRate(b).toFixed(1)}/时</small></span><b>${fmt(bk)}</b><i class="hpl g"><u style="width:${mx?clamp(bk/mx,0,1)*100:0}%"></u></i>`:'<span>无副产物</span>'}</div>
-<div class="bsk">${kw.map(k=>`<span title="特技：${KWN[k]}">${KWG[k]?mvi(...KWG[k]):asi(k)}${KWN[k]}</span>`).join('')||'<span class="no">无特技</span>'}</div>
+<div class="bsp" title="${by?`副产物「${bi.n}」：满级满契约每小时 ${by[1]} 个（值亲自斩这种妖兽每小时副产物的四分之一）；灵兽等级与契约阶段各占一半，一级未结契是满值的一成；最多攒 24 小时`:'没有副产物'}">${by?`${icon(bi.ic,bi.c)}<span>${bi.n}<small>${bypRate(b).toFixed(1)}/时</small></span><b>${fmt(bk)}</b><i class="hpl g"><u style="width:${mx?clamp(bk/mx,0,1)*100:0}%"></u></i>`:'<span>无副产物</span>'}</div>
+<div class="bsk">${bkList(b).map(x=>`<span data-tipk="bkw:${b.u}:${x.k}">${x.ic}${x.n}</span>`).join('')}</div>
 <select data-brole="${b.u}" aria-label="职责">${roles.map(v=>`<option value="${v}" data-ic="${BROLE[v][1]}" ${b.role===v?'selected':''}>${BROLE[v][0]}</option>`).join('')}</select>
 <div class="bsf">${['linggu','yaorou','shoudan'].map(f=>`<button class="btn" data-feed="${b.u}:${f}" data-tipk="item:${f}" aria-label="喂${ITEMS[f].n}" ${has(f)?'':'disabled'}>${icon(ITEMS[f].ic,ITEMS[f].c)}<span>喂${ITEMS[f].n}</span></button>`).join('')}</div>
 <div class="bse">${top?`<span class="done">${icon('paw',tc)}已至神兽</span>`:`<button class="btn${ok?' gold':''}" data-bevo="${b.u}" data-tipk="bst:${b.u}" aria-label="进化为${nx[0]}" ${ok?'':'disabled'}><span class="nx">${bSprite(b.sp,b.tier+1)}</span><span>进化</span><span class="cost${has('shoudan',need)?'':' bad'}">${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)}${need}</span></button>`}</div></div>`}
