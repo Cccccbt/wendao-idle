@@ -132,7 +132,12 @@ const MIGS=[
 ['0.116.4',(S,note)=>{/* 升级门槛换曲线（见 data.js 的 XPT、XPC）：等级和本级进度不变，经验数换算过去 */
  const mv=(x,k)=>{if(!(x>0))return 0;const T=xpT(k),l=lvl(x,XPD);if(l>=99)return T[98]+(x-XPD[98]);if(x>=XPD[l]-1)return T[l]-1;const p=XPD[l-1];return T[l-1]+(x-p)/(XPD[l]-p)*(T[l]-T[l-1])};
  for(const k in S.xp||{})S.xp[k]=mv(S.xp[k],k);
- const g=S.goal;if(g&&g.x0!=null&&ALLACT[g.id])g.x0=mv(g.x0,ALLACT[g.id].sk)}]
+ const g=S.goal;if(g&&g.x0!=null&&ALLACT[g.id])g.x0=mv(g.x0,ALLACT[g.id].sk)}],
+['0.118.0',(S,note)=>{/* 灵兽进化不再选形态：已得的特技和雷劫攻击记在 b.old 里照旧生效；见闻录的形态按种数折成阶位 */
+ const K={雷:{kw:{thunder:1}},冰:{kw:{freeze:.25}},火:{kw:{burn:1}},血:{kw:{steal:.08}},雷劫:{kw:{thunder:1,stun:.2},atk:1.3}};
+ (S.beasts||[]).forEach(b=>{if(K[b.br])b.old=JSON.parse(JSON.stringify(K[b.br]));delete b.br});
+ const c=S.meta&&S.meta.codex;if(c&&c.forms){const n={},o={};for(const k in c.forms){const [a,f]=k.split(':');if(f===undefined)o[a]=1;else if(/^[1-4]$/.test(f))o[k]=1;else n[a]=(n[a]||0)+1}
+  for(const a in n)for(let i=1;i<=Math.min(4,n[a]);i++)o[a+':'+i]=1;(S.beasts||[]).forEach(b=>{o[b.sp]=1;for(let i=1;i<=(b.tier||0);i++)o[b.sp+':'+i]=1});c.forms=o}}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -141,6 +146,8 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.118.0',o=>(o.beasts||[]).some(b=>b.br),'灵兽进化不再选雷、冰、火这些形态，名字前面的字去掉了。你的灵兽以前靠形态得来的特技和攻击都保留，数值没变；见闻录里收集过的形态按数量折成了阶位。',1],
+['0.118.0',o=>(o.beasts||[]).length>0,'灵兽进化只用兽丹，不再用雷击木、寒晶这些材料；每升一阶样子都会变。'],
 ['0.116.4',()=>true,'修为和经验的门槛换算了一遍：同一个动作的收获不再随等级、境界变少，每级要花的时间不变；你的等级和进度保留，数字会和以前不同。'],
 ['0.114.0',o=>o.benming!=null,'「本命」取消：本命法宝属性 ×1.5、阶位 +0.5、占 10 神识都去掉了。剑冢改为温养当前装备的兵器，温养进度不变。',1],
 ['0.114.0',played,'「飞剑」部位改名「兵器」，每一路一种兵器（羽扇、宝珠、灵杖、法印、飞轮、拳套、掌套、胫甲、剑），在炼器里打造。拳套、掌套、胫甲戴着仍算空手。'],
