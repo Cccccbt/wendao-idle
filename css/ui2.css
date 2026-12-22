@@ -52,7 +52,7 @@ div.card.lk .cta{color:var(--mut)}
 @media(max-width:700px){.c3{grid-template-columns:1fr}#view .ctabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}#view .ctabs button{flex:1;padding:7px 4px}}
 .c3 .fig{min-width:0}
 .c3 .kv{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;font-size:13px;color:var(--mut)}.c3 .kv b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
-.c3 .kv.bag{gap:6px}.c3 .tii{display:inline-flex;align-items:center;gap:4px;background:var(--pan2);border-radius:8px;padding:2px 8px;font-size:12.5px;color:var(--ink)}.c3 .tii .ic{width:16px;height:16px}
+.c3 .tii{display:inline-flex;align-items:center;gap:4px;background:var(--pan2);border-radius:8px;padding:2px 8px;font-size:12.5px;color:var(--ink)}.c3 .tii .ic{width:16px;height:16px}
 .c3 .pst{display:flex;flex-wrap:wrap;gap:4px;min-height:22px}
 .c3 .foe .top{display:flex;gap:10px;align-items:center}
 .c3 .foe .spr{width:56px;height:56px;flex:none;border-radius:10px;background:light-dark(#e6f0ec,#0b1719)}
@@ -352,8 +352,10 @@ body #stage .sbat .sbj{position:absolute;right:0;bottom:calc(100% + 4px)}}
 @media(min-width:761px){body[data-sg=b]:not(.stcol) #stage{height:auto;aspect-ratio:540/220;max-height:400px}}
 /* 招式图标自带底，铺满格子，不再套一层框 */
 .slc .slic:has([data-mv]){border-color:transparent;box-shadow:none}.slc .slic svg[data-mv]{width:44px;height:44px;margin:-1px}
-/* v0.123.0 说明的摆放：右栏停靠、手机停在手指对面 */
-#tip.dock{max-width:none;max-height:calc(100vh - 20px);overflow:hidden;box-shadow:0 -8px 28px #000a}
-#tip.dock .eff{grid-template-columns:auto 1fr}
-#tip.touch{max-width:min(420px,calc(100vw - 16px));overflow:hidden}#tip.touch.c1 .mm2,#tip.touch.c1 .tts:has(+.mm2),#tip.touch.c1 .mm2~*,#tip.touch.c2 .eff,#tip.touch.c2 .tts:has(+.eff){display:none}
+/* v0.123.0 说明的摆放：手机停在手指对面 */
+#tip.touch{max-width:min(420px,calc(100vw - 16px));overflow:hidden}#tip.c1 .mm2,#tip.c1 .tts:has(+.mm2),#tip.c1 .mm2~*,#tip.c2 .eff,#tip.c2 .tts:has(+.eff){display:none}
 .qmv button{padding:0}.qmv .ichev{width:12px;height:12px}
+/* v0.123.1 斩妖「你」栏：自动使用的丹药和符 */
+.aus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.aug{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}.aug>i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--mut);line-height:1}
+.auc{position:relative;display:grid;justify-items:center;gap:1px;min-width:0;padding:6px 2px 5px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);font:inherit;cursor:pointer}.auc:hover{border-color:var(--jade)}.auc .ic{width:26px;height:26px}.auc b{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis}.auc small{font-size:11px;color:var(--mut);line-height:1.2}
+.auc.emp{border-style:dashed;background:none;color:var(--mut)}.auc.out .ic{filter:grayscale(1);opacity:.5}.auc.out b{color:#ff8a7a}

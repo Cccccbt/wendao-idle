@@ -131,7 +131,11 @@ return `<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.r
 <div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${monBtn(MONM[mp.boss],lock||!ok,inC)}${ok?'':`<span class="tool bn">首领：斩此地妖兽 ${bossN}/${BOSSN} 只后现身</span>`}</div>
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
 ${cs==='fight'?`<div class="c3">${meCol()}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
-function meCol(){const f=S.food,mf=S.mpFood;const w=eqG('weapon'),a=eqG('armor');
+/* 斩妖时自动用的四样：疗伤丹、回灵丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
+function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS[id],q=I?S.bank[id]||0:0;
+return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
+return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}${cell('mpFood','回灵',`灵力低于 ${p.mp}% 时自动服用${p.mb?'，只在打首领时':''}${p.mk?`，保留 ${p.mk} 颗`:''}`,I=>`回复灵力 ${fmt(I.mp||0)}`)}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张',I=>`护盾 ${fmt(I.pw||0)}`)}</div></div>`}
+function meCol(){
 return `<div class="fig me"><h3>你</h3><p class="tool">${realmName()} · ${stv('power','战力 '+power())}</p>
 <div class="row"><span>${asi('hp')}气血</span><span id="phpt" class="stv" data-tipk="st:hp">${Math.ceil(S.hp)} / ${maxHp()}</span></div>${bar(S.hp/maxHp()*100,'php','hp')}
 <div class="row"><span>${asi('mp')}灵力</span><span id="pmpt" class="stv" data-tipk="st:mp">${Math.floor(S.mp)} / ${maxMp()}</span></div>${bar(S.mp/maxMp()*100,'pmp','mp')}
@@ -139,8 +143,7 @@ return `<div class="fig me"><h3>你</h3><p class="tool">${realmName()} · ${stv(
 <div class="row"><span id="pbsn">${(BSM[C.bsCur]||BSM[curBsId()]).n}</span><span id="pbst"></span></div>${bar(0,'pt','tm')}
 <div class="pst" id="pst"></div>
 <div class="kv"><span>每秒输出</span><b id="dpsNow">${dpsLine(C.fd||{},C.ft)}</b></div>
-<div class="kv"><span>兵器</span><b>${w?gName(w):'徒手'}</b><span>法衣</span><b>${a?gName(a):'粗布道袍'}</b></div>
-<div class="kv bag"><span>带着</span>${f&&has(f)?`<span class="tii" data-tipk="item:${f}">${icon(ITEMS[f].ic,ITEMS[f].c)}${ITEMS[f].n} ${fmt(S.bank[f])}</span>`:'<span class="tool">未带疗伤丹</span>'}${mf&&has(mf)?`<span class="tii" data-tipk="item:${mf}">${icon(ITEMS[mf].ic,ITEMS[mf].c)}${ITEMS[mf].n} ${fmt(S.bank[mf])}</span>`:''}${fuDefs().map(k=>S.bank[k]?`<span class="tii" data-tipk="item:${k}">${icon(ITEMS[k].ic,ITEMS[k].c)}${ITEMS[k].n} ${fmt(S.bank[k])}</span>`:'').join('')}</div></div>`}
+${autoUse()}</div>`}
 /* 没在打时摆上次打的那只，没打过就摆这里的第一只 */
 const foePick=mp=>{const ids=[...mp.mons,mp.boss],l=S.meta.lastFoe;return MONM[ids.includes(l)?l:mp.mons[0]]};
 /* 对手信息常驻：换只的空当、还没开打，都照样摆着，不会忽隐忽现 */
