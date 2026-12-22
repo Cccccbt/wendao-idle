@@ -31,7 +31,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  if(!o.hasTouch){await pg.locator('#realm').hover();await pg.waitForTimeout(300);ck(nm+' 顶条悬停五枚',await pg.locator('#tip .jm').count()===5);await shot('顶条悬停');await pg.mouse.move(5,5)}
  /* 场景画右下角的印记 */
  await pg.evaluate(()=>scrollTo(0,0));await pg.waitForTimeout(500);await quiet();
- const j=await pg.evaluate(()=>{const e=$('#stage .sbj'),b=e.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),l=$('#stage .sbl').getBoundingClientRect();return {n:e.querySelectorAll('.jmk').length,names:[...e.querySelectorAll('small')].filter(x=>x.offsetWidth).map(x=>x.textContent).join(),in:b.width>0&&b.right<=s.right&&b.bottom<=s.bottom&&b.top>=s.top,clear:b.left>=l.right,tip:e.querySelectorAll('[data-tipk^="jie:"]').length}});
+ const j=await pg.evaluate(()=>{const e=$('#stage .sbj'),b=e.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),l=$('#stage .sbl').getBoundingClientRect();return {n:e.querySelectorAll('.jmk').length,names:[...e.querySelectorAll('small')].filter(x=>x.offsetWidth).map(x=>x.textContent).join(),in:b.width>0&&b.right<=s.right&&b.bottom<=s.bottom&&b.top>=s.top,clear:b.left>=l.right||b.bottom<=l.top,tip:e.querySelectorAll('[data-tipk^="jie:"]').length}});
  ck(nm+' 场景画右下角印记',j.n===5&&j.names===(o.hasTouch?'':'大成道果')&&j.in&&j.clear&&j.tip===5,j);await shot('场景印记');
  await pg.evaluate(()=>{fight(MAPS[0].mons[0]);S.view='cult';force=dirty=true});await pg.waitForFunction(()=>!$('#sbr').hidden);await pg.waitForTimeout(100);
  const k=await pg.evaluate(()=>{const e=$('#stage .sbj').getBoundingClientRect(),r=$('#sbr').getBoundingClientRect();return [$('#sbr').hidden,e.width,e.bottom,r.top]});

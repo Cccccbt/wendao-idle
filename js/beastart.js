@@ -135,4 +135,4 @@ function bstBody(sp,tier){const m=MONM[sp],t=clamp(tier|0,0,4),E=bevOf(sp),c=E.c
  return `<g transform="translate(32 ${[58,58,58,57,57][t]}) scale(${k}) translate(-32 -58)">${E.b(t,c)}${E.h?E.h(t,c):sprBody({...m,col:c,boss:0})}${E.f(t,c)}</g>`}
 const bSprite=(sp,t)=>`<svg viewBox="0 0 64 64" aria-hidden="true">${bstBody(sp,t)}</svg>`;
 /* 场景里不受方框限制：越高阶个头越大，以脚下为准放大 */
-const bScene=b=>{const k=[1,1.15,1.35,1.55,1.75][b.tier]||1;return `<g transform="translate(32 60) scale(${k}) translate(-32 -60)">${bstBody(b.sp,b.tier)}</g>`};
+const bScene=b=>{const k=BSK[b.tier]||1;return `<g transform="translate(32 60) scale(${k}) translate(-32 -60)">${bstBody(b.sp,b.tier)}</g>`};
