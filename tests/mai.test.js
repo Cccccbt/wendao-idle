@@ -31,5 +31,13 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
  ck('完整脉络图同类合并且可展开',r.grp.some(t=>/炼丹：\d+ 种丹方/.test(t))&&r.grpOpen,r.grp);
  ck('完整脉络图打开',r.gOpen);ck('第二世不送',r.life2===0,r.life2);
  ck('老存档已过时机记为已发',r.mig.yy1&&r.mig.hufa&&r.mig.lf3&&r.mig.fu&&!r.mig.yy2&&!r.mig.kui,r.mig);
+ /* 卡片上的脉络小图：长按只出说明，松手不开图；长按卡片别处照旧设目标 */
+ const hold=async sel=>{await pg.evaluate(()=>{closeModalIf();maiClose();document.getElementById('tip').hidden=true;S.view='alch';render()});await pg.waitForTimeout(500);
+  return pg.evaluate(async sel=>{const el=document.querySelector(sel);el.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,400));const q=el.getBoundingClientRect(),t=new Touch({identifier:1,target:el,clientX:q.x+9,clientY:q.y+9});
+   el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t]}));await new Promise(r=>setTimeout(r,700));const tip=!document.getElementById('tip').hidden;el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,changedTouches:[t]}));el.click();
+   const m=document.getElementById('maio');return {tip,modal:!document.getElementById('modal').hidden,map:!!m&&!m.hidden}},sel)};
+ const h1=await hold('.cardw .maib'),h2=await hold('.cardw[data-aid] .card');
+ ck('长按小图只出说明',h1.tip&&!h1.modal&&!h1.map,h1);ck('长按卡片照旧设目标',h2.modal,h2);
+ ck('每个动作的小图都有来处或去处',await pg.evaluate(()=>Object.keys(ALLACT).every(k=>(maiGlyph(k).match(/<circle/g)||[]).length>1)));
  ck('无报错',!errs.length,errs);
  await br.close();console.log(bad?`${bad} 项失败`:'全部通过');process.exit(bad?1:0)})();

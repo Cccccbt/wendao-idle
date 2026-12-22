@@ -35,6 +35,8 @@ function navTip(k){const fresh=!(S.meta.seen||{})[k],ln=SYSLINE[k]?tpP(SYSLINE[k
 const cultYd=a=>a.sk==='cult'&&Object.keys(a.in||{}).some(i=>/^yd\d$/.test(i));
 const cultPh=a=>a.sk==='cult'&&!a.blood&&(a.id==='x1'||cultYd(a))?` · 每小时约 ${fmt(Math.round(xpGain(a)/dur(a)*3600))} 修为`:'';
 function actLvLeft(a){return a.sk!=='cult'&&L(a.sk)<a.lv&&!/境界|感应|魔修|宗主/.test(canDo(a,true)||'')?a.lv-L(a.sk):0}
+/* 卡片右下角脉络小图的悬停：只讲从哪来、有什么用 */
+TIPS.mai=id=>{const a=ALLACT[id];return a?`${tpH(actName(a))}${maiTip('a:'+id,true,'btn')}`:''};
 TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.out)[0],fx=actFx(a,o),why=canDo(a),lack=actLvLeft(a);
  let h=tpH(actName(a),`${SK[a.sk].n} ${a.lv} 级`);
  if(fx)h+=tpP(fx);else if(a.d)h+=tpP(a.d);
@@ -86,8 +88,8 @@ ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?(/已圆满/.test(why)?'已圆满':'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
 const QB=`<button class="qbtn" data-goal="${a.id}" aria-label="设目标或加入队列"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 7v4l3 2M8 2h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>`;
-if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk ${a.demon?'dm':''}">${body}</div>${maiActSeen(a)?`<button class="maib" data-mai="a:${a.id}" aria-label="看完整脉络">脉</button>`:''}</div>`;
-const MB=`<button class="maib" data-mai="a:${a.id}" aria-label="看完整脉络">脉</button>`;
+if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk ${a.demon?'dm':''}">${body}</div>${maiActSeen(a)?maiBtn(a.id):''}</div>`;
+const MB=maiBtn(a.id);
 return `<div class="cardw" ${tp} data-aid="${a.id}"><button class="card ${on?'on':''} ${a.demon?'dm':''} ${short?'sh':''}" data-start="${a.id}" ${short&&!on?'disabled':''}>${body}</button>${QB}${MB}</div>`}
 
 const hiOpen={};
@@ -101,9 +103,9 @@ return `${k==='cult'?actList(k,acts)+hiH+top+skillHead(k):k==='kui'?skillHead(k)
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
 
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
-document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;e.preventDefault();if(!w.querySelector('[data-goal]'))return;goalModal(w.dataset.aid)});
+document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;e.preventDefault();if(e.target.closest('.maib')||!w.querySelector('[data-goal]'))return;goalModal(w.dataset.aid)});
 {let lp=null,sx=0,sy=0,fired=false;
- document.addEventListener('touchstart',e=>{fired=false;clearTimeout(lp);const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w||!w.querySelector('[data-goal]'))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;lp=setTimeout(()=>{fired=true;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}goalModal(w.dataset.aid)},520)},{passive:true});
+ document.addEventListener('touchstart',e=>{fired=false;clearTimeout(lp);const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;const mb=e.target.closest('.maib');if(!mb&&!w.querySelector('[data-goal]'))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;lp=setTimeout(()=>{fired=true;if(mb)return;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}goalModal(w.dataset.aid)},520)},{passive:true});
  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clearTimeout(lp)},{passive:true});
  ['touchend','touchcancel'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
  /* 长按之后手指抬起会补一个 click，吞掉它，免得又开始做 */

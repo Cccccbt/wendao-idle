@@ -185,6 +185,14 @@ function maiChip(id,cls){const s=maiSeen(id),N=MAI.n[id],fx=N.k==='e',a=N.k==='a
 function maiStep(id){const N=MAI.n[id],u=MAI.o[id].map(e=>e.t);if(N.k==='a'){const outs=u.filter(t=>MAI.n[t].k!=='e');return outs.length?outs[0]:(u[0]||null)}return maiUses(id)[0]||null}
 /* 一条去处：c 是直接消耗/产出的节点，再往下走一层，末端写数 */
 function maiChain(c){const ch=[c];const n1=maiStep(c);if(n1){ch.push(n1);const N1=MAI.n[n1];if(N1.k!=='e'){const n2=maiStep(n1);if(n2&&MAI.n[n2].k==='e')ch.push(n2);else if(MAI.n[c].k==='a'&&n2)ch.push(n2)}}return ch.slice(0,3)}
+/* 脉络入口的小图：左边来处、中间这件、右边去处，点数和颜色照这个动作的真实脉络画（每边最多三个，副产物不算）。来去关系不变，按动作存一份 */
+const MAIGL={};
+function maiGlyph(aid){if(aid&&MAIGL[aid])return MAIGL[aid];let L=[],R=[];
+ if(aid&&MAI.ok&&MAI.n['a:'+aid]){const id='a:'+aid,outs=MAI.o[id].map(e=>e.t),it=outs.filter(t=>MAI.n[t].k!=='e');L=MAI.i[id].map(e=>e.t);R=it.length?(MAI.o[it[0]]||[]).map(e=>e.t):outs}
+ const def=['#7fcf7a','#e8b06a','#7fb8f0'],col=(l,i)=>l[i]?maiCol(maiSys(l[i])):def[i],nl=aid?Math.min(3,L.length):2,nr=aid?Math.min(3,R.length):3,ys=[[],[12],[6,18],[4,12,20]];
+ const side=(n,l,x,cx)=>ys[n].map((y,i)=>`<path d="M${x} ${y}C${(x+cx)/2} ${y} ${(x+cx)/2} 12 ${cx} 12" stroke="${col(l,i)}"/><circle cx="${x}" cy="${y}" r="2.9" fill="${col(l,i)}"/>`).join('');
+ const h=`<svg class="mgl" viewBox="${!nl&&nr?10:nl&&!nr?-10:0} 0 52 24" aria-hidden="true">${side(nl,L,4,26)}${side(nr,R,48,26)}<circle cx="26" cy="12" r="5" class="mgc"/></svg>`;if(aid&&MAI.ok)MAIGL[aid]=h;return h}
+const maiBtn=aid=>`<button class="maib" data-mai="a:${aid}" data-tipk="mai:${aid}" aria-label="看完整脉络：从哪来、有什么用">${maiGlyph(aid)}</button>`;
 /* 悬停小图：和完整脉络图一样按列排、用分道彩色连线（电脑横排，手机竖排） */
 function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob?2:3,cols={},E=[];let moreR=0,moreL=0;
  const add=(c,t)=>{const L=cols[c]=cols[c]||[];let i=L.indexOf(t);if(i<0){i=L.length;L.push(t)}return c+':'+i},ed=(x,y)=>{if(!E.includes(x+'>'+y))E.push(x+'>'+y)},C='0:0';cols[0]=[id];
@@ -200,7 +208,7 @@ function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob
  const ks=Object.keys(cols).map(Number).sort((x,y)=>x-y);
  const body=ks.map(c=>`<div class="mmk">${cols[c].map((t,i)=>`<span data-mk="${c}:${i}">${maiChip(t,c===0?'ctr':'')}</span>`).join('')}</div>`).join('');
  const note=[moreL?`来处另有 ${moreL} 处`:'',moreR?`另有 ${moreR} 种${act?'产出':'用途'}`:''].filter(Boolean).join(' · ');
- return `<div class="tts">脉络</div><div class="mm2 ${mob?'v':'h'}" data-e="${E.join('|')}"><svg class="mml"></svg>${body}</div>${note?`<small class="mmn">${note}</small>`:''}<p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':act?'点右上角「脉」看完整脉络':(mob?'轻点':'点击')+'看完整脉络'}</p>`}
+ return `<div class="tts">脉络</div><div class="mm2 ${mob?'v':'h'}" data-e="${E.join('|')}"><svg class="mml"></svg>${body}</div>${note?`<small class="mmn">${note}</small>`:''}<p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':from==='btn'?'点开看完整脉络':act?`点右下角 ${maiGlyph()} 看完整脉络`:(mob?'轻点':'点击')+'看完整脉络'}</p>`}
 /* 分道连线：同一间隔里每个来源走自己的线道、颜色各不相同；同一节点的多条线出入点按对端位置错开。E 的每项 {A,B,g}，A/B 带 k x y w h c */
 const MAIPAL=['#7fd0b8','#f2b632','#c890ff','#ff7a3a','#6fb6ff','#f28aa0','#b5e06a','#e0c08a'];
 function maiPaths(E,v){const ax=v?'x':'y',len=v?'w':'h',ctr=q=>q[ax]+q[len]/2,outs={},ins={},gap={},lane={};
@@ -259,7 +267,7 @@ function maiLines(){const o=document.getElementById('maio');if(!o||o.hidden)retu
  if(!g._hl){g._hl=1;const hl=k=>{svg.classList.toggle('hl',k!=null);svg.querySelectorAll('path').forEach(q=>q.classList.toggle('on',k!=null&&(q.dataset.a===k||q.dataset.b===k)))};
   g.addEventListener('mouseover',ev=>{const b=ev.target.closest('[data-mk2]');hl(b?b.dataset.mk2:null)});g.addEventListener('mouseleave',()=>hl(null))}}
 function maiClose(){MAIV=null;const o=document.getElementById('maio');if(o){o.hidden=true;o.innerHTML=''}}
-/* 点物品（非按钮的物品标签）打开；按钮类的物品格（储物袋）在详情里有入口；动作卡片右上角的「脉」 */
+/* 点物品（非按钮的物品标签）打开；按钮类的物品格（储物袋）在详情里有入口；动作卡片右下角的小图（maiBtn） */
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const m=t.closest('[data-mai]');if(m){e.preventDefault();e.stopPropagation();closeModalIf();maiOpen(m.dataset.mai);return}
  const it=t.closest('[data-tipk^="item:"]');if(!it||it.closest('#maio'))return;if(it.matches('button,a,[data-sel],[data-repair]'))return;{const c=t.closest('button,a,input,select,label');if(c&&it.contains(c))return}e.preventDefault();e.stopPropagation();maiOpen('i:'+it.dataset.tipk.slice(5))},true);
 function closeModalIf(){const m=document.getElementById('modal');if(m&&!m.hidden)m.hidden=true}
