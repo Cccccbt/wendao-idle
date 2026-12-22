@@ -72,6 +72,7 @@ function maiBuild(){
   P('hd','混沌灵根',[[GROW.hd.m,GROW.hd.n]]);P('dt','先天道体',[[GROW.dt.m,GROW.dt.n],[GROW.dt.by,GROW.dt.byn]])}
  /* 9. 祭炼、渡劫、洞府与宗门建造、对症、至宝 */
  {const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.5%'}),0);
+ {const mkn=mSys('mk',{sys:'gear',n:'铭刻法宝',ic:['gear','#f2d36b']});MKMAT.flat().forEach(i=>maiE(mI(i),mkn,1));maiE(mkn,mFx('mk',{sys:'gear',lab:()=>'铭一路：本路加成，三件、五件共鸣'}),0)}
   const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
   const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});
   const tw=mSys('town',{sys:'sect',n:'宗门建造',ic:['flag','#2f8f7a']});DONGMAT.forEach(([a])=>maiE(mI(a),tw,0));

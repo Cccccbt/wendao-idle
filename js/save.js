@@ -117,6 +117,13 @@ const MIGS=[
  if(mv.length)note('身法不再是招式，改为功法「身法 · 闪避」：'+mv.join('、')+'。');
  if(Array.isArray(S.gu)&&S.gu.includes('身法')){const R=seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu113');const left=MENS.filter(m=>!S.gu.includes(m));S.gu=S.gu.filter(m=>m!=='身法');let pk=null;if(left.length){pk=left[Math.floor(R()*left.length)];S.gu.push(pk);S.guP=S.guP||{};if(S.guP['身法'])S.guP[pk]=Math.max(S.guP[pk]||0,S.guP['身法'])}if(S.guP)delete S.guP['身法'];note(pk?`根骨「身法」一门取消，换成「${pk}」（淬骨次数随之带过去）。`:'根骨「身法」一门取消。')}
  if(S.fixTi==='身法')S.fixTi=null}],
+['0.114.0',(S,note)=>{/* 规格 25A 九种兵器与铭刻：本命取消（字段保留不读）；九尾狐王已首破的不补样品；主修不是剑而穿着基础剑、或拳掌腿空手的，补发一件本路兵器胚子并换上 */
+ if(S.v114)return;S.v114=1;const M=S.meta=S.meta||{};if(((M.bossRec||{}).huwang||{}).best||(S.kills||{}).huwang||((M.kills||{}).huwang))M.mkS=1;
+ const c={};(S.spells||[]).forEach(id=>{const x=SPLM[id];if(!x)return;const p=x.k==='wu'?x.men:x.el;if(P9.includes(p))c[p]=(c[p]||0)+1});const p=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];if(!p||p==='剑')return;
+ S.gear=S.gear||[];S.eq=S.eq||{};const w=S.eq.weapon!=null?S.gear.find(g=>g.u===S.eq.weapon):null;let t,q=1,jx=0;
+ if(w){const b=GEAR[w.b];if(!b||b.wt!=='剑'||b.fx||b.yb||b.nr||b.rw)return;t=b.tier;q=w.q;jx=w.jx||0}else{if(FA5.includes(p))return;t=Math.max(1,Math.min(5,(S.bt||0)+1))}
+ const id='wp_'+WT[p].k+t;if(!GEAR[id])return;const g={u:S.uid++,b:id,q,af:[]};if(jx)g.jx=jx;S.gear.push(g);S.eq.weapon=g.u;
+ note(`兵器分成九种，每一路一种。按你的主修「${p}」补发一件${QN[q]}「${GEAR[id].n}」${jx?`（祭炼 ${jx} 层照搬）`:''}，已经换上${w?`，原来的「${GEAR[w.b].n}」留在法宝囊里`:''}。`)}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -125,6 +132,9 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.114.0',o=>o.benming!=null,'「本命」取消：本命法宝属性 ×1.5、阶位 +0.5、占 10 神识都去掉了。剑冢改为温养当前装备的兵器，温养进度不变。',1],
+['0.114.0',played,'「飞剑」部位改名「兵器」，每一路一种兵器（羽扇、宝珠、灵杖、法印、飞轮、拳套、掌套、胫甲、剑），在炼器里打造。拳套、掌套、胫甲戴着仍算空手。'],
+['0.114.0',played,'新增铭刻：基础法宝可在法宝囊里铭一路（用同阶妖兽材料和灵石），铭过的路切回不花钱；同一路穿满三件、五件有共鸣。九尾狐王首破会送一件铭好主修那一路的玉佩或护腕（已首破过的不补）。'],
 ['0.113.0',played,'五系四门：每系每门只留一个招牌（火灼烧、水冰封、木中毒、土护盾、金连击、拳崩解、掌破甲、腿倒地、剑剑意斩），旧的眩晕、雷击、暴击穿透等关键词并进威力；九条路重新拉平。',1],
 ['0.113.0',o=>Object.keys(o.mut||{}).length>0,'异变灵根不再出现，培养线第三步改为「灵根圆满」。你已有的异变灵根保留原效果，标为旧，下一世不再带。',1],
 ['0.113.0',o=>!!o.body||(o.bodies||[]).length>0,'特殊体质不再出现（百艺体质保留），根骨培养第三步改为「根骨圆满」。你已有的体质保留原效果，标为旧，下一世不再带。',1],
