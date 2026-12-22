@@ -828,7 +828,7 @@ C.lastEl=el||C.lastEl;
 if(!gains)FX.push({k:'spell',v:tot,n:b.n,el,id:b.id,wu:!fa,crit:C.wc,bs:1,miss:tot<=0})}
 
 const ft=(v,c)=>{if(!gains)FX.push({k:'txt',who:'m',v,c})};
-function resetC(){Object.assign(C,{tuLast:0,ws:{拳:0,掌:0,腿:0,剑:0},down:0,downImm:0,jieshi:0,lastMen:null,wuT:{},yqCd:0,zyB:0,zyBurst:false,fd:{},ft:0,fuT:0,fresh:1,capS:-1,stA:0,rfA:0,zy:0,dodgeT:0,mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,dmgBy:{},taken:0,resp:.5,sumT:0,heal:0,fl:0,flId:null})}
+function resetC(){Object.assign(C,{gx:0,tuLast:0,ws:{拳:0,掌:0,腿:0,剑:0},down:0,downImm:0,jieshi:0,lastMen:null,wuT:{},yqCd:0,zyB:0,zyBurst:false,fd:{},ft:0,fuT:0,fresh:1,capS:-1,stA:0,rfA:0,zy:0,dodgeT:0,mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,dmgBy:{},taken:0,resp:.5,sumT:0,heal:0,fl:0,flId:null})}
 /* 法宝威压：高阶妖兽与首领有护体罡气、凶威，法宝阶位不够就破不开、扛不住 */
 const monTier=m=>{if(!m||m.war||m.jz)return 0;if(m.yw)return m.ywMap+1;if(m.cc)return m.ccT+1;const i=MAPS.findIndex(x=>x.mons.includes(m.id)||x.boss===m.id);if(i<0)return 0;return m.boss?i+1:Math.max(0,i-1)};
 const gTier=sl=>{const g=eqG(sl);if(sl==='weapon'&&!(g&&(armed()||FA5.includes(wT()))))return Math.max(g?gT(g):0,bodyIdx());return g?gT(g):0};/* 空手（含拳套掌套胫甲）：阶位取兵器阶位与炼体关数较高者 *//* 空手：肉身即兵器，阶位 = 炼体关数 */
@@ -869,10 +869,14 @@ function tuShield(){const mx=maxHp();C.sh=Math.min(mx*(wk('shMax')+(B.shCap||0)+
 function meleeKw(){const k={burn:aff('burn'),freeze:aff('freeze'),thunder:aff('thunder'),crit:aff('crit'),steal:0};
 for(const x of ['burn','freeze','thunder','stun','combo','pierce','poison'])if(B['kw_'+x])k[x]=(k[x]||0)+B['kw_'+x];for(const x of ['burn','freeze','thunder','poison'])if(B['wkw_'+x])k[x]=(k[x]||0)+B['wkw_'+x];
 const w=eqG('weapon');if(w&&GEAR[w.b].kw)Object.assign(k,GEAR[w.b].kw);return k}
+/* v0.122.3 两只妖兽之间空 1.2 秒，好让旧的倒完、新的浮现。最后半秒之前，出手计时、冷却、灵力照走，所以刷怪总体不变慢 */
+function gapTick(dt){const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*(mpRegen(true)+(C.jq?mpx*.08:0)));
+if(!C.jq){C.pt=Math.min(bsIv(curBs()),C.pt+dt);S.spells.slice(0,spellSlots()).forEach((id,i)=>{if(SPLM[id])C.spt[i]=(C.spt[i]||0)+dt});if(whOn()&&whLv()>=3)WHH+=dt;if(rwKingOn())C.wj=(C.wj||0)+dt}
+S.beasts.forEach(b=>{if(b.role==='fight'&&b.inj<=S.time)C.bt[b.u]=(C.bt[b.u]||0)+dt});if(S.pups.some(p=>p.fight))C.kt+=dt;if(S.fuA&&has(S.fuA))C.fuT=(C.fuT||0)+dt}
 function combat(dt){
 let m=curMon();
 if(!C.mon&&C.heal>0){C.heal=Math.max(0,C.heal-dt);S.hp=Math.max(1,maxHp()*(1-C.heal/20));if(C.heal<=0){S.hp=maxHp();S.mp=maxMp();C.resp=0}dirty=true;return}
-if(!C.mon){C.resp-=dt/(1+((B.mount||0)*(S.dgRun?1:0)));if(C.resp<=0){
+if(!C.mon){if(C.gx&&C.resp>.5)gapTick(dt);C.resp-=dt/(1+((B.mount||0)*(S.dgRun?1:0)));if(C.resp<=0){C.gx=0;
 if(S.dgRun&&!m){dgHiddenChest();return}
 if(m&&pillOutRetreat(m)){if(!S.act||S.act.sk!=='combat')return;m=curMon()}
 /* 妖兽身上的状态每只都清；出手计时、招式冷却、战意、灵兽战傀与攻击符计时在普通妖兽之间保留（出手不清零），
@@ -1114,7 +1118,7 @@ if(m.yw){C.mon=null;if(!gains)FX.push({k:'kill'});ywWin(m);stop();return}if(m.cc
 if(!gains)FX.push({k:'kill'});
 demonEvents();if(m.boss&&!m.war&&!m.jz&&!['sect_rival','zongzhu'].includes(m.id))bossKill(m);else if(!m.boss)bossCount(m);
 if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);S.dgRun.i++;const len=d.list.length+(S.dgRun.hidden?1:0);let lfOut=false;if(S.dgRun.i>=len){dgChest(d);S.dgRun.i=0;S.dgRun.hidden=L('shen')>=d.hidden?.shen;const lf='lf'+(d.req+1);if(has(lf))add(lf,-1);else lfOut=true}if(lfOut){C.mon=null;dirty=true;dgLeave(d);return}const nm=curMon();if(nm)S.act.id=nm.id}
-C.mon=null;C.resp=.5;dirty=true}
+C.mon=null;C.resp=1.2;C.gx=1;dirty=true}
 function dgHiddenChest(){const d=DGS.find(x=>x.id===S.dgRun.id);const got=[];(d.hidden.loot||[]).forEach(([id,p,q])=>{if(id==='xuehe_clue'&&S.clue)return;if(Math.random()<p){add(id,q);got.push(ITEMS[id].n);if(id==='xuehe_clue'){S.clue=true;log('隐藏关卡的残碑上刻着「血河」二字……隐藏秘境「血河秘境」已出现。','good')}}});
 log(`隐藏关卡的宝藏：${got.length?got.join('、'):'空空如也'}`,'good');S.dgRun.i++;const nm=curMon();if(nm)S.act.id=nm.id;C.resp=1;force=true}
 function dgChest(d){
