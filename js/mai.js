@@ -144,7 +144,7 @@ function maiName(id){const N=MAI.n[id];if(!N)return '';
   case 'd':return DGS.find(d=>d.id===N.x).n;case 'c':return `灵田种${ITEMS[CROPS[N.x].out].n}`;case 'b':return `养${MONM[N.x].n}（灵兽）`;case 'q':return `奇缘「${QYCM[N.x].n}」`;
   case 'e':try{return N.lab()}catch(e){return ''}default:return N.n||''}}
 function maiIc(id){const N=MAI.n[id];
- switch(N.k){case 'i':return icon(ITEMS[N.x].ic,ITEMS[N.x].c);case 'g':return slotIc(GEAR[N.x].slot,GEAR[N.x].c||'#7fd0b8');case 'a':{const a=ALLACT[N.x],o=a.out&&Object.keys(a.out)[0];return o?icon(ITEMS[o].ic,ITEMS[o].c):icon(SK[a.sk].ic,SK[a.sk].c)}
+ switch(N.k){case 'i':return icon(ITEMS[N.x].ic,ITEMS[N.x].c);case 'g':return gArtIc(N.x,'',GEAR[N.x].c||'#7fd0b8');case 'a':{const a=ALLACT[N.x],o=a.out&&Object.keys(a.out)[0];return o?icon(ITEMS[o].ic,ITEMS[o].c):icon(SK[a.sk].ic,SK[a.sk].c)}
   case 'm':case 'y':return icon('cross','#e2786a');case 'd':return icon('portal','#c890ff');case 'c':return icon('field','#8fe0b0');case 'b':return icon('paw','#d9b07a');case 'q':return icon('slip','#c890ff');
   case 'e':return icon('lotus',maiCol(N.sys));default:return N.ic?icon(N.ic[0],N.ic[1]):icon('slip','#888')}}
 function maiNum(id){const N=MAI.n[id];
