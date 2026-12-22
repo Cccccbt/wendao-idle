@@ -1416,6 +1416,10 @@ if(l!==lo){t.gy=l;recalc();log(l?`库银和灵石都不够供养，宗门供养�
 if(!l)return;const c=Math.round(gyCost(l)/60),a=Math.min(t.gold||0,c),b=c-a;t.gold=(t.gold||0)-a;if(b>0){S.gold-=b;if(gains)gains.gold-=b;mkLog('宗门',-b)}}
 function gySet(l){const t=S.meta.town;if(!t)return;l=clamp(+l||0,0,3);if(S.bt<2)l=0;t.gy=l;recalc();if(l)log(`宗门供养「${GYN[l]}」：每小时耗 ${fmt(gyCost(l))} 灵石，弟子产出 ×${GYM[l]}，守宗防守 +${pct(GYD[l])}，弟子代劳效率 +${pct(GYE[l])}`,'');force=true}
 const townDef=t=>Math.round((1+GYD[gyLv(t)])*(townPower(t)*(dtOn(t,'qiang',3)?1.3:1)*(zzOn(t,'zhen')?1.5:1)+t.b.hushan*40+RIVALS.reduce((a,V)=>a+(relOf(t,V.id)==='ally'?V.pow*.3:0),0)));
+/* v0.122.4 外敌战力：每来一次强两成五，到「境界基数 ×（1 + 品阶 ×10%）」封顶。金丹起的基数与夺传承后的来犯（CCBASE）同一把尺子；以前没有上限，八十来次就滚到几十亿 */
+const FOEBASE=[80,200,CCBASE[2],CCBASE[3],CCBASE[4]];
+const foeCap=t=>FOEBASE[Math.min(4,S.bt)]*(1+(t.rk||0)*.1);
+const foePow=(t,n)=>Math.round(Math.min(foeCap(t),80*1.25**Math.min(n,99))*(tSite(t)==='dao'?.8:1));
 function townTick(){const t=S.meta.town;if(!t)return;t.tick++;gyPay(t);const gm=GYM[gyLv(t)];
 const phase=Math.floor(t.tick/15)%3,ts=[1,1.5,.7][phase];
 const need=TOWNB.reduce((a,x)=>a+(x.need||0)*t.b[x.id],0)||1;const eff=Math.min(1,(t.disc+t.b.kuidian*3)/need)*ts*(1+(t.b.cangjing*5*(tIdea(t)==='fa'?(dtOn(t,'fa',3)?2.25:1.5):1)*(zzOn(t,'bei')?1.5:1))/100);
@@ -1430,8 +1434,8 @@ const reg=Object.keys(t.regions);reg.forEach(r=>{const R=REGIONS.find(x=>x.id===
 if(t.gold>=tf.out){t.gold-=tf.out;t.owe=0;t.qy=Math.min(100,t.qy+1+t.b.zushi+(tIdea(t)==='jing'?1:0)+(zzOn(t,'quan')?1:0))}else{t.gold=0;t.owe=(t.owe||0)+1;t.qy=Math.max(0,t.qy-3);if(t.owe===1&&!gains)log(`${t.name}库银见底，弟子俸禄发不出来了。去宗门大殿拨些灵石。`,'warn')}
 if(dtOn(t,'jing',3))t.qy=Math.max(40,t.qy);if(t.qy<30)t.disc=Math.floor(t.disc*.95);
 const cap=townCap(t);if(t.disc>cap)t.disc=cap;if(t.qy>=50&&t.disc<cap&&t.gold>=tf.out*10)t.disc=Math.min(cap,t.disc+Math.max(1,Math.floor(t.sw/20))+reg.filter(r=>REGIONS.find(x=>x.id===r).t==='city').length*2);
-if(t.tick%20===0){t.ev++;const ep=Math.round(80*1.25**t.ev*(tSite(t)==='dao'?.8:1)),mp=townDef(t);const evn=Math.random()<.5?'魔道入侵':'他宗来犯';
-if(mp>=ep){t.sw+=5;if(tIdea(t)==='qiang')dtPt(t,40);t.gold+=ep*(tIdea(t)==='qiang'?2:1);log(`${evn}（敌方战力 ${ep}）被击退，宗门声望 +5`,'good')}else{t.qy=Math.max(0,t.qy-15);t.gold=Math.floor(t.gold*.8);log(`${evn}（敌方战力 ${ep}）！宗门失利，气运大跌，库银被劫两成`,'warn')}}
+if(t.tick%20===0){t.ev++;const ep=foePow(t,t.ev),mp=townDef(t);const evn=Math.random()<.5?'魔道入侵':'他宗来犯';
+if(mp>=ep){t.sw+=5;if(tIdea(t)==='qiang')dtPt(t,40);t.gold+=ep*(tIdea(t)==='qiang'?2:1);log(`${evn}（敌方战力 ${fmt(ep)}）被击退，宗门声望 +5`,'good')}else{t.qy=Math.max(0,t.qy-15);t.gold=Math.floor(t.gold*.8);log(`${evn}（敌方战力 ${fmt(ep)}）！宗门失利，气运大跌，库银被劫两成`,'warn')}}
 dzTick(t);dtTick(t);trTick(t);dirty=true}
 function townUp(id){const t=S.meta.town;const l=t.b[id];if(l>=t.lm*3){log('灵脉品阶不足，先扩张灵脉','warn');return}const c=Math.round(300*1.7**l);const mat=DONGMAT[Math.min(3,Math.floor(l/3))][0],q=5+l*3;
 if((t.gold||0)+S.gold<c||!has(mat,q)){log(`需要 ${fmt(c)} 灵石（先用库银）和${ITEMS[mat].n} ×${q}`,'warn');return}{const fromT=Math.min(t.gold||0,c);t.gold-=fromT;S.gold-=c-fromT}add(mat,-q);t.b[id]++;force=true}

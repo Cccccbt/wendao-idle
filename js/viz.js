@@ -54,10 +54,10 @@ const gl=gyLv(t),gy=S.bt>=2?vCard('pill','#e98aa8','供养',gl?`每小时 ${fmt(
  '供养弟子提高产出、守宗和代劳效率。\n每次结算先扣库银，不够用你的灵石补，都不够自动降档。不供养时不耗灵石。')
  :vCard('pill','#e98aa8','供养','金丹起',`${vChips([['body','产出','金丹起可供养','dim','#e6c7a0'],['pan','守宗','','dim','#c890ff'],['gear','代劳','','dim','#9fb8b0']])}`,'金丹起可供养弟子，提高产出、守宗和代劳效率。','dim');
 /* 守山：外敌 + 被夺之宗来犯 */
-const left=20-t.tick%20,ep=Math.round(80*1.25**(t.ev+1)*(tSite(t)==='dao'?.8:1)),mp=townDef(t),I=S.ccInv,held=ccHeld();
+const left=20-t.tick%20,ep=foePow(t,t.ev+1),mp=townDef(t),I=S.ccInv,held=ccHeld();
 let cc='';if(held){if(I){const ip=ccInvPow(I.v),rem=I.at-S.time;cc=`<div class="vsep"></div><div class="vrow">${vRing(rem<=0?1:1-rem/86400,rem<=0?'临门':rem<3600?Math.ceil(rem/60)+'分':Math.round(rem/3600)+'时',`${SECTM[I.v].n}来犯${rem<=0?'：已兵临山门':`：${tFmt(rem)}后`}\n守不住：封存一份这家的传承，被劫两成库银。`,'#e2483a')}<div class="grow">${vVs(mp,ip,'防守',SECTM[I.v].n,`你握有 ${held} 份夺来的传承，来犯战力随之提高`)}</div></div>`}else cc=`<div class="vsep"></div>${vChips([['seal','暂无宗门来犯',`握有 ${held} 份夺来的传承`,'g','#8fe0b0']])}`}
 const def=vCard('pan','#c890ff','守山','',
- `<div class="vrow">${vRing(1-left/20,`${left}次`,`外敌每 20 次结算来一次，还有 ${left} 次（约 ${tFmt(left*60)}）。\n击退：声望 +5，得库银；失利：气运 -15，库银被劫两成。`)}<div class="grow">${vVs(mp,ep,'防守','外敌',`下一次外敌战力约 ${fmt(ep)}，每来一次强两成五`)}</div></div>${cc}<label class="vrow" style="font-size:13px"><span>外敌来犯时</span><select id="pfSel"><option value="0" ${t.pfight?'':'selected'}>交给守宗弟子</option><option value="1" ${t.pfight?'selected':''}>亲自出手</option></select></label>`,
+ `<div class="vrow">${vRing(1-left/20,`${left}次`,`外敌每 20 次结算来一次，还有 ${left} 次（约 ${tFmt(left*60)}）。\n击退：声望 +5，得库银；失利：气运 -15，库银被劫两成。`)}<div class="grow">${vVs(mp,ep,'防守','外敌',`下一次外敌战力 ${fmt(ep)}${foePow(t,t.ev+2)>ep?'，每来一次强两成五':'，已到上限'}\n上限看宗主境界和宗门品阶，现在是 ${fmt(foePow(t,99))}`)}</div></div>${cc}<label class="vrow" style="font-size:13px"><span>外敌来犯时</span><select id="pfSel"><option value="0" ${t.pfight?'':'selected'}>交给守宗弟子</option><option value="1" ${t.pfight?'selected':''}>亲自出手</option></select></label>`,
  '防守 = 宗门战力 × 加成 + 护山大阵 + 盟友助战。\n亲自出手时你的战力计入宗门战力。');
 return `<h4>${esc(t.name)}</h4>${rank}${tiles}<div class="vgrid">${gold}${gy}${def}</div>`}
 
