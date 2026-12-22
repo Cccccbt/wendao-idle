@@ -15,7 +15,7 @@ const tpI=(id,n,have)=>{const I=ITEMS[id];return `<span class="tii ${have===fals
 const tpH=(t,sub)=>`<div class="tth"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>`;
 const tpR=(k,v,cls)=>`<div class="ttr ${cls||''}"><span>${k}</span><span>${v}</span></div>`;
 const tpP=(t,cls)=>t?`<p class="ttp ${cls||''}">${t}</p>`:'';
-const NAVD={combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'镇守一方的妖王，每只考一个系统。',sect:'本宗、诸宗传承与自建宗门。',dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',bank:'所有材料、丹药与符箓。',gear:'法宝与装备。',shop:'坊市买卖。'};
+const NAVD={combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'献上引子才会应战，每次只打一场。',sect:'本宗、诸宗传承与自建宗门。',dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',bank:'所有材料、丹药与符箓。',gear:'法宝与装备。',shop:'坊市买卖。'};
 
 /* 左栏一行：等级与上限、上限何时提高、离下一级多远、现在给的加成、下一个解锁 */
 TIPS.nav=k=>{if(!gAllow(k)){const e=NAV.find(x=>x[0]===k);return tpH((e&&e[1])||(SK[k]&&SK[k].n)||k,'未开放')+tpP(gLockTip(k),'bad')+(SYSLINE[k]?tpP(SYSLINE[k]):'')}const h=navTip(k);if(!(S.meta.seen||{})[k]){(S.meta.seen=S.meta.seen||{})[k]=1;dirty=true}return h};
@@ -73,19 +73,20 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
 function actCard(a){
 if(a.pu&&!has(a.pu)){const P=ITEMS[a.pu];return `<div class="fig pulock"><h3>${icon('slip',P.c)} ${actName(a)} <span class="rwtag">未得器谱</span></h3><p class="tool">需要「${P.n}」。${P.d.split('来源：')[1]?'来源：'+P.d.split('来源：')[1]:''}</p><p class="tool">合铸：${a.gin.map(b=>GEAR[b].n).join('、')}</p></div>`}
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0],lack=actLvLeft(a);
-const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.tool.t]}:a.gear?{n:GEAR[a.gear].n,ic:GEAR[a.gear].slot==='weapon'?'sword':'robe',c:GEAR[a.gear].c}:a.pup?{n:a.pup.kind==='avatar'?'身外化身':(a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')),ic:'puppet',c:['#b9874a','#b9874a','#5c6470','#a8e4ff','#ffd76a','#f2b632'][a.pup.tier]}:o?ITEMS[o]:{n:a.n,ic:SK[k].ic,c:SK[k].c};
+const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.tool.t]}:a.gear?{n:GEAR[a.gear].n,h:gArtIc(a.gear)}:a.pup?{n:a.pup.kind==='avatar'?'身外化身':(a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')),ic:'puppet',c:['#b9874a','#b9874a','#5c6470','#a8e4ff','#ffd76a','#f2b632'][a.pup.tier]}:o?ITEMS[o]:{n:a.n,ic:SK[k].ic,c:SK[k].c};
 const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
 const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:RWSRC(b)}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
 /* 剩余可做次数写进熟稔那一行（不另起一行，卡片高度不跳） */
+const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
-const req=`<span class="req ${lvLk||(hardLk&&!/已圆满/.test(why))?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':a.lv>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
-const body=`<span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${a.demon?'<span class="demon">魔道</span>':''}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
+const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':a.lv>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
+const body=`<span class="big">${it.h||icon(it.ic,it.c)}</span><b>${it.n}${a.demon?'<span class="demon">魔道</span>':''}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
 ${req}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`${fmt(Math.round(effXpEach(a)))} ${unit}`}${k==='alch'&&burnP(a)>0?` · <b class="rate lo">成功 ${Math.round((1-burnP(a))*100)}%</b>`:''}${a.blood||a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${fmt(Math.round(effXpEach(a)*3600/dur(a)))} ${unit}</span>`}</span>
 ${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">熟稔 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次${cnd}</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
-<span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?(/已圆满/.test(why)?'已圆满':'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
+<span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?(got?(/已圆满/.test(why)?'已圆满':/此关/.test(why)?'已过':'已有'):'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`${goalTxt(S.goal)}（${fmt(S.goal.done||0)} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
 const QB=`<button class="qbtn" data-goal="${a.id}" aria-label="设目标或加入队列"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 7v4l3 2M8 2h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>`;
 if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk ${a.demon?'dm':''}">${body}</div>${maiActSeen(a)?maiBtn(a.id):''}</div>`;
@@ -99,7 +100,9 @@ const all=ACT[k].filter(a=>(!a.demon||S.demon)&&(!a.pu||has(a.pu))),top=(TOPS[k]
 const far=a=>(a.lv>nc||(a.req&&a.req>S.bt+1)),acts=all.filter(a=>!far(a)),hi=all.filter(far);
 /* v0.98.1 修炼页：动作卡片排在场景画下面第一块，境界卡和说明放到卡片后面 */
 const hiH=hi.length?`<button class="hibar" data-hiact="${k}">${hiOpen[k]?'▾':'▸'} 更高境界（${hi.length} 项）</button>${hiOpen[k]?`<div class="grid">${hi.map(actCard).join('')}</div>`:''}`:'';
-return `${k==='cult'?actList(k,acts)+hiH+top+skillHead(k):k==='kui'?skillHead(k)+top+actList(k,acts)+hiH:skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}`}
+/* 修为圆满：渡劫按钮提到最前，境界卡里那个照旧 */
+const cs=k==='cult'?checks():[],up=cs.length&&cs.every(c=>c.ok)?`<div class="tribup"><button class="btn gold" data-bt="pre">渡${TRIB[S.bt].n}${S.bt<4?' · '+REALMS[S.bt+1].n:''} ›</button></div>`:'';
+return `${k==='cult'?up+actList(k,acts)+hiH+top+skillHead(k):k==='kui'?skillHead(k)+top+actList(k,acts)+hiH:skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
 
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
@@ -121,7 +124,7 @@ const sel=S.cmap!=null&&S.cmap>=0&&MAPS[S.cmap]&&MAPS[S.cmap].req<=S.bt?S.cmap:c
 const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cSec||'fight';
 const T=[['fight','战况'],['cfg','招式配置'],['data','根底']];
 const maps=MAPS.map((x,i)=>x.req<=S.bt?`<option value="${i}" ${i===sel?'selected':''}>${x.n}${i===cur?' · 斩妖中':''}</option>`:'').join('');
-const bossN=Math.min(mapKills(mp),BOSSN);
+const bossN=bossC(mp);
 return `<div class="cbar"><label class="cmap">地点 <select id="cmapSel">${maps}</select></label><span class="tool cmd">${mp.d}</span></div>
 <div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${monBtn(MONM[mp.boss],lock||!ok,inC)}${ok?'':`<span class="tool bn">首领：斩此地妖兽 ${bossN}/${BOSSN} 只后现身</span>`}</div>
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
@@ -231,9 +234,9 @@ ${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} �
    不给下一步：只有左栏光点、悬停说明、页头问号、玉简里的修行指南。
    存档字段（都在 S.meta，随世保留）：seen 已看过的系统、help 已点开过问号的页、lit 已点亮过的规则 */
 /* 每个系统一句话（不超过 20 字） */
-const SYSLINE={cult:'静坐炼化，积累修为，冲击突破',ti:'锻炼肉身，涨气血与减伤',fa:'修习法力，涨灵力与法术威力',shen:'识海修炼，驱使战傀战阵法宝',combat:'山海各处斩妖，收妖丹与材料',dg:'一次一闯的关卡，尽头有宝箱',yw:'镇守一方的妖王，各考一个系统',herb:'寻灵草，丹药符箓的原料',wood:'取灵木，炼器造物都要用',mine:'掘灵矿，炼锭打器的原料',farm:'种灵种，定时收灵草',alch:'炼丹药，回血、修炼、破境',forge:'炼锭打法宝，装备从这里来',fu:'画符箓，战斗渡劫的助力',zhen:'炼阵盘，生活阵与战阵',kui:'造傀儡，替你干活或出战',yushou:'收服灵兽，陪战并产副产物',sect:'拜入宗门，接差事换宝物',dong:'开辟洞府，建丹房静室灵泉',gf:'参悟功法，学会即永久加成',zs:'配置法术武技，越用越熟',dao:'凝结道果，装配后永久加成',life:'圆满之后转世，带走传承',bank:'所有材料丹药符箓都在这里',gear:'穿戴与管理法宝',shop:'坊市买卖',ledger:'灵石进出的去向',ach:'成就与名号',codex:'见闻录与收集',opt:'存档、设置与修行指南'};
+const SYSLINE={cult:'静坐炼化，积累修为，冲击突破',ti:'锻炼肉身，涨气血与减伤',fa:'修习法力，涨灵力与法术威力',shen:'识海修炼，驱使战傀战阵法宝',combat:'山海各处斩妖，收妖丹与材料',dg:'一次一闯的关卡，尽头有宝箱',yw:'镇守一方的妖王，各有独门本事',herb:'寻灵草，丹药符箓的原料',wood:'取灵木，炼器造物都要用',mine:'掘灵矿，炼锭打器的原料',farm:'种灵种，定时收灵草',alch:'炼丹药，回血、修炼、破境',forge:'炼锭打法宝，装备从这里来',fu:'画符箓，战斗渡劫的助力',zhen:'炼阵盘，生活阵与战阵',kui:'造傀儡，替你干活或出战',yushou:'收服灵兽，陪战并产副产物',sect:'拜入宗门，接差事换宝物',dong:'开辟洞府，建丹房静室灵泉',gf:'参悟功法，学会即永久加成',zs:'配置法术武技，越用越熟',dao:'凝结道果，装配后永久加成',life:'圆满之后转世，带走传承',bank:'所有材料丹药符箓都在这里',gear:'穿戴与管理法宝',shop:'坊市买卖',ledger:'灵石进出的去向',ach:'成就与名号',codex:'见闻录与收集',opt:'存档、设置与修行指南'};
 /* 问号格的线索：只指一类行为，不写条件和数字 */
-const DAOCLUE={wanyao:'与长年累月的斩妖有关',leijie:'与天劫中的险境有关',danchi:'与丹炉的失败有关',budong:'与一场苦战有关',wuxing:'与五行法术的均衡有关',bailian:'与反复锻造法宝有关',daoxin:'与面对诱惑时的抉择有关',zhengmo:'与正邪两世的经历有关',wanshou:'与驯养灵兽有关',qianji:'与傀儡的制造有关',laonong:'与田间的劳作有关',fuzong:'与符箓的反复使用有关',zhendao:'与布阵有关',shenyou:'与神识出游有关',leiti:'与天雷淬炼肉身有关',tongming:'与心魔劫中的定力有关',zhanlei:'与飞剑迎向天劫有关',wanfa:'与灵力护盾对抗天劫有关',nitian:'与杀气缠身时渡劫有关',wushang:'与一次无损的渡劫有关',shanyuan:'与奇遇中的善行有关',shafa:'与奇遇中的狠辣有关',lieshou:'与各地的首领有关'};
+const DAOCLUE={wanyao:'与长年累月的斩妖有关',leijie:'与天劫中的险境有关',danchi:'与丹炉的失败有关',budong:'与一场苦战有关',wuxing:'与五行法术的均衡有关',bailian:'与反复锻造法宝有关',daoxin:'与面对诱惑时的抉择有关',zhengmo:'与正邪两世的经历有关',wanshou:'与驯养灵兽有关',qianji:'与傀儡的制造有关',laonong:'与田间的劳作有关',fuzong:'与符箓的反复使用有关',zhendao:'与布阵有关',shenyou:'与神识出游有关',leiti:'与天雷淬炼肉身有关',tongming:'与心魔劫中的定力有关',zhanlei:'与兵器迎向天劫有关',wanfa:'与灵力护盾对抗天劫有关',nitian:'与杀气缠身时渡劫有关',wushang:'与一次无损的渡劫有关',shanyuan:'与奇遇中的善行有关',shafa:'与奇遇中的狠辣有关',lieshou:'与各地的首领有关'};
 const IDCLUE={dan:'与炼丹的精深有关',zhu:'与炼器的精深有关',zong:'与亲手建立的宗门有关',mo:'与走上魔道有关',jian:'与剑式战法的精熟有关',wx:'与五行亲和有关',rw:'与集齐人界神兵有关',li:'与炼体的历练有关',shou:'与御兽的精深有关'};
 /* 新系统的光点：悬停或进入后记住 */
 const seenMark=k=>{S.meta.seen=S.meta.seen||{};if(!S.meta.seen[k]){S.meta.seen[k]=1;dirty=true}};

@@ -270,3 +270,10 @@ body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced
 .zccard{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid #f2d36b33;border-radius:8px}.zccard.no{opacity:.6;filter:grayscale(1)}.zccard.no .sic.ga{filter:brightness(0) invert(.62)}.zccard .gic .sic{width:34px;height:34px}
 .zccard small{display:block}
 .zcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+
+/* v0.116.3 试玩修补 */
+.card .big .sic{width:28px;height:28px}
+.cardw .cta{padding-right:62px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mon .mtag{flex-wrap:wrap}.mon .vchips .vch{white-space:normal;border-radius:12px}
+.tribup{margin:0 0 10px}.tribup .btn{width:100%;justify-content:center;font-weight:700}
+.pk-o.pk-mk{flex:none}@media(min-width:760px){.pk-o.pk-mk{min-height:36px;padding:6px 12px}}
