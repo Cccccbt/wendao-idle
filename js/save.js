@@ -56,7 +56,7 @@ function sgMigrate(S){const M=S.meta=S.meta||{};if(M.sg)return;const bt=S.bt||0,
  if(MAPS.some(mp=>((S.kills||{})[mp.boss]||0)>=YWOPEN))d.yw=1
  M.sg={d,p:{},cur:null,off:false}}
 /* v0.110 先尝后造（规格 22） 老存档：已达到发放时机的一律记为已发，不补发（save.js 的迁移调用） */
-function smpMigrate(S){const M=S.meta.smp=S.meta.smp||{},k=S.kills||{},bt=S.bt||0,lv=lvl((S.xp||{}).cult||0);
+function smpMigrate(S){const M=S.meta.smp=S.meta.smp||{},k=S.kills||{},bt=S.bt||0,lv=lvl((S.xp||{}).cult||0,XPD);/* 迁移到 0.116.4 之前调用，用原始曲线 */
  if((S.meta.lives||1)>1){['yy1','fu','yy2','hufa','lf3','jx','jp','kui','dz'].forEach(x=>M[x]=1);return}
  if(k.huwang||lv>=12)M.yy1=1;if(bt>=1)M.fu=1;if(k.gujiang){M.yy2=1;M.jp=1}if(bt>=2){M.hufa=1;M.lf3=1}if(k.yanlong)M.jx=1;if(bt>=3)M.kui=1;if(bt>=4||(S.meta.codex&&S.meta.codex.mons||{}).yinhun)M.dz=1}
 const MIGS=[
@@ -129,6 +129,10 @@ const MIGS=[
  const ns=[];(S.gear||[]).forEach(g=>{const G=GEAR[g.b];if(!G||g.fm||G.slot!=='weapon'||G.demon||G.sect||G.rw===2||G.wt||!(G.fx||G.yb||G.nr||G.rw||G.arch))return;g.fm=p;if(p!=='剑')ns.push(`「${G.n}」→「${fmName(G.n,p)}」`)});
  if(ns.length)note(`高级兵器随主修「${p}」成形：${ns.join('、')}。成形后不再改变。`);
  if((S.gear||[]).some(g=>GEAR[g.b]&&GEAR[g.b].old))note('老的十九件流派法宝不再能炼制，已有的保留，名字旁标「旧」，独门效果换成了通用效果。')}],
+['0.116.4',(S,note)=>{/* 升级门槛换曲线（见 data.js 的 XPT、XPC）：等级和本级进度不变，经验数换算过去 */
+ const mv=(x,k)=>{if(!(x>0))return 0;const T=xpT(k),l=lvl(x,XPD);if(l>=99)return T[98]+(x-XPD[98]);if(x>=XPD[l]-1)return T[l]-1;const p=XPD[l-1];return T[l-1]+(x-p)/(XPD[l]-p)*(T[l]-T[l-1])};
+ for(const k in S.xp||{})S.xp[k]=mv(S.xp[k],k);
+ const g=S.goal;if(g&&g.x0!=null&&ALLACT[g.id])g.x0=mv(g.x0,ALLACT[g.id].sk)}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -137,6 +141,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.116.4',()=>true,'修为和经验的门槛换算了一遍：同一个动作的收获不再随等级、境界变少，每级要花的时间不变；你的等级和进度保留，数字会和以前不同。'],
 ['0.114.0',o=>o.benming!=null,'「本命」取消：本命法宝属性 ×1.5、阶位 +0.5、占 10 神识都去掉了。剑冢改为温养当前装备的兵器，温养进度不变。',1],
 ['0.114.0',played,'「飞剑」部位改名「兵器」，每一路一种兵器（羽扇、宝珠、灵杖、法印、飞轮、拳套、掌套、胫甲、剑），在炼器里打造。拳套、掌套、胫甲戴着仍算空手。'],
 ['0.114.0',played,'新增铭刻：基础法宝可在法宝囊里铭一路（用同阶妖兽材料和灵石），铭过的路切回不花钱；同一路穿满三件、五件有共鸣。九尾狐王首破会送一件铭好主修那一路的玉佩或护腕（已首破过的不补）。'],
