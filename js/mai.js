@@ -225,14 +225,31 @@ function maiDraw(){const V=MAIV;if(!V)return;const mob=MOB.matches,dp=mob?2:3,L0
  <div class="mlab"><span>${mob?'↑ 来处':'← 来处'}</span><span>${mob?'↓ 去处':'去处 →'}</span></div>
  <div class="mgr"><svg class="mln"></svg>${left||'<div class="mcol mnone"><span class="tool">没有来处</span></div>'}<div class="mcol mctr">${maiBox(V.c,'ctr')}</div>${right||'<div class="mcol mnone"><span class="tool">没有去处</span></div>'}</div></div>`;
  requestAnimationFrame(maiLines)}
+/* 连线：每条线从源节点右边、目标节点左边按上下顺序错开出入点（不再挤在同一点），颜色随来源系统；悬停节点时只亮和它相连的线 */
 function maiLines(){const o=document.getElementById('maio');if(!o||o.hidden)return;const g=o.querySelector('.mgr'),svg=o.querySelector('.mln');if(!g||!svg)return;
  const R=g.getBoundingClientRect(),v=o.querySelector('.mpan').classList.contains('v');svg.setAttribute('width',g.scrollWidth);svg.setAttribute('height',g.scrollHeight);
- const pos={},P=b=>{const r=b.getBoundingClientRect();return {x:r.left-R.left+g.scrollLeft,y:r.top-R.top+g.scrollTop,w:r.width,h:r.height,col:b.closest('.mcol')}};g.querySelectorAll('[data-maic]').forEach(b=>{pos[b.dataset.maic]=P(b)});g.querySelectorAll('[data-maig]').forEach(b=>{const q=P(b);b.dataset.maig.split(',').forEach(t=>{if(!pos[t])pos[t]=q})});
- const cols=[...g.querySelectorAll('.mcol')],ci=el=>cols.indexOf(el),seenP=new Set();let p='';
- for(const a in pos)(MAI.o[a]||[]).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;const kk=A.x+','+A.y+'>'+B.x+','+B.y;if(seenP.has(kk))return;seenP.add(kk);
-  if(v){const x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y,m=(y1+y2)/2;p+=`<path d="M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}"/>`}
-  else{const x1=A.x+A.w,y1=A.y+A.h/2,x2=B.x,y2=B.y+B.h/2,m=(x1+x2)/2;p+=`<path d="M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}"/>`}});
- svg.innerHTML=p}
+ const pos={},els=[],P=b=>{let i=els.indexOf(b);if(i<0){i=els.length;els.push(b);b.dataset.mk2=i}const r=b.getBoundingClientRect();return {k:i,x:r.left-R.left+g.scrollLeft,y:r.top-R.top+g.scrollTop,w:r.width,h:r.height,col:b.closest('.mcol'),c:b.style.getPropertyValue('--sc')||'var(--line)'}};
+ g.querySelectorAll('[data-maic]').forEach(b=>{pos[b.dataset.maic]=P(b)});g.querySelectorAll('[data-maig]').forEach(b=>{const q=P(b);b.dataset.maig.split(',').forEach(t=>{if(!pos[t])pos[t]=q})});
+ const cols=[...g.querySelectorAll('.mcol')],ci=el=>cols.indexOf(el),seenP=new Set(),E=[];
+ for(const a in pos)(MAI.o[a]||[]).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;const kk=A.k+'>'+B.k;if(seenP.has(kk))return;seenP.add(kk);E.push({A,B})});
+ /* 出入点：同一节点的多条线按对端位置排开，占节点边长的 20%～80% */
+ const outs={},ins={},ax=v?'x':'y',len=v?'w':'h',ctr=q=>q[ax]+q[len]/2;
+ E.forEach(e=>{(outs[e.A.k]=outs[e.A.k]||[]).push(e);(ins[e.B.k]=ins[e.B.k]||[]).push(e)});
+ const spread=(L,me,other,key)=>{L.sort((p,q)=>ctr(p[other])-ctr(q[other]));L.forEach((e,i)=>{const n=L.length,f=n===1?.5:.2+.6*i/(n-1);e[key]=e[me][ax]+e[me][len]*f})};
+ Object.values(outs).forEach(L=>spread(L,'A','B','pa'));Object.values(ins).forEach(L=>spread(L,'B','A','pb'));
+ /* 每个间隔里，每个来源节点走自己的一条竖道（按上下顺序排开），颜色也各不相同，线再多也分得清从哪来、到哪去 */
+ const PAL=['#7fd0b8','#f2b632','#c890ff','#ff7a3a','#6fb6ff','#f28aa0','#b5e06a','#e0c08a'],gap={};
+ E.forEach(e=>{const gk=ci(e.A.col);(gap[gk]=gap[gk]||new Map());const M=gap[gk];if(!M.has(e.A.k))M.set(e.A.k,e.A)});
+ const lane={};Object.values(gap).forEach(M=>{const L=[...M.values()].sort((p,q)=>ctr(p)-ctr(q));L.forEach((A,i)=>{lane[A.k]={f:L.length===1?.5:.18+.64*i/(L.length-1),c:L.length>1?PAL[i%PAL.length]:null}})});
+ let p='';E.forEach(e=>{const A=e.A,B=e.B,ln=lane[A.k];let d;
+  if(v){const y1=A.y+A.h,y2=B.y,ly=y1+(y2-y1)*ln.f,r=Math.min(6,Math.abs(e.pb-e.pa)/2,(y2-y1)/4),sx=e.pb>e.pa?1:-1;
+   d=Math.abs(e.pb-e.pa)<1?`M${e.pa} ${y1}V${y2}`:`M${e.pa} ${y1}V${ly-r}Q${e.pa} ${ly} ${e.pa+sx*r} ${ly}H${e.pb-sx*r}Q${e.pb} ${ly} ${e.pb} ${ly+r}V${y2}`}
+  else{const x1=A.x+A.w,x2=B.x,lx=x1+(x2-x1)*ln.f,r=Math.min(6,Math.abs(e.pb-e.pa)/2,(x2-x1)/4),sy=e.pb>e.pa?1:-1;
+   d=Math.abs(e.pb-e.pa)<1?`M${x1} ${e.pa}H${x2}`:`M${x1} ${e.pa}H${lx-r}Q${lx} ${e.pa} ${lx} ${e.pa+sy*r}V${e.pb-sy*r}Q${lx} ${e.pb} ${lx+r} ${e.pb}H${x2}`}
+  p+=`<path data-a="${A.k}" data-b="${B.k}" style="stroke:${ln.c||A.c}" d="${d}"/>`});
+ svg.innerHTML=p;
+ if(!g._hl){g._hl=1;const hl=k=>{svg.classList.toggle('hl',k!=null);svg.querySelectorAll('path').forEach(q=>q.classList.toggle('on',k!=null&&(q.dataset.a===k||q.dataset.b===k)))};
+  g.addEventListener('mouseover',ev=>{const b=ev.target.closest('[data-mk2]');hl(b?b.dataset.mk2:null)});g.addEventListener('mouseleave',()=>hl(null))}}
 function maiClose(){MAIV=null;const o=document.getElementById('maio');if(o){o.hidden=true;o.innerHTML=''}}
 /* 点物品（非按钮的物品标签）打开；按钮类的物品格（储物袋）在详情里有入口；动作卡片右上角的「脉」 */
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const m=t.closest('[data-mai]');if(m){e.preventDefault();e.stopPropagation();closeModalIf();maiOpen(m.dataset.mai);return}
