@@ -57,7 +57,7 @@ function tierBase(g){const b=GEAR[g.b];if(!g.t||g.t===b.tier)return b;const sl=b
  const ks=['atk','def','hp','mp','sp','wsp','crit','dodge'],pk=ks.find(k=>ob[k]&&nb[k]),r=pk?nb[pk]/ob[pk]:1,o=Object.assign({},b,{tier:g.t});ks.forEach(k=>{if(b[k])o[k]=b[k]*(ob[k]&&nb[k]?nb[k]/ob[k]:r)});return o}
 /* 独门效果里的固定值（闪避点数）升阶按新阶 ÷ 原阶放大 */
 const fxTier=(g,o)=>{const b=GEAR[g.b];if(!o||!g.t||!o.eva)return o;return Object.assign({},o,{eva:o.eva*g.t/b.tier})};
-function gStat(g){const b=tierBase(g),m=(1+.1*g.q)*(b.rw===2?.3+.175*S.bt:1)*(S.demon&&g.xl?1+.06*g.xl:1)*(1+.08*(g.jl||0))*(1+jxK()*(g.jx||0));return {atk:(b.atk||0)*m,def:(b.def||0)*m,hp:(b.hp||0)*m,mp:(b.mp||0)*m,sp:(b.sp||0)*m,wsp:(b.wsp||0)*m,crit:(b.crit||0)*m,dodge:(b.dodge||0)*m,el:b.el,...(b.slot==='weapon'&&b.atk&&FA5.includes(wtOf(g))?{atk:0,sp:WSP[Math.min(6,b.tier)-1]*b.atk/GEAR[SWB[Math.min(6,b.tier)-1]].atk*m,el:wtOf(g)}:{})}}
+function gStat(g){const b=tierBase(g),m=(1+.1*g.q)*(b.rw===2?.3+.175*S.bt:1)*(S.demon&&g.xl?1+.06*g.xl:1)*(1+.08*(g.jl||0))*(1+jxK()*(g.jx||0));return {atk:(b.atk||0)*m,def:(b.def||0)*m,hp:(b.hp||0)*m,mp:(b.mp||0)*m,sp:(b.sp||0)*m,wsp:(b.wsp||0)*m,crit:(b.crit||0)*m,dodge:(b.dodge||0)*m,el:b.el,...(g.fm&&b.slot==='weapon'?{el:FA5.includes(g.fm)?g.fm:''}:{}),...(b.slot==='weapon'&&b.atk&&FA5.includes(wtOf(g))?{atk:0,sp:WSP[Math.min(6,b.tier)-1]*b.atk/GEAR[SWB[Math.min(6,b.tier)-1]].atk*m,el:wtOf(g)}:{})}}
 const gSum=k=>SLOTS.reduce((a,sl)=>{const g=eqG(sl);return a+(g?gStat(g)[k]:0)},0);
 function aff(k){let s=0;SLOTS.forEach(sl=>{const g=eqG(sl);if(g)g.af.forEach(a=>{if(a.k===k)s+=a.v})});return s/100}
 const wAtk=()=>gSum('atk');/* 拳掌腿法不靠兵器，靠肉身：炼体等级 × 炼体关数 *//* 境界补正：金丹起境界越高，低阶法术底子越厚（底数越低补得越多）；同系共鸣：法术栏里每多一门同系法术，该系法术 +6%（最多 +30%） */
@@ -1169,7 +1169,9 @@ const tribPill=()=>['zhuji','jinyuan','ningying','huashen','huashen'][S.bt];
 const bF=(k,f)=>BOLTN[k][4].includes(f);
 const shenRed=()=>Math.min(.5,L('shen')/200);
 const dxBase=()=>Math.round((200+L('shen')*12)*(S.daoe&&S.daoe.includes('daoxin')?1.3:1));
-const swordCut=P=>armed()&&!(S.jz&&S.jz.in)?Math.round(Math.min(Math.round(P*.2),Math.round(wAtk()*3))*(1+jzB().cut)):0;
+/* v0.115 九种兵器都能斩雷（25A 前法修都持剑）：法器按同阶剑的攻击折算 */
+const wCutAtk=()=>{const g=eqG('weapon');if(!g)return 0;if(armed())return wAtk();const st=gStat(g);if(st.atk)return wAtk();const t=Math.min(6,gT(g));return wAtk()+st.sp/WSP[t-1]*GEAR[SWB[t-1]].atk};
+const swordCut=P=>eqG('weapon')&&!(S.jz&&S.jz.in)?Math.round(Math.min(Math.round(P*.2),Math.round(wCutAtk()*3))*(1+jzB().cut)):0;
 const rootAff=k=>{const e=BOLTN[k][2];return e&&S.root.includes(e)?.15:0};
 /* 心魔强度：恶业每点 +6%，煞气冲霄再 +50% */
 const xinMul=()=>1+Math.max(0,-(S.karma||0))*.06+(shaSt()>=4?.5:0);
