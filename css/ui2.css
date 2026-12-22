@@ -352,3 +352,8 @@ body #stage .sbat .sbj{position:absolute;right:0;bottom:calc(100% + 4px)}}
 @media(min-width:761px){body[data-sg=b]:not(.stcol) #stage{height:auto;aspect-ratio:540/220;max-height:400px}}
 /* 招式图标自带底，铺满格子，不再套一层框 */
 .slc .slic:has([data-mv]){border-color:transparent;box-shadow:none}.slc .slic svg[data-mv]{width:44px;height:44px;margin:-1px}
+/* v0.123.0 说明的摆放：右栏停靠、手机停在手指对面 */
+#tip.dock{max-width:none;max-height:calc(100vh - 20px);overflow:hidden;box-shadow:0 -8px 28px #000a}
+#tip.dock .eff{grid-template-columns:auto 1fr}
+#tip.touch{max-width:min(420px,calc(100vw - 16px));overflow:hidden}#tip.touch.c1 .mm2,#tip.touch.c1 .tts:has(+.mm2),#tip.touch.c1 .mm2~*,#tip.touch.c2 .eff,#tip.touch.c2 .tts:has(+.eff){display:none}
+.qmv button{padding:0}.qmv .ichev{width:12px;height:12px}
