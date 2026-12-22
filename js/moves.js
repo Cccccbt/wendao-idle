@@ -145,7 +145,9 @@ shouhou:(a,b,w,d)=>`<path d="M3 8l4 3Q12 7 16 10L22 9 19 15l-5 1 6 2-3 6q-8 2-12
 /* 魔火 */
 xueshen:(a,b,w,d)=>`<path d="M16 3Q23 4 22 11 29 15 27 29 22 24 19 29 16 24 13 29 10 24 5 29 3 15 10 11 9 4 16 3z" fill="${a}"/><path d="M12 10l3 1.6M20 10l-3 1.6" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 14Q16 17.6 19.4 14" stroke="${w}" stroke-width="1.3" fill="none"/>`+L('M10 19q3 3 1 7M22 19q-3 3-1 7',b,1.2)};
 /* ===== 画面 ===== */
-const {later,mFlash,mKnock,hump}=PKIT,GY=176,E3=x=>1-Math.pow(1-x,3),IN=x=>x*x;
+const {mFlash,mKnock,hump}=PKIT,GY=176,E3=x=>1-Math.pow(1-x,3),IN=x=>x*x;
+/* K：这一招的快慢。打死妖兽的那一招放快些，别让它站着等太久 */
+let K=1;const anim=(d,h,u)=>window.anim(d*K,h,u),later=(ms,fn)=>{const k=K;PKIT.later(ms*k,()=>{const o=K;K=k;try{fn()}finally{K=o}})};
 /* 一组零件各走各的：fn(i,f,n) 给 [x,y,转角,横比例,透明度,竖比例]，返回空就不画 */
 const P=(dur,arr,fn,delay=0)=>{const run=()=>anim(dur,arr.map(h=>`<g opacity="0">${h}</g>`).join(''),(f,g)=>{[...kids(g)].forEach((e,i)=>{const q=fn(i,f,arr.length);if(!q){e.setAttribute('opacity',0);return}const [x,y,r=0,s=1,o=1,sy=s]=q;e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s.toFixed(3)} ${sy.toFixed(3)})`);e.setAttribute('opacity',clamp(o,0,1).toFixed(2))})});delay?later(delay,run):run()};
 const N=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -330,11 +332,12 @@ const HM={at:-1e9,mo:'',dur:1,h:.5};
 const heroPose=now=>{const f=(now-HM.at)/HM.dur;return f>=0&&f<1&&HMO[HM.mo]?HMO[HM.mo](f,HM.h):null};
 const shake=(st,p)=>{const k=[[1,.4],[-.8,-.5],[.5,.3],[-.2,-.1],[0,0]];k.forEach(([x,y],i)=>setTimeout(()=>{st.style.transform=x?`translate(${(x*p).toFixed(1)}px,${(y*p).toFixed(1)}px)`:''},i*42))};
 /* 放一招，返回打中的时刻。o.miss 只放起手 */
-function playMove(id,o={}){const M=MVA[id];if(!M)return 0;const now=performance.now(),t=M.t;
-if(now-HM.at>HM.dur*.85){const d=Math.max(340,t?t*1.9:620);HM.at=now;HM.mo=M.h;HM.dur=d;HM.h=t?clamp(t/d,.2,.85):.5}
-if(M.pre)M.pre();if(o.miss){later(t,()=>P(380,['<path d="M-20 0Q0 -9 20 0" stroke="#9fb8b0" stroke-width="3" fill="none" stroke-linecap="round"/>'],(i,f)=>[MX+20+40*f,MY-10,-8,1,.8*(1-f)]));return t}
+function playMove(id,o={}){const M=MVA[id];if(!M)return 0;K=o.kill&&M.t>360?360/M.t:1;try{return doMove(M,o)}finally{K=1}}
+function doMove(M,o){const now=performance.now(),t=M.t;
+if(now-HM.at>HM.dur*.85){const d=Math.max(340,t?t*1.9:620)*K;HM.at=now;HM.mo=M.h;HM.dur=d;HM.h=t?clamp(t*K/d,.2,.85):.5}
+if(t)C.land=Math.max(C.land||0,now+t*K);if(M.pre)M.pre();if(o.miss){later(t,()=>P(380,['<path d="M-20 0Q0 -9 20 0" stroke="#9fb8b0" stroke-width="3" fill="none" stroke-linecap="round"/>'],(i,f)=>[MX+20+40*f,MY-10,-8,1,.8*(1-f)]));return t*K}
 if(M.on)later(t,()=>{M.on();mFlash();if(o.crit)P(420,[star(8,64,12,'#ffd23a')],(i,f)=>[MX,MY,f*24,.3+E3(f)*.85,.9*(1-f)]);const st=document.getElementById('stage'),p=(M.sk||0)+(o.crit?3:0);if(st&&p)shake(st,p)});
-return t}
+return t*K}
 return {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL:palOf}})();
 /* 图标：法术圆底，武技方底，魔道带一圈暗红；进阶招（由别的招升上来）描金边 */
 const MVUP=(()=>{let s=null;return id=>{if(!s){s=new Set();SPL.forEach(x=>x.evo&&s.add(x.evo));Object.values(BSM).forEach(b=>b.evo&&s.add(b.evo))}return s.has(id)}})();
