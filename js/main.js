@@ -39,15 +39,43 @@ const show=(n=0)=>{if(!$('#modal').hidden&&n<40){setTimeout(()=>show(n+1),500);r
 const mxy={x:0,y:0};document.addEventListener('mousemove',e=>{mxy.x=e.clientX;mxy.y=e.clientY},{passive:true});
 const take=el=>{if(el.hasAttribute&&el.hasAttribute('title')){el.dataset.tip=el.getAttribute('title');el.removeAttribute('title')}const t=el.querySelector&&el.querySelector(':scope>title');if(t){el.dataset.tip=t.textContent;t.remove()}return el.dataset&&el.dataset.tip};
 const find=n=>{for(let el=n;el&&el!==document.body;el=el.parentNode){if(!el.dataset&&!(el instanceof SVGElement))continue;if((el.dataset&&(el.dataset.tip||el.dataset.tipk))||(el.hasAttribute&&el.hasAttribute('title'))||(el.querySelector&&el.querySelector(':scope>title')))return el}return null};
-const show=(el,quiet)=>{const rk=el.dataset&&el.dataset.tipk;const s=rk?tipOf(rk):take(el);if(!s){hide();return}cur=el;last=s;if(rk){tip.innerHTML=s;tip.__h=s}else tip.textContent=s;tip.classList.toggle('rich',!!rk);tip.classList.remove('tall');tip.hidden=false;if(tip.offsetHeight>innerHeight-12)tip.classList.add('tall');if(rk&&typeof maiMiniLines==='function')maiMiniLines(tip);const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=innerWidth;let x=r.left+r.width/2-w/2,y=r.bottom+8;x=Math.max(6,Math.min(vw-w-6,x));if(y+h>innerHeight-6)y=r.top-h-8;tip.style.left=x+'px';tip.style.top=Math.max(6,y)+'px';tip.classList.remove('on');if(!quiet){void tip.offsetWidth;tip.classList.add('on')}};
+/* 摆放：电脑上内容多的说明停在右栏底部，不盖中间的卡片；短提示和没有右栏时，在目标四周挑挡住控件最少的一边；手机长按停在手指对面那一头 */
+const CTRL='button,a[href],input,select,textarea,summary,[data-tip],[data-tipk]';
+const hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+const box=(x,y,w,h)=>({left:x,top:y,right:x+w,bottom:y+h});
+let touchY=null;
+const dockR=()=>{const s=document.getElementById('rside');if(!s||innerWidth<=1100)return null;const r=s.getBoundingClientRect();return r.width>200?r:null};
+/* 右栏能不能停：不盖住目标，不盖住打开的弹窗，也不盖住右栏里的队列和「同时在做」 */
+const dockOk=(el,b)=>{if(hit(b,el.getBoundingClientRect()))return false;const m=document.querySelector('#modal:not([hidden]) .box');if(m&&hit(b,m.getBoundingClientRect()))return false;return !['rq','rdo'].some(i=>{const e=document.getElementById(i);return e&&hit(b,e.getBoundingClientRect())})};
+/* 目标四周八个位置，数一数各挡住多少控件，挑最少的 */
+const nearPos=(el,w,h)=>{const r=el.getBoundingClientRect(),vw=innerWidth,vh=innerHeight,cx=v=>clamp(v,6,Math.max(6,vw-w-6)),cy=v=>clamp(v,6,Math.max(6,vh-h-6)),mx=r.left+r.width/2-w/2,my=r.top+r.height/2-h/2;
+ const P=[[cx(mx),r.bottom+8],[cx(mx),r.top-h-8],[r.right+8,cy(my)],[r.left-w-8,cy(my)],[cx(r.left),r.bottom+8],[cx(r.right-w),r.bottom+8],[cx(r.left),r.top-h-8],[cx(r.right-w),r.top-h-8]];
+ const m=document.querySelector('#modal:not([hidden])'),O=[...(m||document).querySelectorAll(CTRL)].filter(e=>e!==el&&!e.contains(el)&&!el.contains(e)).map(e=>e.getBoundingClientRect()).filter(q=>q.width&&q.bottom>0&&q.top<vh);
+ let best=null;P.forEach(([x,y],i)=>{const b=box(x,y,w,h),out=x<0||y<0||x+w>vw||y+h>vh;const c=(out?1e4:0)+(hit(b,r)?5e3:0)+O.filter(q=>hit(b,q)).length+i*.1;if(!best||c<best[0])best=[c,x,y]});return [cx(best[1]),cy(best[2])]};
+const place=el=>{const st=tip.style,tall=()=>{tip.classList.remove('tall');if(tip.offsetHeight>innerHeight-12)tip.classList.add('tall')};
+ st.left=st.top=st.bottom=st.width='';tip.classList.remove('dock','touch');
+ tip.classList.remove('c1','c2');st.maxHeight='';
+ if(touchY!=null){/* 让开手指；长按同时打开了弹窗就让开弹窗。地方不够先收脉络，再收效率 */tip.classList.add('touch');const m=document.querySelector('#modal:not([hidden]) .box'),q=m&&m.getBoundingClientRect(),up=(q?q.top-8:touchY-28)-60,dn=innerHeight-10-(q?q.bottom+8:touchY+28),top=up>dn,H=Math.max(up,dn);if(H<90){tip.hidden=true;return}
+  for(const c of ['c1','c2'])if(tip.offsetHeight>H)tip.classList.add(c);st.maxHeight=H+'px';st.left=Math.max(8,(innerWidth-tip.offsetWidth)/2)+'px';if(top)st.top='60px';else st.bottom='10px';return}
+ const d=tip.classList.contains('rich')&&dockR();if(d){tip.classList.add('dock');st.width=d.width+'px';tall();if(dockOk(el,box(d.left,innerHeight-10-tip.offsetHeight,d.width,tip.offsetHeight))){st.left=d.left+'px';st.bottom='10px';return}tip.classList.remove('dock');st.width=''}
+ tall();const [x,y]=nearPos(el,tip.offsetWidth,tip.offsetHeight);st.left=x+'px';st.top=y+'px'};
+const fill=(rk,s)=>{if(rk){tip.innerHTML=s;tip.__h=s}else tip.textContent=s;if(tip.classList.contains('dock')&&!dockOk(cur,tip.getBoundingClientRect()))place(cur)};
+const show=(el,quiet)=>{clearTimeout(wt);want=null;const rk=el.dataset&&el.dataset.tipk;const s=rk?tipOf(rk):take(el);if(!s){hide();return}cur=el;last=s;fill(rk,s);tip.classList.toggle('rich',!!rk);tip.hidden=false;place(el);if(rk&&typeof maiMiniLines==='function')maiMiniLines(tip);tip.classList.remove('on');if(!quiet){void tip.offsetWidth;tip.classList.add('on')}};
+/* 打开弹窗：手机让开它，电脑上收起不属于弹窗的说明 */
+new MutationObserver(()=>{const m=document.getElementById('modal');if(tip.hidden||!cur||m.hidden||m.contains(cur))return;if(touchY!=null)place(cur);else hide()}).observe(document.getElementById('modal'),{attributes:true,attributeFilter:['hidden']});
+/* 停一下才出现：第一次等 180 毫秒；已经在看说明时换到下一个只等 60 毫秒 */
+let wt=null,want=null;const ask=el=>{if(el===want)return;clearTimeout(wt);want=el;wt=setTimeout(()=>{want=null;if(el.isConnected)show(el);else{const e=document.elementFromPoint(mxy.x,mxy.y),n=e&&find(e);n?show(n):hide()}},tip.hidden?180:60)};
 /* 页面刷新后：浮层里的数字跟着变，内容没变就不动，不重放出现动画 */
 window.tipSync=()=>{if(!cur||!cur.isConnected||tip.hidden)return;const rk=cur.dataset&&cur.dataset.tipk,s=rk?tipOf(rk):take(cur);if(!s){hide();return}if(s===last)return;if(tip.classList.contains('rich')!==!!rk){show(cur,true);return}last=s;if(rk){setH(tip,s);if(typeof maiMiniLines==='function')maiMiniLines(tip)}else tip.textContent=s};
-const hide=()=>{cur=null;tip.hidden=true};
-document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur)return;if(el&&cur&&!cur.isConnected&&el.dataset.tipk&&el.dataset.tipk===cur.dataset.tipk){show(el,true);return}if(el&&cur&&!cur.isConnected&&take(el)===cur.dataset.tip){cur=el;return}el?show(el):hide()});
-document.addEventListener('focusin',e=>{const el=find(e.target);el?show(el):hide()});
-['scroll','mousedown','keydown'].forEach(k=>addEventListener(k,hide,true));
+const hide=()=>{clearTimeout(wt);want=null;cur=null;tip.hidden=true;touchY=null};
+document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur){clearTimeout(wt);want=null;return}if(el&&cur&&!cur.isConnected&&el.dataset.tipk&&el.dataset.tipk===cur.dataset.tipk){show(el,true);return}if(el&&cur&&!cur.isConnected&&take(el)===cur.dataset.tip){cur=el;return}if(el){ask(el);return}clearTimeout(wt);want=null;if(!tip.hidden)wt=setTimeout(hide,90)});
+/* 键盘切到的才弹；鼠标点出来的焦点不弹，免得刚点完又冒出来挡着 */
+document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const el=find(e.target);el?show(el):hide()});
+['scroll','keydown'].forEach(k=>addEventListener(k,hide,true));
+/* 点击：停在右栏的说明不碍事，留着看数字变化；鼠标旁边的收起 */
+addEventListener('mousedown',()=>{if(tip.hidden||!tip.classList.contains('dock'))hide()},true);
 /* 长按期间页面可能已重画，原来的元素不在了：记下手指位置，按位置重新找 */
-let lh=0;document.addEventListener('touchstart',e=>{clearTimeout(lp);const t=e.touches&&e.touches[0];if(t){mxy.x=t.clientX;mxy.y=t.clientY}if(find(e.target))lp=setTimeout(()=>{let el=find(e.target);if(el&&!el.isConnected){const n=document.elementFromPoint(mxy.x,mxy.y);el=n&&find(n)}if(!el)return;show(el);clearTimeout(lh);lh=setTimeout(hide,2500)},450)},{passive:true});
+let lh=0;document.addEventListener('touchstart',e=>{clearTimeout(lp);const t=e.touches&&e.touches[0];if(t){mxy.x=t.clientX;mxy.y=t.clientY}if(find(e.target))lp=setTimeout(()=>{let el=find(e.target);if(el&&!el.isConnected){const n=document.elementFromPoint(mxy.x,mxy.y);el=n&&find(n)}if(!el)return;touchY=mxy.y;show(el);clearTimeout(lh);lh=setTimeout(hide,4000)},450)},{passive:true});
 ['touchend','touchmove'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
 setInterval(()=>{if(cur&&!cur.isConnected){const e=document.elementFromPoint(mxy.x,mxy.y),el=e&&find(e);el?show(el,true):hide()}},120)})();
 

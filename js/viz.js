@@ -1,6 +1,9 @@
 /* ===================== 图形化小部件（v0.104.0） =====================
    把「一串说明文字」换成带图标的数值卡、进度条、对比条、倒计时环、效果标签。
    说明一律放进 data-tip（悬停 / 手机长按看），不在页面上直写。 */
+/* 小箭头：画出来的，不靠文字符号，各种字体下都在正中 */
+const chev=d=>`<svg class="ichev ${d}" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10.2 8 5.8l4.5 4.4"/></svg>`;
+const crossI='<svg class="ichev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
 const tipA=s=>s?` data-tip="${String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"`:'';
 /* 数值卡：图标 + 小标题 + 大数字，可带一条细进度条或若干格 */
 function vTile(o){const p=o.bar!=null?clamp(o.bar,0,1):null;
