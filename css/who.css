@@ -33,12 +33,9 @@ body:has(#who:not([hidden])) #modal{z-index:60}}
 #stage .cap{display:inline-flex;align-items:center;gap:5px}#stage .cap svg{position:static;width:16px;height:16px;flex:none}
 #stage .sbi,#stage .sbl span.t,#stage #sbmn{display:inline-flex;align-items:center;gap:4px;min-width:0}#stage .sbi em{font-style:normal}#stage .sbat .sbrow svg{position:static;width:15px;height:15px;flex:none;margin:0}#stage #sbmn em,#stage span.t em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px){body #stage .sbl>.sbrow>span.sbi{display:inline-flex}body #stage .sbi em{display:none}}
-/* 脉络：物品是方框、动作是带「做什么」圆章的圆头条、效果是金字 */
-#tip .mc.ka{border-radius:999px;border:1px solid color-mix(in srgb,var(--sc) 60%,var(--line));background:color-mix(in srgb,var(--sc) 20%,var(--pan));padding:1px 8px 1px 2px}
-.mvb{display:inline-grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%;background:var(--sc);color:#10181a;font-size:11px;font-weight:700;font-style:normal;line-height:1}
-.mvb:before{content:attr(data-v)}
-#tip .mc.ke{border-style:dotted;background:none}#tip .mc.ctr.ka{border:2px solid var(--sc);padding:3px 10px 3px 4px}
-#maio .mnd.ka{border-radius:999px;background:color-mix(in srgb,var(--sc) 17%,var(--pan));border-color:color-mix(in srgb,var(--sc) 55%,var(--line));padding:8px 14px 8px 8px;grid-template-columns:32px 1fr}#maio .mnd.ka .mst{display:none}
-#maio .mnd.ka .mvb{grid-row:1/3;width:32px;height:32px;font-size:17px}#maio .mnd.ki .mic{background:var(--pan2);border:1px solid var(--line);border-radius:7px;width:30px;height:30px}#maio .mnd.ki{grid-template-columns:30px 1fr}
-#maio .mnd.ke{border-style:dotted;background:none}#maio .mnd.ke b{color:var(--gold);white-space:normal}#maio .mnd.unk .mvb,#tip .mc.unk .mvb{background:var(--mut)}#maio .mnd.ka.ctr{padding:11px 18px 11px 11px}
-.mleg{display:inline-flex;gap:14px;align-items:center;color:var(--mut);font-size:12px}.mleg span{display:inline-flex;align-items:center;gap:5px}.mleg i{display:inline-block;width:15px;height:15px;border:1.5px solid var(--ink);border-radius:4px}.mleg i.a{width:26px;border-radius:9px;background:#8882;position:relative}.mleg i.a:before{content:"";position:absolute;left:1px;top:1px;width:10px;height:10px;border-radius:50%;background:var(--ink)}.mleg i.e{border:1.5px dotted var(--gold)}#tip .mleg{gap:10px;font-size:11px;margin-top:4px}#tip .mleg i{width:11px;height:11px}#tip .mleg i.a{width:20px;height:11px}#tip .mleg i.a:before{width:6px;height:6px}
+/* 脉络：物品方框、动作圆头，只差外形；效果是没有框的金字 */
+#tip .mc.ka{border-radius:999px;border:1px solid color-mix(in srgb,var(--sc) 60%,var(--line));padding:2px 9px 2px 7px}#tip .mc.ka.unk{border-style:dashed}#tip .mc.ctr.ka{border:2px solid var(--sc);padding:3px 11px 3px 8px}
+#tip .mc.ke{border-color:transparent;background:none}
+#maio .mnd.ka{border-radius:999px;border-color:color-mix(in srgb,var(--sc) 55%,var(--line));padding:8px 16px 8px 14px}#maio .mnd.ka .mst,#maio .mnd.ke .mst{display:none}#maio .mnd.ka.ctr{padding:12px 20px 12px 18px}
+#maio .mnd.ke{border-color:transparent;background:none}#maio .mnd.ke b{color:var(--gold);white-space:normal}
+.mleg{display:inline-flex;gap:14px;align-items:center;color:var(--mut);font-size:12px}.mleg span{display:inline-flex;align-items:center;gap:5px}.mleg i{display:inline-block;width:22px;height:14px;border:1.5px solid var(--ink);border-radius:3px}.mleg i.a{border-radius:9px}#tip .mleg{gap:10px;font-size:11px;margin-top:4px}#tip .mleg i{width:18px;height:11px}
