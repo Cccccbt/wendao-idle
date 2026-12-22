@@ -1,18 +1,21 @@
 /* 规格 22：用途脉络（悬停迷你图 + 完整脉络图弹层） */
-#tip.rich:has(.mmini){max-width:620px}
-#tip .mmini{display:grid;grid-template-columns:auto auto auto;align-items:center;gap:4px 6px;margin:4px 0 2px}
-#tip .mmL,#tip .mmR{display:flex;flex-direction:column;gap:4px}#tip .mmL{align-items:flex-end}
-#tip .mmL>div,#tip .mmR>div{display:flex;align-items:center;gap:3px;white-space:nowrap}
-#tip .mmini small{color:var(--mut);font-size:11px}
-#tip .ma{font-style:normal;color:var(--mut);font-size:11px}
+#tip.rich:has(.mm2.h){max-width:640px}
+#tip .mm2{position:relative;display:flex;gap:26px;margin:4px 0 2px;align-items:center}
+#tip .mm2 .mml{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#tip .mm2 .mml path{fill:none;stroke-width:1.5;opacity:.85}
+#tip .mmk{display:flex;flex-direction:column;gap:6px;align-items:flex-start;position:relative}
+#tip .mmk>span{display:inline-flex}
+#tip .mm2.v{flex-direction:column;align-items:stretch;gap:16px}
+#tip .mm2.v .mmk{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}
+#tip .mmn{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+#tip.tall .mmk>span:nth-child(n+2),#tip.tall .mmn{display:none}
+@media(max-width:760px){#tip .mc{max-width:110px}}
 #tip .mc{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 3px;border-radius:7px;border:1px solid var(--line);border-top:2px solid var(--sc);background:var(--pan);font-size:12px;max-width:118px}
 #tip .mc b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tip .mc .ic,#tip .mc svg{width:15px;height:15px;flex:0 0 auto}
 #tip .mc.unk{border-style:dashed;border-top-style:solid;color:var(--mut)}#tip .mc.unk svg{filter:grayscale(1) brightness(.4)}#tip .mc.unk b{letter-spacing:1px}
 #tip .mc.fx b{color:var(--gold)}
 #tip .mc.ctr{border:2px solid var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 25%,transparent);font-size:13px;padding:3px 8px 3px 5px}
-#tip.tall .mmL>div:nth-child(n+2),#tip.tall .mmR>div:nth-child(n+2),#tip.tall .mmR>small{display:none}
-@media(max-width:760px){#tip .mmini{grid-template-columns:1fr;justify-items:start}#tip .mmL{align-items:flex-start}#tip .mmL>div>.ma:last-child{display:none}#tip .mmR>div>.ma:first-child{display:none}#tip .mc{max-width:96px}}
 /* 规格 23：效率表 */
 #tip .eff{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:1px 10px;font-size:12px;margin:2px 0 4px;font-variant-numeric:tabular-nums}
 #tip .eff>span{color:var(--mut)}#tip .eff>b{font-weight:500;text-align:right}#tip .eff small{color:var(--mut);font-size:10.5px}

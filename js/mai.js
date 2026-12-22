@@ -180,23 +180,44 @@ function maiUses(id){return (MAI.o[id]||[]).map(e=>e.t).sort((a,b)=>(maiSeen(b)-
 /* ---------- 悬停里的迷你脉络：带图标的小标签，来处在左、当前居中加亮、去处在右（规格 22 + 设计补充） ---------- */
 function maiChipIc(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return icon(SK[a.sk].ic,SK[a.sk].c)}if(N.k==='e')return icon(SK[N.sys]?SK[N.sys].ic:'lotus',maiCol(N.sys));return maiIc(id)}
 function maiChip(id,cls){const s=maiSeen(id),N=MAI.n[id],fx=N.k==='e',a=N.k==='a'&&!cls?ALLACT[N.x]:null,nm=a&&!a.n&&(a.out||a.gear)?SK[a.sk].n:maiName(id);return `<span class="mc ${s?'':'unk'} ${fx&&s?'fx':''} ${cls||''}" style="--sc:${maiCol(maiSys(id))}">${maiChipIc(id)}<b>${s?nm:'？？？'}</b></span>`}
-const mArr='<i class="ma">→</i>';
 /* 往下一层：动作直接出效果的跳到效果；出东西的跳到东西 */
 function maiStep(id){const N=MAI.n[id],u=MAI.o[id].map(e=>e.t);if(N.k==='a'){const outs=u.filter(t=>MAI.n[t].k!=='e');return outs.length?outs[0]:(u[0]||null)}return maiUses(id)[0]||null}
 /* 一条去处：c 是直接消耗/产出的节点，再往下走一层，末端写数 */
-function maiRow(c){const ch=[c];const n1=maiStep(c);if(n1){ch.push(n1);const N1=MAI.n[n1];if(N1.k!=='e'){const n2=maiStep(n1);if(n2&&MAI.n[n2].k==='e')ch.push(n2);else if(MAI.n[c].k==='a'&&n2)ch.push(n2)}}
- return ch.slice(0,3).map(t=>maiChip(t)).join(mArr)}
-function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob?2:3;let L0=[],R=[],more=0;
- if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t);L0=ins.slice(0,3).map(t=>{const s=maiMain(t);return (s&&!mob?maiChip(s)+mArr:'')+maiChip(t)});
-  const outs=MAI.o[id].map(e=>e.t);R=outs.slice(0,maxR).map(t=>MAI.n[t].k==='e'?maiChip(t):maiRow(t));more=Math.max(0,outs.length-maxR)}
- else{const s=maiMain(id);if(s){const up=maiMain(s),ins=MAI.n[s].k==='a'?MAI.i[s].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t).filter(t=>t!==id):[];
-   L0=[(ins.length&&!mob?maiChip(ins[0])+mArr:up&&MAI.n[up].k!=='i'&&!mob?maiChip(up)+mArr:'')+maiChip(s)];const n=(MAI.i[id]||[]).length;if(n>1)L0.push(`<small>等 ${n} 处</small>`)}
+function maiChain(c){const ch=[c];const n1=maiStep(c);if(n1){ch.push(n1);const N1=MAI.n[n1];if(N1.k!=='e'){const n2=maiStep(n1);if(n2&&MAI.n[n2].k==='e')ch.push(n2);else if(MAI.n[c].k==='a'&&n2)ch.push(n2)}}return ch.slice(0,3)}
+/* 悬停小图：和完整脉络图一样按列排、用分道彩色连线（电脑横排，手机竖排） */
+function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob?2:3,cols={},E=[];let moreR=0,moreL=0;
+ const add=(c,t)=>{const L=cols[c]=cols[c]||[];let i=L.indexOf(t);if(i<0){i=L.length;L.push(t)}return c+':'+i},ed=(x,y)=>{if(!E.includes(x+'>'+y))E.push(x+'>'+y)},C='0:0';cols[0]=[id];
+ const right=rows=>rows.forEach(ch=>{let prev=C;ch.forEach((t,j)=>{const k=add(j+1,t);ed(prev,k);prev=k})});
+ if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t);ins.slice(0,3).forEach(t=>{const k=add(-1,t);ed(k,C);const s=maiMain(t);if(s&&!mob)ed(add(-2,s),k)});moreL=Math.max(0,ins.length-3);
+  const outs=MAI.o[id].map(e=>e.t);right(outs.slice(0,maxR).map(t=>MAI.n[t].k==='e'?[t]:maiChain(t)));moreR=Math.max(0,outs.length-maxR)}
+ else{const s=maiMain(id);if(s){const k=add(-1,s);ed(k,C);const up=maiMain(s),ins=MAI.n[s].k==='a'?MAI.i[s].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t).filter(t=>t!==id):[];
+   if(!mob){if(ins.length)ed(add(-2,ins[0]),k);else if(up&&MAI.n[up].k!=='i')ed(add(-2,up),k)}moreL=Math.max(0,(MAI.i[id]||[]).length-1)}
   const U=maiUses(id),D=U.filter(maiDirect),P=U.filter(t=>!maiDirect(t)&&MAI.n[t].k==='a'),O=U.filter(t=>!D.includes(t)&&!P.includes(t)),pick=[];
   [D[0],P[0],...D.slice(1),...P.slice(1),...O].forEach(t=>{if(t&&!pick.includes(t))pick.push(t)});
-  R=pick.slice(0,maxR).map(maiRow);more=Math.max(0,pick.length-maxR)}
- if(!L0.length&&!R.length)return '';
- return `<div class="tts">脉络</div><div class="mmini"><div class="mmL">${L0.length?L0.map(x=>`<div>${x}${mArr}</div>`).join(''):'<small>—</small>'}</div><div class="mmC">${maiChip(id,'ctr')}</div><div class="mmR">${R.map(x=>`<div>${mArr}${x}</div>`).join('')}${more?`<small>另有 ${more} 种${act?'产出':'用途'}</small>`:''}</div></div><p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':act?'点右上角「脉」看完整脉络':(mob?'轻点':'点击')+'看完整脉络'}</p>`}
-
+  right(pick.slice(0,maxR).map(maiChain));moreR=Math.max(0,pick.length-maxR)}
+ if(!E.length)return '';
+ const ks=Object.keys(cols).map(Number).sort((x,y)=>x-y);
+ const body=ks.map(c=>`<div class="mmk">${cols[c].map((t,i)=>`<span data-mk="${c}:${i}">${maiChip(t,c===0?'ctr':'')}</span>`).join('')}</div>`).join('');
+ const note=[moreL?`来处另有 ${moreL} 处`:'',moreR?`另有 ${moreR} 种${act?'产出':'用途'}`:''].filter(Boolean).join(' · ');
+ return `<div class="tts">脉络</div><div class="mm2 ${mob?'v':'h'}" data-e="${E.join('|')}"><svg class="mml"></svg>${body}</div>${note?`<small class="mmn">${note}</small>`:''}<p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':act?'点右上角「脉」看完整脉络':(mob?'轻点':'点击')+'看完整脉络'}</p>`}
+/* 分道连线：同一间隔里每个来源走自己的线道、颜色各不相同；同一节点的多条线出入点按对端位置错开。E 的每项 {A,B,g}，A/B 带 k x y w h c */
+const MAIPAL=['#7fd0b8','#f2b632','#c890ff','#ff7a3a','#6fb6ff','#f28aa0','#b5e06a','#e0c08a'];
+function maiPaths(E,v){const ax=v?'x':'y',len=v?'w':'h',ctr=q=>q[ax]+q[len]/2,outs={},ins={},gap={},lane={};
+ E.forEach(e=>{(outs[e.A.k]=outs[e.A.k]||[]).push(e);(ins[e.B.k]=ins[e.B.k]||[]).push(e);(gap[e.g]=gap[e.g]||new Map()).set(e.A.k,e.A)});
+ const spread=(L,me,other,key)=>{L.sort((p,q)=>ctr(p[other])-ctr(q[other]));L.forEach((e,i)=>{const n=L.length,f=n===1?.5:.2+.6*i/(n-1);e[key]=e[me][ax]+e[me][len]*f})};
+ Object.values(outs).forEach(L=>spread(L,'A','B','pa'));Object.values(ins).forEach(L=>spread(L,'B','A','pb'));
+ Object.values(gap).forEach(M=>{const L=[...M.values()].sort((p,q)=>ctr(p)-ctr(q));L.forEach((A,i)=>{lane[A.k]={f:L.length===1?.5:.18+.64*i/(L.length-1),c:L.length>1?MAIPAL[i%MAIPAL.length]:null}})});
+ let p='';E.forEach(e=>{const A=e.A,B=e.B,ln=lane[A.k];let d;
+  if(v){const y1=A.y+A.h,y2=B.y,ly=y1+(y2-y1)*ln.f,r=Math.min(6,Math.abs(e.pb-e.pa)/2,(y2-y1)/4),sx=e.pb>e.pa?1:-1;
+   d=Math.abs(e.pb-e.pa)<1?`M${e.pa} ${y1}V${y2}`:`M${e.pa} ${y1}V${ly-r}Q${e.pa} ${ly} ${e.pa+sx*r} ${ly}H${e.pb-sx*r}Q${e.pb} ${ly} ${e.pb} ${ly+r}V${y2}`}
+  else{const x1=A.x+A.w,x2=B.x,lx=x1+(x2-x1)*ln.f,r=Math.min(6,Math.abs(e.pb-e.pa)/2,(x2-x1)/4),sy=e.pb>e.pa?1:-1;
+   d=Math.abs(e.pb-e.pa)<1?`M${x1} ${e.pa}H${x2}`:`M${x1} ${e.pa}H${lx-r}Q${lx} ${e.pa} ${lx} ${e.pa+sy*r}V${e.pb-sy*r}Q${lx} ${e.pb} ${lx+r} ${e.pb}H${x2}`}
+  p+=`<path data-a="${A.k}" data-b="${B.k}" style="stroke:${ln.c||A.c}" d="${d}"/>`});return p}
+/* 悬停浮层显示后调用：量出各标签位置再画线（看不见的标签跳过） */
+function maiMiniLines(root){const g=root&&root.querySelector('.mm2');if(!g)return;const svg=g.querySelector('.mml'),R=g.getBoundingClientRect(),v=g.classList.contains('v');
+ svg.setAttribute('width',g.offsetWidth);svg.setAttribute('height',g.offsetHeight);const pos={};
+ g.querySelectorAll('[data-mk]').forEach(el=>{if(!el.offsetParent)return;const r=el.getBoundingClientRect(),c=el.querySelector('.mc');pos[el.dataset.mk]={k:el.dataset.mk,x:r.left-R.left,y:r.top-R.top,w:r.width,h:r.height,c:'var(--mut)'}});
+ const E=[];(g.dataset.e||'').split('|').forEach(s=>{const [a,b]=s.split('>');if(pos[a]&&pos[b])E.push({A:pos[a],B:pos[b],g:a.split(':')[0]})});svg.innerHTML=maiPaths(E,v)}
 /* ---------- 完整脉络图（弹层） ---------- */
 let MAIV=null; /* {c, hist:[], ex:{}} */
 function maiOpen(id){if(!MAI.ok||!MAI.n[id])return;if(!maiSeen(id))return;MAIV={c:id,hist:[],ex:{},msg:''};maiDraw()}
@@ -232,21 +253,7 @@ function maiLines(){const o=document.getElementById('maio');if(!o||o.hidden)retu
  g.querySelectorAll('[data-maic]').forEach(b=>{pos[b.dataset.maic]=P(b)});g.querySelectorAll('[data-maig]').forEach(b=>{const q=P(b);b.dataset.maig.split(',').forEach(t=>{if(!pos[t])pos[t]=q})});
  const cols=[...g.querySelectorAll('.mcol')],ci=el=>cols.indexOf(el),seenP=new Set(),E=[];
  for(const a in pos)(MAI.o[a]||[]).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;const kk=A.k+'>'+B.k;if(seenP.has(kk))return;seenP.add(kk);E.push({A,B})});
- /* 出入点：同一节点的多条线按对端位置排开，占节点边长的 20%～80% */
- const outs={},ins={},ax=v?'x':'y',len=v?'w':'h',ctr=q=>q[ax]+q[len]/2;
- E.forEach(e=>{(outs[e.A.k]=outs[e.A.k]||[]).push(e);(ins[e.B.k]=ins[e.B.k]||[]).push(e)});
- const spread=(L,me,other,key)=>{L.sort((p,q)=>ctr(p[other])-ctr(q[other]));L.forEach((e,i)=>{const n=L.length,f=n===1?.5:.2+.6*i/(n-1);e[key]=e[me][ax]+e[me][len]*f})};
- Object.values(outs).forEach(L=>spread(L,'A','B','pa'));Object.values(ins).forEach(L=>spread(L,'B','A','pb'));
- /* 每个间隔里，每个来源节点走自己的一条竖道（按上下顺序排开），颜色也各不相同，线再多也分得清从哪来、到哪去 */
- const PAL=['#7fd0b8','#f2b632','#c890ff','#ff7a3a','#6fb6ff','#f28aa0','#b5e06a','#e0c08a'],gap={};
- E.forEach(e=>{const gk=ci(e.A.col);(gap[gk]=gap[gk]||new Map());const M=gap[gk];if(!M.has(e.A.k))M.set(e.A.k,e.A)});
- const lane={};Object.values(gap).forEach(M=>{const L=[...M.values()].sort((p,q)=>ctr(p)-ctr(q));L.forEach((A,i)=>{lane[A.k]={f:L.length===1?.5:.18+.64*i/(L.length-1),c:L.length>1?PAL[i%PAL.length]:null}})});
- let p='';E.forEach(e=>{const A=e.A,B=e.B,ln=lane[A.k];let d;
-  if(v){const y1=A.y+A.h,y2=B.y,ly=y1+(y2-y1)*ln.f,r=Math.min(6,Math.abs(e.pb-e.pa)/2,(y2-y1)/4),sx=e.pb>e.pa?1:-1;
-   d=Math.abs(e.pb-e.pa)<1?`M${e.pa} ${y1}V${y2}`:`M${e.pa} ${y1}V${ly-r}Q${e.pa} ${ly} ${e.pa+sx*r} ${ly}H${e.pb-sx*r}Q${e.pb} ${ly} ${e.pb} ${ly+r}V${y2}`}
-  else{const x1=A.x+A.w,x2=B.x,lx=x1+(x2-x1)*ln.f,r=Math.min(6,Math.abs(e.pb-e.pa)/2,(x2-x1)/4),sy=e.pb>e.pa?1:-1;
-   d=Math.abs(e.pb-e.pa)<1?`M${x1} ${e.pa}H${x2}`:`M${x1} ${e.pa}H${lx-r}Q${lx} ${e.pa} ${lx} ${e.pa+sy*r}V${e.pb-sy*r}Q${lx} ${e.pb} ${lx+r} ${e.pb}H${x2}`}
-  p+=`<path data-a="${A.k}" data-b="${B.k}" style="stroke:${ln.c||A.c}" d="${d}"/>`});
+ E.forEach(e=>e.g=ci(e.A.col));const p=maiPaths(E,v);
  svg.innerHTML=p;
  if(!g._hl){g._hl=1;const hl=k=>{svg.classList.toggle('hl',k!=null);svg.querySelectorAll('path').forEach(q=>q.classList.toggle('on',k!=null&&(q.dataset.a===k||q.dataset.b===k)))};
   g.addEventListener('mouseover',ev=>{const b=ev.target.closest('[data-mk2]');hl(b?b.dataset.mk2:null)});g.addEventListener('mouseleave',()=>hl(null))}}
