@@ -224,3 +224,7 @@ body.rm .jg,body.rm .jgm{animation:none}@media(prefers-reduced-motion:reduce){.j
 .jms{animation:jms 6.5s linear infinite}@keyframes jms{0%,60%{transform:translate(60px,-26px);opacity:0}70%{opacity:1}100%{transform:translate(-90px,40px);opacity:0}}
 .jpt{opacity:.8;animation:jpt 7s linear infinite}@keyframes jpt{0%{transform:translate(0,-30px) rotate(0);opacity:0}15%{opacity:.85}100%{transform:translate(-40px,130px) rotate(300deg);opacity:0}}
 body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced-motion:reduce){.jsp,.jfl,.jda,.jqi,.jms,.jpt{animation:none}}
+/* v0.112 五行相克 */
+.kearr{display:inline-flex;align-items:center;gap:1px;margin:0 4px 0 2px;opacity:.9}.kearr i{font-style:normal;color:#9fb8b0;font-size:12px;line-height:1}.kearr .el{transform:scale(.85)}
+.kerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 4px}.kering{display:inline-flex;flex-direction:column;align-items:center;gap:2px}.kering svg{display:block}.kering .tool{font-size:11px}
+.mbtn .mel{display:inline-flex;align-items:center;gap:0;margin-left:4px;vertical-align:middle}.mbtn .mel .el{transform:scale(.8)}.mbtn .mel .kearr{margin:0}
