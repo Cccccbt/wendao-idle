@@ -5,7 +5,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
  const pg=await br.newPage({viewport:{width:1600,height:1000}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto(URL);await pg.waitForTimeout(1000);
- const r=await pg.evaluate(()=>{NOSAVE=true;const T=h=>{const d=document.createElement('div');d.innerHTML=h;const g=q=>[...d.querySelectorAll(q)].map(e=>e.textContent).join(' | ');return {L:g('.mmL'),C:g('.mmC'),R:g('.mmR'),unk:d.querySelectorAll('.mmR .mc.unk').length,ic:d.querySelectorAll('.mc svg,.mc img,.mc i.ic,.mc .ic').length,n:d.querySelectorAll('.mc').length}};const o={};
+ const r=await pg.evaluate(()=>{NOSAVE=true;const T=h=>{const d=document.createElement('div');d.innerHTML=h;const g=q=>[...d.querySelectorAll(q)].map(e=>e.textContent).join(' | '),RS='[data-mk]:not([data-mk^="-"]):not([data-mk^="0:"])';return {L:g('[data-mk^="-"]'),C:g('[data-mk^="0:"]'),R:g(RS),unk:d.querySelectorAll(RS.split(',').map(x=>x+' .mc.unk').join(',')).length,ic:d.querySelectorAll('.mc svg,.mc img,.mc i.ic,.mc .ic').length,n:d.querySelectorAll('.mc').length}};const o={};
   o.built=MAI.ok;o.ms=MAI.ms;o.allItems=Object.keys(ITEMS).every(i=>MAI.n['i:'+i]);o.allActs=Object.keys(ALLACT).every(i=>MAI.n['a:'+i]);
   add('yd1',3);o.before=T(maiTip('i:yd1'));
   const m=MONM.huwang;smpKill(m,true);o.yy1=S.bank.yy1||0;smpKill(m,true);o.yy1b=S.bank.yy1||0;
