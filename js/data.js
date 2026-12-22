@@ -769,60 +769,62 @@ const SPL=[
 {id:'bingpo',n:'冰魄寒光',k:'fa',el:'水',dmg:340,cost:30,cd:7,kw:{freeze:.5},src:'evo'},
 {id:'tengfu',n:'藤缚术',k:'fa',el:'木',dmg:13,cost:6,cd:7,kw:{poison:1},src:'start',evo:'chanling'},
 {id:'chanling',n:'缠灵藤',k:'fa',el:'木',dmg:70,cost:12,cd:7,kw:{poison:2},src:'evo',evo:'wanmu'},
-{id:'wanmu',n:'万木牢',k:'fa',el:'木',dmg:320,cost:30,cd:8,kw:{poison:3,stun:.2},src:'evo'},
-{id:'luoshi',n:'落石术',k:'fa',el:'土',dmg:20,cost:7,cd:8,kw:{stun:.2},src:'start',evo:'feiyan'},
-{id:'feiyan',n:'飞岩术',k:'fa',el:'土',dmg:85,cost:14,cd:8,kw:{stun:.3},src:'evo',evo:'shanbeng'},
-{id:'shanbeng',n:'山崩术',k:'fa',el:'土',dmg:330,cost:34,cd:9,kw:{stun:.4},src:'evo'},
+{id:'wanmu',n:'万木牢',k:'fa',el:'木',dmg:320,cost:30,cd:8,kw:{poison:4},src:'evo'},
+{id:'luoshi',n:'落石术',k:'fa',el:'土',dmg:20,cost:7,cd:8,kw:{},src:'start',evo:'feiyan'},
+{id:'feiyan',n:'飞岩术',k:'fa',el:'土',dmg:85,cost:14,cd:8,kw:{},src:'evo',evo:'shanbeng'},
+{id:'shanbeng',n:'山崩术',k:'fa',el:'土',dmg:330,cost:34,cd:9,kw:{},src:'evo'},
 {id:'gengjin',n:'庚金剑气',k:'fa',el:'金',dmg:13,cost:6,cd:6,kw:{combo:.2},src:'start',evo:'jinren'},
 {id:'jinren',n:'金刃诀',k:'fa',el:'金',dmg:60,cost:12,cd:6,kw:{combo:.3},src:'evo',evo:'qianren'},
 {id:'qianren',n:'千刃诀',k:'fa',el:'金',dmg:260,cost:30,cd:7,kw:{combo:.5},src:'evo'},
 /* 五门基础武技：开局送，耗战意，九层圆满进化 */
-{id:'bengquan',n:'崩拳',k:'wu',el:'',dmg:10,zy:20,cd:4,kw:{combo:.3},src:'start',evo:'lieshan'},
-{id:'lieshan',n:'裂山拳',k:'wu',el:'',dmg:48,zy:25,cd:4,kw:{combo:.4},src:'evo',evo:'pojun'},
-{id:'pojun',n:'破军拳',k:'wu',el:'',dmg:210,zy:30,cd:4,kw:{combo:.6},src:'evo'},
-{id:'kaishan',n:'开山掌',k:'wu',el:'',dmg:22,zy:40,cd:8,kw:{pierce:.5},src:'start',evo:'cuiyue'},
-{id:'cuiyue',n:'摧岳掌',k:'wu',el:'',dmg:100,zy:45,cd:8,kw:{pierce:.7},src:'evo',evo:'fantian'},
-{id:'fantian',n:'翻天印',k:'wu',el:'',dmg:430,zy:50,cd:9,kw:{pierce:1,stun:.2},src:'evo'},
-{id:'liuyun',n:'流云剑式',k:'wu',el:'',dmg:8,zy:25,cd:5,kw:{crit:.2},wq:1,src:'start',evo:'jinghong'},
-{id:'jinghong',n:'惊鸿剑式',k:'wu',el:'',dmg:40,zy:30,cd:5,kw:{crit:.3},wq:1,src:'evo',evo:'tianhe'},
-{id:'tianhe',n:'天河剑式',k:'wu',el:'',dmg:180,zy:35,cd:5,kw:{crit:.45},wq:1,src:'evo'},
-{id:'saotang',n:'扫堂腿',k:'wu',el:'',dmg:7,zy:20,cd:6,kw:{stun:.25},src:'start',evo:'xuanfeng'},
-{id:'xuanfeng',n:'旋风腿',k:'wu',el:'',dmg:34,zy:25,cd:6,kw:{stun:.35},src:'evo',evo:'tatian'},
-{id:'tatian',n:'踏天腿',k:'wu',el:'',dmg:150,zy:30,cd:6,kw:{stun:.5},src:'evo'},
-{id:'youshen',n:'游身步',k:'wu',el:'',dmg:0,zy:30,cd:10,dodge:4,src:'start',evo:'lingbo',d:'几秒内闪避大增，闪开即反击'},
-{id:'lingbo',n:'凌波步',k:'wu',el:'',dmg:0,zy:30,cd:9,dodge:5,src:'evo',evo:'suodi',d:'几秒内闪避大增，闪开即反击'},
-{id:'suodi',n:'缩地成寸',k:'wu',el:'',dmg:0,zy:30,cd:8,dodge:6,src:'evo',d:'几秒内闪避大增，闪开即反击'},
+{id:'bengquan',n:'崩拳',k:'wu',el:'',dmg:12,zy:20,cd:4,kw:{},src:'start',evo:'lieshan'},
+{id:'lieshan',n:'裂山拳',k:'wu',el:'',dmg:60,zy:25,cd:4,kw:{},src:'evo',evo:'pojun'},
+{id:'pojun',n:'破军拳',k:'wu',el:'',dmg:286,zy:30,cd:4,kw:{},src:'evo'},
+{id:'kaishan',n:'开山掌',k:'wu',el:'',dmg:25,zy:40,cd:8,kw:{},src:'start',evo:'cuiyue'},
+{id:'cuiyue',n:'摧岳掌',k:'wu',el:'',dmg:118,zy:45,cd:8,kw:{},src:'evo',evo:'fantian'},
+{id:'fantian',n:'翻天印',k:'wu',el:'',dmg:538,zy:50,cd:9,kw:{},src:'evo'},
+{id:'liuyun',n:'流云剑式',k:'wu',el:'',dmg:9,zy:25,cd:5,kw:{},wq:1,src:'start',evo:'jinghong'},
+{id:'jinghong',n:'惊鸿剑式',k:'wu',el:'',dmg:50,zy:30,cd:5,kw:{},wq:1,src:'evo',evo:'tianhe'},
+{id:'tianhe',n:'天河剑式',k:'wu',el:'',dmg:245,zy:35,cd:5,kw:{},wq:1,src:'evo'},
+{id:'saotang',n:'扫堂腿',k:'wu',el:'',dmg:7,zy:20,cd:6,kw:{},src:'start',evo:'xuanfeng'},
+{id:'xuanfeng',n:'旋风腿',k:'wu',el:'',dmg:34,zy:25,cd:6,kw:{},src:'evo',evo:'tatian'},
+{id:'tatian',n:'踏天腿',k:'wu',el:'',dmg:150,zy:30,cd:6,kw:{},src:'evo'},
+{id:'youshen',n:'游身步',k:'wu',el:'',dmg:0,zy:30,cd:10,dodge:4,src:'start',evo:'lingbo',d:'几秒内闪避大增，闪开即反击',gone:1},
+{id:'lingbo',n:'凌波步',k:'wu',el:'',dmg:0,zy:30,cd:9,dodge:5,src:'evo',evo:'suodi',d:'几秒内闪避大增，闪开即反击',gone:1},
+{id:'suodi',n:'缩地成寸',k:'wu',el:'',dmg:0,zy:30,cd:8,dodge:6,src:'evo',d:'几秒内闪避大增，闪开即反击',gone:1},
 /* 秘籍：法术看炼法等级，武技看炼体等级 */
 {id:'huhuo',n:'狐火术',k:'fa',el:'火',dmg:45,cost:8,cd:5,kw:{burn:1},src:'book',need:10,from:'九尾狐王掉落',boss:'huwang',p:.2},
-{id:'zhangxin',n:'掌心雷',k:'fa',el:'金',dmg:65,cost:12,cd:7,kw:{thunder:1},src:'book',need:15,from:'坊市',price:3000},
+{id:'zhangxin',n:'连珠金针',k:'fa',el:'金',dmg:65,cost:12,cd:7,kw:{combo:.4},src:'book',need:15,from:'坊市',price:3000},
 {id:'jianqi',n:'剑气纵横',k:'fa',el:'金',dmg:150,cost:22,cd:8,kw:{combo:.5},src:'book',need:30,from:'宗门藏经阁',gx:600},
 {det:1,id:'sanmei',n:'三昧真火',k:'fa',el:'火',dmg:230,cost:30,cd:8,kw:{burn:2},src:'book',need:45,from:'焚天秘境',dg:'fentian',p:.3},
-{det:1,id:'longyan',n:'龙炎吐息',k:'fa',el:'火',dmg:300,cost:34,cd:9,kw:{burn:2,stun:.15},src:'book',need:50,from:'炎龙掉落',boss:'yanlong',p:.15},
+{det:1,id:'longyan',n:'龙炎吐息',k:'fa',el:'火',dmg:300,cost:34,cd:9,kw:{burn:2},src:'book',need:50,from:'炎龙掉落',boss:'yanlong',p:.15},
 {id:'xuanbing',n:'玄冰天降',k:'fa',el:'水',dmg:460,cost:38,cd:9,kw:{freeze:.5},src:'book',need:60,from:'寒渊秘境',dg:'hanyuan',p:.3},
-{id:'zhenyue',n:'玄武镇岳',k:'fa',el:'土',dmg:420,cost:40,cd:9,kw:{stun:.4},src:'book',need:65,from:'玄武真灵掉落',boss:'xuanwu',p:.15},
-{id:'wuxingmie',n:'五行灭绝',k:'fa',el:'金',dmg:620,cost:65,cd:10,kw:{thunder:1,burn:1,freeze:.3},d:'威力看法术栏里有几种五行：一种五成二，每多一种 +12%，五行齐全才是全力',src:'book',need:75,from:'天外魔域',dg:'tianwai',p:.25},
+{id:'zhenyue',n:'玄武镇岳',k:'fa',el:'土',dmg:420,cost:40,cd:9,kw:{},src:'book',need:65,from:'玄武真灵掉落',boss:'xuanwu',p:.15},
+{id:'wuxingmie',n:'五行灭绝',k:'fa',el:'',dmg:496,cost:65,cd:10,kw:{},d:'不入系的通用大招：威力固定，不吃五行克制、灵根与专精',src:'book',need:75,from:'天外魔域',dg:'tianwai',p:.25,tong:1},
 {id:'xueshen',n:'血神子',k:'fa',el:'火',dmg:200,cost:20,cd:6,kw:{steal:.2,burn:1},src:'book',need:20,from:'魔道传承',demon:1},
-{id:'jingang',n:'金刚拳',k:'wu',el:'',dmg:55,zy:30,cd:5,kw:{crit:.2,pierce:.3},src:'book',need:15,from:'坊市',price:2500},
-{id:'huying',n:'狐影步',k:'wu',el:'',dmg:0,zy:25,cd:8,dodge:5,src:'book',need:10,from:'九尾狐王掉落',boss:'huwang',p:.2,d:'几秒内闪避大增，闪开即反击'},
+{id:'jingang',n:'金刚拳',k:'wu',el:'',dmg:69,zy:30,cd:5,kw:{},src:'book',need:15,from:'坊市',price:2500},
+{id:'huying',n:'狐影步',k:'wu',el:'',dmg:0,zy:25,cd:8,dodge:5,src:'book',need:10,from:'九尾狐王掉落',boss:'huwang',p:.2,d:'几秒内闪避大增，闪开即反击',gone:1},
 {id:'baigu',n:'白骨爪',k:'wu',el:'',dmg:90,zy:30,cd:6,kw:{steal:.25},src:'book',need:25,from:'白骨魔将掉落',boss:'gujiang',p:.2},
+{id:'chuanyun',n:'穿云腿',k:'wu',el:'',dmg:95,zy:30,cd:6,kw:{},src:'book',need:25,from:'坊市',price:6000},/* v0.113 腿补招（名字待定） */
+{id:'lianhuan',n:'连环腿',k:'wu',el:'',dmg:330,zy:40,cd:7,kw:{},src:'skill',sk:'ti',lv:60,d:'炼体 60 级悟出'},
 {id:'tiangang',n:'天罡剑诀',k:'wu',el:'',dmg:120,zy:35,cd:6,kw:{crit:.3,combo:.3},wq:1,src:'book',need:30,from:'宗门藏经阁',gx:600},
-{id:'longzhua',n:'龙爪手',k:'wu',el:'',dmg:320,zy:40,cd:7,kw:{pierce:.6,crit:.2},src:'book',need:50,from:'炎龙掉落',boss:'yanlong',p:.15},
+{id:'longzhua',n:'龙爪手',k:'wu',el:'',dmg:427,zy:40,cd:7,kw:{},src:'book',need:50,from:'炎龙掉落',boss:'yanlong',p:.15},
 {id:'xueying',n:'血影刀',k:'wu',el:'',dmg:220,zy:35,cd:6,kw:{steal:.3},wq:1,src:'book',need:20,from:'魔道传承',demon:1},
 /* 技艺悟出 */
 {id:'qingteng',n:'青藤缠',k:'fa',el:'木',dmg:65,cost:10,cd:7,kw:{poison:2},src:'skill',sk:'herb',lv:30},
-{id:'luomu',n:'落木术',k:'fa',el:'木',dmg:85,cost:12,cd:8,kw:{stun:.3},src:'skill',sk:'wood',lv:30},
-{id:'lieshi',n:'裂石诀',k:'wu',el:'',dmg:75,zy:30,cd:7,kw:{pierce:.5,crit:.2},src:'skill',sk:'mine',lv:30},
+{id:'luomu',n:'落木术',k:'fa',el:'木',dmg:85,cost:12,cd:8,kw:{poison:2},src:'skill',sk:'wood',lv:30},
+{id:'lieshi',n:'裂石诀',k:'wu',el:'',dmg:98,zy:30,cd:7,kw:{},src:'skill',sk:'mine',lv:30},
 {id:'kongshui',n:'控水术',k:'fa',el:'水',dmg:70,cost:10,cd:7,kw:{freeze:.3},src:'skill',sk:'farm',lv:30,d:'习得后灵田产量 +10%'},
 {id:'danhuo',n:'丹火',k:'fa',el:'火',dmg:85,cost:12,cd:7,kw:{burn:2},src:'skill',sk:'alch',lv:30},
 {id:'yujian',n:'御剑术',k:'fa',el:'金',dmg:45,cost:8,cd:4,kw:{combo:.4},src:'skill',sk:'forge',lv:30},
 {id:'fuhuo',n:'符火燎原',k:'fa',el:'火',dmg:60,cost:10,cd:7,kw:{burn:1},src:'skill',sk:'fu',lv:30,d:'伤害吃符箓威力加成'},
-{id:'xiaokun',n:'小困阵',k:'fa',el:'土',dmg:50,cost:10,cd:8,kw:{stun:.5},src:'skill',sk:'zhen',lv:30},
+{id:'xiaokun',n:'小困阵',k:'fa',el:'土',dmg:50,cost:10,cd:8,kw:{},src:'skill',sk:'zhen',lv:30},
 {id:'qiansi',n:'牵丝术',k:'fa',el:'金',dmg:90,cost:14,cd:7,kw:{combo:.3},src:'skill',sk:'kui',lv:30,d:'伤害吃战傀加成'},
-{id:'shouhou',n:'驭兽吼',k:'wu',el:'',dmg:60,zy:30,cd:8,kw:{stun:.3},src:'skill',sk:'yushou',lv:30,d:'伤害吃灵兽加成'},
-{id:'zhenshan',n:'震山掌',k:'wu',el:'',dmg:60,zy:35,cd:7,kw:{stun:.2,pierce:.3},src:'skill',sk:'ti',lv:30,d:'额外造成气血上限 5% 的伤害'},
-{id:'shehun',n:'摄魂刺',k:'fa',el:'魂',dmg:50,cost:10,cd:7,kw:{stun:.35},soul:1,src:'skill',sk:'shen',lv:20},
-{id:'hunbao',n:'神魂风暴',k:'fa',el:'魂',dmg:320,cost:35,cd:9,kw:{stun:.45},soul:1,src:'skill',sk:'shen',lv:50},
-{id:'lingbao',n:'灵气爆',k:'fa',el:'水',dmg:120,cost:25,cd:8,kw:{},src:'skill',sk:'cult',lv:40,d:'灵力越满伤害越高'}];
+{id:'shouhou',n:'驭兽吼',k:'wu',el:'',dmg:60,zy:30,cd:8,kw:{},src:'skill',sk:'yushou',lv:30,d:'伤害吃灵兽加成'},
+{id:'zhenshan',n:'震山掌',k:'wu',el:'',dmg:64,zy:35,cd:7,kw:{},src:'skill',sk:'ti',lv:30,d:'额外造成气血上限 5% 的伤害'},
+{id:'shehun',n:'摄魂刺',k:'fa',el:'魂',dmg:50,cost:10,cd:7,kw:{},soul:1,src:'skill',sk:'shen',lv:20},
+{id:'hunbao',n:'神魂风暴',k:'fa',el:'魂',dmg:320,cost:35,cd:9,kw:{},soul:1,src:'skill',sk:'shen',lv:50},
+{id:'lingbao',n:'灵气爆',k:'fa',el:'',dmg:120,cost:25,cd:8,kw:{},src:'skill',sk:'cult',lv:40,d:'灵力越满伤害越高',tong:1}];
 const FABODY=[{n:'凡识',lv:1},{n:'通窍',lv:10},{n:'凝液',lv:25},{n:'结晶',lv:40,d:'灵力回复翻倍'},{n:'法相',lv:60,d:'法术冷却 -10%'},{n:'万法',lv:80,d:'法术附带本系关键词'}];
 /* 五次突破都是劫（v0.90）：TRIB[次] 对应从 S.bt=次 出发的那次突破；b[档] = 该档每道雷 [威力, 类型]，档 0/1/2 = 第一/二/三档。
    z 护法阵盘基础耐久；xm[档] 魔修渡元婴劫另加的心魔；small 小劫（无心魔、不带魔修心魔）；yuan 圆满劫（不升境界，渡过才能轮回）。
@@ -846,64 +848,66 @@ const CULTK=[1,1.95,3.05,4.1,5.6];
 const BOLTN={lei:['天雷','#b9a8ff','雷','寻常雷伤',''],shi:['噬灵雷','#6fb8ff','雷','另削三成威力的灵力','d'],po:['破甲雷','#ffb36a','雷','法衣和阵法只挡一半','p'],
 jin:['金雷·破甲','#f2d27a','金','法衣和阵法只挡一半','p'],mu:['木雷·封疗','#7fd08a','木','之后一段蓄势里丹药与回复失效','s'],shui:['水雷·噬灵','#6fb8ff','水','另削三成威力的灵力','d'],huo:['火雷·灼烧','#ff7a4a','火','之后 4 秒每秒灼烧 3% 气血','b'],tu:['土雷·震魂','#c8a070','土','另震伤两成五威力的道心','h'],xin:['心魔劫','#c070ff','','不伤气血，直攻道心；道心破碎即失败','x']};
 const LVCAP=[20,40,60,80,99];
-const SPLFX={'huoqiu':'ball','lieyan':'ball','fentianhuo':'breath','huhuo':'ball','danhuo':'ball','fuhuo':'ball','lingbao':'ball','sanmei':'breath','longyan':'breath','bingzhui':'shard','hanbing':'shard','bingpo':'rain','kongshui':'shard','xuanbing':'rain','tengfu':'vine','chanling':'vine','wanmu':'vine','qingteng':'vine','luoshi':'rock','feiyan':'rock','shanbeng':'rock','luomu':'rock','zhenyue':'rock','gengjin':'sword','jinren':'sword','qianren':'sword','jianqi':'sword','yujian':'sword','qiansi':'thread','zhangxin':'bolt','wuxingmie':'bolt5','shehun':'soul','hunbao':'soul','xueshen':'blood','xiaokun':'circle','bengquan':'fist','lieshan':'fist','pojun':'fist','jingang':'fist','kaishan':'palm','cuiyue':'palm','fantian':'palm','zhenshan':'palm','liuyun':'slash','jinghong':'slash','tianhe':'slash','tiangang':'slash','xueying':'slash','saotang':'kick','xuanfeng':'kick','tatian':'kick','youshen':'step','lingbo':'step','suodi':'step','huying':'step','baigu':'claw','longzhua':'claw','lieshi':'spike','shouhou':'ring'};
+const SPLFX={'huoqiu':'ball','lieyan':'ball','fentianhuo':'breath','huhuo':'ball','danhuo':'ball','fuhuo':'ball','lingbao':'ball','sanmei':'breath','longyan':'breath','bingzhui':'shard','hanbing':'shard','bingpo':'rain','kongshui':'shard','xuanbing':'rain','tengfu':'vine','chanling':'vine','wanmu':'vine','qingteng':'vine','luoshi':'rock','feiyan':'rock','shanbeng':'rock','luomu':'rock','zhenyue':'rock','gengjin':'sword','jinren':'sword','qianren':'sword','jianqi':'sword','yujian':'sword','qiansi':'thread','zhangxin':'thread','wuxingmie':'bolt5','shehun':'soul','hunbao':'soul','xueshen':'blood','xiaokun':'circle','bengquan':'fist','lieshan':'fist','pojun':'fist','jingang':'fist','kaishan':'palm','cuiyue':'palm','fantian':'palm','zhenshan':'palm','liuyun':'slash','jinghong':'slash','tianhe':'slash','tiangang':'slash','xueying':'slash','saotang':'kick','xuanfeng':'kick','tatian':'kick','chuanyun':'kick','lianhuan':'kick','youshen':'step','lingbo':'step','suodi':'step','huying':'step','baigu':'claw','longzhua':'claw','lieshi':'spike','shouhou':'ring'};
 /* 规格 09B 宗门传承：六宗各一招（胜长老得，本宗真传宝库换）。cc 所属宗；数值参照同阶同类中位数 */
 SPL.push(
 {cc:'dd',det:1,id:'danhuo2',n:'丹火焚天',k:'fa',el:'火',dmg:260,cost:30,cd:8,kw:{burn:2},src:'book',need:40,from:'丹鼎谷传功长老',d:'引爆目标身上全部灼烧，每层伤害 +40%'},
-{cc:'yl',id:'yuling',n:'御灵合击',k:'fa',el:'土',dmg:240,cost:30,cd:9,kw:{stun:.2},src:'book',need:40,from:'御灵山传功长老',d:'出战灵兽随之各出手一次（伤害 ×1.5）'},
+{cc:'yl',id:'yuling',n:'御灵合击',k:'fa',el:'土',dmg:240,cost:30,cd:9,kw:{},src:'book',need:40,from:'御灵山传功长老',d:'出战灵兽随之各出手一次（伤害 ×1.5）'},
 {cc:'wf',id:'fuhai',n:'符海潮生',k:'fa',el:'水',dmg:340,cost:34,cd:8,kw:{freeze:.3},src:'book',need:55,from:'万符门传功长老',d:'储物袋里每有一种斗法符（攻击或护身），伤害 +10%，最多 +50%'},
-{cc:'tj',id:'wanjian',n:'万剑朝宗',k:'wu',el:'',dmg:200,zy:40,cd:7,kw:{crit:.3},wq:1,src:'book',need:55,from:'天剑阁传功长老',d:'耗尽全部剑痕，每层伤害 +25%'},
+{cc:'tj',id:'wanjian',n:'万剑朝宗',k:'wu',el:'',dmg:248,zy:40,cd:7,kw:{},wq:1,src:'book',need:55,from:'天剑阁传功长老',d:'耗尽全部剑痕，每层伤害 +25%'},
 {cc:'ql',id:'qingmu2',n:'青木回春诀',k:'fa',el:'木',dmg:400,cost:36,cd:8,kw:{poison:3,steal:.1},src:'book',need:65,from:'青岚宗传功长老',d:'命中叠中毒，并按伤害的一成回复自身气血'},
 {cc:'xh',id:'xuehedj',n:'血河倒卷',k:'wu',el:'',dmg:380,zy:40,cd:8,kw:{steal:.3},src:'book',need:65,from:'血河宗传功长老',d:'扣自身一成气血，扣掉的气血化作同等额外伤害，并吸血'});
 const SPLM={};SPL.forEach(x=>{SPLM[x.id]=x;x.fx=SPLFX[x.id]||'ball'});
 /* ---- 基础战法：独立的出手槽，自动循环。ty: wu 物理（吃兵器、炼体）/ fa 法术（吃炼法、法器）；mp 灵耗系数；jy 每次积累剑意；line 对应五行基础法术 ---- */
 const BASIC=[
 {id:'pugong',n:'普通攻击',ty:'wu',iv:2.4,mul:1,jy:1,fx:'',ic:'palm',d:'稳定积累战意',src:'初始拥有'},
-{id:'jifeng',n:'疾风剑式',ty:'wu',iv:1.6,mul:.62,jy:.6,wq:1,kw:{combo:.15},fx:'qslash',d:'出手快，带连击',src:'持剑出手累计 300 次'},
-{id:'pojunj',n:'破军剑式',ty:'wu',iv:3.6,mul:1.45,jy:2.5,wq:1,kw:{pierce:.5},heavy:1,fx:'heavy',d:'无视部分防御，打中冰封的敌人能碎冰',src:'持剑出手累计 1000 次，且炼体 25 级'},
+{id:'jifeng',n:'疾风剑式',ty:'wu',iv:1.6,mul:0.676,jy:.6,wq:1,kw:{},fx:'qslash',d:'出手快',src:'持剑出手累计 300 次'},
+{id:'pojunj',n:'破军剑式',ty:'wu',iv:3.6,mul:1.631,jy:2.5,wq:1,kw:{},heavy:1,fx:'heavy',d:'一击沉重',src:'持剑出手累计 1000 次，且炼体 25 级'},
 {id:'cangfeng',n:'藏锋剑式',ty:'wu',iv:3,mul:1,jy:4,wq:1,fx:'',ic:'sword',d:'专精积累剑意',src:'拜入天剑阁，或斩出剑意斩 50 次'},
 {id:'b_yujian',n:'御剑式',ty:'wu',iv:2,mul:.9,mp:.6,jy:1.5,wq:1,shen:1,zym:.6,fx:'fsword',d:'耗灵力，受神识加成（每级 +0.5%）',src:'神识 30 级'},
 {id:'hanshan',n:'撼山拳',ty:'wu',iv:2,mul:.85,jy:0,fist:1,zym:1.2,fx:'fist',d:'受炼体加成（每级 +0.5%）；空手时威力 +30%',src:'炼体 20 级'},
 {id:'lingdan',n:'灵力弹',ty:'fa',iv:2.2,mul:1.1,mp:1,el:'',fx:'ball',d:'受炼法加成',src:'炼法 15 级'},
 {id:'huodan',n:'火弹术',ty:'fa',iv:2.5,mul:1.05,mp:1,el:'火',kw:{burn:1},fx:'ball',d:'附加灼烧',src:'火球术修到三层（或已进化）',line:'huoqiu'},
-{id:'bingzhen',n:'冰针术',ty:'fa',iv:2.3,mul:.9,mp:1,el:'水',chill:1,fx:'shard',d:'附加寒气：每层让敌人出手慢 4%，满 5 层冰封',src:'冰锥术修到三层（或已进化）',line:'bingzhui'},
-{id:'b_leiji',n:'雷击术',ty:'fa',iv:3,mul:1.45,mp:1.3,el:'金',kw:{thunder:.4},fx:'bolt',d:'四成几率引动雷击，积累感电',src:'庚金剑气修到三层（或已进化），或学会掌心雷',line:'gengjin'},
+{id:'bingzhen',n:'冰针术',ty:'fa',iv:2.3,mul:.9,mp:1,el:'水',chill:1,fx:'shard',d:'附加寒气：每层让敌人出手变慢，满 5 层冰封',src:'冰锥术修到三层（或已进化）',line:'bingzhui'},
+{id:'b_leiji',n:'金芒术',ty:'fa',iv:3,mul:1.45,mp:1.3,el:'金',kw:{combo:.4},fx:'bolt',d:'四成几率连击',src:'庚金剑气修到三层（或已进化），或学会连珠金针',line:'gengjin'},
 {id:'qingmu',n:'青木刺',ty:'fa',iv:2.4,mul:.65,mp:1,el:'木',kw:{poison:1},fx:'spike',ic:'vine',d:'附加中毒',src:'藤缚术修到三层（或已进化）',line:'tengfu'},
-{id:'yanqiang',n:'岩枪术',ty:'fa',iv:3.2,mul:1.35,mp:1.2,el:'土',kw:{pierce:.4},fx:'spike',ic:'rock',d:'附加破甲',src:'落石术修到三层（或已进化）',line:'luoshi'},
+{id:'yanqiang',n:'岩枪术',ty:'fa',iv:3.2,mul:1.485,mp:1.2,el:'土',kw:{},fx:'spike',ic:'rock',d:'命中凝护体罡气',src:'落石术修到三层（或已进化）',line:'luoshi'},
 {id:'shixue',n:'噬血式',ty:'wu',iv:2.4,mul:1.05,hpc:.01,jy:0,kw:{steal:.15},demon:1,fx:'claw',d:'每次出手耗 1% 气血（气血低于 15% 时改用普通攻击），造成伤害时吸血',src:'入魔即得'}];
 /* 进阶战法：基础战法练到九层圆满后领悟，原战法保留 */
 const BSADV=[
 ['pugong',{id:'guiyuan',n:'归元式',ty:'wu',iv:2.4,mul:1.25,jy:1.5,zym:1.5,fx:'',ic:'palm',d:'返璞归真，战意积累 ×1.5'}],
-['jifeng',{id:'liuguang',n:'流光剑式',ty:'wu',iv:1.3,mul:.6,jy:.8,wq:1,kw:{combo:.25},fx:'qslash',d:'更快，连击更多'}],
-['pojunj',{id:'zhanyue',n:'斩岳剑式',ty:'wu',iv:4,mul:1.95,jy:3.5,wq:1,kw:{pierce:.8},heavy:1,fx:'heavy',d:'大幅无视防御，打中冰封的敌人能碎冰'}],
+['jifeng',{id:'liuguang',n:'流光剑式',ty:'wu',iv:1.3,mul:0.69,jy:.8,wq:1,kw:{},fx:'qslash',d:'更快'}],
+['pojunj',{id:'zhanyue',n:'斩岳剑式',ty:'wu',iv:4,mul:2.34,jy:3.5,wq:1,kw:{},heavy:1,fx:'heavy',d:'一击极重'}],
 ['cangfeng',{id:'guizang',n:'归藏剑式',ty:'wu',iv:3,mul:1.1,jy:6,wq:1,fx:'',ic:'sword',d:'剑意积累极快'}],
 ['b_yujian',{id:'fenguang',n:'分光御剑',ty:'wu',iv:2,mul:.42,hits:3,mp:.8,jy:2,wq:1,shen:1,zym:.6,fx:'fsword',d:'一次飞出三剑，受神识加成'}],
-['hanshan',{id:'bengyue',n:'崩岳拳',ty:'wu',iv:2.2,mul:1.1,jy:0,fist:1,zym:1.3,kw:{stun:.12},fx:'fist',d:'受炼体加成，有几率震魂；空手时威力 +30%'}],
+['hanshan',{id:'bengyue',n:'崩岳拳',ty:'wu',iv:2.2,mul:1.1,jy:0,fist:1,zym:1.3,kw:{},fx:'fist',d:'受炼体加成；空手时威力 +30%'}],
 ['lingdan',{id:'lingbaozhu',n:'灵爆珠',ty:'fa',iv:2.6,mul:1.4,mp:1.2,el:'',fx:'ball',d:'凝灵成珠，威力更大'}],
 ['huodan',{id:'yanbao',n:'炎爆术',ty:'fa',iv:2.8,mul:1.5,mp:1.2,el:'火',kw:{burn:2},fx:'ball',d:'一次叠两层灼烧'}],
 ['bingzhen',{id:'hanpozhen',n:'寒魄针',ty:'fa',iv:2,mul:.5,hits:2,mp:1,el:'水',chill:1,fx:'shard',d:'一次两针，每针叠一层寒气'}],
-['b_leiji',{id:'jiuxiao',n:'九霄雷',ty:'fa',iv:3.2,mul:1.75,mp:1.5,el:'金',kw:{thunder:.7},fx:'bolt',d:'七成几率引动雷击'}],
+['b_leiji',{id:'jiuxiao',n:'万芒诀',ty:'fa',iv:3.2,mul:1.75,mp:1.5,el:'金',kw:{combo:.6},fx:'bolt',d:'六成几率连击，连击可再连'}],
 ['qingmu',{id:'wanmuci',n:'万木刺',ty:'fa',iv:2.6,mul:.42,hits:2,mp:1,el:'木',kw:{poison:1},fx:'spike',ic:'vine',d:'一次两刺，每刺叠一层毒'}],
-['yanqiang',{id:'shanyue',n:'山岳枪',ty:'fa',iv:3.6,mul:1.7,mp:1.4,el:'土',kw:{pierce:.8},fx:'spike',ic:'rock',d:'大幅破甲'}],
+['yanqiang',{id:'shanyue',n:'山岳枪',ty:'fa',iv:3.6,mul:2.04,mp:1.4,el:'土',kw:{},fx:'spike',ic:'rock',d:'命中凝护体罡气，威力更大'}],
 ['shixue',{id:'xuemo',n:'血魔式',ty:'wu',iv:2.4,mul:1.3,hpc:.015,jy:0,kw:{steal:.22},demon:1,fx:'claw',d:'每次出手耗 1.5% 气血，吸血更多'}]];
 BSADV.forEach(([f,a])=>{const b=BASIC.find(x=>x.id===f);b.evo=a.id;a.adv=f;a.src=`${b.n}九层圆满后进阶`;BASIC.push(a)});
 /* 战法火候：每出手一次 +1。三层出手快 5%，六层灵耗 -25%、剑意战意 +25%，每层伤害 +3%，九层圆满进阶 */
 const BSXP=[0,40,120,300,600,1000,1600,2400,3400,5000];
 const BSM={};BASIC.forEach(b=>{BSM[b.id]=b;b.k=b.ty;b.el=b.el||''});
 /* 根骨五门：武技（含武系基础战法）各属一门。普通攻击/归元式随兵器：持兵器算剑，空手算拳 */
-const MENS=['拳','掌','腿','剑','身法'];
+const MENS=['拳','掌','腿','剑'];/* v0.113 身法移到功法 */
 const MENOF={wanjian:'剑',xuehedj:'掌',bengquan:'拳',lieshan:'拳',pojun:'拳',jingang:'拳',lieshi:'拳',hanshan:'拳',bengyue:'拳',
 kaishan:'掌',cuiyue:'掌',fantian:'掌',zhenshan:'掌',longzhua:'掌',baigu:'掌',shixue:'掌',xuemo:'掌',
-saotang:'腿',xuanfeng:'腿',tatian:'腿',
+saotang:'腿',xuanfeng:'腿',tatian:'腿',chuanyun:'腿',lianhuan:'腿',
 liuyun:'剑',jinghong:'剑',tianhe:'剑',tiangang:'剑',xueying:'剑',jifeng:'剑',pojunj:'剑',cangfeng:'剑',b_yujian:'剑',liuguang:'剑',zhanyue:'剑',guizang:'剑',fenguang:'剑',
 youshen:'身法',lingbo:'身法',suodi:'身法',huying:'身法',pugong:'auto',guiyuan:'auto'};
 SPL.forEach(x=>{if(x.k==='wu')x.men=MENOF[x.id]||''});BASIC.forEach(b=>{if(b.ty==='wu')b.men=MENOF[b.id]||''});/* 驭兽吼无门 */
 const GU_ODDS=[.5,.35,.15];/* 验骨：通一门 50%、两门 35%、三门 15%，哪几门随机 */
 const GUB=.15;/* 同门加成 */
 /* 05B 武修五门状态（挂在妖兽身上，每种最多 5 层，换妖兽清零）与连携、战意 */
-const WUST={拳:{k:'zhen',n:'震伤',d:'每层：受武技伤害 +3%；满 5 层崩解，立刻受最近一击 150% 的伤害'},掌:{k:'pojia',n:'破甲',d:'每层：受武技伤害 +3%'},腿:{k:'shiheng',n:'失衡',d:'每层：出手慢 4%；满 5 层倒地 1.5 秒（首领减半），之后 8 秒内不再叠'},剑:{k:'jianhen',n:'剑痕',d:'每层：剑意斩 +20%，剑意斩斩出时消耗'}};
+const WUST={拳:{k:'zhen',n:'震伤',d:'每层：受武技伤害增加；满 5 层崩解'},掌:{k:'pojia',n:'破甲',d:'每层：受武技伤害增加'},腿:{k:'shiheng',n:'失衡',d:'每层：出手变慢；满 5 层倒地'},剑:{k:'jianhen',n:'剑痕',d:'每层：剑意斩更痛，斩出时消耗'}};/* 说明文字由 ui.js sigText 按 WUK 生成 */
 const MENSEQ=['腿','拳','掌','剑'];/* 连携：腿→拳→掌→剑→腿 */
-const WUK={zhen:.03,pojia:.03,shiheng:.04,jianhen:.2,beng:1.5,down:1.5,downImm:8,jieshi:.1,lx:.1,lxCost:.2,yqT:15,yqCd:20,yqMul:2,zhuan:.08,zhuanMax:.25,zyFull:.3,tfh:.02};/* v0.112 删去：连携、一气呵成、战意八成加速、法武互给与十条联动 */
+const WUK={zhen:.03,pojia:.08,shiheng:.1,jianhen:.2,beng:1.5,down:4,downImm:3,tuiN:5,jieshi:.1,lx:.1,lxCost:.2,yqT:15,yqCd:20,yqMul:2,zhuan:.08,zhuanMax:.25,zyFull:.3,tfh:.02,
+ /* v0.113 九路招牌参数（拉平用）：灼烧倍率、引爆每层、冰封秒数、碎冰倍率、中毒倍率、木法每层毒加伤、土盾每次与上限、反震倍率、连击几率倍率与每下比例、掌碎甲 */
+ burnK:.7,det:.28,frz:4,chill:.08,chillN:2,chill0:2,comboRamp:3,beng0:4,pojia0:2,burn0:1,jyzK:1,ccBoss:1,ccImmB:2,sui:1.6,poisK:.375,poisCap:6,dushi:.035,shK:.04,shMax:.2,tuRf:.3,comboP:.8,comboR:.6,zhangPc:.6};/* v0.112 删去：连携、一气呵成、战意八成加速、法武互给与十条联动 */
 const RTB=.15;/* 灵根同系加成（v0.86 起 +30% 降为 +15%） */
 /* 装备强化基础战法 */
 GEAR.qingfeng.bsb={jifeng:.2};GEAR.xuanjian.bsb={pojunj:.2};GEAR.hanshuang.bsb={bingzhen:.2};GEAR.zxweapon.bsb={b_leiji:.2};
@@ -980,13 +984,13 @@ const GF=[
 {id:'changchun',n:'长春功',slot:'main',src:'vault',cost:50,req:0,p:{xp_cult:.05},d:'修炼经验'},
 {id:'hunyuan',n:'混元金身诀',slot:'main',src:'vault',cost:200,req:0,p:{xp_ti:.06},d:'炼体近战'},
 {id:'jingang',n:'金刚诀',slot:'aux',src:'vault',cost:150,req:1,p:{red:.018},d:'减伤'},
-{id:'shenxing',n:'神行百变',slot:'move',src:'vault',cost:300,req:2,p:{mvcd:.015},d:'身法武技冷却'},
+{id:'shenxing',n:'神行百变',slot:'move',src:'vault',cost:300,req:2,p:{dodge:.01},d:'闪避'},
 {id:'wuxing',n:'五行法典',slot:'main',src:'vault',cost:450,req:2,p:{spell:.05},d:'法术伤害'},
 {id:'duer',n:'渡厄真经',slot:'aux',src:'vault',cost:600,req:3,p:{bt:.05},d:'突破与渡劫'},
 {id:'jianjue',n:'青锋剑诀',slot:'aux',src:'master',m:'jian',p:{melee:.04},d:'剑峰独门'},
 {id:'danxin',n:'丹心诀',slot:'aux',src:'master',m:'dan',p:{xp_alch:.02},d:'丹峰独门'},
 {id:'jiugong',n:'九宫阵诀',slot:'aux',src:'master',m:'zhen',p:{xp_zhen:.03,xp_fu:.02},d:'阵峰独门'},
-{id:'yufeng',n:'御风步',slot:'move',src:'dungeon',dg:'luoxia',p:{mvcd:.015},d:'落霞秘境首破'},
+{id:'yufeng',n:'御风步',slot:'move',src:'dungeon',dg:'luoxia',p:{dodge:.01},d:'闪避'},
 {id:'baigu',n:'白骨观',slot:'aux',src:'dungeon',dg:'wangu',p:{xp_shen:.03},d:'万骨冢首破'},
 {id:'sanmei',n:'三昧火诀',slot:'main',src:'dungeon',dg:'fentian',p:{'el_火':.05},d:'焚天秘境首破'},
 {id:'xuanming',n:'玄冥真经',slot:'main',src:'dungeon',dg:'hanyuan',p:{'el_水':.05},d:'寒渊秘境首破'},
@@ -1007,13 +1011,16 @@ GF.push({id:'dingxin',n:'鼎心诀',slot:'aux',src:'master',m:'dd_dan',p:{xp_alc
 
 /* v0.61 普通功法扩充：小幅属性为主 */
 GF.push(
-{id:'liuyun',n:'流云步',slot:'move',src:'vault',cost:120,req:1,p:{mvcd:.015},d:'入门身法'},
-{id:'xueying',n:'血影遁',slot:'move',src:'vault',cost:400,req:2,p:{mvcd:.015},d:'魔门遁法',demon:1},
+{id:'liuyun',n:'流云步',slot:'move',src:'vault',cost:120,req:1,p:{dodge:.01},d:'闪避'},
+{id:'xueying',n:'血影遁',slot:'move',src:'vault',cost:400,req:2,p:{dodge:.01},d:'闪避',demon:1},
 {id:'lingxi',n:'灵犀诀',slot:'aux',src:'vault',cost:250,req:1,p:{mpSave:.03},d:'省灵力'},
 {id:'gengjinjd',n:'庚金剑典',slot:'main',src:'boss',boss:'gujiang',nth:1,p:{'el_金':.0375},d:'白骨魔将首斩获'},
 {id:'yimu',n:'乙木长青经',slot:'main',src:'boss',boss:'huwang',nth:1,p:{'el_木':.05},d:'九尾狐王首斩获'},
 {id:'houtu',n:'厚土载物诀',slot:'main',src:'boss',boss:'xuanwu',nth:1,p:{'el_土':.05},d:'玄武真灵首斩获'},
-{id:'suodi',n:'缩地成寸',slot:'move',src:'boss',boss:'yanlong',nth:1,p:{mvcd:.015},d:'炎龙首斩获'},
+{id:'suodi',n:'缩地成寸',slot:'move',src:'boss',boss:'yanlong',nth:1,p:{dodge:.05},d:'身法 · 闪避'},
+{id:'sf_youshen',n:'游身步',slot:'move',src:'start',p:{dodge:.03},d:'身法 · 闪避'},
+{id:'sf_lingbo',n:'凌波步',slot:'move',src:'gfevo',from:'sf_youshen',p:{dodge:.04},d:'身法 · 闪避'},
+{id:'sf_huying',n:'狐影步',slot:'move',src:'book',mv:'huying',p:{dodge:.04},d:'身法 · 闪避'},
 {id:'poxie',n:'破邪诀',slot:'aux',src:'boss',boss:'tianmozun',nth:1,p:{bossDmg:.03},d:'天魔尊首斩获'},
 {id:'zhanyao',n:'斩妖诀',slot:'aux',src:'boss',boss:'huwang',nth:10,p:{mobDmg:.03},d:'九尾狐王第十次斩获'},
 {id:'baozhan',n:'暴斩诀',slot:'aux',src:'boss',boss:'yanlong',nth:10,p:{critDmg:.036},d:'炎龙第十次斩获'},
@@ -1021,7 +1028,7 @@ GF.push(
 {id:'xuanyue',n:'玄岳镇海经',slot:'aux',src:'boss',boss:'xuanwu',nth:10,p:{hpp:.03},d:'玄武真灵第十次斩获'},
 {id:'tianmobu',n:'天魔不灭体',slot:'aux',src:'boss',boss:'tianmozun',nth:10,p:{red:.018},d:'天魔尊第十次斩获'},
 {id:'leiyin',n:'雷音真诀',slot:'aux',src:'qiyu',p:{'el_金':.0225},d:'奇遇所得'},
-{id:'jinghong',n:'惊鸿步',slot:'move',src:'qiyu',p:{mvcd:.015},d:'奇遇所得'},
+{id:'jinghong',n:'惊鸿步',slot:'move',src:'qiyu',p:{dodge:.01},d:'闪避'},
 {id:'famu',n:'伐木口诀',slot:'aux',src:'insight',isk:'wood',need:800,p:{spd_wood:.05},d:'取灵木'},
 {id:'kaishan',n:'开山诀',slot:'aux',src:'insight',isk:'mine',need:800,p:{spd_mine:.05},d:'掘灵矿'},
 {id:'qianji',n:'千机傀儡经',slot:'aux',src:'insight',isk:'kui',need:500,p:{xp_kui:.05},d:'傀儡术'},
@@ -1044,7 +1051,7 @@ GF.push({id:'yw_xiaoyue',n:'啸月吞血诀',slot:'aux',src:'yw',yw:0,p:{hpp:.03
 /* v0.89 功法只留永久加成：留 10 个数据位（妖王首破 5 部战斗类，待宗门与妖王规格发放；五次突破第三档的劫 5 部，v0.90 已发放，见上）。 */
 const GFRES={yaowang:5,jie:5};
 /* 类别上限：全部已学功法九层后合计，超出不生效。法术伤害与五行同池（法术 + 该系 ≤ 20%）；未列的键（吸血、省灵力、血河经）不设上限 */
-const GFCAP={melee:.2,hpp:.1,red:.06,bossDmg:.06,mobDmg:.06,critDmg:.06,xp_cult:.15,xp_all:.1,bt:.1,mvcd:.15,steal:.04,mpSave:.06},GFCAPSPELL=.2,GFCAPSK=.1;
+const GFCAP={melee:.2,hpp:.1,red:.06,bossDmg:.06,mobDmg:.06,critDmg:.06,xp_cult:.15,xp_all:.1,bt:.1,mvcd:.15,dodge:.3,steal:.04,mpSave:.06},GFCAPSPELL=.2,GFCAPSK=.1;
 const gfCapOf=k=>GFCAP[k]!=null?GFCAP[k]:(k.startsWith('xp_')||k.startsWith('spd_'))?GFCAPSK:null;
 const GFM={};GF.forEach(g=>GFM[g.id]=g);
 const GFMAST=[0,100,300,800,2000,5000];
@@ -1141,10 +1148,15 @@ const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qi
 /* 版本号：每次更新时改这里 */
 /* 三路各自的境界伤害系数（取代通用的 1+境界×0.5 与 v0.84 的临时拉平表）：法术 / 空手武技 / 持兵器武技 */
 const RMK={fa:[1.046,1.458,2.25,2.566,2.82],quan:[1.079,1.06,0.66,0.76,0.98],jian:[0.635,0.776,1.03,1.42,1.93]};/* v0.112 删规则后重标 */
+/* v0.113 九路境界系数（规格 27 拉平）：每路每境界一个数 */
+const L9B={水:.7,木:.5,火:.2,金:.1,腿:.05,剑:.5,拳:.15,土:.15};/* v0.113 九层招式按路另加（临时：保证五只妖王最高配装都能在狂暴前打过；规格 25 按路重调） */
+const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66]};/* v0.113 双修副修系数（武技那一路），按双修验收标定 */
+const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[1.599,1.124,1.113,0.919,1.053],掌:[2.389,1.508,2.347,1.55,1.711],腿:[5.279,2.255,1.84,2.055,1.865],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.112.3',VDATE='2026-12-22';
+const VERSION='0.113.0',VDATE='2026-12-22';
 const CHANGELOG=[
+  ['0.113.0','2026-12-22',['五系四门：每系每门只留一个招牌——火灼烧、水冰封、木中毒、土护盾（盾挡下攻击时反震）、金连击、拳崩解、掌破甲、腿倒地、剑剑意斩；旧的眩晕、雷击、暴击、穿透关键词并进威力','九条路重新拉平：同阶首领九路击杀时间相差一成以内（土、水、腿稍慢一点，换来少掉血）','掌心雷换成金系「连珠金针」，雷击术、九霄神雷改为「金芒术」「万芒诀」；五行灭绝、灵爆珠改为不入系的通用招','身法不再是武技一门，四招身法改为功法「身法 · 闪避」；武修只剩拳掌腿剑四门。腿法新增穿云腿（坊市）、连环腿（炼体 60 级）','异变灵根、特殊体质不再出现：培养线第三步改为「灵根圆满」「根骨圆满」，本路招牌效果 +40%（水、土、腿另加本路伤害）；老存档已有的保留原效果','灵根、根骨从筑基起可以添系添门，价格随已有数量递增；单灵根不再有渡劫雷威 -10%（混沌灵根保留）；混沌灵根改为五系提纯加三系圆满，先天道体改为四门淬骨加三门圆满','碎冰只由水系法术触发；冰封、倒地对首领不再减半，满层后等抗性过了再触发','起手：火每场第一次多叠一层灼烧，水每场第一次冰封只要两层寒气，拳每场第一次四层就崩解，掌第一掌多叠一层破甲，金连击开战三秒内逐渐打满；妖兽被冰封、倒地时照常攒战意','毒伤改为吃木系境界系数，毒最多 6 层（原 10 层）','双修：武技那一路按「副修系数」另算，元婴、化神双修比单修强两成上下','三足金乌气血 680 万 → 536 万，法武交加增伤 +85% → +35%，开战 120 秒狂暴']],
   ['0.112.3','2026-12-22',['招式配置：伙伴、战阵两页的灵兽、战傀、阵盘补上图标；去掉没用的「功法」标签；战斗场景里现在能看到全部出战灵兽和随行战傀（人多时分两排缩小）']],
   ['0.112.2','2026-12-22',['修正：养了身外化身的存档，打开游戏时偶尔会弹出「存档没能读出来」、进不去游戏。存档本身没有坏，刷新即可，现在不会再弹','圆满的场景画重新构图：身后一轮大法轮，轮上四颗珠对应前四次突破的品阶，轮顶是道果与三花，脚下莲台、两侧祥云；不再把法相、旧气场和天穹大圆叠在人身上，斩妖时也不压血条。其余境界的异象不变']],
   ['0.112.1','2026-12-22',['完整脉络图的连线不再挤成一束：每个来源走自己的一条线道、颜色各不相同，出入点按上下顺序错开；鼠标停在某个节点上只亮和它相连的线']],
@@ -1247,7 +1259,7 @@ const PERKS=[
 {id:'chuan',n:'遗泽',max:2,cost:l=>40+l*40,d:l=>`转世可带 ${l+1} 样前世遗泽（招式、灵兽血脉、器谱丹方）`}];
 
 /* ---- 坊市 ---- */
-const SHOP=[['mj_zhangxin',1,3000],['mj_jingang',1,2500],['huichun',10,100],['juqi',5,150],['s_ningl',5,30],['s_linggu',5,40],['fuzhi',10,60],['qingxin',1,80]];
+const SHOP=[['mj_zhangxin',1,3000],['mj_jingang',1,2500],['mj_chuanyun',1,6000],['huichun',10,100],['juqi',5,150],['s_ningl',5,30],['s_linggu',5,40],['fuzhi',10,60],['qingxin',1,80]];
 
 const XPT=[0];{let p=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*2**(l/7));XPT[l]=Math.floor(p/4)}}
 const lvl=xp=>{let l=1;while(l<99&&xp>=XPT[l])l++;return l};
@@ -1274,7 +1286,7 @@ el:{金:'金剑铁锋刃钢戈兵锐白秋西铮银',木:'木林竹叶春青绿�
 /* ---- 天机：特定道号必出的命格（彩蛋） ---- */
 const SECRET={
 '混沌初开':{root:['金','木','水','火','土'],mut:{},gu:['拳','掌','腿'],msg:'鸿蒙未判，五行俱全'},
-'问道长生':{root:['水'],mut:{},gu:['掌','剑','身法'],msg:'此子与本门有缘'},
+'问道长生':{root:['水'],mut:{},gu:['掌','剑','腿'],msg:'此子与本门有缘'},
 '剑心通明':{root:['金'],mut:{},gu:['剑'],msg:'剑意冲霄'},
 '丹道通神':{root:['火'],mut:{},msg:'炉火纯青，丹成九转'},
 '九幽寒体':{root:['水'],mut:{},msg:'寒气彻骨，九幽为伴'},
@@ -1297,13 +1309,13 @@ Object.assign(SECRET,{
 '掌中乾坤':{mut:{},gu:['掌'],msg:'掌纹里自有天地'},
 '踏破山河':{mut:{},gu:['腿'],msg:'双腿生风'},
 '一剑霜寒':{mut:{},gu:['剑'],msg:'骨中藏剑鸣'},
-'踏雪无痕':{mut:{},gu:['身法'],msg:'身轻如燕'},
+'踏雪无痕':{mut:{},gu:['腿'],msg:'身轻如燕'},
 '降龙伏虎':{mut:{},gu:['拳','掌'],msg:'筋骨雄健，拳掌皆通'},
-'龙行虎步':{mut:{},gu:['腿','身法'],msg:'行如龙，步如虎'},
-'剑走偏锋':{mut:{},gu:['剑','身法'],msg:'人随剑走'},
+'龙行虎步':{mut:{},gu:['腿','拳'],msg:'行如龙，步如虎'},
+'剑走偏锋':{mut:{},gu:['剑','腿'],msg:'人随剑走'},
 '离火剑心':{root:['火'],mut:{},gu:['剑'],msg:'剑上有火，心中有剑'},
 '金刚不坏':{root:['金'],mut:{},gu:['拳','掌'],msg:'金气入骨，百炼成钢'},
-'行云流水':{root:['水'],mut:{},gu:['剑','身法'],msg:'身如流水，剑似行云'},
+'行云流水':{root:['水'],mut:{},gu:['剑'],msg:'身如流水，剑似行云'},
 '青木长春':{root:['木'],mut:{},gu:['拳'],msg:'生生不息，拳出如春雷'},
 '厚土崩山':{root:['土'],mut:{},gu:['拳','腿'],msg:'一步一山崩'},
 '天弃之人':{root:['金','木','水','火','土'],mut:{},g1:1,ni:'天弃之人',msg:'天道不予，偏要逆天而行'},
@@ -1357,6 +1369,7 @@ const HUNDUN_P=0; /* v0.86 起测灵不再出混沌灵根 */
 const TIZHIM=Object.fromEntries(TIZHI.map(t=>[t.id,t]));
 const TIZHI_P=0; /* v0.86 起测灵不再出先天体质（改由培养线后天获得） */
 const MUT_P=0;   /* v0.86 起测灵不再出异变 */
+const RBC=.2;/* v0.113 灵根同系技艺加成与系数无关（原 天灵根 40%～五灵根 6%） */
 const RB={1:.4,2:.25,3:.15,4:.1,5:.06},RN={1:'天灵根',2:'双灵根',3:'三灵根',4:'四灵根',5:'五行伪灵根'};
 const ELEMSK={金:['forge'],木:['herb','wood','farm','zhen'],水:['cult','shen','fa'],火:['alch','fu'],土:['mine','ti','kui','yushou']};
 
@@ -1382,7 +1395,7 @@ const GROW={
   lc:['jiaozhu','leijing','hunjing','jinyan'],gc:['yingu','shisui','xuanjia','xinghe'], /* 筑基、金丹、元婴、化神 */
   n:[20,30,40],gold:[18000,41000,96000],yd:['yd2','yd3','yd4'],per:.05,
   jpPity:5,suiPity:10,jpCraft:15,suiCraft:60,
-  yinling:{jp:3,m:'leijing',n:40},yijin:{m:'shisui',n:40},tongmai:{m:'shisui',n:60,by:'by_yanlong'},
+  yinling:{jp:1,m:'leijing',n:40},yijin:{m:'shisui',n:40},tongmai:{m:'shisui',n:40,by:'by_yanlong'},tmBy:['by_gujiang','by_yanlong','by_xuanwu','by_tianmozun'],
   tzBy:3,tzCui:2,mutTi:2,
   hd:{m:'jinyan',n:350,mut:3},dt:{m:'xinghe',n:350,by:'by_tianmozun',byn:5,body:3}};
 /* v0.91 灵石买不到「第一次」：培养材料、首领本源、精魄、灵髓、器谱、传承信物、百艺至宝不进坊市、拍卖、收购单，也不能卖给商店 */
@@ -1397,7 +1410,7 @@ const GSRC={jiaozhu:'黑水蛟',leijing:'雷鹰',hunjing:'阴魂',jinyan:'金乌
   leisui:'首领，或灵材兑换',bingsui:'首领，或灵材兑换',fengsui:'首领保底，或灵材兑换',yansui:'首领，或灵材兑换',ansui:'首领，或灵材兑换'};
 /* 灵根异变：事迹做满（无几率）+ 该系灵髓 1 + 该系已提纯两次；前世觉醒过的，事迹减半 */
 const MUTAW={金:{d:'扛过天劫',n:1,p:()=>(S.gw.awk||{})['金']||0},水:{d:'在寒渊斩妖',n:300,p:()=>(S.gw.awk||{})['水']||0},
-  木:{d:'身法闪避妖兽攻击',n:500,p:()=>(S.gw.awk||{})['木']||0},火:{d:'开炉炼丹',n:1200,p:()=>(S.st.acts||{}).alch||0},土:{d:'堕入魔道',n:1,p:()=>S.demon?1:0}};
+  木:{d:'闪避妖兽攻击',n:500,p:()=>(S.gw.awk||{})['木']||0},火:{d:'开炉炼丹',n:1200,p:()=>(S.st.acts||{}).alch||0},土:{d:'堕入魔道',n:1,p:()=>S.demon?1:0}};
 /* 05C 起新觉醒的异变、新炼成的体质用这套效果（纯数值部分不超过 +10%）；老存档已有的保留原效果 */
 const MUTB2={金:{d:'法术附带麻痹，渡天劫伤害 -10%',b:{kw_thunder:1,trib:.1}},水:{d:'攻击附带冰冻，水系伤害 +10%',b:{kw_freeze:1,'el_水':.1}},
   木:{d:'闪避 +8%，寻灵草、取灵木速度 +10%',b:{dodge:.08,spd_herb:.1,spd_wood:.1}},火:{d:'攻击附带灼烧，炼丹炼器经验 +10%',b:{kw_burn:1,xp_alch:.1,xp_forge:.1}},
@@ -1408,7 +1421,14 @@ const TZB2={jiangu:{d:'近战与武技伤害 +10%',b:{melee:.1}},danxin:{d:'炼�
   jiuyin:{d:'武技带水（一成五几率冰冻），武技伤害 +10%',b:{wkw_freeze:.15,wuElDmg:.1}},leiti:{d:'武技带金（五成几率感电），武技伤害 +10%',b:{wkw_thunder:.5,wuElDmg:.1}},
   fenyan:{d:'武技带火（五成几率灼烧），武技伤害 +10%',b:{wkw_burn:.5,wuElDmg:.1}},qingmuti:{d:'武技带木（五成几率中毒），武技伤害 +10%',b:{wkw_poison:.5,wuElDmg:.1}},
   wuxingti:{d:'武技带五行（各两成几率灼烧、感电，半成冰冻），武技伤害 +10%',b:{wkw_burn:.2,wkw_thunder:.2,wkw_freeze:.05,wuElDmg:.1}},
-  xuemoti:{d:'武技吸血 +5%，气血 +10%（魔道）',b:{stealWu:.05,hpp:.1}},daoti:{d:'全部经验 +10%，渡劫雷威 -5%，根骨五门皆通',b:{xp_all:.1,bt:.05}}};
+  xuemoti:{d:'武技吸血 +5%，气血 +10%（魔道）',b:{stealWu:.05,hpp:.1}},daoti:{d:'全部经验 +10%，渡劫雷威 -5%，根骨四门皆通',b:{xp_all:.1,bt:.05}}};
+/* v0.113 圆满奖励：只加强本路招牌 */
+const YMB={火:{d:'灼烧与引爆效果 +40%',b:{sg_火:.4}},水:{d:'寒气减速 +40%，水系法术伤害 +10%',b:{sg_水:.4,el_水:.1}},木:{d:'中毒与毒蚀效果 +40%',b:{sg_木:.4}},土:{d:'护盾与反震效果 +40%，土系法术伤害 +5%',b:{sg_土:.4,el_土:.05}},金:{d:'连击几率 +40%',b:{sg_金:.4}}};/* v0.113 灵根圆满：本系招牌加强一档 */
+const GYB={拳:{d:'震伤与崩解效果 +40%',b:{sg_拳:.4}},掌:{d:'破甲效果 +40%',b:{sg_掌:.4}},腿:{d:'失衡减速与倒地时长 +40%，腿法伤害 +10%',b:{sg_腿:.4,men_腿:.1}},剑:{d:'剑意斩与剑痕效果 +30%',b:{sg_剑:.3}}};/* 根骨圆满：本门招牌加强一档 */
+/* 根骨圆满沿用的体质事迹：每门取一种原战斗体质 */
+const GYTZ={拳:'shenli',掌:'jingang',腿:'wuxingti',剑:'jiangu'};
+/* 仍可炼成的百艺类体质 */
+const TZBAIYI=['danxin','lingtong','fuxin'];
 /* 特殊体质：事迹（HOUTZ）+ 对应首领本源 3 + 相关一门已淬骨两次（百艺类体质任一门即可） */
 const TZREQ={jiangu:['剑','gujiang'],jingang:['掌','xuanwu'],shenli:['拳','huwang'],wuxingti:['腿','yanlong'],leiti:['拳','gujiang'],fenyan:['拳','yanlong'],
   jiuyin:['掌','xuanwu'],qingmuti:['腿','huwang'],xuemoti:['拳','tianmozun'],danxin:['','yanlong'],lingtong:['','huwang'],fuxin:['','gujiang']};
@@ -1439,9 +1459,9 @@ const YW=[
 {id:'yw_hun',map:3,n:'万魂之主',kao:'灵兽与傀儡',sp:'wisp',col:['#2a1a4a','#8a6ac8','#7ff0d0'],el:'土',hp:818000,atk:1150,def:260,spd:2.4,rage:120,
  yin:[['yaohun',20],['guike',20],['wuxue',1]],sui:'bingsui',gf:'yw_wanhun',pu:'pu_yw4',mech:{hunN:3,hunEvery:20,hunCut:.4},
  tip:'每 20 秒召 3 个分魂；有分魂在场时本体受到的伤害 -40%。灵兽或战傀打中分魂一下，那个分魂就散了'},
-{id:'yw_wu',map:4,n:'三足金乌',kao:'体法双修',sp:'crow',col:['#2a1a0a','#ffb03a','#ffe07a'],el:'火',hp:6800000,atk:1390,def:440,spd:2,rage:90,
- yin:[['yaogu',20],['wuyu',20],['mogu',1]],sui:'ansui',gf:'yw_dari',pu:'pu_yw5',mech:{dual:.85,rageStep:5},
- tip:'身上同时带着法术打上的状态（灼烧、中毒、感电、冰封、震魂任一）和武技状态（震伤、破甲、失衡、剑痕任一）时，受到的全部伤害 +85%。开战 90 秒狂暴'}];
+{id:'yw_wu',map:4,n:'三足金乌',kao:'体法双修',sp:'crow',col:['#2a1a0a','#ffb03a','#ffe07a'],el:'火',hp:5360000,atk:1390,def:440,spd:2,rage:120,
+ yin:[['yaogu',20],['wuyu',20],['mogu',1]],sui:'ansui',gf:'yw_dari',pu:'pu_yw5',mech:{dual:.35,rageStep:5},
+ tip:'身上同时带着法术状态（灼烧、中毒、寒气冰封任一，或 3 秒内挨过法术）和武技状态（震伤、破甲、失衡、剑痕任一）时，受到的全部伤害 +35%。开战 120 秒狂暴'}];
 YW.forEach((y,i)=>{y.i=i;MONM[y.id]={id:y.id,n:y.n,sp:y.sp,col:y.col,el:y.el,hp:y.hp,atk:y.atk,def:y.def,spd:y.spd,boss:1,yw:1,ywMap:y.map,cls:4,xp:MONM[MAPS[y.map].boss].xp*3,gold:[0,0],drops:[]}});
 /* ---- 规格 09B 宗门传承：夺取、守宗（名字数值都集中在这里，方便以后改） ----
    t 开放境界（2 金丹 / 3 元婴 / 4 化神），也决定对手数值取哪张图的首领与妖王、来犯批次基数；gift 论道献礼 [物品, 数量]（gear:4 = 四阶以上法宝）
