@@ -1185,7 +1185,7 @@ return `<div class="cfg dps"><div class="cfgh"><b>伤害统计</b></div><p>本�
 function resModal(id){const m=MONM[id],l=resLv(m),T=m.boss?RESTB:REST,k=resK(id);modal(`<h3>妖兽研究 · ${m.n}</h3><p>跨世累计斩杀 ${fmt(k)}${m.boss?'（首领）':''}，当前「${RESN[l]}」。研究越深，对它越好打、掉得越多。</p><ul class="tl">${RESD.map((d,i)=>`<li class="${l>i?'':'dim'}"><b>${l>i?'✓ ':''}${RESN[i+1]} · ${fmt(T[i])}</b> ${d}</li>`).join('')}</ul><p class="tool">${monInfo(m)}</p>`)}
 function monInfo(x){if(x.ccb){const z=CCS[x.cc].zb;return `${SECTM[x.cc].n}宗主 · ${z.mech.n}：${z.tip} · 开战 ${z.rage} 秒后狂暴，攻击 ×3，此后每 10 秒再 +1 倍`}if(x.yw){const y=ywOf(x.id);return `机制：${y.tip} · 开战 ${y.rage} 秒后狂暴，攻击 ×3，此后每 ${y.mech.rageStep||10} 秒再 +1 倍`}const weak=Object.keys(KE).find(k=>KE[k]===x.el),strong=KE[x.el];
 const mech={shield:'开场有护盾，破防招式能穿透',summon:'会召唤小怪',reflect:'反弹部分伤害',enrage:'血少时狂暴'}[x.mech]||'';
-const o=[];if(strong)o.push(`克制你的${strong}系`);if(resSee(x)){if(x.kw)o.push('技能 '+Object.keys(x.kw).map(k=>KWN[k]).join('、'));if(mech)o.push(mech);if(BOSSM[x.id])o.push('机制：'+BOSSM[x.id].tip)}else if(x.kw||mech||BOSSM[x.id])o.push(`战斗特性未明（研究到「初识」${resLv(x)<1?`，再斩 ${resNext(x)-resK(x.id)} 只`:''}，或神识 40 级可看破）`);return o.join(' · ')}
+const o=[];if(strong)o.push(`克制你的${strong}系`);if(resSee(x)){if(x.kw)o.push('招数 '+Object.keys(x.kw).map(k=>KWN[k]).join('、'));if(mech)o.push(mech);if(BOSSM[x.id])o.push('机制：'+BOSSM[x.id].tip)}else if(x.kw||mech||BOSSM[x.id])o.push(`战斗特性未明（研究到「初识」${resLv(x)<1?`，再斩 ${resNext(x)-resK(x.id)} 只`:''}，或神识 40 级可看破）`);return o.join(' · ')}
 const resSee=x=>resLv(x)>=1||L('shen')>=40||RESX.has(x.id);
 const resPct=(x,t)=>resLv(x)>=2||RESX.has(x.id)?t:'?%';
 /* ---------- 物品去向 ---------- */
