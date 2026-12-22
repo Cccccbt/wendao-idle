@@ -825,7 +825,7 @@ if(b.chill&&tot>0)chillAdd(nh,m);
 if(tot>0&&!fa)C.zy=Math.min(zyMax(),(C.zy||0)+(10+bodyIdx()*2)*b.iv/2.4*(b.zym||1)*l6);/* v0.112 法术不再攒战意 */
 if(armed()&&!fa){S.st.swingW=(S.st.swingW||0)+1;if(tot>0&&b.jy){C.jy=(C.jy||0)+b.jy*l6*(C.wc?2:1)*(1+mkv('剑','rate'));jyCheck()}}
 C.lastEl=el||C.lastEl;
-if(!gains){if(!fa&&b.fx!=='sword')C.pAt=performance.now();if(b.fx)FX.push({k:'spell',v:tot,n:b.n,el,id:b.id,wu:!fa,crit:C.wc,bs:1,miss:tot<=0});else FX.push({k:'dmg',who:'m',v:tot,crit:C.wc})}}
+if(!gains)FX.push({k:'spell',v:tot,n:b.n,el,id:b.id,wu:!fa,crit:C.wc,bs:1,miss:tot<=0})}
 
 const ft=(v,c)=>{if(!gains)FX.push({k:'txt',who:'m',v,c})};
 function resetC(){Object.assign(C,{tuLast:0,ws:{拳:0,掌:0,腿:0,剑:0},down:0,downImm:0,jieshi:0,lastMen:null,wuT:{},yqCd:0,zyB:0,zyBurst:false,fd:{},ft:0,fuT:0,ov:0,fresh:1,capS:-1,stA:0,rfA:0,zy:0,dodgeT:0,mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,dmgBy:{},taken:0,resp:.5,sumT:0,heal:0,fl:0,flId:null})}
@@ -913,12 +913,12 @@ const kw={...(sp.kw||{})};if(!wu&&(lv>=9||faIdx()>=5))for(const x in ELKW[sp.el]
 if(wu&&lv>=9)kw.crit=(kw.crit||0)+.1;if(wu)for(const x of ['burn','freeze','thunder','poison'])if(B['wkw_'+x])kw[x]=(kw[x]||0)+B['wkw_'+x];for(const x of ['burn','freeze','thunder','stun'])if(B['kw_'+x])kw[x]=(kw[x]||0)+B['kw_'+x];
 /* 法术不是必中：法修看炼法与神识，武技看修为与炼体；克制对方五行时更准 */
 C.wc=0;const sAcc=wu?L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10:L('fa')*2+L('shen')+S.bt*10+20,sCh=clamp(sAcc/(sAcc+m.def*.7)+(KE[sp.el]===m.el?.1:0),.15,.95);
-if(Math.random()>=sCh){WUEXTRA=0;C.lastEl=sp.el;if(wu&&!gains)C.pAt=performance.now();if(!gains)FX.push({k:'spell',v:0,miss:1,n:sp.n,el:sp.el,id:sid,wu});return}
+if(Math.random()>=sCh){WUEXTRA=0;C.lastEl=sp.el;if(!gains)FX.push({k:'spell',v:0,miss:1,n:sp.n,el:sp.el,id:sid,wu});return}
 if(wu&&L('ti')>=40)d+=maxHp()*.02;/* 联动 · 气血：炼体 40 级起武技附带气血上限 2% */
 HITSP=sp;HITCAT=wu?'武技':'';HITMEN=wu?sp.men:'';let r=hitMon(d,wu?'ti':sp.soul?'shen':'fa',kw);HITSP=null;if(sid==='yuling'&&r>0)ccPack(m);
 if(!wu&&sp.el==='土'&&r>0){C.tuLast=d;tuShield()}/* 土：命中凝护体罡气，盾在时挨打反震 */
 if(sp.wq&&r>0&&armed()){C.jy=(C.jy||0)+5*(1+mkv('剑','rate'));jyCheck()}{const cb=((kw.combo||0)*wk('comboP')+(!wu&&sp.el==='金'?(B.comboUp||0):0))*comboRamp();let n=0;const g5=!wu&&sp.el==='金',cx=g5?1+mkv('金','rate'):1;while(n<(g5&&r5('金')?3:2)&&Math.random()<cb*cx){r+=hitMon(d*WUK.comboR*(g5?1+mkv('金','cap'):1),wu?'ti':'fa',kw);n++;if(g5)mkHeal('金')}}/* 金：连击，一招多打几下 */HITCAT='';HITMEN='';WUEXTRA=0;
-C.lastEl=sp.el;if(wu&&!gains)C.pAt=performance.now();if(!gains)FX.push({k:'spell',v:r,n:sp.n,el:sp.el,id:sid,wu,crit:C.wc})});
+C.lastEl=sp.el;if(!gains)FX.push({k:'spell',v:r,n:sp.n,el:sp.el,id:sid,wu,crit:C.wc})});
 if(C.mhp<=0){win(m);return}
 // 符
 if(S.fuA&&has(S.fuA)){C.fuT=(C.fuT||0)+dt;if(C.fuT>=6&&S.mp>=5){C.fuT=0;S.mp-=5;const it=ITEMS[S.fuA];fuUse(S.fuA);
