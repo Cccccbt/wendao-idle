@@ -4,8 +4,8 @@
 const {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL}=(()=>{
 /* ===== 配色：[底, 主, 亮, 白] ===== */
 const PAL={火:['#3f120b','#ff6a2a','#ffc24a','#fff3c0'],水:['#0d2746','#58a6f0','#a8dcff','#ffffff'],木:['#10311e','#4fae5a','#a8e27c','#f2ffdc'],土:['#36260f','#b8864e','#e8c78e','#fff3d6'],金:['#3c2e08','#e6b432','#ffe68a','#fffbe0'],
-通:['#212350','#8a88f0','#cdcfff','#ffffff'],魂:['#2c1344','#a868f0','#deb9ff','#ffffff'],拳:['#3e1d10','#e0854a','#ffc890','#fff0dc'],掌:['#3b2710','#dca04c','#ffdf9c','#fff7de'],腿:['#103238','#3fb0a8','#a0ecdc','#f2fffb'],剑:['#17283e','#86aed6','#dcecfa','#ffffff'],身法:['#1b2b46','#6fa8e4','#c8e6ff','#ffffff'],兽:['#34240f','#d99a4a','#ffd28a','#fff2d4'],魔:['#33070f','#d42c3c','#ff8a80','#ffe2da']};
-const palOf=x=>PAL[x.demon||x.id==='xuehedj'?'魔':x.id==='shouhou'?'兽':x.el&&PAL[x.el]?x.el:x.men&&PAL[x.men]?x.men:(x.k||x.ty)==='wu'?(typeof menOf==='function'&&PAL[menOf(x)]?menOf(x):'掌'):'通'];
+通:['#212350','#8a88f0','#cdcfff','#ffffff'],魂:['#2c1344','#a868f0','#deb9ff','#ffffff'],拳:['#3e1d10','#e0854a','#ffc890','#fff0dc'],掌:['#3b2710','#dca04c','#ffdf9c','#fff7de'],腿:['#103238','#3fb0a8','#a0ecdc','#f2fffb'],剑:['#17283e','#86aed6','#dcecfa','#ffffff'],身法:['#1b2b46','#6fa8e4','#c8e6ff','#ffffff'],兽:['#34240f','#d99a4a','#ffd28a','#fff2d4'],血:['#33070f','#d42c3c','#ff8a80','#ffe2da']};
+const palOf=x=>PAL[x.id==='xuehedj'?'血':x.id==='shouhou'?'兽':x.el&&PAL[x.el]?x.el:x.men&&PAL[x.men]?x.men:(x.k||x.ty)==='wu'?(typeof menOf==='function'&&PAL[menOf(x)]?menOf(x):'掌'):'通'];
 /* ===== 零件：图标（32 格）和画面都用 ===== */
 const at=(x,y,r,s,h)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${h}</g>`;
 const flame=(a,b)=>`<path d="M1 -11Q8 -4 6.5 3a6.5 6.5 0 0 1-13 0Q-7 -2 -3.5 -5 -3 -2 -1.5 -2 1.5 -5 1 -11z" fill="${a}"/><path d="M.5 -4Q3.6 0 3 4a3 3 0 0 1-6 0Q-3 0 .5 -4z" fill="${b}"/>`;
@@ -108,12 +108,9 @@ kaishan:(a,b,w,d)=>`<path d="M2 28L11 12 14 28zM30 28L21 12 18 28z" fill="#8a623
 cuiyue:(a,b,w,d)=>[[8,20,.62,.5],[14,17,.8,.75]].map(([x,y,s,o])=>`<g opacity="${o}">${at(x,y,12,s,palm(a,b))}</g>`).join('')+at(21,15,12,1.05,palm(b,a)),
 fantian:(a,b,w,d)=>`<path d="M5 13h22v13H5z" fill="${a}"/><path d="M5 13l3-4h16l3 4z" fill="${b}"/><path d="M12 9q0-6 4-6t4 6z" fill="${a}" stroke="${b}"/><path d="M9 16.5h14M9 16.5v6.5M13 20h6v3M23 16.5V23" stroke="${w}" stroke-width="1.8" fill="none"/>`,
 zhenshan:(a,b,w,d)=>[14,10.6].map((r,i)=>`<circle cx="16" cy="16" r="${r}" fill="none" stroke="${i?b:a}" stroke-width="1.6" stroke-dasharray="${i?'9 3':'16 5'}"/>`).join('')+at(16,16,0,.88,palm(w,a)),
-baigu:(a,b,w,d)=>`<path d="M16 30V20" stroke="#efe8d6" stroke-width="3"/>`+[[-46,9],[-22,13],[2,14],[26,12],[50,8]].map(([r,h])=>`<g transform="translate(16 20) rotate(${r})"><path d="M0 -2V${-h/2}M0 ${-h/2-1.5}V${-h}" stroke="#efe8d6" stroke-width="2.3" stroke-linecap="round"/><path d="M-1.2 ${-h-.6}L0 ${-h-5} 1.2 ${-h-.6}z" fill="#c9c0a6"/></g>`).join('')+`<circle cx="16" cy="20" r="3.6" fill="#d8cfb8"/>`,
 longzhua:(a,b,w,d)=>`<path d="M10 2h12l-2 9h-8z" fill="${a}"/><path d="M12 5l2 2 2-2 2 2 2-2" stroke="${d}" fill="none"/>`+at(16,18,0,1.15,talon(b,a)),
 pugong:(a,b,w,d)=>at(17,17,10,1.12,palm(b,a))+L('M3 9q3-4 7-5M3 15q1-3 3-4',a,1.6),
 guiyuan:(a,b,w,d)=>`<circle cx="16" cy="16" r="13.4" fill="none" stroke="${a}" stroke-width="1.4" stroke-dasharray="8 3"/>`+at(16,16,-20,1,taiji(10,w,'#3a2a18')),
-shixue:(a,b,w,d)=>L('M8 4Q13 14 8 27M16 3Q21 14 16 28M24 4Q29 14 24 27',a,3.2)+L('M8 4Q13 14 8 27M16 3Q21 14 16 28M24 4Q29 14 24 27',b,1),
-xuemo:(a,b,w,d)=>at(16,17,0,1.25,talon(a,b))+`<path d="M8 8Q16 1 24 8 16 14 8 8z" fill="${w}"/><circle cx="16" cy="8" r="2.4" fill="#8a0a1a"/>`,
 xuehedj:(a,b,w,d)=>`<path d="M2 22Q8 14 14 20T28 16L30 28H2z" fill="${a}"/>`+L('M28 15Q28 4 17 5T10 14',b,2.6)+`<path d="M6 13l4 3 3-5z" fill="${b}"/>`+L('M5 25q5-4 9 0t10-1',b,1.4)+at(20,11,0,.5,drop(a,w)),
 /* 剑 */
 liuyun:(a,b,w)=>at(18,14,40,1.05,blade(b,w))+at(10,23,0,.95,cloud(a))+at(23,26,0,.6,cloud(b)),
@@ -121,7 +118,6 @@ jinghong:(a,b,w)=>`<path d="M16 17Q4 16 2 5 9 11 16 12 23 11 30 5 28 16 16 17z" 
 tianhe:(a,b,w)=>`<path d="M27 2Q12 10 20 17T8 30" stroke="${a}" stroke-width="7" fill="none" opacity=".6"/>`+[[25,5,1.3],[17,10,1],[21,17,1.4],[13,23,1],[8,28,1.3],[6,9,.9],[27,24,.9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')+at(15,16,-38,1,blade(b,w)),
 tiangang:(a,b,w)=>{const p=[[4,5],[10,7],[15,11],[20,12],[21,20],[28,20],[28,12]];return L('M'+p.map(q=>q.join(' ')).join('L')+'L20 12',a,1.2)+p.map(([x,y])=>`<path d="${starP(4,3,1)}" transform="translate(${x} ${y})" fill="#ffe68a"/>`).join('')+at(10,21,35,.82,blade(b,w))},
 wanjian:(a,b,w)=>Array.from({length:8},(_,i)=>`<g transform="translate(16 16) rotate(${i*45})"><path d="M0 -14.6l1.8 4L1 -4.6h-2l-.8-6z" fill="${i%2?b:w}"/><path d="M-2.4 -4.8h4.8" stroke="#c9973a" stroke-width="1.3"/></g>`).join('')+`<circle cx="16" cy="16" r="2.4" fill="#ffe68a"/>`,
-xueying:(a,b,w)=>`<path d="M7 28L11 23Q24 16 26 3 29 18 13 26z" fill="${a}"/><path d="M11 23Q23 16 26 3 24 17 12 24.6z" fill="${w}"/>`+L('M5 30l5-6M9 21l5 5',"#6a4426",2)+at(24,25,0,.45,drop(a,b)),
 jifeng:(a,b,w)=>at(19,14,45,1,blade(b,w))+L('M3 10h9q3 0 3-2.6T12.6 5M2 16h7M3 23h9q3 0 3 2.4T13 28',a,1.8),
 liuguang:(a,b,w)=>`<path d="M2 25Q16 21 30 5 22 23 2 25z" fill="${a}"/><path d="M6 24Q18 20 28 8 20 22 6 24z" fill="${w}"/>`+at(24,24,0,1,star(4,5,1.3,w))+at(9,9,0,1,star(4,4,1,b)),
 pojunj:(a,b,w)=>`<g transform="translate(16 15) rotate(20)"><path d="M0 -14l5 5V5H-5V-9z" fill="${a}"/><path d="M0 -14V5h-5V-9z" fill="${b}"/><path d="M-8 5H8v3H-8z" fill="#c9973a"/><path d="M-1.6 8h3.2v6h-3.2z" fill="#6a4426"/></g>`,
@@ -141,9 +137,7 @@ youshen:(a,b,w)=>L('M5 27Q3 14 15 16T27 4',a,1.6,.8)+at(9,23,25,.72,foot(b,a))+a
 lingbo:(a,b,w)=>[13,8.6,4.4].map((r,i)=>`<ellipse cx="16" cy="24" rx="${r}" ry="${r*.32}" fill="none" stroke="${i?b:a}" stroke-width="1.6"/>`).join('')+at(16,12,14,1.05,foot(w,a)),
 suodi:(a,b,w)=>`<ellipse cx="7" cy="16" rx="4" ry="11" fill="${a}" opacity=".5" stroke="${b}" stroke-width="1.6"/><ellipse cx="25" cy="16" rx="4" ry="11" fill="${a}" opacity=".5" stroke="${b}" stroke-width="1.6"/>`+at(16,14,16,.82,foot(w,a))+L('M4 29l4-2 4 2 4-2 4 2 4-2 4 2',b,1.8),
 huying:(a,b,w,d)=>`<path d="M4 28Q2 14 12 14 8 8 13 3 15 9 20 10 29 13 26 27 22 19 17 22T4 28z" fill="${a}"/><path d="M12 14Q14 19 20 18" stroke="${b}" stroke-width="1.6" fill="none"/>`+at(20,13,0,.56,foxH(w,b,d)),
-shouhou:(a,b,w,d)=>`<path d="M3 8l4 3Q12 7 16 10L22 9 19 15l-5 1 6 2-3 6q-8 2-12-3-3-5-2-13z" fill="${a}"/><circle cx="11" cy="13" r="1.5" fill="${d}"/><path d="M14 16l2 2 2-1.4" fill="#fff"/>`+L('M22 12q3 5 0 10M26 9q5 8 0 16',b,2),
-/* 魔火 */
-xueshen:(a,b,w,d)=>`<path d="M16 3Q23 4 22 11 29 15 27 29 22 24 19 29 16 24 13 29 10 24 5 29 3 15 10 11 9 4 16 3z" fill="${a}"/><path d="M12 10l3 1.6M20 10l-3 1.6" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/><path d="M12.6 14Q16 17.6 19.4 14" stroke="${w}" stroke-width="1.3" fill="none"/>`+L('M10 19q3 3 1 7M22 19q-3 3-1 7',b,1.2)};
+shouhou:(a,b,w,d)=>`<path d="M3 8l4 3Q12 7 16 10L22 9 19 15l-5 1 6 2-3 6q-8 2-12-3-3-5-2-13z" fill="${a}"/><circle cx="11" cy="13" r="1.5" fill="${d}"/><path d="M14 16l2 2 2-1.4" fill="#fff"/>`+L('M22 12q3 5 0 10M26 9q5 8 0 16',b,2)};
 /* ===== 画面 ===== */
 const {mFlash,mKnock,hump}=PKIT,GY=176,E3=x=>1-Math.pow(1-x,3),IN=x=>x*x;
 /* K：这一招的快慢。打死妖兽的那一招放快些，别让它站着等太久 */
@@ -188,7 +182,7 @@ const HIT={
 掌:(s=1)=>{ring(MX-6,MY,'#ffdf9c',50*s,{n:3,dur:480});P(420,[palm('#ffdf9c','#dca04c')],(i,f)=>[MX-6,MY,12,s*(1.5+f*.5),.85*(1-f)]);mKnock(11*s)},
 腿:(s=1)=>{dust('#8fc8bc');em(6,'<path d="M10 0H-8" stroke="#a0ecdc" stroke-width="2.6" stroke-linecap="round"/>',{r:54*s,a0:-70,a1:60,face:1,dur:360});mKnock(14*s)},
 剑:(s=1)=>{line(MX,MY,110*s,-28,'#cfe6ff',{dur:240});em(6,'<path d="M8 0H-6" stroke="#e8f4ff" stroke-width="1.8"/>',{r:52*s,face:1,dur:340})},
-魔:(s=1)=>{glow(MX,MY,28*s,'#d42c3c');P(760,N(7,i=>`<circle r="${2.4+i%3}" fill="#e0384a"/>`),(i,f)=>{const g=sub(f,.12+i*.06,.5);return g>0&&g<1?[MX+(206-MX)*g,MY+(HY-MY)*g-(20+i%4*13)*hump(g)*(i%2?1:-.4),0,1,1]:null})}};
+血:(s=1)=>{glow(MX,MY,28*s,'#d42c3c');P(760,N(7,i=>`<circle r="${2.4+i%3}" fill="#e0384a"/>`),(i,f)=>{const g=sub(f,.12+i*.06,.5);return g>0&&g<1?[MX+(206-MX)*g,MY+(HY-MY)*g-(20+i%4*13)*hump(g)*(i%2?1:-.4),0,1,1]:null})}};
 const flyBlade=(a,b,g)=>`<g transform="rotate(90)">${blade(a,b,g)}</g>`,flyC=(a,b)=>`<g transform="rotate(90)">${crys(a,b)}</g>`,flyF=(s,a='#ff6a2a',b='#ffd24a')=>`<g transform="scale(${s}) rotate(-90)"><g transform="translate(0 -4) scale(1 1.5)">${flame(a,b)}</g></g>`;
 const thorn=(h,a,b)=>`<path d="M-8 0Q-5 ${-h*.5} 0 ${-h} 5 ${-h*.5} 8 0z" fill="${a}"/><path d="M-5 0Q-3 ${-h*.5} 0 ${-h}V0z" fill="${b}"/>`;
 const spear=(h,a,b)=>`<path d="M-10 0L-6 ${-h*.55} 0 ${-h} 6 ${-h*.55} 10 0z" fill="${a}" stroke="#4a3218"/><path d="M-10 0L-6 ${-h*.55} 0 ${-h}V0z" fill="${b}"/>`;
@@ -211,8 +205,6 @@ longyan:{h:'roar',t:460,pre:()=>{P(980,[drag('#d8401a','#ffb04a','#fff3c0')],(i,
 danhuo:{h:'throw',t:400,pre:()=>shot([`<circle r="13" fill="#ff6a2a" opacity=".4"/>${flyF(1.1)}${pillG('#ffe9b0','#ff6a2a')}`],{t:400,arc:54,spin:360,tail:'#ffb04a',tr:7}),on:()=>{ring(MX,MY,'#ffe07a',48,{w:3});em(6,'<circle r="3.4" fill="#ffe9b0"/>',{r:56,gv:40});HIT.火(.85)}},
 fuhuo:{h:'throw',t:420,pre:()=>shot(N(5,()=>fuz('#f4d774','#c03020')),{t:420,lag:55,spread:34,face:0,spin:360,s:.95}),on:()=>{P(780,N(5,()=>`<g transform="translate(0 -16) scale(1.2)">${flame('#ff6a2a','#ffd24a')}</g>${fuz('#f4d774','#c03020')}`),(i,f)=>{const g=sub(f,i*.07,.72);return g>0&&g<1?[MX-40+i*20,MY-14+(i%2)*26,-10+i*5,1,1-g*g]:null});HIT.火(1)}},
 danhuo2:{h:'cast',t:480,pre:()=>{sigil('火',{s:1.2});fall([ding('#c9803c','#7a4720')],[MX],{t:300,y1:62,y0:0,s:2.2,stay:380})},on:()=>{P(620,['<rect x="-24" y="-150" width="48" height="150" rx="20" fill="#ff5a1a" opacity=".55"/><rect x="-14" y="-150" width="28" height="150" rx="14" fill="#ffc24a" opacity=".8"/><rect x="-5" y="-150" width="10" height="150" rx="5" fill="#fff3c0"/>'],(i,f)=>[MX,GY,0,.4+E3(sub(f,0,.3))*.9-sub(f,.6,.4)*.7,1-sub(f,.7,.3),E3(sub(f,0,.25))]);HIT.火(1.4);ring(MX,GY,'#ffb03a',80,{flat:.25,w:4})},sk:5},
-/* 魔火 */
-xueshen:{h:'cast',t:440,pre:()=>{const b=`<g transform="translate(-24 -30) scale(1.5)">${MVI.xueshen('#d42c3c','#ff8a80','#ffe2da','#33070f')}</g>`;P(460,[b,b,b,b],(i,f)=>{const g=IN(clamp(f*1.1-(3-i)*.09,0,1));return g>0&&g<1?[HX+10+(MX-HX-20)*g,HY+4-20*hump(g),14,.7+g*.7,[.15,.25,.4,1][i]]:null})},on:()=>{HIT.魔(1.3);P(480,N(3,()=>`<path d="M-3 -34Q12 0 -3 34" stroke="#ff5a6a" stroke-width="4" fill="none"/>`),(i,f)=>[MX-22+i*20,MY,-14,.6+f*.7,1-f])}},
 /* 水 */
 bingzhen:{h:'cast',t:230,pre:()=>shot(['<path d="M22 0L-16 -2.4-22 0-16 2.4z" fill="#dff4ff" stroke="#7cc4f4"/>'],{t:230,tail:'#a8dcff',tr:4}),on:()=>{P(420,[flake('#dff4ff',8)],(i,f)=>[MX,MY,f*50,.8+f,1-f]);em(4,'<circle r="2" fill="#dff4ff"/>',{r:36})}},
 hanpozhen:{h:'throw',t:260,pre:()=>{[-1,1].forEach(s=>shot(['<path d="M24 0L-18 -2.6-24 0-18 2.6z" fill="#fff" stroke="#58a6f0"/>'],{t:260,y0:HY+s*36,y1:MY,tail:'#a8dcff',tr:4}))},on:()=>{line(MX,MY,76,32,'#a8dcff');line(MX,MY,76,-32,'#a8dcff');P(520,[flake('#fff',11)],(i,f)=>[MX,MY,f*60,.9+f*1.2,1-f])}},
@@ -273,13 +265,9 @@ kaishan:{h:'push',t:320,pre:()=>shot([`<g transform="rotate(90) scale(1.5)">${pa
 cuiyue:{h:'push',t:300,pre:()=>shot(N(3,i=>`<g transform="rotate(90) scale(${1.3+i*.45})">${palm(['#c08838','#e0b060','#ffdf9c'][i],'#8a5a1c')}</g>`),{t:300,lag:80,x0:HX+20,face:0,grow:.8}),on:()=>{[0,80,160].forEach((d,i)=>later(d,()=>{ring(MX,MY,'#ffdf9c',36+i*20,{n:1,w:4});mKnock(8+i*4)}));em(7,rock('#a87a44','#ffdf9c'),{r:66,a0:-165,a1:-15,gv:80,s:.55,d:160})},sk:4},
 fantian:{h:'slam',t:520,pre:()=>P(900,['<path d="M-44 -26h88v52h-88z" fill="#c08838"/><path d="M-44 -26l12-16h64l12 16z" fill="#ffdf9c"/><path d="M-14 -42q0-24 14-24t14 24z" fill="#c08838" stroke="#ffdf9c" stroke-width="2.4"/><path d="M-28 -12h56M-28 -12v28M-12 2h24v14M28 -12v28" stroke="#fff7de" stroke-width="5" fill="none"/>'],(i,f)=>{const m=f*900,g=Math.min(1,m/520);return [MX,20+(MY-34)*IN(IN(g)),180*(1-E3(Math.min(1,g*1.5))),.5+.55*Math.min(1,g*1.4),Math.min(1,g*5)*(1-sub(m,660,240)),m>520&&m<610?.84:.5+.55*Math.min(1,g*1.4)]}),on:()=>{HIT.掌(1.3);crack();dust()},sk:7},
 zhenshan:{h:'push',t:240,pre:()=>line((HX+MX)/2,HY-4,190,0,'#ffdf9c',{w:6}),on:()=>{HIT.掌(1.1);P(620,N(4,()=>'<path d="M0 -30Q14 0 0 30" stroke="#fff7de" stroke-width="4" fill="none" stroke-linecap="round"/>'),(i,f)=>{const g=sub(f,i*.12,.5);return g>0&&g<1?[MX+6+g*60,MY,0,.7+g*.8,1-g]:null})},sk:4},
-baigu:{h:'cast',t:380,pre:()=>{P(900,[`<g transform="translate(-64 -120) scale(4)">${MVI.baigu()}</g>`],(i,f)=>[MX,GY+6,0,1-.24*sub(f,.4,.08),1-sub(f,.75,.25),E3(sub(f,.1,.28))]);dust('#8a8474',{dur:400})},on:()=>{HIT.魔(.8);em(6,'<path d="M-7 -1.4h14v2.8h-14z" fill="#efe8d6"/>',{r:50,gv:50})}},
 longzhua:{h:'leap2',t:360,pre:()=>P(620,[`<g transform="scale(3.4)"><path d="M-6 -30H6L5 -8H-5z" fill="#c08838"/><path d="M-5 -26l5 4 5-4M-5 -18l5 4 5-4" stroke="#3b2710" stroke-width="1.2" fill="none"/>${talon('#ffdf9c','#c08838')}</g>`],(i,f)=>{const g=IN(Math.min(1,f/.58));return [MX+30-34*g,-20+(MY-4)*g+26*sub(f,.58,.3),12-20*g,1,1-sub(f,.75,.25)]}),on:()=>{N(3,i=>line(MX-26+i*24,MY+4,124,70,'#ffdf9c',{w:7,d:i*30}));HIT.掌(1)},sk:4},
-/* 魔 */
-shixue:{h:'punch',t:180,pre:()=>{},on:()=>{N(3,i=>line(MX-20+i*20,MY,88,68,'#ff5a6a',{w:5,d:i*30}));HIT.魔(.8)}},
-xuemo:{h:'push',t:300,pre:()=>P(620,[`<g transform="scale(4.2)">${talon('#d42c3c','#ff8a80')}</g>`],(i,f)=>{const g=E3(Math.min(1,f/.48));return [MX+4,MY-60+58*g,0,1.25-.35*sub(f,.48,.12),Math.min(1,f*5)*(1-sub(f,.7,.3))]}),on:()=>{HIT.魔(1.2);P(460,['<path d="M-34 0Q0 -24 34 0 0 24-34 0z" fill="#ffe2da"/><circle r="9" fill="#8a0a1a"/>'],(i,f)=>[MX,70,0,1,.9*(1-f),E3(sub(f,0,.3))])},sk:3},
-xuehedj:{h:'push',t:500,pre:()=>{P(640,['<path d="M-84 0Q-74 -66 -20 -72 30 -76 36 -36 12 -56 0 -32T40 0z" fill="#a81a2c"/><path d="M-60 0Q-50 -46 -18 -52-26 -24 10 0z" fill="#d42c3c"/><path d="M-20 -72Q30 -76 36 -36" stroke="#ff8a80" stroke-width="5" fill="none" stroke-linecap="round"/>'],(i,f)=>[HX+10+(MX-HX-6)*f,GY+3,0,.5+f*.75,Math.min(1,f*6)*(1-sub(f,.86,.14))])},on:()=>{P(700,N(2,()=>'<path d="M0 -46Q48 -36 40 6T-18 34-34 -10 8 -24 16 8" stroke="#ff5a6a" stroke-width="7" fill="none" stroke-linecap="round"/>'),(i,f)=>[MX,MY,i*180-f*420,1.4-f*.7,1-f]);HIT.魔(1.5)},sk:5},
-xueying:{h:'thrust',t:200,pre:()=>{},on:()=>{[[-30,0],[40,80],[0,170]].forEach(([r,d],i)=>cut(MX-14+i*8,MY,40+i*6,'#e0384a',r,{d,w:.5,fl:i%2}));HIT.魔(1)}},
+/* 血河 */
+xuehedj:{h:'push',t:500,pre:()=>{P(640,['<path d="M-84 0Q-74 -66 -20 -72 30 -76 36 -36 12 -56 0 -32T40 0z" fill="#a81a2c"/><path d="M-60 0Q-50 -46 -18 -52-26 -24 10 0z" fill="#d42c3c"/><path d="M-20 -72Q30 -76 36 -36" stroke="#ff8a80" stroke-width="5" fill="none" stroke-linecap="round"/>'],(i,f)=>[HX+10+(MX-HX-6)*f,GY+3,0,.5+f*.75,Math.min(1,f*6)*(1-sub(f,.86,.14))])},on:()=>{P(700,N(2,()=>'<path d="M0 -46Q48 -36 40 6T-18 34-34 -10 8 -24 16 8" stroke="#ff5a6a" stroke-width="7" fill="none" stroke-linecap="round"/>'),(i,f)=>[MX,MY,i*180-f*420,1.4-f*.7,1-f]);HIT.血(1.5)},sk:5},
 /* 剑 */
 jifeng:{h:'thrust',t:130,pre:()=>{},on:()=>{cut(MX-6,MY-6,30,'#a8d0f0',-20,{dur:200});cut(MX+2,MY+6,30,'#a8d0f0',26,{dur:200,d:70,fl:1});N(3,i=>line(MX-48,MY-20+i*20,46,0,'#dcecfa',{w:1.6,dur:220}))}},
 liuguang:{h:'iai',t:120,pre:()=>{},on:()=>{N(3,i=>line(MX,MY-16+i*16,150-Math.abs(i-1)*30,-16+i*4,i===1?'#fff':'#a8d0f0',{d:i*45,w:i===1?5:3,dur:260}));P(300,[star(4,20,3,'#fff')],(i,f)=>[MX+34,MY-20,f*60,.4+E3(f),1-f],90)}},
@@ -339,7 +327,7 @@ if(t)C.land=Math.max(C.land||0,now+t*K);if(M.pre)M.pre();if(o.miss){later(t,()=>
 if(M.on)later(t,()=>{M.on();mFlash();if(o.crit)P(420,[star(8,64,12,'#ffd23a')],(i,f)=>[MX,MY,f*24,.3+E3(f)*.85,.9*(1-f)]);const st=document.getElementById('stage'),p=(M.sk||0)+(o.crit?3:0);if(st&&p)shake(st,p)});
 return t*K}
 return {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL:palOf}})();
-/* 图标：法术圆底，武技方底，魔道带一圈暗红；进阶招（由别的招升上来）描金边 */
+/* 图标：法术圆底，武技方底；进阶招（由别的招升上来）描金边 */
 const MVUP=(()=>{let s=null;return id=>{if(!s){s=new Set();SPL.forEach(x=>x.evo&&s.add(x.evo));Object.values(BSM).forEach(b=>b.evo&&s.add(b.evo))}return s.has(id)}})();
 function moveIcon(x){const [d,a,b,w]=MVPAL(x),wu=(x.k||x.ty)==='wu',up=MVUP(x.id),rim=up?'#e8c25a':a,f=MVI[x.id]||MVI.lingdan;
 return `<svg viewBox="0 0 32 32" class="mvi" data-mv="${x.id}" aria-hidden="true">${wu?`<rect x=".8" y=".8" width="30.4" height="30.4" rx="6" fill="${d}" stroke="${rim}" stroke-width="${up?1.5:1}"/><path d="M1.6 7a5.4 5.4 0 0 1 5.4-5.4h18A5.4 5.4 0 0 1 30.4 7v5Q16 17 1.6 12z" fill="${a}" opacity=".16"/>`:`<circle cx="16" cy="16" r="15.2" fill="${d}" stroke="${rim}" stroke-width="${up?1.5:1}"/><circle cx="16" cy="16" r="11.5" fill="${a}" opacity=".16"/>`}<g transform="translate(16 16) scale(${wu?.86:.8}) translate(-16 -16)">${f(a,b,w,d)}</g></svg>`}

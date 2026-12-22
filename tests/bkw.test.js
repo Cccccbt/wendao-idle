@@ -27,6 +27,6 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
  ck(nm+' 都有特技、都有说明',!t.length,t);
  await pg.evaluate(()=>{S.beasts=[];['shanxiao','wolf','skel','xingshou'].forEach((s,i)=>{const b=addBeast(s);b.tier=i;b.lv=5;b.hp=bMaxHp(b)});S.view='yushou';force=dirty=true});await pg.waitForTimeout(500);
  const n=await pg.locator('.bsk [data-tipk^="bkw:"]').count();ck(nm+' 卡片特技可悬停',n===4,n);
- if(nm==='1600')for(const i of [0,1,2,3]){await pg.locator('.bsk [data-tipk^="bkw:"]').nth(i).hover();await pg.waitForTimeout(350);const v=await pg.evaluate(()=>$('#tip').innerText);ck('悬停 '+v.split('\n')[0],v.length>8,v);if(SHOT)await pg.screenshot({path:`${SHOT}/特技悬停-${i}.png`})}
+ if(nm==='1600')for(const i of [0,1,2,3]){const k=pg.locator('.bsk [data-tipk^="bkw:"]').nth(i);await k.scrollIntoViewIfNeeded();await pg.waitForTimeout(200);/* 滚动会收起说明，先滚到位再移鼠标 */await k.hover();await pg.waitForTimeout(400);const v=await pg.evaluate(()=>$('#tip').innerText);ck('悬停 '+v.split('\n')[0],v.length>8,v);if(SHOT)await pg.screenshot({path:`${SHOT}/特技悬停-${i}.png`})}
  ck(nm+' 无报错',!errs.length,errs)}));
 await br.close();console.log(bad?`${bad} 项没过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

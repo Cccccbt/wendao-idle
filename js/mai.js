@@ -30,12 +30,13 @@ function maiBuild(){
   if(a.pu)maiE(mI(a.pu),A.id,0);
   if(a.seed)maiE(A.id,mI(a.seed),0);
   if(a.sk==='alch'&&a.out&&ITEMS.yaozha)maiE(A.id,'i:yaozha',0);
-  if(!a.out&&!a.gear&&!a.tool&&!a.pup&&MAIU[a.sk])maiE(A.id,mFx('a:'+a.id,{sys:a.sk,act:a.id,lab:()=>a.blood?'以煞化修为':`${fmt(Math.round(xpGain(a)))} ${MAIU[a.sk]}`}));
+  if(!a.out&&!a.gear&&!a.tool&&!a.pup&&MAIU[a.sk])maiE(A.id,mFx('a:'+a.id,{sys:a.sk,act:a.id,lab:()=>`${fmt(Math.round(xpGain(a)))} ${MAIU[a.sk]}`}));
  });
  /* 2. 妖兽、首领：掉落表、特殊材料、精魄、秘境钥匙、器谱、丹方、妖宝、玉简 */
  MON.forEach(m=>{const M=maiN('m:'+m.id,{k:'m',x:m.id});
   (m.drops||[]).forEach(d=>maiE(M.id,mI(d[0]),d[2]||1,d[1]));
   [SPMAT[m.id],KEYDROP[m.id],PUDROP[m.id],DFDROP[m.id]].forEach(x=>{if(x)maiE(M.id,mI(x[0]),1)});
+  /* 筑基起斩妖直接长修为和神识 */if(MONT[m.id]!=null)maiE(M.id,mFx('kx:'+m.id,{sys:'cult',lab:()=>S.bt<1?'修为、神识（筑基起）':`${killXpS(m)?fmt(Math.round(killXpS(m)))+' 修为':'修为已圆满'} · ${fmt(Math.round(killShS(m)))} 神识`}));
   if(BOSSJP[m.id])maiE(M.id,mI(BOSSJP[m.id]),1);
   if(m.gd)maiE(M.id,mG(m.gd[0]),1);
   /* 灵兽副产物：养着这种灵兽就按小时产 */
@@ -78,15 +79,14 @@ function maiBuild(){
   const tw=mSys('town',{sys:'sect',n:'宗门建造',ic:['flag','#2f8f7a']});DONGMAT.forEach(([a])=>maiE(mI(a),tw,0));
   const dz=mSys('dz',{sys:'combat',n:'对症二类妖兽',ic:['cross','#e2786a']});for(const id in ITEMS){const I=ITEMS[id];if(I.mp||I.fk==='def')maiE('i:'+id,dz,0)}
   ZBAO.forEach(z=>{if(!ALLACT[z.id]&&!MAI.n['a:'+z.id]){const Z=mSys('zb:'+z.id,{sys:z.sk||'forge',n:z.n,ic:[z.ic,z.c]});for(const i in z.in||{})maiE(mI(i),Z,z.in[i])}})}
- /* 9b. 偶得：做某门技艺时偶有所得（丹方、图谱、剑谱、灵种）、黑市 */
+ /* 9b. 偶得：做某门技艺时偶有所得（丹方、图谱、剑谱、灵种） */
  {const luck=(sk,n)=>mSys('luck:'+sk,{sys:sk,n,ic:[SK[sk]?SK[sk].ic:'slip',SK[sk]?SK[sk].c:'#c890ff']});
   DF.forEach(([id,,act,src])=>{const di='df_'+id;if(!ITEMS[di])return;if(/炼丹偶得/.test(src||''))maiE(luck('alch','炼丹时偶得'),mI(di),1);if(act&&MAI.n['a:'+act.id])maiE(mI(di),'a:'+act.id,0)});
   if(ITEMS.df_lingshou)maiE(luck('yushou','御兽时偶得'),'i:df_lingshou',1);
   if(ITEMS.pu_hongchen)maiE(luck('forge','炼器时偶得'),'i:pu_hongchen',1);
   if(ITEMS.lg_seed)maiE(luck('herb','寻灵草时偶得'),'i:lg_seed',1);
   ZBAO.forEach(z=>{if(z.pu&&ITEMS[z.pu]){maiE(luck(z.isk,`${SK[z.isk].n}时偶有所悟`),mI(z.pu),1);if(MAI.n['a:'+z.id])maiE(mI(z.pu),'a:'+z.id,0)}});
-  const bm=mSys('bm',{sys:'shop',n:'黑市（魔修）',ic:['coin','#8a1a1a']});['xueshadan','gaiming'].forEach(i=>maiE(bm,mI(i),0));
-  SPL.filter(x=>x.src==='book').forEach(x=>{const b='mj_'+x.id;if(!ITEMS[b])return;if(x.dg)maiE('d:'+x.dg,mI(b),1);if(x.demon)maiE(bm,mI(b),0);maiE(mI(b),mFx('mj:'+x.id,{sys:'zs',lab:()=>`参悟学会「${x.n}」`}),1)})}
+  SPL.filter(x=>x.src==='book').forEach(x=>{const b='mj_'+x.id;if(!ITEMS[b])return;if(x.dg)maiE('d:'+x.dg,mI(b),1);maiE(mI(b),mFx('mj:'+x.id,{sys:'zs',lab:()=>`参悟学会「${x.n}」`}),1)})}
  /* 9c. 其他来源与去处（规格 22 补充表）：零散代码发放、不在数据表里的，按「物品、来源、去处」登记。
     以后新增零散发放的物品必须同时在这里登记，否则测试模式启动时会出现在孤立清单里。 */
  maiExtra();
@@ -156,9 +156,9 @@ function maiNum(id){const N=MAI.n[id];
 function maiIt(id){if((S.meta.codex.items||{})[id]||(S.bank[id]||0)>0)return true;const k='i:'+id,sd=S.sd||{};
  if((MAI.i[k]||[]).some(e=>{const N=MAI.n[e.t];return (N.k==='a'&&(sd[N.x]||maiActLv(ALLACT[N.x])))||(N.k==='m'&&(S.kills[N.x]||0)>0&&(e.p||0)>=.2)}))return true;
  return (MAI.o[k]||[]).some(e=>{const N=MAI.n[e.t];return N.k==='a'&&sd[N.x]})}
-/* 方子已显示：等级够、境界开放、有器谱、魔道已入 */
-const maiActLv=a=>!(a.demon&&!S.demon)&&!(a.pu&&!has(a.pu))&&(a.sk==='cult'||gateOk(a.sk))&&L(a.sk)>=a.lv;
-function maiActSeen(a){if(S.sd&&S.sd[a.id])return true;if(a.demon&&!S.demon)return false;if(a.pu&&!has(a.pu))return false;
+/* 方子已显示：等级够、境界开放、有器谱 */
+const maiActLv=a=>!(a.pu&&!has(a.pu))&&(a.sk==='cult'||gateOk(a.sk))&&L(a.sk)>=a.lv;
+function maiActSeen(a){if(S.sd&&S.sd[a.id])return true;if(a.pu&&!has(a.pu))return false;
  if(a.sk!=='cult'&&!gateOk(a.sk))return false;if(L(a.sk)>=a.lv)return true;
  const outs=Object.keys(a.out||{});if(outs.some(maiIt)||(a.gear&&S.meta.codex.items['g_'+a.gear]))return true;
  const ins=Object.keys(a.in||{});return !outs.length&&!a.gear&&!a.tool&&!a.pup&&ins.length>0&&ins.every(maiIt)}

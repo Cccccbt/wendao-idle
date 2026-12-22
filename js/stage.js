@@ -4,8 +4,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 /* 人物外观跟着装备走：法衣决定衣色与纹饰，兵器决定手中/背上的兵刃，品质与本命带光 */
 function look(){const w=eqG('weapon'),a=eqG('armor'),wb=w&&GEAR[w.b],ab=a&&GEAR[a.b],hd=eqG('head'),bk=eqG('back'),sc=typeof curSect==='function'&&inSect()?curSect().c:'#2f8f7a';
 const yb=SLOTS.some(sl=>{const g=eqG(sl);return g&&GEAR[g.b].yb});
-return {hc:hd?GEAR[hd.b].c:'',hq:hd?hd.q:0,cape:bk?GEAR[bk.b].c:'',yb,sect:sc,robe:ab?ab.c:'#e8f1f4',trim:S.demon?'#b3261e':ab?(a.q>=2?QC[a.q]:sc):sc,atier:ab?ab.tier:0,akey:a?a.b:'',
-wkey:w?w.b:'',wc:wb?wb.c:'',wq:w?w.q:0,wtier:wb?wb.tier:0,bm:false,wt:w?wtOf(w):'',banner:w&&w.b==='hunfan'}}
+return {hc:hd?GEAR[hd.b].c:'',hq:hd?hd.q:0,cape:bk?GEAR[bk.b].c:'',yb,sect:sc,robe:ab?ab.c:'#e8f1f4',trim:ab?(a.q>=2?QC[a.q]:sc):sc,atier:ab?ab.tier:0,akey:a?a.b:'',
+wkey:w?w.b:'',wc:wb?wb.c:'',wq:w?w.q:0,wtier:wb?wb.tier:0,bm:false,wt:w?wtOf(w):''}}
 /* 发冠：没戴就是一根金簪；戴了换成冠，品质高的带光 */
 function crownSvg(L,y){if(!L.hc)return `<path d="M-7 ${y}h14" stroke="#f2b632" stroke-width="2"/>`;return `${L.hq>=2?`<path d="M-8 ${y+2}l2-8 3 4 3-7 3 7 3-4 2 8z" fill="none" stroke="${QC[L.hq]}" stroke-width="3" opacity=".4"/>`:''}<path d="M-8 ${y+2}l2-8 3 4 3-7 3 7 3-4 2 8z" fill="${L.hc}" stroke="#0005" stroke-width=".6"/>`}
 /* 披风：画在身后 */
@@ -18,8 +18,7 @@ if(L.akey==='bingcan')h+=`<path d="M-12 ${top+44}h24" stroke="#bfe8ff" stroke-wi
 /* 兵刃：held=手持（战斗）；否则背在身后 */
 function weaponSvg(L,held){if(!L.wkey)return held?`<circle cx="8" cy="0" r="5" fill="#f1c9a5"/>`:'';
 const len=34+L.wtier*7,glow=L.wq>=2?`<path d="M6 0H${len}" stroke="${QC[L.wq]}" stroke-width="9" stroke-linecap="round" opacity=".35"/>`:'',bm=L.bm?`<path class="bm" d="M6 0H${len}" stroke="#f2b632" stroke-width="13" stroke-linecap="round" opacity=".25"/>`:'';
-const body=L.banner?`<path d="M0 0H${len+6}" stroke="#4a2a1a" stroke-width="4"/><path d="M${len-14} 0l18 2v26l-9-6-9 6z" fill="${L.wc}" transform="rotate(90 ${len-14} 0) translate(0 -10)"/><circle cx="${len+6}" cy="0" r="4" fill="#e2483a"/>`
-:`${bm}${glow}<path d="M10 -2.5H${len}l6 2.5-6 2.5H10z" fill="${L.wc}" stroke="#fff6" stroke-width=".8"/><path d="M10 -6v12" stroke="#c9a640" stroke-width="3"/><path d="M0 0H10" stroke="#6a4a2a" stroke-width="5"/>`;
+const body=`${bm}${glow}<path d="M10 -2.5H${len}l6 2.5-6 2.5H10z" fill="${L.wc}" stroke="#fff6" stroke-width=".8"/><path d="M10 -6v12" stroke="#c9a640" stroke-width="3"/><path d="M0 0H10" stroke="#6a4a2a" stroke-width="5"/>`;
 return held?body:`<g transform="translate(-10 -50) rotate(62) scale(.8)">${body}</g>`}
 /* 品阶灵光（v0.109.0）：看当前境界那次突破的档位，第二档青色光轮，第三档金色光轮加上浮光尘；玉简可关 */
 const glowT=()=>S.meta.noGlow?0:Math.max(0,jieCurT());
@@ -187,7 +186,7 @@ return [[-6,-30,7],[14,-50,6],[22,-14,8],[40,-36,5]].map(([x,y,r])=>`<circle cx=
 function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
-const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>S.eq[sl]||'').join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,S.demon,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
+const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>S.eq[sl]||'').join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
@@ -211,7 +210,7 @@ else if(v==='trib'){svg=`<rect width="640" height="220" fill="#0a0c14"/><g id="c
 <g id="xm" opacity="0">${[230,410].map(x=>`<g transform="translate(${x} 176)" opacity=".7"><path d="M-14 0l4-46h20l4 46z" fill="#2a0a14"/><circle cx="0" cy="-58" r="11" fill="#2a0a14"/><circle cx="-4" cy="-60" r="2" fill="#e2483a"/><circle cx="4" cy="-60" r="2" fill="#e2483a"/></g>`).join('')}</g>
 <g transform="translate(320 176)">${SITTER('#2f8f7a')}</g><circle id="shield" cx="320" cy="146" r="46" fill="none" stroke="#f2b632" stroke-width="2" opacity=".5"/>
 ${[0,1,2].map(i=>`<path id="lb${i}" d="" stroke="#e6f0ff" stroke-width="3" fill="none" opacity="0"/>`).join('')}<rect id="flash" width="640" height="220" fill="#fff" opacity="0"/><g id="fx"></g>`}
-else if(v==='cult'||v==='shen'){const ia=actOf(v),c=inCol(ia)||(ia&&ia.demon?'#c0303a':v==='shen'?'#c890ff':'#7fe0c0'),astral=v==='shen'&&ia&&ASTRAL.includes(ia.id);svg=`${BG()}<path d="M0 220V180c80-14 160-10 240 0s180 8 260-4 100 0 140 4v40z" fill="#1f5550"/>${dongDeco()}<path d="M230 220l24-44h132l26 44z" fill="#0b1f20"/>${workers()}
+else if(v==='cult'||v==='shen'){const ia=actOf(v),c=inCol(ia)||(v==='shen'?'#c890ff':'#7fe0c0'),astral=v==='shen'&&ia&&ASTRAL.includes(ia.id);svg=`${BG()}<path d="M0 220V180c80-14 160-10 240 0s180 8 260-4 100 0 140 4v40z" fill="#1f5550"/>${dongDeco()}<path d="M230 220l24-44h132l26 44z" fill="#0b1f20"/>${workers()}
 <g${fxFull()?' display="none"':''}><circle id="aura" cx="320" cy="150" r="40" fill="${c}" opacity=".15"/><circle id="ring" cx="320" cy="150" r="54" fill="none" stroke="${c}" stroke-width="1.5" opacity=".4"/></g>
 <g id="hero" transform="translate(320 176)">${SITTER(v==='shen'?'#8a5ad0':'#2f8f7a')}</g>${ingrFloat(ia)}${astral?`<g id="astral" opacity=".55"><g transform="scale(1.4)">${MINI('#e0c8ff')}</g></g>`:''}
 <g>${Array.from({length:12},(_,i)=>`<circle id="q${i}" r="${2+i%3}" fill="${i%4===0?'#f2b632':c}"/>`).join('')}</g><g id="fx"></g>`}
@@ -240,12 +239,11 @@ else{const col=kind==='pool'?'#9cc8ff':K[2];svg=`${scenery()}<g transform="trans
 ${[0,1,2,3].map(i=>`<path id="st${i}" d="M${-30+i*20} -50q-6-10 0-20t0-20" stroke="${kind==='pool'?'#e8f6ff':'#fff'}" stroke-width="3" fill="none" opacity=".4"/>`).join('')}</g><g id="fx"></g>`}}
 else if(v==='forge'){const fa=actOf('forge')||[...ACT.forge].reverse().find(x=>!canDo(x,1))||ACT.forge[0];
 let kind='ingot',col='#e08a4a',ic='ingot';
-if(fa.gear){const g=GEAR[fa.gear];kind=g.slot==='weapon'?'blade':'armor';col=g.c||'#cfe7e0';if(fa.gear==='hunfan')kind='banner'}
+if(fa.gear){const g=GEAR[fa.gear];kind=g.slot==='weapon'?'blade':'armor';col=g.c||'#cfe7e0';}
 else if(fa.tool){kind='tool';col=TOOLC[fa.tool.t]||'#9a8a6a';ic=TOOLIC[fa.tool.sk]}
 else if(fa.out){const o=Object.keys(fa.out)[0];col=ITEMS[o].c;ic=ITEMS[o].ic;kind=ic==='ingot'?'ingot':'part'}
 const piece=kind==='blade'?`<path d="M-34 0h56l10 -3-10-3h-56z" fill="${col}"/><rect x="-44" y="-7" width="10" height="8" fill="#6a4a2a"/><path d="M-34 -9v12" stroke="#c9a640" stroke-width="3"/>`
 :kind==='armor'?`<path d="M-22 -2l6-14h32l6 14-8 2-4-6v8h-20v-8l-4 6z" fill="${col}"/>`
-:kind==='banner'?`<path d="M-30 -2h50" stroke="#5a3a22" stroke-width="3"/><path d="M-26 -2l4-16h30l-4 16z" fill="${col}"/>`
 :kind==='ingot'?'':`<g transform="translate(-14 -24) scale(1.2)">${icon(ic,col).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`;
 if(kind==='ingot')svg=`${scenery()}<g transform="translate(400 176)"><ellipse cx="0" cy="-1" rx="26" ry="3" fill="#ff5a1a" opacity=".6"/><path d="M-18 -2l30 -6M-14 -8l30 6" stroke="#5a3a22" stroke-width="4" stroke-linecap="round"/><g id="ffl"><path d="M-20 -4c-4-8 0-14-1-22 6 4 8 9 8 13 1-7 4-12 8-18 4 7 6 12 5 18 2-4 5-7 8-9 2 8 0 14-3 18z" fill="#ff7a2a"/><path d="M-10 -4c-2-6 1-10 1-14 4 4 4 7 4 9 2-4 3-6 6-9 2 6 2 10-1 14z" fill="#ffd36a"/></g><rect x="-38" y="-32" width="9" height="32" rx="1" fill="#4a4f58"/><rect x="29" y="-32" width="9" height="32" rx="1" fill="#4a4f58"/><rect x="-42" y="-34" width="84" height="4" rx="1" fill="#3a3f48"/><path d="M-34 -56h68l-8 22h-52z" fill="#5c6470"/><ellipse id="melt" cx="0" cy="-56" rx="30" ry="6" fill="#ff8a3a"/></g>
 <g transform="translate(480 176)"><rect x="-26" y="-14" width="52" height="14" fill="#3a3f48"/><rect id="ing" x="-20" y="-12" width="40" height="10" rx="2" fill="${col}" opacity="0"/></g><path id="pour" d="M432 121q28 0 46 40" stroke="#ff8a3a" stroke-width="5" fill="none" opacity="0"/>
