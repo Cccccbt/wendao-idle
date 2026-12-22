@@ -13,6 +13,8 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000}}],['390',devices['
  /* 真打：每批四只，跑过一轮出手 */
  const mv={};for(const batch of [['shanxiao','fox','wolf','snake'],['skel','jiao','huoling','shixie'],['leiying','bingpo','yinhun','haishou'],['tianmo','xingshou','jinwu']]){await go(batch,3);await pg.waitForTimeout(5200);Object.assign(mv,await pg.evaluate(()=>__mv))}
  ck(nm+' 真打时 15 种灵兽和战傀都动了',Object.keys(mv).length===16&&Object.entries(mv).every(([k,v])=>v>(k==='tianmo'?.5:6)),mv);
+ /* 各种窗口宽度下伙伴和妖兽都完整露出来 */
+ if(nm==='1600'){await go(['leiying','fox'],1);const cut=[];for(const w of [800,1000,1280,1440,1920]){await pg.setViewportSize({width:w,height:900});await pg.waitForTimeout(700);const r=await pg.evaluate(()=>{const s=$('#stage').getBoundingClientRect();return [...Object.values(PPOS).map(p=>stPos($('#stage'),p.x-p.w*.62,0)[0]),s.width-stPos($('#stage'),495,0)[0]].map(Math.round)});if(r.some(x=>x<0))cut.push([w,r])}ck('各宽度都不裁伙伴和妖兽',!cut.length,cut);await pg.setViewportSize({width:1600,height:1000});await pg.waitForTimeout(600)}
  /* 挨打、闪避、重伤 */
  const h=await pg.evaluate(async()=>{const b=S.beasts[0],w=ms=>new Promise(r=>setTimeout(r,ms));window.combat=()=>{};await w(1200);document.querySelectorAll('#stage .dmg').forEach(e=>e.remove());const out=[];
   for(const x of [{v:88},{miss:1},{v:9,down:true}]){FX.push({k:'bhurt',u:b.u,...x});await w(260);out.push([...document.querySelectorAll('#stage .dmg')].map(e=>e.textContent).join());await w(1100)}return out});

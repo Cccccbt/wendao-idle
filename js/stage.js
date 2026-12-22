@@ -104,8 +104,8 @@ function pbZone(a,hi,lo,per,s,wd,up,draw,reg){const out=[];
 for(let r=0;r*per<a.length;r++){const row=a.slice(r*per,(r+1)*per),w=row.map(wd),sum=w.reduce((p,q)=>p+q,0),hr=hi-(r%2?14:0),gap=row.length>1?Math.min(4,(hr-lo-sum)/(row.length-1)):0;let x=hr;
 row.forEach((o,i)=>{const cx=Math.max(lo+w[i]/2,x-w[i]/2);x-=w[i]+gap;const cy=-r*up-(i%2?5:0);out.push(`<g transform="translate(${cx.toFixed(1)} ${cy})"><g id="pa${reg(o,cx,cy)}"><g transform="scale(${s})">${draw(o)}</g></g></g>`)})}
 return out.reverse().join('')}
-function partnerSvg(bs,ws){const old=pKeep(),n=bs.length,m=Math.min(6,ws.length),s=n<=1?.98:n<=2?.78:.68,q=m<=2?.95:m<=4?.75:.62;
-return pbZone(bs.slice(0,6),58,-84,n<=4?2:3,s,b=>66*BSCALE[b.tier]*s,n<=4?44:34,b=>`<g transform="translate(-32 -60)">${bScene(b)}</g>`,(b,x,y)=>{pReg(old,b.u,b.sp,x,y,s,BSCALE[b.tier]);return b.u})
+function partnerSvg(bs,ws){const lo=Math.max(-84,Math.min(-30,stLeft-114)),old=pKeep(),n=bs.length,m=Math.min(6,ws.length),s=n<=1?.98:n<=2?.78:.68,q=m<=2?.95:m<=4?.75:.62;
+return pbZone(bs.slice(0,6),58,lo,n<=4?2:3,s,b=>66*BSCALE[b.tier]*s,n<=4?44:34,b=>`<g transform="translate(-32 -60)">${bScene(b)}</g>`,(b,x,y)=>{pReg(old,b.u,b.sp,x,y,s,BSCALE[b.tier]);return b.u})
 +pbZone(ws.slice(0,6),250,118,m<=4?2:3,q,()=>44*q,40*q,()=>`<g transform="scale(2)">${MINI('#d9b34a')}<rect x="-8" y="-40" width="16" height="3" rx="1.5" fill="#d0303a"/></g>`,(p,x,y)=>{pReg(old,'p'+p.u,'pup',x,y,q,.8);return 'p'+p.u})}
 /* ---- 背景劳作：灵兽、傀儡在一旁干活 ---- */
 function workers(){const ws=[];const jobIc=p=>{const a=p.job&&ALLACT[p.job.id||p.job];return a&&SK[a.sk]?`<g transform="translate(-7 -62) scale(.6)">${icon(SK[a.sk].ic,SK[a.sk].c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`:''};
@@ -302,7 +302,10 @@ el.innerHTML=`<svg viewBox="0 0 640 220" preserveAspectRatio="xMidYMax slice" ar
 }
 function flashMon(reduce){const mh=document.getElementById('mh');if(!mh||reduce)return;mh.dataset.fl=1;mh.style.filter='brightness(2.2)';setTimeout(()=>{mh.style.filter='';delete mh.dataset.fl},80)}
 /* 场景画按 slice 铺满：把 640×220 的画面坐标换算成容器内的像素位置 */
-function stPos(st,x,y){const r=st.getBoundingClientRect(),W=r.width||640,H=r.height||220,k=Math.max(W/640,H/220);return [(W-640*k)/2+x*k,H-220*k+y*k,r,k]}
+/* 窗口窄时两边会被裁。斩妖时把画面往右挪，只留到妖兽右侧，左边的伙伴就不会被切掉；stLeft 是挪完后看得见的最左边 */
+let stPan=0,stLeft=0,stPanAt=0;
+function panSync(st,now){if(now-stPanAt<400)return;stPanAt=now;const W=st.clientWidth||640,H=st.clientHeight||220,k=Math.max(W/640,H/220),cut=Math.max(0,(640-W/k)/2),pan=Math.round(clamp(640-cut-512,0,cut));stLeft=Math.round(cut-pan);stPan=pan;const v=st.querySelector('svg[viewBox$=" 640 220"]');if(v&&v.getAttribute('viewBox')!==`${-pan} 0 640 220`)v.setAttribute('viewBox',`${-pan} 0 640 220`)}
+function stPos(st,x,y){if(stScene==='combat')x+=stPan;const r=st.getBoundingClientRect(),W=r.width||640,H=r.height||220,k=Math.max(W/640,H/220);return [(W-640*k)/2+x*k,H-220*k+y*k,r,k]}
 function spawnText(x,y,txt,col,cls){const st=document.getElementById('stage');if(!st||st.hidden)return;const d=document.createElement('div');d.className='dmg'+(cls?' '+cls:'');d.textContent=txt;d.style.color=col;{const q=stPos(st,x,y);d.style.left=q[0]+'px';d.style.top=q[1]+'px'}st.appendChild(d);setTimeout(()=>d.remove(),950)}
 function spawnItem(id,x,y){const st=document.getElementById('stage');if(!st||!id)return;let ic=null;if(id.startsWith&&id.startsWith('g:')){const g=GEAR[id.slice(2)];ic=gearArt(id.slice(2))?gArtIc(id.slice(2)):icon(g.slot==='weapon'?'sword':'robe',g.c)}else if(ITEMS[id])ic=icon(ITEMS[id].ic,ITEMS[id].c);if(!ic)return;const d=document.createElement('div');d.className='fly';d.innerHTML=ic;const q=stPos(st,x,y),r=q[2];d.style.left=q[0]+'px';d.style.top=q[1]+'px';d.style.setProperty('--fx',(r.width*.92-q[0])+'px');d.style.setProperty('--fy',(-q[1])+'px');st.appendChild(d);setTimeout(()=>d.remove(),950)}
 function burst(x,y,col,n=8){const g=document.getElementById('fx');if(!g)return;for(let i=0;i<n;i++){const c=document.createElementNS('http://www.w3.org/2000/svg','circle');const a=Math.random()*Math.PI*2,s=20+Math.random()*30;c.setAttribute('r',2+Math.random()*2.5);c.setAttribute('fill',col);c.setAttribute('cx',x);c.setAttribute('cy',y);c.style.transition='transform .6s ease-out, opacity .6s';g.appendChild(c);requestAnimationFrame(()=>{c.style.transform=`translate(${Math.cos(a)*s}px,${Math.sin(a)*s-10}px)`;c.style.opacity='0'});setTimeout(()=>c.remove(),650)}}
@@ -482,7 +485,7 @@ setA('portal','opacity',S.dgRun&&!m?(.6+.3*Math.sin(t*6)).toFixed(2):0);setA('po
 if(S.dgRun&&S.dgRun.i!==dgI){dgI=S.dgRun.i;if(!reduce){spawnText(320,40,`第 ${dgI+1} 关`,(DGBG[S.dgRun.id]||DGBG.luoxia)[2]);burst(440,130,(DGBG[S.dgRun.id]||DGBG.luoxia)[2],16)}const cp=st.querySelector('.cap');if(cp)cp.textContent=`正在 · ${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${dgI+1} 关`}
 for(let i=0;i<10;i++)setA('mote'+i,'cx',((i*67+t*(10+i*3))%660-10).toFixed(1)),setA('mote'+i,'cy',(40+((i*37+t*(6+i))%140)).toFixed(1));
 for(let i=0;i<26;i++)setA('cw'+i,'cy',(150+(i%3)*5-Math.abs(Math.sin(t*5+i))*3).toFixed(1));
-const fbs=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time),fws=S.pups.filter(p=>p.kind==='war'&&p.fight),fk=fbs.map(b=>b.u+':'+b.tier).join()+'|'+fws.map(p=>p.u).join();if(fk!==C.shownB){C.shownB=fk;const g=document.getElementById('pb');if(g)g.innerHTML=partnerSvg(fbs,fws)}
+panSync(st,now);const fbs=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time),fws=S.pups.filter(p=>p.kind==='war'&&p.fight),fk=fbs.map(b=>b.u+':'+b.tier).join()+'|'+fws.map(p=>p.u).join()+'|'+stLeft;if(fk!==C.shownB){C.shownB=fk;const g=document.getElementById('pb');if(g)g.innerHTML=partnerSvg(fbs,fws)}
 const lunge=(at,dir)=>{const d=now-at;return d<320&&!reduce?Math.sin(Math.PI*d/320)*70*dir:0};
 setA('ph','transform',`translate(${200+lunge(C.pAt,1)} ${176+Math.sin(t*2)*1.5})`);setA('pw','transform',`translate(6 -40) rotate(${(-35+(now-C.pAt<320&&!reduce?Math.sin(Math.PI*(now-C.pAt)/320)*70:0)).toFixed(1)})`);
 setA('mh','transform',`translate(${440+lunge(C.mAt,-1)+knockX(now)} ${176+Math.sin(t*2.4+1)*2})`);
