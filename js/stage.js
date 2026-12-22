@@ -5,7 +5,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function look(){const w=eqG('weapon'),a=eqG('armor'),wb=w&&GEAR[w.b],ab=a&&GEAR[a.b],hd=eqG('head'),bk=eqG('back'),sc=typeof curSect==='function'&&inSect()?curSect().c:'#2f8f7a';
 const yb=SLOTS.some(sl=>{const g=eqG(sl);return g&&GEAR[g.b].yb});
 return {hc:hd?GEAR[hd.b].c:'',hq:hd?hd.q:0,cape:bk?GEAR[bk.b].c:'',yb,sect:sc,robe:ab?ab.c:'#e8f1f4',trim:S.demon?'#b3261e':ab?(a.q>=2?QC[a.q]:sc):sc,atier:ab?ab.tier:0,akey:a?a.b:'',
-wkey:w?w.b:'',wc:wb?wb.c:'',wq:w?w.q:0,wtier:wb?wb.tier:0,bm:!!(w&&S.benming===w.u),banner:w&&w.b==='hunfan'}}
+wkey:w?w.b:'',wc:wb?wb.c:'',wq:w?w.q:0,wtier:wb?wb.tier:0,bm:false,wt:w?wtOf(w):'',banner:w&&w.b==='hunfan'}}
 /* 发冠：没戴就是一根金簪；戴了换成冠，品质高的带光 */
 function crownSvg(L,y){if(!L.hc)return `<path d="M-7 ${y}h14" stroke="#f2b632" stroke-width="2"/>`;return `${L.hq>=2?`<path d="M-8 ${y+2}l2-8 3 4 3-7 3 7 3-4 2 8z" fill="none" stroke="${QC[L.hq]}" stroke-width="3" opacity=".4"/>`:''}<path d="M-8 ${y+2}l2-8 3 4 3-7 3 7 3-4 2 8z" fill="${L.hc}" stroke="#0005" stroke-width=".6"/>`}
 /* 披风：画在身后 */
@@ -180,7 +180,7 @@ return [[-6,-30,7],[14,-50,6],[22,-14,8],[40,-36,5]].map(([x,y,r])=>`<circle cx=
 function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
-const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>S.eq[sl]||'').join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,S.benming,S.demon,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
+const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>S.eq[sl]||'').join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,S.demon,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
