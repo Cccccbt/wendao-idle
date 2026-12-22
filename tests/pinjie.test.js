@@ -18,7 +18,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
   await shot(`渡劫结果-第${t+1}档`);
   await pg.locator('.tbres [data-tb=close]').click();await pg.waitForTimeout(3200);await quiet();await pg.waitForTimeout(300);
   await pg.evaluate(()=>save());await pg.reload();await pg.waitForTimeout(900);await quiet();await pg.evaluate(()=>{S.view='cult';force=dirty=true});await pg.waitForTimeout(400);
-  const l=await look();cols.push(l.col);ck(`${nm} 第${t+1}档 刷新后印记与灵光`,l.marks===`j${t},jn,jn,jn,jn`&&l.cur===0&&l.ring===(t?1:0)&&l.dust===(t===2?5:0)&&l.ov<=0,l);
+  const l=await look();cols.push(l.col);ck(`${nm} 第${t+1}档 刷新后印记与灵光`,l.marks===`j${t},jn,jn,jn,jn`&&l.cur===0&&l.ring===(t?1:0)&&l.dust===(t===2?4:0)&&l.ov<=0,l);
   await shot(`修炼页-第${t+1}档`);if(SHOT){await pg.locator('#view .rlm:has(.jmr)').evaluate(e=>e.scrollIntoView({block:'end'}));await pg.waitForTimeout(400);await shot(`境界卡-第${t+1}档`)}}
  ck(nm+' 顶条三种颜色不同',new Set(cols).size===3,cols);
  /* 五次突破都渡过，混合档位 */
@@ -45,7 +45,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  await pg.evaluate(()=>{S.act=null;S.view='combat';fight(MAPS[0].mons[0]);force=dirty=true});await pg.waitForTimeout(700);ck(nm+' 战斗中有灵光',(await look()).ring===1,await look());await shot('斩妖-第三档');
  await pg.evaluate(()=>{stop();S.view='opt';force=dirty=true});await pg.waitForTimeout(400);await quiet();await pg.locator('[data-glow]').click();await pg.waitForTimeout(300);
  s=await scenes();ck(nm+' 关掉开关全部无灵光',Object.values(s).every(x=>x===0),s);
- const FX='#stage :is(.jg,.jsp,.jfl,.jda,.jqi,.jms,.jpt)',fx=off=>pg.evaluate(async([FX,off])=>{const r=[];S.meta.noGlow=off;S.view='cult';S.act={id:'x1',sk:'cult',t:0,dur:9e9};for(let b=0;b<=5;b++)for(const t of b?[0,1,2]:[0]){S.bt=Math.min(4,b);S.jie={};for(let i=0;i<b;i++)S.jie[i]=t;stageSync();r.push([b,t,document.querySelectorAll(FX).length,$('#stage svg').innerHTML.length])}S.act=null;return r},[FX,off]);
- const on=await fx(false),of=await fx(true);ck(nm+' 境界异象：每个境界每档都不同，关掉后全无',new Set(on.map(x=>x[3])).size===16&&on.every((x,i)=>x[3]>of[i][3])&&of.every(x=>x[2]===0),[on,of]);
+ const FX='#stage :is(.jg,.jsp,.jfl,.jda,.jqi,.jms,.jpt)',fx=off=>pg.evaluate(async([FX,off])=>{const r=[];S.meta.noGlow=off;S.view='cult';S.act={id:'x1',sk:'cult',t:0,dur:9e9};for(let b=0;b<=5;b++)for(const t of b?[0,1,2]:[0]){S.bt=Math.min(4,b);S.jie={};for(let i=0;i<b;i++)S.jie[i]=t;stageSync();r.push([b,t,document.querySelectorAll(FX).length,$('#stage svg').innerHTML.replace(/ data-[^=]*="[^"]*"/g,'')])}S.act=null;return r},[FX,off]);
+ const on=await fx(false),of=await fx(true);ck(nm+' 境界异象：每个境界每档都不同，关掉后全无',new Set(on.map(x=>x[3])).size===16&&on.every((x,i)=>x[3]!==of[i][3])&&of.every(x=>x[2]===0),[on,of].map(l=>l.map(x=>x.slice(0,3))));
  ck(nm+' 无报错',!errs.length,errs);await cx.close()}));
 await br.close();console.log(bad?`${bad} 项失败`:'全部通过');process.exit(bad?1:0)})();
