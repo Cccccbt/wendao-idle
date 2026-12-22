@@ -8,7 +8,7 @@ const EFFU={cult:'修为'};
 /* 重修旧路（轮回天赋）的经验加成：和 gainXp 里一致 */
 const effChong=k=>k!=='cult'&&L(k)<((S.meta.bestLv||{})[k]||0)?1+.1*((S.meta.perks||{}).chongxiu||0):1;
 /* 每次实得经验（按成功率取期望）：和 complete() → gainXp() 一致 */
-function effXpEach(a,w){const k=a.sk,W=w?.5:1,mul=xpMul(k)*earlyB(k)*effChong(k);
+function effXpEach(a,w){const k=a.sk,W=w?.5:1,mul=xpMul(k)*effChong(k);
  if(a.blood||a.huasha)return shaXp(a)*W*mul;
  const base=a.xp*W*(1+dfE(a).xp)*mul;if(k!=='alch'||!a.out)return base;const s=1-burnP(a);return s*base+(1-s)*1*mul}
 function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Math.max(.01,spd),nH=3600/d;
@@ -21,7 +21,7 @@ function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Mat
  if(a.seed)out[a.seed]=(out[a.seed]||0)+.03;
  if(k==='mine'){out.zhusha=(out.zhusha||0)+.06;out.lingjing=(out.lingjing||0)+.012*(1+ACT.mine.indexOf(a))*(1+(B.lingjing||0))}
  let left=Infinity;for(const i in a.in||{})left=Math.min(left,Math.floor((S.bank[i]||0)/a.in[i]));
- const xp=S.xp[k]||0,lv=L(k),cap=k==='cult'?cultCap():(lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1),nx=k==='cult'?Math.min(XPT[lv]||Infinity,cap):(lv<lvCap(k)?XPT[lv]:cap);
+ const xp=S.xp[k]||0,lv=L(k),cap=k==='cult'?cultCap():(lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1),nx=k==='cult'?Math.min(XPC[lv]||Infinity,cap):(lv<lvCap(k)?XPT[lv]:cap);
  const toNx=Math.max(0,nx-xp),toCap=Math.max(0,cap-xp),per=Math.max(1e-9,xpE);
  const m=S.mast[a.id]||0,ml=mlv(a.id),mNext=ml>=30?0:(ml+1)*(ml+1)-m;
  const fee=w&&!['avatar','yy','dz'].includes(w.kind)?w.tier:0;

@@ -22,7 +22,7 @@ TIPS.nav=k=>{if(!gAllow(k)){const e=NAV.find(x=>x[0]===k);return tpH((e&&e[1])||
 function navTip(k){const fresh=!(S.meta.seen||{})[k],ln=SYSLINE[k]?tpP(SYSLINE[k],fresh?'new':''):'';
  if(!SK[k]){const d=NAVD[k];const e=NAV.find(x=>x[0]===k);return d?tpH(e?e[1]:k)+ln+tpP(d):'';}
  if(!gateOk(k))return tpH(SK[k].n)+tpP(`要到${REALMS[GATE[k]].n}才能修习`,'bad');
- const lv=L(k),cap=lvCap(k),xp=S.xp[k],nx=XPT[lv],c=k==='cult',cx=c?cultCap():XPT[cap]-1;
+ const lv=L(k),cap=lvCap(k),xp=S.xp[k],nx=xpT(k)[lv],c=k==='cult',cx=c?cultCap():XPT[cap]-1;
  const capUp=S.bt<4?`突破${REALMS[S.bt+1].n}后提高到 ${c?REALMS[S.bt+1].cap:LVCAP[S.bt+1]}`:'已是最高上限';
  const left=c?Math.max(0,cx-xp):atCap(k)?0:Math.max(0,(lv>=cap?cx:nx)-xp);
  const bon=[];const xm=xpMul(k);if(xm!==1)bon.push(`经验 ×${xm.toFixed(2)}`);if(B['spd_'+k])bon.push(`速度 +${pct(B['spd_'+k])}`);if(B['dbl_'+k])bon.push(`双倍 ${pct(B['dbl_'+k])}`);if(TOOLN[k]&&S.tools[k])bon.push(`${TOOLN[k][S.tools[k]]} +${S.tools[k]*10}%`);

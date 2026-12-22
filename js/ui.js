@@ -38,7 +38,7 @@ const unit=k==='cult'?'修为':'经验';
 const tag=a.demon?'<span class="demon">魔道</span>':'';
 const btn=`<button class="card ${on?'on':''} ${a.demon?'dm':''}" data-start="${a.id}" ${why&&!on?'disabled':''}>
 <span class="big">${icon(it.ic,it.c)}</span><b>${it.n}${tag}${owned!==null?`<i class="own" title="已有">${owned}</i>`:''}</b>${a.d?`<span class="meta">${a.d}</span>`:''}
-${fxl?`<span class="afx">${fxl}</span>`:''}${why?`<span class="req">${why}</span>`:''}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`<span class="xpt" title="${xpBreak(a)}">${Math.round(xpGain(a))} ${unit}</span>`}${earlyB(k)>1.001?`<small class="eb">（含新手加成 ×${earlyB(k).toFixed(2)}）</small>`:''}${ex}</span>
+${fxl?`<span class="afx">${fxl}</span>`:''}${why?`<span class="req">${why}</span>`:''}<span class="meta">${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${a.blood?'以煞化修为':`<span class="xpt" title="${xpBreak(a)}">${Math.round(xpGain(a))} ${unit}</span>`}${ex}</span>
 ${ins}${a.tool||a.pup?'':`<span class="mast">熟稔 ${mlv(a.id)}/30 · ${fmt(S.mast[a.id]||0)} 次</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${why&&!on?(/缺少|不足/.test(why)?'条件不足':'未解锁'):on?(S.goal&&S.goal.id===a.id?`进行中 · 目标：${goalTxt(S.goal)}（${S.goal.done||0} 次）`:'进行中 · 点击停止'):'开始'}</span></button>`;
@@ -52,7 +52,7 @@ function zbLine(k){const z=ZBAO.find(z=>z.isk===k);if(!z)return '';
 if(has(z.id))return `<p class="zbl on">${icon(ITEMS[z.id].ic,z.c)}<span><b>至宝 · ${z.n}</b>（已炼成）<br><span class="tool">${fxText(z.b)}</span></span></p>`;
 if(has(z.pu))return `<p class="zbl">${icon(ITEMS[z.id].ic,z.c)}<span><b>至宝 · ${z.n}</b>（已得图谱）<br><span class="tool">去${SK[z.sk].n}（${z.lv} 级）炼制${L(z.sk)<z.lv?`，当前 ${L(z.sk)} 级`:''}</span></span></p>`;
 if(L(k)<60)return '';const n=S.st.acts[k]||0;return `<p class="zbl dim">${icon('slip','#777')}<span><b>至宝 · ？？？</b><br><span class="tool">${SK[k].n}达 75 级${L(k)>=75?' ✓':`（${L(k)}）`}，累计 ${fmt(Math.min(n,z.need))}/${fmt(z.need)} 次${n>=z.need?' ✓':''}后，或有所悟</span></span></p>`}
-function skillHead(k){const lv=L(k),xp=S.xp[k],cur=XPT[lv-1]||0,nx=XPT[lv],p=lv>=99?100:(xp-cur)/(nx-cur)*100;
+function skillHead(k){const lv=L(k),T=xpT(k),xp=S.xp[k],cur=T[lv-1]||0,nx=T[lv],p=lv>=99?100:(xp-cur)/(nx-cur)*100;
 const ex=[];if(TOOLN[k])ex.push(`工具：${TOOLN[k][S.tools[k]]}（+${S.tools[k]*10}%）`);
 const xm=xpMul(k);if(xm!==1)ex.push(`经验 ×${xm.toFixed(2)}`);if(B['spd_'+k])ex.push(`速度 +${pct(B['spd_'+k])}`);if(B['dbl_'+k])ex.push(`双倍 ${pct(B['dbl_'+k])}`);
 const pp=poolPct(k);
@@ -451,7 +451,7 @@ ${o.got&&o.k==='v'&&o.got!=='ruin'?`<g transform="translate(26 -30) rotate(-12)"
 <g transform="translate(26 412)" class="rmlg"><circle cx="6" cy="0" r="5" fill="none" stroke="#d9a52a" stroke-width="2"/><text x="16" y="4">可占领</text><circle cx="72" cy="0" r="5" fill="none" stroke="#c0303a" stroke-width="2"/><text x="82" y="4">可征伐</text><rect x="134" y="-5" width="10" height="10" fill="#4f9a78" opacity=".6"/><text x="150" y="4">本宗疆土</text></g>
 <rect x="5" y="5" width="630" height="430" rx="8" fill="none" stroke="#6a5232" stroke-width="3"/><rect x="11" y="11" width="618" height="418" rx="5" fill="none" stroke="#6a5232" stroke-width="1"/></svg></div>`}
 /* 核心弟子面板 */
-function dzCard(d,t){const nx=Math.min(99,REALMS[Math.min(4,S.bt)].cap),p=d.lv>=nx?1:clamp((d.xp-(XPT[d.lv-1]||0))/((XPT[d.lv]||1)-(XPT[d.lv-1]||0)),0,1);
+function dzCard(d,t){const nx=Math.min(99,REALMS[Math.min(4,S.bt)].cap),p=d.lv>=nx?1:clamp((d.xp-(XPD[d.lv-1]||0))/((XPD[d.lv]||1)-(XPD[d.lv-1]||0)),0,1);
 return `<div class="fig dzc ${d.heir?'heir':''}"><div class="row"><b>${esc(d.n)}</b>${d.heir?'<span class="otag">继承人</span>':''}${t.lead===d.id?'<span class="otag">现任掌门</span>':''}<span class="tool">${d.age} 岁</span></div>
 <p>${dzRealm(d)} ${d.root.map(elDot).join('')} · 悟性 ${d.wx}</p><div class="dzbar"><i style="width:${p*100}%"></i></div>
 <div class="dzt">${d.tl.map(x=>`<span class="chip" title="${DZTM[x].d}">${DZTM[x].n}</span>`).join('')}${d.gf?`<span class="chip">《${GFM[d.gf].n}》</span>`:''}${d.gp?`<span class="chip">法宝 +${d.gp} 战力</span>`:''}</div>
@@ -837,7 +837,7 @@ else if(k==='books')SPL.filter(x=>x.src==='book').forEach(x=>{if(!S.spl.includes
 else if(k==='full'){S.hp=maxHp();S.mp=maxMp()}
 else if(k==='contrib')addContrib(10000);
 else if(k==='lvall'){const n=clamp(+$('#tlv').value||1,1,99);for(const s in SK)if(s!=='cult')S.xp[s]=XPT[n-1]||0;checkSpells()}
-else if(k==='lvone'){const s=$('#tsk').value,n=clamp(+$('#tlv1').value||1,1,99);S.xp[s]=XPT[n-1]||0;checkSpells();log(`测试：${SK[s].n}设为 ${n} 级`,'')}
+else if(k==='lvone'){const s=$('#tsk').value,n=clamp(+$('#tlv1').value||1,1,99);S.xp[s]=xpT(s)[n-1]||0;checkSpells();log(`测试：${SK[s].n}设为 ${n} 级`,'')}
 else if(k==='bt'){const to=+v;if(to>S.bt){while(S.bt<to){S.xp.cult=cultCap();finishBreak(false,'',true,S.testJie||0)}}else S.bt=to;recalc();S.xp.cult=cultCap();checkSpells()}
 else if(k==='trib')FX.push({k:'trib',ok:true,xm:S.demon});
 else if(k==='allspl')SPL.forEach(x=>{if(!S.spl.includes(x.id)){S.spl.push(x.id)}});
@@ -1139,7 +1139,7 @@ const MOB=matchMedia('(max-width:760px)');
 let LOGALL=false,QYOPEN=false;const SHOPEN=new Set();
 /* 顶栏进度：等级到顶、修为圆满（可渡劫）是两回事，分开写（M08） */
 function skProg(k){const lv=L(k),cap=lvCap(k);if(lv>=cap){const c=k==='cult';if(atCap(k))return {p:100,t:c?(S.bt<4?'大圆满 · 可渡劫':jieT(4)==null?'大圆满 · 可渡圆满劫':'大圆满 · 圆满劫已渡'):'已到当前境界上限'};
- const xp=S.xp[k]||0,cx=c?cultCap():XPT[cap]-1,cur=XPT[lv-1]||0;return {p:Math.max(0,Math.min(100,(xp-cur)/Math.max(1,cx-cur)*100)),t:`等级已满 · 距${c?'大圆满':'本境上限'} ${fmt(Math.max(0,Math.ceil(cx-xp)))}`}}const xp=S.xp[k]||0,cur=XPT[lv-1]||0,nx=XPT[lv];const need=Math.max(0,Math.ceil(nx-xp));return {p:Math.max(0,Math.min(100,(xp-cur)/(nx-cur)*100)),t:`距下一级 ${fmt(need)}`}}
+ const xp=S.xp[k]||0,cx=c?cultCap():XPT[cap]-1,cur=xpT(k)[lv-1]||0;return {p:Math.max(0,Math.min(100,(xp-cur)/Math.max(1,cx-cur)*100)),t:`等级已满 · 距${c?'大圆满':'本境上限'} ${fmt(Math.max(0,Math.ceil(cx-xp)))}`}}const xp=S.xp[k]||0,cur=xpT(k)[lv-1]||0,nx=xpT(k)[lv];const need=Math.max(0,Math.ceil(nx-xp));return {p:Math.max(0,Math.min(100,(xp-cur)/(nx-cur)*100)),t:`距下一级 ${fmt(need)}`}}
 function renderShell(){const k=S.view,ent=NAV.find(x=>x[0]===k),nm=ent?(ent[1]||(SK[k]&&SK[k].n)||''):(SK[k]?SK[k].n:'');
 const ic=ent&&ent[2]?icon(ent[2],'#7fd0b8'):SK[k]?icon(SK[k].ic,SK[k].c):'';let ex='';
 if(SK[k]){const pg=skProg(k);ex=`<div class="tbx"><span>${L(k)} <i class="lc">/ ${lvCap(k)}</i> 级 · <span id="tbxt">${pg.t}</span></span><span class="bar"><i id="tbxp" style="width:${pg.p}%"></i></span></div>`}
