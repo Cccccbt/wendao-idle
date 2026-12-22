@@ -42,7 +42,7 @@ const pKeep=()=>{const old={...PPOS};for(const k in PPOS)delete PPOS[k];return o
 function pReg(old,u,sp,cx,cy,s,k){const o=(+u||0)*1.7%6.28;PPOS[u]={sp,x:120+cx,y:176+cy,w:60*s*k,h:54*s*k,o};const now=performance.now();if(!old[u]&&Object.keys(old).length)PA[u]={born:now}}
 const later=(ms,fn)=>setTimeout(()=>{if(stScene==='combat'&&!document.hidden)fn()},Math.max(0,ms));
 const pMid=p=>[p.x+p.w*.25,p.y-p.h*.5];
-const mFlash=()=>{const mh=document.getElementById('mh');if(mh){mh.style.filter='brightness(1.8)';setTimeout(()=>mh.style.filter='',90)}};
+const mFlash=()=>{const mh=monEl();if(mh){mh.style.filter='brightness(1.8)';setTimeout(()=>mh.style.filter='',90)}};
 const mKnock=dx=>{PKN.at=performance.now();PKN.dx=dx};
 const knockX=now=>{const d=now-PKN.at;return d>=0&&d<300?PKN.dx*hump(d/300):0};
 /* 一串东西从 (x0,y0) 飞到妖兽身上：h=每个的画法，arc=拱高，tm=飞行毫秒，spin=转速 */
@@ -81,6 +81,6 @@ if(f.down){spawnText(x,y-16,'重伤','#ff6a6a','big');if(f.node){anim(900,f.node
 const col=pup?'#d9b07a':'#ffb03a',say=()=>{if(f.v)spawnText((pup?462:418)+(f.i||0)%3*15-15,(pup?116:100)-(f.i||0)%3*13,'-'+f.v,col);if(f.t)spawnText(f.sp==='haishou'?200:440,f.sp==='haishou'?70:52,f.t,BSK[f.sp]?BSK[f.sp].ic[1]:'#fff')};
 if(!p){say();return}
 const a=PA[id]=PA[id]||{},M=pmo(p),K=PSKFX[p.sp]||PSKFX.wolf;if(now-a.at<M.dur*.8){say();return}
-const at=Math.max(now,pBusy);pBusy=Math.min(now+900,at+(pup?110:170));a.at=at;f.i=Object.keys(PPOS).indexOf(id);
+const at=Math.max(now,pBusy);pBusy=Math.min(now+900,at+(pup?110:170));a.at=at;C.land=Math.max(C.land||0,at+M.hit);f.i=Object.keys(PPOS).indexOf(id);
 if(K.pre)later(at-now+M.hit*.4,()=>K.pre(p,f));later(at-now+M.hit,()=>{say();mFlash();K.on(p,f)})}
 return {PPOS,PA,PMO,PSKFX,partnerFrame,partnerFx,pKeep,pReg,knockX,PKIT:{later,mFlash,mKnock,hump}}})();
