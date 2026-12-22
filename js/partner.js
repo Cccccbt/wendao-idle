@@ -1,6 +1,6 @@
 /* v0.121.0 战斗伙伴动画：每种灵兽有自己的站姿、出手动作和招式画面，战傀会冲上去砍；挨打后退，重伤倒下。
    PPOS 记每个伙伴站在哪（partnerSvg 登记），PA 记它此刻在做什么；frame() 每帧调 partnerFrame，FX 事件由 partnerFx 接 */
-const {PPOS,PA,PMO,PSKFX,partnerFrame,partnerFx,pKeep,pReg,knockX}=(()=>{
+const {PPOS,PA,PMO,PSKFX,partnerFrame,partnerFx,pKeep,pReg,knockX,PKIT}=(()=>{
 const PPOS={},PA={},PKN={at:0,dx:0};
 /* id=站姿, mo=出手动作, dur=全程毫秒, hit=打中的时刻 */
 const PMO={
@@ -83,4 +83,4 @@ if(!p){say();return}
 const a=PA[id]=PA[id]||{},M=pmo(p),K=PSKFX[p.sp]||PSKFX.wolf;if(now-a.at<M.dur*.8){say();return}
 const at=Math.max(now,pBusy);pBusy=Math.min(now+900,at+(pup?110:170));a.at=at;f.i=Object.keys(PPOS).indexOf(id);
 if(K.pre)later(at-now+M.hit*.4,()=>K.pre(p,f));later(at-now+M.hit,()=>{say();mFlash();K.on(p,f)})}
-return {PPOS,PA,PMO,PSKFX,partnerFrame,partnerFx,pKeep,pReg,knockX}})();
+return {PPOS,PA,PMO,PSKFX,partnerFrame,partnerFx,pKeep,pReg,knockX,PKIT:{later,mFlash,mKnock,hump}}})();

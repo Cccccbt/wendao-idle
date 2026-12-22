@@ -142,11 +142,11 @@ const SLC={wu:'#d9a07a'};
 function slCard(o){return `<button class="slc ${o.ic?'':'emp'} ${o.cur?'cur':''}${o.hl?' gdhl':''}" ${o.attr}>${o.ic?`<span class="slic" style="--c:${o.c}">${o.ic}</span><span class="slb"><b>${o.n}${o.tag?`<i>${o.tag}</i>`:''}</b>${o.lv!=null?`<span class="sll"><span>${o.lv}</span><span class="slbar"><span style="width:${Math.round(o.p*100)}%"></span></span></span>`:''}${o.st&&o.st.length?`<span class="sls">${o.st.map(x=>`<span>${x}</span>`).join('')}</span>`:''}${o.d?`<small>${o.d}</small>`:''}</span>`:`<span class="slic">＋</span><span class="slb"><b>${o.n}</b></span>`}${o.right?`<em>${o.right}</em>`:'<em class="chev">›</em>'}</button>`}
 function spCardO(id){const x=SPLM[id],lv=splLv(id),xp=S.shm[id]||0,wu=x.k==='wu',p=lv>=9?1:(xp-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv]);
 const st=[x.dodge?`闪避 ${x.dodge}秒`:`伤害 ${x.dmg}`,wu?`战意 ${x.zy}`:`灵力 ${spCost(x)}`,`冷却 ${x.cd}秒`];if(x.wq)st.push('吃兵器');if(!wu){const t=keTag(x.el);if(t)st.push(t[1]+(t[1]==='×1.3'?' 克制':' 被克'))}
-return {n:x.n,tag:wu?'武技·'+(x.men||'无门')+(x.men&&guHas(x.men)?'·同门':''):x.el?x.el+'系':'通用',ic:moveIcon(x),c:'#10181a',lv:LAYERN[lv],p,st,d:(sigLine(x)||x.d||'')+(x.evo&&lv<9?` · 九层进阶为${SPLM[x.evo].n}`:'')}}
+return {n:x.n,tag:wu?'武技·'+(x.men||'无门')+(x.men&&guHas(x.men)?'·同门':''):x.el?x.el+'系':'通用',ic:moveIcon(x),c:'transparent',lv:LAYERN[lv],p,st,d:(sigLine(x)||x.d||'')+(x.evo&&lv<9?` · 九层进阶为${SPLM[x.evo].n}`:'')}}
 function bsCardO(id){const b=BSM[id],w=eqG('weapon'),bb=wBsb(w),bon=bb[id]||bb[b.adv]||0,c=bsCost(b),lv=bsLv(id),xp=(S.bsm||{})[id]||0,p=lv>=9?1:(xp-BSXP[lv])/(BSXP[lv+1]-BSXP[lv]);
 const st=[`间隔 ${+bsIv(b).toFixed(2)}秒`,`倍率 ${Math.round(b.mul*100)}%`,c?`灵力 ${c}`:b.hpc?'耗气血 1%':'不耗灵力',b.ty==='fa'?(b.el?b.el+'系法术':'法术'):'吃兵器'];if(b.wq)st.push('需持剑');if(bon)st.push(`${GEAR[w.b].n} +${Math.round(bon*100)}%`);
 if(lv)st.push(`伤害 +${lv*3}%`);const nx=lv>=9?'':lv<3?'三层出手快 5%':lv<6?'六层灵耗 -25%、剑意战意 +25%':b.evo?`圆满进阶为${BSM[b.evo].n}`:'圆满';
-return {n:b.n,tag:(b.adv?'进阶战法':'基础战法')+(b.ty==='wu'?'·'+menOf(b)+(guHas(menOf(b))?'·同门':''):''),ic:moveIcon(b),c:'#10181a',lv:bsHas(id)?LAYERN[lv]:null,p,st,d:b.d+(b.jy?` · 每击剑意 ${b.jy}`:'')+(bsHas(id)?(nx?` · ${nx}`:''):` · 未领悟：${b.src}`)}}
+return {n:b.n,tag:(b.adv?'进阶战法':'基础战法')+(b.ty==='wu'?'·'+menOf(b)+(guHas(menOf(b))?'·同门':''):''),ic:moveIcon(b),c:'transparent',lv:bsHas(id)?LAYERN[lv]:null,p,st,d:b.d+(b.jy?` · 每击剑意 ${b.jy}`:'')+(bsHas(id)?(nx?` · ${nx}`:''):` · 未领悟：${b.src}`)}}
 function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-LAYERXP[lv])/(LAYERXP[lv+1]-LAYERXP[lv]);
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(gfScl(g.p,gfMult(id))).split('，'),d:'永久：九层时 '+fxText(gfScl(g.p,2))}}
 /* 丹药服用规则面板 */
