@@ -98,9 +98,15 @@ function btCutscene(){const n=REALMS[S.bt].n;const d=document.createElement('div
 const GRC=[['#1f5550','#2f8f7a'],['#1f4658','#3a7a9a'],['#4a2626','#a0583a'],['#1c2046','#5a4ab0'],['#4a3a1a','#a07a20']];
 const ground=()=>{const g=GRC[Math.min(S.bt,4)];return `<rect y="176" width="640" height="44" fill="${g[0]}"/><path d="M0 176h640" stroke="${g[1]}" stroke-width="2"/>`};
 /* 战斗场景：全部出战灵兽与随行战傀站在你身后，多了分两排、缩小 */
-function partnerSvg(bs,ws){const all=bs.map(b=>[1,b]).concat(ws.map(p=>[0,p])).slice(0,10),n=all.length,sc=n<=2?.6:n<=5?.46:.38,per=n<=2?2:5;
-return all.map(([isB,o],i)=>{const r=Math.floor(i/per),c=i%per,x=-c*(n<=2?44:n<=5?30:24)-r*14,y=-r*(n<=5?16:12);
-return `<g transform="translate(${x} ${y})"><g transform="scale(${sc}) translate(-32 -60)">${isB?bScene(o):`<g transform="translate(32 60) scale(2)">${MINI('#d9b34a')}<rect x="-8" y="-40" width="16" height="3" rx="1.5" fill="#d0303a"/></g>`}</g></g>`}).join('')}
+/* 灵兽站在你左边，战傀在前排挡着；尽量大又不压到人。一两只并肩，三四只分两排（后排垫高、先画）。坐标以 pb（x=120）为原点：左边可用 -84～58，前排 118～250 */
+const BSK=[1.45,1.5,1.55,1.65,1.75];
+function pbZone(a,hi,lo,per,s,wd,up,draw){const out=[];
+for(let r=0;r*per<a.length;r++){const row=a.slice(r*per,(r+1)*per),w=row.map(wd),sum=w.reduce((p,q)=>p+q,0),hr=hi-(r%2?14:0),gap=row.length>1?Math.min(4,(hr-lo-sum)/(row.length-1)):0;let x=hr;
+row.forEach((o,i)=>{const cx=Math.max(lo+w[i]/2,x-w[i]/2);x-=w[i]+gap;out.push(`<g transform="translate(${cx.toFixed(1)} ${-r*up-(i%2?5:0)}) scale(${s})">${draw(o)}</g>`)})}
+return out.reverse().join('')}
+function partnerSvg(bs,ws){const n=bs.length,m=Math.min(6,ws.length),s=n<=1?.98:n<=2?.78:.68,q=m<=2?.95:m<=4?.75:.62;
+return pbZone(bs.slice(0,6),58,-84,n<=4?2:3,s,b=>66*BSK[b.tier]*s,n<=4?44:34,b=>`<g transform="translate(-32 -60)">${bScene(b)}</g>`)
++pbZone(ws.slice(0,6),250,118,m<=4?2:3,q,()=>44*q,40*q,()=>`<g transform="scale(2)">${MINI('#d9b34a')}<rect x="-8" y="-40" width="16" height="3" rx="1.5" fill="#d0303a"/></g>`)}
 /* ---- 背景劳作：灵兽、傀儡在一旁干活 ---- */
 function workers(){const ws=[];const jobIc=p=>{const a=p.job&&ALLACT[p.job.id||p.job];return a&&SK[a.sk]?`<g transform="translate(-7 -62) scale(.6)">${icon(SK[a.sk].ic,SK[a.sk].c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`:''};
 S.beasts.filter(b=>b.role&&b.role.startsWith('work')).slice(0,2).forEach(b=>ws.push(`<g transform="scale(.5)">${bScene(b)}</g>`));
@@ -108,9 +114,10 @@ S.pups.filter(p=>p.job&&p.kind!=='avatar').slice(0,3).forEach(p=>{
 if(p.kind==='dz'){const c=typeof curSect==='function'&&inSect()?curSect().c:'#2f8f7a';ws.push(`<g transform="translate(14 0)">${MINI('#e8f1f4')}<path d="M-1 -22l-1 22M1 -22l1 22" stroke="${c}" stroke-width="2"/>${jobIc(p)}</g>`)}
 else if(p.kind==='yy'){ws.push(`<g transform="translate(14 0)" opacity=".75"><ellipse cx="0" cy="-16" rx="14" ry="22" fill="#ffd76a" opacity=".25"/>${MINI('#ffe9a8')}<path d="M-5 -35h10" stroke="#f2b632" stroke-width="2"/>${jobIc(p)}</g>`)}
 else ws.push(`<g><rect x="-8" y="-30" width="16" height="14" rx="3" fill="#b9874a"/><rect x="-10" y="-16" width="20" height="16" rx="3" fill="#9a7040"/><circle cx="0" cy="-23" r="2.4" fill="#d0303a"/><g transform="translate(14 8)">${jobIc(p)}</g></g>`)});
-/* 出战的灵兽平时跟在身边 */
-const fb=S.beasts.find(b=>b.role==='fight');const W=ws.slice(0,5);const xs=[40,96,548,604,152];if(fb){W.push(`<g transform="scale(.42)">${bScene(fb)}</g>`);xs[W.length-1]=262}
-return W.map((w,i)=>`<g id="wk${i}" data-x="${xs[i]}" transform="translate(${xs[i]} 176)"><g transform="translate(-14 ${w.includes('scale(.5)')?-34:w.includes('scale(.42)')?-28:0})">${w}</g></g>`).join('')}
+/* 出战的灵兽平时跟在身边（御兽页已经有它，不重复画） */
+const fb=S.view!=='yushou'&&S.beasts.find(b=>b.role==='fight'),W=ws.slice(0,fb?4:5).map(w=>`<g transform="translate(-14 ${w.includes('scale(.5)')?-34:0})">${w}</g>`),xs=[586,534,482,62,118];
+const g=W.map((w,i)=>[xs[i],`<g transform="scale(1.45)">${w}</g>`]);if(fb)g.push([232,`<g transform="scale(.8) translate(-32 -60)">${bScene(fb)}</g>`]);
+return g.map(([x,w],i)=>`<g id="wk${i}" data-x="${x}" transform="translate(${x} 176)">${w}</g>`).join('')}
 /* ---- 洞府随品阶与设施变化 ---- */
 function dongDeco(){const d=S.dong,g=d.g;let h='';
 if(g>=1)h+=`<path d="M200 176c0-70 50-110 120-110s120 40 120 110" fill="none" stroke="#0b1f20" stroke-width="16" opacity=".8"/>`;

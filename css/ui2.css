@@ -338,3 +338,13 @@ body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced
 .bst .spr.t3,.bst .spr.t4{background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 34%,#0b1719),#0b1719 75%)}
 .bse .btn{flex-direction:row;gap:8px;font-size:13px;padding:4px 10px;min-height:40px;width:100%}.bse .nx svg{width:32px;height:32px;display:block}.bse .cost{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.bse .cost.bad{color:#ff8a7a}.bse .btn:disabled .nx{filter:brightness(0);opacity:.45}.bse .done{min-height:40px}
 .bs5{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0}.bs5 span{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid transparent;border-radius:8px;padding:3px 1px;background:#0b1719}.bs5 svg{width:46px;height:46px}.bs5 i{font-style:normal;font-size:11px;color:var(--c)}.bs5 .on{border-color:var(--c)}.bs5 .dim svg{filter:brightness(0) invert(.35)}
+/* v0.119.1 灵兽头像放大 */
+.fig.bst .bsh .spr{width:72px;height:72px}
+@media(max-width:520px){.fig.bst .bsh{gap:8px}.fig.bst .bsh .spr{width:58px;height:58px}.fig.bst .bsb{flex-wrap:wrap}}
+@media(max-width:760px){/* 手机：状态条压成贴底一条，不挡伙伴 */
+body #stage .sbat{left:6px;right:6px;bottom:4px;gap:6px;align-items:flex-end}
+body #stage .sbl,body #stage .sbr:not([hidden]){flex:1 1 0;width:auto;max-width:none;display:flex;flex-direction:row;align-items:center;gap:7px;padding:2px 8px;border-radius:8px;font-size:10.5px;min-height:22px}
+body #stage .sbl>.sbrow>span:first-child{display:none}body #stage .sbl>.bar,body #stage .sbr>.bar{flex:1 1 30px;min-width:24px;width:auto;height:5px;margin:0}
+body #stage .sbl .sbp:not([hidden]){margin:0;padding:0;flex:0 0 auto}body #stage .sbpe .effh{font-size:10.5px;white-space:nowrap}
+body #stage .sbl:has(.sbpe .effx){flex-wrap:wrap}body #stage .sbl:has(.sbpe .effx) .sbp{flex:1 1 100%}
+body #stage .sbat .sbj{position:absolute;right:0;bottom:calc(100% + 4px)}}
