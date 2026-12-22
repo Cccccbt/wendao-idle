@@ -386,3 +386,4 @@ body.stcol #stage .qyi{top:3px}
 .bar.held i{background:#8fa6b2!important;transition:none!important}.bar.held{outline:1px dashed #8fa6b2;outline-offset:1px}
 /* 功法页：已得、未得两段 */
 .gfsec{font-size:17px;margin:18px 0 2px;padding-bottom:5px;border-bottom:1px solid var(--line)}.gfsec[data-gfsec="1"]{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.gfsec small{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
+.chsec .gfsec{font-size:14px;margin-top:10px}
