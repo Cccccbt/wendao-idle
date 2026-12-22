@@ -74,11 +74,11 @@ pup:{on:(p,f)=>{const o=(f.i||0)%3*9-9;f.corpse?draw(4,[0,1,2].map(i=>[`M${MX-24
 let pBusy=0;
 function partnerFx(f,now){const pup=f.k==='pup',id=(pup?'p':'')+f.u,p=PPOS[id];
 if(f.k==='bhurt'){if(!p)return;if(f.down){const e=document.getElementById('pa'+id);f.node=e&&e.innerHTML}const a=PA[id]=PA[id]||{},[x,y]=[p.x,p.y-p.h];later(f.down?0:150,()=>{if(f.miss){a.dodge=performance.now();spawnText(x,y,'闪避','#9fb8b0');return}
-a.hurt=performance.now();spawnText(x,y,'-'+f.v,'#ff8a8a');burst(p.x,p.y-p.h*.5,'#ff8a8a',5);
+a.hurt=performance.now();spawnText(x,y,'-'+f.v,'#ff8a8a','',asi('hp'));burst(p.x,p.y-p.h*.5,'#ff8a8a',5);
 if(p.sp==='shixie'){anim(620,'<path d="M-6 -46L16 -36 22 0 14 26 -8 30 -16 0z" fill="#b8a47a" opacity=".55" stroke="#f0e2bc" stroke-width="2"/><path d="M-6 -30l12 12-8 16 10 18" stroke="#f0e2bc" fill="none"/>',(q,g)=>{tr(g,p.x+p.w*.5,p.y-p.h*.5,0,.6+.4*Math.min(1,q/.2));g.setAttribute('opacity',(1-sub(q,.5,.5)).toFixed(2))})}
 if(f.back){pFly(...pMid(p),[-1,0,1].map(()=>'<path d="M-16 -3L16 0-16 3z" fill="#f4efe2" stroke="#b8b09a" stroke-width=".8"/>'),230,{spread:22});later(260,()=>{spawnText(MX-10,88,'骨刺 -'+f.back,'#ece6d8');burst(MX,MY,'#f4efe2',8);mFlash()})}
 if(f.down){spawnText(x,y-16,'重伤','#ff6a6a','big');if(f.node){anim(900,f.node,(q,g)=>{g.setAttribute('transform',`translate(${p.x-8*q} ${p.y}) rotate(${(-26*Math.min(1,q/.4)).toFixed(0)}) scale(1 ${(1-.45*Math.min(1,q/.4)).toFixed(2)})`);g.setAttribute('opacity',(1-sub(q,.5,.5)).toFixed(2))})}}});return}
-const col=pup?'#d9b07a':'#ffb03a',say=()=>{if(f.v)spawnText((pup?462:418)+(f.i||0)%3*15-15,(pup?116:100)-(f.i||0)%3*13,'-'+f.v,col);if(f.t)spawnText(f.sp==='haishou'?200:440,f.sp==='haishou'?70:52,f.t,BSK[f.sp]?BSK[f.sp].ic[1]:'#fff')};
+const col=pup?'#d9b07a':'#ffb03a',say=()=>{if(f.v)spawnText((pup?462:418)+(f.i||0)%3*15-15,(pup?116:100)-(f.i||0)%3*13,'-'+f.v,col,'',icon(pup?'gear':'paw',col));if(f.t)spawnText(f.sp==='haishou'?200:440,f.sp==='haishou'?70:52,f.t,BSK[f.sp]?BSK[f.sp].ic[1]:'#fff','',BSK[f.sp]?mvi(...BSK[f.sp].ic):'')};
 if(!p){say();return}
 const a=PA[id]=PA[id]||{},M=pmo(p),K=PSKFX[p.sp]||PSKFX.wolf;if(now-a.at<M.dur*.8){say();return}
 const at=Math.max(now,pBusy);pBusy=Math.min(now+900,at+(pup?110:170));a.at=at;C.land=Math.max(C.land||0,at+M.hit);f.i=Object.keys(PPOS).indexOf(id);
