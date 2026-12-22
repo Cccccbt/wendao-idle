@@ -34,10 +34,10 @@ function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.
 
 /* ---------- 浮层里的效率表（两列） ---------- */
 const effR=(k,v,ic)=>`<span>${ic||''}${k}</span><b>${v}</b>`;
-/* 效率表每行前的小图标：次数和经验用所属技艺的图标，熟稔几行不配图标，物品用物品图标 */
+/* 效率表每行前的小图标：次数用所属技艺的图标，经验和熟稔几行不配图标，物品用物品图标 */
 const EFI={hr:k=>icon(SK[k].ic,SK[k].c),ok:()=>icon('ding','#f2b632'),gem:()=>icon('gem','#7fe0c0'),bag:()=>icon('bag','#c9a26a'),up:()=>icon('star','#f2b632'),it:i=>icon(ITEMS[i].ic,ITEMS[i].c),sw:()=>icon('sword','#e0584a'),pill:()=>icon('pill','#f28aa0')};
 function effTable(E,full){if(!E)return '';const k=E.a.sk,H=EFI.hr(k),r=[effR('每小时',`${effN(E.nH)} 次`,H)];
- if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE),H),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':''),H));
+ if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE)),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':'')));
  if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次熟稔','1'),effR('每小时熟稔',effN(E.mH)));if(E.ml<30)r.push(effR(`熟稔 ${E.ml + 1} 档`,`还要 ${fmt(E.mNext)} 次`))}
  if(E.succ<1)r.push(effR('成功率',pct(E.succ),EFI.ok()));
  const oi=Object.entries(E.out).filter(([,n])=>n>0);if(oi.length)r.push(...oi.map(([i,n])=>effR(`产 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
@@ -47,7 +47,7 @@ function effTable(E,full){if(!E)return '';const k=E.a.sk,H=EFI.hr(k),r=[effR('�
  if(!E.atCap){r.push(effR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`,EFI.up()));if(full!==false)r.push(effR(E.a.sk==='cult'?'到大圆满':`到本境上限 ${E.toCap.cap}`,`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`,EFI.up()))}else r.push(effR('等级','已到本境上限',EFI.up()));
  return `<div class="eff">${r.join('')}</div>`}
 function effMTable(X){if(!X)return '';if(X.need)return `<p class="ttp hint">再打 ${X.need} 只才有数据</p>`;const H=EFI.sw();
- const r=[effR('每小时',`${effN(X.kph)} 只`,H),effR('每只用时',X.sec.toFixed(1)+' 秒',H),effR('每小时经验',effN(X.xpH)+'<small>（未计加成）</small>',H),effR('每小时灵石',effN(X.goldH),EFI.gem())];
+ const r=[effR('每小时',`${effN(X.kph)} 只`,H),effR('每只用时',X.sec.toFixed(1)+' 秒',H),effR('每小时经验',effN(X.xpH)+'<small>（未计加成）</small>'),effR('每小时灵石',effN(X.goldH),EFI.gem())];
  Object.entries(X.drops).forEach(([i,n])=>r.push(effR(`掉 ${ITEMS[i].n}`,`每小时 ${effN(n)}`,EFI.it(i))));
  if(X.pillH>0){r.push(effR('每小时耗丹',effN(X.pillH),EFI.pill()));if(X.food)r.push(effR(`${ITEMS[X.food].n}可撑`,effT(X.foodT),EFI.it(X.food)))}
  return `<div class="eff">${r.join('')}</div>`}
