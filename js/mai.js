@@ -60,7 +60,7 @@ function maiBuild(){
   L0.forEach(i=>maiE(sh,mI(i),0));
   const v=mSys('vault',{sys:'sect',n:'宗门宝库',ic:['flag','#2f8f7a']});VAULT.forEach(x=>maiE(v,mI(x[0]),0))}
  /* 7. 奇缘：耗材 → 奇缘 → 奖励 */
- QYC.forEach(q=>{const Q=maiN('q:'+q.id,{k:'q',x:q.id});(q.steps||[]).forEach(st=>{for(const i in st.cost||{})maiE(mI(i),Q.id,st.cost[i])});for(const i in q.items||{})maiE(Q.id,mI(i),q.items[i])});
+ QYC.forEach(q=>{const Q=maiN('q:'+q.id,{k:'q',x:q.id});(q.steps||[]).forEach(st=>{for(const i in st.cost||{})maiE(mI(i),Q.id,st.cost[i])});for(const i in q.items||{})maiE(Q.id,mI(i),q.items[i]);if(ZCQY[q.id])maiE(Q.id,mG(ZCQY[q.id]),1);(q.gf||[]).forEach(g=>maiE(Q.id,mFx('gf:'+g,{sys:'gf',lab:()=>`学会《${GFM[g].n}》`}),1))});
  /* 8. 培养：提纯、淬骨、凝精魄、凝灵髓、引灵、易筋、通脉、异变、特殊体质、混沌、道体 */
  {const P=(key,n,ins,lab)=>{const s=mSys('gw:'+key,{sys:'ti',n,ic:['lotus','#c890ff'],grow:1});ins.forEach(([i,c])=>maiE(mI(i),s,c));if(lab)maiE(s,mFx('gw:'+key,{sys:'ti',lab:()=>lab}));return s};
   GROW.lc.slice(0,3).forEach((m,i)=>P('puri'+i,`第 ${i+1} 次提纯灵根`,[[m,GROW.n[i]],...Object.values(JPOF).map(j=>[j,1])],'该系法术 +5%'));

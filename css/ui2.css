@@ -184,17 +184,6 @@ div.card.lk .cta{color:var(--mut)}
 em.cls.c3{display:inline;margin-bottom:0}
 /* v0.108.1 自动退怪标记 */
 em.fbk{font-style:normal;font-size:11px;padding:0 6px;margin-left:6px;border-radius:6px;background:#e2483a26;color:#ff8a7a;white-space:nowrap;cursor:help}
-/* v0.108.2 奇遇小球：有奇遇才出现在右下角，点开在上方展开卡片。层级低于弹窗和手机菜单 */
-#qyb{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--gold);background:radial-gradient(circle at 35% 28%,#ffe9a8,#d79a2b 46%,#5a3a10);color:#2a1c06;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px #0008,0 0 14px #f2b63266;animation:qyp 2.4s ease-in-out infinite}
-#qyb[hidden],#qyp[hidden]{display:none}
-#qyb:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@keyframes qyp{50%{box-shadow:0 2px 8px #0008,0 0 26px #f2b632cc}}
-body.rm #qyb{animation:none}@media(prefers-reduced-motion:reduce){#qyb{animation:none}}
-#qyp{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;width:min(360px,calc(100vw - 32px));max-height:calc(100vh - 150px);overflow-y:auto;border-radius:12px;box-shadow:0 8px 28px #000a}
-#qyp .evcard{margin:0}#qyp .evo .btn{width:100%}
-/* 给小球留位：宽屏右栏缩短一截，窄屏页尾多留一行 */
-@media(min-width:1101px){body.hasqy #rside{max-height:calc(100vh - 84px)}}
-@media(max-width:1100px){body.hasqy .wrap{padding-bottom:76px}}
 @media(max-width:640px){.evcard{padding:8px 10px;margin-bottom:8px}.evcard p{margin:2px 0 6px;font-size:13px;line-height:1.45}}
 /* v0.109.0 品阶外显：印记、顶条颜色、角色灵光、渡劫结果 */
 .jmr,.rlm.cmp>.jmr{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:flex-end;gap:6px 14px}
@@ -370,3 +359,14 @@ body #stage .sbat .sbj{position:absolute;right:0;bottom:calc(100% + 4px)}}
 .dxt.zc{border-color:#f2d36b55}.dxt.no{border-style:dashed;background:none}.dxt.no b{color:var(--mut)}.dxt.no .dxi svg{filter:brightness(0) invert(.42)}
 .dxp{display:flex;justify-content:center;align-items:center;gap:14px;margin:14px 0;font-variant-numeric:tabular-nums}.dxp button{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}.dxp button:disabled{opacity:.3;cursor:default}
 @media(max-width:760px){.dxcs{grid-template-columns:repeat(3,1fr);gap:5px}.dxc{padding:5px 6px 7px;font-size:12.5px;gap:2px}.dxc span{gap:3px}.dxc .ic{width:15px;height:15px}.dxc small{font-size:10px}.dxg{grid-template-columns:repeat(4,1fr);gap:6px}.dxi{width:42px;height:42px}}
+/* v0.126.0 技艺页右上角的奇缘卷轴与三步进度 */
+#stage .qyi{position:absolute;top:8px;right:42px;width:26px;height:26px;border-radius:50%;border:1px solid #fff3;background:#0007;padding:0;display:grid;place-items:center;cursor:pointer;z-index:3}
+#stage .qyi[hidden]{display:none}.qyi .ic{width:16px;height:16px}.qyi.off .ic,.qyi.no .ic{filter:grayscale(1);opacity:.7}.qyi.no{opacity:.45}
+#stage .qyi.on{border-color:#c890ff;background:#3a1f55cc;box-shadow:0 0 10px #c890ff99}#stage .qyi.ok{border-color:#f2b63299}
+body.stcol #stage .qyi{top:3px}
+#qyx:empty{display:none}.qyc{margin:0}.qyc p{margin:0}
+.qys{list-style:none;margin:0;padding:0;display:grid;gap:10px}.qys li{display:flex;gap:10px;color:var(--mut)}.qys li>i{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px}.qys li>div{flex:1;min-width:0;display:grid;gap:6px;justify-items:start}
+.qys li.cur{color:var(--ink)}.qys li.cur>i{border-color:#c890ff;color:#e0c2ff;box-shadow:0 0 8px #c890ff66}.qys li.dn>i{border-color:var(--jade);color:var(--jade)}
+.qyb2{width:min(320px,100%);display:grid;gap:3px}.qyb2 small{color:var(--mut)}
+.egg{max-height:46vh;overflow-y:auto}.egg .btn svg{width:28px;height:28px;margin-right:6px}
+.qys .btn small{margin-left:5px}

@@ -125,6 +125,10 @@ function mig28(S,note){if(S.v28)return;const M=S.meta,V=V28,got=[],was=!!S.demon
  /* 测灵碑的旧道号 */
  {const a='魔道独尊',b='唯我独尊';if(M.tj&&M.tj[a]){M.tj[b]=M.tj[b]||M.tj[a];delete M.tj[a]}if(S.mi)for(const k of ['r','g'])if(S.mi[k]===a)S.mi[k]=b}
  LOG.got=got;if(was||got.length)note(`魔道取消${was?'，你已重归正道'+(S.sect&&S.sect.own?'':S.sect&&S.sect.id==='xh'?'，仍是血河宗门人':'，可以重新拜入任何宗门'):''}。${got.length?'这份存档得到的折算（魔修原有的额外加成随魔道取消）：<ul style="list-style:none">'+got.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}`)}
+/* v0.126 弹窗奇遇取消：每件已遇过的补 3 道心；它们留下的本世小加成（S.evb）每 1% 折 2 道心。S.ev、S.evb 留在档里不再读。要排在 mig28 之后（那一步还会往 S.evb 里折算） */
+const EVN={burnRed:'炸炉减免',trib:'天劫减伤',xp_shen:'神识经验',dmg:'伤害',steal:'吸血'};
+function mig29(S,note){if(S.v29)return;const n=Object.keys((S.ev||{}).done||{}).length,e=S.evb||{},ks=Object.keys(e).filter(k=>e[k]>0),b=ks.reduce((a,k)=>a+Math.round(e[k]*200),0),dx=n*3+b;S.v29={n,b};
+ if(!dx)return;S.meta.daoxin=(S.meta.daoxin||0)+dx;note(`弹窗奇遇取消，折成道心 +${dx}：${[n?`遇过 ${n} 件，+${n*3}`:'',b?`留下的本世加成（${ks.map(k=>`${EVN[k]||k} +${+(e[k]*100).toFixed(1)}%`).join('、')}），+${b}`:''].filter(Boolean).join('；')}。已经拿到的功法、灵兽、法宝都保留。`)}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -202,7 +206,8 @@ const MIGS=[
  const K={雷:{kw:{thunder:1}},冰:{kw:{freeze:.25}},火:{kw:{burn:1}},血:{kw:{steal:.08}},雷劫:{kw:{thunder:1,stun:.2},atk:1.3}};
  (S.beasts||[]).forEach(b=>{if(K[b.br])b.old=JSON.parse(JSON.stringify(K[b.br]));delete b.br});
  const c=S.meta&&S.meta.codex;if(c&&c.forms){const n={},o={};for(const k in c.forms){const [a,f]=k.split(':');if(f===undefined)o[a]=1;else if(/^[1-4]$/.test(f))o[k]=1;else n[a]=(n[a]||0)+1}
-  for(const a in n)for(let i=1;i<=Math.min(4,n[a]);i++)o[a+':'+i]=1;(S.beasts||[]).forEach(b=>{o[b.sp]=1;for(let i=1;i<=(b.tier||0);i++)o[b.sp+':'+i]=1});c.forms=o}}]
+  for(const a in n)for(let i=1;i<=Math.min(4,n[a]);i++)o[a+':'+i]=1;(S.beasts||[]).forEach(b=>{o[b.sp]=1;for(let i=1;i<=(b.tier||0);i++)o[b.sp+':'+i]=1});c.forms=o}}],
+['0.126.0',mig29]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -211,8 +216,9 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.126.0',played,'修行时弹出来的奇遇去掉了。其中三件改成奇缘：前辈遗骸（斩妖）、幼兽求救（御兽）、炉中丹方（炼丹），奇缘共七条；每个技艺页右上角有个卷轴，悬停看有没有奇缘、几级开启，到等级后最迟 600 次动作必遇到。'],
 ['0.124.0',played,'煞气和善缘恶业取消：斩妖不再涨煞气，没有档位、没有加成也没有惩罚；修为 +5%、灵力恢复 +10%（原来煞气清零时才有）人人常驻；心魔劫只看道心。「清心化煞」取消，筑基起斩妖直接长修为和神识，每只给的和原来攒煞气再化掉的一样多。',1],
-['0.124.0',played,'奇遇只留各自的实际奖励；道果「广结善缘」改为一世交付散修联盟收购单 30 张，「杀伐果断」改为一世斩妖 5,000 只，「道心坚定」「两世同修」「逆天而行」换了条件，已得的保留。'],
+['0.124.0',played,'道果「广结善缘」改为一世交付散修联盟收购单 30 张，「杀伐果断」改为一世斩妖 5,000 只，「道心坚定」「两世同修」「逆天而行」换了条件，已得的保留。'],
 ['0.124.0',()=>true,'血河宗成了普通的掌法宗门，人人可拜；强夺别宗传承只剩记仇和山门关闭。'],
 ['0.118.0',o=>(o.beasts||[]).some(b=>b.br),'灵兽进化不再选雷、冰、火这些形态，名字前面的字去掉了。你的灵兽以前靠形态得来的特技和攻击都保留，数值没变；见闻录里收集过的形态按数量折成了阶位。',1],
 ['0.118.0',o=>(o.beasts||[]).length>0,'灵兽进化只用兽丹，不再用雷击木、寒晶这些材料；每升一阶样子都会变。'],
