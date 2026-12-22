@@ -59,7 +59,13 @@ function effHud(){const a=S.act&&S.act.sk!=='combat'&&ALLACT[S.act.id];if(!a)ret
  if(open){const R=EFFRUN,g=S.goal&&S.goal.id===a.id?goalProg(S.goal,true):null;
   h+=`<div class="effx">${effTable(E)}<div class="eff">${effR('已连续',`${effT(S.time-R.t0)} · ${fmt((S.mast[a.id]||0)-R.m0)} 次`)}${g&&isFinite(g[2])?effR('距目标',effT(g[2])):''}</div></div>`}
  return h}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-effh]');if(!b)return;e.stopPropagation();S.meta.effOpen=!S.meta.effOpen;const x=document.getElementById('sbpe');if(x){x.innerHTML=effHud();x.dataset.h=''}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-effh]');if(!b)return;e.stopPropagation();S.meta.effOpen=!S.meta.effOpen;const x=document.getElementById('sbpe');if(x){x.innerHTML=effHud();x.dataset.h='';effFit(x,0)}});
+/* 展开的效率表：框往上长到场景画顶边，放不下再内部滚动；高度取整行，不出现半截行 */
+function effFit(pe,st){const x=pe&&pe.querySelector('.effx'),stg=document.getElementById('stage');if(!x||!stg)return;x.style.maxHeight='none';
+ const box=pe.closest('.sbl')||pe,full=x.scrollHeight;
+ const cap=Math.max(54,stg.clientHeight-52-(box.offsetHeight-x.offsetHeight));let h=full;
+ if(full>cap){const t0=x.getBoundingClientRect().top;h=0;x.querySelectorAll('.eff>*').forEach(e=>{const bt=e.getBoundingClientRect().bottom-t0;if(bt<=cap&&bt>h)h=bt})}
+ x.style.maxHeight=Math.ceil(h)+'px';x.scrollTop=st||0}
 
 /* ---------- 储物袋物品：本体和所有帮手正在耗/产它的速度 ---------- */
 function effItemRate(id){let use=0,gain=0;const jobs=[];const a=S.act&&S.act.sk!=='combat'&&ALLACT[S.act.id];if(a)jobs.push([a,null]);
