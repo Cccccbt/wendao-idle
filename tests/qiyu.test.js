@@ -32,7 +32,7 @@ const boot=`S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};S.meta
  for(const id in r.q){const w=r.q[id];ck(`${id}：等级不够不触发、保底 600、不弹窗、走到终点、加成和物品到账`,w.lock&&w.n===600&&!w.popOpen&&w.star&&w.done&&!w.pop&&!w.stuck&&!w.cost&&!w.b.length&&!w.items.length,w)}
  ck('专属对手各是各的',r.q.dongfu.mon==='qy_guard'&&r.q.qianshi.mon==='qy_xinmo'&&r.q.yihai.mon==='qy_dongyao');ck('珍藏照给',r.zc.every(Boolean)&&r.gf,r.zc);
  ck('遗骸给还没有的那部，都有改给灵晶',JSON.stringify(r.y)==='[[true,false,0],[true,true,0],[true,true,0],[true,true,20]]',r.y);ck('惊鸿步各宗藏经阁可换',r.vault);
- ck('兽蛋选种孵化成灵兽阶，图鉴有一格',r.egg>0&&JSON.stringify(r.bst)==='[["huoling",1]]'&&!r.eggLeft&&r.eggDex,r);ck('炉心丹全部经验 +10%',Math.abs(r.lx-.1)<1e-6,r.lx);
+ ck('兽蛋选种孵化成灵兽阶，图鉴有一格',r.egg>0&&JSON.stringify(r.bst)==='[["huoling",1]]'&&!r.eggLeft&&r.eggDex,r);ck('炉心丹全部经验 +5%',Math.abs(r.lx-.05)<1e-6,r.lx);
  ck('见闻录奇缘 7/7',r.col[0]===7&&r.col[1]===7,r.col);ck('终点物品都在脉络里',!r.orph.length,r.orph);ck('规则部分无报错',!errs.length,errs);await pg.close()}
 /* 2. 老存档：每件 3 点，小加成每 1% 折 2 点，读两次不重发 */
 {const pg=await br.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(600);

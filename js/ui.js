@@ -1187,7 +1187,7 @@ const qyOf=v=>QYC.find(q=>q.sk===v);
 function qyHint(q){const n=(S.meta.qy||{})[q.id],p=(S.pity||{})['qy_'+q.id]||0;return {t:`${n?q.n:'？？？'} · ${qyLvT(q)}起`,s:qyLvOk(q)?`${q.gear?'炼制法宝':q.sk==='combat'?'斩妖':SK[q.sk].n}时可能遇到，越久几率越高，最迟再 ${Math.max(1,QYMAX-p)} 次`:''}}
 function qyIco(){const b=$('#qyi'),v=S.view,on=!S.dead&&!!(SK[v]||v==='combat')&&gateOk(v),q=on&&qyOf(v),o=q&&(S.qy||{})[q.id];
  if(b){b.hidden=!on;if(on){b.className='qyi '+(!q?'no':!o?'off':o.done?'ok':'on');b.dataset.tipk='qy:'+v;b.setAttribute('aria-expanded',QYPG);b.setAttribute('aria-label',!q?'这门技艺没有奇缘':!o?'奇缘 '+qyHint(q).t:`奇缘「${q.n}」`)}}
- setH($('#qyx'),on&&QYPG?qyCard(q,o):'')}
+ setH($('#qyx'),on&&QYPG?qyCard(q,o):'');if(typeof tipSync==='function')tipSync()}
 function qyCard(q,o){if(!q)return `<div class="tkp qyc"><p class="tool">这门技艺没有奇缘。</p></div>`;if(!o){const h=qyHint(q);return `<div class="tkp qyc"><div class="tkh">${icon('slip','#8a8a8a')}<b>${h.t}</b></div>${h.s?`<p class="tool">${h.s}</p>`:''}</div>`}
  return `<div class="tkp qyc"><div class="tkh">${icon('slip','#c890ff')}<b>奇缘「${q.n}」</b>${o.done?'<span class="tok">✓ 圆满</span>':''}</div><ol class="qys">${q.steps.map((st,i)=>{const cur=!o.done&&i===o.s,dn=o.done||i<o.s;return `<li class="${dn?'dn':cur?'cur':''}"><i>${dn?'✓':i+1}</i><div>${dn||cur?`<p>${st.t}</p>`:'<p>？？？</p>'}${cur?qyProg(q,o,st)+qyBtn(q,st):''}</div></li>`}).join('')}</ol>${o.done?`<p class="tool">${q.rd}</p>`:''}</div>`}
 /* 当前一步的进度：材料用图标，等待和计数用进度条 */
