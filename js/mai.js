@@ -289,7 +289,7 @@ const SMPJX=(()=>{const a=ACT.forge.filter(x=>x.gear&&GEAR[x.gear]&&GEAR[x.gear]
 const smpOn=()=>(S.meta.lives||1)<=1;
 function smpGive(k,why){const M=S.meta.smp=S.meta.smp||{};if(M[k])return '';M[k]=1;if(!smpOn())return '';const x=SMP[k];let got='';
  if(x.it){for(const i in x.it)add(i,x.it[i]);got=Object.entries(x.it).map(([i,n])=>`${ITEMS[i].n} ×${n}`).join('、')}
- else if(k==='jx'){if(!SMPJX)return '';const g={u:S.uid++,b:SMPJX,q:0,af:[],jx:1};gearAdd(g);S.meta.codex.items['g_'+SMPJX]=1;got=`${GEAR[SMPJX].n}（祭炼一层）`}
+ else if(k==='jx'){if(!SMPJX)return '';const g={u:S.uid++,b:SMPJX,q:0,af:[],jx:1};gearAdd(g);cxSee('g_'+SMPJX);got=`${GEAR[SMPJX].n}（祭炼一层）`}
  else if(k==='kui'){const p={u:S.uid++,kind:'labor',tier:1,corpse:0,dur:30,nr:1,job:null,prog:0,fight:false};S.pups.push(p);got='一具旧木傀（磨损，修不好）'}
  if(!got)return '';log(`${why}，得${got}`,'good');force=dirty=true;return got}
 /* 斩杀：青岚山、落霞谷、焚天原首领第一次 */
