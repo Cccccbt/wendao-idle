@@ -111,7 +111,7 @@ document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.c
 
 /* ---------- 斩妖页模板 ---------- */
 function monBtn(x,lock,inC){const t=x.boss?'首领':x.cls===2?'耗资源':x.cls===1?'轻松':'';
- return `<button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small></span></button>`}
+ return `<button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small></span></button>`}
 function vCombat(){
 const inC=S.act&&S.act.sk==='combat',m=inC?curMon():null,cm=C.mon;
 const cur=inC&&!S.dgRun?MAPS.findIndex(mp=>[...mp.mons,mp.boss].includes(S.act.id)):-1;
