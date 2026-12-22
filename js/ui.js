@@ -1158,7 +1158,7 @@ function foldHeads(root){root.querySelectorAll('.sh').forEach(sh=>{const box=sh.
 const ex=[...box.children].filter(e=>e!==h2&&(e.matches('ul.tl')||(e.tagName==='P'&&e.textContent.length>56)));if(!ex.length)return;
 const w=document.createElement('div');w.className='shx';ex.forEach(e=>w.appendChild(e));box.insertBefore(w,h2.nextSibling);
 const id=S.view+':'+h2.textContent.slice(0,6),open=SHOPEN.has(id);w.hidden=!open;
-const b=document.createElement('button');b.type='button';b.className='shq'+((S.meta.help||{})[S.view]?'':' lit');b.textContent='？';b.title='说明';b.setAttribute('aria-label','查看说明');b.setAttribute('aria-expanded',open);b.dataset.shq=id;h2.appendChild(b)})}
+const b=document.createElement('button');b.type='button';b.className='shq'+((S.meta.help||{})[S.view]?'':' lit');b.title='说明';b.setAttribute('aria-label','查看说明');b.setAttribute('aria-expanded',open);b.dataset.shq=id;h2.appendChild(b)})}
 function placeStat(){const st=document.querySelector('.stat'),slot=document.getElementById('navStat'),hd=document.getElementById('tbr');if(!st)return;if(MOB.matches){if(slot&&st.parentNode!==slot)slot.appendChild(st)}else if(hd&&st.parentNode!==hd)hd.appendChild(st)}
 MOB.addEventListener('change',()=>{placeStat();if(!MOB.matches)closeDrawer()});
 function openDrawer(){document.body.classList.add('drawer');$('#menuBtn').setAttribute('aria-expanded','true');const on=document.querySelector('#nav button.on');if(on)on.scrollIntoView({block:'center'})}

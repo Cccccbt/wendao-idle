@@ -98,6 +98,10 @@ div.card.lk .cta{color:var(--mut)}
 #navList i.nd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f2c14e;box-shadow:0 0 6px #f2c14e;margin-left:6px;vertical-align:middle;animation:ndp 2s ease-in-out infinite}
 @keyframes ndp{50%{opacity:.45}}
 .ttp.new{color:#f2c14e}
+/* 问号一律用图形画，不用文字：中文字体的「？」在字格里靠左，放进圆圈会歪 */
+:root{--qmk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.2 9.2a3.8 3.8 0 1 1 5.9 3.2c-1.4.9-2.1 1.5-2.1 2.9' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='18.7' r='1.35'/%3E%3C/svg%3E");--qmr:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11.2' fill='none' stroke='%23000' stroke-opacity='.4' stroke-width='1.4'/%3E%3Cg transform='translate(12 12) scale(.88) translate(-12 -12)'%3E%3Cpath d='M8.2 9.2a3.8 3.8 0 1 1 5.9 3.2c-1.4.9-2.1 1.5-2.1 2.9' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='18.7' r='1.4'/%3E%3C/g%3E%3C/svg%3E")}
+.shq{display:inline-grid;place-items:center;vertical-align:middle}
+.shq::before{content:'';width:100%;height:100%;background:currentColor;-webkit-mask:var(--qmk) center/84% no-repeat;mask:var(--qmk) center/84% no-repeat}
 .shq.lit{border-color:#f2c14e;color:#f2c14e;box-shadow:0 0 6px #f2c14e88}
 .qph2 .shq{width:20px;height:20px;font-size:12px;margin-left:6px}
 .rqe .shq{margin-left:auto}

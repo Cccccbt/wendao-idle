@@ -252,7 +252,7 @@ function litApply(){
 document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.cardw');if(!w||e.target.closest('.qbtn'))return;const c=w.querySelector('.card.lk,button.card[disabled]');if(!c)return;c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')});
 
 /* ---- 队列的问号 ---- */
-const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明">？</button>`;
+const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){(S.meta.help=S.meta.help||{}).queue=1;document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
 const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：做 N 次、练到 N 级、或用到只剩 N 个，再选「马上开始」或「加入队列」。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
 
