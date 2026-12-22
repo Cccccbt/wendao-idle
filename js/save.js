@@ -124,6 +124,11 @@ const MIGS=[
  if(w){const b=GEAR[w.b];if(!b||b.wt!=='剑'||b.fx||b.yb||b.nr||b.rw)return;t=b.tier;q=w.q;jx=w.jx||0}else{if(FA5.includes(p))return;t=Math.max(1,Math.min(5,(S.bt||0)+1))}
  const id='wp_'+WT[p].k+t;if(!GEAR[id])return;const g={u:S.uid++,b:id,q,af:[]};if(jx)g.jx=jx;S.gear.push(g);S.eq.weapon=g.u;
  note(`兵器分成九种，每一路一种。按你的主修「${p}」补发一件${QN[q]}「${GEAR[id].n}」${jx?`（祭炼 ${jx} 层照搬）`:''}，已经换上${w?`，原来的「${GEAR[w.b].n}」留在法宝囊里`:''}。`)}],
+['0.115.0',(S,note)=>{/* 规格 25B：老存档里的高级兵器按当时主修成形一次（剑修不变）；老 19 件保留、标旧 */
+ if(S.v115)return;S.v115=1;const c={};(S.spells||[]).forEach(id=>{const x=SPLM[id];if(!x)return;const p=x.k==='wu'?x.men:x.el;if(P9.includes(p))c[p]=(c[p]||0)+1});const p=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'剑';
+ const ns=[];(S.gear||[]).forEach(g=>{const G=GEAR[g.b];if(!G||g.fm||G.slot!=='weapon'||G.demon||G.sect||G.rw===2||G.wt||!(G.fx||G.yb||G.nr||G.rw||G.arch))return;g.fm=p;if(p!=='剑')ns.push(`「${G.n}」→「${fmName(G.n,p)}」`)});
+ if(ns.length)note(`高级兵器随主修「${p}」成形：${ns.join('、')}。成形后不再改变。`);
+ if((S.gear||[]).some(g=>GEAR[g.b]&&GEAR[g.b].old))note('老的十九件流派法宝不再能炼制，已有的保留，名字旁标「旧」，独门效果换成了通用效果。')}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 

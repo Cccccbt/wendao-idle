@@ -246,3 +246,21 @@ body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced
 .reso .rs .vpip{width:84px;margin-top:0}
 .reso .rs .vpip>i{max-width:none;height:7px}
 .reso .rs em{font-style:normal;font-size:11px;opacity:.75}
+
+/* v0.115 珍藏与高级法宝 */
+.gic.adv .sic{outline:2px solid #e8c25a;outline-offset:1px;border-radius:5px;background:#3a2f1466}
+.gic.adv.mk .sic{outline-color:#e8c25a;box-shadow:0 0 0 4px var(--mk)}
+.gic .gpat{position:absolute;left:22%;top:22%;width:56%;height:56%;filter:drop-shadow(0 0 1px #000c);pointer-events:none}
+.gic .gtp{position:absolute;left:-2px;top:-7px;font-size:9px;letter-spacing:-2px;color:#f2d36b;font-style:normal;line-height:10px;text-shadow:0 0 2px #000}
+.gic.rw .sic{animation:rwflow 3s linear infinite}
+@keyframes rwflow{0%{filter:hue-rotate(0) brightness(1)}50%{filter:hue-rotate(40deg) brightness(1.3)}100%{filter:hue-rotate(0) brightness(1)}}
+.zcn{background:linear-gradient(90deg,#f2d36b 0%,#fff6cf 45%,#f2d36b 60%,#d9a93a 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:zcflow 4s linear infinite}
+@keyframes zcflow{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.zcn{animation:none;background:none;color:#f2d36b}.gic.rw .sic{animation:none}}
+.zch{color:#f2d36b;margin:10px 0 4px;font-size:15px;border-bottom:1px solid #f2d36b55;padding-bottom:3px}.zch small{color:var(--mut,#999);font-weight:400;font-size:11px;margin-left:6px}
+.glist.zcg{border:1px solid #f2d36b44;border-radius:8px;padding:4px;background:#f2d36b0a}
+.oldt,.tut{font-size:10px;padding:0 4px;border-radius:3px;background:#8886;color:#ddd;font-weight:400}.tut{background:#4a7a5a99}
+.zcshow{text-align:center}.zcshow .big .gic .sic{width:96px;height:96px}.zcshow .big{margin:10px auto 6px;display:inline-block}.zcshow .big .gic .gtp{font-size:16px;top:-14px}.zcshow .big .gic .gmk{width:20px;height:20px;font-size:13px;line-height:20px}
+.zcshow h3{font-size:22px}.zcshow .fxl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.zccard{display:flex;gap:8px;align-items:center;padding:6px;border:1px solid #f2d36b33;border-radius:8px}.zccard.no{opacity:.55;filter:grayscale(1)}.zccard .gic .sic{width:34px;height:34px}
+.zcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}

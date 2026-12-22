@@ -1149,13 +1149,14 @@ const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qi
 /* 三路各自的境界伤害系数（取代通用的 1+境界×0.5 与 v0.84 的临时拉平表）：法术 / 空手武技 / 持兵器武技 */
 const RMK={fa:[1.046,1.458,2.25,2.566,2.82],quan:[1.079,1.06,0.66,0.76,0.98],jian:[0.635,0.776,1.03,1.42,1.93]};/* v0.112 删规则后重标 */
 /* v0.113 九路境界系数（规格 27 拉平）：每路每境界一个数 */
-const L9B={水:.7,木:.5,火:.2,金:.1,腿:.05,剑:.5,拳:.15,土:.15};/* v0.113 九层招式按路另加（临时：保证五只妖王最高配装都能在狂暴前打过；规格 25 按路重调） */
+const L9B={火:.618,水:1.398,木:.079,土:1.422,金:-.064,拳:-.063,掌:-.576,腿:.252,剑:.483};/* v0.113 九层招式按路另加（临时：保证五只妖王最高配装都能在狂暴前打过；规格 25 按路重调） */
 const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66]};/* v0.113 双修副修系数（武技那一路），按双修验收标定 */
 const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[0.827,0.746,0.781,0.666,0.676],掌:[1.51,1.013,1.602,1.31,1.207],腿:[2.111,1.539,1.291,1.427,1.332],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.114.0',VDATE='2026-12-22';
+const VERSION='0.115.0',VDATE='2026-12-22';
 const CHANGELOG=[
+  ['0.115.0','2026-12-22',['高级法宝自带固定铭刻，算进本路共鸣；高级兵器到手时随主修成形（剑修不变），如「寒渊古剑」火修拿到是「寒渊古扇」','兵器已换成本路的，基础战法可重新选','新增 21 件珍藏法宝：宗门宝库六件、秘境器谱五件、六门技艺 70 级自造六件、奇缘两件、洞府一件、化神圆满劫一件','法宝可升阶：吃一件高一阶同部位白板，最高六阶，铭刻与品质保留，祭炼补差价','珍藏在法宝囊里单独一组，名字有流光，第一次得到有展示，见闻录有条目；老十九件流派法宝不再能炼，名字旁标「旧」']],
   ['0.114.0','2026-12-22',['规格 25 第一批：「飞剑」部位改名「兵器」，每一路一种兵器：火羽扇、水宝珠、木灵杖、土法印、金飞轮、拳拳套、掌掌套、腿胫甲、剑。一到六阶各一件，在炼器里和同阶基础剑一起打造。法修五种给法术威力并带本系五行，武修四种给攻击；拳套、掌套、胫甲戴着仍算空手', '法修不再需要挂剑：「以剑御法」只在手持剑时生效。拳掌腿的境界系数随兵器攻击一起重标，换上本路兵器后的强度与上一版持平', '铭刻：基础法宝在法宝囊里可铭一路（会这一路任意一招即可），用同阶妖兽材料和灵石。兵器加本路伤害，法器护腕让招牌上得更快，玉佩灵戒让本路招更省，发冠让招牌上限更高，披风缩短本路冷却，法衣在招牌触发时回血，云靴让每只妖兽出场时自带招牌。铭过的路切回不花钱，首领战中不能改', '共鸣：穿着的九件里同一路满三件，本路招牌效果更强；满五件触发本路的五件效果（如火引爆后留一半层数、木和掌的层数带到下一只普通妖兽），并再加本路伤害。招式配置人形下方有每一路的格子条', '本命取消：属性 ×1.5、阶位 +0.5、占 10 神识都去掉。剑冢改为温养当前装备的兵器', '人王可在九种形态间随时切换（人王剑、人王扇、人王珠……），首领战中不能切；当前形态那一路的基础战法 +25%，算该路的一件铭刻', '九尾狐王首破送一件铭好主修那一路的玉佩或护腕（每个存档一次）']],
   ['0.113.6','2026-12-22',['效率表里经验几行也去掉图标']],
   ['0.113.5','2026-12-22',['效率表里熟稔几行去掉图标']],
@@ -1518,3 +1519,52 @@ pre:{火:2,水:2,木:3,土:.05,金:1,拳:1,掌:2,腿:.4,剑:2}};
 /* 共鸣：同一路满三件招牌 +RES3（与圆满同一口子），满五件触发本路机制并再加本路伤害 RES5D */
 let RES3={火:.5,水:.5,木:.8,土:.5,金:.35,拳:.35,掌:.5,腿:.5,剑:.5},RES5D={火:.18,水:.26,木:.29,土:.24,金:.22,拳:0,掌:1.1,腿:.1,剑:.53};
 const MKMAT=[['langya','weimao'],['nilin','gusui'],['leiling','longxin'],['guike','wuxue'],['wuyu','mogu']];
+/* ---- v0.115 规格 25B：高级法宝固定铭刻、成形、老 19 件 ---- */
+/* 宗门镇派兵器：固定形制与路 */
+const SECTW={sw_ql:['木','青岚杖'],sw_dd:['火','丹火扇'],sw_tj:['剑','天剑'],sw_wf:['水','符纹珠'],sw_yl:['土','御灵印'],sw_xh:['掌','饮血掌套']};
+for(const k in SECTW){const [p,n]=SECTW[k],g=GEAR[k];g.wt=p;g.n=n;if(FA5.includes(p)){g.sp=+(WSP[g.tier-1]*g.atk/GEAR[SWB[g.tier-1]].atk).toFixed(3);g.el=p;delete g.atk}}
+GEAR.sw_ql.fx={xp_all:.03,el_木:.05};GEAR.sw_xh.fx={steal:.04,men_掌:.06};
+/* 兵器以外八格高级法宝：归路（固定铭刻），招牌类效果换通用 */
+const ADVMK={huanyue:'腿',longlin:'土',yulei:'金',xuanwudun:'土',changsheng:'木',yb_huzhu:'火',yb_langya:'拳',yb_huqiu:'腿',yb_guzhu:'水',yb_manjia:'土',yb_jiaoxue:'水',yb_huoxin:'火',yb_xiejia:'土',yb_yingguan:'金',yb_bingjie:'水',yb_hunyu:'木',yb_guibei:'土',yb_xuanwu:'土',yb_mozhi:'掌',yb_xingzhao:'拳',yb_wuyu:'火',yb_mozun:'剑',yb_yw1:'腿',yb_yw2:'水',yb_yw3:'金',yb_yw4:'掌',yb_yw5:'火'};
+const FXSWAP={longlin:{red:.06},yulei:{dmg:.03,trib:.03},xuanwudun:{red:.08},yb_huzhu:{el_火:.15},yb_langya:{wuElDmg:.05},yb_manjia:{red:.04},yb_jiaoxue:{el_水:.14},yb_yingguan:{crit:.03,eva:3},yb_bingjie:{spell:.12},yb_xuanwu:{red:.09},yb_xingzhao:{wuElDmg:.06},yb_wuyu:{el_火:.3},yb_yw3:{crit:.04,eva:4},yb_gubang:{dmg:.04,hpp:.05},yb_gudao:{bossDmg:.2},yb_longjiao:{dmg:.13}};
+/* 老 19 件流派装：炼器下架，换成通用效果，标旧 */
+const OLD19=['qingteng','langyaren','huanyue','biluo','xuewen','zhanyao','longlin','fentian','leiyu','zhenyue','yulei','hanpo','pomo','lingshu','xuanwudun','changsheng','zhanjie','jinwujian','mogujian'];
+Object.assign(FXSWAP,{qingteng:{dmg:.05},langyaren:{dmg:.05},biluo:{bossDmg:.08},fentian:{dmg:.05,el_火:.08},leiyu:{crit:.03,dmg:.03},hanpo:{red:.04},jinwujian:{dmg:.05,el_火:.12},gj_duanshui:{red:.03},gj_baigu:{soul:.1,bossDmg:.04},gj_fentian:{dmg:.08},gj_hanyuan:{red:.07},rw_taigu:{bossDmg:.08,crit:.05}});
+for(const k in FXSWAP){const g=GEAR[k];if(!g)continue;if(g.yb)g.yb=FXSWAP[k];else g.fx=FXSWAP[k]}
+OLD19.forEach(k=>{GEAR[k].old=1;const i=ACT.forge.findIndex(a=>a.gear===k);if(i>=0){delete ALLACT[ACT.forge[i].id];ACT.forge.splice(i,1)}});
+/* 高级兵器成形后的名字：末字剑、刀、刺、刃换成兵器种类 */
+const FMSUF={火:'扇',水:'珠',木:'杖',土:'印',金:'轮',拳:'拳套',掌:'掌套',腿:'胫甲',剑:''};
+const fmName=(n,p)=>!FMSUF[p]?n:n.replace(/(剑|刀|刺|刃|棒)$/,'')+FMSUF[p];
+/* 各部位各阶白板胚子（升阶、新增法宝取基础属性用）；兵器按种类 */
+const BLKID=(sl,t,p)=>{if(sl==='weapon')return !p||p==='剑'?SWB[t-1]:'wp_'+WT[p].k+t;return Object.keys(GEAR).find(k=>{const g=GEAR[k];return g.slot===sl&&g.tier===t&&!g.fx&&!g.yb&&!g.nr&&!g.arch&&!g.from&&g.yw==null&&!g.demon&&!g.rw&&!g.old&&!g.wt&&!k.startsWith('wp_')})};
+/* v0.115 新增 21 件（宗门六件、秘境五件、技艺六件、奇缘两件、洞府一件、劫一件）：zc 珍藏；src 来源 */
+const ZCNEW=[
+['zc_sanfeng','三峰冠','head',3,'木','#2f8f7a',{sfeng:.25,xp_all:.02},'青岚宗宝库','sect:ql',900],
+['zc_dihuo','地火护腕','hand',3,'火','#e2783a',{pillEff:.1},'丹鼎谷宝库','sect:dd',900],
+['zc_jianxin','剑心戒','ring',3,'剑','#9cc8ff',{jzr:.3,bossDmg:.04},'天剑阁宝库','sect:tj',900],
+['zc_fuwen','符纹佩','neck',3,'水','#c9a6ff',{fu:.12},'万符门宝库','sect:wf',900],
+['zc_yuling','御灵靴','feet',3,'土','#d9b07a',{beast:.15},'御灵山宝库','sect:yl',900],
+['zc_xuehe','血河戒','ring',5,'掌','#c0303a',{steal:.03,demonDmg:.05},'血河宗宝库','sect:xh',2500],
+['zc_luoxia','落霞护腕','hand',1,'拳','#f0a070',{mobDmg:.08},'落霞秘境宝箱器谱','dg:luoxia'],
+['zc_guwen','骨纹冠','head',2,'腿','#d8c8a8',{red:.04},'万骨冢宝箱器谱','dg:wangu'],
+['zc_fentian','焚天披风','back',3,'火','#ff7a3a',{bossDmg:.06},'焚天秘境宝箱器谱','dg:fentian'],
+['zc_hanyuan','寒渊甲','armor',4,'水','#9cc8ff',{hpp:.1},'寒渊秘境宝箱器谱','dg:hanyuan'],
+['zc_yunjie','天外陨戒','ring',5,'金','#c8b8ff',{dmg:.05},'天外魔域宝箱器谱','dg:tianwai'],
+['zc_shennong','神农佩','neck',4,'木','#8fe0b0',{pillEff:.15},'炼丹 70 级自造','sk:alch'],
+['zc_qihun','器魂护腕','hand',4,'剑','#ffb070',{jxK:.028},'炼器 70 级自造','sk:forge'],
+['zc_fushen','符神冠','head',4,'剑','#c9a6ff',{fu:.15},'制符 70 级自造','sk:fu'],
+['zc_zhenwen','阵纹法衣','armor',4,'拳','#a8c8e8',{zch:.2},'布阵 70 级自造','sk:zhen'],
+['zc_qianji','千机护腕','hand',4,'金','#c8a878',{war:.2},'傀儡术 70 级自造','sk:kui'],
+['zc_yushou','驭兽靴','feet',4,'腿','#d9b07a',{beast:.2},'御兽 70 级自造','sk:yushou'],
+['zc_canmeng','残梦佩','neck',4,'掌','#b8a8e8',{xp_all:.04},'奇缘「前世残梦」终点','qy:qianshi'],
+['zc_lingshe','灵蛇珠','off',3,'木','#7fcf7a',{drop:.1},'奇缘「隐藏药园」终点','qy:yaoyuan'],
+['zc_dongtian','洞天镜','off',5,'水','#9fe0f0',{mpRegen:.25},'洞府升到洞天后温养十二个时辰','dong'],
+['zc_jieyun','劫云靴','feet',5,'金','#a8e4ff',{dmg:.04,trib:.08},'化神圆满劫扛过最高一档','jie']];
+const ZCSKMAT={alch:{jiuzhuandan:1,lingjing:12},forge:{xingding:4,lingjing:12},fu:{fuzhi:6,lingjing:12},zhen:{zhenwen:6,lingjing:12},kui:{xingding:4,lingjing:12},yushou:{shoudan:8,lingjing:12}};
+ZCNEW.forEach(([id,n,sl,t,p,c,fx,src,how,cost])=>{const B0=GEAR[BLKID(sl,t)],g={n,slot:sl,tier:t,c,nr:1,zc:1,fx,src,how};['atk','def','hp','mp','sp','wsp','crit','dodge'].forEach(k=>{if(B0[k])g[k]=B0[k]});GEAR[id]=g;ADVMK[id]=p;
+ const [kd,v]=how.split(':');if(kd==='sect'){const x=SECTM[v];x.v=x.v||[];x.v.splice(2,0,[id,cost])}
+ else if(kd==='dg'){ITEMS['pu_'+id]={n:n+'器谱',ic:'slip',c,v:3000,pu:1,d:`器谱，留在储物袋里即可：炼器里可炼${n}。来源：${src}`};const a={id:'mk'+id.slice(2),lv:Math.min(80,10+15*t),t:6,xp:300*t,n:'炼'+n,pu:'pu_'+id,in:{lingjing:3*t},gear:id,sk:'forge'};ACT.forge.push(a);ALLACT[a.id]=a}
+ else if(kd==='sk'){const a={id:'mk'+id.slice(2),lv:70,t:8,xp:2000,n:'炼'+n,in:ZCSKMAT[v],gear:id,sk:v,zc:1};ACT[v].push(a);ALLACT[a.id]=a}});
+const ZCDG={};ZCNEW.forEach(z=>{if(z[8].startsWith('dg:'))ZCDG[z[8].slice(3)]=z[0]});const ZCQY={};ZCNEW.forEach(z=>{if(z[8].startsWith('qy:'))ZCQY[z[8].slice(3)]=z[0]});
+/* 珍藏：来源独一份的法宝；老 19 件和普通妖兽妖宝不算 */
+const isZC=b=>{const G=GEAR[b];return !!G&&!G.old&&!G.demon&&(G.zc||G.rw||G.sect||b.startsWith('gj_')||G.yw!=null||(G.from&&G.p>=.05))};
