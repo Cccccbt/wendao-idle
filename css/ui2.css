@@ -33,7 +33,7 @@ div.card.lk .cta{color:var(--mut)}
 .cbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px}
 .cbar .cmap{display:flex;gap:8px;align-items:center;font-size:14px}
 .cbar .cmd{font-size:12.5px}
-.mbtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.mbtns{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px;margin:0 0 10px}
 .mbtns .bn{align-self:center}
 .mbtn{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:inherit;cursor:pointer;text-align:left}
 .mbtn:hover:not(:disabled){border-color:var(--jade)}
@@ -42,7 +42,7 @@ div.card.lk .cta{color:var(--mut)}
 .mbtn.boss{border-color:#8a5a2a}
 .mbtn .spr,.mbtn>svg{width:40px;height:40px;flex:none;border-radius:8px;background:light-dark(#e6f0ec,#0b1719);overflow:hidden}
 .mbtn span b{display:block;font-size:14px;line-height:1.25}.mbtn span small{display:block;font-size:11.5px;color:var(--mut)}
-.mbtn em{font-style:normal;font-size:11px;margin-left:6px;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.mbtn em{font-style:normal;font-size:11px;margin-right:6px;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 .mbtn em.mc2{color:#ffd76a;border-color:#7a6a2a}.mbtn em.mc3{color:#ff9a7a;border-color:#8a4a2a}.mbtn em.mc1{color:#8fe0b0;border-color:#2f6b4f}
 #view .ctabs{display:flex;gap:4px;position:static;margin:2px 0 10px;padding:0;border:0}
 #view .ctabs button{flex:0 0 auto;padding:7px 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:13.5px;cursor:pointer}
@@ -277,3 +277,59 @@ body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced
 .mon .mtag{flex-wrap:wrap}.mon .vchips .vch{white-space:normal;border-radius:12px}
 .tribup{margin:0 0 10px}.tribup .btn{width:100%;justify-content:center;font-weight:700}
 .pk-o.pk-mk{flex:none}@media(min-width:760px){.pk-o.pk-mk{min-height:36px;padding:6px 12px}}
+/* ---- v0.117 加成来源与根底 ---- */
+.stv{cursor:help;text-decoration:underline dotted color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;text-decoration-thickness:1px}
+.stv:hover{text-decoration-color:currentColor}
+#tip .srv{font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums}
+#tip .srh{display:flex;justify-content:space-between;letter-spacing:0}#tip .srh b{color:var(--ink);font-weight:600}
+#tip .srr{position:relative;display:flex;justify-content:space-between;gap:14px;align-items:baseline;font-size:12.5px;padding:2px 0 3px;font-variant-numeric:tabular-nums}
+#tip .srr>span{min-width:0;flex:1;overflow-wrap:anywhere}#tip .srr small{color:var(--mut);font-size:11px;margin-left:6px}#tip .srr b{font-weight:600;color:#8fe0b0;white-space:nowrap}#tip .srr.neg b{color:#ff8a7a}#tip .srr.mu b{color:#ffd76a}
+#tip .srr i{position:absolute;left:0;bottom:0;height:2px;border-radius:2px;background:#4f9a7a;opacity:.55}#tip .srr.neg i{background:#c0604f}
+#tip:has(.srr){max-width:380px}#tip.tall .srr small{display:none}
+.asi,.gdt .msi{width:16px;height:16px;flex:none;vertical-align:-3px;margin-right:4px}
+#view .gd h4{margin:12px 0 6px;font-size:13px;line-height:1.5;font-weight:500}.gd .cfgh .stv{margin-left:10px;font-size:13px}
+.gdts{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:6px}
+.gdt{display:flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:var(--pan2);font-size:13px;cursor:help;min-width:0}
+.gdt:hover{border-color:var(--jade)}.gdt>span:not(.el){color:var(--mut);white-space:nowrap}.gdt b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.gdt.z{opacity:.55}
+.gdt .msi{width:18px;height:18px;margin:0 3px 0 0}.gdt .sigi{width:18px;height:18px;flex:none;margin-right:3px}.gdt .el.msd{margin-right:4px;width:18px;height:18px;line-height:18px}
+.fsts{display:flex;flex-wrap:wrap;gap:6px}.fst{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;background:var(--pan2);font-size:12.5px;color:var(--mut)}.fst b{color:var(--ink);font-weight:600}
+.foe .fwt{font-style:normal;margin-left:6px;font-size:11.5px;padding:0 7px;border:1px solid var(--line);border-radius:999px}.foe.wait .spr{opacity:.6}.foe .top .tool em:not(.fwt){font-style:normal;margin-left:6px;font-size:11.5px;padding:0 7px;border:1px solid currentColor;border-radius:999px}
+@media(max-width:700px){.gdts{grid-template-columns:repeat(2,minmax(0,1fr))}.gdt{padding:6px 7px;font-size:12px}.gdt .msi,.gdt .sigi{width:16px;height:16px}}
+/* 秘境卡：同一排各行对齐（subgrid），按钮贴底 */
+.shop.dgg{grid-template-columns:repeat(auto-fill,minmax(236px,1fr));row-gap:12px}
+.dgk{display:grid;grid-row:span 7;grid-template-rows:subgrid;row-gap:7px;align-content:start}
+.dgk .top .row{white-space:nowrap}.dgk .waves,.mpk .waves{display:grid;grid-template-columns:repeat(5,minmax(0,38px));gap:4px}.dgk .waves span,.mpk .waves span{width:auto;height:auto;aspect-ratio:1}
+.dgk>.vchips{flex-wrap:nowrap;align-self:start;margin:0;min-height:26px}.dgk>.vchips .vch{flex:0 0 auto}
+.dgls{display:flex;gap:5px;min-height:26px}.dgft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+/* 斩妖地点卡 */
+.mpks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:0 0 10px}
+.mpk{display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:inherit;cursor:pointer;min-width:0;max-width:300px}
+.mpk:hover{border-color:var(--jade)}.mpk.on{border-color:var(--jade);background:var(--sel);box-shadow:0 0 0 1px var(--jade) inset}
+.mph{display:flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap}.mph b{font-size:15px}.mph em{font-style:normal;font-size:11px;padding:0 7px;border-radius:999px;border:1px solid #2f6b4f;color:#8fe0b0}
+.mpk>small{color:var(--mut);font-size:12px;white-space:nowrap}.mpk .waves{grid-template-columns:repeat(4,minmax(0,36px))}.mpk .waves span{border-radius:8px;overflow:hidden}
+.mpb{display:block;margin-top:auto}.mpb>i{font-style:normal;font-size:11.5px;color:var(--mut)}.mpb .bar{display:block;margin-top:2px}
+@media(max-width:700px){.mpks{grid-template-columns:repeat(2,minmax(0,1fr))}.mpk{padding:8px 9px;gap:3px}.mpk .waves{grid-template-columns:repeat(4,minmax(0,28px))}.mpk .mph b{font-size:14px}.mpb{display:none}.mbtns{grid-template-columns:repeat(2,minmax(0,1fr))}.shop.dgg{grid-template-columns:1fr}}
+
+/* v0.117 灵兽卡：行行对齐（subgrid），喂养三等分、进化等分 */
+.shop.bsg{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.fig.bst{position:relative;display:grid;grid-row:span 8;grid-template-rows:subgrid;row-gap:8px;padding:12px;min-width:0}.bst>*{min-width:0}
+.bsh{display:flex;gap:10px;align-items:center}.bsh>div{min-width:0;flex:1}.bst .bsh .spr{width:52px;height:52px}
+.bst h3{font-size:16px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsb{display:flex;gap:4px;white-space:nowrap}.bsb .vch{display:inline-flex;align-items:center;gap:3px;font-size:12px;padding:0 6px}.bsb .ic,.bsb svg{width:14px;height:14px;flex:none}.bsb .el{padding:0 4px}.bsb .el{padding:0;border:0;background:none}.bsb .el>*{flex:none}.bsb .bad{color:#ff8a7a}
+.bsl{display:flex;align-items:center;gap:8px}.bsl small{white-space:nowrap;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;min-width:52px}.bsl .bar{flex:1;height:5px;margin:0}
+.bs2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bsv,.bsp{position:relative;display:flex;align-items:center;gap:6px;background:var(--pan2);border-radius:8px;padding:5px 8px 7px;overflow:hidden;font-variant-numeric:tabular-nums}.bsv{font-weight:600;font-size:14px;white-space:nowrap}
+.bsv svg{width:16px;height:16px;flex:none}.hpl{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--line)}.hpl u{display:block;height:100%;background:#e2483a}.hpl.g u{background:var(--gold)}
+.bsp{font-size:13px;min-height:34px}.bsp .ic,.bsp>svg{width:20px;height:20px;flex:none}.bsp span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bsp small{margin-left:6px;color:var(--mut);font-size:12px}.bsp b{margin-left:auto}
+.bsk{display:flex;gap:10px;font-size:13px;white-space:nowrap;overflow:hidden;min-height:20px}.bsk span{display:inline-flex;align-items:center;gap:4px}.bsk svg{width:16px;height:16px}.bsk .no{color:var(--mut)}
+.bst .sel,.bst>select{width:100%;max-width:none}
+.bsf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bse{display:grid;grid-auto-flow:column;grid-template-columns:auto;grid-auto-columns:minmax(0,1fr);gap:4px}.bse em{width:16px;line-height:1.4;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}.bse .btn.gold{background:var(--pan2);color:var(--hi);border:1px solid var(--gold)}
+.bsf .btn,.bse .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:5px 2px;font-size:12px;line-height:1.3;white-space:nowrap}.bsf .btn svg{width:22px;height:22px}.bse .btn svg{width:18px;height:18px}
+.bse .done{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px dashed var(--line);border-radius:10px;font-size:13px;color:var(--mut)}.bse .done svg{width:18px;height:18px}
+/* 灵田：空地与种着的一样三行 */
+.plt .top.emp{color:var(--mut)}.plt .sel{width:100%}.plt .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.plt .acts .btn{justify-content:center;text-align:center;padding-left:4px;padding-right:4px}
+/* 阵盘：等宽格子 */
+.rlm.cmp.zp{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.rlm.zp>.zrow{flex:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}.zp .zchip,.zp .zrow .chip{border-radius:10px;min-height:36px;padding:4px 10px;display:flex;align-items:center;gap:6px;min-width:0}.zp .chip span{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zp .chip small,.zp .zchip i{margin-left:auto;color:var(--mut)}.zp .zrow svg{width:20px;height:20px;flex:none;margin:0}.zp .zrow>.tool{grid-column:1/-1}
+@media(max-width:520px){.shop.bsg{grid-template-columns:1fr 1fr}.bst{padding:10px}.bst .bsh .spr{width:40px;height:40px}.bst h3{font-size:14px}.bsb .vch{font-size:11px;padding:0 4px}.bsv{font-size:13px;padding-left:6px;gap:4px}.bsf .btn,.bse .btn{font-size:11px}.bsl small{font-size:11px;min-width:46px}.rlm.zp>.zrow{grid-template-columns:1fr 1fr}.zp .zrow .chip{padding:4px 7px;font-size:12.5px;gap:5px}}
+.sel span svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px}
+.dgk .dgft>*{margin:0}.dgk .dgft>.btn,.dgk .dgft>.acts{flex:1 1 0;min-width:0}.dgk .dgft .btn{flex:1;justify-content:center;text-align:center}
