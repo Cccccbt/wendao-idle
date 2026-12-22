@@ -268,7 +268,7 @@ function guideSec(){const shown=k=>k==='opt'||k==='bank'||k==='gear'||k==='shop'
  let g='',rows='';for(const [k,n] of NAV){if(k==='#'||k==='!'){if(rows)g+=rows+'</div>';rows=k==='#'?`<div class="gsg"><h5>${n}</h5>`:`<div class="gsg"><h5>${n}</h5>`;continue}
   const nm=n||(SK[k]&&SK[k].n)||k,vis=shown(k);rows+=`<div class="gsr ${vis?'':'dim'}"><span class="gsn">${sysIcon(k)}${nm}</span><span class="gsw">${guideWhen(k)}</span><span class="gsd">${vis?`${SYSLINE[k]||''}<br><small>${SYSLINK[k]||''}</small>`:'到时自见'}</span></div>`}
  if(rows)g+=rows+'</div>';
- const lh=`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及火候层数、见闻录（妖兽、灵根异变、特殊体质、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
+ const lh=`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及火候层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
  const open=S.meta.gsOpen;return `<details class="fig gsec" data-gs="1" ${open?'open':''}><summary><b>修行指南</b><span class="tool"> · 想查才看；每个系统一句话、何时出现、和谁联动（上游 → 下游）</span></summary>${g}<h4>五行克制</h4><p>金克木、木克土、土克水、水克火、火克金。出手五行克制对方：伤害 +30%、法术更容易命中；被对方克制：伤害 -20%。妖兽卡片上的「弱点」就是克它的五行。</p><h4>煞气</h4><p>斩妖每只 +0.5%，首领 +5%；静坐吐纳每次 -1%。煞气分五档，到「杀意凌然」起会加重渡劫的心魔，冲霄时心魔 +50%。闭关修炼前先把煞气化到两成以下，能多得 5% 修为。筑基后可修「清心化煞」，把煞气化为修为。</p><h4>队列</h4>${QHELP}${lh}${tjLu()}</details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gs)S.meta.gsOpen=d.open},true);
 

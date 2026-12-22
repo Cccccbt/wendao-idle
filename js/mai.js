@@ -66,9 +66,9 @@ function maiBuild(){
   GROW.gc.slice(0,3).forEach((m,i)=>P('cui'+i,`第 ${i+1} 次淬骨`,[[m,GROW.n[i]],[GROW.yd[i],5]],'该门武技增强'));
   const jc=mSys('gw:jpc',{sys:'ti',n:'凝炼精魄',ic:['lotus','#c890ff']}),sc=mSys('gw:suic',{sys:'ti',n:'凝炼灵髓',ic:['lotus','#c890ff']});
   GROW.lc.forEach(m=>{maiE(mI(m),jc,GROW.jpCraft);maiE(mI(m),sc,GROW.suiCraft)});Object.values(JPOF).forEach(j=>maiE(jc,mI(j),1));Object.values(SUIOF).forEach(j=>maiE(sc,mI(j),1));
-  P('yinling','引灵',[[GROW.yinling.m,GROW.yinling.n],...Object.values(JPOF).map(j=>[j,GROW.yinling.jp])]);
-  P('yijin','易筋',[[GROW.yijin.m,GROW.yijin.n],['xisui',1]]);P('tongmai','通脉',[[GROW.tongmai.m,GROW.tongmai.n],[GROW.tongmai.by,1]]);
-  P('mut','灵根异变',Object.values(SUIOF).map(j=>[j,1]));P('tz','特殊体质',Object.keys(BOSSJP).concat(['tianmozun']).map(b=>['by_'+b,GROW.tzBy]).filter(x=>ITEMS[x[0]]));
+  P('yinling','添一系灵根',[[GROW.lc[1],GROW.yinling.n],...Object.values(JPOF).map(j=>[j,GROW.yinling.jp])]);
+  P('yijin','易筋',[[GROW.yijin.m,GROW.yijin.n],['xisui',1]]);P('tongmai','添一门根骨',[[GROW.gc[1],GROW.tongmai.n],[GROW.tmBy[0],1]]);
+  P('mut','灵根圆满',Object.values(SUIOF).map(j=>[j,1]),'本系招牌加强一档');P('tz','根骨圆满',MENS.map(m=>['by_'+TZREQ[GYTZ[m]][1],GROW.tzBy]).filter(x=>ITEMS[x[0]]),'本门招牌加强一档');
   P('hd','混沌灵根',[[GROW.hd.m,GROW.hd.n]]);P('dt','先天道体',[[GROW.dt.m,GROW.dt.n],[GROW.dt.by,GROW.dt.byn]])}
  /* 9. 祭炼、渡劫、洞府与宗门建造、对症、至宝 */
  {const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.5%'}),0);

@@ -108,6 +108,15 @@ const MIGS=[
  const M=S.meta=S.meta||{};if(!M.hg)M.hg={i:99,off:true,done:true}}],
 ['0.108.0',(S,note)=>{/* 各系统上手引导：已开放的系统记为已引导 */sgMigrate(S)}],
 ['0.110.0',(S,note)=>{/* 先尝后造：已达到发放时机的样品记为已发，不补发 */smpMigrate(S)}],
+['0.113.0',(S,note)=>{/* 规格 27 五系四门：身法招式转成功法（火候换成功法层数）；根骨「身法」门换成随机一门未通的；已有的异变灵根、特殊体质标旧，效果照旧（下一世不再带） */
+ if(S.v113)return;S.v113=1;const g=S.gw=S.gw||{jp:{},sui:0,awk:{},old:{mut:{},body:{}}};g.old=g.old||{mut:{},body:{}};g.old.mut=g.old.mut||{};g.old.body=g.old.body||{};
+ for(const e in (S.mut||{}))if(S.mut[e])g.old.mut[e]=1;[S.body,...(S.bodies||[])].forEach(x=>{if(x)g.old.body[x]=1});
+ const MAP={youshen:'sf_youshen',lingbo:'sf_lingbo',suodi:'suodi',huying:'sf_huying'},mv=[];S.gf=S.gf||[];S.gfm=S.gfm||{};S.shm=S.shm||{};
+ for(const id in MAP){if(!(S.spl||[]).includes(id))continue;const gid=MAP[id];if(!GFM[gid])continue;const x=S.shm[id]||0;let l=0;while(l<9&&x>=MOVEXP[l+1])l++;if(!S.gf.includes(gid))S.gf.push(gid);S.gfm[gid]=Math.max(S.gfm[gid]||0,LAYERXP[l]);{const sn=SPLM[id]?SPLM[id].n:id;mv.push(`${sn===GFM[gid].n?sn:sn+'→'+GFM[gid].n}（${l?['','一','二','三','四','五','六','七','八','九'][l]+'层':'未入门'}）`)}}
+ S.spl=(S.spl||[]).filter(id=>!MAP[id]);S.spells=(S.spells||[]).map(x=>MAP[x]?null:x);(S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=P.spells.map(x=>MAP[x]?null:x)});
+ if(mv.length)note('身法不再是招式，改为功法「身法 · 闪避」：'+mv.join('、')+'。');
+ if(Array.isArray(S.gu)&&S.gu.includes('身法')){const R=seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu113');const left=MENS.filter(m=>!S.gu.includes(m));S.gu=S.gu.filter(m=>m!=='身法');let pk=null;if(left.length){pk=left[Math.floor(R()*left.length)];S.gu.push(pk);S.guP=S.guP||{};if(S.guP['身法'])S.guP[pk]=Math.max(S.guP[pk]||0,S.guP['身法'])}if(S.guP)delete S.guP['身法'];note(pk?`根骨「身法」一门取消，换成「${pk}」（淬骨次数随之带过去）。`:'根骨「身法」一门取消。')}
+ if(S.fixTi==='身法')S.fixTi=null}],
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -116,6 +125,13 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.113.0',played,'五系四门：每系每门只留一个招牌（火灼烧、水冰封、木中毒、土护盾、金连击、拳崩解、掌破甲、腿倒地、剑剑意斩），旧的眩晕、雷击、暴击穿透等关键词并进威力；九条路重新拉平。',1],
+['0.113.0',o=>Object.keys(o.mut||{}).length>0,'异变灵根不再出现，培养线第三步改为「灵根圆满」。你已有的异变灵根保留原效果，标为旧，下一世不再带。',1],
+['0.113.0',o=>!!o.body||(o.bodies||[]).length>0,'特殊体质不再出现（百艺体质保留），根骨培养第三步改为「根骨圆满」。你已有的体质保留原效果，标为旧，下一世不再带。',1],
+['0.113.0',o=>Array.isArray(o.gu)&&o.gu.includes('身法'),'武修只剩拳掌腿剑四门，根骨里的「身法」换成一门随机的未通之门。',1],
+['0.113.0',played,'灵根、根骨从筑基起可以添系添门，价格随已有数量递增；混沌灵根改为五系提纯加三系圆满，先天道体改为四门淬骨加三门圆满。'],
+['0.113.0',o=>(o.root||[]).length===1,'单灵根不再有「渡劫雷威 -10%」（混沌灵根保留）：灵根多少不再分高下，同系法术加成人人一样。',1],
+['0.113.0',played,'碎冰只由水系法术触发，武技不再碎冰；腿法新增穿云腿（坊市）、连环腿（炼体 60 级）。'],
 ['0.112.0',played,'战斗精简：法武联动、五行相生与轮转、武技连携、一气呵成、战意八成加速、法武互给全部去掉；同系共鸣与同门专精合成「专精」；新增「体法合一」；三条路的数值已重新拉平。',1],
 ['0.112.0',o=>(o.bodies||[]).includes('wuxingti')||o.body==='wuxingti',"五行灵体的「五行轮转伤害 +50%」改为法术伤害再 +5%。",1],
 ['0.82.0',played,'野外战败不再空转：先疗伤 20 秒再接着打，同一只连败三次退回前一只。'],
