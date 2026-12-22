@@ -97,6 +97,10 @@ return h}
 function btCutscene(){const n=REALMS[S.bt].n;const d=document.createElement('div');d.className='btcut';d.innerHTML=`<div class="pillar" style="--c:${AURAC[Math.min(S.bt,4)]}"></div><div class="btn2">${n}</div><div class="sub">破境而入</div>`;document.body.appendChild(d);document.body.classList.add('btc');setTimeout(()=>{d.remove();document.body.classList.remove('btc')},RM.matches?1200:2800)}
 const GRC=[['#1f5550','#2f8f7a'],['#1f4658','#3a7a9a'],['#4a2626','#a0583a'],['#1c2046','#5a4ab0'],['#4a3a1a','#a07a20']];
 const ground=()=>{const g=GRC[Math.min(S.bt,4)];return `<rect y="176" width="640" height="44" fill="${g[0]}"/><path d="M0 176h640" stroke="${g[1]}" stroke-width="2"/>`};
+/* 战斗场景：全部出战灵兽与随行战傀站在你身后，多了分两排、缩小 */
+function partnerSvg(bs,ws){const all=bs.map(b=>[1,MONM[b.sp]]).concat(ws.map(p=>[0,p])).slice(0,10),n=all.length,sc=n<=2?.6:n<=5?.46:.38,per=n<=2?2:5;
+return all.map(([isB,o],i)=>{const r=Math.floor(i/per),c=i%per,x=-c*(n<=2?44:n<=5?30:24)-r*14,y=-r*(n<=5?16:12);
+return `<g transform="translate(${x} ${y})"><g transform="scale(${sc}) translate(-32 -60)">${isB?sprBody(o):`<g transform="translate(32 60) scale(2)">${MINI('#d9b34a')}<rect x="-8" y="-40" width="16" height="3" rx="1.5" fill="#d0303a"/></g>`}</g></g>`}).join('')}
 /* ---- 背景劳作：灵兽、傀儡在一旁干活 ---- */
 function workers(){const ws=[];const jobIc=p=>{const a=p.job&&ALLACT[p.job.id||p.job];return a&&SK[a.sk]?`<g transform="translate(-7 -62) scale(.6)">${icon(SK[a.sk].ic,SK[a.sk].c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g>`:''};
 S.beasts.filter(b=>b.role&&b.role.startsWith('work')).slice(0,2).forEach(b=>ws.push(`<g transform="scale(.5)">${sprBody(MONM[b.sp])}</g>`));
@@ -472,7 +476,7 @@ setA('portal','opacity',S.dgRun&&!m?(.6+.3*Math.sin(t*6)).toFixed(2):0);setA('po
 if(S.dgRun&&S.dgRun.i!==dgI){dgI=S.dgRun.i;if(!reduce){spawnText(320,40,`第 ${dgI+1} 关`,(DGBG[S.dgRun.id]||DGBG.luoxia)[2]);burst(440,130,(DGBG[S.dgRun.id]||DGBG.luoxia)[2],16)}const cp=st.querySelector('.cap');if(cp)cp.textContent=`正在 · ${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${dgI+1} 关`}
 for(let i=0;i<10;i++)setA('mote'+i,'cx',((i*67+t*(10+i*3))%660-10).toFixed(1)),setA('mote'+i,'cy',(40+((i*37+t*(6+i))%140)).toFixed(1));
 for(let i=0;i<26;i++)setA('cw'+i,'cy',(150+(i%3)*5-Math.abs(Math.sin(t*5+i))*3).toFixed(1));
-const fb=S.beasts.find(b=>b.role==='fight'&&b.inj<=S.time);if(fb!==C.shownB){C.shownB=fb;const g=document.getElementById('pb');if(g)g.innerHTML=fb?`<g transform="translate(-32 -64)">${sprBody(MONM[fb.sp])}</g>`:''}
+const fbs=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time),fws=S.pups.filter(p=>p.kind==='war'&&p.fight),fk=fbs.map(b=>b.u).join()+'|'+fws.map(p=>p.u).join();if(fk!==C.shownB){C.shownB=fk;const g=document.getElementById('pb');if(g)g.innerHTML=partnerSvg(fbs,fws)}
 const lunge=(at,dir)=>{const d=now-at;return d<320&&!reduce?Math.sin(Math.PI*d/320)*70*dir:0};
 setA('ph','transform',`translate(${200+lunge(C.pAt,1)} ${176+Math.sin(t*2)*1.5})`);setA('pw','transform',`translate(6 -40) rotate(${(-35+(now-C.pAt<320&&!reduce?Math.sin(Math.PI*(now-C.pAt)/320)*70:0)).toFixed(1)})`);
 setA('mh','transform',`translate(${440+lunge(C.mAt,-1)} ${176+Math.sin(t*2.4+1)*2})`);
