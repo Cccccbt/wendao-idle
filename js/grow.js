@@ -104,7 +104,7 @@ else o.push(`<h5 class="mh">先天道体</h5><p class="tool">已成：${TZB2.dao
 return o.join('')+'</div>'}
 
 /* 特殊体质列表（覆盖界面里的旧版） */
-function houHtml(){const own=S.bodies||[];const ids=Object.keys(HOUTZ).filter(id=>id!==S.body&&(TZBAIYI.includes(id)||(S.bodies||[]).includes(id))&&(!TIZHIM[id].demon||S.demon));
+function houHtml(){const own=S.bodies||[];const ids=Object.keys(HOUTZ).filter(id=>id!==S.body&&(TZBAIYI.includes(id)||(S.bodies||[]).includes(id)));
 const aff=ELS.map(e=>{const k=(S.st.elKills||{})[e]||0,t=elAffT(e),nx=ELAFF[t];return `<span class="zchip" style="--c:${ELC[e]}" title="${nx?`下一档：该系斩妖 ${nx}`:'已满'}"><span class="el" style="background:${ELC[e]};width:18px;height:18px;font-size:11px">${e}</span>+${t*4}%<small> ${fmt(k)}${nx?'/'+fmt(nx):''}</small></span>`}).join('');
 return `<h5 class="mh">百艺体质 · 运转一种（金丹起炼成）</h5><p class="tool">事迹做满 + 对应首领本源 ${GROW.tzBy} + 任一门已淬骨两次。前世炼成过的，事迹减半。炼成后永久保留，可随时换着运转。战斗类体质已改为根骨圆满，旧存档已有的照旧可运转。</p><div class="hzl">${ids.map(id=>{const t=TIZHIM[id],has=own.includes(id),on=S.body2===id;const p=houP(id),[mn]=TZREQ[id]||[''];
 if(has)return `<button class="hz ${on?'on':''}" data-body2="${on?'':id}"><span><b style="color:${t.c}">${t.n}</b>${on?' <i>运转中</i>':''}<small>${tzD(id)}</small></span><em>${on?'停下':'运转'}</em></button>`;

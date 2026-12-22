@@ -9,7 +9,6 @@ const EFFU={cult:'修为'};
 const effChong=k=>k!=='cult'&&L(k)<((S.meta.bestLv||{})[k]||0)?1+.1*((S.meta.perks||{}).chongxiu||0):1;
 /* 每次实得经验（按成功率取期望）：和 complete() → gainXp() 一致 */
 function effXpEach(a,w){const k=a.sk,W=w?.5:1,mul=xpMul(k)*effChong(k);
- if(a.blood||a.huasha)return shaXp(a)*W*mul;
  const base=a.xp*W*(1+dfE(a).xp)*mul;if(k!=='alch'||!a.out)return base;const s=1-burnP(a);return s*base+(1-s)*1*mul}
 function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Math.max(.01,spd),nH=3600/d;
  const succ=k==='alch'&&a.out?1-burnP(a):1,xpE=effXpEach(a,w);

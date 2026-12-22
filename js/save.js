@@ -59,12 +59,77 @@ function sgMigrate(S){const M=S.meta=S.meta||{};if(M.sg)return;const bt=S.bt||0,
 function smpMigrate(S){const M=S.meta.smp=S.meta.smp||{},k=S.kills||{},bt=S.bt||0,lv=lvl((S.xp||{}).cult||0,XPD);/* 迁移到 0.116.4 之前调用，用原始曲线 */
  if((S.meta.lives||1)>1){['yy1','fu','yy2','hufa','lf3','jx','jp','kui','dz'].forEach(x=>M[x]=1);return}
  if(k.huwang||lv>=12)M.yy1=1;if(bt>=1)M.fu=1;if(k.gujiang){M.yy2=1;M.jp=1}if(bt>=2){M.hufa=1;M.lf3=1}if(k.yanlong)M.jx=1;if(bt>=3)M.kui=1;if(bt>=4||(S.meta.codex&&S.meta.codex.mons||{}).yinhun)M.dz=1}
+/* v0.124 规格 28 去除魔道：老存档改回正道并逐项折算。物品、招式、动作在数据表里都已删掉，这里自带一份名字和原价。
+   排在迁移链最前面跑：后面的步骤会去查法宝、招式、功法的数据表，要先把已删掉的东西换走。S.sha、S.karma、g.xl、S.xc、S.wh 等字段保留不读 */
+const V28={it:{xueshadan:['血煞丹',400],gaiming:['改命丹',1500],xuedan:['血丹',40],huaxuedan:['化血丹',900],z_xue:['血煞阵盘',200],mj_xueshen:['《血神子》玉简',500],mj_baigu:['《白骨爪》玉简',625],mj_xueying:['《血影刀》玉简',500]},
+ sp:{xueshen:['血神子','火',2000],baigu:['白骨爪','掌',2500],xueying:['血影刀','剑',2000]},
+ gf:{xuehejing:'血河经',xuesha:'血煞诀',xueying:'血影遁'},bs:{shixue:'噬血式',xuemo:'血魔式'},
+ act:['x7','x9','t6','fa6','n5','a16','f15','z10','k9'],ach:{demon:'堕入魔道',wh5:'万魂归一',xl5:'血炼五重'},ch:{zheng:['正道轮回',{bt:.02,red:.01}],mo:['魔道轮回',{steal:.01,dmg:.02}]},
+ trunk:{火:'huoqiu',水:'bingzhui',木:'tengfu',土:'luoshi',金:'gengjin',拳:'bengquan',掌:'kaishan',腿:'saotang',剑:'liuyun'}};
+function mig28(S,note){if(S.v28)return;const M=S.meta,V=V28,got=[],was=!!S.demon,bank=S.bank=S.bank||{},st=S.st=S.st||{},LOG=S.v28={demon:was?1:0,dx:0,gold:0};
+ const dx=(n,t)=>{M.daoxin=(M.daoxin||0)+n;LOG.dx+=n;got.push(`${t}：道心 +${n}`)},gold=(n,t)=>{n=Math.round(n);if(!(n>0))return;S.gold=(S.gold||0)+n;LOG.gold+=n;got.push(`${t}：灵石 +${n.toLocaleString('en-US')}`)};
+ /* 主修哪一路：招式栏里最多的那一系或那一门；没有就看学过的 */
+ const pOf=id=>{const x=SPLM[id];return x&&!x.gone?(x.k==='wu'?x.men:x.el):null},main=l=>{const c={};(l||[]).forEach(id=>{const p=pOf(id);if(V.trunk[p])c[p]=(c[p]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]};
+ const rmSp=(S.spl||[]).filter(id=>V.sp[id]),path=main(S.spells)||(rmSp.length?V.sp[rmSp[0]][1]:null)||main(S.spl)||'剑';
+ /* 入魔 → 正道；宗门：血河宗照旧，其余恢复为无宗门，被逐出的记录一并清掉 */
+ if(was){S.demon=false;const c=S.sect=S.sect||{};if(!c.own&&c.id!=='xh')Object.assign(c,{id:null,rank:0,contrib:0,ctotal:0,master:null,faction:0,q:[],ex:[],cd:0,left:false});else if(c.id==='xh')c.ex=(c.ex||[]).filter(x=>x!=='xh')}
+ /* 功法：每部道心 +5 */
+ {const L=(S.gf||[]).filter(x=>V.gf[x]);S.gf=(S.gf||[]).filter(x=>!V.gf[x]);for(const k in V.gf)if(S.gfm)delete S.gfm[k];
+  for(const o of [S.gfe,...(S.presets||[]).map(P=>P&&P.gfe)])if(isObj(o))for(const k in o)if(Array.isArray(o[k]))o[k]=o[k].map(x=>V.gf[x]?null:x);
+  if(L.length)dx(5*L.length,`移除功法${L.map(x=>`《${V.gf[x]}》`).join('')}`)}
+ /* 招式：每招折灵石，空出来的位置补本路的招（熟稔层数带过去） */
+ if(rmSp.length){S.spl=S.spl.filter(x=>!V.sp[x]);S.shm=S.shm||{};S.spells=S.spells||[];const fill={};
+  rmSp.forEach(id=>{const at=S.spells.indexOf(id);if(at<0)return;const left=S.spl.filter(x=>pOf(x)===path&&SPLM[x].dmg>0&&!S.spells.includes(x)).sort((a,b)=>SPLM[b].dmg-SPLM[a].dmg);let n=left[0];
+   if(!n&&!S.spells.includes(V.trunk[path]))n=V.trunk[path];if(!n)n=S.spl.filter(x=>SPLM[x]&&!SPLM[x].gone&&SPLM[x].dmg>0&&!S.spells.includes(x)).sort((a,b)=>SPLM[b].dmg-SPLM[a].dmg)[0]||null;
+   if(n){if(!S.spl.includes(n))S.spl.push(n);S.shm[n]=Math.max(S.shm[n]||0,S.shm[id]||0);fill[id]=n}S.spells[at]=n||null});
+  (S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=P.spells.map(x=>V.sp[x]?(fill[x]&&!P.spells.includes(fill[x])?fill[x]:null):x)});
+  gold(rmSp.reduce((a,x)=>a+V.sp[x][2],0),`移除招式${rmSp.map(x=>`「${V.sp[x][0]}」`).join('')}`);const f=Object.values(fill);if(f.length)got.push(`空出的招式栏补上${f.map(x=>`「${SPLM[x].n}」`).join('')}，熟稔带过去`);rmSp.forEach(x=>delete S.shm[x])}
+ /* 基础战法 */
+ {const L=(S.bsl||[]).filter(x=>V.bs[x]);if(L.length)S.bsl=S.bsl.filter(x=>!V.bs[x]);const fix=o=>{if(o)for(const k of ['bs','bs2'])if(V.bs[o[k]])o[k]=k==='bs'?'pugong':null};fix(S);(S.presets||[]).forEach(fix);if(L.length)got.push(`${L.map(x=>`「${V.bs[x]}」`).join('')}移除，改用普通攻击`)}
+ /* 法宝：血炼每重折一层祭炼，超过十层的折灵石；噬魂幡、万魂幡换成同阶极品本路兵器胚子 */
+ {const wn=(S.wh||{}).n||0;let xl=0,over=0;(S.gear||[]).forEach(g=>{if(g.b==='hunfan'){const t=Math.min(6,Math.max(3,g.t||3,wn>=6000?Math.min(5,(S.bt||0)+1):0));g.b=BLKID('weapon',t,path);g.q=3;g.af=g.af||[];delete g.t;delete g.fm;got.push(`${wn>=6000?'万魂幡':'噬魂幡'}换成极品「${GEAR[g.b].n}」`)}
+   if(g.xl>0&&!g.x28){g.x28=1;const j=g.jx||0,n=Math.max(0,Math.min(g.xl,10-j)),t=Math.min(6,g.t||(GEAR[g.b]||{}).tier||1);g.jx=j+n;xl+=n;over+=(g.xl-n)*JXBASE[t]*1.6**9}});
+  if(xl)got.push(`法宝血炼折成祭炼，共 ${xl} 层`);gold(over,'超过十层的祭炼')}
+ /* 血池：每层退妖血 200，没满一层的原数退 */
+ {const z=S.xc;if(z&&((z.L||0)>0||(z.x||0)>0)){const n=(z.L||0)*200+(z.x||0);bank.yaoxue=(bank.yaoxue||0)+n;got.push(`血池 ${z.L||0} 层退还妖血 ×${n}`)}}
+ /* 物品、已布的阵盘：按卖价折灵石 */
+ {let v=0;const L=[];for(const k in V.it)if(bank[k]!==undefined){if(bank[k]>0){v+=bank[k]*V.it[k][1];L.push(`${V.it[k][0]} ×${bank[k]}`)}delete bank[k]}
+  const zc=(S.zc||[]).filter(z=>z&&z.id==='z_xue');if(zc.length){S.zc=S.zc.filter(z=>z.id!=='z_xue');v+=V.it.z_xue[1]*zc.length;L.push('已布的血煞阵')}gold(v,L.join('、'));
+  if(S.buffs&&S.buffs.huaxue){S.buffs.chihe=S.buffs.huaxue;delete S.buffs.huaxue}
+  const food=(bank.peiyuan||0)>0?'peiyuan':'huichun';if(S.food==='xuedan')S.food=food;(S.presets||[]).forEach(P=>{if(P&&P.food==='xuedan')P.food=food})}
+ /* 体质、疆域 */
+ {const g=S.gw||{},has=S.body==='xuemoti'||(S.bodies||[]).includes('xuemoti');if(S.body==='xuemoti')S.body=null;if(S.body2==='xuemoti')S.body2=null;if(S.bodies)S.bodies=S.bodies.filter(x=>x!=='xuemoti');if(M.bodyHad)M.bodyHad=M.bodyHad.filter(x=>x!=='xuemoti');for(const o of [(g.old||{}).body,g.tzN])if(o)delete o.xuemoti;
+  if(has){const gu=(S.gu||[]).filter(m=>MENS.includes(m)),m=gu.includes(path)?path:gu[0];S.guP=S.guP||{};if(m&&(S.guP[m]||0)<3){S.guP[m]=(S.guP[m]||0)+1;got.push(`血魔体换成${m}门淬骨一次（${S.guP[m]}/3）`)}else dx(10,'血魔体（各门淬骨已满）')}
+  const t=M.town;if(t&&t.site==='you'){t.site='qing';got.push('疆域「幽冥深渊」换成「青山福地」')}}
+ /* 跨世 */
+ if(M.mo)dx(20,'曾以魔修之身修到元婴');
+ if((was&&((M.lives||1)>1||(S.lhSet&&!S.lhSet.pur))))dx(20,'魔种');
+ if(S.ident==='mo'||(M.ids||{}).mo){if(S.ident==='mo')S.ident=null;if(M.ids)delete M.ids.mo;dx(20,'转世身份「魔尊转世」')}
+ {const O=M.old28||{ach:[],b:{}},addB=(b,k=1)=>{for(const x in b)O.b[x]=+((O.b[x]||0)+b[x]*k).toFixed(4)};
+  for(const k in V.ach)if((M.ach||{})[k]){O.ach.push(V.ach[k]);delete M.ach[k]}
+  for(const k in V.ch)if((M.chal||{})[k]){O.ach.push(V.ch[k][0]);addB(V.ch[k][1]);delete M.chal[k]}
+  if(O.ach.length){M.old28=O;got.push(`已得的${O.ach.map(x=>`「${x}」`).join('')}保留，标为旧`)}}
+ /* 本世的小加成：血盾扛劫、心魔现形 */
+ {const n=(S.tg||{}).xue||0,e=S.evb;if(n){S.evb=S.evb||{};S.evb.steal=(S.evb.steal||0)+.02*n;S.evb.dmg=(S.evb.dmg||0)+.03*n;delete S.tg.xue}if(e&&e.sha){e.xp_shen=(e.xp_shen||0)+Math.max(0,-e.sha)*.3;delete e.sha}}
+ /* 见闻录：删掉的条目不再计数；化血丹记到赤河丹名下 */
+ {const c=M.codex||{};I=c.items;if(I){if(I.huaxuedan)I.chihedan=I.huaxuedan;for(const k in V.it)delete I[k];delete I.g_hunfan}
+  for(const [o,t] of [['gf',V.gf],['bs',V.bs],['hz',{xuemoti:1}]])if(c[o])for(const k in t)delete c[o][k]}
+ /* 正在做的、排队的、差遣的、坊市里挂着的 */
+ {const bad=id=>V.act.includes(id),A=S.act;if(A&&A.sk!=='combat'&&bad(A.id)){S.act=S.shaRet&&MONM[S.shaRet]?{sk:'combat',id:S.shaRet}:{sk:'cult',id:'x1'};S.prog=0}
+  for(const k of ['queue','pend'])if(Array.isArray(S[k]))S[k]=S[k].filter(q=>!(q&&bad(q.id)));if(S.goal&&bad(S.goal.id))S.goal=null;if(S.qBack&&bad(S.qBack.id))S.qBack=null;if(S.track)S.track=S.track.filter(x=>!bad(x));
+  (S.pups||[]).forEach(p=>{if(p&&bad(p.job)){p.job=null;p.prog=0}});if(S.orders)S.orders=S.orders.filter(o=>o&&!V.it[o.id]);
+  if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&V.it[q.id])q.id='huichun'});
+  const m=S.mk;if(m){for(const k of ['sell','buy','stock'])if(m[k])for(const i in V.it)delete m[k][i];if(m.tre)m.tre=m.tre.filter(t=>!(V.it[t.id]||t.b==='hunfan'));if(m.ord)m.ord=m.ord.filter(o=>!(o.items||[]).some(x=>V.it[x[0]]));
+   if(m.auc&&m.auc.lots)m.auc.lots=m.auc.lots.filter(L=>{if(!(V.it[L.id]||L.b==='hunfan'))return true;if(!L.done&&L.my)S.gold+=L.my;return false})}
+  const t=M.town;if(t&&t.dz)t.dz.forEach(d=>{if(V.gf[d.gf])d.gf=null})}
+ /* 测灵碑的旧道号 */
+ {const a='魔道独尊',b='唯我独尊';if(M.tj&&M.tj[a]){M.tj[b]=M.tj[b]||M.tj[a];delete M.tj[a]}if(S.mi)for(const k of ['r','g'])if(S.mi[k]===a)S.mi[k]=b}
+ LOG.got=got;if(was||got.length)note(`魔道取消${was?'，你已重归正道'+(S.sect&&S.sect.own?'':S.sect&&S.sect.id==='xh'?'，仍是血河宗门人':'，可以重新拜入任何宗门'):''}。${got.length?'这份存档得到的折算（魔修原有的额外加成随魔道取消）：<ul style="list-style:none">'+got.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}`)}
 const MIGS=[
-['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、煞气改绝对值、宗门 id */
- if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;if(S.demon||S.meta.mo)S.st.mo=1}}
- /* 煞气改绝对值（v0.66 以前）：原来的换算写在 SHAMAX 定义之前，读档时一直报错被吞掉、从没生效过，之后的版本都把 sha 当绝对值用了；这里只补标记，不再换算 */
- if(S.shaV2==null)S.shaV2=1;
- if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.demon&&!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}
+['0.124.0',mig28],
+['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
+ if(S.st&&S.st.chalV==null){S.st.chalV=1;if((S.time||0)>600){S.st.pill=1;S.st.faUse=1;if(S.sect&&(S.sect.id||(S.sect.ex||[]).length))S.st.joined=1;}}
+ if(S.sect&&S.sect.id===undefined){S.sect.ex=[];S.sect.cd=0;S.sect.id=(!S.sect.left&&(S.sect.rank>=1||S.sect.ctotal>0||S.sect.master))?'ql':null;if(S.sect.master&&!['dan','jian','zhen'].includes(S.sect.master))S.sect.master=null}
  /* 「踏遍秘境」成就复核不补跑：迁移只补不拿，已得的成就、名号、奖励一律保留；今后新达成按 checkAch 里的正确条件判定 */}],
 ['0.90.0',(S,note)=>{/* 劫档：已突破的境界按第一档补记；旧品阶加成作废，按原品阶一次性补道心（本境界里从低到高每高一级 5 点） */
  if(S.jieV!=null)return;S.jieV=1;S.jie={};const bt=S.bt||0,G=S.grade||{};for(let i=0;i<Math.min(4,bt);i++)S.jie[i]=0;let c=0;const rows=[];for(const b of [1,2,3])if(b<=bt&&G[b]>0&&GRADE_OLD[b]){c+=G[b]*5;rows.push([GRADE_OLD[b][G[b]]||'',G[b]*5])}S.jieMig={c,rows,bt,paid:0,shown:1};
@@ -90,7 +155,7 @@ const MIGS=[
  for(const k of ['cult','ti','fa','shen','combat','dg','yw','herb','wood','mine','farm','alch','forge','fu','zhen','kui','yushou','sect','dong','gf','zs','dao','life','bank','gear','shop','ledger','ach','codex','opt']){
   const vis=k==='yw'?MAPS.some(mp=>((S.kills||{})[mp.boss]||0)>0):(!GATE[k]||bt>=GATE[k]||(k==='sect'&&!!M.town))&&!(SK[k]&&SK[k].req&&bt<SK[k].req);
   if(vis&&(!allow||allow.has(k))){M.seen[k]=1;M.help[k]=1}}
- if(!midG||(g.i||0)>=1){M.lit.ke=M.lit.def=M.lit.burn=M.lit.sha=1}
+ if(!midG||(g.i||0)>=1){M.lit.ke=M.lit.def=M.lit.burn=1}
  M.guide={i:99,off:true,done:true}}],
 ['0.101.0',(S,note)=>{/* 灵根根骨密令：本世道号正好是密令的，补记进天机录和本世的「由哪条密令定下」，不补发任何东西；仍带着定向灵根的，退 120 道心（只补不拿） */
  const M=S.meta=S.meta||{};if(M.tjV!=null)return;M.tjV=1;
@@ -126,7 +191,7 @@ const MIGS=[
  note(`兵器分成九种，每一路一种。按你的主修「${p}」补发一件${QN[q]}「${GEAR[id].n}」${jx?`（祭炼 ${jx} 层照搬）`:''}，已经换上${w?`，原来的「${GEAR[w.b].n}」留在法宝囊里`:''}。`)}],
 ['0.115.0',(S,note)=>{/* 规格 25B：老存档里的高级兵器按当时主修成形一次（剑修不变）；老 19 件保留、标旧 */
  if(S.v115)return;S.v115=1;const c={};(S.spells||[]).forEach(id=>{const x=SPLM[id];if(!x)return;const p=x.k==='wu'?x.men:x.el;if(P9.includes(p))c[p]=(c[p]||0)+1});const p=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'剑';
- const ns=[];(S.gear||[]).forEach(g=>{const G=GEAR[g.b];if(!G||g.fm||G.slot!=='weapon'||G.demon||G.sect||G.rw===2||G.wt||!(G.fx||G.yb||G.nr||G.rw||G.arch))return;g.fm=p;if(p!=='剑')ns.push(`「${G.n}」→「${fmName(G.n,p)}」`)});
+ const ns=[];(S.gear||[]).forEach(g=>{const G=GEAR[g.b];if(!G||g.fm||G.slot!=='weapon'||G.sect||G.rw===2||G.wt||!(G.fx||G.yb||G.nr||G.rw||G.arch))return;g.fm=p;if(p!=='剑')ns.push(`「${G.n}」→「${fmName(G.n,p)}」`)});
  if(ns.length)note(`高级兵器随主修「${p}」成形：${ns.join('、')}。成形后不再改变。`);
  if((S.gear||[]).some(g=>GEAR[g.b]&&GEAR[g.b].old))note('老的十九件流派法宝不再能炼制，已有的保留，名字旁标「旧」，独门效果换成了通用效果。')}],
 ['0.116.4',(S,note)=>{/* 升级门槛换曲线（见 data.js 的 XPT、XPC）：等级和本级进度不变，经验数换算过去 */
@@ -146,6 +211,9 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.124.0',played,'煞气和善缘恶业取消：斩妖不再涨煞气，没有档位、没有加成也没有惩罚；修为 +5%、灵力恢复 +10%（原来煞气清零时才有）人人常驻；心魔劫只看道心。「清心化煞」取消，筑基起斩妖直接长修为和神识，每只给的和原来攒煞气再化掉的一样多。',1],
+['0.124.0',played,'奇遇只留各自的实际奖励；道果「广结善缘」改为一世交付散修联盟收购单 30 张，「杀伐果断」改为一世斩妖 5,000 只，「道心坚定」「两世同修」「逆天而行」换了条件，已得的保留。'],
+['0.124.0',()=>true,'血河宗成了普通的掌法宗门，人人可拜；强夺别宗传承只剩记仇和山门关闭。'],
 ['0.118.0',o=>(o.beasts||[]).some(b=>b.br),'灵兽进化不再选雷、冰、火这些形态，名字前面的字去掉了。你的灵兽以前靠形态得来的特技和攻击都保留，数值没变；见闻录里收集过的形态按数量折成了阶位。',1],
 ['0.118.0',o=>(o.beasts||[]).length>0,'灵兽进化只用兽丹，不再用雷击木、寒晶这些材料；每升一阶样子都会变。'],
 ['0.116.4',()=>true,'修为和经验的门槛换算了一遍：同一个动作的收获不再随等级、境界变少，每级要花的时间不变；你的等级和进度保留，数字会和以前不同。'],
@@ -174,7 +242,6 @@ const MIGNOTE=[
 ['0.88.0',o=>Object.values(o.rootP||{}).some(v=>v>0),'灵根提纯每次改为该系法术 +5%（原 +10%），已提纯的次数保留。',1],
 ['0.88.0',o=>(o.bank.xisui||0)>0,'洗髓丹不再重测灵根，改作易筋（换一门根骨）的材料。',1],
 ['0.89.0',o=>(o.gf||[]).length>0,'功法不再需要运转，学会即永久生效，熟练随斩妖、修炼、技艺自动增长，同类加成有上限。',1],
-['0.89.0',o=>!!o.demon,'入魔后自带吞噬、吸血和煞气伤害，不再依赖血河经。',1],
 ['0.91.0',o=>(o.gear||[]).some(g=>(g.jx||0)>0),'祭炼按法宝阶位重新定价，已祭炼的层数不退不补。'],
 ['0.91.0',o=>Object.values((o.dong||{}).b||{}).some(v=>v>0),'洞府建筑的灵石造价 ×3，已建好的不补收。'],
 ['0.92.0',o=>MON.some(m=>m.boss&&(o.kills||{})[m.id]>0),'每张地图新增一只妖王，本图首领本世斩满 10 次后开启。'],
@@ -196,7 +263,7 @@ const MIGNOTE=[
 ['0.100.0',()=>true,'新手引导和各境界的道途清单改为左栏光点、悬停说明和玉简里的「修行指南」；没有「下一步」提示了。'],
 ['0.101.0',()=>true,'测灵碑道号新增一批天机密令（整句道号一致才生效，每世可用、免费，只定灵根的系和根骨的门）；根骨由密令定下后不能重验；玉简修行指南末尾新增「天机录」。',0],
 ['0.106.0',o=>(o.pups||[]).some(p=>p&&['labor','craft','yy','avatar'].includes(p.kind)),'帮手一类事只归一种：弟子做 40 级以下采集和令符，劳作傀只采集，工匠傀只加工（配方等级到傀的阶位上限，须你亲手做成过），元婴分身只修炼体、炼法、神识且不超过本体修炼等级，身外化身替你斩妖、重复打秘境（半速、不得经验，合计收益不超过本体）。'],
-['0.99.0',()=>true,'人界圆满的「全部功法」不含魔道功法（按 58 部算）；净化魔种的 20 道心改为选定时即刻入账；坊市常驻货补齐破境丹用料（梧桐木、雷击木、灵晶）。'],
+['0.99.0',()=>true,'坊市常驻货补齐破境丹用料（梧桐木、雷击木、灵晶）。'],
 ['0.113.3',()=>true,'「火候」改叫「熟稔」（动作、功法、招式、战法都一样，数值不变）；丹方的第二档改叫「上手」。'],
 ['0.111.1',()=>true,'一些叫法改了：熟练度→火候、精通池→灵感、技能→技艺、图鉴→见闻录、任务→差事、称号→名号、首通→首破、空闲/派工/代工→待命/差遣/代劳。数值规则不变。'],
 ['0.111.0',()=>true,'动作和物品的悬停多了「效率」（每小时次数、经验、火候，剩余可做几次）；炼丹新增延寿丹丹方（30 级）。'],
@@ -205,6 +272,7 @@ const MIGNOTE=[
 
 /* ---------- 每次读档都做的整理（补缺省字段、修不变量），可重复执行 ---------- */
 function normalize(S){
+ S.bsl=S.bsl||['pugong'];
  {const M=S.meta;M.jieMax=M.jieMax||{};for(const i in (S.jie||{}))if(S.jie[i]!=null)M.jieMax[i]=Math.max(M.jieMax[i]??-1,S.jie[i]);for(const i in (M.jie3||{}))M.jieMax[i]=2}
  if(S.dead&&!((S.bt||0)>=4&&S.jie&&S.jie[4]!=null))S.dead=false;
  /* v0.98.1 本世已结算（S.lhSet）就停在转世准备，不能回到这一世接着玩 */
