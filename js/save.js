@@ -128,7 +128,7 @@ function mig28(S,note){if(S.v28)return;const M=S.meta,V=V28,got=[],was=!!S.demon
 /* v0.126 弹窗奇遇取消：每件已遇过的补 3 道心；它们留下的本世小加成（S.evb）每 1% 折 2 道心。S.ev、S.evb 留在档里不再读。要排在 mig28 之后（那一步还会往 S.evb 里折算） */
 const EVN={burnRed:'炸炉减免',trib:'天劫减伤',xp_shen:'神识经验',dmg:'伤害',steal:'吸血'};
 function mig29(S,note){if(S.v29)return;const n=Object.keys((S.ev||{}).done||{}).length,e=S.evb||{},ks=Object.keys(e).filter(k=>e[k]>0),b=ks.reduce((a,k)=>a+Math.round(e[k]*200),0),dx=n*3+b;S.v29={n,b};
- if(!dx)return;S.meta.daoxin=(S.meta.daoxin||0)+dx;note(`弹窗奇遇取消，折成道心 +${dx}：${[n?`遇过 ${n} 件，+${n*3}`:'',b?`留下的本世加成（${ks.map(k=>`${EVN[k]||k} +${+(e[k]*100).toFixed(1)}%`).join('、')}），+${b}`:''].filter(Boolean).join('；')}。已经拿到的功法、灵兽、法宝都保留。`)}
+ if(!dx)return;S.meta.daoxin=(S.meta.daoxin||0)+dx;note(`弹窗奇遇取消，折成道心 +${dx}：${[n?`遇过 ${n} 件，+${n*3}`:'',b?`留下的本世加成（${ks.map(k=>`${EVN[k]||k} +${pct(e[k])}`).join('、')}），+${b}`:''].filter(Boolean).join('；')}。已经拿到的功法、灵兽、法宝都保留。`)}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */

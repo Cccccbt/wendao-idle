@@ -12,6 +12,6 @@ const eq=(x,y)=>Math.abs(x-y)<1e-9;
 ck('没练过：约 30%',Math.abs(r.b0-.3)<.005,r);ck('熟稔 10 级：×0.85',eq(r.b10,r.b0*.85),r);ck('熟稔 30 级：×0.55，再多不变',eq(r.b30,r.b0*.55)&&eq(r.b99,r.b30),r);
 ck('来源列出熟稔且乘得回实际值',r.has&&Math.abs(r.chain)<1e-9,r);ck('实炼 4000 炉约 16.5%',Math.abs(r.real-.165)<.025,r);ck('等级高出 15 级仍不炸',r.max===0,r);
 const el=p.locator('#view .rate[data-tipk="st:ab:a2"]');await el.scrollIntoViewIfNeeded();await p.waitForTimeout(500);await el.hover();await p.waitForTimeout(600);
-ck('悬停成功率写到熟稔',await p.evaluate(()=>[...document.querySelectorAll('body *')].some(e=>e.children.length===0&&/每级少 1\.5%/.test(e.textContent)&&e.getBoundingClientRect().width>0)));
+ck('悬停成功率写到熟稔',await p.evaluate(()=>[...document.querySelectorAll('body *')].some(e=>e.children.length===0&&/每级少 1\.50%/.test(e.textContent)&&e.getBoundingClientRect().width>0)));
 if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'炼丹熟稔-1600.png'});
 ck('无报错',!er.length,er);await b.close();console.log(bad?'有失败':'全部通过');process.exit(bad?1:0)})();
