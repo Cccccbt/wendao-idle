@@ -2,6 +2,8 @@
    画布 32×32，兵器竖着画再转 45 度。GA 是固定造型的件；GB 是能随主修成形的兵器：
    sw 是剑形（本体）的画法，em 是这件的标志，成形为另外八种时由 GF9 用它的配色和标志画出。
    新增高级法宝时在这里补一条，漏了会退回部位轮廓（tests/gearart.test.js 会报）。 */
+/* 两色相混：t=0 是 a，t=1 是 b */
+const hexMix=(a,b,t)=>{const v=h=>{h=h.slice(1);if(h.length<6)h=[...h.slice(0,3)].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))},x=v(a),y=v(b);return '#'+x.map((n,i)=>Math.round(n+(y[i]-n)*t).toString(16).padStart(2,'0')).join('')};
 const gearArt=(()=>{
 const gaP=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
 const gaL=(d,c,w=1.4,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
@@ -153,5 +155,9 @@ const GF9={
 const RWC=['#f2c23a','#8a1f1a','#fff0b0','#e8402a'],rwEm=()=>gaC(0,0,5.6,'#8a1f1a')+gaL('M0-3.8Q0 1-4 3.8M-.2-1Q1 2 4 3.8','#ffe9a0',2)+gaP('M-3.6-5l1.6 1L0-7.4 2-4l1.6-1v2.2h-7.2z','#ffe27a');
 const rwSw=()=>gaP('M16-6l4.4 6-1 3V22h-6.8V3l-1-3z','#fff0b0')+gaP('M16-6l4.4 6-1 3V22H16z','#f2b62a',NS)+gaP('M16 1l1.6 3v15h-3.2V4z','#c0301a')+gaL('M16 5v13','#ffe27a',.9)+gaP('M16 26q-3-3-8-1.4Q4 24 4.4 18.6q2 2.4 4 2.2-.6-1.6 0-3 2.6 3.6 7.6 3.8 5-.2 7.6-3.8.6 1.4 0 3 2 .2 4-2.2Q28 24 24 24.6 19 23 16 26z','#f2c23a')+gaC(16,22.8,1.8,'#e8402a')+gaP('M14.4 25.4h3.2v6h-3.2z','#8a1f1a')+gaC(16,33,2.1,'#f2c23a');
 /* 某件高级法宝的图形（p 是兵器成形的那一路）；没画过的返回空，由调用处退回部位轮廓 */
-return (b,p)=>{if(GA[b])return GA[b]();if(b==='rw_renwang')return p&&GF9[p]?GF9[p](RWC,rwEm()):gaSw(rwSw());const w=GB[b];if(!w)return '';return p&&GF9[p]?GF9[p](w.c,w.em()):gaSw(w.sw())};
+const F=(b,p)=>{if(GA[b])return GA[b]();if(b==='rw_renwang')return p&&GF9[p]?GF9[p](RWC,rwEm()):gaSw(rwSw());const w=GB[b];if(!w)return '';return p&&GF9[p]?GF9[p](w.c,w.em()):gaSw(w.sw())};
+/* 场景里手持的兵器（stage.js heldArt）：upright 是竖着的剑身，plain 给普通兵器按本色画同样的器形 */
+F.upright=b=>b==='rw_renwang'?rwSw():GB[b]?GB[b].sw():'';
+F.plain=(p,c)=>GF9[p]?GF9[p]([c,hexMix(c,'#101820',.5),hexMix(c,'#ffffff',.55),'#f2d36b'],gaC(0,0,3.4,'#fff6e0')+gaC(0,0,1.9,c,NS)):'';
+return F;
 })();

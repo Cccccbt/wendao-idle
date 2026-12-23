@@ -78,7 +78,7 @@ const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.too
 const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
-const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
+const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}" data-mai="g:${b}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
 /* 剩余可做次数写进熟稔那一行（不另起一行，卡片高度不跳） */
 const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
@@ -92,7 +92,7 @@ const tp=`data-tipk="act:${a.id}"`;
 const QB=`<button class="qbtn" data-goal="${a.id}" aria-label="设目标或加入队列"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 7v4l3 2M8 2h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>`;
 if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk">${body}</div>${maiActSeen(a)?maiBtn(a.id):''}</div>`;
 const MB=maiBtn(a.id);
-return `<div class="cardw" ${tp} data-aid="${a.id}"><button class="card ${on?'on':''} ${short?'sh':''}" data-start="${a.id}" ${short&&!on?'disabled':''}>${body}</button>${QB}${MB}</div>`}
+return `<div class="cardw" ${tp} data-aid="${a.id}"><button class="card ${on?'on':''} ${short?'sh':''}" data-start="${a.id}" ${short&&!on?'aria-disabled="true"':''}>${body}</button>${QB}${MB}</div>`}
 
 const hiOpen={};
 function vSkill(k){
@@ -109,7 +109,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
 document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;e.preventDefault();if(e.target.closest('.maib')||(matchMedia('(hover:none)').matches&&e.target.closest('.stv'))||!w.querySelector('[data-goal]'))return;goalModal(w.dataset.aid)});
 {let lp=null,sx=0,sy=0,fired=false;
- document.addEventListener('touchstart',e=>{fired=false;clearTimeout(lp);const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;const mb=e.target.closest('.maib,.stv');if(!mb&&!w.querySelector('[data-goal]'))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;lp=setTimeout(()=>{fired=true;if(mb)return;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}goalModal(w.dataset.aid)},520)},{passive:true});
+ document.addEventListener('touchstart',e=>{fired=false;clearTimeout(lp);const w=e.target.closest&&e.target.closest('.cardw[data-aid]');if(!w)return;const mat=e.target.closest('.ins>[data-tipk],.ins>[data-mai]'),mb=mat||e.target.closest('.maib,.stv');if(!mb&&!w.querySelector('[data-goal]'))return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;lp=setTimeout(()=>{fired=true;if(mat){maiOpen(mat.dataset.mai||'i:'+mat.dataset.tipk.slice(5),true);return}if(mb)return;if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}goalModal(w.dataset.aid)},520)},{passive:true});
  document.addEventListener('touchmove',e=>{const t=e.touches[0];if(Math.abs(t.clientX-sx)>10||Math.abs(t.clientY-sy)>10)clearTimeout(lp)},{passive:true});
  ['touchend','touchcancel'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
  /* 长按之后手指抬起会补一个 click，吞掉它，免得又开始做 */
@@ -261,7 +261,7 @@ function litApply(){
  if(LITFX.length&&!litApply.t)litApply.t=setTimeout(()=>{litApply.t=0;document.querySelectorAll('.litf').forEach(e=>e.classList.remove('litf'));LITFX.length=0},5200)}
 
 /* ---- 做不了的卡片：点了不执行，抖一下 ---- */
-document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.cardw');if(!w||e.target.closest('.qbtn'))return;const c=w.querySelector('.card.lk,button.card[disabled]');if(!c)return;c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')});
+document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.cardw');if(!w||e.target.closest('.qbtn,.ins>[data-tipk],.ins>[data-mai]'))return;const c=w.querySelector('.card.lk,button.card[aria-disabled]');if(!c)return;c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')});
 
 /* ---- 队列的问号 ---- */
 const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;

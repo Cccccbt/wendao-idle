@@ -74,7 +74,7 @@ div.card.lk .cta{color:var(--mut)}
 
 /* ---- 其余页统一卡片样式 ---- */
 .fig,.mon,.cfg,.ctrl{border-radius:14px}
-@media(prefers-reduced-motion:reduce){#tip.on,.pick.mob .pk-box{animation:none}.card{transition:none}.card:hover:not(:disabled){transform:none}}
+@media(prefers-reduced-motion:reduce){#tip.on,.pick.mob .pk-box{animation:none}.card{transition:none}.card:hover:not([aria-disabled]){transform:none}}
 
 .hibar{display:block;width:100%;margin:12px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--mut);font:inherit;text-align:left;cursor:pointer}.hibar:hover{border-color:var(--jade);color:var(--ink)}
 .gdb.gdc{padding:8px 14px}.gdb.gdc .gdt{margin:0}.gdb .gdex{background:none;border:0;color:var(--mut);cursor:pointer;margin-left:auto;font:inherit}
@@ -396,3 +396,8 @@ body.stcol #stage .qyi{top:3px}
 .skb .cdi.nomp em small{font-size:0;line-height:0}
 .skb .cdi.nomp em small::after{content:'灵力不足';font-size:11px;line-height:1.2;color:#b9c4cc;background:#ffffff1c;border-radius:4px;padding:0 4px}
 @media (prefers-reduced-motion:reduce){.bar.mplow>i{animation:none}}
+
+/* v0.129.2 卡片里的材料点一下看脉络 */
+.ins>[data-tipk],.ins>[data-mai]{cursor:pointer;border-radius:6px}
+@media(hover:hover){.ins>[data-tipk]:hover,.ins>[data-mai]:hover{background:#ffffff14}}
+.card[aria-disabled] .ins{cursor:default}
