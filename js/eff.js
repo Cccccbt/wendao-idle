@@ -9,7 +9,7 @@ const EFFU={cult:'修为'};
 const effChong=k=>k!=='cult'&&L(k)<((S.meta.bestLv||{})[k]||0)?1+.1*((S.meta.perks||{}).chongxiu||0):1;
 /* 每次实得经验（按成功率取期望）：和 complete() → gainXp() 一致 */
 function effXpEach(a,w){const k=a.sk,W=w?.5:1,mul=xpMul(k)*effChong(k);
- const base=a.xp*W*(1+dfE(a).xp)*mul;if(k!=='alch'||!a.out)return base;const s=1-burnP(a);return s*base+(1-s)*1*mul}
+ const base=axp(a)*W*(1+dfE(a).xp)*mul;if(k!=='alch'||!a.out)return base;const s=1-burnP(a);return s*base+(1-s)*1*mul}
 function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Math.max(.01,spd),nH=3600/d;
  const succ=k==='alch'&&a.out?1-burnP(a):1,xpE=effXpEach(a,w);
  const sv=a.in?Math.min(.5,dfE(a).save+(B['sv_'+k]||0)):0,inp={},out={};
@@ -18,7 +18,7 @@ function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Mat
  for(const o in a.out||{})out[o]=(a.out[o]*dbl+more)*succ;
  if(k==='alch'&&a.out&&ITEMS.yaozha)out.yaozha=(out.yaozha||0)+.25*succ;
  if(a.seed)out[a.seed]=(out[a.seed]||0)+.03;
- if(k==='mine'){out.zhusha=(out.zhusha||0)+.06;out.lingjing=(out.lingjing||0)+.012*(1+ACT.mine.indexOf(a))*(1+(B.lingjing||0))}
+ if(k==='mine'){out.zhusha=(out.zhusha||0)+.06;out.lingjing=(out.lingjing||0)+.012*(1+a.lv*.18)*(1+(B.lingjing||0))}
  let left=Infinity;for(const i in a.in||{})left=Math.min(left,Math.floor((S.bank[i]||0)/a.in[i]));
  const xp=S.xp[k]||0,lv=L(k),cap=k==='cult'?cultCap():(lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1),nx=k==='cult'?Math.min(XPC[lv]||Infinity,cap):(lv<lvCap(k)?XPT[lv]:cap);
  const toNx=Math.max(0,nx-xp),toCap=Math.max(0,cap-xp),per=Math.max(1e-9,xpE);
@@ -70,7 +70,7 @@ function effFit(pe,st){const x=pe&&pe.querySelector('.effx'),stg=document.getEle
 
 /* ---------- 储物袋物品：本体和所有帮手正在耗/产它的速度 ---------- */
 function effItemRate(id){let use=0,gain=0;const jobs=[];const a=S.act&&S.act.sk!=='combat'&&ALLACT[S.act.id];if(a)jobs.push([a,null]);
- S.pups.forEach(p=>{if(p.job&&p.dur>0&&ALLACT[p.job]&&!['avatar','war'].includes(p.kind))jobs.push([ALLACT[p.job],p])});
+ S.pups.forEach(p=>{if(p.job&&p.dur>0&&ALLACT[p.job]&&!['avatar','war','hufa'].includes(p.kind))jobs.push([ALLACT[p.job],p])});
  jobs.forEach(([x,w])=>{if(canDo(x,1))return;const E=effA(x,w);if(E.inp[id])use+=E.inp[id]*E.nH;if(E.out[id])gain+=E.out[id]*E.nH});
  if(S.act&&S.act.sk==='combat'){const X=effM(S.act.id);if(X&&!X.need){if(X.drops[id])gain+=X.drops[id];if(X.food===id)use+=X.pillH}}
  return use||gain?{use,gain,net:gain-use}:null}

@@ -21,7 +21,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
  }
  /* 每种特技独有，副产物也不重复 */
  const u=await pg.evaluate(()=>{const T=TAMEM().map(m=>m.id||m),by=T.map(k=>BYP[k][0]);return {n:T.length,nm:new Set(T.map(k=>BSK[k]&&BSK[k].n)).size,ic:new Set(T.map(k=>BSK[k].ic.join())).size,by:new Set(by).size,bad:by.filter(k=>!ITEMS[k])}});
- ck(nm+' 每种灵兽特技、图标、副产物都不重复',u.n===15&&u.nm===15&&u.ic===15&&u.by===15&&!u.bad.length,u);
+ ck(nm+' 每种灵兽特技、图标、副产物都不重复',u.n===19&&u.nm===19&&u.ic===19&&u.by===19&&!u.bad.length,u);
  /* 悬停：每只能收服的灵兽都有特技，每个特技都有说明 */
  const t=await pg.evaluate(()=>{C.mon=null;S.act={type:'none'};S.beasts=[];const bad=[];for(const sp of TAMEM().map(m=>m.id||m)){const b=addBeast(sp)||(S.beasts.pop(),addBeast(sp)),ks=bkList(b).map(x=>x.k);if(!ks.length)bad.push(sp+' 无特技');for(const k of ks){const s=tipOf(`bkw:${b.u}:${k}`);if(!s||/NaN|undefined/.test(s)||s.length<60)bad.push(sp+k)}if(/NaN|undefined/.test(tipOf('bst:'+b.u)))bad.push(sp+' 一览')}return bad});
  ck(nm+' 都有特技、都有说明',!t.length,t);

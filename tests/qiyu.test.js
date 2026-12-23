@@ -42,15 +42,15 @@ const boot=`S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};S.meta
 for(const [nm,o] of [['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2}],['900',{viewport:{width:900,height:800}}],['390',devices['iPhone 13']]]){
  const cx=await br.newContext({...o,defaultBrowserType:undefined}),pg=await cx.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(600);
  const go=v=>pg.evaluate(v=>{$('#modal').hidden=true;S.view=v;force=dirty=true;render();scrollTo(0,0)},v),cls=()=>pg.evaluate(()=>{const b=$('#qyi');return b.hidden?null:b.className.split(' ')[1]});
- await pg.evaluate(b=>{eval(b);S.qy={};S.pity={};S.bank.yaorou=12;S.bank.huichun=20;force=dirty=true},boot);
+ await pg.evaluate(b=>{eval(b);S.qy={};S.pity={};S.bank.linggu=12;S.bank.huichun=20;force=dirty=true},boot);
  const c={};for(const k of ['wood','mine','yushou','combat','farm','bank','cult']){await go(k);await pg.waitForTimeout(150);c[k]=await cls()}
  ck(nm+' 卷轴：没有的灰、有的未开启、非技艺页不显示',c.wood==='no'&&c.farm==='no'&&c.mine==='off'&&c.yushou==='off'&&c.combat==='off'&&c.cult==='off'&&c.bank===null,c);
  await go('yushou');await pg.waitForTimeout(500);
- if(!o.hasTouch){await pg.locator('#qyi').hover();await pg.waitForTimeout(700);const t=await pg.evaluate(()=>[...document.querySelectorAll('[role=tooltip],#tip,.tip')].filter(e=>e.offsetParent!==null||e.getBoundingClientRect().height>0).map(e=>e.innerText).join('|'));ck(nm+' 悬停写几级开启，不说名字',/？？？ · 御兽 30 级起/.test(t)&&!/幼兽/.test(t),t);if(SHOT)await pg.screenshot({path:`${SHOT}/未开启-悬停-${nm}.png`});await pg.mouse.move(5,300)}
+ if(!o.hasTouch){await pg.locator('#qyi').hover();await pg.waitForTimeout(700);const t=await pg.evaluate(()=>[...document.querySelectorAll('[role=tooltip],#tip,.tip')].filter(e=>e.offsetParent!==null||e.getBoundingClientRect().height>0).map(e=>e.innerText).join('|'));ck(nm+' 悬停写几级开启，不说名字',/？？？ · 御兽 15 级起/.test(t)&&!/幼兽/.test(t),t);if(SHOT)await pg.screenshot({path:`${SHOT}/未开启-悬停-${nm}.png`});await pg.mouse.move(5,300)}
  await pg.evaluate(()=>{S.pity.qy_youshou=599;qyRoll({sk:'yushou'});dirty=true});await pg.waitForTimeout(400);ck(nm+' 遇到后亮起、不弹窗',await cls()==='on'&&await pg.locator('#modal').isHidden());
  const hit=()=>o.hasTouch?pg.locator('#qyi').tap():pg.locator('#qyi').click();await hit();await pg.waitForTimeout(400);
  ck(nm+' 点开是三步进度',await pg.locator('#qyx .qys li').count()===3&&await pg.locator('#qyx .qys li.cur').count()===1);
- await pg.locator('#qyx [data-qy="youshou"]').click();await pg.waitForTimeout(400);const s=await pg.evaluate(()=>[S.qy.youshou.s,S.bank.huichun,$('#qyx .cur').innerText,document.documentElement.scrollWidth-innerWidth]);ck(nm+' 推进一步，扣回春丹 10，无横向溢出',s[0]===1&&s[1]===10&&/妖兽肉 12\/40/.test(s[2])&&s[3]<=0,s);
+ await pg.locator('#qyx [data-qy="youshou"]').click();await pg.waitForTimeout(400);const s=await pg.evaluate(()=>[S.qy.youshou.s,S.bank.huichun,$('#qyx .cur').innerText,document.documentElement.scrollWidth-innerWidth]);ck(nm+' 推进一步，扣回春丹 10，无横向溢出',s[0]===1&&s[1]===10&&/灵谷 12\/40/.test(s[2])&&s[3]<=0,s);
  if(SHOT){await pg.mouse.move(5,300);await pg.waitForTimeout(400);await pg.screenshot({path:`${SHOT}/三步进度-${nm}.png`})}
  await pg.evaluate(()=>save());await pg.reload();await pg.waitForTimeout(800);ck(nm+' 重进进度还在',await pg.evaluate(()=>S.qy.youshou&&S.qy.youshou.s)===1);
  await go('yushou');await pg.waitForTimeout(200);await hit();await pg.waitForTimeout(200);if(await pg.locator('#qyx .qys').count())await hit();await pg.waitForTimeout(300);ck(nm+' 再点收起',await pg.locator('#qyx .qys').count()===0);

@@ -14,8 +14,8 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
   /* 效率：材料刚好够 7 次时显示 7 */
   const a=ALLACT.a2;for(const k in a.in)S.bank[k]=a.in[k]*7;S.xp.alch=Math.max(S.xp.alch||0,XPT[a.lv]);const E=effA(a);o.left=E.left;o.effOk=E.d>0&&E.nH>0&&E.xpH>0;
   o.effTip=/效率/.test(TIPS.act('a2'))&&/可做 7 次/.test(TIPS.act('a2')+document.body.innerHTML)||/可做/.test(TIPS.act('a2'));
-  /* 延寿丹：炼丹 30 级丹方，有来处 */
-  o.ys=ALLACT.ays&&ALLACT.ays.lv===30&&ALLACT.ays.out.yanshou===1&&(MAI.i['i:yanshou']||[]).some(e=>e.t==='a:ays');o.orph=maiOrphans().noSrc.length;
+  /* 延寿丹：炼丹 35 级丹方，有来处 */
+  o.ys=ALLACT.ays&&ALLACT.ays.lv===35&&ALLACT.ays.out.yanshou===1&&(MAI.i['i:yanshou']||[]).some(e=>e.t==='a:ays');o.orph=maiOrphans().noSrc.length;
   /* 完整脉络图同类合并 */
   for(const k in SK)S.xp[k]=XPT[59];add('yd2',1);maiOpen('i:yd2');o.grp=[...document.querySelectorAll('#maio .mgrp b')].map(b=>b.textContent);const gb=document.querySelector('#maio .mgrp');if(gb){gb.click();o.grpOpen=document.querySelectorAll('#maio .mgrp').length<o.grp.length}maiClose();
   const M=S.meta;M.lives=2;M.smp={};smpKill(MONM.gujiang,true);o.life2=S.bank.yy2||0;
@@ -27,7 +27,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
  ck('样品后：妖元丹显形带修为',/一阶妖元丹/.test(r.after.R)&&/\d+ 修为/.test(r.after.R),r.after);
  ck('妖元丹来处是炼丹',/炼丹/.test(r.yySrc.L)&&/一阶妖元丹/.test(r.yySrc.C),r.yySrc);
  ck('效率：材料刚好 7 次显示 7',r.left===7,r.left);ck('效率数值有效',r.effOk);ck('动作悬停有效率表',r.effTip);
- ck('延寿丹是炼丹 30 级丹方，脉络自检无孤立',r.ys&&r.orph===0,[r.ys,r.orph]);
+ ck('延寿丹是炼丹 35 级丹方，脉络自检无孤立',r.ys&&r.orph===0,[r.ys,r.orph]);
  ck('完整脉络图同类合并且可展开',r.grp.some(t=>/炼丹：\d+ 种丹方/.test(t))&&r.grpOpen,r.grp);
  ck('完整脉络图打开',r.gOpen);ck('第二世不送',r.life2===0,r.life2);
  ck('老存档已过时机记为已发',r.mig.yy1&&r.mig.hufa&&r.mig.lf3&&r.mig.fu&&!r.mig.yy2&&!r.mig.kui,r.mig);

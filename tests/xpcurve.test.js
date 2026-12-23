@@ -12,7 +12,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
   /* 每级用时：旧收获 1+(20-级)×0.15 倍再除境界系数，对原始曲线；新收获不变，对新曲线 */
   let w=0;for(let l=1;l<99;l++){const e=1+Math.max(0,20-l)*.15,a=(XPD[l]-XPD[l-1])/e;w=Math.max(w,Math.abs((XPT[l]-XPT[l-1])-a),Math.abs((XPC[l]-XPC[l-1])-a*CULTK[Math.ceil(l/20)-1]))}
   return {x,m,w}});
- ck(nm+' 静坐吐纳各级各境界收获一样',new Set(r.x.map(v=>v[2])).size===1&&r.x.every(v=>v[0]===v[1]),r.x);
+ ck(nm+' 静坐吐纳同一段里各级收获一样，换段才涨',[0,1,2,3,4].every(i=>new Set(r.x.filter(v=>Math.ceil(v[0]/20)-1===i).map(v=>v[2])).size===1)&&r.x.every((v,i)=>!i||v[2]>=r.x[i-1][2])&&r.x.every(v=>v[0]===v[1]),r.x);
  ck(nm+' 技艺各级收获一样',new Set(r.m).size===1,r.m);ck(nm+' 每级用时不变（误差不过 1 点）',r.w<=1.01,r.w);
  /* 老存档：炼体 7 级过半、掘矿 33 级过三成、修为金丹圆满 */
  const q=(l,p)=>`XPD[${l-1}]+(XPD[${l}]-XPD[${l-1}])*${p}`;

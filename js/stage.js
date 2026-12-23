@@ -118,7 +118,7 @@ const MAPBG=[['#0e2b2c','#17423f'],['#2a1a22','#4a2a30'],['#2a1010','#4f1d14'],[
 const DGBG={luoxia:['#3a1e2a','#7a3a3a','#f2a06a'],wangu:['#161b19','#2e3a33','#c8d0c0'],fentian:['#2a0e0a','#5a1a10','#ff6a2a'],hanyuan:['#0c1e2e','#1f4a66','#bfe8ff'],tianwai:['#0e0820','#2a1648','#c890ff'],zudi:['#0f2a26','#1f5a4a','#7fe0c0'],xuehe:['#1c0406','#4a0c10','#e2483a']};
 const TIANDI=['combat','dg','sect','dong'];
 let stYs='train',stKey='',stScene='',stTrib=null,strikeIdx=-1,lastP=0,dgI=-1,stForge={};
-const FUCH={fu_huo:'火',fu_lei:'雷',fu_wl:'敕',fu_jin:'金',fu_xw:'玄',fu_xing:'行',fu_ling:'灵',fu_hufa:'护',fu_yushou:'御',fu_pojin:'破'};
+const FUCH={fu_huo:'火',fu_lei:'雷',fu_wl:'敕',fu_jin:'金',fu_xw:'玄',fu_xing:'行',fu_ling:'灵',fu_hufa:'护',fu_yushou:'御',fu_ys1:'驯',fu_ys2:'御',fu_yinqi:'引',fu_tongmai:'脉',fu_yinlei:'雷',fu_zhumai:'筑',fu_pojin:'破'};
 const NS='http://www.w3.org/2000/svg';let ANIMS=[],MVW={m:null,at:0},MGH=null;
 
 /* ---- 背景：天空、远山；宗主有自家山门 ---- */
@@ -206,14 +206,14 @@ return `<g class="wx ${W[0]}" pointer-events="none">${Array.from({length:22},(_,
 function ingrFloat(a){if(!a||!a.in)return '';const i=Object.keys(a.in)[0],it=ITEMS[i];return it?`<g id="ingr" transform="translate(392 112)"><circle r="14" fill="${it.c}" opacity=".18"/><g transform="translate(-10 -10) scale(.84)">${icon(it.ic,it.c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`:''}
 const ALCHF=lv=>lv<20?['#ff8a3a','#ffd23a']:lv<40?['#ff4a2a','#ffb03a']:lv<60?['#3a8aff','#bfe8ff']:lv<80?['#a04aff','#e8c8ff']:['#fff0b0','#ffffff'];
 /* 炼体各项的画面：举重物、药浴、寒潭、引雷、打木桩、磨皮、火灼、服丹 */
-const TIK={t1:['load','ding','#b08a4a'],tx4:['load','rock','#c9a650'],tx8:['load','block','#4a4f58'],tx10:['load','block','#2a3a5a'],tx12:['load','rainbow',''],tx13:['load','rock','#8a6a42'],
+const TIK={t1:['load','ding','#b08a4a'],tb1:['load','bag','#a8865a'],tb2:['load','block','#4a5260'],tb3:['post','','#e8d8b0'],tb4:['post','','#a8e4ff'],tb5:['grind','','#b07ae0'],tb6:['load','block','#c8a040'],tx4:['load','rock','#c9a650'],tx8:['load','block','#4a4f58'],tx10:['load','block','#2a3a5a'],tx12:['load','rainbow',''],tx13:['load','rock','#8a6a42'],
 t2:['bath','','#c88a3a'],t6:['bath','','#b3261e'],t5:['bath','','#7a1020'],t3:['pool','',''],t4:['thunder','','#e6f0ff'],tx9:['thunder','','#d8b0ff'],tx1:['post','',''],tx3:['grind','','#b07ae0'],tx7:['grind','','#ffd76a'],tx5:['fire','',''],tx2:['pill','',''],tx6:['pill','',''],tx11:['pill','','']};
 /* 炼法：每项归到五种画面之一，并用所耗材料着色 */
-const FAK={fa1:'fa1',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
+const FAK={fa1:'fa1',fab1:'fa2',fab2:'fa2',fab3:'fa6',fab4:'fa3',fab5:'fa4',fab6:'fa5',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
 /* 神识：神游类是元神出窍 */
-const ASTRAL=['n4','nx5','nx12','ns2'];
+const ASTRAL=['nb2','nb4','nx5','nx12'];
 /* 御兽：驯、喂、炼、对练、巡山、操演 */
-const YSK={y1:'train',yx2:'spar',yx5:'patrol',yx10:'pack',yx14:'pack',yx3:'refine',yx4:'refine',yx7:'refine',yx18:'refine'};
+const YSK={y1:'train',yx2:'spar',yx5:'patrol',yx10:'pack',yx14:'pack',yx3:'refine',yb4:'refine',yb1:'refine',yb5:'refine',yb2:'train',yb6:'train',yx4:'refine',yx7:'refine',yx18:'refine'};
 const inCol=a=>a&&a.in?(ITEMS[Object.keys(a.in)[0]]||{}).c:null;
 /* 灵草形态按名字：莲、芝、参、果、花、草 */
 function herbSvg(o,col){const n=(ITEMS[o]||{}).n||'';
@@ -276,6 +276,7 @@ else if(v==='mine'){const col=outCol('mine');svg=`${BG('#0c1414','#1a2422')}<pat
 <g id="hero" transform="translate(352 176)">${hero('tool')}${toolArm(look(),`<g transform="translate(17 0) rotate(20) scale(.62)">${toolSvg('mine',TOOLC[S.tools.mine||0])}</g>`,-20)}</g><g id="fx"></g>`}
 else if(v==='ti'){const id=a&&a.sk==='ti'?a.id:'t1',K=TIK[id]||TIK.t1,kind=K[0],col=K[2];
 if(kind==='load'){const obj=K[1]==='ding'?`<path d="M-30 -106h60l-6 28h-48z" fill="${col}"/><path d="M-38 -112h76v7h-76z" fill="#7a5a2a"/><path d="M-20 -78l-5 10M20 -78l5 10" stroke="${col}" stroke-width="5"/><circle cx="0" cy="-92" r="5" fill="#f2d36b"/>`
+:K[1]==='bag'?`<path d="M-26 -104q-14 26 0 32h52q14-6 0-32z" fill="${col}"/><path d="M-22 -112h44l-6 8h-32z" fill="#8a6a42"/><path d="M-22 -103h44" stroke="#d8483a" stroke-width="3"/><path d="M-29 -88h58v9h-58z" fill="#e08a4a"/>`
 :K[1]==='block'?`<rect x="-34" y="-104" width="68" height="30" rx="3" fill="${col}"/><path d="M-34 -96h68M-12 -104v30M14 -104v30" stroke="#0003" stroke-width="2"/>`
 :K[1]==='rainbow'?`<path d="M-40 -74c-6-22 14-36 40-36s46 14 40 36z" fill="#8a8a9a"/>${['#ff6a5a','#ffd76a','#7fcf7a','#7fb8f0','#c890ff'].map((c,k)=>`<circle cx="${-26+k*13}" cy="${-86+(k%2)*8}" r="5" fill="${c}"/>`).join('')}`
 :`<path d="M-40 -74c-6-22 14-36 40-36s46 14 40 36z" fill="${col}"/><path d="M-20 -90l12 6 10-10" stroke="#0004" stroke-width="2" fill="none"/>`;
