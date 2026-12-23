@@ -86,7 +86,7 @@ ${gradeRow()}<div class="row">${(S.tested&1)||S.bt>0||S.time>=3600?`<button clas
 ti:()=>stgHead('ti')+growGuHtml(),
 fa:()=>stgHead('fa'),
 shen:()=>stgHead('shen'),
-zhen:()=>zhenPanel(),kui:()=>S.bt<3?'<div class="rlm cmp"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。部件（傀儡躯干、关节）在炼器里打造。</p></div></div>':'',
+zhen:()=>zhenPanel(),kui:()=>S.bt<3?`<div class="rlm cmp"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。材料是灵木、锭和妖丹，第一具劳作傀用 ${gIn('k1')}。</p></div></div>`:'',
 forge:()=>`<p class="tool">每件法宝的属性和特效都是固定的，品质只影响数值大小。同名法宝可以融进另一件里升品。器室和《天工开物》能提高出炉品质。</p>`,
 alch:()=>`<ul class="tl tool"><li>同一张丹方炼得越熟，炸炉越少：熟稔每级让炸炉率按比例降 1.50%，30 级降 45%</li><li>等级低时可能炸炉${L('shen')>=3?`；神识 ${L('shen')} 级让炸炉率 -${pct(L('shen')*.004)}`:''}</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
 const fxChips=o=>{const t=fxText(o);return t?`<span class="fxc">${t.split('，').map(x=>`<span>${x}</span>`).join('')}</span>`:'<span class="tool">无</span>'};
@@ -812,22 +812,25 @@ const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀�
 const navVis=k=>k==='yw'?MAPS.some(mp=>(S.kills[mp.boss]||0)>0)||ywWins()>0:gateOk(k)&&!(SK[k]&&SK[k].req&&S.bt<SK[k].req);
 /* ---------- 炼气期新手引导（规格 20：v0.100 删掉的 15 步硬引导，修好毛病后恢复） ---------- */
 const GA=id=>S.st.acts[id]||0;
+/* 引导文字里的名字、等级、数量一律从数据取，不写死（tests/text.test.js 会查） */
+const gI=i=>ITEMS[i].n,gA=id=>actName(ALLACT[id]),gLv=id=>`${SK[ALLACT[id].sk].n} ${ALLACT[id].lv} 级`,gNd=(id,i)=>(ALLACT[id].in||{})[i]||0,gIn=id=>Object.entries(ALLACT[id].in||{}).map(([i,n])=>`${gI(i)} ×${n}`).join('、');
+const gHerb=gNd('a1','ningl')*3,gBar=gNd('f2','tongding')+gNd('fb1','tongding'),gOre=gBar*gNd('f1','chitong');
 const GUIDE=[
-['cult','踏上仙途','在「修炼」开始「静坐吐纳」。挂着它，修为会自己涨。',()=>[GA('x1'),10],'次'],
-['herb','寻凝露草','去「寻灵草」寻凝露草 12 株：炼 3 颗回春丹要 9 株，多备 3 株。',()=>[GA('h1'),12],'株'],
-['wood','取青竹','「取灵木」取青竹 5 根：打剑、炼丹要用。',()=>[GA('w1'),5],'根'],
-['alch','炼回春丹','「炼丹」用 3 株凝露草炼一颗。炸炉不算，缺料回去再采。',()=>[(S.st.ok||{}).a1||0,3],'颗'],
-['combat','第一次斩妖','打开「斩妖」，点青岚山，挑一只山魈开打。',()=>[S.meta.st.kills,1],'只'],
-['combat','攒一阶妖丹','气血低时会自动服回春丹；掉落直接进储物袋，妖丹之后炼化要用。',()=>[Math.min(3,(S.bank.yd1||0)+(S.st.acts.x2||0)),3],'颗'],
-['cult','修炼到 5 级','回「修炼」静坐吐纳到 5 级。斩妖主要得妖丹和材料，修为靠修炼。',()=>[L('cult'),5],'级'],
-['cult','炼化妖丹','「炼化一阶妖丹」比静坐快得多，每次耗 1 颗妖丹。',()=>[GA('x2'),3],'次'],
-['mine','掘赤铜','「掘灵矿」掘赤铜矿 10 块，炼一块赤铜锭要 2 块。',()=>[GA('m1'),10],'块'],
-['forge','炼器到 3 级','掘矿得赤铜矿，在「炼器」炼成铜锭，每炼一次涨经验，3 级才能打法宝。',()=>[L('forge'),3],'级'],
-['forge','打一把青锋剑','用 3 块赤铜锭加 1 根青竹，打造青锋剑。',()=>[ACT.forge.reduce((n,a)=>n+(a.gear?GA(a.id):0),0),1],'件'],
+['cult','踏上仙途',`在「修炼」开始「${gA('x1')}」。挂着它，修为会自己涨。`,()=>[GA('x1'),10],'次'],
+['herb',`寻${gI('ningl')}`,`去「寻灵草」寻${gI('ningl')} ${gHerb+3} 株：炼 3 颗${gI('huichun')}要 ${gHerb} 株，多备 3 株。`,()=>[GA('h1'),gHerb+3],'株'],
+['wood',`取${gI('zhu')}`,`「取灵木」取${gI('zhu')} 5 根：打剑、炼丹要用。`,()=>[GA('w1'),5],'根'],
+['alch',`炼${gI('huichun')}`,`「炼丹」用 ${gNd('a1','ningl')} 株${gI('ningl')}炼一颗。炸炉不算，缺料回去再采。`,()=>[(S.st.ok||{}).a1||0,3],'颗'],
+['combat','第一次斩妖',`打开「斩妖」，点${MAPS[0].n}，挑一只${MONM[MAPS[0].mons[0]].n}开打。`,()=>[S.meta.st.kills,1],'只'],
+['combat',`攒${gI('yd1')}`,`气血低时会自动服${gI('huichun')}；掉落直接进储物袋，妖丹之后炼化要用。`,()=>[Math.min(3,(S.bank.yd1||0)+(S.st.acts.x2||0)),3],'颗'],
+['cult','炼化妖丹',`回「修炼」，点「${gA('x2')}」，每次耗 ${gNd('x2','yd1')} 颗妖丹，比静坐快得多。`,()=>[GA('x2'),3],'次'],
+['cult',`修炼到 ${ALLACT.xb1.lv} 级`,`妖丹用完就「${gA('x1')}」。到 ${ALLACT.xb1.lv} 级能「${gA('xb1')}」，丹药在「炼丹」练到 ${ALLACT.b2.lv} 级就能炼。`,()=>[L('cult'),ALLACT.xb1.lv],'级'],
+['mine',`掘${gI('chitong')}`,`「掘灵矿」掘${gI('chitong')} ${gOre} 块，炼一块${gI('tongding')}要 ${gNd('f1','chitong')} 块。`,()=>[GA('m1'),gOre],'块'],
+['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打剑用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。`,()=>[GA('f1'),gBar],'块'],
+['forge',`打一把${GEAR[ALLACT.f2.gear].n}`,`用${gIn('f2')}，打造${GEAR[ALLACT.f2.gear].n}。`,()=>[ACT.forge.reduce((n,a)=>n+(a.gear?GA(a.id):0),0),1],'件'],
 ['gear','装备兵器','打开「法宝囊」，点亮着的「兵器」格，穿上打好的剑，斩妖更快。',()=>[S.eq.weapon?1:0,1],'件'],
-['ti','打熬肉身','「炼器」打几只铜砂袋，到「炼体」负着练，比空手举鼎快十几倍。炼体涨气血和减伤，渡劫全靠它。',()=>[L('ti'),4],'级'],
+['ti','打熬肉身',`去「炼器」做几只${gI('tongshadai')}，到「炼体」点「${gA('tb1')}」（每只要${gIn('fb1')}），比「${gA('t1')}」快得多。炼体涨气血和减伤，渡劫全靠它。`,()=>[L('ti'),4],'级'],
 ['zs','看看招式','招式越用越熟，九层圆满会进阶。打开「招式」页看看。',()=>[S.view==='zs'?1:0,1],''],
-['cult','排个挂机队列','给「炼化一阶妖丹」点右上角 ⏱，设次数后加入队列；再给「静坐吐纳」也排一项。',()=>[Math.min(2,S.queue.length+(S.goal?1:0)),2],'项']];
+['cult','排个挂机队列',`给「${gA('x2')}」点右上角 ⏱，设次数后加入队列；再给「${gA('x1')}」也排一项。`,()=>[Math.min(2,S.queue.length+(S.goal?1:0)),2],'项']];
 const GFREE=['opt','bank','gear','shop','ach','codex','ledger','test'];
 const HG=()=>S.meta.hg||(S.meta.hg={i:99,off:true,done:true});
 function gOn(){const g=S.meta.hg;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<1&&!TESTMODE&&S.root.length)}
@@ -842,7 +845,7 @@ function guideStep(){const g=S.meta.hg;if(!g||g.off||g.done&&g.i>=GUIDE.length)r
  if(g.i!==was){dirty=force=true;GDOPEN=-1;if(g.i>=GUIDE.length&&S.bt<1&&!g.logged){g.logged=1;log('入门引导完成，炼气期的系统都已开放。','good')}}
  return g}
 function guideBar(){const g=guideStep();if(!g||g.off||!S.root.length)return '';
- if(g.i>=GUIDE.length){return g.done||S.bt>=1||S.meta.lives>1?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>恭喜，踏上仙途了</b><span class="gdc">修炼 ${L('cult')} / 20 级</span></div><p>修炼到 20 级大圆满，修炼页会出现「渡${TRIB[0].n}」。炼气期的系统都已开放，更多系统随境界开放；想查某个系统，看「玉简」里的修行指南。</p><div class="gda"><button class="chip" data-gdone="1">收起</button></div></div>`}
+ if(g.i>=GUIDE.length){return g.done||S.bt>=1||S.meta.lives>1?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>恭喜，踏上仙途了</b><span class="gdc">修炼 ${L('cult')} / ${REALMS[0].cap} 级</span></div><p>修炼到 ${REALMS[0].cap} 级大圆满，修炼页会出现「渡${TRIB[0].n}」。炼气期的系统都已开放，更多系统随境界开放；想查某个系统，看「玉简」里的修行指南。</p><div class="gda"><button class="chip" data-gdone="1">收起</button></div></div>`}
  const [pg,t,d,f,u,ct]=GUIDE[g.i],[c,n]=f(),open=GDOPEN===g.i;
  return `<div class="gdb${open?' gdo':''}" data-gstep="${g.i}"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}<button class="gdsk" data-gskip="1">跳过入门</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${gGoBtn(pg,ct)}<button class="chip gdx" data-gdx="${g.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
 /* 引导「前往」：ct 是斩妖页招式配置的子页（eq 装备、fu 丹符），已在那一页就不显示 */
@@ -854,7 +857,7 @@ let GSHK=null;function gShakeApply(){if(!GSHK||performance.now()>GSHK.until){GSH
 function gShake(k){GSHK={k,until:performance.now()+450};dirty=force=true;render();setTimeout(()=>{if(GSHK&&performance.now()>=GSHK.until)GSHK=null},500)}
 function gSkip(){modal('<h3>跳过入门引导？</h3><p>跳过后炼气期的系统直接开放，引导不再出现。</p>',()=>{const g=HG();g.i=GUIDE.length;g.off=true;g.done=true;SGS().off=true;log('已跳过入门引导，炼气期的系统都已开放。','');force=dirty=true;save()},'跳过','取消')}
 const NEXTN=()=>S.bt<4?REALMS[S.bt+1].n:'';
-const SLOTHINT={food:'<p class="tool">去「炼丹」炼回春丹。<a href="#" data-go="alch">前往炼丹</a></p>',mpFood:'<p class="tool">炼丹 3 级可炼「回灵散」（凝露草 ×3）。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」，筑基后开放。</p>',fuD:'<p class="tool">护身符来自「制符」，筑基后开放。</p>',sp:'<p class="tool">法术和武技要先学会：秘籍可在坊市、宗门宝库、首领掉落中获得，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
+const SLOTHINT={food:'<p class="tool">去「炼丹」炼'+gI('huichun')+'。<a href="#" data-go="alch">前往炼丹</a></p>',mpFood:`<p class="tool">${gLv('am1')}可炼「${gI('huiling')}」（${gIn('am1')}）。`+'<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」，筑基后开放。</p>',fuD:'<p class="tool">护身符来自「制符」，筑基后开放。</p>',sp:'<p class="tool">法术和武技要先学会：秘籍可在坊市、宗门宝库、首领掉落中获得，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
 function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
 guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.hg.i][0];sgStep();if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
