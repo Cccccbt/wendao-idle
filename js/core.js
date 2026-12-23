@@ -565,7 +565,7 @@ if(b.sp==='bingpo'&&Math.random()<K.p){const f0=C.frozen;chillAdd(K.n1,m);trig=t
 if(b.sp==='jiao')C.mt=Math.max(0,C.mt-K.t*(m.boss?.5:1));
 if(b.sp==='tianmo')C.weak=Math.min(K.max,(C.weak||0)+K.x)}
 if(b.sp==='chan'&&big){const h=Math.round(maxHp()*K.heal);S.hp=Math.min(maxHp(),S.hp+h);say='吐珠'}
-if(b.sp==='hunya')S.mp=Math.min(maxMp(),S.mp+maxMp()*K.mp);
+/* 噬魂鸦几只出战也只算一只回灵 */if(b.sp==='hunya'&&S.beasts.find(x=>x.sp==='hunya'&&x.role==='fight'&&x.inj<=S.time)===b)S.mp=Math.min(maxMp(),S.mp+maxMp()*K.mp);
 if(b.sp==='haishou'&&big){const mx=maxHp();C.sh=Math.max(C.sh||0,Math.min(mx*K.cap,(C.sh||0)+mx*K.sh));say='玄甲'}
 fxBy(`${bName(b)}${K.n?' · '+K.n:''}`);ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u,sp:b.sp,tier:b.tier,trig,lv,fz,t:say})}
 /* 灵兽挨打 d：石肤减半；炉心熄一层；骨刺弹回所受伤害再补上自身攻击 */

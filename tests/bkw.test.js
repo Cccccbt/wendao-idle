@@ -19,6 +19,10 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
   const dps=['shanxiao','yaoqin','fox','wolf','snake','skel','huoling','leiying','xingshou','jinwu'],def=['shigui','chan','jiao','shixie','bingpo','yinhun','haishou','tianmo'];
   ck('进攻类拉平：输出都在 +23%～+37%',dps.every(k=>r[k][0]>.23&&r[k][0]<.37),r);ck('防守类拉平：你少受伤都在 12%～30%',def.every(k=>r[k][1]>.12&&r[k][1]<.3),r);
  }
+ /* 石甲龟、噬魂鸦：两只一起出战不叠加 */
+ const st=await pg.evaluate(()=>{const go=(sp,n)=>{S.beasts=[];for(let i=0;i<n;i++){const b=addBeast(sp)||S.beasts.at(-1);b.role='fight';b.inj=0}return S.beasts.length};
+  S.act={type:'none'};fight('shanxiao');let g=0;while(!C.mon&&g++<200)combat(.1);const G=gains;gains={};const mp=n=>{const k=go('hunya',n);C.mhp=1e12;S.mp=0;S.beasts.forEach(b=>{C.mhp=1e12;bStrike(b,C.mon,1)});return [k,S.mp/maxMp()]};const a=mp(1),b=mp(2);const c=(go('shigui',1),guiCut()),n=go('shigui',2),d=guiCut();gains=G;C.mon=null;S.beasts=[];return {a,b,c,n,d,mp:BSK.hunya.mp}});
+ ck(nm+' 石甲龟、噬魂鸦两只出战不叠加',st.b[0]===2&&st.n===2&&Math.abs(st.a[1]-st.mp)<1e-6&&Math.abs(st.b[1]-st.mp)<1e-6&&st.c===.2&&st.d===.2,st);
  /* 每种特技独有，副产物也不重复 */
  const u=await pg.evaluate(()=>{const T=TAMEM().map(m=>m.id||m),by=T.map(k=>BYP[k][0]);return {n:T.length,nm:new Set(T.map(k=>BSK[k]&&BSK[k].n)).size,ic:new Set(T.map(k=>BSK[k].ic.join())).size,by:new Set(by).size,bad:by.filter(k=>!ITEMS[k])}});
  ck(nm+' 每种灵兽特技、图标、副产物都不重复',u.n===19&&u.nm===19&&u.ic===19&&u.by===19&&!u.bad.length,u);
