@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1440,height:900}}),er=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(600);
 /* 新档和各境界各查一遍：没见过的东西也不能是空的 */
-for(const bt of [0,2,4]){const r=await p.evaluate(bt=>{NOSAVE=true;modal=()=>{};S.bt=bt;for(const k in SK)S.xp[k]=bt?XPT[LVCAP[bt]]||0:0;recalc();const o={no:[],odd:[],tip:[],num:[]},J=/undefined|NaN|\[object|。。|，。|、。|「」|（）/;
+for(const bt of [0,2,4]){const r=await p.evaluate(bt=>{NOSAVE=true;modal=()=>{};S.bt=bt;for(const k in SK)S.xp[k]=bt?XPT[Math.min(98,LVCAP[bt])]||0:0;recalc();const o={no:[],odd:[],tip:[],num:[]},J=/undefined|NaN|\[object|。。|，。|、。|「」|（）/;
  const see=(n,u)=>{if(!u||u.length<6)o.no.push(n);else if(J.test(u)||!/[。…！？]$/.test(u))o.odd.push(n+'：'+u)};
  for(const a of Object.values(ALLACT)){const u=actUse(a);see(actName(a),u);if(!TIPS.act(a.id).includes(u))o.tip.push(actName(a))}
  for(const i in ITEMS){if(ITEMS[i].old)continue;const u=itemUse(i),I=ITEMS[i],n=I.n;see(n,u);if(!TIPS.item(i).includes(u))o.tip.push(n);

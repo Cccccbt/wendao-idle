@@ -16,19 +16,28 @@ function itemFx(o){const it=ITEMS[o],r=[];if(it.heal)r.push(`回复气血 ${it.h
 if(!r.length&&it.d&&!useOnly(it.d)&&!consOf(o).some(a=>['cult','ti','fa','shen'].includes(a.sk)))r.push(it.d);return r.join(' · ')}
 function actFx(a,o){if(a.gear){const G=GEAR[a.gear];return `${GSLOTN[G.slot]} · ${gStatTxt({b:a.gear,q:0,af:[]})}${G.fx?` · <b class="arch">特效</b> ${fxText(G.fx)}`:''}${GEAR[a.gear].rw===2?' · 万剑归宗：每 2 秒，得到过的每种飞剑化作剑影追击（随境界解封）；人道之力：按见闻录人界总收集加伤害，最多 +30%':''}`}if(a.tool)return `${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`;if(o&&a.sk!=='cult'&&!['herb','wood','mine'].includes(a.sk))return itemFx(o);return ''}
 const upMats=['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi'];
-function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao)return '至宝';if(a.stg)return '关隘';
+/* 炼器按材质分类（C 2026-12-23）：一张方子归它用得最多的那种锭，一样多归高级的那种；炼锭归炼出的锭 */
+let FMLV=null;
+function forgeMat(a){if(!FMLV){FMLV={};ACT.forge.forEach(x=>{const o=x.out&&Object.keys(x.out)[0];if(o&&/锭$/.test(ITEMS[o].n))FMLV[o]=x.lv})}
+ const o=a.out&&Object.keys(a.out)[0];if(FMLV[o])return o;return Object.entries(a.in||{}).filter(([i])=>FMLV[i]).sort((x,y)=>y[1]-x[1]||FMLV[y[0]]-FMLV[x[0]]).map(x=>x[0])[0]||null}
+/* 同一材质里的先后：锭、兵器、护具、饰物、炼体器具、工具、磨石与其他、至宝，再按等级 */
+function forgeOrd(a){const o=a.out&&Object.keys(a.out)[0];if(FMLV&&FMLV[o])return 0;if(a.gear){const sl=GEAR[a.gear].slot;return sl==='weapon'?1:['neck','ring','off'].includes(sl)?3:2}if(a.zbao)return 7;if(a.tool)return 5;return consOf(o).some(x=>x.sk==='ti')?4:6}
+const forgeSort=l=>l.map(a=>[a,FMLV[forgeMat(a)]||0]).sort((x,y)=>x[1]-y[1]||forgeOrd(x[0])-forgeOrd(y[0])||x[0].lv-y[0].lv).map(x=>x[0]);
+function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao&&k!=='forge')return '至宝';if(a.stg)return '关隘';
 if(['cult','ti','fa','shen'].includes(k)){if(!ins.length)return '徒手';if(ins.some(i=>/^yy\d/.test(i)))return '妖元丹';if(ins.some(i=>/^yd\d/.test(i)))return '妖丹';const ic=(ITEMS[ins[0]]||{}).ic;if(ic==='incense')return '燃香';if(ic==='fu')return '用符';if(ACT.forge.some(x=>x.out&&x.out[ins[0]]))return '器具';if(ins.some(i=>ACT.alch.some(x=>x.out&&x.out[i])))return '服丹';return '天材地宝'}
 if(['herb','wood','mine'].includes(k))return '';
 if(k==='alch'){if(!it)return '其他';if(it.heal)return '疗伤';if(it.mp)return '回灵';if(BTPILL.includes(o))return '破境';if(/^yy\d/.test(o))return '妖元丹';const c=consOf(o).find(x=>['cult','ti','fa','shen'].includes(x.sk));return c?{cult:'修炼',ti:'炼体',fa:'炼法',shen:'神识'}[c.sk]:/shoudan$/.test(o)?'兽丹':'杂丹'}
-if(k==='forge'){if(a.tool)return '法器';if(a.gear){const sl=GEAR[a.gear].slot;return sl==='weapon'?'兵器':['neck','ring','off'].includes(sl)?'饰物':'护具'}if(o&&upMats.includes(o))return '磨石';if(consOf(o).some(x=>x.sk==='ti'))return '炼体器具';return '熔炼'}
+if(k==='forge'){const m=forgeMat(a);return m?ITEMS[m].n.replace(/锭$/,''):'其他'}
 if(k==='fu'){if(!it)return '其他';if(it.fk==='atk')return '攻伐';if(it.fk==='def')return '护身';if(/^fu_y(s\d|ushou)$/.test(o))return '御兽';if(/^lf\d/.test(o))return '令符';if(consOf(o).some(x=>x.sk==='fa'))return '炼法';if(!it.use&&consOf(o).some(x=>x.sk==='fu'))return '材料';return '辅助'}
 if(k==='zhen'){if(!it||!it.zl)return consOf(o).some(x=>x.sk==='zhen')?'材料':'破阵护法';return it.zl==='war'?'杀阵':'生息阵'}
 return ''}
 let actF={};
-function actList(k,acts){const cats=[];acts.forEach(a=>{const c=catOf(a);if(c&&!cats.includes(c))cats.push(c)});if(cats.length<2)return `<div class="grid">${acts.map(actCard).join('')}</div>`;
+function actList(k,acts){const cats=[];if(k==='forge'&&acts.length){forgeMat(acts[0]);acts=forgeSort(acts)}
+const cic=c=>{if(k!=='forge')return '';const m=Object.keys(FMLV).find(i=>ITEMS[i].n===c+'锭');return m?icon(ITEMS[m].ic,ITEMS[m].c):''};
+acts.forEach(a=>{const c=catOf(a);if(c&&!cats.includes(c))cats.push(c)});if(cats.length<2)return `<div class="grid">${acts.map(actCard).join('')}</div>`;
 const f=cats.includes(actF[k])?actF[k]:'all',cnt=c=>{const l=acts.filter(a=>catOf(a)===c);return `${l.filter(a=>L(a.sk)>=a.lv).length}/${l.length}`};
-let h=`<div class="catbar"><button class="zchip ${f==='all'?'on':''}" data-actf="${k}:all">全部</button>${cats.map(c=>`<button class="zchip ${f===c?'on':''}" data-actf="${k}:${c}">${c} <small>${cnt(c)}</small></button>`).join('')}</div>`;
-for(const c of cats){if(f!=='all'&&f!==c)continue;h+=`${f==='all'?`<h4 class="cath">${c}</h4>`:''}<div class="grid">${acts.filter(a=>catOf(a)===c).map(actCard).join('')}</div>`}return h}
+let h=`<div class="catbar"><button class="zchip ${f==='all'?'on':''}" data-actf="${k}:all">全部</button>${cats.map(c=>`<button class="zchip ${f===c?'on':''}" data-actf="${k}:${c}">${cic(c)}${c} <small>${cnt(c)}</small></button>`).join('')}</div>`;
+for(const c of cats){if(f!=='all'&&f!==c)continue;h+=`${f==='all'?`<h4 class="cath">${cic(c)}${c}</h4>`:''}<div class="grid">${acts.filter(a=>catOf(a)===c).map(actCard).join('')}</div>`}return h}
 function actCard(a){
 if(a.pu&&!has(a.pu)){const P=ITEMS[a.pu];return `<div class="fig pulock"><h3>${icon('slip',P.c)} ${actName(a)} <span class="rwtag">未得器谱</span></h3><p class="tool">需要「${P.n}」。${P.d.split('来源：')[1]?'来源：'+P.d.split('来源：')[1]:''}</p><p class="tool">合铸：${a.gin.map(b=>GEAR[b].n).join('、')}</p></div>`}
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0];
