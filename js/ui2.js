@@ -184,7 +184,7 @@ function goalModal(id,f){
  const ty=f?[['kill',m.boss?'斩 N 次':'斩 N 只']]:[['n','做 N 次'],['lv','练到 N 级']];
  if(outs.length)ty.push(['have','凑够 N 个某物']);
  if(ins.length&&!f)ty.push(['item','用到剩 N 个']);
- ty.unshift(['none','不限，一直做']);
+ ty.push(['none',`不限，一直做（后面排了别的就只${f?'斩一只':'做一次'}）`]);
  const why=f?fightWhy(id):'';
  modal(`<h3>${nm}</h3>${why?`<p class="tool bad">${why}</p>`:''}<p class="tool">选一个目标，可以马上开始，也可以排进队列。</p>
 <div class="gm"><label>目标 <select id="gtype" data-ui="">${ty.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>
@@ -198,6 +198,7 @@ ${f?'':`<label class="gr" data-g="lv" hidden>练到 <input id="gv_lv" type="numb
  gtShow()}
 function gtShow(){const t=$('#gtype');if(!t)return;document.querySelectorAll('#mbody .gr').forEach(e=>{e.hidden=e.dataset.g!==t.value})}
 document.addEventListener('change',e=>{if(e.target.id==='gtype')gtShow()});
+const goalLvMet=(id,g)=>{const k=ALLACT[id].sk;return L(k)>=Math.min(g.v,lvCap(k))};
 function readGoal(){const t=($('#gtype')||{}).value||'none';
  if(t==='n')return {type:'n',v:Math.max(1,+$('#gv_n').value||1)};if(t==='kill')return {type:'kill',v:Math.max(1,+$('#gv_k').value||1)};
  if(t==='lv')return {type:'lv',v:clamp(+$('#gv_lv').value||1,1,99)};if(t==='have')return {type:'have',item:$('#gv_hi').value,v:Math.max(1,+$('#gv_hv').value||1)};
@@ -205,6 +206,7 @@ function readGoal(){const t=($('#gtype')||{}).value||'none';
 function qSubmit(id,f,go){const g=readGoal();
  if(g.type==='have'&&(S.bank[g.item]||0)>=g.v){$('#modal').hidden=true;modal(`<h3>目标已经达成</h3><p>${ITEMS[g.item].n}现在已有 ${fmt(S.bank[g.item]||0)} 个，不用再凑了。</p>`);return}
  if(g.type==='item'&&(S.bank[g.item]||0)<=g.v){$('#modal').hidden=true;modal(`<h3>目标已经达成</h3><p>${ITEMS[g.item].n}现在只有 ${fmt(S.bank[g.item]||0)} 个，「剩 ${g.v} 个」一开始就满足了。</p>`);return}
+ if(g.type==='lv'&&goalLvMet(id,g)){const k=ALLACT[id].sk;$('#modal').hidden=true;modal(`<h3>目标已经达成</h3><p>${SK[k].n}现在 ${L(k)} 级${L(k)>=lvCap(k)?'，已到本境界上限':''}，不用再练到 ${g.v} 级了。</p>`);return}
  const nm=f?MONM[id].n:actName(ALLACT[id]);
  if(go){$('#modal').hidden=true;if(!startGoal(id,g,f))log(`「${nm}」现在开始不了：${f?fightWhy(id)||'打不了':canDo(ALLACT[id])||'做不了'}`,'warn');force=true;return}
  if(qAdd({id,g,...(f?{f:1}:{})})){$('#modal').hidden=true;log(`已加入队列：${nm}（${goalTxt(g)}）`,'')}else{$('#modal').hidden=true}}
@@ -266,7 +268,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 /* ---- 队列的问号 ---- */
 const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){(S.meta.help=S.meta.help||{}).queue=1;document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
-const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：做 N 次、练到 N 级、或用到只剩 N 个，再选「马上开始」或「加入队列」。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：做 N 次、练到 N 级、或用到只剩 N 个，再选「马上开始」或「加入队列」。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
 
 /* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索 */
 function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(k=>secOf(k));
