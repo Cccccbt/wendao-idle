@@ -11,6 +11,7 @@ bingpo:{id:'float',mo:'cast',dur:560,hit:430},yinhun:{id:'float',mo:'cast',dur:6
 tianmo:{id:'float',mo:'blink',dur:620,hit:290},xingshou:{id:'float',mo:'cast',dur:620,hit:430},jinwu:{id:'fly',mo:'cast',dur:640,hit:400},
 shigui:{id:'heavy',mo:'ram',dur:700,hit:360},yaoqin:{id:'fly',mo:'dive',dur:560,hit:260},chan:{id:'hop',mo:'cast',dur:600,hit:430},hunya:{id:'fly',mo:'cast',dur:580,hit:420},
 huoweixie:{id:'heavy',mo:'snap',dur:560,hit:250},chiyanque:{id:'fly',mo:'dive',dur:520,hit:240},xueao:{id:'hop',mo:'leap',dur:640,hit:310},bingjingdie:{id:'fly',mo:'cast',dur:600,hit:430},
+shixingchong:{id:'sway',mo:'snap',dur:520,hit:230},xukongyao:{id:'fly',mo:'dive',dur:600,hit:290},
 pup:{id:'march',mo:'charge',dur:520,hit:250}};
 const pmo=p=>PMO[p.sp]||PMO.wolf;
 /* 站姿：t 秒，o 错开每只的节拍 */
@@ -79,6 +80,8 @@ huoweixie:{on:(p,f)=>{draw(f.trig?8:4,[[`M${MX-42} ${MY-40}Q${MX-8} ${MY-44} ${M
 chiyanque:{on:(p,f)=>{draw(f.trig?6:4,[0,1,2].slice(0,f.trig?3:2).map(i=>[`M${MX-32+i*6} ${MY-30+i*18}Q${MX+4} ${MY-30+i*16} ${MX+28} ${MY+i*14}`,i%2?'#ffe07a':'#ff7a3a',f.trig?6:4]),380,100);burst(MX,MY,'#ff8a3a',f.trig?14:7)}},
 xueao:{on:()=>{draw(5,[0,1,2].map(i=>[`M${MX-22+i*15} ${MY-32}q9 28 -3 58`,'#e8f6ff',5]),360,100);burst(MX,MY,'#bfe0f6',9);mKnock(10)}},
 bingjingdie:{pre:p=>pFly(...pMid(p),[0,1,2,3].map(()=>'<path d="M0 -6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#dff6ff" stroke="#8fd4ff" stroke-width=".8"/>'),270,{spread:30}),on:(p,f)=>{burst(MX,MY,'#c8f0ff',f.trig?14:6);if(f.trig)anim(900,[0,1,2,3,4,5].map(i=>`<circle r="${3+i%3}" fill="${i%2?'#eafcff':'#9fdcff'}"/>`).join(''),(q,g)=>{[...kids(g)].forEach((e,i)=>{tr(e,MX+Math.cos(i*1.05+q*3)*34,MY-30+q*46+Math.sin(i*1.9)*12);e.setAttribute('opacity',((1-q)*.85).toFixed(2))})})}},
+shixingchong:{on:(p,f)=>{const r=f.trig?30:20;anim(360,`<path d="M${-r} 0Q0 ${-r} ${r} 0l-8 7-8-9-8 9-8-9-8 9-6-9z" fill="#e8f0ff"/><path d="M${-r} 0Q0 ${r} ${r} 0l-8-7-8 9-8-9-8 9-8-9-6 9z" fill="#a8c0ff"/>`,(q,g)=>{const o=q<.4?24*(1-q/.4):0,k=[...kids(g)];g.setAttribute('transform',`translate(${MX} ${MY})`);k[0].setAttribute('transform',`translate(0 ${-o})`);k[1].setAttribute('transform',`translate(0 ${o})`);g.setAttribute('opacity',(1-sub(q,.6,.4)).toFixed(2))});burst(MX,MY,'#ffe07a',f.trig?14:6)}},
+xukongyao:{on:(p,f)=>{draw(f.trig?6:4,[[`M${MX-38} ${MY-28}Q${MX} ${MY-8} ${MX+34} ${MY-26}`,'#5ad0e0',f.trig?6:4],[`M${MX-34} ${MY+6}Q${MX} ${MY+24} ${MX+30} ${MY+4}`,'#e0a0ff',3]],360,100);if(f.trig)anim(760,'<path d="M6 -46L-10 -8 4 -2 -8 44 14 4 0 -2z" fill="#0a1a34" stroke="#5ad0e0" stroke-width="3"/><path d="M4 -34L-4 -8 6 -2 -2 28" stroke="#e0a0ff" stroke-width="1.6" fill="none"/>',(q,g)=>{const s=Math.min(1,q/.16);g.setAttribute('transform',`translate(${MX} ${MY}) scale(${s.toFixed(2)} 1)`);g.setAttribute('opacity',(1-sub(q,.6,.4)).toFixed(2))});else burst(MX,MY,'#9fe8f4',6)}},
 pup:{on:(p,f)=>{const o=(f.i||0)%3*9-9;f.corpse?draw(4,[0,1,2].map(i=>[`M${MX-24+i*13} ${MY-26+o}l16 44`,'#8fd08a',3.5]),340,60):draw(6,[[`M${MX-38} ${MY-30+o}Q${MX+14} ${MY-14+o} ${MX+16} ${MY+28+o}`,'#fff',5],[`M${MX-38} ${MY-30+o}Q${MX+14} ${MY-14+o} ${MX+16} ${MY+28+o}`,'#ffcf6a',2]],320,110)}}};
 /* 出手：同一刻有好几只要动时一只接一只，不挤在一起 */
 let pBusy=0;

@@ -1,15 +1,15 @@
 /* 内容连通性检查（规格 31）：按等级段逐条核对动作、配方、材料来源、地点妖兽、快慢比例。
    只读 js/data.js，不开浏览器：node tests/reach.test.js
-   已按新规矩重排的等级段数写在 DONE；31C 做完把它改成 5。
+   五段都已按规矩重排（DONE=5）。
    数据里的约定：a.role 修行动作的档（free base low mid top gate），a.ex 样板之外特意留下的 */
 const fs=require('fs'),vm=require('vm'),path=require('path');
-const ROOT=process.env.REACH_ROOT||path.join(__dirname,'..'),DONE=+(process.env.REACH_DONE||4);
+const ROOT=process.env.REACH_ROOT||path.join(__dirname,'..'),DONE=+(process.env.REACH_DONE||5);
 const ctx={console,localStorage:{getItem(){},setItem(){}},document:{},navigator:{}};ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,SHOP,QYC,REALMS,KTIME:typeof KTIME=="undefined"?null:KTIME};',ctx);
 const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,KTIME}=ctx.D,MON=ctx.D.MON;
 const TIER=[[1,5,10,15,20],[21,25,30,35,40],[41,45,50,55,60],[61,65,70,75,80],[81,85,90,95,99]];
-/* 五把古剑合铸与人王剑按规矩 14 不动（灵晶、庚金锭照旧），不参加材料与用处数的检查 */
-const KEEP=new Set('fw0 fw1 fw2 fw3 fw4 fw5'.split(' '));
+/* 五把古剑合铸、人王剑、五件至宝工具按规矩 14 不动，不参加材料与用处数的检查 */
+const KEEP=new Set('fw0 fw1 fw2 fw3 fw4 fw5 zb0 zb1 zb2 zb3 zb4'.split(' '));
 const PRAC=['cult','ti','fa','shen'],RAW=['herb','wood','mine'],RATIO={free:1.5,base:5,low:6,mid:7,top:10};
 const seg=l=>LVCAP.findIndex(c=>l<=c),nm=i=>ITEMS[i]?ITEMS[i].n:i,err={},bad=(t,m)=>(err[t]=err[t]||[]).push(m);
 const outOf=a=>a.out?Object.keys(a.out)[0]:null;
@@ -73,6 +73,10 @@ const speed=[];for(let s=0;s<DONE;s++){const c=unit(s);for(const k of PRAC){cons
  const top=R.top;if(!top){bad('快慢没标档',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]}`);continue}speed.push([s,k,R]);
  for(const r in RATIO){if(r==='low'&&k!=='cult')continue;const v=R[r]/top*10;if(!(Math.abs(v/RATIO[r]-1)<=.1))bad('快慢比例不对',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]} ${r} 应为 ${RATIO[r]}，实为 ${v?v.toFixed(2):'缺'}`)}}}
 
+/* 8. 动作以外要花的东西（洞府升品、宗门灵物、培养等写在代码里的）也得做得出来 */
+{const ok=new Set(['yaozha','tongling_egg']);for(const f of fs.readdirSync(ROOT+'/js').filter(f=>f.endsWith('.js')&&!/^(data|test|art|gearart)/.test(f))){const t=fs.readFileSync(ROOT+'/js/'+f,'utf8'),S2=new Set();
+ for(const m of t.matchAll(/\bhas\('(\w+)',|add\('(\w+)',-/g))S2.add(m[1]||m[2]);for(const m of t.matchAll(/cost:\{gold:\d+,items:\{([^}]*)\}/g))for(const k of m[1].matchAll(/(\w+):\d/g))S2.add(k[1]);
+ for(const i of S2)if(ITEMS[i]&&!ok.has(i)&&(ITEMS[i].old||!SRC[i])&&!ALL.some(x=>outOf(x.a)===i))bad('代码里要花的东西没有来源',`${f} 要 ${nm(i)}`)}}
 if(process.argv.includes('-v'))speed.forEach(([s,k,R])=>console.log(REALMS[s].n,SK[k].n,Object.entries(R).map(([r,v])=>r+' '+v.toFixed(2)).join('  ')));
 const n=Object.values(err).reduce((a,b)=>a+b.length,0);for(const t in err){console.log(`✗ ${t}（${err[t].length}）`);err[t].forEach(m=>console.log('   '+m))}
 if(n){console.log(`连通性检查不过：${n} 处`);process.exit(1)}console.log(`连通性检查通过：${TIER[0][0]}～${TIER[DONE-1][4]} 级，${ALL.filter(x=>x.s<DONE).length} 条动作与配方`);

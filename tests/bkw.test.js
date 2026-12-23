@@ -16,7 +16,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
     gains=G;C.mon=null;BSK[sp]=sv;return [dmg/N*10,tk/N*10]};
    for(const sp of ids){const a=run(sp,0),b=run(sp,1);out[sp]=[+(a[0]/b[0]-1).toFixed(2),+(1-a[1]/b[1]).toFixed(2)]}Object.assign(MONM.shanxiao,m0);S.beasts=[];delete MONM.__x;return out});
   console.log('     [输出增加, 你少受伤]',JSON.stringify(r));
-  const dps=['shanxiao','yaoqin','fox','wolf','snake','skel','huoling','leiying','xingshou','jinwu','huoweixie','chiyanque'],def=['shigui','chan','jiao','shixie','bingpo','yinhun','haishou','tianmo','xueao','bingjingdie'];
+  const dps=['shanxiao','yaoqin','fox','wolf','snake','skel','huoling','leiying','xingshou','jinwu','huoweixie','chiyanque','shixingchong'],def=['shigui','chan','jiao','shixie','bingpo','yinhun','haishou','tianmo','xueao','bingjingdie'];
   ck('进攻类拉平：输出都在 +23%～+37%',dps.every(k=>r[k][0]>.23&&r[k][0]<.37),r);ck('防守类拉平：你少受伤都在 12%～30%',def.every(k=>r[k][1]>.12&&r[k][1]<.3),r);
  }
  /* 石甲龟、噬魂鸦：两只一起出战不叠加 */
@@ -25,7 +25,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
  ck(nm+' 石甲龟、噬魂鸦两只出战不叠加',st.b[0]===2&&st.n===2&&Math.abs(st.a[1]-st.mp)<1e-6&&Math.abs(st.b[1]-st.mp)<1e-6&&st.c===.2&&st.d===.2,st);
  /* 每种特技独有，副产物也不重复 */
  const u=await pg.evaluate(()=>{const T=TAMEM().map(m=>m.id||m),by=T.map(k=>BYP[k][0]);return {n:T.length,nm:new Set(T.map(k=>BSK[k]&&BSK[k].n)).size,ic:new Set(T.map(k=>BSK[k].ic.join())).size,by:new Set(by).size,bad:by.filter(k=>!ITEMS[k])}});
- ck(nm+' 每种灵兽特技、图标、副产物都不重复',u.n===23&&u.nm===23&&u.ic===23&&u.by===23&&!u.bad.length,u);
+ ck(nm+' 每种灵兽特技、图标、副产物都不重复',u.n===25&&u.nm===25&&u.ic===25&&u.by===25&&!u.bad.length,u);
  /* 悬停：每只能收服的灵兽都有特技，每个特技都有说明 */
  const t=await pg.evaluate(()=>{C.mon=null;S.act={type:'none'};S.beasts=[];const bad=[];for(const sp of TAMEM().map(m=>m.id||m)){const b=addBeast(sp)||(S.beasts.pop(),addBeast(sp)),ks=bkList(b).map(x=>x.k);if(!ks.length)bad.push(sp+' 无特技');for(const k of ks){const s=tipOf(`bkw:${b.u}:${k}`);if(!s||/NaN|undefined/.test(s)||s.length<60)bad.push(sp+k)}if(/NaN|undefined/.test(tipOf('bst:'+b.u)))bad.push(sp+' 一览')}return bad});
  ck(nm+' 都有特技、都有说明',!t.length,t);
