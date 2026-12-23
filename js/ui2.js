@@ -99,11 +99,11 @@ function vSkill(k){
 if(k==='farm')return vFarm();if(k==='yushou')return vBeast();
 const all=ACT[k].filter(a=>(!a.pu||has(a.pu))),top=(TOPS[k]||(()=>''))(),nc=S.bt<4?LVCAP[S.bt+1]:99;
 const far=a=>(a.lv>nc||(a.req&&a.req>S.bt+1)),acts=all.filter(a=>!far(a)),hi=all.filter(far);
-/* v0.98.1 修炼页：动作卡片排在场景画下面第一块，境界卡和说明放到卡片后面 */
+/* 修炼页：等级进度条和其他技艺页一样在最上面，接着是动作卡片，境界卡和说明放到卡片后面 */
 const hiH=hi.length?`<button class="hibar" data-hiact="${k}">${hiOpen[k]?'▾':'▸'} 更高境界（${hi.length} 项）</button>${hiOpen[k]?`<div class="grid">${hi.map(actCard).join('')}</div>`:''}`:'';
 /* 修为圆满：渡劫按钮提到最前，境界卡里那个照旧 */
 const cs=k==='cult'?checks():[],up=cs.length&&cs.every(c=>c.ok)?`<div class="tribup"><button class="btn gold" data-bt="pre">渡${TRIB[S.bt].n}${S.bt<4?' · '+REALMS[S.bt+1].n:''} ›</button></div>`:'';
-return `${k==='cult'?up+actList(k,acts)+hiH+top+skillHead(k):k==='kui'?skillHead(k)+top+actList(k,acts)+hiH:skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}`}
+return `${k==='cult'?up+skillHead(k)+actList(k,acts)+hiH+top:k==='kui'?skillHead(k)+top+actList(k,acts)+hiH:skillHead(k)+actList(k,acts)+hiH+top}${k==='alch'?(()=>{const n=DF.filter(([id])=>!has('df_'+id)).length;return n?`<p class="nxtr">还有 ${n} 张丹方散落各处：开炉时偶有所悟，丹鼎谷藏经阁有售，有的要从妖兽精血里得。</p>`:''})():''}`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hiact]');if(b){hiOpen[b.dataset.hiact]=!hiOpen[b.dataset.hiact];force=true;dirty=true}});
 
 /* 右键、长按卡片：设目标 / 加入队列（点击和浮层各管各的） */
