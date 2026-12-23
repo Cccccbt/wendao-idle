@@ -187,8 +187,8 @@ const flyBlade=(a,b,g)=>`<g transform="rotate(90)">${blade(a,b,g)}</g>`,flyC=(a,
 const thorn=(h,a,b)=>`<path d="M-8 0Q-5 ${-h*.5} 0 ${-h} 5 ${-h*.5} 8 0z" fill="${a}"/><path d="M-5 0Q-3 ${-h*.5} 0 ${-h}V0z" fill="${b}"/>`;
 const spear=(h,a,b)=>`<path d="M-10 0L-6 ${-h*.55} 0 ${-h} 6 ${-h*.55} 10 0z" fill="${a}" stroke="#4a3218"/><path d="M-10 0L-6 ${-h*.55} 0 ${-h}V0z" fill="${b}"/>`;
 const ice=(h,w=9)=>`<path d="M${-w} 0L${-w*.6} ${-h*.7} 0 ${-h} ${w*.7} ${-h*.65} ${w} 0z" fill="#7cc4f4" opacity=".9"/><path d="M${-w} 0L${-w*.6} ${-h*.7} 0 ${-h} -1 0z" fill="#dff4ff" opacity=".9"/>`;
-/* 高举的兵器尖在哪：蓄力光跟着人走 */
-const hand=()=>{const q=heroPose(performance.now())||{};return [206+(q.x||0),92+(q.y||0)]};
+/* 兵器尖在哪：蓄力光跟着人走 */
+const hand=()=>{const q=heroPose(performance.now())||{},a=swing(stWt,q.w||0)*Math.PI/180;return [214+(q.x||0)+40*Math.cos(a),151+(q.y||0)+40*Math.sin(a)]};
 const heroG=()=>hero(false,false,true);
 const shadow=(n,fn,dur=520)=>P(dur,N(n,()=>heroG()),fn);
 /* h 动作：cast 施法 throw 掷 slam 跃起砸 punch 冲拳 thrust 冲到身前 spin 旋身 leap 飞踢 iai 拔刀掠过 blink 瞬移 roar 仰天 */
