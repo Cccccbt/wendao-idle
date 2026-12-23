@@ -33,7 +33,8 @@ const save=()=>{if(NOSAVE||LOADFAIL)return;S.last=Date.now();if(TESTMODE)S.tst=1
 /* ---------- 基础取值 ---------- */
 const L=k=>lvl(S.xp[k],xpT(k));
 const rm=()=>1+S.bt*.5;
-const bodyIdx=()=>Math.min(6,(S.stg||{}).ti||0);
+/* 炼体七关折成肉身重数（规格 31A）：前三关只抵原来的两关，空手阶位、气血、战意照旧 */
+const BODYW=[0,1,1,2,3,4,5,6],bodyIdx=()=>BODYW[Math.min(7,(S.stg||{}).ti||0)];
 const faIdx=()=>{let i=0;FABODY.forEach((b,j)=>{if(L('fa')>=b.lv)i=j});return i};
 const lvCap=k=>k==='cult'?REALMS[S.bt].cap:LVCAP[S.bt];
 const zyMax=()=>100+bodyIdx()*20;
@@ -65,7 +66,7 @@ const fxTier=(g,o)=>{const b=GEAR[g.b];if(!o||!g.t||!o.eva)return o;return Objec
 function gStat(g){const b=tierBase(g),m=(1+.1*g.q)*(b.rw===2?.3+.175*S.bt:1)*(1+.08*(g.jl||0))*(1+jxK()*(g.jx||0));return {atk:(b.atk||0)*m,def:(b.def||0)*m,hp:(b.hp||0)*m,mp:(b.mp||0)*m,sp:(b.sp||0)*m,wsp:(b.wsp||0)*m,crit:(b.crit||0)*m,dodge:(b.dodge||0)*m,el:b.el,...(g.fm&&b.slot==='weapon'?{el:FA5.includes(g.fm)?g.fm:''}:{}),...(b.slot==='weapon'&&b.atk&&FA5.includes(wtOf(g))?{atk:0,sp:WSP[Math.min(6,b.tier)-1]*b.atk/GEAR[SWB[Math.min(6,b.tier)-1]].atk*m,el:wtOf(g)}:{})}}
 const gSum=k=>SLOTS.reduce((a,sl)=>{const g=eqG(sl);return a+(g?gStat(g)[k]:0)},0);
 function aff(k){let s=0;SLOTS.forEach(sl=>{const g=eqG(sl);if(g)g.af.forEach(a=>{if(a.k===k)s+=a.v})});return s/100}
-const wAtk=()=>gSum('atk');/* 拳掌腿法不靠兵器，靠肉身：炼体等级 × 炼体关数 *//* 境界补正：金丹起境界越高，低阶法术底子越厚（底数越低补得越多）；同系共鸣：法术栏里每多一门同系法术，该系法术 +6%（最多 +30%） */
+const wAtk=()=>gSum('atk');/* 拳掌腿法不靠兵器，靠肉身：炼体等级 × 肉身重数 *//* 境界补正：金丹起境界越高，低阶法术底子越厚（底数越低补得越多）；同系共鸣：法术栏里每多一门同系法术，该系法术 +6%（最多 +30%） */
 const spBase=sp=>sp.dmg+Math.max(0,25*Math.max(0,S.bt-1)*(1-sp.dmg/400));
 const spReso=sp=>{if(!ELS.includes(sp.el))return 1;const n=S.spells.slice(0,spellSlots()).filter(id=>SPLM[id]&&SPLM[id].k==='fa'&&SPLM[id].el===sp.el).length;/* 专精：同系每多一招 +8%，最多 +25%（v0.112 兵器五行不再算一位） */return 1+Math.min(WUK.zhuanMax,WUK.zhuan*Math.max(0,n-1))};
 const wxmMul=()=>.4+.12*new Set(S.spells.slice(0,spellSlots()).map(id=>SPLM[id]).filter(x=>x&&x.k==='fa'&&ELS.includes(x.el)).map(x=>x.el)).size;const fistAtk=()=>L('ti')*bodyIdx()*[.2,.3,.45,.7,1][Math.min(4,S.bt)];
@@ -131,7 +132,7 @@ function gfGrow(kind,amt){let ch=false;S.gf.forEach(id=>{const g=GFM[id];if(!g||
 /* 加成来源：BS[键][大类]=合计；BX[键][大类][具体名字]=数值（v0.117 悬停看来源用，见 js/src.js） */
 let BS={},BX={};
 function recalc(){
-if(!S.stg){let i=0;[10,25,40,60,80].forEach((v,j)=>{if(L('ti')>=v)i=j+1});S.stg={ti:i,shen:0}}
+if(!S.stg){let i=0;[5,20,25,40,55,70].forEach((v,j)=>{if(L('ti')>=v)i=j+1});S.stg={ti:i,shen:0}}
 if(!S.meta.res){S.meta.res={};for(const k in (S.kills||{}))S.meta.res[k]=S.kills[k]}
 B={};BS={};BX={};let SRC='功法';const ad=(o,m=1,nm='')=>{for(const k in o){const v=o[k]*m;B[k]=(B[k]||0)+v;if(v){(BS[k]=BS[k]||{})[SRC]=(BS[k][SRC]||0)+v;if(nm){const x=BX[k]=BX[k]||{},y=x[SRC]=x[SRC]||{};y[nm]=(y[nm]||0)+v}}}};
 const ym=1;
@@ -176,7 +177,9 @@ function jieRwd(i,t){const J=JIE[i],g=J.g[t],o=[`${J.names[t]}：${J.d(t)}`];if(
 function jieGrant(i,t){S.jie=S.jie||{};S.jie[i]=t;S.meta.jieMax=S.meta.jieMax||{};S.meta.jieMax[i]=Math.max(S.meta.jieMax[i]??-1,t);const J=JIE[i];if(t===2){S.meta.daoxin+=J.dx3;S.meta.jie3=S.meta.jie3||{};S.meta.jie3[i]=1;learnGf(J.gf,`渡过${TRIB[i].n}第三档，劫云中垂下一卷《${GFM[J.gf].n}》，你参悟了它！`)}
 recalc();return `<p class="grd">渡过第${'一二三'[t]}档 · 成就 <b>${J.names[t]}</b></p><ul class="tl">${jieRwd(i,t).slice(1).map(x=>`<li>${x}</li>`).join('')}</ul>`}
 /* 降雷威：原来加突破成功率的（功法、顿悟、单灵根、护法符）每 1% = 雷威 -1%，合计最多 -10% */
-const jieCut=hf=>Math.min(.1,(B.bt||0)+(S.dun||0)+(isHundun()?.1:0)+(hf?.05:0));
+const jieCut=(hf,pf)=>Math.min(.1,(B.bt||0)+(S.dun||0)+(isHundun()?.1:0)+(hf?.05:0)+(pf?.05:0));
+/* 护法傀：先用阶位低的 */
+const hufaPup=()=>S.pups.filter(p=>p.kind==='hufa').sort((a,b)=>a.tier-b.tier)[0];
 /* 大道五层：金丹得雏形（第 1 层，元婴前可改道）→ 元婴定向（第 2 层，修炼 70 级第 3 层）→ 化神掌握（第 4 层，修炼 90 级第 5 层） */
 const LAWSTEP=[['踏入金丹',()=>S.bt>=2],['踏入元婴',()=>S.bt>=3],['修炼 70 级',()=>S.bt>=3&&L('cult')>=70],['踏入化神',()=>S.bt>=4],['修炼 90 级',()=>S.bt>=4&&L('cult')>=90]];
 const lawPts=()=>{let n=0;for(const [,f] of LAWSTEP){if(f())n++;else break}return n};
@@ -239,9 +242,11 @@ S.bank[id]=(S.bank[id]||0)+n;if(S.bank[id]<=0)delete S.bank[id];
 if(n>0){cxSee(id);if(gains)gains.items[id]=(gains.items[id]||0)+n}
 return true}
 const has=(id,n=1)=>(S.bank[id]||0)>=n;
-const xpGain=a=>a.xp*xpMul(a.sk);
+/* 一次动作的底数：不耗材料的练法随这一门的等级段涨（data.js 的 XPS），其余是定值 */
+const axp=a=>a.xps?a.xps[Math.max(0,LVCAP.findIndex(c=>L(a.sk)<=c))]:a.xp;
+const xpGain=a=>axp(a)*xpMul(a.sk);
 /* 经验修正明细（悬停说明用） */
-function xpBreak(a){const k=a.sk,u=k==='cult'?'修为':'经验',pc=v=>(v>=0?'+':'')+pct(v),L1=[`基础 ${a.xp} ${u}`],add=[];
+function xpBreak(a){const k=a.sk,u=k==='cult'?'修为':'经验',pc=v=>(v>=0?'+':'')+pct(v),L1=[`基础 ${n2(axp(a))} ${u}`],add=[];
 const src=key=>{const o=BS[key]||{};for(const n in o)if(Math.abs(o[n])>1e-4)add.push(`${n}（${key==='xp_all'?'全部经验':SK[k].n}）${pc(o[n])}`)};src('xp_'+k);src('xp_all');
 const rb=rootB(k);if(rb)add.push(`灵根亲和 ${pc(rb)}`);
 const sum=(B['xp_'+k]||0)+(B.xp_all||0)+rb;L1.push(...(add.length?add:['（暂无百分比加成）']),`加成合计 ${pc(sum)} → ×${Math.max(.1,1+sum).toFixed(2)}`);
@@ -333,11 +338,12 @@ const rwKingOn=()=>{const w=eqG('weapon');return !!w&&GEAR[w.b].rw===2};
 const rwFree=b=>S.gear.filter(g=>g.b===b&&gearFree(g)).sort((x,y)=>x.q-y.q)[0];
 const RWUSE={};ACT.forge.forEach(a=>(a.gin||[]).forEach(b=>RWUSE[b]=a));
 const rwKeep=g=>isZC(g.b)||!!RWUSE[g.b]&&S.gear.filter(x=>x.b===g.b).length<=1;/* v0.115 珍藏永不自动卖出 */
-/* 升品：确定性提升品质，不再洗练随机词条。优先吞一件同名法宝，没有就多耗灵晶 */
+/* 升品：确定性提升品质，不再洗练随机词条。优先吞一件同名法宝，没有就多耗料。一阶、二阶用磨锋砂，三阶用星砂磨石，四阶起用灵晶 */
+const upMat=t=>t<=2?'mofengsha':t<=3?'xingshamoshi':'lingjing';
 const upDup=g=>S.gear.filter(x=>x!==g&&x.b===g.b&&gearFree(x)).sort((a,b)=>a.q-b.q)[0];
-const upCost=g=>{const t=gT(g),d=upDup(g);return {d,lj:t*(g.q+1)*(d?1:4)}};
-function gearUp(u){const g=gearOf(u);if(!g||g.q>=3)return;const c=upCost(g);if(!has('lingjing',c.lj)){log(`升品需灵晶 ×${c.lj}`,'warn');return}
-add('lingjing',-c.lj);if(c.d){S.gear=S.gear.filter(x=>x!==c.d)}g.q++;S.st.gearUp=(S.st.gearUp||0)+1;log(`「${GEAR[g.b].n}」升为${QN[g.q]}${c.d?`（融了一件${QN[c.d.q]}同名法宝）`:''}`,'good');recalc();force=true}
+const upCost=g=>{const t=gT(g),d=upDup(g);return {d,k:upMat(t),n:t*(g.q+1)*(d?1:4)}};
+function gearUp(u){const g=gearOf(u);if(!g||g.q>=3)return;const c=upCost(g);if(!has(c.k,c.n)){log(`升品需${ITEMS[c.k].n} ×${c.n}`,'warn');return}
+add(c.k,-c.n);if(c.d){S.gear=S.gear.filter(x=>x!==c.d)}g.q++;S.st.gearUp=(S.st.gearUp||0)+1;log(`「${GEAR[g.b].n}」升为${QN[g.q]}${c.d?`（融了一件${QN[c.d.q]}同名法宝）`:''}`,'good');recalc();force=true}
 /* ---------- v0.114 铭刻（规格 25）：每件铭一路；铭过的路记在 mks，切回不花钱；首领战中不能改 ---------- */
 const mkCost=g=>{const b=GEAR[g.b],t=Math.min(5,gT(g)),big=b.slot==='weapon'||b.slot==='armor',k=MKMAT[t-1][big?1:0],n=(big?1+t:2+t)*(gT(g)>=6?2:1);return {k,n,gold:Math.round(INC[t-1]*.05)}};
 const mkLock=()=>!!(S.act&&S.act.sk==='combat'&&C.mon&&(C.mon.boss||C.mon.yw));
@@ -357,7 +363,7 @@ const gNm=g=>GEAR[g.b].rw===2?RWN[wtOf(g)]:g.fm?fmName(GEAR[g.b].n,g.fm):GEAR[g.
 function stop(){S.dgBack=null;if(S.ccDef){S.ccDef=null;S.act=null;ccInvGo(false)}if(typeof warFighting==='function'&&warFighting())warOut(false);S.act=null;S.prog=0;C.mon=null;S.dgRun=null;dirty=true;force=true}
 /* 修为圆满时，耗材的修炼动作默认不再进行（玉简里可改） */
 const capStop=()=>S.xp.cult>=cultCap()&&!S.meta.capGo;
-const avCap=()=>2+((S.stg||{}).shen>=6?1:0);const avN=()=>S.pups.filter(p=>p.kind==='avatar').length;
+const avCap=()=>2+((S.stg||{}).shen>=7?1:0);const avN=()=>S.pups.filter(p=>p.kind==='avatar').length;
 function canDo(a,noMat){if(a.gear&&GEAR[a.gear]&&GEAR[a.gear].zc&&S.gear.some(x=>x.b===a.gear))return '已有一件';if(!noMat&&selfMarch())return '宗主亲征中';if(a.pup&&a.pup.kind==='avatar'&&avN()>=avCap())return `身外化身最多 ${avCap()} 具`;if(a.sk==='cult'&&a.in&&capStop())return '修为已圆满，不再耗材';if(!gateOk(a.sk))return `需${REALMS[GATE[a.sk]].n}境界`;if(a.shen&&L('shen')<a.shen)return `需神识 ${a.shen} 级感应`;if(SK[a.sk].req&&S.bt<SK[a.sk].req)return `需${REALMS[SK[a.sk].req].n}境界`;if(a.req&&S.bt<a.req)return `需${REALMS[a.req].n}境界`;if(L(a.sk)<a.lv)return `需要${SK[a.sk].n} ${a.lv} 级`;if(a.tool&&S.tools[a.tool.sk]>=a.tool.t)return '已拥有';if(a.stg){const c=(S.stg||{})[a.stg.sk]||0;if(c>a.stg.i)return '已过此关';if(c<a.stg.i)return `先过「${STG[a.stg.sk][a.stg.i-1].n}」`;if(STG[a.stg.sk][a.stg.i].bt&&S.bt<STG[a.stg.sk][a.stg.i].bt)return `需渡过${REALMS[STG[a.stg.sk][a.stg.i].bt].n}劫`}if(a.zbao&&has(Object.keys(a.out)[0]))return '已炼成';if(a.sk==='yushou'&&!S.beasts.length)return '需要至少一只灵兽';if(a.dong&&!S.dong.b[a.dong])return '需要洞府灵泉';if(a.in&&!noMat)for(const k in a.in)if(!has(k,a.in[k]))return `缺少${ITEMS[k].n}`;if(a.pu&&!has(a.pu))return `需要${ITEMS[a.pu].n}`;if(a.cc&&!ccRec(a.cc))return `需得${SECTM[a.cc].n}秘方`;if(a.gin&&!noMat)for(const b of a.gin)if(!rwFree(b))return `缺少${GEAR[b].n}（闲置的）`;return ''}
 /* 自己停下（缺材料、撤离、战败、做完一次性的事）：排着队或在做队列里的一项时，不闲着，由 goalTick 接下一项。玩家自己点停止走 stop */
 function halt(){const q=S.queue.length||S.goal&&S.goal.type!=='none'&&goalAlive(S.goal);stop();if(q)C.qgo=1}
@@ -389,7 +395,7 @@ function ylqPt(sp,n){if(!sOn('yl'))return;if(S.buffs.tongling>0)n*=2;S.ylq=S.ylq
 const dfLv=id=>{const p=(S.dfy||{})[id]||0;let l=0;while(l<DFT.length&&p>=DFT[l])l++;return l};
 const dfE=a=>a&&a.sk==='alch'&&S.dfy&&S.dfy[a.id]&&(dfOn()||S.dfKeep)?DFE[dfLv(a.id)]:DFE[0];
 function dfGain(a,n,W){if(!dfOn()||!a||a.sk!=='alch')return;S.dfy=S.dfy||{};const l0=dfLv(a.id);S.dfy[a.id]=(S.dfy[a.id]||0)+n*(W?.5:1);const l1=dfLv(a.id);if(l1>l0&&!gains)log(`丹方参悟：「${actName(a)}」达到「${DFN[l1]}」`,'good')}
-function complete(a,w){if(a.in&&['cult','ti','shen','fa'].includes(a.sk)&&Object.keys(a.in).some(i=>itCat(i)==='pill'))S.st.pill=1;if(a.sk==='yushou'&&sOn('yl'))S.beasts.filter(b=>b.role==='fight').forEach(b=>ylqPt(b.sp,3*W0(w)));if(sOn('ql')){const k=['alch','herb'].includes(a.sk)?'dan':a.sk==='forge'?'jian':['zhen','fu','shen'].includes(a.sk)?'zhen':null;if(k)qlPt(k,W0(w))}if(a.sk==='fu'&&a.out)wfPt(W0(w));qyRoll(a);zbRoll(a.sk);zzRoll(a.sk,.0015,1500);lgRoll(a.sk);if(a.sk==='alch'&&L('alch')>=15){const miss=DFROLL.filter(x=>!has(x));if(miss.length)dfRoll('dfroll',.005,'')}if(a.sk==='yushou'&&!has('df_lingshou')&&Math.random()<.003)dfGet('df_lingshou','你在御兽时从老兽师那里讨来一卷丹方');
+function complete(a,w){if(a.in&&['cult','ti','shen','fa'].includes(a.sk)&&Object.keys(a.in).some(i=>itCat(i)==='pill'))S.st.pill=1;if(a.sk==='yushou'&&sOn('yl'))S.beasts.filter(b=>b.role==='fight').forEach(b=>ylqPt(b.sp,3*W0(w)));if(sOn('ql')){const k=['alch','herb'].includes(a.sk)?'dan':a.sk==='forge'?'jian':['zhen','fu','shen'].includes(a.sk)?'zhen':null;if(k)qlPt(k,W0(w))}if(a.sk==='fu'&&a.out)wfPt(W0(w));qyRoll(a);zbRoll(a.sk);zzRoll(a.sk,.0015,1500);lgRoll(a.sk);if(a.sk==='alch'&&L('alch')>=15){const miss=DFROLL.filter(x=>!has(x));if(miss.length)dfRoll('dfroll',.005,'')}
 const W=!!w;
 if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');halt()}else w.job=null;return false}
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
@@ -410,10 +416,10 @@ if(a.tool){S.tools[a.tool.sk]=a.tool.t;log(`炼成${TOOLN[a.tool.sk][a.tool.t]}�
 if(a.pup){const p={u:S.uid++,kind:a.pup.kind,tier:a.pup.tier,corpse:a.pup.corpse||0,dur:100,job:null,prog:0,fight:false};S.pups.push(p);S.st.pups++;log(`造出${pupName(p)}`,'good');force=true}
 if(a.seed&&Math.random()<.03)add(a.seed,1);
 if(a.sk==='wood'&&Math.random()<.025){const sd=Object.keys(CROPS).filter(s=>L('farm')>=CROPS[s].lv);add(pick(sd),1)}
-if(a.sk==='mine'){if(Math.random()<.06)add('zhusha',1);if(Math.random()<.012*(1+ACT.mine.indexOf(a))*(1+(B.lingjing||0))){add('lingjing',1);if(!W&&!gains){log('挖到了一枚灵晶！','good');FX.push({k:'item',id:'lingjing'})}}}
-if(a.id==='n4'){if(Math.random()<.01)add('lingmai',1);if(!S.clue&&L('shen')>=30&&Math.random()<.03){S.clue=true;add('xuehe_clue',1);log('神游中，你瞥见一座血色的秘境……隐藏秘境「血河秘境」已出现在秘境列表。','good');force=true}}
+if(a.sk==='mine'){if(Math.random()<.06)add('zhusha',1);if(Math.random()<.012*(1+a.lv*.18)*(1+(B.lingjing||0))){add('lingjing',1);if(!W&&!gains){log('挖到了一枚灵晶！','good');FX.push({k:'item',id:'lingjing'})}}}
+if(a.sk==='shen'&&L('shen')>=30&&!a.stg){if(Math.random()<.01)add('lingmai',1);if(!S.clue&&Math.random()<.03){S.clue=true;add('xuehe_clue',1);log('神识远游，你瞥见一座血色的秘境……隐藏秘境「血河秘境」已出现在秘境列表。','good');force=true}}
 
-gainXp(a.sk,a.xp*(W?.5:1)*(1+dfE(a).xp));
+gainXp(a.sk,axp(a)*(W?.5:1)*(1+dfE(a).xp));
 if(!W){useLife();if(!gains)FX.push({k:'done',id:got,sk:a.sk})}
 dirty=true;return true}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
@@ -439,7 +445,7 @@ else if(it.use==='jingpo'){growRootModal();return}
 else if(it.use==='mutate'){growRootModal();return}
 else if(it.use==='lingmai'){if(S.dong.g>=3){log('洞府已是小世界，无需再迁','warn');return}add(id,-1);S.dong.g++;log(`按图迁居，洞府升为${DONGG[S.dong.g]}！`,'good')}
 force=true}
-const actName=a=>a.n||(a.out?ITEMS[Object.keys(a.out)[0]].n:a.gear?GEAR[a.gear].n:a.tool?TOOLN[a.tool.sk][a.tool.t]:a.pup?(a.pup.kind==='avatar'?'身外化身':a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')):SK[a.sk].n);
+const actName=a=>a.n||(a.out?ITEMS[Object.keys(a.out)[0]].n:a.gear?GEAR[a.gear].n:a.tool?TOOLN[a.tool.sk][a.tool.t]:a.pup?(a.pup.kind==='avatar'?'身外化身':a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(PUPK[a.pup.kind]||'')):SK[a.sk].n);
 const rootHtml=(nb)=>(isHundun()?`<span class="el hd" title="混沌灵根"><svg viewBox="0 0 24 24" class="hdsv"><path d="M12.84 1.53A10.5 10.5 0 0 1 21.69 7.97" stroke="#f2e2a0" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M22.21 9.56A10.5 10.5 0 0 1 18.83 19.97" stroke="#7fcf7a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M17.47 20.96A10.5 10.5 0 0 1 6.53 20.96" stroke="#7fb8f0" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M5.17 19.97A10.5 10.5 0 0 1 1.79 9.56" stroke="#ff7a5a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M2.31 7.97A10.5 10.5 0 0 1 11.16 1.53" stroke="#d9b07a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="7.2" fill="#10181a"/><path d="M12 4.8a7.2 7.2 0 0 1 0 14.4a3.6 3.6 0 0 1 0-7.2a3.6 3.6 0 0 0 0-7.2z" fill="#ffe9a8"/><circle cx="12" cy="8.4" r="1.2" fill="#10181a"/><circle cx="12" cy="15.6" r="1.2" fill="#ffe9a8"/></svg></span>`:S.root.map(e=>S.mut&&S.mut[e]?`<span class="el mu" style="background:${MUT[e].c}">${MUT[e].n}</span>`:`<span class="el" style="background:${ELC[e]}">${e}${(S.rootP||{})[e]?'<sup>'+'+'.repeat(S.rootP[e])+'</sup>':''}</span>`).join(''))+(S.body&&!nb?`<span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c}">${TIZHIM[S.body].n}</span>`:'')+(body2On()&&!nb?`<span class="tz" title="后天体质" style="border-color:${TIZHIM[S.body2].c};color:${TIZHIM[S.body2].c}">${TIZHIM[S.body2].n}</span>`:'');
 const rootName=()=>isHundun()?'混沌灵根':(Object.keys(S.mut||{}).length?'变异':'')+RN[S.root.length];
 function textBias(t){const b={el:{},n:0};if(!t)return b;const cnt=str=>[...t].filter(c=>str.includes(c)).length;
@@ -521,6 +527,10 @@ const bMaxHp=b=>Math.round((40+(MONM[b.sp].bh||MONM[b.sp].hp)*.15)*(1+b.lv*.1)*(
 /* 灵兽特技（v0.120.0 起每种一个，互不共用；与妖兽自己的 kw 无关）。kw 走通用命中效果，其余在 bStrike / bHurt / monHit 里结算；n、ic 给界面用 */
 const BSK={
 shanxiao:{n:'裂石',ic:['rock','#d9b07a'],kw:{pierce:1},m:1.04},
+shigui:{n:'缩壳',ic:['shell','#b8b48a'],p:.35},
+yaoqin:{n:'追猎',ic:['kick','#7fd0a0'],hp:.3,m:1.6},
+chan:{n:'吐珠',ic:['pearl','#9fd8e8'],every:4,heal:.02},
+hunya:{n:'衔灵',ic:['plume','#a88ae8'],mp:.02},
 fox:{n:'狐火',ic:['ball','#ff8a3a'],kw:{burn:2},m:1.16},
 wolf:{n:'连咬',ic:['claw','#f2d36b'],p:.4,m:.8},
 snake:{n:'蟒毒',ic:['vine','#7fcf7a'],kw:{poison:1},m:1.15},
@@ -544,6 +554,7 @@ function bStrike(b,m,mul){const k=bKw(b),K=bSk(b),c=bCnt(b),d=bAtk(b)*mul*elMult
 if(k.thunder){k.thunder=Math.random()<k.thunder?1:0;trig=trig||!!k.thunder}
 if(b.sp==='xingshou'&&big){x=K.m;say='坠星'}
 if(b.sp==='jinwu'&&C.mhp>m.hp*K.hp){x=K.m;trig=true}
+if(b.sp==='yaoqin'&&C.mhp<m.hp*K.hp){x=K.m;trig=true;say='追猎'}
 fxQ();const st0=C.stun;
 if(b.sp==='shanxiao'||b.sp==='fox'&&C.burn>0||b.sp==='snake'&&C.poison>0)x=K.m;
 if(b.sp==='huoling'){x=1+K.x*c.h;c.h=Math.min(K.max,c.h+1)}
@@ -553,10 +564,12 @@ if(b.sp==='wolf'&&Math.random()<K.p){r+=hitMon(d*K.m,'yushou',k);trig=true;say='
 if(b.sp==='bingpo'&&Math.random()<K.p){const f0=C.frozen;chillAdd(K.n1,m);trig=true;if(f0<=0&&C.frozen>0){C.frozen*=K.fz;fz=1}}/* 灵兽冻住的时间比你的水法短 */
 if(b.sp==='jiao')C.mt=Math.max(0,C.mt-K.t*(m.boss?.5:1));
 if(b.sp==='tianmo')C.weak=Math.min(K.max,(C.weak||0)+K.x)}
+if(b.sp==='chan'&&big){const h=Math.round(maxHp()*K.heal);S.hp=Math.min(maxHp(),S.hp+h);say='吐珠'}
+if(b.sp==='hunya')S.mp=Math.min(maxMp(),S.mp+maxMp()*K.mp);
 if(b.sp==='haishou'&&big){const mx=maxHp();C.sh=Math.max(C.sh||0,Math.min(mx*K.cap,(C.sh||0)+mx*K.sh));say='玄甲'}
 fxBy(`${bName(b)}${K.n?' · '+K.n:''}`);ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u,sp:b.sp,tier:b.tier,trig,lv,fz,t:say})}
-/* 灵兽挨打 d：石肤减半；炉心熄一层；骨刺弹回所受伤害再补上自身攻击 */
-function bHurt(b,m,d){const K=bSk(b);let back=0;if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
+/* 灵兽挨打 d：石甲龟缩壳全免；石肤减半；炉心熄一层；骨刺弹回所受伤害再补上自身攻击 */
+function bHurt(b,m,d){const K=bSk(b);let back=0;if(b.sp==='shigui'&&Math.random()<K.p){if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,v:0,back:0,down:false})}return}if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
 if(b.sp==='skel'&&C.mon&&C.mhp>0)back=hitMon((d+bAtk(b)*K.m)*elMult(MONM[b.sp].el,m),'yushou',{});
 b.hp-=d;if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,v:d,back:back&&fmt(back),down:b.hp<=0})}}
 /* 妖兽这一下打谁：平时三成几率打出战灵兽；有石蜥时提到四成五，多出来的都由石蜥挡 */
@@ -568,7 +581,7 @@ function eggPick(id){if(S.beasts.length>=beastCap()){log('灵兽园已满，先�
 modal(`<h3>孵化${ITEMS[id].n}</h3><p>选一种妖兽，破壳就是灵兽阶。</p><div class="acts egg">${L1.map(m=>`<button class="btn" data-hatch="${m.id}">${sprite(m)}${m.n}</button>`).join('')}</div>`)}
 function eggHatch(sp){if(!has('tongling_egg')||!TAMEM().some(m=>m.id===sp))return;const b=addBeast(sp);if(!b)return;add('tongling_egg',-1);b.tier=1;b.hp=bMaxHp(b);formSeen(b);log(`通灵兽蛋破壳，得灵兽「${bName(b)}」！`,'good');if(!gains)FX.push({k:'insight',t:`孵化 ${bName(b)}`});recalc();force=true}
 function beastXp(b,n){if(b.lv>=bLvCap(b))return;n*=1+(S.dong.b.yanghun||0)*.05;b.xp+=n;while(b.lv<bLvCap(b)&&b.xp>=b.lv*50){b.xp-=b.lv*50;b.lv++;if(!gains)log(`${bName(b)}成长到 ${b.lv} 级`)}b.hp=Math.min(b.hp,bMaxHp(b))}
-function feed(u,item){const b=S.beasts.find(x=>x.u===u);if(!b||!has(item))return;const v={linggu:10,yaorou:25,shoudan:150}[item];if(!v)return;
+function feed(u,item){const b=S.beasts.find(x=>x.u===u);if(!b||!has(item))return;const v={linggu:10,yaorou:25,yulumi:40,shoudan:150,lingshoudan:400}[item];if(!v)return;
 add(item,-1);beastXp(b,v);ylqPt(b.sp,5);gainXp('yushou',v/5);force=true}
 const BTN=['凡兽','灵兽','妖兽','圣兽','神兽'],evoNeed=b=>(b.tier+1)*2;
 const formSeen=b=>{for(let i=0;i<=b.tier;i++)S.meta.codex.forms[i?b.sp+':'+i:b.sp]=1};
@@ -603,20 +616,24 @@ function dzHit(m){const z=DZK[m&&m.id];return !!z&&z.some(([c])=>dzOn(c))}
 function dzCut(m){const z=DZK[m&&m.id];if(!z)return 0;let r=0;z.forEach(([c])=>{if(dzOn(c))r=Math.max(r,dzW(c))});return r}
 /* ---------- 傀儡 ---------- */
 const PUPN=['','木傀','铁傀','玄晶傀','金身傀','身外化身'];
-const pupName=p=>p.kind==='dz'?'宗门弟子':p.kind==='yy'?'元婴分身':p.kind==='avatar'?'身外化身':p.corpse?'炼尸傀':PUPN[p.tier]+({labor:'·劳作',war:'·战傀',craft:'·工匠'}[p.kind]||'');
+const PUPK={labor:'·劳作',war:'·战傀',craft:'·工匠',dan:'·丹房',qi:'·器室',hufa:'·护法'};
+/* 加工类傀儡各管哪几门：丹房管炼丹制符，器室管炼器布阵；工匠傀是旧制的，四门都会 */
+const PUPW={dan:['alch','fu'],qi:['forge','zhen'],craft:['alch','forge','fu','zhen']},pupWork=p=>p.kind==='labor'||!!PUPW[p.kind];
+const pupName=p=>p.kind==='dz'?'宗门弟子':p.kind==='yy'?'元婴分身':p.kind==='avatar'?'身外化身':p.corpse?'炼尸傀':PUPN[p.tier]+(PUPK[p.kind]||'');
 const pupEff=p=>p.kind==='dz'?Math.min(1,.6+GYE[gyLv(S.meta.town)]):p.kind==='yy'?JIE[2].eff[jieT(2)||0]:p.kind==='avatar'?1:[0,.5,.65,.8,.95][p.tier]+(B.pupEff||0);
 const pupLvCap=p=>p.kind==='dz'?40:p.kind==='avatar'||p.kind==='yy'?99:[0,20,40,60,99][p.tier];
 /* 采集代劳：本体做过一次才能派（速度与经验沿用原规则） */
 const sdOk=a=>!!(S.sd&&S.sd[a.id]);
 /* ---------- 帮手分工（v0.106.0 规格 19）：一类事只归一种帮手 ----------
    弟子：40 级以下采集与令符；劳作傀：只采集；工匠傀：只加工（须本体做成过）；
+   丹房傀：炼丹制符；器室傀：炼器布阵；护法傀：渡劫时挡雷，用一次就碎；
    元婴分身：只练炼体、炼法、神识，不超过本体修炼等级；身外化身：只历练（斩妖、重复打秘境，见下）。 */
 const YYSK=['ti','fa','shen'];
 const yyCap=k=>L(k)>=L('cult');
 /* 破境丹（ui.js 的 BTPILL 同一份名单） */
 const isBtPill=a=>a.sk==='alch'&&!!a.out&&Object.keys(a.out).some(o=>['zhuji','jinyuan','ningying','huashen'].includes(o));
 const hasMat=a=>!a.in||Object.keys(a.in).every(i=>has(i,a.in[i]));
-const pupDuty=p=>({dz:'只做 40 级以下、你亲手做过的采集和令符',labor:'只做采集（你亲手做过的），等级到傀的阶位上限',craft:'只做你亲手做成过的方子',yy:'只修炼体、炼法、神识，不超过本体修炼等级',avatar:'替你斩妖、重复打秘境，半速，不得经验和稀有之物',war:'随你出战，不干活'})[p.kind]||'';
+const pupDuty=p=>({dz:'只做 40 级以下、你亲手做过的采集和令符',labor:'只做采集（你亲手做过的），等级到傀的阶位上限',craft:'只做你亲手做成过的方子',dan:'只炼丹、制符，且是你亲手做成过的方子',qi:'只炼器、布阵，且是你亲手做成过的方子',hufa:'渡劫时替你挡雷，雷威 -5%，挡完一次就碎',yy:'只修炼体、炼法、神识，不超过本体修炼等级',avatar:'替你斩妖、重复打秘境，半速，不得经验和稀有之物',war:'随你出战，不干活'})[p.kind]||'';
 /* 分身：该门不耗材、能做的里等级最高的基础动作 */
 const yyOk=a=>!canDo(a,1)&&!a.tool&&!a.self&&!a.stg;
 function yyBase(k){return ACT[k].filter(a=>!a.in&&yyOk(a)).sort((x,y)=>y.lv-x.lv)[0]||null}
@@ -626,13 +643,13 @@ function yyRot(p){const ks=YYSK.filter(k=>!yyCap(k)&&ACT[k].some(yyOk)).sort((a,
  if(!ks.length){if(p.job){p.job=null;p.prog=0;log('三门都已与本体修炼齐平，分身先歇着，本体修炼升级后自动继续','warn')}return}
  const a=yyPick(ks[0]);const id=a?a.id:null;if(id!==p.job){p.job=id;p.prog=0}}
 function pupJobs(p){
-if(p.kind==='war'||p.kind==='avatar')return [];
+if(p.kind==='war'||p.kind==='avatar'||p.kind==='hufa')return [];
 const out=[];
 if(p.kind==='dz'){GATHER.forEach(k=>ACT[k].forEach(a=>{if(!canDo(a,1)&&!a.tool&&!a.self&&a.lv<=40&&sdOk(a))out.push(a)}));ACT.fu.forEach(a=>{if(a.lf&&!canDo(a,1)&&a.lv<=40)out.push(a)});return out}
 if(p.kind==='yy'){YYSK.forEach(k=>ACT[k].forEach(a=>{if(yyOk(a))out.push(a)}));return out}
 if(p.kind==='labor'){GATHER.forEach(k=>ACT[k].forEach(a=>{if(!canDo(a,1)&&!a.self&&a.lv<=pupLvCap(p)&&sdOk(a))out.push(a)}));return out}
 /* 工匠傀：方子等级到阶位上限，须本体亲手做成过；破境丹、工具、本命法宝、祭炼不做 */
-['alch','forge','fu','zhen'].forEach(k=>ACT[k].forEach(a=>{if(!canDo(a,1)&&!a.tool&&!a.zbao&&!a.gin&&!isBtPill(a)&&a.lv<=pupLvCap(p)&&sdOk(a))out.push(a)}));
+(PUPW[p.kind]||[]).forEach(k=>ACT[k].forEach(a=>{if(!canDo(a,1)&&!a.tool&&!a.zbao&&!a.gin&&!isBtPill(a)&&a.lv<=pupLvCap(p)&&sdOk(a))out.push(a)}));
 return out}
 function setJob(u,id){if(id==='__keep')return;const p=S.pups.find(x=>x.u===u);if(!p)return;
 if(p.kind==='avatar'){avSet(p,id);return}
@@ -692,7 +709,7 @@ function avPay(p,gold,items,what){const b=avbS(),A=S.avAgg=S.avAgg||{t0:S.time,g
 /* 化身所得占本体上限的比例（最近一小时，衰减口径）；有未发的部分算作已到顶 */
 function avUse(){const b=avbS(),r=avRate();if(!r||!(b.pt>0))return 0;return (b.wv||0)>1?1:Math.min(1,(b.pv||0)/b.pt/r)}
 function avFlush(){const A=S.avAgg;if(!A)return;if(A.k||A.d){const it=Object.entries(A.it).slice(0,6).map(([id,n])=>`${ITEMS[id].n}×${fmt(n)}`).join('、');log(`化身历练（近 ${Math.round((S.time-A.t0)/60)} 分钟）：${A.k?`斩妖 ${A.k} 只`:''}${A.k&&A.d?'、':''}${A.d?`秘境 ${A.d} 趟`:''}，得灵石 ${fmt(A.g)}${it?'、'+it:''}${A.w>0?`；超出本体收益上限未发约 ${fmt(Math.round(A.w))}`:''}`)}S.avAgg={t0:S.time,g:0,it:{},k:0,d:0,w:0}}
-function avAlt(m,p){const mp=MAPS[mapOfMon(m.id)];if(!mp)return null;return mp.mons.map(id=>MONM[id]).find(x=>x&&x.cls===1&&!avMonWhy(x,p))||null}
+function avAlt(m,p){const mp=MAPS[mapOfMon(m.id)];if(!mp)return null;return [...mp.mons].reverse().map(id=>MONM[id]).find(x=>x&&x.cls===1&&!avMonWhy(x,p))||null}
 function avKill(m,p){const g=rnd(m.gold[0],m.gold[1]),it=[];(m.drops||[]).forEach(([id,pp,q])=>{if(Math.random()<pp*(1+(B.drop||0)))it.push([id,q])});avPay(p,g,it,'k')}
 function avChest(d,r,p){const g=rnd(d.gold[0],d.gold[1])+Math.floor((r.mg||0)/2),it=[];d.loot.forEach(([id,pp,q])=>{if(Math.random()<pp*(1+(B.drop||0)*.5))it.push([id,q])});avPay(p,g,it,'d')}
 function avTick(p,dt){const v=p.av;if(!v)return;let guard=0;
@@ -724,17 +741,25 @@ const C={mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,fuT:0,fresh:1,capS:-1
 function elMult(el,m){if(!el||el==='魂')return 1;let x=1+(B['el_'+el]||0);if(KE[el]===m.el){x*=1.3;litKe(m,'五行克制')}else if(KE[m.el]===el){x*=.8;litKe(m,'被克制')}if(hasEl(el))x*=1+RTB*(B.elx?2:1);
 const af=S.dgRun?DGS.find(d=>d.id===S.dgRun.id).afx:[];if(af.includes('huomai')){if(el==='火')x*=1.3;if(el==='水')x*=.8}return x}
 function curMon(){if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);const list=[...d.list];if(S.dgRun.hidden)list.splice(list.length-1,0,'__hidden');const id=list[S.dgRun.i];return id==='__hidden'?null:MONM[id]}return MONM[S.act.id]}
+/* 四处地方（规格 31A）：打赢上一处的第二只妖兽，下一处才开；首领守在最后一处。没有 zs 的地图不分处 */
+const zOfMon=id=>{const mp=MAPS[mapOfMon(id)];if(!mp||!mp.zs)return 0;return mp.boss===id?mp.zs.length-1:Math.max(0,mp.zs.findIndex(z=>z.mons.includes(id)))};
+const zKey=(mp,zi)=>{const l=mp.zs[zi-1].mons;return l[l.length-1]};
+const zOpen=(mi,zi)=>{const mp=MAPS[mi];if(!mp||!mp.zs||!zi)return true;return ((S.zo||{})[mi]||0)>=zi||(S.kills[zKey(mp,zi)]||0)>0};
+const mOpen=id=>{const i=mapOfMon(id);return i<0||zOpen(i,zOfMon(id))};
+const mLockTxt=id=>{const mp=MAPS[mapOfMon(id)];return `打赢${MONM[zKey(mp,zOfMon(id))].n}后打开${mp.zs[zOfMon(id)].n}`};
+/* 等首领时刷哪只：分处的地图取已开放地方里最靠后的轻松妖兽 */
+const loopMon=mp=>{if(!mp.zs)return mp.mons[mp.mons.length-1];const l=mp.mons.filter(id=>MONM[id].cls===1&&mOpen(id));return l[l.length-1]||mp.mons[0]};
 /* 首领不在寻常斩妖之列：本地妖兽斩满 BOSSN 只才会现身 */
 const BOSSN=30;const mapKills=mp=>mp.mons.reduce((a,id)=>a+(S.kills[id]||0),0);/* 首领每次现身都要先在本地斩妖 BOSSN 只；斩了首领计数清零 */
 const mpK=mp=>MAPS.indexOf(mp);
 const bossC=mp=>{S.bossC=S.bossC||{};const k=mpK(mp);if(S.bossC[k]==null)S.bossC[k]=Math.min(BOSSN,mapKills(mp));return S.bossC[k]};
 const bossOk=mp=>bossC(mp)>=BOSSN;
-function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;bossC(mp);S.bossC[mpK(mp)]=0;const nm=mp.mons[mp.mons.length-1];S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（先去斩${MONM[nm].n}）`,'warn');force=true}
+function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;bossC(mp);S.bossC[mpK(mp)]=0;const nm=loopMon(mp);S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（先去斩${MONM[nm].n}）`,'warn');force=true}
 function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.act.id=mp.boss;S.bossLoop=null;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
 /* 自动退怪的记录（M05）：正在打的是退回后的那只才算数，自己点开打就清掉 */
 const fbkNow=()=>{const f=S.fbk;return f&&S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===f.to&&MONM[f.f]?f:null};
 function fbkTip(f){const from=MONM[f.f].n;return f.w==='丹'?`${ITEMS[f.it]?ITEMS[f.it].n:'疗伤丹'}用尽（保留数之外），从${from}退回来打${MONM[f.to].n}`:`连败${from}三次，退回来打${MONM[f.to].n}`}
-function fight(id){S.fbk=null;if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
+function fight(id){S.fbk=null;S.bossLoop=null;/* 自己点了某只就一直打它，不再被首领轮换带走 */if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(mp&&!mOpen(id)){log(mLockTxt(id),'warn');return}if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
 S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 /* 令符用完：退出秘境，回到进来之前做的事 */
 function dgLeave(d){const b=S.dgBack;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id)}else start(b.id)}force=true}
@@ -835,7 +860,7 @@ function fxBy(n){if(gains||!FXV)return;for(const k in FXG){const v=FXG[k]()||0;i
 function resetC(){Object.assign(C,{gx:0,tuLast:0,ws:{拳:0,掌:0,腿:0,剑:0},down:0,downImm:0,jieshi:0,lastMen:null,wuT:{},yqCd:0,zyB:0,zyBurst:false,fd:{},ft:0,fuT:0,fresh:1,capS:-1,stA:0,rfA:0,zy:0,dodgeT:0,mon:null,mhp:0,msh:0,pt:0,mt:0,spt:[0,0,0,0],ft:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,dmgBy:{},taken:0,resp:.5,sumT:0,heal:0,fl:0,flId:null})}
 /* 法宝威压：高阶妖兽与首领有护体罡气、凶威，法宝阶位不够就破不开、扛不住 */
 const monTier=m=>{if(!m||m.war||m.jz)return 0;if(m.yw)return m.ywMap+1;if(m.cc)return m.ccT+1;const i=MAPS.findIndex(x=>x.mons.includes(m.id)||x.boss===m.id);if(i<0)return 0;return m.boss?i+1:Math.max(0,i-1)};
-const gTier=sl=>{const g=eqG(sl);if(sl==='weapon'&&!(g&&(armed()||FA5.includes(wT()))))return Math.max(g?gT(g):0,bodyIdx());return g?gT(g):0};/* 空手（含拳套掌套胫甲）：阶位取兵器阶位与炼体关数较高者 *//* 空手：肉身即兵器，阶位 = 炼体关数 */
+const gTier=sl=>{const g=eqG(sl);if(sl==='weapon'&&!(g&&(armed()||FA5.includes(wT()))))return Math.max(g?gT(g):0,bodyIdx());return g?gT(g):0};/* 空手（含拳套掌套胫甲）：阶位取兵器阶位与肉身重数较高者 *//* 空手：肉身即兵器，阶位 = 肉身重数 */
 function gearPen(m){const t=monTier(m),dw=Math.max(0,t-gTier('weapon')),da=Math.max(0,t-gTier('armor')),bo=m&&m.boss;return {dw,da,out:dw?Math.pow(bo?.7:.75,dw):1,inn:1+da*(bo?.5:.25)}}
 function hitMon(d,src,kw){if(src==='fa'&&HITCAT!=='反震')C.faT=S.time;
 const m=C.mon;if(!m||d<=0)return 0;d*=gearPen(m).out;
@@ -1066,8 +1091,8 @@ function ccInvGo(won){const I=S.ccInv,t=S.meta.town;if(!I||!t)return;const v=I.v
  force=true}
 /* 在线时亲自迎战：对手是来犯宗的传功长老；胜则击退，败或离阵就交给防守值结算 */
 function ccDefFight(){const I=S.ccInv;if(!I||S.ccDef)return;if(selfMarch()){log('宗主亲征在外，回不来','warn');return}stop();const mid=`cc_${I.v}_z`;S.ccDef={v:I.v};S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id:mid};S.dgRun=null;resetC();S.hp=maxHp();S.mp=maxMp();log(`你亲自迎战${SECTM[I.v].n}来犯之敌！`,'warn');force=true}
-/* 本图的一类（轻松）妖兽；本身就是一类或找不到则返回 null */
-function easyMon(m){if(m.cls!==2)return null;const mp=MAPS.find(x=>x.mons.includes(m.id));return mp?mp.mons.map(id=>MONM[id]).find(x=>x.cls===1)||null:null}
+/* 同一处（不分处的地图则是同图）的一类（轻松）妖兽；本身就是一类或找不到则返回 null */
+function easyMon(m){if(m.cls!==2)return null;const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp)return null;const z=mp.zs&&mp.zs.find(z=>z.mons.includes(m.id));return (z||mp).mons.map(id=>MONM[id]).find(x=>x.cls===1)||null}
 /* 打二类妖兽时设置了自动服的回复丹却已用尽：退回本图一类（丹补上不自动切回） */
 function pillOutRetreat(m){if(m.cls!==2||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const out=potC().out||'easy';if(out==='hard')return false;
  if(out==='stop'){log(`${ITEMS[S.food].n}用尽，从${m.n}处停手静候`,'warn');stop();S.fbk=null;if(S.goal&&S.goal.f)S.goal=null;if(!S.goal&&S.queue.length)nextInQueue();return true}
@@ -1105,7 +1130,7 @@ function win(m){if(!S.dgRun&&!m.yw&&!m.cc&&!m.war&&!m.jz&&!m.qy)C.cycK=1;if(m.id
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(gains)gains.gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;avBaseAdd(g);if(S.dgRun)S.dgRun.mg=(S.dgRun.mg||0)+g;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0)+resB(m).drop)){if(add(id,q)){avBaseAdd(avDropV(id,q));got.push(ITEMS[id].n+(q>1?'×'+q:''));S.loot.it[id]=(S.loot.it[id]||0)+q;if(!gains)FX.push({k:'item',id})}}});
 if(m.id==='shanxiao'&&S.bt<1&&(S.bank.yd1||0)+(S.st.acts.x2||0)<3){add('yd1',1);if(!gains)log('得一阶妖丹（新手保底）','good')}
-if(m.gd){const pk='yb:'+m.gd[0];S.pity=S.pity||{};S.pity[pk]=(S.pity[pk]||0)+1;if(Math.random()<m.gd[1]*(1+(B.drop||0))||S.pity[pk]>=Math.ceil(3/m.gd[1])){S.pity[pk]=0;dropYb(m.gd[0],m)}}spDrop(m);const first=!S.kills[m.id];growWin(m,first,_g0);S.kills[m.id]=(S.kills[m.id]||0)+1;if(typeof smpKill==='function')smpKill(m,first);S.st.kills++;resKill(m);if(!m.war&&!m.jz&&!m.qy)qyRoll({sk:'combat'});qyWin(m);qlPt('jian',1);if(KEYDROP[m.id]){const [k,p,why]=KEYDROP[m.id];if(!has(k)){S.pity=S.pity||{};S.pity[k]=(S.pity[k]||0)+1;if(Math.random()<p||S.pity[k]>=Math.ceil(2.5/p)){S.pity[k]=0;add(k,1);log(`${why}！秘境「${DGS.find(d=>d.key===k).n}」已出现在秘境列表`,'good');force=true}}}S.meta.codex.mons[m.id]=1;
+if(m.gd){const pk='yb:'+m.gd[0];S.pity=S.pity||{};S.pity[pk]=(S.pity[pk]||0)+1;if(Math.random()<m.gd[1]*(1+(B.drop||0))||S.pity[pk]>=Math.ceil(3/m.gd[1])){S.pity[pk]=0;dropYb(m.gd[0],m)}}spDrop(m);const first=!S.kills[m.id];growWin(m,first,_g0);S.kills[m.id]=(S.kills[m.id]||0)+1;if(first&&!S.dgRun){const mi=mapOfMon(m.id),mp=MAPS[mi],zi=mp&&mp.zs?zOfMon(m.id)+1:0;if(zi&&!m.boss&&zi<mp.zs.length&&zKey(mp,zi)===m.id&&((S.zo||{})[mi]||0)<zi){log(`打赢了${m.n}，${mp.n}的${mp.zs[zi].n}可以去了`,'good');force=true}}if(typeof smpKill==='function')smpKill(m,first);S.st.kills++;resKill(m);if(!m.war&&!m.jz&&!m.qy)qyRoll({sk:'combat'});qyWin(m);qlPt('jian',1);if(KEYDROP[m.id]){const [k,p,why]=KEYDROP[m.id];if(!has(k)){S.pity=S.pity||{};S.pity[k]=(S.pity[k]||0)+1;if(Math.random()<p||S.pity[k]>=Math.ceil(2.5/p)){S.pity[k]=0;add(k,1);log(`${why}！秘境「${DGS.find(d=>d.key===k).n}」已出现在秘境列表`,'good');force=true}}}S.meta.codex.mons[m.id]=1;
 if(C.lastEl&&C.lastEl!=='魂')S.st.elKills[C.lastEl]=(S.st.elKills[C.lastEl]||0)+1;
 const tot=Object.values(C.dmgBy).reduce((a,b)=>a+b,0)||1;const xpv=m.xp;
 killXp(m);/* 炼体、炼法只能自己修行，斗法不加经验 */for(const k in C.dmgBy)if(k!=='ti'&&k!=='fa')gainXp(k,xpv*C.dmgBy[k]/tot);
@@ -1114,7 +1139,8 @@ S.beasts.filter(b=>b.role==='fight').forEach(b=>beastXp(b,Math.ceil(xpv/10)));
 gfGrow('war',mstM());
 useWar();
 // 收服
-if(S.tame&&!m.boss&&has('fu_yushou')&&S.beasts.length<beastCap()){add('fu_yushou',-1);S.st.fuUsed++;const ch=Math.min(.8,.25+L('yushou')*.01+resB(m).tame);if(Math.random()<ch){const b=addBeast(m.id);if(b){gainXp('yushou',m.xp);log(`收服了一只${m.n}！`,'good');force=true}}else if(!gains)log(`${m.n}挣脱了御兽符`)}
+const tfu=S.tame&&!m.boss&&!m.nt&&S.beasts.length<beastCap()?tameFu(m):null;
+if(tfu){add(tfu,-1);S.st.fuUsed++;const ch=Math.min(.8,.25+L('yushou')*.01+resB(m).tame);if(Math.random()<ch){const b=addBeast(m.id);if(b){gainXp('yushou',m.xp);log(`收服了一只${m.n}！`,'good');force=true}}else if(!gains)log(`${m.n}挣脱了御兽符`)}
 // 宗门差事
 // 顿悟
 if((m.boss&&first)||S.hp<maxHp()*.15){if(Math.random()<.1){if(S.xp.cult>=cultCap()){S.dun=Math.min(.2,S.dun+.05);log(`生死之间，你忽有所悟，瓶颈松动（渡劫雷威 -${pct(S.dun)}）`,'good')}else{gainXp('cult',m.xp*2);log('战中顿悟，修为大涨！','good')}}}
@@ -1158,14 +1184,14 @@ const dxBase=()=>Math.round((200+L('shen')*12)*(S.daoe&&S.daoe.includes('daoxin'
 const wCutAtk=()=>{const g=eqG('weapon');if(!g)return 0;if(armed())return wAtk();const st=gStat(g);if(st.atk)return wAtk();const t=Math.min(6,gT(g));return wAtk()+st.sp/WSP[t-1]*GEAR[SWB[t-1]].atk};
 const swordCut=P=>eqG('weapon')&&!(S.jz&&S.jz.in)?Math.round(Math.min(Math.round(P*.2),Math.round(wCutAtk()*3))*(1+jzB().cut)):0;
 const rootAff=k=>{const e=BOLTN[k][2];return e&&S.root.includes(e)?.15:0};
-function tribNew(sim,tier){const TB=TRIB[S.bt],usePill=has(tribPill()),useZ=has('z_hufa'),useHf=!!TB.small&&has('fu_hufa');tier=tier==null?(S.jieSel||0):tier;
-const T={sim,bt:S.bt,tier,useHf,cut:jieCut(useHf),i:0,t:0,hp:maxHp(),mp:maxMp(),hpMax:maxHp(),mpMax:maxMp(),usePill,useZ,war:S.pups.some(p=>p.fight),
+function tribNew(sim,tier){const TB=TRIB[S.bt],usePill=has(tribPill()),useZ=has('z_hufa'),useHf=!!TB.small&&has('fu_hufa'),usePf=!!hufaPup();tier=tier==null?(S.jieSel||0):tier;
+const T={sim,bt:S.bt,tier,useHf,usePf,cut:jieCut(useHf,usePf),i:0,t:0,hp:maxHp(),mp:maxMp(),hpMax:maxHp(),mpMax:maxMp(),usePill,useZ,war:S.pups.some(p=>p.fight),
 zd:useZ?Math.round(TB.z*(1+L('zhen')*.012)):0,zMax:0,msh:0,fsh:0,bsh:0,auto:true,cdF:0,cdM:0,fuUsed:[],food:0,mpf:0,heal:0,cuiti:0,burn:0,seal:0,
 dx:dxBase(),dxMax:dxBase(),
 tot:{p:0,j:0,g:0,z:0,r:0,d:0,m:0,f:0,hp:0},ev:[],bolts:[],pow:[],done:false,ok:false,
 fu:fuDefs().reduce((o,k)=>(o[k]=S.bank[k],o),{}),fd:S.food&&has(S.food)?S.bank[S.food]:0,mf:S.mpFood&&has(S.mpFood)?S.bank[S.mpFood]:0};
 T.zMax=T.zd;const list=[...TB.b[tier]];
-/* 劫后感悟每层 -5%；降雷威（功法、顿悟、单灵根、护法符）最多 -10%，只降天雷不降心魔 */
+/* 劫后感悟每层 -5%；降雷威（功法、顿悟、单灵根、护法符、护法傀）最多 -10%，只降天雷不降心魔 */
 const ws=1-Math.min(4,S.jw||0)*.05;T.pow=list.map(([p,k])=>[Math.round(p*ws*(k==='xin'?1:1-T.cut)),k]);T.hasDx=list.some(b=>b[1]==='xin'||bF(b[1],'h'));return T}
 /* 一道雷落下，r 为雷势浮动。层层抵挡，各层挡了多少记在 L1 */
 function tribStrike(T,r){const [P0,k]=T.pow[T.i],P=Math.round(P0*r),L1={i:T.i,k,P,j:0,g:0,z:0,r:0,d:0,m:0,f:0,hp:0};let x=P;
@@ -1225,8 +1251,8 @@ const f=S.mpFood&&has(S.mpFood)?S.mpFood:null,pr=f?mx*MPB.pill*mpPillF(f)/MPB.du
 return {mx,rg,sp,net:rg-sp,ls,first:sp>rg?mx/(sp-rg):Infinity,f,pr,out:sp?Math.min(1,rg/sp):1,outP:sp?Math.min(1,(rg+pr)/sp):1}}
 let TRB=null;
 /* 渡劫中途关掉网页：退回阵盘和破境丹，当作没渡 */
-if(S.tribPend){if(S.tribPend.p)add(S.tribPend.p,1);if(S.tribPend.z)add('z_hufa',1);if(S.tribPend.hf)add('fu_hufa',1);S.tribPend=null;setTimeout(()=>log('上次渡劫中途离开，劫云散去，阵盘与丹药已退回。','warn'),0)}
-function tribStart(){if(selfMarch()){log('宗主亲征中，回山后再渡劫','warn');return}const cs=checks();if(!cs.length||!cs.every(c=>c.ok)||TRB||!TRIB[S.bt])return;const T=tribNew(false);if(T.usePill)add(tribPill(),-1);if(T.useZ)add('z_hufa',-1);if(T.useHf)add('fu_hufa',-1);S.tribPend={p:T.usePill?tribPill():null,z:T.useZ,hf:T.useHf};if(C.mon)stop();TRB=T;S.meta.st.tribTry=(S.meta.st.tribTry||0)+1;force=dirty=true}
+if(S.tribPend){if(S.tribPend.p)add(S.tribPend.p,1);if(S.tribPend.z)add('z_hufa',1);if(S.tribPend.hf)add('fu_hufa',1);if(S.tribPend.pf)S.pups.push({u:S.uid++,kind:'hufa',tier:S.tribPend.pf,corpse:0,dur:100,job:null,prog:0,fight:false});S.tribPend=null;setTimeout(()=>log('上次渡劫中途离开，劫云散去，阵盘与丹药已退回。','warn'),0)}
+function tribStart(){if(selfMarch()){log('宗主亲征中，回山后再渡劫','warn');return}const cs=checks();if(!cs.length||!cs.every(c=>c.ok)||TRB||!TRIB[S.bt])return;const T=tribNew(false);if(T.usePill)add(tribPill(),-1);if(T.useZ)add('z_hufa',-1);if(T.useHf)add('fu_hufa',-1);let pf=0;if(T.usePf){const p=hufaPup();pf=p.tier;S.pups=S.pups.filter(x=>x!==p)}S.tribPend={p:T.usePill?tribPill():null,z:T.useZ,hf:T.useHf,pf};if(C.mon)stop();TRB=T;S.meta.st.tribTry=(S.meta.st.tribTry||0)+1;force=dirty=true}
 function tribTick(dt){const T=TRB;if(!T||T.done)return;const r=tribStep(T,dt);if(r)force=true;if(T.done)tribEnd()}
 /* 渡劫差异化：按这次渡劫靠什么扛过来，得到对应的劫后收获（本世累计，每次渡劫可得多项） */
 const TGK={jian:{n:'剑胚淬雷',c:T=>T.tot.j>=T.tot.p*.15&&!!eqG('weapon'),d:'兵器斩下一成五以上的雷力',g:'所用兵器淬雷一次：属性 +8%（每件最多三次）'},
@@ -1359,7 +1385,7 @@ const tier=l=>Math.min(3,Math.floor(l/3));
 const put=(id,n)=>{n=Math.floor(n);if(gm>1&&n>0){/* 供养加成：在原来的整数产出上乘，零头存着下次补，长期恰好是倍数 */t.gyc=t.gyc||{};const x=(t.gyc[id]||0)+n*(gm-1),e=Math.floor(x);t.gyc[id]=x-e;n+=e}if(n>0)add(id,n)};
 const sm=k=>1+({herb:tSite(t)==='qing'?.2:0,ore:tSite(t)==='chi'?.25:0,craft:(tSite(t)==='huo'?.2:0)}[k]||0),dm=1+(tIdea(t)==='dan'?.3:0);
 const dzm=r=>1+dzSum(t,r);put(herbs[tier(t.b.tianfeng)],t.b.tianfeng*3*eff*sm('herb')*dzm('farm')*(zzOn(t,'shu')?1.5:1));if(zzOn(t,'shu'))put('lingzhi',1);if(zzOn(t,'ta')){put('yaogu',3);put('yaoxue',2);put('yaohun',1)}put(ores[tier(t.b.kuangmai)],t.b.kuangmai*3*eff*sm('ore'));put(woods[tier(t.b.linchang)],t.b.linchang*3*eff*sm('ore'));
-put('huichun',t.b.dantang*eff*sm('craft')*dm*dzm('dan'));put('juqi',Math.floor(t.b.dantang/2)*eff*sm('craft')*dm*dzm('dan'));put(ings[tier(t.b.qitang)],t.b.qitang*eff*sm('craft')*dzm('forge')*(tIdea(t)==='qi'?1.3:1));if(dtOn(t,'dan',3))put('peiyuan',t.b.dantang/3*eff);if(dtOn(t,'qi',3))put('lingjing',t.b.qitang/3*eff);if(dtOn(t,'shou',3))put('shoudan',t.b.shoufeng/2*eff);
+put('huichun',t.b.dantang*eff*sm('craft')*dm*dzm('dan'));put('juqi',Math.floor(t.b.dantang/2)*eff*sm('craft')*dm*dzm('dan'));put(ings[tier(t.b.qitang)],t.b.qitang*eff*sm('craft')*dzm('forge')*(tIdea(t)==='qi'?1.3:1));if(dtOn(t,'dan',3))put('huiyuan',t.b.dantang/3*eff);if(dtOn(t,'qi',3))put('lingjing',t.b.qitang/3*eff);if(dtOn(t,'shou',3))put('shoudan',t.b.shoufeng/2*eff);
 const reg=Object.keys(t.regions);reg.forEach(r=>{const R=REGIONS.find(x=>x.id===r);if(R.t==='nest'){put('yaogu',2);put('yaorou',2)}});
 /* 宗门库银：收入进库，俸禄从库里出，不动宗主自己的灵石 */if(t.gold==null)t.gold=600;const tf=townFlow(t);t.gold+=tf.inc;t.lastInc=tf.inc;t.lastOut=tf.out;
 if(t.gold>=tf.out){t.gold-=tf.out;t.owe=0;t.qy=Math.min(100,t.qy+1+t.b.zushi+(tIdea(t)==='jing'?1:0)+(zzOn(t,'quan')?1:0))}else{t.gold=0;t.owe=(t.owe||0)+1;t.qy=Math.max(0,t.qy-3);if(t.owe===1&&!gains)log(`${t.name}库银见底，弟子俸禄发不出来了。去宗门大殿拨些灵石。`,'warn')}
@@ -1472,15 +1498,15 @@ const mkTier=()=>Math.min(3,S.bt);
 /* 常驻货：按境界开放的基础材料与常用丹符，价钱是市价的 2.50 倍（比自己做贵，省时间） */
 function mkBase(){const t=mkTier(),H=['ningl','chiyan','xuanbing','lingzhi'],W=['zhu','wutong','leiji','jianmu'],O=['chitong','xuantie','hanjing','xingchen'],I=['tongding','tieding','handing','xingding'];
 const l=[];for(let i=0;i<=t;i++)l.push(H[i],W[i],O[i]);if(t>=1)l.push(I[0]);if(t>=2)l.push(I[1]);
-/* v0.99 破境丹用料常驻：筑基丹的梧桐木（炼气期）、金元丹的雷击木（筑基期）、凝婴丹化神丹的灵晶（金丹元婴期） */l.push('wutong');if(t>=1)l.push('leiji');if(t>=2)l.push('lingjing');
-l.push('huichun','huiling','juqi','fuzhi','lingmo','zhusha','qingxin','s_ningl','s_linggu');if(t>=1)l.push('peiyuan','huiyuan');if(t>=2)l.push('yangling','huanhun');if(t>=3)l.push('xuanling','dahuan');
+/* v0.99 破境丹用料常驻：筑基丹的百年灵芝（炼气期）、金元丹的月华草（筑基期）、凝婴丹化神丹的灵晶（金丹元婴期） */l.push('bainian');if(t>=1)l.push('yuehua');if(t>=2)l.push('lingjing');
+l.push('huichun','huiling','juqi','fuzhi');if(t>=1)l.push('s_ningl','s_linggu','s_jingxinlan','s_youtan','s_yulumi','qingxin','lingmo','zhusha','huiyuan','xuanling');if(t>=3)l.push('dahuan');
 SHOP.forEach(x=>l.push(x[0]));return [...new Set(l)].filter(id=>ITEMS[id]&&ITEMS[id].v>0)}
 const mkPrice=(id,m=2.5)=>Math.max(1,Math.ceil(ITEMS[id].v*m*mkMul(id)*(1-mkDisc())));
 /* 限量货：突破丹、阵盘、灵晶等，每 6 小时补货 */
 function mkLim(){const bt=S.bt,l=[[['zhuji','jinyuan','ningying','huashen'][Math.min(3,bt)],2],['z_hufa',2],['lingjing',30],['fu_hufa',3],['yd'+Math.min(5,bt+1),20]];if(bt>=2)l.push(['xuelian',100],['fu_xw',20]);if(bt>=3)l.push(['fu_taiyi',10],['wudao',2]);return l.filter(([id])=>ITEMS[id]&&!(id==='lingjing'&&bt>=2))}
 function mkRestock(){const m=mk();m.stock={};mkLim().forEach(([id,n])=>m.stock[id]=n);m.rsAt=S.time+6*3600}
 /* 珍宝：每 4 小时换一批 4 件，可能是稀有材料、没学过的玉简或好法宝 */
-function mkTreasure(){const m=mk(),bt=S.bt,pool=['xisui','wudao','lingmai','leijie','lingjing','yaohun','s_lingzhi','xilingguo'].filter(id=>ITEMS[id]);
+function mkTreasure(){const m=mk(),bt=S.bt,pool=['xisui','wudao','lingmai','leijie','lingjing','yaohun','s_xuelian','xilingguo'].filter(id=>ITEMS[id]);
 const books=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&!SHOP.some(x=>x[0]===k)&&!S.spl.includes(k.slice(3))&&SPLM[k.slice(3)]&&!SPLM[k.slice(3)].cc&&!SPLM[k.slice(3)].gone&&(!SPLM[k.slice(3)].req||SPLM[k.slice(3)].req<=bt));
 const jp=[]; /* v0.91 精魄不再进坊市：灵石买不到「第一次」 */
 const out=[];for(let i=0;i<4;i++){const r=Math.random();if(jp.length&&r<.15){const id=pick(jp);out.push({id,n:1,p:mkPrice(id,40)});continue}if(r<.3){const ids=Object.keys(GEAR).filter(k=>!GEAR[k].yb&&!GEAR[k].nr&&GEAR[k].tier===Math.min(5,bt+1));if(ids.length){const b=pick(ids),q=Math.random()<.3?3:2;out.push({g:1,b,q,p:Math.round(gearPrice({b,q})*3)});continue}}
@@ -1491,7 +1517,7 @@ function mkBuyT(i){const m=mk(),t=m.tre[i];if(!t||S.gold<t.p)return;S.gold-=t.p;
 const FACS=[{n:'丹鼎谷',sk:['herb','alch','farm'],t:'门中丹会将至，急收灵草丹药'},{n:'天剑阁',sk:['mine','forge'],t:'剑阁整修兵库，收矿料与法宝坯料'},{n:'万符门',sk:['fu','zhen','wood'],t:'符阵大比在即，收符箓阵材'},{n:'御灵山',sk:['yushou','kui'],t:'灵兽园扩建，收兽粮妖材'},{n:'散修联盟',sk:['alch','fu'],t:'前线吃紧，收疗伤丹与护身符'},{n:'青岚宗',sk:['cult','shen','herb'],t:'弟子闭关，收修炼用的丹材'}];
 const OTIER=[['普通',1.2,'#cfd7e0'],['良品',1.5,'#7fd0a0'],['上品',2,'#6fb8ff'],['极品',3,'#f2b632']];
 function mkOrderGen(){const bt=S.bt,f=pick(FACS);let pool=[];f.sk.forEach(k=>(ACT[k]||[]).forEach(a=>{if(a.out&&!canDo(a,1)&&a.lv<=L(k)+5)for(const o in a.out)if(ITEMS[o]&&ITEMS[o].v>0&&!noTrade(o))pool.push(o)}));
-if(f.n==='御灵山')pool.push('yaorou','yaogu');if(f.n==='散修联盟')pool.push('huichun','huiling');pool=[...new Set(pool)].filter(id=>ITEMS[id]&&!noTrade(id)&&S.meta.codex.items[id]);if(!pool.length)pool=['ningl','zhu','chitong'].filter(id=>ITEMS[id]);
+if(f.n==='御灵山')pool.push('yaogu',S.bt>=1?'yaorou':'yaopi');if(f.n==='散修联盟')pool.push('huichun','huiling');pool=[...new Set(pool)].filter(id=>ITEMS[id]&&!noTrade(id)&&S.meta.codex.items[id]);if(!pool.length)pool=['ningl','zhu','chitong'].filter(id=>ITEMS[id]);
 const r=Math.random(),ti=r<.5?0:r<.8?1:r<.95?2:3,ni=Math.min(pool.length,1+Math.floor(Math.random()*3)),V=200*(bt+1)**2*(1+ti*.5)*(.6+Math.random()*.8);
 const items=[...pool].sort(()=>Math.random()-.5).slice(0,ni).map(id=>[id,Math.max(5,Math.round(V/ni/ITEMS[id].v/5)*5)]);
 const val=items.reduce((a,[id,n])=>a+ITEMS[id].v*mkMul(id)*n,0);return {f:f.n,t:`${f.n}近日急需${items.map(([id])=>ITEMS[id].n).join('、')}`,ti,items,g:Math.round(val*OTIER[ti][1]),rep:[2,4,8,15][ti],lock:false}}
@@ -1581,7 +1607,7 @@ const IDENT=[
 {id:'jian',n:'先天剑心',c:'任一剑式战法修到圆满',p:()=>Math.max(0,...BSWORD.map(id=>(S.bsm||{})[id]||0))/BSXP[9],b:{melee:.08,crit:.02},st:'开局已会疾风剑式',go:()=>{S.bsl=S.bsl||[];if(!S.bsl.includes('jifeng'))S.bsl.push('jifeng')}},
 {id:'wx',n:'五行道胚',c:'五行亲和全部圆满',p:()=>ELS.reduce((a,e)=>a+elAffT(e),0)/(ELS.length*ELAFF.length),b:{el_金:.07,el_木:.07,el_水:.07,el_火:.07,el_土:.07},st:'—',go:()=>{}},
 {id:'rw',n:'人皇遗脉',c:'铸成人王剑',p:()=>S.meta.codex.items.g_rw_renwang?1:rwN()/25*.9,b:{xp_all:.05},st:'—',go:()=>{}},
-{id:'li',n:'天生神力',c:'炼体六关全过',p:()=>((S.stg||{}).ti||0)/6,b:{hpp:.1,melee:.05},st:'炼体开局 20 级',go:()=>{lvTo('ti',20)}},
+{id:'li',n:'天生神力',c:'炼体七关全过',p:()=>((S.stg||{}).ti||0)/7,b:{hpp:.1,melee:.05},st:'炼体开局 20 级',go:()=>{lvTo('ti',20)}},
 {id:'shou',n:'万兽亲和',c:'御兽练到 99 级',p:()=>L('yushou')/99,b:{beast:.1,xp_yushou:.1},st:'御兽开局 20 级；带一只黑风妖狼',go:()=>{lvTo('yushou',20);addBeast('wolf')}}];
 const IDM=Object.fromEntries(IDENT.map(x=>[x.id,x]));
 const lvTo=(k,l)=>{if(S.xp[k]!=null)S.xp[k]=Math.max(S.xp[k],xpT(k)[l-1]||0)};
@@ -1617,11 +1643,14 @@ wp:{dx:60,b:{sellp:.05,lingjing:.1}},mon:{dx:40,b:{mobDmg:.03}},form:{dx:40,b:{b
 pu:{dx:50,b:{quality:.1}},df:{dx:50,b:{burnRed:.1}},zb:{dx:80,b:{spd_all:.02}},res:{dx:40,b:{bossDmg:.03}},bs:{dx:40,b:{critDmg:.05}},
 hz:{dx:40,b:{hpp:.03}},rw:{dx:40,b:{melee:.03}},ach:{dx:60,b:{xp_all:.02}},qy:{dx:40,b:{crit:.01}},dgt:{dx:40,b:{red:.01}}};
 /* 可收服的妖兽（非首领、非奇缘专属），每种五个阶位的样子（键：种类、种类:1～4） */
-const TAMEM=()=>MON.filter(m=>!m.boss&&!m.qy);
+const TAMEM=()=>MON.filter(m=>!m.boss&&!m.qy&&!m.nt);
+/* 收服用哪张符：炼气境的妖兽先用一阶御兽符，再往上用二阶；旧制御兽符哪只都行 */
+const tameFu=m=>{const i=mapOfMon(m.id),l=i<=0?['fu_ys1','fu_yushou','fu_ys2']:['fu_ys2','fu_yushou'];return l.find(k=>has(k))||null};
+const tameN=()=>['fu_ys1','fu_ys2','fu_yushou'].reduce((a,k)=>a+(S.bank[k]||0),0);
 function formN(){const sp=new Set(TAMEM().map(m=>m.id));return Object.keys(S.meta.codex.forms).filter(k=>{const [a,b]=k.split(':');return sp.has(a)&&(b===undefined||/^[1-4]$/.test(b))}).length}
 /* [id,名称,历世,总数,圆满所需比例,本世] */
-function colRows(){const c=S.meta.codex,n=o=>Object.keys(o||{}).length,ik=p=>Object.keys(ITEMS).filter(k=>k.startsWith(p)),RM=RESMON(),swN=RWB.reduce((a,b)=>a+b.s.filter(x=>c.items['g_'+x]).length,0);
-return [['wp','物品',Object.keys(c.items).filter(k=>ITEMS[k]||(k.startsWith('g_')&&GEAR[k.slice(2)])).length,Object.keys(ITEMS).length+Object.keys(GEAR).length,1,null],['mon','妖兽',MON.filter(m=>!m.qy&&c.mons[m.id]).length,MON.filter(m=>!m.qy).length,1,null],['form','灵兽阶位',formN(),TAMEM().length*BTN.length,1,null],
+function colRows(){const c=S.meta.codex,n=o=>Object.keys(o||{}).length,ik=p=>Object.keys(ITEMS).filter(k=>k.startsWith(p)&&(!ITEMS[k].old||c.items[k])),RM=RESMON(),swN=RWB.reduce((a,b)=>a+b.s.filter(x=>c.items['g_'+x]).length,0);
+return [['wp','物品',Object.keys(c.items).filter(k=>ITEMS[k]||(k.startsWith('g_')&&GEAR[k.slice(2)])).length,Object.keys(ITEMS).filter(k=>!ITEMS[k].old||c.items[k]).length+Object.keys(GEAR).length,1,null],['mon','妖兽',MON.filter(m=>!m.qy&&c.mons[m.id]).length,MON.filter(m=>!m.qy).length,1,null],['form','灵兽阶位',formN(),TAMEM().length*BTN.length,1,null],
 ['gf','功法',n(c.gf),GF.length,1,S.gf.length],['dao','道果',n(c.dao),DAO.length,1,S.dao.length],['pu','器谱',n(c.pu),ik('pu_').length,1,ik('pu_').filter(k=>has(k)).length],['df','丹方',n(c.df),ik('df_').length,1,ik('df_').filter(k=>has(k)).length],
 ['zb','百艺至宝',n(c.zb),ZBAO.length,1,ZBAO.filter(z=>has(z.id)).length],['res','妖兽研究圆满',RM.filter(m=>resLv(m)>=5).length,RM.length,1,null],['bs','基础战法',n(c.bs),BASIC.length,1,(S.bsl||[]).length],
 ['hz','后天体质',n(c.hz),Object.keys(HOUTZ).length,1,(S.bodies||[]).length],['rw','人王剑飞剑',swN,25,1,null],['ach','成就',ACH.filter(a=>!ACHX.has(a[1])&&S.meta.ach[a[1]]).length,ACH.filter(a=>!ACHX.has(a[1])).length,1,null],
@@ -1754,8 +1783,8 @@ const mapOfMon=id=>MAPS.findIndex(x=>x.mons.includes(id)||x.boss===id);
 const goalName=g=>g.f?(MONM[g.id]?MONM[g.id].n:''):(ALLACT[g.id]?actName(ALLACT[g.id]):'');
 function goalAlive(g){if(!g)return false;if(g.f)return !!(S.act&&S.act.sk==='combat'&&!S.dgRun&&(S.act.id===g.id||(g.bm>=0&&mapOfMon(S.act.id)===g.bm)));return !!(S.act&&S.act.id===g.id)}
 const qSlots=()=>S.queue.length+(S.goal&&goalAlive(S.goal)?1:0);
-function fightWhy(id){const i=mapOfMon(id),m=MONM[id];if(!m||i<0)return '这个对手不能排进队列';if(selfMarch())return '宗主亲征中';if(S.bt<MAPS[i].req)return `需${REALMS[MAPS[i].req].n}境界`;return ''}
-function fightStart(id){const i=mapOfMon(id),mp=MAPS[i],m=MONM[id];let tid=id;if(m.boss&&!bossOk(mp))tid=mp.mons[mp.mons.length-1];
+function fightWhy(id){const i=mapOfMon(id),m=MONM[id];if(!m||i<0)return '这个对手不能排进队列';if(selfMarch())return '宗主亲征中';if(S.bt<MAPS[i].req)return `需${REALMS[MAPS[i].req].n}境界`;if(!mOpen(id))return mLockTxt(id);return ''}
+function fightStart(id){const i=mapOfMon(id),mp=MAPS[i],m=MONM[id];let tid=id;if(m.boss&&!bossOk(mp))tid=loopMon(mp);
  if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))fight(tid);
  if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))return false;if(tid!==id)S.bossLoop=mpK(mp);return true}
 function qRemember(){if(!S.goal&&!S.queue.length&&S.act&&!S.dgRun&&!(S.act.sk==='combat'&&MONM[S.act.id]&&(MONM[S.act.id].yw||MONM[S.act.id].cc||MONM[S.act.id].ccb)))S.qBack=S.act.sk==='combat'?{f:1,id:S.act.id}:{id:S.act.id}}

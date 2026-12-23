@@ -1,0 +1,78 @@
+/* 内容连通性检查（规格 31）：按等级段逐条核对动作、配方、材料来源、地点妖兽、快慢比例。
+   只读 js/data.js，不开浏览器：node tests/reach.test.js
+   已按新规矩重排的等级段数写在 DONE；31B、31C 做完把它改成 4、5。
+   数据里的约定：a.role 修行动作的档（free base low mid top gate），a.ex 样板之外特意留下的 */
+const fs=require('fs'),vm=require('vm'),path=require('path');
+const ROOT=process.env.REACH_ROOT||path.join(__dirname,'..'),DONE=+(process.env.REACH_DONE||2);
+const ctx={console,localStorage:{getItem(){},setItem(){}},document:{},navigator:{}};ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,SHOP,QYC,REALMS,KTIME:typeof KTIME=="undefined"?null:KTIME};',ctx);
+const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,KTIME}=ctx.D,MON=ctx.D.MON;
+const TIER=[[1,5,10,15,20],[21,25,30,35,40],[41,45,50,55,60],[61,65,70,75,80],[81,85,90,95,99]];
+/* 只给 41 级以后用的旧东西，31A 先挪到这里，还在吃低段材料；31B 重排后清空 */
+const LEG=new Set('x5 xy3 ay3 a14 a13 fr3 fyw3 z1 z7 u10 f10 f11 k5 k6 ux2 az0 az1 az2 az3 az4 aq0 aq1 aq2 aq3 aq4'.split(' '));
+const PRAC=['cult','ti','fa','shen'],RAW=['herb','wood','mine'],RATIO={free:1.5,base:5,low:6,mid:7,top:10};
+const seg=l=>LVCAP.findIndex(c=>l<=c),nm=i=>ITEMS[i]?ITEMS[i].n:i,err={},bad=(t,m)=>(err[t]=err[t]||[]).push(m);
+const outOf=a=>a.out?Object.keys(a.out)[0]:null;
+const actN=a=>a.n||(a.out?nm(outOf(a)):a.gear?GEAR[a.gear].n:a.tool?'采集法器':a.pup?'傀儡':a.id);
+const ALL=[];for(const k in ACT)for(const a of ACT[k])ALL.push({a,k,s:seg(a.lv)});
+const where=x=>`${SK[x.k].n} ${x.a.lv} 级「${actN(x.a)}」`;
+/* 真正能用上的境界：等级段、系统开放境界、动作自己写的境界，取最晚 */
+const openAt=(k,a)=>Math.max(seg(a.lv),GATE[k]||0,(SK[k]||{}).req||0,a.req||0);
+
+/* 1. 每样东西从哪来：{s 等级段, lv 等级（掉落算 0）, r 最早能拿到的境界} */
+const SRC={};const src=(i,o)=>(SRC[i]=SRC[i]||[]).push(o);
+MAPS.forEach((mp,s)=>[...mp.mons,mp.boss].forEach(id=>{const m=MON.find(x=>x.id===id);(m.drops||[]).forEach(d=>src(d[0],{s,lv:0,r:mp.req,by:'drop',boss:!!m.boss}));if(m.uq)src(m.uq[0],{s,lv:0,r:mp.req,by:'drop',boss:!!m.boss})}));
+Object.values(CROPS).forEach(c=>src(c.out,{s:seg(c.lv),lv:c.lv,r:Math.max(seg(c.lv),GATE.farm),by:'farm'}));
+for(let ch=true;ch;){ch=false;for(const x of ALL){const a=x.a;if(!a.out||x.done||a.pu||a.cc)continue;let r=openAt(x.k,a),ok=true;for(const i in a.in||{}){const g=SRC[i];if(!g){ok=false;break}r=Math.max(r,Math.min(...g.map(o=>o.r)))}
+ if(!ok)continue;x.done=1;ch=true;for(const o in a.out)src(o,{s:x.s,lv:a.lv,r,by:x.k})}}
+
+/* 2. 材料在本段拿得到，且不晚于自己这一档；系统还没开时动作要写明境界 */
+for(const x of ALL){const {a,k,s}=x;if(s>=DONE||LEG.has(a.id)||a.pu||a.cc)continue;const R=openAt(k,a);
+ for(const i in a.in||{}){if(/^cb_/.test(i))continue;const g=SRC[i];
+  if(!g){bad('材料没有来源',`${where(x)} 要 ${nm(i)}`);continue}
+  const here=g.filter(o=>o.s===s);if(!here.length){bad('用了别段的材料',`${where(x)} 要 ${nm(i)}（在 ${[...new Set(g.map(o=>TIER[o.s][0]+'～'+LVCAP[o.s]))].join('、')} 段）`);continue}
+  if(!here.some(o=>o.lv<=a.lv))bad('材料比配方晚解锁',`${where(x)} 要 ${nm(i)}（${Math.min(...here.map(o=>o.lv))} 级）`);
+  const er=Math.min(...g.map(o=>o.r));if(er>R)bad('看得到做不出',`${where(x)} ${REALMS[R].n}能看到，${nm(i)} ${REALMS[er].n}才有`)}}
+
+/* 3. 每门系统每段恰好五档 */
+for(let s=0;s<DONE;s++)for(const k in SK){let L=new Set(k==='farm'?Object.values(CROPS).filter(c=>seg(c.lv)===s).map(c=>c.lv):(ACT[k]||[]).filter(a=>seg(a.lv)===s&&!a.ex&&!LEG.has(a.id)&&!a.pu&&!a.cc).map(a=>a.lv));
+ if(k==='cult')L.add(TIER[s][4]);/* 突破丹这一档不是动作 */if(k==='yushou')L.add(TIER[s][0]);/* 御兽符收服 */
+ const w=TIER[s],miss=w.filter(l=>!L.has(l)),more=[...L].filter(l=>!w.includes(l)).sort((a,b)=>a-b);if(miss.length||more.length)bad('五档不齐',`${SK[k].n} ${w[0]}～${w[4]}：${miss.length?'缺 '+miss.join('、')+' 级 ':''}${more.length?'多出 '+more.join('、')+' 级':''}`)}
+
+/* 4. 修行不直接吃草木矿；灵晶不进配方；战斗丹不吃掉落；不耗材料每门一条 */
+const RAWI=new Set(RAW.flatMap(k=>ACT[k].map(outOf))),DROP=new Set();MAPS.forEach(mp=>mp.mons.forEach(id=>{const m=MON.find(x=>x.id===id);(m.drops||[]).forEach(d=>DROP.add(d[0]));if(m.uq)DROP.add(m.uq[0])}));
+for(const x of ALL){const {a,k,s}=x;if(s>=DONE||LEG.has(a.id))continue;
+ if(PRAC.includes(k))for(const i in a.in||{})if(RAWI.has(i))bad('修行直接吃采集物',`${where(x)} 吃 ${nm(i)}`);
+ if((a.in||{}).lingjing)bad('灵晶进了配方',where(x));
+ const it=ITEMS[outOf(a)];if(it&&(it.heal||it.mp)&&it.ic==='pill')for(const i in a.in||{})if(DROP.has(i))bad('战斗丹吃了妖兽掉落',`${where(x)} 吃 ${nm(i)}`)}
+for(const k of PRAC){const f=ACT[k].filter(a=>seg(a.lv)<DONE&&!a.in&&!a.stg);if(f.length!==1)bad('不耗材料的练法不是一条',`${SK[k].n}：${f.map(a=>a.n).join('、')||'没有'}`)}
+
+/* 5. 每段每门采集物用处数，多的不超过少的两倍；每样来源都有去处（同阶同类法宝算一处） */
+const grp=x=>{const a=x.a;if(a.gear){const g=GEAR[a.gear];if(!a.pu&&!a.ex)return 'gear'+g.tier+(g.slot==='weapon'?'w':['neck','ring','off','hand'].includes(g.slot)?'o':'a')}return a.tool?'tool'+a.tool.t:a.id};
+for(let s=0;s<DONE;s++){const U={};for(const x of ALL)if(x.s===s&&!LEG.has(x.a.id))for(const i in x.a.in||{})(U[i]=U[i]||new Set()).add(grp(x));
+ /* 炼成锭、裁成纸的那一步不算用处，用处算在加工品上 */
+ const n=i=>{let t=0;for(const g of U[i]||[]){const y=ALL.find(x=>x.a.id===g),o=y&&outOf(y.a);if(y&&y.a.mid)t+=(U[o]||new Set()).size;else t++}return t};
+ for(const k of RAW){const l=ACT[k].filter(a=>seg(a.lv)===s&&!LEG.has(a.id)).map(a=>[nm(outOf(a)),n(outOf(a))]);const c=l.map(x=>x[1]);if(!c.length||Math.max(...c)>2*Math.min(...c))bad('用处不均',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]}：${l.map(x=>x.join(' ')).join('、')}`)}
+ for(const k of RAW)ACT[k].filter(a=>seg(a.lv)===s&&!n(outOf(a))).forEach(a=>bad('采了没用',nm(outOf(a))));
+ MAPS[s].mons.forEach(id=>{const m=MON.find(x=>x.id===id);if(m.uq&&!n(m.uq[0]))bad('掉了没用',`${m.n}的${nm(m.uq[0])}`)})}
+
+/* 6. 四处地点、八只妖兽、一个首领，每只恰好一样独有掉落；五行齐 */
+for(let s=0;s<DONE;s++){const mp=MAPS[s],z=mp.zs||[];if(z.length!==4||mp.mons.length!==8||!mp.boss||z.some(p=>p.mons.length!==2))bad('地点妖兽数不对',`${mp.n}：${z.length} 处 ${mp.mons.length} 只`);
+ const el=new Set(),uq=new Set();mp.mons.forEach(id=>{const m=MON.find(x=>x.id===id);el.add(m.el);if(!m.uq)bad('没有独有掉落',m.n);else if(uq.has(m.uq[0]))bad('独有掉落重复',m.n+' '+nm(m.uq[0]));else uq.add(m.uq[0]);
+  if(!(m.drops||[]).some(d=>d[0]==='yd'+(s+1)))bad('没有本段妖丹',m.n)});if(el.size<5)bad('五行不齐',`${mp.n}：${[...el].join('')}`)}
+/* 奇缘每段至少一条，要的东西不超出本段 */
+for(let s=0;s<DONE;s++)if(!QYC.some(q=>seg(q.lv)===s))bad('没有奇缘',`${TIER[s][0]}～${TIER[s][4]}`);
+QYC.forEach(q=>{const s=seg(q.lv);if(s<DONE)q.steps.forEach(st=>{for(const i in st.cost||{}){const g=SRC[i];if(!g||!g.some(o=>o.s<=s))bad('奇缘要的东西拿不到',`${q.n} 要 ${nm(i)}`)}})});
+
+/* 7. 快慢：摊入备料后的每秒经验，长链 10：进阶 7：初阶 6：基础 5：不耗 1.5，差不过一成 */
+function unit(s){const c={};const set=(i,t)=>{if(!(c[i]<=t)){c[i]=t;return true}return false};
+ MAPS[s].mons.forEach(id=>{const m=MON.find(x=>x.id===id),t=(KTIME||{})[id]||6;[...(m.drops||[]),...(m.uq?[m.uq]:[])].forEach(d=>set(d[0],t/(d[1]*(d[2]||1))))});
+ Object.values(CROPS).forEach(x=>{if(seg(x.lv)===s)set(x.out,x.t/60)});
+ for(let ch=true;ch;){ch=false;for(const x of ALL){const a=x.a;if(x.s!==s||!a.out||LEG.has(a.id)||a.pu||a.cc)continue;let t=a.t,ok=true;for(const i in a.in||{}){if(c[i]==null){ok=false;break}t+=c[i]*a.in[i]}if(ok)for(const o in a.out)if(set(o,t/a.out[o]))ch=true}}return c}
+const speed=[];for(let s=0;s<DONE;s++){const c=unit(s);for(const k of PRAC){const R={};ACT[k].forEach(a=>{if(!a.role||a.role==='gate'||(a.role!=='free'&&seg(a.lv)!==s))return;let t=a.t;for(const i in a.in||{})t+=(c[i]==null?1e9:c[i])*a.in[i];R[a.role]=(typeof a.xps==='object'?a.xps[s]:a.xp)/t});
+ const top=R.top;if(!top){bad('快慢没标档',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]}`);continue}speed.push([s,k,R]);
+ for(const r in RATIO){if(r==='low'&&k!=='cult')continue;const v=R[r]/top*10;if(!(Math.abs(v/RATIO[r]-1)<=.1))bad('快慢比例不对',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]} ${r} 应为 ${RATIO[r]}，实为 ${v?v.toFixed(2):'缺'}`)}}}
+
+if(process.argv.includes('-v'))speed.forEach(([s,k,R])=>console.log(REALMS[s].n,SK[k].n,Object.entries(R).map(([r,v])=>r+' '+v.toFixed(2)).join('  ')));
+const n=Object.values(err).reduce((a,b)=>a+b.length,0);for(const t in err){console.log(`✗ ${t}（${err[t].length}）`);err[t].forEach(m=>console.log('   '+m))}
+if(n){console.log(`连通性检查不过：${n} 处`);process.exit(1)}console.log(`连通性检查通过：${TIER[0][0]}～${TIER[DONE-1][4]} 级，${ALL.filter(x=>x.s<DONE).length} 条动作与配方`);

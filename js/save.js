@@ -129,6 +129,22 @@ function mig28(S,note){if(S.v28)return;const M=S.meta,V=V28,got=[],was=!!S.demon
 const EVN={burnRed:'炸炉减免',trib:'天劫减伤',xp_shen:'神识经验',dmg:'伤害',steal:'吸血'};
 function mig29(S,note){if(S.v29)return;const n=Object.keys((S.ev||{}).done||{}).length,e=S.evb||{},ks=Object.keys(e).filter(k=>e[k]>0),b=ks.reduce((a,k)=>a+Math.round(e[k]*200),0),dx=n*3+b;S.v29={n,b};
  if(!dx)return;S.meta.daoxin=(S.meta.daoxin||0)+dx;note(`弹窗奇遇取消，折成道心 +${dx}：${[n?`遇过 ${n} 件，+${n*3}`:'',b?`留下的本世加成（${ks.map(k=>`${EVN[k]||k} +${pct(e[k])}`).join('、')}），+${b}`:''].filter(Boolean).join('；')}。已经拿到的功法、灵兽、法宝都保留。`)}
+/* v0.130 内容重排（规格 31A，1～40 级）：删掉的动作熟稔转给同段同类的新动作；关隘按加成对应到新的次序；已到过的地界四处地方全开；撤下的作物连地里长着的折成收成 */
+const ACT31={xc0:'xb1',xc2:'xb2',xc3:'xb2',xp1:'xc1',t2:'tb2',tx1:'tb3',t3:'tb4',tx2:'tb5',tx3:'tb5',t4:'tb6',fx0:'fab1',fa2:'fab2',fx1:'fab3',fa3:'fab4',fx2:'fab4',fx3:'fab5',fa4:'fab6',nx0:'n2',n3:'nb2',ns1:'nb3',nx2:'nb3',ns2:'nb3',nx3:'nx1',n4:'nb4',mx3:'m4',a3:'ad3',ax2:'ad3',am2:'ad5',a8:'ax0',a12:'ax0',ap1:'ax1',ax4:'b13',u11:'u9',yx1:'yx0',yx2:'yx3',yx4:'yb3',yx5:'yb3',yx6:'yb4',yx7:'yb5'};
+const FREE31={cult:'x1',ti:'t1',fa:'fa1',shen:'n1'};
+function mig31(S,note){if(S.v31)return;S.v31=1;const M=S.mast||{},gone=id=>ACT31[id]&&!ALLACT[id],to=id=>gone(id)?ACT31[id]:id,bank=S.bank;
+ let n=0;for(const o in ACT31)if(M[o]){M[ACT31[o]]=(M[ACT31[o]]||0)+M[o];delete M[o];n++}
+ const g=S.stg=S.stg||{ti:0,shen:0},b0=(g.ti||0)+(g.shen||0);for(const k of ['ti','shen'])if(g[k]>0)g[k]=Math.min(STG[k].length,g[k]+1);g.fa=g.fa||0;
+ S.zo=S.zo||{};MAPS.forEach((mp,i)=>{if(mp.zs&&mp.req<=(S.bt||0)&&(mp.req<(S.bt||0)||mp.zs.some((z,j)=>j&&z.mons.some(m=>(S.kills||{})[m]>0))))S.zo[i]=mp.zs.length-1});
+ const A=S.act;let st=0;if(A&&gone(A.id)){S.act={sk:FREE31[A.sk]?A.sk:'cult',id:FREE31[A.sk]||'x1'};S.prog=0;st=1}
+ for(const k of ['queue','pend'])if(Array.isArray(S[k])){const m=S[k].length;S[k]=S[k].filter(q=>!(q&&gone(q.id)));if(S[k].length<m)st=1}
+ for(const k of ['goal','qBack'])if(S[k]&&gone(S[k].id)){S[k]=null;st=1}
+ if(S.track)S.track=[...new Set(S.track.map(to))];(S.pups||[]).forEach(p=>{if(p&&gone(p.job)){p.job=to(p.job);p.prog=0}});
+ const crop=[];(S.farm||[]).forEach(p=>{if(!p||!p.seed||CROPS[p.seed])return;const o=p.seed.slice(2);if(ITEMS[o]){bank[o]=(bank[o]||0)+5;crop.push(ITEMS[o].n)}p.seed=null;p.t=0;p.fert=false});
+ if(n)note(`一到四十级的动作和配方重新排过，撤下的 ${n} 个动作，熟稔次数已转给同一门技艺里接替它的动作。`);
+ if(b0)note('炼体、神识各多了一道关隘，次序重排：你已破的关隘加成都保留，中间新增的那一道直接算过。');
+ if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。');
+ if(crop.length)note(`灵田不再种安神草和九叶灵芝，地里长着的已按收成给你（${[...new Set(crop)].join('、')}每块 5 株），剩下的种子可以卖掉。`)}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -213,7 +229,8 @@ const MIGS=[
  for(const D of [S.sd,S.st&&S.st.acts])if(D&&D[o]!=null){D[n]=D===S.sd?1:(D[n]||0)+D[o];delete D[o]}
  for(const q of [S.act,S.goal,S.qBack,...(S.queue||[]),...(Array.isArray(S.pend)?S.pend:[])])if(q&&q.id===o)q.id=n;
  if(S.track)S.track=[...new Set(S.track.map(x=>x===o?n:x))];(S.pups||[]).forEach(p=>{if(p&&p.job===o)p.job=n});
- if(had)note('炼体的「负石扎马」并入「举鼎」，两边的熟稔次数已相加。')}]
+ if(had)note('炼体的「负石扎马」并入「举鼎」，两边的熟稔次数已相加。')}],
+['0.130.0',mig31]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -222,6 +239,8 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.130.0',()=>true,'炼气、筑基两段（1～40 级）的内容整个重排：修炼、炼体、炼法、神识只用本段做得出的东西，采集物不再直接拿来修行；灵晶不进配方，只当通货和祭炼升品用。手里的旧丹药、旧材料还能卖。',1],
+['0.130.0',played,'青岚山、落霞谷各分成四处地方，各有两种妖兽，斩过一处的第二种妖兽才开下一处，首领在最后一处。你到过的地界已经全开。'],
 ['0.126.0',played,'修行时弹出来的奇遇去掉了。其中三件改成奇缘：前辈遗骸（斩妖）、幼兽求救（御兽）、炉中丹方（炼丹），奇缘共七条；每个技艺页右上角有个卷轴，悬停看有没有奇缘、几级开启，到等级后最迟 600 次动作必遇到。'],
 ['0.124.0',played,'煞气和善缘恶业取消：斩妖不再涨煞气，没有档位、没有加成也没有惩罚；修为 +5%、灵力恢复 +10%（原来煞气清零时才有）人人常驻；心魔劫只看道心。「清心化煞」取消，筑基起斩妖直接长修为和神识，每只给的和原来攒煞气再化掉的一样多。',1],
 ['0.124.0',played,'道果「广结善缘」改为一世交付散修联盟收购单 30 张，「杀伐果断」改为一世斩妖 5,000 只，「道心坚定」「两世同修」「逆天而行」换了条件，已得的保留。'],

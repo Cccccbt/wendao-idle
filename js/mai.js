@@ -72,7 +72,9 @@ function maiBuild(){
   P('mut','灵根圆满',Object.values(SUIOF).map(j=>[j,1]),'本系招牌加强一档');P('tz','根骨圆满',MENS.map(m=>['by_'+TZREQ[GYTZ[m]][1],GROW.tzBy]).filter(x=>ITEMS[x[0]]),'本门招牌加强一档');
   P('hd','混沌灵根',[[GROW.hd.m,GROW.hd.n]]);P('dt','先天道体',[[GROW.dt.m,GROW.dt.n],[GROW.dt.by,GROW.dt.byn]])}
  /* 9. 祭炼、渡劫、洞府与宗门建造、对症、至宝 */
- {const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.50%'}),0);
+ {const up=mSys('up',{sys:'gear',n:'法宝升品',ic:['whet','#ffd76a']});['mofengsha','xingshamoshi','lingjing'].forEach(i=>maiE(mI(i),up,1));maiE(up,mFx('up',{sys:'gear',lab:()=>'品质升一档'}),0);
+  const tm=mSys('tame',{sys:'combat',n:'收服妖兽',ic:['paw','#7fcf7a']});['fu_ys1','fu_ys2','fu_yushou'].forEach(i=>maiE(mI(i),tm,1));
+  const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.50%'}),0);
  {const mkn=mSys('mk',{sys:'gear',n:'铭刻法宝',ic:['gear','#f2d36b']});MKMAT.flat().forEach(i=>maiE(mI(i),mkn,1));maiE(mkn,mFx('mk',{sys:'gear',lab:()=>'铭一路：本路加成，三件、五件共鸣'}),0)}
   const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
   const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});
@@ -82,8 +84,7 @@ function maiBuild(){
  /* 9b. 偶得：做某门技艺时偶有所得（丹方、图谱、剑谱、灵种） */
  {const luck=(sk,n)=>mSys('luck:'+sk,{sys:sk,n,ic:[SK[sk]?SK[sk].ic:'slip',SK[sk]?SK[sk].c:'#c890ff']});
   DF.forEach(([id,,act,src])=>{const di='df_'+id;if(!ITEMS[di])return;if(/炼丹偶得/.test(src||''))maiE(luck('alch','炼丹时偶得'),mI(di),1);if(act&&MAI.n['a:'+act.id])maiE(mI(di),'a:'+act.id,0)});
-  if(ITEMS.df_lingshou)maiE(luck('yushou','御兽时偶得'),'i:df_lingshou',1);
-  if(ITEMS.pu_hongchen)maiE(luck('forge','炼器时偶得'),'i:pu_hongchen',1);
+    if(ITEMS.pu_hongchen)maiE(luck('forge','炼器时偶得'),'i:pu_hongchen',1);
   if(ITEMS.lg_seed)maiE(luck('herb','寻灵草时偶得'),'i:lg_seed',1);
   ZBAO.forEach(z=>{if(z.pu&&ITEMS[z.pu]){maiE(luck(z.isk,`${SK[z.isk].n}时偶有所悟`),mI(z.pu),1);if(MAI.n['a:'+z.id])maiE(mI(z.pu),'a:'+z.id,0)}});
   SPL.filter(x=>x.src==='book').forEach(x=>{const b='mj_'+x.id;if(!ITEMS[b])return;if(x.dg)maiE('d:'+x.dg,mI(b),1);maiE(mI(b),mFx('mj:'+x.id,{sys:'zs',lab:()=>`参悟学会「${x.n}」`}),1)})}
@@ -123,11 +124,11 @@ function maiExtra(){const X=(key,n,sys,ic)=>mSys('x:'+key,{sys,n,ic:ic||['slip',
  if(typeof PUDG!=='undefined')for(const d in PUDG)if(MAI.n['d:'+d])maiE('d:'+d,mI('pu_taigu'),1);if(typeof ZCDG!=='undefined')for(const d in ZCDG)if(MAI.n['d:'+d])maiE('d:'+d,mI('pu_'+ZCDG[d]),1);
  /* 镇宗之宝信物：各自的偶得来源 → 信物 → 自建宗门建造镇宗之宝 */
  if(typeof ZZB!=='undefined'){const bd=X('zzb','建造镇宗之宝','sect',['flag','#2f8f7a']);ZZB.forEach(z=>{if(!ITEMS[z.k])return;maiE(X('zz:'+z.id,z.src,'sect',[z.kic,z.c]),mI(z.k),1);maiE(mI(z.k),bd,1);for(const i in (z.cost||{}).items||{})maiE(mI(i),bd,z.cost.items[i])})}
- /* 血河碑拓：神识神游偶得（n4），引出隐藏的血河秘境 */
- if(MAI.n['a:n4'])maiE('a:n4',mI('xuehe_clue'),1);if(MAI.n['d:xuehe'])maiE(mI('xuehe_clue'),'d:xuehe',0);
+ /* 血河碑拓、灵脉图：神识 30 级后修炼神识偶得；碑拓引出隐藏的血河秘境 */
+ {const n=X('shen30','神识 30 级后修炼偶得','shen',['eye','#c890ff']);maiE(n,mI('xuehe_clue'),1);maiE(n,mI('lingmai'),1)}if(MAI.n['d:xuehe'])maiE(mI('xuehe_clue'),'d:xuehe',0);
  MAIX.forEach(([id,src,use])=>{if(!ITEMS[id])return;if(src)maiE(X('src:'+id,src,'bank'),mI(id),1);if(use)maiE(mI(id),X('use:'+id,use,'bank'),1)})}
 /* 自检：物品里没有任何来源、或没有任何去处的 */
-function maiOrphans(){const noSrc=[],noUse=[];for(const id in ITEMS){const k='i:'+id,I=ITEMS[id];if(!MAI.i[k].length&&!MAINOSRC.includes(id))noSrc.push(`${I.n}(${id})`);if(!MAI.o[k].length&&!(I.v>0))noUse.push(`${I.n}(${id})`)}
+function maiOrphans(){const noSrc=[],noUse=[];for(const id in ITEMS){const k='i:'+id,I=ITEMS[id];if(!MAI.i[k].length&&!I.old&&!MAINOSRC.includes(id))noSrc.push(`${I.n}(${id})`);if(!MAI.o[k].length&&!(I.v>0))noUse.push(`${I.n}(${id})`)}
  const gNo=Object.keys(GEAR).filter(b=>!MAI.i['g:'+b].length).map(b=>`${GEAR[b].n}(${b})`);return {noSrc,noUse,gNo}}
 
 /* ---------- 节点的名字、图标、所属系统、关键数字、是否见过 ---------- */

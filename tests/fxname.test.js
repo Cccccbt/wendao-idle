@@ -15,7 +15,7 @@ for(const n of names){if(n==='S'||n==='C'||n==='LED')continue;let v;try{v=eval(n
 // 二、养一个什么都有的存档
 S.bt=4;for(const k in SK)S.xp[k]=XPT[98];S.stg={ti:BODY.length-1,shen:5};S.root=['火'];S.gu=['拳'];S.gf=GF.map(g=>g.id);S.dao=DAO.map(d=>d.id);S.daoe=S.dao.slice(0,daoSlots());SPL.forEach(x=>{if(!x.gone&&!S.spl.includes(x.id))S.spl.push(x.id);S.shm[x.id]=MOVEXP[9]});S.bsl=BASIC.map(x=>x.id);S.bsm={};BASIC.forEach(x=>S.bsm[x.id]=BSXP[9]);S.gold=1e9;
 for(const k in ITEMS)S.bank[k]=50;S.gear=[];S.eq={};for(const g in GEAR){const x={u:S.uid++,b:g,q:3,af:[]};S.gear.push(x);if(GEAR[g].yb||!S.eq[GEAR[g].slot])S.eq[GEAR[g].slot]=x.u}
-for(const id of TIZHI.map(t=>t.id)){S.body2=id;S.bodies=[id];recalc();bag(B,'B')}Object.keys(MONM).slice(0,15).forEach(id=>{try{const x=addBeast(id);if(x){x.tier=4;x.lv=30}}catch(e){}});
+for(const id of TIZHI.map(t=>t.id)){S.body2=id;S.bodies=[id];recalc();bag(B,'B')}TAMEM().map(m=>m.id).slice(0,15).forEach(id=>{try{const x=addBeast(id);if(x){x.tier=4;x.lv=30}}catch(e){}});
 S.spells=[SPL.find(x=>x.k==='fa'&&!x.gone).id,SPL.find(x=>x.k==='wu'&&!x.gone).id];recalc();bag(B,'B');
 o.keys=Object.keys(F).length;o.un=Object.keys(F).filter(k=>!known(k)).map(k=>k+' '+[...new Set(F[k])].slice(0,3));o.wu=fxText({wuElDmg:.05});
 // 三、扫文字

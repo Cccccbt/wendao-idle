@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),path=require('path');
 const p=await(await b.newContext({viewport:{width:1600,height:1000},deviceScaleFactor:2})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(600);
 const r=await p.evaluate(()=>{NOSAVE=true;S.root=['金'];S.gu=['拳'];S.meta.hg={i:99,off:true,done:true};SGS().off=true;$('#modal').hidden=true;S.bt=1;const a=ACT.alch.find(x=>x.id==='a2');S.xp.alch=XPT[a.lv-1];S.xp.shen=0;recalc();
-const at=n=>{S.mast[a.id]=n;return burnP(a)};const o={b0:at(0),b10:at(100),b30:at(900),b99:at(99999),other:burnP(ACT.alch.find(x=>x.id==='a3'))};
+const at=n=>{S.mast[a.id]=n;return burnP(a)};const o={b0:at(0),b10:at(100),b30:at(900),b99:at(99999),other:burnP(ACT.alch.find(x=>x.id==='a7'))};
 S.mast[a.id]=400;const q=SX.ab(a.id);o.chain=q.mul.reduce((v,m)=>v*m.v,q.base[0].v)-q.real;o.has=q.mul.some(m=>m.n==='熟稔');
 let f=0;S.mast[a.id]=900;S.bank={};for(const i in a.in)S.bank[i]=1e6;NOSAVE=true;const g=gainXp;gainXp=()=>{};const n0=S.st.burns;for(let i=0;i<4000;i++)complete(a);FX.length=0;gainXp=g;o.real=(S.st.burns-n0)/4000;S.xp.alch=XPT[98];o.max=burnP(a);S.xp.alch=XPT[a.lv-1];
 $('#modal').hidden=true;S.mast[a.id]=400;S.view='alch';force=true;render();return o});

@@ -74,7 +74,7 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
 function actCard(a){
 if(a.pu&&!has(a.pu)){const P=ITEMS[a.pu];return `<div class="fig pulock"><h3>${icon('slip',P.c)} ${actName(a)} <span class="rwtag">未得器谱</span></h3><p class="tool">需要「${P.n}」。${P.d.split('来源：')[1]?'来源：'+P.d.split('来源：')[1]:''}</p><p class="tool">合铸：${a.gin.map(b=>GEAR[b].n).join('、')}</p></div>`}
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0],lack=actLvLeft(a);
-const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.tool.t]}:a.gear?{n:GEAR[a.gear].n,h:gArtIc(a.gear)}:a.pup?{n:a.pup.kind==='avatar'?'身外化身':(a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(a.pup.kind==='war'?'·战傀':'·劳作')),ic:'puppet',c:['#b9874a','#b9874a','#5c6470','#a8e4ff','#ffd76a','#f2b632'][a.pup.tier]}:o?ITEMS[o]:{n:a.n,ic:SK[k].ic,c:SK[k].c};
+const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.tool.t]}:a.gear?{n:GEAR[a.gear].n,h:gArtIc(a.gear)}:a.pup?{n:a.pup.kind==='avatar'?'身外化身':(a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(PUPK[a.pup.kind]||'')),ic:'puppet',c:['#b9874a','#b9874a','#5c6470','#a8e4ff','#ffd76a','#f2b632'][a.pup.tier]}:o?ITEMS[o]:{n:a.n,ic:SK[k].ic,c:SK[k].c};
 const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
@@ -118,9 +118,22 @@ document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.c
 /* ---------- 斩妖页模板 ---------- */
 function monBtn(x,lock,inC){const t=x.boss?'首领':x.cls===2?'苦战':x.cls===1?'轻松':'';
  return `<button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small></span></button>`}
+/* 地图里的四处地方：一处一张小景，两只妖兽；没打开的蒙着，悬停说怎么打开 */
+const ZNART={
+青岚山脚:'<path d="M0 44L26 12 44 30 62 8 96 44z" fill="#3f7a5e"/><path d="M0 48q40-14 96-4v12H0z" fill="#5a9a6a"/><path d="M40 56q8-14 20-16t14-12" stroke="#d8c48a" stroke-width="4" fill="none"/>',
+翠竹林:'<path d="M0 50h96v6H0z" fill="#2f6a44"/><g stroke="#6ac07a" stroke-width="3.4">'+[8,20,31,45,58,70,84].map((x,i)=>`<path d="M${x} 54V${4+i%3*5}"/>`).join('')+'</g><g fill="#9fe09a">'+[8,31,58,84].map((x,i)=>`<path d="M${x} ${14+i%2*8}q10-6 14 0-8 5-14 0zM${x} ${26-i%2*6}q-10-6-14 0 8 5 14 0z"/>`).join('')+'</g>',
+黑风岭:'<path d="M0 52L18 16l12 14L48 6l16 22 12-10 20 34z" fill="#3a3f52"/><path d="M4 22q20-8 34 0t30-2M30 40q20-8 34 0t28-2" stroke="#9aa2c4" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M0 52h96v4H0z" fill="#22262f"/>',
+狐王谷:'<circle cx="48" cy="20" r="12" fill="#ffe9b0"/><path d="M0 0h20Q30 30 14 56H0zM96 0H76Q66 30 82 56h14z" fill="#7a4a3a"/><path d="M14 56q34-12 68 0z" fill="#b8663a"/><path d="M42 50q-6-10 0-16 2 6 6 6t6-6q6 6 0 16z" fill="#fff3e6"/>',
+落霞谷口:'<path d="M0 0h96v56H0z" fill="#c8683a" opacity=".55"/><circle cx="48" cy="34" r="13" fill="#ffd27a"/><path d="M0 14q24 8 28 42H0zM96 10Q70 20 66 56h30z" fill="#5a3a44"/><path d="M28 56q20-10 38 0z" fill="#7a4a48"/>',
+乱葬岗:'<path d="M0 44q24-12 48-4t48-2v18H0z" fill="#4a4438"/><path d="M14 44V26q6-8 12 0v18zM44 42V20q7-9 14 0v22zM74 44V30q5-7 10 0v14z" fill="#8a8a84"/><path d="M17 32h6M48 28h6M77 35h4" stroke="#3a3a36" stroke-width="2"/><path d="M34 16q4-6 8 0-1 7-4 9-3-2-4-9z" fill="#7ff0d0"/>',
+黑水潭:'<path d="M0 26q30-16 48-10t48-2v42H0z" fill="#26404a"/><ellipse cx="48" cy="42" rx="42" ry="12" fill="#0e2a38"/><path d="M18 40q12-5 24 0t26 0M30 47q10-4 20 0t18-1" stroke="#5aa8c0" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 30V10M20 32V16M80 30V8" stroke="#5a7a5a" stroke-width="2.4"/>',
+魔将陵:'<path d="M0 50h96v6H0z" fill="#241c2c"/><path d="M12 50V22l36-16 36 16v28z" fill="#4a3f56"/><path d="M8 24L48 4l40 20" stroke="#a88ab8" stroke-width="3" fill="none"/><path d="M38 50V34q10-10 20 0v16z" fill="#140e1a"/><circle cx="44" cy="40" r="1.8" fill="#ff5a4a"/><circle cx="52" cy="40" r="1.8" fill="#ff5a4a"/><path d="M22 50V30M30 50V28M66 50V28M74 50V30" stroke="#7a6a88" stroke-width="3"/>'};
+function znCard(mp,mi,z,i,inC,boss){const op=zOpen(mi,i),here=inC&&!S.dgRun&&(z.mons.includes(S.act.id)||boss&&S.act.id===mp.boss);
+ const why=op?'':`打赢${MONM[zKey(mp,i)].n}后打开`;
+ return `<div class="zn${here?' on':''}${op?'':' lk'}"${op?'':tipA(why)}><div class="znh"><svg viewBox="0 0 96 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="56" fill="#16262a"/>${ZNART[z.n]||''}</svg><b>${z.n}</b>${op?'':'<i class="znl"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/></svg></i>'}</div>${op?z.mons.map(id=>monBtn(MONM[id],false,inC)).join('')+(boss?`<div class="znb">${boss}</div>`:''):`<div class="znw">${z.mons.map(id=>sprite(MONM[id])).join('')}<small>${why}</small></div>`}</div>`}
 /* 地点卡：和秘境卡同一套排法，点一下就选中，下面换成那里的妖兽 */
 function mapCard(x,i,on,run){const bn=Math.min(BOSSN,bossC(x)),ok=bossOk(x),kn=mapKills(x)+(S.kills[x.boss]||0);
- return `<button class="mpk ${on?'on':''}" data-mapk="${i}" aria-pressed="${!!on}"${tipA(x.d)}><span class="mph"><b>${x.n}</b>${run?'<em>斩妖中</em>':''}</span><small>${REALMS[x.req].n} · 已斩 ${fmt(kn)}</small><span class="waves">${[...x.mons,x.boss].map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</span><span class="mpb"><i>${ok?'首领已现身':`首领 ${bn} / ${BOSSN}`}</i><span class="bar"><i style="width:${ok?100:bn/BOSSN*100}%"></i></span></span></button>`}
+ return `<button class="mpk ${on?'on':''}" data-mapk="${i}" aria-pressed="${!!on}"${tipA(x.d)}><span class="mph"><b>${x.n}</b>${run?'<em>斩妖中</em>':''}</span><small>${REALMS[x.req].n} · 已斩 ${fmt(kn)}</small><span class="waves">${[...(x.zs?x.zs.map(z=>z.mons[0]):x.mons),x.boss].map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</span><span class="mpb"><i>${ok?'首领已现身':`首领 ${bn} / ${BOSSN}`}</i><span class="bar"><i style="width:${ok?100:bn/BOSSN*100}%"></i></span></span></button>`}
 function vCombat(){
 const inC=S.act&&S.act.sk==='combat',m=inC?curMon():null,cm=C.mon;
 const cur=inC&&!S.dgRun?MAPS.findIndex(mp=>[...mp.mons,mp.boss].includes(S.act.id)):-1;
@@ -128,8 +141,9 @@ const sel=S.cmap!=null&&S.cmap>=0&&MAPS[S.cmap]&&MAPS[S.cmap].req<=S.bt?S.cmap:c
 const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cSec==='cfg'?'cfg':'fight';
 const T=[['fight','战况'],['cfg','招式配置']];
 const bossN=bossC(mp);
+const zl=mp.zs||[{n:mp.n,mons:mp.mons}],bossB=monBtn(MONM[mp.boss],lock||!ok||!mOpen(mp.boss),inC)+(ok?'':`<span class="tool bn">首领：斩此地妖兽 ${bossN}/${BOSSN} 只后现身</span>`);
 return `<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
-<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${monBtn(MONM[mp.boss],lock||!ok,inC)}${ok?'':`<span class="tool bn">首领：斩此地妖兽 ${bossN}/${BOSSN} 只后现身</span>`}</div>
+${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
 ${cs==='fight'?`<div class="c3">${meCol()}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
 /* 斩妖时自动用的四样：疗伤丹、回灵丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
@@ -304,6 +318,7 @@ function pupCard(p){
 <div class="pst">每 3 秒一击 · 约 ${fmt(pupHit(p))}</div>
 <div class="pact"><span class="${p.fight?'pjob':'pidle'}">${p.fight?'随你出战':'待命'}</span></div></div>`}
  if(p.kind==='avatar')return avCard(p,head);
+ if(p.kind==='hufa')return `<div class="pupc">${head}</div><div class="pst">雷威 -5%</div><div class="pact"><span class="pidle">等你渡劫</span></div></div>`;
  const cur=p.job&&ALLACT[p.job];
  const broke=!pupFree(p)&&p.dur<=0;
  const yb=p.kind==='yy'&&cur&&!hasMat(cur)?yyBase(cur.sk):null,ca=yb||cur;
@@ -323,18 +338,23 @@ function pupMenu(p){
  const cat=a=>{try{return catOf(a)||''}catch(e){return ''}};
  for(const k in by){const l=by[k],co=[];l.forEach(a=>{const c=cat(a);if(!co.includes(c))co.push(c)});
   h+=`<optgroup label="${SK[k].n}" data-ic="${SK[k].ic}|${SK[k].c}">${l.sort((a,b)=>co.indexOf(cat(a))-co.indexOf(cat(b))||a.lv-b.lv).map(a=>{const cap=p.kind==='yy'&&yyCap(a.sk),it=actIt(a);return `<option value="${a.id}" data-ic="${it.ic}|${it.c}" data-cat="${cat(a)}" data-sub="${a.lv} 级${cap?' · 已齐平':''}" ${!p.rot&&p.job===a.id?'selected':''} ${cap?'disabled':''}>${actName(a)}</option>`}).join('')}</optgroup>`}
- if(!jobs.length){const w={labor:'本体亲手采过的才派得动',dz:'本体亲手采过的才派得动',craft:'本体亲手做成过的方子才派得动'}[p.kind]||'';h+=`<option value="__keep" disabled${w?` data-sub="${w}"`:''}>暂无可派的活</option>`}
+ if(!jobs.length){const w={labor:'本体亲手采过的才派得动',dz:'本体亲手采过的才派得动',craft:'本体亲手做成过的方子才派得动',dan:'本体亲手做成过的丹符才派得动',qi:'本体亲手做成过的器阵才派得动'}[p.kind]||'';h+=`<option value="__keep" disabled${w?` data-sub="${w}"`:''}>暂无可派的活</option>`}
  return `<select data-pjob="${p.u}" data-cls="rdsel" data-tabs="1" aria-label="${pupName(p)}差遣">${h}</select>`}
 function vPups(){if(!S.pups.length)return '';
- const lab=S.pups.filter(p=>['labor','craft'].includes(p.kind)),war=S.pups.filter(p=>p.kind==='war'),hel=S.pups.filter(pupFree);
+ const lab=S.pups.filter(pupWork),war=S.pups.filter(p=>p.kind==='war'),huf=S.pups.filter(p=>p.kind==='hufa'),hel=S.pups.filter(pupFree);
  const busy=lab.filter(p=>p.job).length;
  const grp=(t,sub,tip,list,extra)=>list.length?`<div class="pgh"><b ${tip?`data-tipk="${tip}"`:''}>${t}</b><span>${sub}</span>${extra||''}</div><div class="pgrid">${list.map(pupCard).join('')}</div>`:'';
- return `<div class="pupw"><p class="tool">差遣在右栏「同时在做」：每一行末尾的下拉。</p>${grp('劳作傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
+ return `<div class="pupw"><p class="tool">差遣在右栏「同时在做」：每一行末尾的下拉。</p>${grp('干活的傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
 ${grp('战傀',`神识 ${shenUsed()} / ${shenCap()}`,'pupg:war',war)}
+${grp('护法傀儡','渡劫时自动上前挡雷，每次用一具','',huf)}
 ${grp('分身、化身与弟子','不耗灵石，不磨损','',hel)}<div class="pgh"><b>炼制傀儡</b></div></div>`}
 /* 灵兽特技：每条是 [一览里的短句, 悬停里的逐行, 补一句]，数字都从实际参数取 */
 const BSKT={
 shanxiao:K=>[`每击 +${pct((1+.25*K.kw.pierce)*K.m-1)}`,[['每击',`伤害 +${pct((1+.25*K.kw.pierce)*K.m-1)}`],['护盾','七成伤害直接穿过'],['首领骨甲','每击敲碎一层']],'山魈一拳能裂山石。'],
+shigui:K=>[`${pct(K.p)} 毫发无伤`,[['挨打时',`${pct(K.p)} 几率缩进壳里`],['缩壳','这一下不受伤']],'石甲厚重，刀砍不进。'],
+yaoqin:K=>[`残血追猎 +${pct(K.m-1)}`,[[`妖兽气血低于 ${pct(K.hp)}`,`每击 +${pct(K.m-1)}`]],'盘旋在天上，专挑快倒下的扑。'],
+chan:K=>[`每 ${K.every} 击给你回血`,[[`每第 ${K.every} 击`,`你回气血上限的 ${pct(K.heal)}`]],'口中寒珠能温养气血。'],
+hunya:K=>['每击给你回灵力',[['每击',`你回灵力上限的 ${pct(K.mp)}`]],'衔来的魂光都化作你的灵力。'],
 fox:K=>[`每击灼烧 ${K.kw.burn} 层`,[['每击',`灼烧 +${K.kw.burn} 层`],['满层',`${5+(B.burnCap||0)} 层，灼爆一次`],...(K.m?[['妖兽灼烧时',`每击伤害 +${pct(K.m-1)}`]]:[])],'妖兽身上有灼烧时每秒掉血，层数越多越疼。'],
 wolf:K=>[`${pct(K.p)} 再咬一口`,[['几率',pct(K.p)],['再咬一口',`威力 ${pct(K.m)}`]],''],
 snake:K=>['每击中毒 1 层',[['每击','中毒 +1 层'],['最多',`${WUK.poisCap+(B.poisonCap||0)} 层`],['妖兽中毒时',`每击伤害 +${pct(K.m-1)}`]],'妖兽中毒时每秒掉血，层数越多越疼。'],
@@ -363,17 +383,17 @@ TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&A
   h+=tpR('出手','每 3 秒一击')+tpR('每击',`约 ${fmt(hit)}（未计妖兽防御）`)+tpR('占神识',pupShen(p));
   h+=tpP('随行时算作「战傀随行」，可对上部分妖兽的对症。');return h}
  h+=tpP(pupDuty(p));
- if(p.kind==='avatar')return h+avTip(p);
+ if(p.kind==='avatar')return h+avTip(p);if(p.kind==='hufa')return h+tpP('和护法符、功法一起算，最多降雷威 10%。','hint');
  h+=tpR('效率',`${pct(pupEff(p))}（本体出活速度的倍数）`);
  if(p.kind==='dz')h+=tpR('能做的活','采集 40 级以内（本体做过的）、令符');
  else if(p.kind==='yy')h+=tpR('上限',`各门不超过本体修炼 ${L('cult')} 级`)+tpR('现在',YYSK.map(k=>`${SK[k].n} ${L(k)}`).join(' · '))+tpP('「三门轮修」：自动练三门里等级最低、未到上限的一门，用仓库里有料的最好动作，会用掉仓库里的修行耗材；本体修炼升级后自动继续。缺料时改做该门不耗材的基础动作。','hint');
- else{const c=pupLvCap(p);h+=tpR('能做的活',p.kind==='labor'?`采集 ${c} 级以内（本体做过的）`:`炼丹、炼器、制符、布阵 ${c} 级以内（本体做成过的；破境丹除外）`)+tpR('每次耗',`${p.tier} 灵石`)+tpR('耐久',`${Math.round(p.dur)} / 100 · 每次 -0.20`)+(p.dur>0?tpR('还能做',`约 ${fmt(Math.ceil(p.dur/.2))} 次`):'')}
+ else{const c=pupLvCap(p);h+=tpR('能做的活',p.kind==='labor'?`采集 ${c} 级以内（本体做过的）`:`${(PUPW[p.kind]||[]).map(k=>SK[k].n).join('、')} ${c} 级以内（本体做成过的；破境丹除外）`)+tpR('每次耗',`${p.tier} 灵石`)+tpR('耐久',`${Math.round(p.dur)} / 100 · 每次 -0.20`)+(p.dur>0?tpR('还能做',`约 ${fmt(Math.ceil(p.dur/.2))} 次`):'')}
  if(cur){const t=dur(cur)/pupEff(p);h+='<div class="tts">正在做</div>'+tpR(`${icon(actIt(cur).ic,actIt(cur).c)} ${actName(cur)}`,`${t>=100?tFmt(t):t.toFixed(2)+' 秒'}一次`);const w=canDo(cur);if(w)h+=tpP(w,'bad');else if(p.dur>0&&typeof effA==='function')h+='<div class="tts">效率</div>'+effTable(effA(cur,p),false)}
  h+=tpP(pupFree(p)?'经验按原规则计入本体。':'经验减半计入本体。','hint');return h};
-TIPS.pupg=k=>k==='lab'?tpH('劳作傀儡',`同时在工上限 ${pupCap()}`)+tpR('洞府 · 傀儡房',`${S.dong.b.kuifang} 具`)+tpR('傀儡术每 20 级',`${Math.floor(L('kui')/20)} 具`)+tpP('工匠与劳作同算。每做完一次按品阶耗灵石、磨损 0.20 耐久，耐久用玄铁锭修满。')
+TIPS.pupg=k=>k==='lab'?tpH('干活的傀儡',`同时在工上限 ${pupCap()}`)+tpR('洞府 · 傀儡房',`${S.dong.b.kuifang} 具`)+tpR('傀儡术每 20 级',`${Math.floor(L('kui')/20)} 具`)+tpP('劳作、丹房、器室、工匠同算。每做完一次按品阶耗灵石、磨损 0.20 耐久，耐久用玄铁锭修满。')
  :tpH('战傀',`神识 ${shenUsed()} / ${shenCap()}`)+tpP('随行的战傀每具占神识（品阶 ×5，炼尸傀 15），与战斗阵、本命法宝共用神识。')+tpP('招式配置的方案会一起记下哪些战傀随行。','hint');
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pjsk){PJSK[t.dataset.pjsk]=t.value;force=true;dirty=true}});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pupstop]');if(!b)return;S.pups.forEach(p=>{if(['labor','craft'].includes(p.kind))p.job=null});force=true;dirty=true});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pupstop]');if(!b)return;S.pups.forEach(p=>{if(pupWork(p))p.job=null});force=true;dirty=true});
 
 /* ---------- 身外化身（规格 19）：历练卡片、悬停、右栏 ---------- */
 function avState(p){const v=p.av;if(!v)return null;

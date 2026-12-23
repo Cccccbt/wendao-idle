@@ -80,7 +80,7 @@ ${tBox(['field','#8fe0b0'],'马上好',tRow(tB('ripe','灵田成熟'),tB('heal',
 
 /* ---------- 重置与存档 ---------- */
 /* [键,名,图标,本世字段,跨世字段]：用新档的值盖回去，新档没有的字段删掉 */
-const TRST=[['sk','技艺等级','lotus','mast pool tools stg',''],['zs','招式与战法','book','spl spells shm bsl bsm bs bs2',''],['gf','功法','book','gf gfe gfm',''],['gear','装备','sword','gear eq presets jz',''],['bank','储物袋与灵石','bag','bank gold loot',''],['beast','灵兽','paw','beasts ylq',''],['pup','傀儡','gear','pups',''],['gw','灵根根骨培养','fruit','gw guP rootP body2 bodies',''],['dong','洞府与灵田','field','dong farm lsz','lg'],['sect','宗门','flag','sect tg','town'],['dg','秘境','portal','dgc dgRun',''],['mon','斩妖记录与研究','cross','kills bossC yw','res ywT bossRec'],['qy','奇缘','slip','qy qyB','qy'],['dao','道果','seal','dao daoe',''],['codex','见闻录','codex','','codex colc colm colTot zcs itf'],['ach','成就与名号','seal','','ach title chal']];
+const TRST=[['sk','技艺等级','lotus','mast pool tools stg',''],['zs','招式与战法','book','spl spells shm bsl bsm bs bs2',''],['gf','功法','book','gf gfe gfm',''],['gear','装备','sword','gear eq presets jz',''],['bank','储物袋与灵石','bag','bank gold loot',''],['beast','灵兽','paw','beasts ylq',''],['pup','傀儡','gear','pups',''],['gw','灵根根骨培养','fruit','gw guP rootP body2 bodies',''],['dong','洞府与灵田','field','dong farm lsz','lg'],['sect','宗门','flag','sect tg','town'],['dg','秘境','portal','dgc dgRun',''],['mon','斩妖记录与研究','cross','kills bossC yw zo','res ywT bossRec'],['qy','奇缘','slip','qy qyB','qy'],['dao','道果','seal','dao daoe',''],['codex','见闻录','codex','','codex colc colm colTot zcs itf'],['ach','成就与名号','seal','','ach title chal']];
 const TSNAP=KEY+'-snap',tSnaps=()=>{try{const a=JSON.parse(localStorage.getItem(TSNAP)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}};
 function tSave(){const sn=tSnaps();return `<h4>存档位</h4><div class="tgr">${[0,1,2].map(i=>{const s=sn[i];return tBox(['seal',s?'#f2b632':'#8a8a8a'],'存档位 '+(i+1),`<p class="tool">${s?`${esc(s.n)} · ${new Date(s.t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`:'空'}</p>`+tRow(tB('ssave:'+i,'存到这里'),s?tB('sload:'+i,'读取','pri'):''))}).join('')}</div>
 <h4>导入导出</h4><div class="fig">${tRow(tB('fromreal','复制正式存档过来',''),tB('exp','复制存档码'),`<button class="btn sm" data-go="opt">导入存档码</button>`)}<p class="tool"${tipA('存档带测试标记，正式模式会拒收，不会混进正式的成就和跨世进度')}>测试存档只能在测试模式读取。</p></div>
@@ -96,7 +96,7 @@ function tReset(k){const r=TRST.find(x=>x[0]===k),f=freshLife(freshMeta()),put=(
 /* 跳境界：往上逐个补发突破奖励 */
 function tRealm(to){if(to>S.bt)while(S.bt<to){S.xp.cult=cultCap();finishBreak(false,'',true,+(TV.tstJie||0))}else S.bt=to;recalc();S.xp.cult=cultCap();checkSpells()}
 const tLv=(s,n)=>{S.xp[s]=xpT(s)[clamp(n,1,99)-1]||0};
-function tSetup(bt,p){tRealm(bt);const cap=LVCAP[bt];for(const s in SK)if(s!=='cult')tLv(s,cap);S.stg={ti:Math.min(6,bt+1),shen:Math.min(6,bt+1)};
+function tSetup(bt,p){tRealm(bt);const cap=LVCAP[bt];for(const s in SK)if(s!=='cult')tLv(s,cap);{const n=k=>STG[k].filter(g=>g.lv<=cap&&!(g.bt>bt)).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')}}
  const fa=FA5.includes(p);if(fa){if(!S.root.includes(p))S.root.push(p)}else S.gu=[...new Set([...(S.gu||[]),p])];
  /* 每条进化线只取本境界用得上的最高一式 */
  const evo=new Set(SPL.map(x=>x.evo).filter(Boolean)),L1=SPL.filter(x=>!x.gone&&!x.dodge&&(fa?x.k==='fa'&&x.el===p:x.k==='wu'&&x.men===p)),dep=x=>{let d=0,y=x;while((y=SPL.find(z=>z.evo===y.id)))d++;return d},ok=L1.filter(x=>dep(x)<=Math.ceil(bt/2)),top=ok.filter(x=>!(x.evo&&ok.some(y=>y.id===x.evo))).sort((a,b)=>b.dmg-a.dmg).slice(0,spellSlots());
@@ -144,7 +144,7 @@ function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  else if(k==='clrgear'){S.gear=[];for(const s in S.eq)S.eq[s]=null}
  else if(k==='bosses')MAPS.forEach(m=>S.kills[m.boss]=Math.max(1,S.kills[m.boss]||0));
  else if(k==='res'){S.meta.res=S.meta.res||{};RESMON().forEach(m=>{const T=m.boss?RESTB:REST;S.meta.res[m.id]=Math.max(S.meta.res[m.id]||0,T[T.length-1])})}
- else if(k==='mon'){const mp=MAPS.find(x=>x.boss===v);stop();if(mp){bossC(mp);S.bossC[mpK(mp)]=BOSSN}fight(v);S.view='combat'}
+ else if(k==='mon'){const mp=MAPS.find(x=>x.boss===v);stop();if(mp){bossC(mp);S.bossC[mpK(mp)]=BOSSN}{const i=MAPS.findIndex(x=>x.zs&&(x.boss===v||x.mons.includes(v)));if(i>=0)(S.zo=S.zo||{})[i]=MAPS[i].zs.length-1}/* 测试直接打：四处地方全开 */fight(v);S.view='combat'}
  else if(k==='yw'){const y=YW.find(x=>x.id===v),bs=MAPS[y.map].boss;stop();S.kills[bs]=Math.max(YWOPEN,S.kills[bs]||0);y.yin.forEach(([i,n])=>{if(!has(i,n))S.bank[i]=n});S.gold=Math.max(S.gold,YWYIN[y.map]);ywFight(v);S.view='combat'}
  else if(k==='dg'){const d=DGS.find(x=>x.id===v);stop();if(S.bt<d.req)tRealm(d.req);if(d.sect&&!hasTown()){if(!inSect())S.sect.id='ql';S.sect.rank=Math.max(S.sect.rank,d.sect)}if(d.clue)S.clue=true;if(d.key&&!has(d.key))S.bank[d.key]=1;const lf='lf'+(d.req+1);if(!has(lf))S.bank[lf]=1;if(d.seal&&!has('z_pojin')&&!has('fu_pojin'))S.bank.fu_pojin=1;enterDg(v);S.view='dg'}
  else if(k==='qyo')tQyOpen(v);else if(k==='qyall')QYC.forEach(q=>tQyOpen(q.id));
