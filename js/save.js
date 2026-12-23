@@ -207,7 +207,13 @@ const MIGS=[
  (S.beasts||[]).forEach(b=>{if(K[b.br])b.old=JSON.parse(JSON.stringify(K[b.br]));delete b.br});
  const c=S.meta&&S.meta.codex;if(c&&c.forms){const n={},o={};for(const k in c.forms){const [a,f]=k.split(':');if(f===undefined)o[a]=1;else if(/^[1-4]$/.test(f))o[k]=1;else n[a]=(n[a]||0)+1}
   for(const a in n)for(let i=1;i<=Math.min(4,n[a]);i++)o[a+':'+i]=1;(S.beasts||[]).forEach(b=>{o[b.sp]=1;for(let i=1;i<=(b.tier||0);i++)o[b.sp+':'+i]=1});c.forms=o}}],
-['0.126.0',mig29]
+['0.126.0',mig29],
+['0.128.8',(S,note)=>{/* 炼体两个徒手动作合成一个：旧的举鼎（tx0）并进 t1，熟稔次数相加，正在做的、排队的、差遣的接上 */
+ const o='tx0',n='t1',M=S.mast||{},had=!!(M[o]||M[n]);if(M[o]){M[n]=(M[n]||0)+M[o];delete M[o]}
+ for(const D of [S.sd,S.st&&S.st.acts])if(D&&D[o]!=null){D[n]=D===S.sd?1:(D[n]||0)+D[o];delete D[o]}
+ for(const q of [S.act,S.goal,S.qBack,...(S.queue||[]),...(Array.isArray(S.pend)?S.pend:[])])if(q&&q.id===o)q.id=n;
+ if(S.track)S.track=[...new Set(S.track.map(x=>x===o?n:x))];(S.pups||[]).forEach(p=>{if(p&&p.job===o)p.job=n});
+ if(had)note('炼体的「负石扎马」并入「举鼎」，两边的熟稔次数已相加。')}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 

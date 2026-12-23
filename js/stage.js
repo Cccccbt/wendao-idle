@@ -157,7 +157,7 @@ return `<g class="wx ${W[0]}" pointer-events="none">${Array.from({length:22},(_,
 function ingrFloat(a){if(!a||!a.in)return '';const i=Object.keys(a.in)[0],it=ITEMS[i];return it?`<g id="ingr" transform="translate(392 112)"><circle r="14" fill="${it.c}" opacity=".18"/><g transform="translate(-10 -10) scale(.84)">${icon(it.ic,it.c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`:''}
 const ALCHF=lv=>lv<20?['#ff8a3a','#ffd23a']:lv<40?['#ff4a2a','#ffb03a']:lv<60?['#3a8aff','#bfe8ff']:lv<80?['#a04aff','#e8c8ff']:['#fff0b0','#ffffff'];
 /* 炼体各项的画面：举重物、药浴、寒潭、引雷、打木桩、磨皮、火灼、服丹 */
-const TIK={t1:['load','rock','#6c7470'],tx0:['load','ding','#b08a4a'],tx4:['load','rock','#c9a650'],tx8:['load','block','#4a4f58'],tx10:['load','block','#2a3a5a'],tx12:['load','rainbow',''],tx13:['load','rock','#8a6a42'],
+const TIK={t1:['load','ding','#b08a4a'],tx4:['load','rock','#c9a650'],tx8:['load','block','#4a4f58'],tx10:['load','block','#2a3a5a'],tx12:['load','rainbow',''],tx13:['load','rock','#8a6a42'],
 t2:['bath','','#c88a3a'],t6:['bath','','#b3261e'],t5:['bath','','#7a1020'],t3:['pool','',''],t4:['thunder','','#e6f0ff'],tx9:['thunder','','#d8b0ff'],tx1:['post','',''],tx3:['grind','','#b07ae0'],tx7:['grind','','#ffd76a'],tx5:['fire','',''],tx2:['pill','',''],tx6:['pill','',''],tx11:['pill','','']};
 /* 炼法：每项归到五种画面之一，并用所耗材料着色 */
 const FAK={fa1:'fa1',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
