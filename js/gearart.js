@@ -1,9 +1,8 @@
-/* 高级法宝独有图标（v0.116）：每件单独绘制，不再用「部位轮廓 + 通用纹样」。
+/* 法宝图标总入口 gearArt。普通防具饰品和普通兵器的图在 js/gearbase.js。
+   高级法宝独有图标（v0.116）：每件单独绘制，不再用「部位轮廓 + 通用纹样」。
    画布 32×32，兵器竖着画再转 45 度。GA 是固定造型的件；GB 是能随主修成形的兵器：
    sw 是剑形（本体）的画法，em 是这件的标志，成形为另外八种时由 GF9 用它的配色和标志画出。
    新增高级法宝时在这里补一条，漏了会退回部位轮廓（tests/gearart.test.js 会报）。 */
-/* 两色相混：t=0 是 a，t=1 是 b */
-const hexMix=(a,b,t)=>{const v=h=>{h=h.slice(1);if(h.length<6)h=[...h.slice(0,3)].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))},x=v(a),y=v(b);return '#'+x.map((n,i)=>Math.round(n+(y[i]-n)*t).toString(16).padStart(2,'0')).join('')};
 const gearArt=(()=>{
 const gaP=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
 const gaL=(d,c,w=1.4,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${x}/>`;
@@ -26,10 +25,12 @@ const gaSw=s=>gaT('translate(16 16) rotate(45) scale(.93) translate(-16 -16)',s)
 
 /* ---------- 固定造型：各部位与宗门兵器 ---------- */
 const CAPE='M10 4h12l2 5 4 17-6-2-6 4-6-4-6 2 4-17z',BOOT='M9 4h10v12l8 4.5q2.4 1.6 2 6.5H9z',CUIR='M9 5l4 2q3 2 6 0l4-2 6 5-3 6-2-1v13H8V15l-2 1-3-6z',BRAC='M8 5h16l-1.6 11L24 27H8l1.6-11z',RING=(c,d,y=20)=>`<circle cx="16" cy="${y}" r="8.2" fill="none" stroke="#0008" stroke-width="5"/><circle cx="16" cy="${y}" r="8.2" fill="none" stroke="${c}" stroke-width="3.6"/><path d="M9.6 ${y+3.5}a7.4 7.4 0 0 0 12.8 0" fill="none" stroke="${d}" stroke-width="1.6"/>`;
+/* 太极剑的剑身：图标与手持共用 */
+const tjSw=()=>gaP('M16-4l3.4 5V21h-6.8V1z','#eaf4ff')+gaP('M16-4l3.4 5V21H16z','#9cc8ff',NS)+gaL('M16 2v17','#4a78c0',1)+gaP('M16 24.6q-3-3.4-10.5-4.6 1 2 3 2.6-1 .4-1.8.4 3.6 2.6 9.3 1.6 5.7 1 9.3-1.6-.8 0-1.8-.4 2-.6 3-2.6-7.5 1.2-10.5 4.6z','#f2d36b')+gaP('M14.6 24.6h2.8v7h-2.8z','#3a5a9a')+gaC(16,32.6,2,'#f2d36b');
 const GA={
 sw_ql:()=>gaSw(gaP('M14.8 11h2.4v24h-2.4z','#7a5a3a')+gaL('M14.6 20c3 1 3 3 .2 4M17.4 26c-3 1-3 3 0 4','#5fbf8a',1.3)+gaP('M16 11C9 10 8 1 14-3c-2 5 2 6 4 4 2-3-1-5-1-5 7 1 9 12-1 15z','#2f9f8a')+gaL('M13.4 5.5q2.6 3 6 .4','#c8f4dc',1.3)+gaP('M20 12q5-2 6-6-5 0-6 6z','#7fdc9a')),
 sw_dd:()=>gaP('M16 30L2.5 12a17 17 0 0 1 27 0z','#e2582a')+gaP('M16 30L7.5 18a11 11 0 0 1 17 0z','#8a2a1a')+gaL('M16 29L6 9.4M16 29L26 9.4M16 29V7','#ffb06a',1)+gaP('M10.5 13h11l-1.4 6.4h-8.2z','#f2c65a')+gaL('M12.5 13v-2.4M19.5 13v-2.4','#f2c65a',1.8)+gaC(16,16.2,1.9,'#d63a1a')+gaFire(16,7,.62),
-sw_tj:()=>gaSw(gaP('M16-4l3.4 5V21h-6.8V1z','#eaf4ff')+gaP('M16-4l3.4 5V21H16z','#9cc8ff',NS)+gaL('M16 2v17','#4a78c0',1)+gaP('M16 24.6q-3-3.4-10.5-4.6 1 2 3 2.6-1 .4-1.8.4 3.6 2.6 9.3 1.6 5.7 1 9.3-1.6-.8 0-1.8-.4 2-.6 3-2.6-7.5 1.2-10.5 4.6z','#f2d36b')+gaP('M14.6 24.6h2.8v7h-2.8z','#3a5a9a')+gaC(16,32.6,2,'#f2d36b')),
+sw_tj:()=>gaSw(tjSw()),
 sw_wf:()=>gaR(3,i=>gaT(`rotate(${[-52,0,52][i]} 16 17)`,gaP('M13.2-1h5.6v9h-5.6z','#f6e3a0')+gaL('M16 .4v6.4M14.2 1.8h3.6M14.2 3.8q1.8 1.6 3.6 0','#d0402a',1)))+gaC(16,18.5,9.6,'#8a5ad8')+gaP('M8 15a9 9 0 0 1 8-5.4 11 11 0 0 0-8 5.4z','#fff9',NS)+gaL('M16 12.6v12M12.4 15.6h7.2M12.4 19q3.6 3.4 7.2 0M12.6 23.4l6.8 0','#f4e6ff',1.5),
 sw_yl:()=>gaP('M5 19h22v10H5z','#c08a4a')+gaP('M5 19h22v3H5z','#e8c088',NS)+gaP('M8 19c-1-6 2-9 6-9l1-4 2.6 2.4L21 6l1 4.6c3 1 3.4 5 2 8.4z','#f0d09a')+gaC(17,11.6,1,'#3a2a1a',NS)+gaC(21,11.6,1,'#3a2a1a',NS)+gaL('M17.4 14.6q1.6 1.2 3.2 0','#7a4a2a',1.1)+gaP('M8.6 18c-4-1-5-5-2-7 0 3 2 4 4 4z','#d9b07a')+gaL('M9 25.4h4.6v-1.6M9 27v-1.6M16.6 23.8v3.4M20 23.8h3.4M20 26.8h3.4M21.6 23.8v3','#5a3014',1.2),
 sw_xh:()=>gaP('M9 30v-9L4.4 14l2.4-1.6 3.6 4L9.6 5l2.6-.6L14 13l.6-10.6h2.8L18 13l2-8.6 2.6.6-.8 10.6L25 11l2.6 1.4-3.6 9V30z','#8a1420')+gaP('M9.6 5l.8-4 1.8 3.4zM14.6 2.4L16-1.4l1.4 3.8zM20 4.4L21.8 1l.8 4zM4.4 14L2.6 9.6 6.8 12.4zM25 11l3.6-3.6-1 5z','#f0dcc0')+gaP('M16 15.4c2.8 3.6 4 5.2 4 7a4 4 0 0 1-8 0c0-1.8 1.2-3.4 4-7z','#ff4a4a')+gaL('M9 28.2h15','#f2a03a',1.6),
@@ -155,9 +156,8 @@ const GF9={
 const RWC=['#f2c23a','#8a1f1a','#fff0b0','#e8402a'],rwEm=()=>gaC(0,0,5.6,'#8a1f1a')+gaL('M0-3.8Q0 1-4 3.8M-.2-1Q1 2 4 3.8','#ffe9a0',2)+gaP('M-3.6-5l1.6 1L0-7.4 2-4l1.6-1v2.2h-7.2z','#ffe27a');
 const rwSw=()=>gaP('M16-6l4.4 6-1 3V22h-6.8V3l-1-3z','#fff0b0')+gaP('M16-6l4.4 6-1 3V22H16z','#f2b62a',NS)+gaP('M16 1l1.6 3v15h-3.2V4z','#c0301a')+gaL('M16 5v13','#ffe27a',.9)+gaP('M16 26q-3-3-8-1.4Q4 24 4.4 18.6q2 2.4 4 2.2-.6-1.6 0-3 2.6 3.6 7.6 3.8 5-.2 7.6-3.8.6 1.4 0 3 2 .2 4-2.2Q28 24 24 24.6 19 23 16 26z','#f2c23a')+gaC(16,22.8,1.8,'#e8402a')+gaP('M14.4 25.4h3.2v6h-3.2z','#8a1f1a')+gaC(16,33,2.1,'#f2c23a');
 /* 某件高级法宝的图形（p 是兵器成形的那一路）；没画过的返回空，由调用处退回部位轮廓 */
-const F=(b,p)=>{if(GA[b])return GA[b]();if(b==='rw_renwang')return p&&GF9[p]?GF9[p](RWC,rwEm()):gaSw(rwSw());const w=GB[b];if(!w)return '';return p&&GF9[p]?GF9[p](w.c,w.em()):gaSw(w.sw())};
-/* 场景里手持的兵器（stage.js heldArt）：upright 是竖着的剑身，plain 给普通兵器按本色画同样的器形 */
-F.upright=b=>b==='rw_renwang'?rwSw():GB[b]?GB[b].sw():'';
-F.plain=(p,c)=>GF9[p]?GF9[p]([c,hexMix(c,'#101820',.5),hexMix(c,'#ffffff',.55),'#f2d36b'],gaC(0,0,3.4,'#fff6e0')+gaC(0,0,1.9,c,NS)):'';
+const F=(b,p)=>{if(GA[b])return GA[b]();if(baseGear.art[b])return baseGear.art[b]();if(baseGear.sword[b])return gaSw(baseGear.sword[b]());const bk=/^wp_/.test(b)&&GF9[GEAR[b].wt]&&baseGear.kitOf(GEAR[b].wt,GEAR[b].tier);if(bk)return GF9[GEAR[b].wt](bk.c,bk.em());if(b==='rw_renwang')return p&&GF9[p]?GF9[p](RWC,rwEm()):gaSw(rwSw());const w=GB[b];if(!w)return '';return p&&GF9[p]?GF9[p](w.c,w.em()):gaSw(w.sw())};
+/* 场景里手持的兵器（stage.js heldArt）：upright 是竖着的剑身 */
+F.upright=b=>b==='rw_renwang'?rwSw():b==='sw_tj'?tjSw():GB[b]?GB[b].sw():baseGear.sword[b]?baseGear.sword[b]():'';
 return F;
 })();

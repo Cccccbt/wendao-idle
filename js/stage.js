@@ -18,7 +18,7 @@ if(L.akey==='bingcan')h+=`<path d="M-12 ${top+44}h24" stroke="#bfe8ff" stroke-wi
 /* 手持的器形跟着兵器类别走（v0.129.2）：扇、杖、剑握在手里，珠、印、轮浮在身前，拳套掌套戴在手上，胫甲穿在腿上。
    图形和法宝囊的图标同源（gearart.js）；普通剑仍是下面那把随阶位变长的剑 */
 const HOLD={火:'grip',木:'grip',剑:'grip',水:'orb',土:'orb',金:'orb',拳:'hand',掌:'hand',腿:'leg'};
-const heldArt=L=>{const p=L.wt,b=L.wkey,a=p==='剑'?gearArt.upright(b):(isAdv(b)&&gearArt(b,p))||gearArt.plain(p,L.wc);return a?`<g stroke="#0009" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">${a}</g>`:''};
+const heldArt=L=>{const p=L.wt,b=L.wkey,a=p==='剑'?gearArt.upright(b):gearArt(b,p);return a?`<g stroke="#0009" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">${a}</g>`:''};
 /* 套在手脚上的：手套两只、胫甲两只，贴着身子画；held 时右手那只跟着出手动作，由 weaponSvg 画 */
 function limbSvg(L,held){const h=HOLD[L.wt];if(!L.wkey||h!=='hand'&&h!=='leg')return '';const a=heldArt(L),at=(x,y,r,k)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k}) translate(-16 -16)">${a}</g>`;
 return `<g class="limb">${h==='leg'?at(-7,-9,4,.56)+at(7,-9,-4,.56):at(-16,-26,196,.5)+(held?'':at(16,-26,164,.5))}</g>`}
@@ -29,9 +29,7 @@ if(hd==='hand')return held?`<g class="wpn" transform="translate(11 0) rotate(90)
 if(hd==='orb'){const o=(x,y,r,z)=>`<g class="wpn" transform="translate(${x} ${y}) rotate(${r}) scale(${z.toFixed(2)})">${q?`<circle r="18" fill="${q}" opacity=".3"/>`:''}<g transform="translate(-16 -16)">${a}</g></g>`;return held?palm+o(32,2,35,k*.8):o(-27,-62,0,k*.55)}
 const body=`${!q?'':L.wt==='剑'?`<path d="M10 0H${Math.round(30*k)}" stroke="${q}" stroke-width="14" stroke-linecap="round" opacity=".3"/>`:`<circle cx="${Math.round(18*k)}" r="${Math.round(15*k)}" fill="${q}" opacity=".28"/>`}${L.wt==='木'?`<path d="M-20 0H${Math.round(16*k)}" stroke="#7a5a3a" stroke-width="3.4" stroke-linecap="round"/>`:''}<g transform="rotate(90) scale(${k.toFixed(2)}) translate(-16 -29)">${a}</g>`;
 return held?`<g class="wpn">${body}</g>`:L.wt==='剑'?`<g transform="translate(-10 -50) rotate(62) scale(.8)">${body}</g>`:/* 扇、杖斜背着，露出头 */`<g transform="translate(0 -34) rotate(-124) scale(.85)">${body}</g>`}}
-const len=34+L.wtier*7,glow=L.wq>=2?`<path d="M6 0H${len}" stroke="${QC[L.wq]}" stroke-width="9" stroke-linecap="round" opacity=".35"/>`:'',bm=L.bm?`<path class="bm" d="M6 0H${len}" stroke="#f2b632" stroke-width="13" stroke-linecap="round" opacity=".25"/>`:'';
-const body=`${bm}${glow}<path d="M10 -2.5H${len}l6 2.5-6 2.5H10z" fill="${L.wc}" stroke="#fff6" stroke-width=".8"/><path d="M10 -6v12" stroke="#c9a640" stroke-width="3"/><path d="M0 0H10" stroke="#6a4a2a" stroke-width="5"/>`;
-return held?body:`<g transform="translate(-10 -50) rotate(62) scale(.8)">${body}</g>`}
+return ''}
 /* 品阶灵光（v0.109.0）：看当前境界那次突破的档位，第二档青色光轮，第三档金色光轮加上浮光尘；玉简可关 */
 const glowT=()=>S.meta.noGlow?0:Math.max(0,jieCurT());
 /* 圆满：前四个境界的层都攒在身上会乱，改成一整幅构图（fullBack）：身后一轮大法轮、脚下莲台、轮顶道果与三花；法相、旧气场、呼吸圈、天穹大圆让位 */
