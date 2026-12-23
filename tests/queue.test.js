@@ -1,0 +1,28 @@
+/* 回归：v0.129.10 队列：设了次数就做满次数，接着做同一件事不停手；缺材料、撤离、战败接下一项；斩妖时排的事会开始；做完回到原来的事；在线与离线一致
+   用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/queue.test.js */
+const {chromium,devices}=require('playwright');
+const URL=process.env.URL||'http://localhost:8765/index.html';
+(async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
+const setup=()=>{NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=2;S.gold=1e7;for(const k in SK)S.xp[k]=XPT[50];S.orders=[];recalc();
+ window.R=()=>{stop();S.goal=null;S.queue=[];S.pend=[];S.qBack=null;S.qEnd='back';S.st.acts={};S.hp=maxHp();S.retreat=0;Object.assign(C,{qgo:0,cyc:0,cycK:0});$('#modal').hidden=true};
+ window.RUN=(n,off)=>{if(off){gains={items:{},xp:{},gold:0}}for(let i=0;i<n;i++){tick(off?1:.5);goalTick()}if(off)gains=null};window.IV=0};
+const c=await br.newContext({viewport:{width:1600,height:1000}}),pg=await c.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i)});await pg.evaluate(setup);
+/* 每个系统挑一个现在能做的动作：正在做它时再排它，要做满，做完回到它继续 */
+for(const off of [0,1]){const r=await pg.evaluate(off=>{const out=[],bad=[];for(const sk of ['cult','ti','fa','shen','herb','wood','mine','alch','forge','fu','zhen','kui','yushou']){const a=Object.values(ALLACT).find(x=>x.sk===sk&&!x.stg&&!x.zbao&&!x.tool&&!x.pup&&!x.gin&&!x.self&&!canDo(x,1)&&dur(x)<300);if(!a)continue;R();for(const i in a.in||{})S.bank[i]=9999;if(canDo(a))continue;
+  const d=dur(a),need=Math.ceil(d*7)*(off?1:2)+4;start(a.id);qAdd({id:a.id,g:{type:'n',v:3}});RUN(need,off);const n=S.st.acts[a.id]||0;out.push(sk+n);if(!S.act||S.act.id!==a.id||S.goal||S.queue.length||n<5)bad.push(['接同一件',sk,a.id,n,S.act,S.goal]);
+  R();for(const i in a.in||{})S.bank[i]=9999;start(a.id);startGoal(a.id,{type:'n',v:3});if(!S.act)bad.push(['马上开始却停了',sk]);const x=S.goal;S.qEnd='stop';RUN(Math.ceil(d*3)*(off?1:2)+3,off);if(x.done!==3||S.act)bad.push(['做三次',sk,x.done,S.act])}return {out,bad:bad.slice(0,4)}},off);ck((off?'离线':'在线')+' 正在做的事再排几次：做满，再回到原来的事',r.out.length>=10&&!r.bad.length,r)}
+const T=async(n,f)=>{const r=await pg.evaluate(f);ck(n,r===true,r)};
+await T('连排两项同一动作，两项都做满',()=>{R();S.qEnd='stop';const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));qAdd({id:h.id,g:{type:'n',v:2}});qAdd({id:h.id,g:{type:'n',v:3}});RUN(dur(h)*6*2+4);return S.st.acts[h.id]===5&&!S.act||[S.st.acts,S.act]});
+await T('做到一半缺材料：接下一项，不停在原地',()=>{R();S.qEnd='stop';const a=Object.values(ALLACT).find(x=>x.sk==='alch'&&x.in&&!canDo(x,1)),h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x)&&!Object.keys(a.in).some(i=>x.out&&x.out[i]));B['sv_alch']=-9;for(const i in a.in)S.bank[i]=a.in[i]*2;qAdd({id:a.id,g:{type:'n',v:9}});qAdd({id:h.id,g:{type:'n',v:2}});RUN(dur(a)*2*4+20);const mid=S.act&&S.act.id;RUN(dur(h)*4*2);recalc();return S.st.acts[a.id]>=2&&(S.st.acts[h.id]||0)===2||[S.st.acts,mid,S.act]});
+await T('最后一项缺材料：照「做完后」回去打坐',()=>{R();S.qEnd='cult';const a=Object.values(ALLACT).find(x=>x.sk==='alch'&&x.in&&!canDo(x,1));for(const i in a.in)S.bank[i]=a.in[i];qAdd({id:a.id,g:{type:'n',v:9}});RUN(dur(a)*9);return !!S.act&&S.act.id==='x1'&&!S.goal||[S.act,S.goal]});
+await T('没设队列时缺材料照旧停下',()=>{R();const a=Object.values(ALLACT).find(x=>x.sk==='alch'&&x.in&&!canDo(x,1));for(const i in a.in)S.bank[i]=a.in[i];start(a.id);RUN(dur(a)*9);return !S.act||S.act});
+await T('斩妖时排采集：斩完这只就去，采完回来接着斩',()=>{R();const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));fight('fox');qAdd({id:h.id,g:{type:'n',v:2}});if(S.act.sk!=='combat')return '太早切';let t=0;while(S.act&&S.act.sk==='combat'&&t++<900){S.hp=maxHp();RUN(1)}if(!S.act||S.act.id!==h.id)return ['没切',S.act,t];RUN(dur(h)*2*2+3);return S.st.acts[h.id]===2&&!!S.act&&S.act.id==='fox'||[S.st.acts,S.act]});
+await T('自动撤离、首领战败：接下一项',()=>{const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));for(const k of ['撤离','战败']){R();startGoal('snake',{type:'kill',v:50},1);S.queue.push({id:h.id,g:{type:'n',v:2}});if(k==='撤离'){S.retreat=.99;for(let i=0;i<3000&&S.act&&S.act.sk==='combat';i++){S.food=null;RUN(1)}}else{halt();RUN(1)}if(!S.act||S.act.id!==h.id)return [k,S.act]}S.retreat=0;return true});
+await T('自己点停止：不会被队列又拉起来',()=>{R();const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));startGoal(h.id,{type:'n',v:9});S.queue.push({id:'x1',g:{type:'n',v:2}});S.goal=null;stop();RUN(10);return !S.act||S.act});
+await T('帮手做的同一动作不算进次数',()=>{R();const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));startGoal(h.id,{type:'n',v:9});complete(h,{kind:'pup',job:h.id,u:1});return S.goal.done===0||S.goal.done});
+await T('练到的等级已经够了：说明，不排',()=>{R();goalModal('x1',0);$('#gtype').value='lv';$('#gv_lv').value=1;qSubmit('x1',0,false);const t=$('#modal').innerText;return !S.queue.length&&!S.act&&/已经达成/.test(t)||[t,S.queue]});
+/* 真点弹窗：不动任何选项直接加入，默认是做 N 次 */
+await pg.evaluate(()=>{R();S.view='herb';force=true;render(true)});
+await pg.evaluate(()=>{const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));window._h=h;start(h.id);goalModal(h.id,0)});await pg.fill('#gv_n','4');await pg.locator('[data-qgq]').click();
+await T('弹窗默认「做 N 次」，直接加入就做满四次',()=>{const q=JSON.stringify(S.queue);RUN(dur(_h)*8*2);return q.includes('"type":"n","v":4')&&S.st.acts[_h.id]>=6&&S.act&&S.act.id===_h.id||[q,S.st.acts,S.act]});
+ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

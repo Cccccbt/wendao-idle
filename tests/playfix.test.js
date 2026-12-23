@@ -16,7 +16,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  await pg.evaluate(()=>{S.meta.hg={i:99,off:true,done:true}});
  /* 目标弹窗：只露出选中的那一行 */
  await go('cult');await pg.evaluate(()=>goalModal('a1'));const rows=()=>pg.locator('#mbody .gr:visible').count();
- const r0=await rows();await shot('设目标');await pg.locator('#gtype').selectOption('lv');const r1=await rows();ck(nm+' 目标弹窗行数',r0===0&&r1===1,[r0,r1]);
+ const r0=await rows();await shot('设目标');await pg.locator('#gtype').selectOption('lv');const r1=await rows();await pg.locator('#gtype').selectOption('none');const r2=await rows();ck(nm+' 目标弹窗行数（默认做 N 次，不限时没有输入）',r0===1&&r1===1&&r2===0,[r0,r1,r2]);
 
  /* 首领计数：斩过首领后从本轮重新数 */
  await pg.evaluate(()=>{const mp=MAPS[0];mp.mons.forEach(id=>S.kills[id]=40);bossC(mp);S.bossC[mpK(mp)]=6});await go('combat');
