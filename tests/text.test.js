@@ -17,7 +17,7 @@ const GONE='炼化青叶灵气 吞吐灵晶 服紫霞丹 雪莲吐纳 药浴淬�
 const shown=await p.evaluate(()=>{const o=[];for(const i in ITEMS)if(!ITEMS[i].old&&ITEMS[i].d)o.push(ITEMS[i].n+'：'+ITEMS[i].d);DAO.forEach(x=>o.push(x.n+'：'+x.d));ACH.forEach(x=>o.push(x[3]));GF.forEach(x=>o.push(x.n+'：'+x.d));for(const k in SYSLINE)o.push(SYSLINE[k]);for(const k in SK)if(k!=='combat')o.push(sysFlow(k));QYC.forEach(q=>q.steps.forEach(s=>o.push(s.t+(s.btn||''))));
  for(const k in GATEDESC)o.push(GATEDESC[k]);GUIDE.forEach(g=>o.push(g[1]+g[2]));SG.forEach(g=>g.st.forEach(s=>o.push(s[1]+s[2])));for(const k in SLOTHINT)o.push(SLOTHINT[k]);o.push(guideSec());return o});
 {const h=shown.filter(t=>GONE.some(g=>t.includes(g)));ck('没有提到撤下的东西',!h.length,h.slice(0,5));const u=shown.filter(t=>/undefined|NaN|\[object/.test(t));ck('没有空值',!u.length,u.slice(0,5))}
-for(const f of ['ui.js','ui2.js','guide.js','core.js','mai.js','eff.js']){const t=rd(f).replace(/\/\*[\s\S]*?\*\//g,''),h=GONE.filter(g=>t.includes(g));ck(f+' 没有提到撤下的东西',!h.length,h)}
+for(const f of ['ui.js','ui2.js','guide.js','core.js','mai.js','eff.js','use.js']){const t=rd(f).replace(/\/\*[\s\S]*?\*\//g,''),h=GONE.filter(g=>t.includes(g));ck(f+' 没有提到撤下的东西',!h.length,h)}
 
 /* 3. 物品说明：说「炼某某、做某某」，某某的方子里就得有它；说某妖兽掉落，那只妖兽就得掉它 */
 const M=await p.evaluate(()=>{const by={},add=(n,i)=>(by[n]=by[n]||new Set()).add(i),bad=[],CN='零一二三四五',KD={labor:'劳作傀',dan:'丹傀',qi:'器傀',war:'战傀',hufa:'护法傀'};
