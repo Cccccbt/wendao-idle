@@ -10,6 +10,7 @@ for(const [w,h] of [[1600,1000],[390,844]]){const p=await(await b.newContext({vi
    o.ns=ns;o.chips=[...document.querySelectorAll('#view .catbar .zchip')].length;o.wide=document.documentElement.scrollWidth-innerWidth;return o});
   const T=w+(bt?' 化神：':' 炼气：');ck(T+'每张方子都有材质且真用到',!r.no.length&&!r.mis.length,r);ck(T+'材质从低到高、锭在组首',r.ns.length>=5&&!r.ord.length&&!r.first.length,r);ck(T+'分类条齐、页面不横溢',r.chips===r.ns.length+1&&r.wide<=0,r);
   if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+`forge-${w}-${bt}.png`,fullPage:false})}
+ ck(w+' 赤铜就有发冠、法衣、披风、云靴，1 级能做',await p.evaluate(()=>['发冠','法衣','披风','云靴'].every(s=>ACT.forge.some(a=>a.gear&&a.lv===1&&catOf(a)==='赤铜'&&GSLOTN[GEAR[a.gear].slot]===s))));
  await open(1);await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('[data-actf="forge:寒晶"]').click());await p.waitForTimeout(400);
  ck(w+' 点「寒晶」只剩寒晶的方子',await p.evaluate(()=>{const l=[...document.querySelectorAll('#view .cardw')].map(e=>catOf(ALLACT[e.dataset.aid]));return l.length>9&&l.every(c=>c==='寒晶')}));ck(w+' 没有页面报错',!er.length,er)}
 await b.close();console.log(bad?bad+' 项失败':'全部通过');process.exit(bad?1:0)})();
