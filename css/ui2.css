@@ -401,3 +401,14 @@ body.stcol #stage .qyi{top:3px}
 .ins>[data-tipk],.ins>[data-mai]{cursor:pointer;border-radius:6px}
 @media(hover:hover){.ins>[data-tipk]:hover,.ins>[data-mai]:hover{background:#ffffff14}}
 .card[aria-disabled] .ins{cursor:default}
+/* v0.129.8 战斗状态说明 */
+.fxc,[data-tipk^="fxs:"]{cursor:help}.fxc{border:1px solid transparent}.fxc svg.msi{width:18px;height:18px;margin:0}.fxc b:empty{display:none}.fxc.neg{border-color:#c0604f}.fxc.arm{border-color:#8aa39c66}
+#stage .sbl [data-tipk],#stage .sbr{pointer-events:auto}
+#tip .tth b .msi{width:18px;height:18px}
+#tip .fxb{display:block;height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden;margin:3px 0}#tip .fxb i{display:block;height:100%}
+#tip .fxp{display:flex;gap:3px;margin:3px 0}#tip .fxp i{flex:1;height:5px;border-radius:3px;background:#ffffff1f}
+#tip .fxl{border-top:1px solid var(--line);margin:5px 0 3px}#tip .fxe>span:last-child{color:#ffd76a}
+#tip .fxg{display:grid;gap:7px;margin-top:4px;min-width:240px}#tip .fxr{display:flex;gap:8px}#tip .fxr>svg{width:22px;height:22px;flex:none;margin-top:1px}#tip .fxr>div{flex:1;min-width:0}
+#tip .fxh{display:flex;justify-content:space-between;gap:10px;font-size:13px}#tip .fxh em{font-style:normal;font-variant-numeric:tabular-nums}#tip .fxr p{margin:0;font-size:12px}#tip .fxr small{color:var(--mut);font-size:11px;display:block}
+#tip.tall .fxr small,#tip.touch .fxr small{display:none}#tip.touch .fxg:has(.fxr:nth-child(5)),#tip.tall .fxg{grid-template-columns:1fr 1fr;gap:6px 14px}
+#tip:not(.touch):has(.fxg.two){max-width:560px}#tip .fxg.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px 18px}.c3 .pst{align-content:flex-start}

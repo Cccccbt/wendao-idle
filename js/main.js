@@ -63,7 +63,9 @@ new MutationObserver(()=>{const m=document.getElementById('modal');if(tip.hidden
 /* 停一下才出现：第一次等 180 毫秒；已经在看说明时换到下一个只等 60 毫秒 */
 let wt=null,want=null;const ask=el=>{if(el===want)return;clearTimeout(wt);want=el;wt=setTimeout(()=>{want=null;if(el.isConnected&&el.matches(':hover'))show(el);else{const e=document.elementFromPoint(mxy.x,mxy.y),n=e&&find(e);n?show(n):hide()}},tip.hidden?180:60)};
 /* 页面刷新后：浮层里的数字跟着变，内容没变就不动，不重放出现动画 */
-window.tipSync=()=>{if(!cur||!cur.isConnected||tip.hidden)return;const rk=cur.dataset&&cur.dataset.tipk,s=rk?tipOf(rk):take(cur);if(!s){hide();return}if(s===last)return;if(tip.classList.contains('rich')!==!!rk){show(cur,true);return}last=s;if(rk){setH(tip,s);if(typeof maiMiniLines==='function')maiMiniLines(tip)}else tip.textContent=s};
+window.tipSync=pre=>{if(!cur||!cur.isConnected||tip.hidden)return;const rk=cur.dataset&&cur.dataset.tipk;if(pre&&!(rk&&rk.startsWith(pre)))return;const h0=tip.offsetHeight,s=rk?tipOf(rk):take(cur);if(!s){hide();return}if(s===last)return;if(tip.classList.contains('rich')!==!!rk){show(cur,true);return}last=s;if(rk){setH(tip,s);if(typeof maiMiniLines==='function')maiMiniLines(tip);if(pre)grow(h0)}else tip.textContent=s};
+/* 战斗状态的说明会随时增减行数：在目标上方时底边不动，放不下了才重新摆 */
+const grow=h0=>{const h=tip.offsetHeight;if(h===h0||touchY!=null)return;const b=tip.getBoundingClientRect(),r=cur.getBoundingClientRect();if(b.top<r.top&&b.top+h0<=r.top+1)tip.style.top=b.top+h0-h+'px';const q=tip.getBoundingClientRect();if(q.top<4||q.bottom>innerHeight-4)place(cur)};
 const hide=()=>{clearTimeout(wt);want=null;cur=null;tip.hidden=true;touchY=null};
 document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur){clearTimeout(wt);want=null;return}if(el&&cur&&!cur.isConnected&&el.dataset.tipk&&el.dataset.tipk===cur.dataset.tipk){show(el,true);return}if(el&&cur&&!cur.isConnected&&take(el)===cur.dataset.tip){cur=el;return}if(el){ask(el);return}clearTimeout(wt);want=null;if(!tip.hidden)wt=setTimeout(hide,90)});
 /* 键盘切到的才弹；鼠标点出来的焦点不弹，免得刚点完又冒出来挡着 */
