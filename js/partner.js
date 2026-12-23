@@ -10,6 +10,7 @@ huoling:{id:'float',mo:'cast',dur:560,hit:430},shixie:{id:'heavy',mo:'ram',dur:6
 bingpo:{id:'float',mo:'cast',dur:560,hit:430},yinhun:{id:'float',mo:'cast',dur:620,hit:430},haishou:{id:'heavy',mo:'roll',dur:760,hit:380},
 tianmo:{id:'float',mo:'blink',dur:620,hit:290},xingshou:{id:'float',mo:'cast',dur:620,hit:430},jinwu:{id:'fly',mo:'cast',dur:640,hit:400},
 shigui:{id:'heavy',mo:'ram',dur:700,hit:360},yaoqin:{id:'fly',mo:'dive',dur:560,hit:260},chan:{id:'hop',mo:'cast',dur:600,hit:430},hunya:{id:'fly',mo:'cast',dur:580,hit:420},
+huoweixie:{id:'heavy',mo:'snap',dur:560,hit:250},chiyanque:{id:'fly',mo:'dive',dur:520,hit:240},xueao:{id:'hop',mo:'leap',dur:640,hit:310},bingjingdie:{id:'fly',mo:'cast',dur:600,hit:430},
 pup:{id:'march',mo:'charge',dur:520,hit:250}};
 const pmo=p=>PMO[p.sp]||PMO.wolf;
 /* 站姿：t 秒，o 错开每只的节拍 */
@@ -74,6 +75,10 @@ shigui:{on:()=>{rings(MX-20,MY+18,'#b8b48a',2,30);burst(MX-22,MY+16,'#a8a48a',9)
 yaoqin:{on:(p,f)=>{draw(f.trig?6:4,[0,1,2].slice(0,f.trig?3:2).map(i=>[`M${MX-34} ${MY-26+i*16}Q${MX} ${MY-34+i*18} ${MX+30} ${MY-8+i*16}`,f.trig?'#eafff4':'#9ff0c8',f.trig?6:4]),360,110);if(f.trig){burst(MX,MY,'#7fd0a0',14);mKnock(8)}}},
 chan:{pre:(p,f)=>pFly(...pMid(p),[`<circle r="${f.trig?10:6}" fill="#eafcff" stroke="#7fc8f0" stroke-width="2"/><circle cx="-2" cy="-2" r="${f.trig?3.4:2}" fill="#fff"/>`],270,{arc:34}),on:(p,f)=>{burst(MX,MY,'#bfeeff',f.trig?13:7);if(f.trig)later(120,()=>anim(700,[0,1,2,3].map(()=>'<circle r="4" fill="#8af0c8"/>').join(''),(q,g)=>{[...kids(g)].forEach((e,i)=>{const ff=sub(q,i*.1,.6);tr(e,MX+(206-MX)*ff,MY+(130-MY)*ff-(30+i*7)*hump(ff));e.setAttribute('opacity',ff>0&&ff<1?.9:0)})}))}},
 hunya:{pre:p=>pFly(...pMid(p),[0,1,2].map(()=>'<path d="M-14 0Q0 -7 14 0 0 5 -14 0z" fill="#3a2a6a" stroke="#c890ff" stroke-width="1.4"/>'),260,{spread:18}),on:()=>{burst(MX,MY,'#c890ff',8);anim(720,[0,1,2].map(()=>'<path d="M0 -7Q7 0 0 7-7 0 0 -7z" fill="#b8a0ff" stroke="#fff" stroke-width=".8"/>').join(''),(q,g)=>{[...kids(g)].forEach((e,i)=>{const ff=sub(q,.12+i*.1,.55);tr(e,MX+(206-MX)*ff,MY+(130-MY)*ff-(22+i*12)*hump(ff),ff*200);e.setAttribute('opacity',ff>0&&ff<1?.9:0)})})}},
+huoweixie:{on:(p,f)=>{draw(f.trig?8:4,[[`M${MX-42} ${MY-40}Q${MX-8} ${MY-44} ${MX+4} ${MY+6}`,'#a8c04a',f.trig?8:5],[`M${MX-38} ${MY-36}Q${MX-8} ${MY-40} ${MX+4} ${MY+6}`,'#ffb03a',2]],340,90);burst(MX+4,MY+6,f.trig?'#ff7a2a':'#a8c04a',f.trig?16:6);if(f.trig)mKnock(12)}},
+chiyanque:{on:(p,f)=>{draw(f.trig?6:4,[0,1,2].slice(0,f.trig?3:2).map(i=>[`M${MX-32+i*6} ${MY-30+i*18}Q${MX+4} ${MY-30+i*16} ${MX+28} ${MY+i*14}`,i%2?'#ffe07a':'#ff7a3a',f.trig?6:4]),380,100);burst(MX,MY,'#ff8a3a',f.trig?14:7)}},
+xueao:{on:()=>{draw(5,[0,1,2].map(i=>[`M${MX-22+i*15} ${MY-32}q9 28 -3 58`,'#e8f6ff',5]),360,100);burst(MX,MY,'#bfe0f6',9);mKnock(10)}},
+bingjingdie:{pre:p=>pFly(...pMid(p),[0,1,2,3].map(()=>'<path d="M0 -6l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#dff6ff" stroke="#8fd4ff" stroke-width=".8"/>'),270,{spread:30}),on:(p,f)=>{burst(MX,MY,'#c8f0ff',f.trig?14:6);if(f.trig)anim(900,[0,1,2,3,4,5].map(i=>`<circle r="${3+i%3}" fill="${i%2?'#eafcff':'#9fdcff'}"/>`).join(''),(q,g)=>{[...kids(g)].forEach((e,i)=>{tr(e,MX+Math.cos(i*1.05+q*3)*34,MY-30+q*46+Math.sin(i*1.9)*12);e.setAttribute('opacity',((1-q)*.85).toFixed(2))})})}},
 pup:{on:(p,f)=>{const o=(f.i||0)%3*9-9;f.corpse?draw(4,[0,1,2].map(i=>[`M${MX-24+i*13} ${MY-26+o}l16 44`,'#8fd08a',3.5]),340,60):draw(6,[[`M${MX-38} ${MY-30+o}Q${MX+14} ${MY-14+o} ${MX+16} ${MY+28+o}`,'#fff',5],[`M${MX-38} ${MY-30+o}Q${MX+14} ${MY-14+o} ${MX+16} ${MY+28+o}`,'#ffcf6a',2]],320,110)}}};
 /* 出手：同一刻有好几只要动时一只接一只，不挤在一起 */
 let pBusy=0;

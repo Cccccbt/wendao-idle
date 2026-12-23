@@ -9,7 +9,7 @@ const boot=`S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};S.meta
  const r=await pg.evaluate(b=>{NOSAVE=true;eval(b);const o={old:['EVENTS','evTick','evOrb','evPick'].filter(n=>{try{return eval('typeof '+n)!=='undefined'}catch(e){return false}}),dom:!!document.querySelector('#qyb,#qyp'),q:{}};
   const R=Math.random;
   for(const q of QYC){const w=o.q[q.id]={};const k='qy_'+q.id,act={sk:q.sk,gear:q.gear};
-   /* 等级不够不攒 */const sk=qySk(q),x0=S.xp[sk];S.xp[sk]=0;qyRoll(act);w.lock=!S.qy[q.id]&&!(S.pity||{})[k];S.xp[sk]=x0;
+   /* 等级不够不攒 */const sk=qySk(q),x0=S.xp[sk];S.xp[sk]=0;qyRoll(act);w.lock=!S.qy[q.id]&&!(S.pity||{})[k];S.xp[sk]=Math.max(x0,xpT(sk)[q.lv]);S.bt=Math.max(S.bt,LVCAP.findIndex(c=>q.lv<=c));
    Math.random=()=>.999999;let n=0;while(!S.qy[q.id]&&n<2000){qyRoll(act);n++}w.n=n;Math.random=R;w.popOpen=!$('#modal').hidden;w.star=/^★ 奇缘/.test(LOG[0].m);
    const b0={...B};let g=0;
    while(!S.qy[q.id].done&&g++<9){const st=qyStep(q.id);if(g===2){const c=JSON.parse(JSON.stringify(S.qy[q.id]));w.keep=JSON.stringify(c)===JSON.stringify(S.qy[q.id])}

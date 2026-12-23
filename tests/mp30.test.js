@@ -1,8 +1,8 @@
 // 灵力限制：取消聚气后人不停手，放不起的招跳过改用基础战法；回灵丹 60 秒内化开；元婴双修水拳不再卡住；界面与文字不再提聚气
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
-// 文字：除历史更新记录（CHANGELOG 数组所在行）外，代码里不再有「聚气」（丹名聚气丹除外）
-{const root=path.join(__dirname,'..'),hit=[];for(const f of ['index.html',...fs.readdirSync(root+'/js').map(x=>'js/'+x),...fs.readdirSync(root+'/css').map(x=>'css/'+x)]){const s=fs.readFileSync(path.join(root,f),'utf8');s.split('\n').forEach((l,i)=>{if(/^ *\['0\.\d+\.\d+','20/.test(l))return;const t=l.replace(/聚气[丹散]/g,'').replace(/疗伤、聚气、破境丹/g,'');if(/聚气|打坐回灵|边打边调息/.test(t)||/\bC\.jq\b|mpStrat/.test(t))hit.push(f+':'+(i+1))})}ck('代码里不再有聚气与灵力策略',!hit.length,hit)}
+// 文字：除历史更新记录（CHANGELOG 数组所在行）外，代码里不再有「聚气」（聚气丹、聚气符这些名字除外）
+{const root=path.join(__dirname,'..'),hit=[];for(const f of ['index.html',...fs.readdirSync(root+'/js').map(x=>'js/'+x),...fs.readdirSync(root+'/css').map(x=>'css/'+x)]){const s=fs.readFileSync(path.join(root,f),'utf8');s.split('\n').forEach((l,i)=>{if(/^ *\['0\.\d+\.\d+','20/.test(l))return;const t=l.replace(/聚气[丹散符]/g,'').replace(/疗伤、聚气、破境丹/g,'');if(/聚气|打坐回灵|边打边调息/.test(t)||/\bC\.jq\b|mpStrat/.test(t))hit.push(f+':'+(i+1))})}ck('代码里不再有聚气与灵力策略',!hit.length,hit)}
 const cx=await b.newContext({viewport:{width:1600,height:1000},deviceScaleFactor:2}),p=await cx.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(600);
 const r=await p.evaluate(()=>{NOSAVE=true;const hi=setInterval(()=>{},1e9);for(let i=0;i<=hi;i++)clearInterval(i);S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.meta.tipMp=1;$('#modal').hidden=true;gainXp=()=>{};checkAch=()=>{};

@@ -205,121 +205,35 @@ const TOOLIC={herb:'compass',wood:'sword',mine:'seal'},TOOLC=['#9a8a6a','#e08a4a
 const ACT={
 cult:[
 {id:'x1',lv:1,t:3,xp:10,n:'静坐吐纳',d:'引气入体'},
-{id:'x5',lv:41,t:6,xp:450,n:'炼化三阶妖丹',in:{yd3:1}},{id:'x6',lv:55,t:7,xp:1100,n:'炼化四阶妖丹',in:{yd4:1}},{id:'x8',lv:80,t:8,xp:1,n:'炼化五阶妖丹',in:{yd5:1}},{id:'xp2',lv:58,t:5.6,xp:1,n:'服血菩丹',in:{xuepudan:1}},{id:'xp3',lv:80,t:6.6,xp:1,n:'服九窍丹',in:{jiuqiaodan:1}},{id:'xy3',lv:41,t:6,xp:1,n:'服三阶妖元丹',in:{yy3:1}},{id:'xy4',lv:55,t:7,xp:1,n:'服四阶妖元丹',in:{yy4:1}},{id:'xy5',lv:80,t:8,xp:1,n:'服五阶妖元丹',in:{yy5:1}},
+{id:'x8',lv:81,t:8,xp:1,n:'炼化五阶妖丹',in:{yd5:1}},{id:'xy5',lv:81,t:8,xp:1,n:'服五阶妖元丹',in:{yy5:1}},
 
-{id:'xc4',lv:46,t:5.1,xp:642,n:'服龙涎丹',in:{longxiandan:1}},
-{id:'xc5',lv:50,t:5.3,xp:857,n:'血菩提炼血',in:{xueputi:2}},
-{id:'xc6',lv:60,t:5.7,xp:1766,n:'火灵果炼化',in:{huolingguo:2}},
-{id:'xc7',lv:65,t:6.0,xp:2535,n:'服天心丹',in:{tianxindan:1}},
-{id:'xc8',lv:70,t:6.2,xp:3640,n:'天心莲吐纳',in:{tianxin:2}},
-{id:'xc9',lv:75,t:6.4,xp:5225,n:'吞服万年参',in:{wannian:2}},
-{id:'xc10',lv:80,t:6.6,xp:7502,n:'吞服九转草',in:{jiuzhuan:2}},
 {id:'xc11',lv:85,t:6.9,xp:10770,n:'参悟道草',in:{daocao:2}},
 {id:'xc12',lv:90,t:7.1,xp:15461,n:'仙灵果吐纳',in:{xianling:2}},
 {id:'xc13',lv:95,t:7.3,xp:22197,n:'服仙灵丹',in:{xianlingdan:1}}],
 ti:[
-{id:'t1',lv:1,t:3,xp:10,n:'举鼎',d:'打熬筋骨'},{id:'t5',lv:55,t:6,xp:240,n:'妖血洗身',in:{yaoxue:3}},
-{id:'tx4',lv:45,t:5.0,xp:373,n:'玄黄压身',in:{xuanhuang:2}},
-{id:'tx5',lv:50,t:5.3,xp:536,n:'火灵石灼身',in:{huolingshi:2}},
-{id:'tx6',lv:60,t:5.7,xp:1104,n:'服金刚丹',in:{jingangdan:1}},
-{id:'tx7',lv:65,t:6.0,xp:1585,n:'庚金淬骨',in:{gengjin:2}},
-{id:'tx8',lv:70,t:6.2,xp:2275,n:'陨铁负重',in:{yunxing:2}},
-{id:'tx9',lv:75,t:6.4,xp:3266,n:'雷晶淬脉',in:{leijing:3}},
-{id:'tx10',lv:80,t:6.6,xp:4689,n:'天外玄铁锻身',in:{tianwaitie:2}},
-{id:'tx11',lv:85,t:6.9,xp:6731,n:'服万寿丹',in:{wanshoudan:1}},
+{id:'t1',lv:1,t:3,xp:10,n:'举鼎',d:'打熬筋骨'},{id:'tx11',lv:85,t:6.9,xp:6731,n:'服万寿丹',in:{wanshoudan:1}},
 {id:'tx12',lv:90,t:7.1,xp:9663,n:'五色神石炼体',in:{wuse:2}},
 {id:'tx13',lv:95,t:7.3,xp:13873,n:'息壤塑身',in:{xirang:2}}],
 fa:[
 {id:'fa1',lv:1,t:3,xp:10,n:'静心观想',d:'观想灵台，凝练法力'},
-{id:'fa5',lv:55,t:6,xp:240,n:'引雷炼神',in:{leiji:2}},
-
-{id:'fx4',lv:45,t:5.0,xp:373,n:'紫檀焚香',in:{zitan:2}},
-{id:'fx5',lv:50,t:5.3,xp:536,n:'火灵石引火',in:{huolingshi:2}},
-{id:'fx6',lv:60,t:5.7,xp:1104,n:'七彩观想',in:{qicaidan:1}},
-{id:'fx7',lv:65,t:6.0,xp:1585,n:'雷晶引雷',in:{leijing:2}},
-{id:'fx8',lv:70,t:6.2,xp:2275,n:'扶桑照神',in:{fusang:2}},
-{id:'fx9',lv:75,t:6.4,xp:3266,n:'星纹推演',in:{xingmu:2}},
-{id:'fx10',lv:80,t:6.6,xp:4689,n:'青龙木导引',in:{qinglong:2}},
 {id:'fx11',lv:85,t:6.9,xp:6731,n:'混沌石悟法',in:{hundunshi:2}},
 {id:'fx12',lv:90,t:7.1,xp:9663,n:'服太清丹',in:{taiqing:1}},
 {id:'fx13',lv:95,t:7.3,xp:13873,n:'青莲悟道',in:{hundunlian:1}}],
 shen:[
-{id:'n1',lv:1,t:3,xp:10,n:'观想',d:'澄心观想'},{id:'nx4',lv:45,t:5.0,xp:373,n:'炼化幽冥花',in:{youming:2}},
-{id:'nx5',lv:50,t:5.3,xp:298,n:'夜观星象'},
-{id:'nx6',lv:55,t:5.5,xp:769,n:'服幽冥丹',in:{youmingdan:1}},
-{id:'nx7',lv:60,t:5.7,xp:1104,n:'紫晶镜照',in:{zijing:3}},
-{id:'nx8',lv:65,t:6.0,xp:1585,n:'星纹木推衍',in:{xingmu:2}},
-{id:'nx9',lv:70,t:6.2,xp:2275,n:'元神炼魂',in:{yaohun:4}},
-{id:'nx10',lv:75,t:6.4,xp:3266,n:'不死木寄神',in:{busi:2}},
-{id:'nx11',lv:80,t:6.6,xp:4689,n:'服还魂丹',in:{jiuzhuandan:1}},
-{id:'nx12',lv:85,t:6.9,xp:3739,n:'神游太虚'},
+{id:'n1',lv:1,t:3,xp:10,n:'观想',d:'澄心观想'},{id:'nx12',lv:85,t:6.9,xp:3739,n:'神游太虚'},
 {id:'nx13',lv:90,t:7.1,xp:9663,n:'建木通天',in:{jianmushen:1}},
 {id:'nx14',lv:95,t:7.3,xp:13873,n:'青莲照心',in:{hundunlian:1}}],
-herb:[{id:'hx3',lv:45,t:5.0,xp:124,out:{longxian:1}},
-{id:'hx4',lv:50,t:5.3,xp:179,out:{xueputi:1}},
-{id:'hx5',lv:55,t:5.5,xp:256,out:{qicai:1}},
-{id:'hx6',lv:60,t:5.7,xp:368,out:{huolingguo:1}},
-{id:'hx7',lv:65,t:6.0,xp:528,out:{tianxin:1}},
-{id:'hx8',lv:70,t:6.2,xp:758,out:{youming:1}},
-{id:'hx9',lv:75,t:6.4,xp:1089,out:{wannian:1}},
-{id:'hx10',lv:80,t:6.6,xp:1563,out:{jiuzhuan:1}},
-{id:'hx11',lv:85,t:6.9,xp:2244,out:{daocao:1}},
+herb:[{id:'hx11',lv:85,t:6.9,xp:2244,out:{daocao:1}},
 {id:'hx12',lv:90,t:7.1,xp:3221,out:{xianling:1}},
 {id:'hx13',lv:95,t:7.3,xp:4624,out:{hundunlian:1}}],
-wood:[{id:'wx4',lv:46,t:5.1,xp:134,out:{zitan:1}},
-{id:'wx5',lv:52,t:5.4,xp:206,out:{xuefeng:1}},
-{id:'wx6',lv:58,t:5.6,xp:318,out:{luohun:1}},
-{id:'wx7',lv:64,t:5.9,xp:491,out:{yanghun:1}},
-{id:'wx8',lv:70,t:6.2,xp:758,out:{fusang:1}},
-{id:'wx9',lv:76,t:6.5,xp:1170,out:{xingmu:1}},
-{id:'wx10',lv:82,t:6.7,xp:1806,out:{busi:1}},
-{id:'wx11',lv:88,t:7.0,xp:2787,out:{qinglong:1}},
-{id:'wx12',lv:94,t:7.3,xp:4302,out:{jianmushen:1}}],
-mine:[{id:'mx4',lv:46,t:5.1,xp:134,out:{xuanhuang:1}},
-{id:'mx5',lv:52,t:5.4,xp:206,out:{huolingshi:1}},
-{id:'mx6',lv:58,t:5.6,xp:318,out:{leijing:1}},
-{id:'mx7',lv:64,t:5.9,xp:491,out:{gengjin:1}},
-{id:'mx8',lv:70,t:6.2,xp:758,out:{yunxing:1}},
-{id:'mx9',lv:76,t:6.5,xp:1170,out:{tianwaitie:1}},
-{id:'mx10',lv:82,t:6.7,xp:1806,out:{hundunshi:1}},
-{id:'mx11',lv:88,t:7.0,xp:2787,out:{wuse:1}},
-{id:'mx12',lv:94,t:7.3,xp:4302,out:{xirang:1}}],
+wood:[{id:'wx12',lv:94,t:7.3,xp:4302,out:{jianmushen:1}}],
+mine:[{id:'mx12',lv:94,t:7.3,xp:4302,out:{xirang:1}}],
 alch:[
-{id:'a14',lv:41,t:8,xp:500,in:{lingzhi:4,jianmu:3,yd3:3},out:{ningying:1}},{id:'a13',lv:42,t:7,xp:260,in:{lingzhi:3,yuehua:2},out:{xisui:1}},
-{id:'a15',lv:60,t:10,xp:1400,in:{lingzhi:6,jianmu:5,yd4:3,lingjing:4},out:{huashen:1}},
-{id:'ax5',lv:46,t:5.6,xp:290,in:{longxian:2,lingzhi:1},out:{longxiandan:1}},
-{id:'ax6',lv:54,t:6.0,xp:517,in:{xueputi:1,lingzhi:2,longxian:1},out:{shengsheng:1}},
-{id:'ax7',lv:58,t:6.1,xp:690,in:{xueputi:2,qicai:1},out:{jingangdan:1}},
-{id:'ax8',lv:62,t:6.3,xp:921,in:{qicai:2,huolingguo:1},out:{qicaidan:1}},
-{id:'ax9',lv:66,t:6.5,xp:1230,in:{tianxin:2,huolingguo:2},out:{tianxindan:1}},
-{id:'ax10',lv:72,t:6.8,xp:1899,in:{youming:2,yanghun:1},out:{youmingdan:1}},
-{id:'ax11',lv:78,t:7.0,xp:2930,in:{wannian:1,tianxin:1,xueputi:2},out:{dahuan:1}},
 {id:'ax12',lv:83,t:7.3,xp:4207,in:{wannian:2,busi:1},out:{wanshoudan:1}},
-{id:'ax13',lv:87,t:7.5,xp:5618,in:{jiuzhuan:2,youming:1},out:{jiuzhuandan:1}},
 {id:'ax14',lv:91,t:7.6,xp:7502,in:{daocao:2,tianxin:1},out:{taiqing:1}},
 {id:'ax15',lv:95,t:7.8,xp:10019,in:{xianling:2,daocao:1},out:{xianlingdan:1}},
-{id:'ax16',lv:98,t:8.0,xp:12447,in:{hundunlian:1,xianling:1,wannian:1},out:{jiuzhuanjin:1}},{id:'ay3',lv:41,t:7,xp:120,in:{yd3:2,xuanbing:2},out:{yy3:1}},{id:'ay4',lv:55,t:8,xp:420,in:{yd4:2,xueputi:1},out:{yy4:1}},{id:'ay5',lv:78,t:9,xp:1400,in:{yd5:2,wannian:1},out:{yy5:1}},{id:'ap2',lv:56,t:5.8,xp:330,in:{xueputi:2,longxian:1},out:{xuepudan:1}},{id:'ap3',lv:78,t:6.8,xp:900,in:{jiuzhuan:1,wannian:1,tianxin:1},out:{jiuqiaodan:1}}],
+{id:'ax16',lv:98,t:8.0,xp:12447,in:{hundunlian:1,xianling:1,wannian:1},out:{jiuzhuanjin:1}},{id:'ay5',lv:81,t:9,xp:1400,in:{yd5:2,wannian:1},out:{yy5:1}}],
 forge:[
-{id:'f10',lv:41,t:4,xp:60,in:{wutong:4,tieding:1},out:{kq_qu:1}},{id:'f11',lv:41,t:4,xp:65,in:{tieding:2,yaogu:1},out:{kq_jie:1}},
-{id:'f13',lv:48,t:7,xp:380,in:{xingding:3,jianmu:2,lingjing:2},gear:'xingyun'},{id:'f14',lv:52,t:7,xp:420,in:{xingding:4,lingjing:2,yaogu:6},gear:'xingyi'},
-{id:'f19',lv:49,t:6.5,xp:400,in:{xingding:2,lingjing:1,yaogu:2},gear:'xingchenguan'},
-{id:'f23',lv:50,t:6.5,xp:400,in:{xingding:2,lingjing:3},gear:'xinghunpei'},
-{id:'f27',lv:51,t:6.5,xp:400,in:{xingding:2,lingjing:1,yaopi:4},gear:'xinghepifeng'},
-{id:'f31',lv:53,t:6.5,xp:400,in:{xingding:2,lingjing:3},gear:'xingdoupan'},
-{id:'f35',lv:54,t:6.5,xp:400,in:{xingding:2,lingjing:1,yaogu:2},gear:'xingwenhuwan'},
-{id:'f39',lv:55,t:6.5,xp:400,in:{xingding:2,lingjing:3},gear:'xingchenjie'},
-{id:'f43',lv:56,t:6.5,xp:400,in:{xingding:2,lingjing:1,yaopi:4},gear:'xingbuxue'},
-{id:'fi0',lv:58,t:5.6,xp:478,in:{gengjin:2,zitan:1},out:{gengding:1}},
-{id:'fi1',lv:80,t:6.6,xp:2344,in:{hundunshi:2,fusang:1},out:{hunding:1}},
-{id:'fg0',lv:60,t:6.7,xp:920,in:{gengding:3,leijing:1},gear:'zxweapon'},
-{id:'fg1',lv:62,t:6.8,xp:1063,in:{gengding:3,leijing:1,yaopi:4},gear:'zxarmor'},
-{id:'fg2',lv:64,t:6.9,xp:1228,in:{gengding:3,leijing:1,yaogu:2},gear:'zxhead'},
-{id:'fg3',lv:66,t:7.0,xp:1420,in:{gengding:3,leijing:1,lingjing:2},gear:'zxneck'},
-{id:'fg4',lv:68,t:7.1,xp:1640,in:{gengding:3,leijing:1,yaopi:4},gear:'zxback'},
-{id:'fg5',lv:70,t:7.2,xp:1896,in:{gengding:3,leijing:1,lingjing:2},gear:'zxoff'},
-{id:'fg6',lv:72,t:7.3,xp:2191,in:{gengding:3,leijing:1,yaogu:2},gear:'zxhand'},
-{id:'fg7',lv:74,t:7.4,xp:2532,in:{gengding:3,leijing:1,lingjing:2},gear:'zxring'},
-{id:'fg8',lv:76,t:7.5,xp:2926,in:{gengding:3,leijing:1,yaopi:4},gear:'zxfeet'},
 {id:'fg9',lv:82,t:7.7,xp:4515,in:{hunding:3,wuse:1},gear:'hyweapon'},
 {id:'fg10',lv:84,t:7.8,xp:5218,in:{hunding:3,wuse:1,yaopi:4},gear:'hyarmor'},
 {id:'fg11',lv:86,t:7.9,xp:6030,in:{hunding:3,wuse:1,yaogu:2},gear:'hyhead'},
@@ -330,51 +244,22 @@ forge:[
 {id:'fg16',lv:96,t:8.4,xp:12428,in:{hunding:3,wuse:1,lingjing:2},gear:'hyring'},
 {id:'fg17',lv:98,t:8.5,xp:14362,in:{hunding:3,wuse:1,yaopi:4},gear:'hyfeet'}],
 fu:[
-{id:'u10',lv:41,t:5,xp:90,in:{fuzhi:2,lingmo:2,xingchen:1},out:{fu_pojin:1}},
-{id:'u12',lv:50,t:6,xp:180,in:{fuzhi:2,lingmo:3,xingchen:1},out:{fu_wl:1}},
-{id:'ux2',lv:42,t:4.9,xp:150,in:{fuzhi:2,lingmo:2,hanzhu:2},out:{fu_bingpo:1}},
-{id:'ux3',lv:46,t:5.1,xp:201,in:{fuzhi:2,lingmo:2,ziyun:2},out:{fu_dajl:1}},
-{id:'ux4',lv:55,t:5.5,xp:384,in:{fuzhi:2,lingmo:3,gengjin:1},out:{fu_gengjin:1}},
-{id:'ux5',lv:60,t:5.7,xp:552,in:{fuzhi:2,lingmo:3,xuanhuang:2},out:{fu_taiyi:1}},
-{id:'ux6',lv:65,t:6.0,xp:792,in:{fuzhi:2,lingmo:3,leijing:2},out:{fu_jiutian:1}},
-{id:'ux7',lv:70,t:6.2,xp:1137,in:{fuzhi:2,lingmo:2,fusang:1},out:{fu_dashen:1}},
-{id:'ux8',lv:75,t:6.4,xp:1633,in:{fuzhi:3,lingmo:4,huolingshi:3},out:{fu_sanmei:1}},
-{id:'ux9',lv:80,t:6.6,xp:2344,in:{fuzhi:3,lingmo:4,tianwaitie:1},out:{fu_mingwang:1}},
 {id:'ux10',lv:85,t:6.9,xp:3366,in:{fuzhi:3,lingmo:5,qinglong:2},out:{fu_taishang:1}},
 {id:'ux11',lv:90,t:7.1,xp:4832,in:{fuzhi:3,lingmo:5,wuse:1},out:{fu_jingang:1}},
 {id:'ux12',lv:95,t:7.3,xp:6936,in:{fuzhi:4,lingmo:6,jianmushen:1},out:{fu_zhanxian:1}}],
 zhen:[
-{id:'z1',lv:41,t:3,xp:10,in:{chitong:2,zhusha:1},out:{zhenwen:2}},{id:'z7',lv:41,t:7,xp:160,in:{zhenwen:2,xingchen:1,yaohun:1},out:{z_pojin:1}},{id:'zx1',lv:45,t:7.0,xp:290,in:{zhenwen:3,huolingshi:2},out:{z_danhuo:1}},
-{id:'zx2',lv:50,t:7.3,xp:417,in:{zhenwen:3,xuefeng:2,yaogu:3},out:{z_wanjian:1}},
-{id:'zx3',lv:55,t:7.5,xp:598,in:{zhenwen:4,leijing:2},out:{z_zhoutian:1}},
-{id:'zx4',lv:60,t:7.7,xp:858,in:{zhenwen:4,luohun:2,zijing:2},out:{z_liangyi:1}},
-{id:'zx5',lv:65,t:8.0,xp:1232,in:{zhenwen:4,yanghun:2,gengjin:1},out:{z_jiugong:1}},
-{id:'zx6',lv:70,t:8.2,xp:1769,in:{zhenwen:5,fusang:2,yunxing:1},out:{z_dutian:1}},
-{id:'zx7',lv:75,t:8.4,xp:2540,in:{zhenwen:5,xingmu:2},out:{z_bagua:1}},
-{id:'zx8',lv:80,t:8.6,xp:3647,in:{zhenwen:6,tianwaitie:2,busi:1},out:{z_zhuxian:1}},
+{id:'z1',lv:81,t:3,xp:10,in:{chitong:2,zhusha:1},out:{zhenwen:2}},{id:'zx8',lv:81,t:8.6,xp:3647,in:{zhenwen:6,tianwaitie:2,busi:1},out:{z_zhuxian:1}},
 {id:'zx9',lv:85,t:8.9,xp:5235,in:{zhenwen:6,qinglong:2,hundunshi:1},out:{z_wanxiang:1}},
 {id:'zx10',lv:90,t:9.1,xp:7516,in:{zhenwen:7,wuse:2},out:{z_hunyuan:1}},
 {id:'zx11',lv:95,t:9.3,xp:10790,in:{zhenwen:8,xirang:2,jianmushen:1},out:{z_tiandi:1}}],
 kui:[
-{id:'k5',lv:41,t:10,xp:360,in:{kq_qu:3,kq_jie:3,zhenwen:3,yd3:2,xingding:2},pup:{kind:'labor',tier:3}},{id:'k6',lv:50,t:11,xp:480,in:{kq_qu:3,kq_jie:3,zhenwen:3,yd3:2,xingding:3},pup:{kind:'war',tier:3}},
-{id:'k7',lv:50,t:12,xp:700,in:{kq_qu:4,kq_jie:4,zhenwen:4,yd4:2,lingjing:4},pup:{kind:'labor',tier:4}},{id:'k8',lv:60,t:13,xp:900,in:{kq_qu:4,kq_jie:4,zhenwen:4,yd4:2,lingjing:5},pup:{kind:'war',tier:4}},
-{id:'k10',lv:80,t:20,xp:3000,in:{xingding:5,lingjing:10,yd4:5,zhenwen:5},pup:{kind:'avatar',tier:5},req:4}],
+{id:'k10',lv:81,t:20,xp:3000,in:{xingding:5,lingjing:10,yd4:5,zhenwen:5},pup:{kind:'avatar',tier:5},req:4}],
 yushou:[{id:'y1',lv:1,t:4,xp:15,n:'驯兽',d:'陪灵兽练习（需有灵兽）'},
-{id:'yx8',lv:45,t:5.0,xp:373,n:'龙涎草喂养',in:{longxian:2},d:'需有灵兽'},
-{id:'yx9',lv:50,t:5.3,xp:536,n:'火灵果喂养',in:{huolingguo:2},d:'需有灵兽'},
-{id:'yx10',lv:55,t:5.5,xp:427,n:'兽阵操演',d:'需有灵兽'},
-{id:'yx11',lv:60,t:5.7,xp:1104,n:'血菩提喂养',in:{xueputi:2},d:'需有灵兽'},
-{id:'yx12',lv:65,t:6.0,xp:1585,n:'七彩灵花喂养',in:{qicai:2},d:'需有灵兽'},
-{id:'yx13',lv:70,t:6.2,xp:2275,n:'天心莲喂养',in:{tianxin:2},d:'需有灵兽'},
-{id:'yx14',lv:75,t:6.4,xp:1814,n:'万兽朝宗',d:'需有灵兽'},
-{id:'yx15',lv:80,t:6.6,xp:4689,n:'万年参喂养',in:{wannian:1},d:'需有灵兽'},
 {id:'yx16',lv:85,t:6.9,xp:6731,n:'九转草喂养',in:{jiuzhuan:1},d:'需有灵兽'},
 {id:'yx17',lv:90,t:7.1,xp:9663,n:'仙灵果喂养',in:{xianling:1},d:'需有灵兽'},
 {id:'yx18',lv:95,t:7.3,xp:13873,n:'青莲化灵',in:{hundunlian:1},d:'需有灵兽'}]
 };
 ACT.forge.sort((a,b)=>a.lv-b.lv);
-/* 回灵丹药：斗法时灵力不再自己回，要靠这些 */
-ACT.alch.push({id:'am4',lv:56,t:5,xp:280,in:{qicai:1,longxian:2},out:{lingquanlu:2}},{id:'am5',lv:78,t:6,xp:1500,in:{jiuzhuan:1,youming:2,tianxin:1},out:{taiqingye:2}});
 /* ---- v0.56 装备特色：固定特效、同阶多选、妖兽专属材料、秘境残兵、宗门器谱、人王剑谱 ---- */
 Object.assign(ITEMS,{
 langya:{n:'狼王牙',ic:'bone',c:'#d8d0c0',v:40,d:'黑风妖狼掉落（有保底），炼狼牙刃'},
@@ -399,7 +284,7 @@ cb_fentian:{n:'焚天古剑残锋',ic:'sword',c:'#e2783a',v:2000,d:'焚天秘境
 cb_hanyuan:{n:'寒渊沉剑',ic:'sword',c:'#9cc8ff',v:6000,d:'寒渊秘境宝箱所得（有保底）。在炼器里修复成寒渊古剑'},
 cb_tianwai:{n:'天外陨剑',ic:'sword',c:'#c890ff',v:15000,d:'天外魔域秘境宝箱所得（有保底）。在炼器里修复成天外陨剑'}});
 /* 妖兽专属材料：[材料, 掉率]，连续未掉满 ceil(2.5/掉率) 只必掉 */
-const SPMAT={huwang:['weimao',.3],gujiang:['gusui',.3],leiying:['leiling',.2],yanlong:['longxin',.25],haishou:['guike',.2],xuanwu:['wuxue',.25],jinwu:['wuyu',.2],tianmozun:['mogu',.25]};
+const SPMAT={huwang:['weimao',.3],gujiang:['gusui',.3],yanlong:['longxin',.25],xuanwu:['wuxue',.25],jinwu:['wuyu',.2],tianmozun:['mogu',.25]};
 /* 秘境残兵：通关宝箱 25%，连续 4 次没出必出 */
 const DGRELIC={luoxia:'cb_duanshui',wangu:'cb_baigu',fentian:'cb_fentian',hanyuan:'cb_hanyuan',tianwai:'cb_tianwai'};
 /* fx：固定特效（随品质 ×1+0.1·品）；arch：流派标签；nr：不进随机掉落、商铺、拍卖池 */
@@ -474,9 +359,7 @@ ACT.forge.push(
 {id:'fs17',lv:66,t:7,xp:1000,in:{gengding:3,leijing:3},gear:'zhanjie'},
 {id:'fs18',lv:68,t:7,xp:1050,in:{gengding:3,wuyu:2},gear:'jinwujian'},
 {id:'fs19',lv:72,t:7.5,xp:1100,in:{gengding:3,mogu:1},gear:'mogujian'},
-{id:'fr3',lv:41,t:7,xp:200,in:{cb_fentian:1,xingding:3},gear:'gj_fentian',n:'修复焚天古剑'},
-{id:'fr4',lv:55,t:7.5,xp:450,in:{cb_hanyuan:1,xingding:3,lingjing:3},gear:'gj_hanyuan',n:'修复寒渊古剑'},
-{id:'fr5',lv:75,t:8,xp:1200,in:{cb_tianwai:1,gengding:3,leijing:2},gear:'gj_tianwai',n:'修复天外陨剑'});
+{id:'fr5',lv:85,t:8,xp:1200,in:{cb_tianwai:1,gengding:3,leijing:2},gear:'gj_tianwai',n:'修复天外陨剑'});
 
 /* ---- v0.63 多用途材料与特殊丹药：丹方需先得到（df_*，留在储物袋即可），未得的方子不显示 ---- */
 Object.assign(ITEMS,{
@@ -501,13 +384,11 @@ const DF=[
 ['wufa','悟法丹',null,'炼丹偶得；丹鼎谷藏经阁'],
 ['mingxin','明心丹',null,'炼丹偶得；丹鼎谷藏经阁'],
 ['shouxue','兽血淬体丹',null,'斩杀黑风妖狼偶得'],
-['longxue','龙血淬体丹',{id:'ad4',lv:52,t:6,xp:240,in:{nilin:1,yaoxue:5,longxian:1},out:{longxuedan:1}},'斩杀黑水蛟偶得'],
+['longxue','龙血淬体丹',null,'斩杀黑水蛟偶得'],
 ['qinhe','五行亲和丹',null,'炼丹偶得（一张丹方含五种）'],
 ['zhandan','五行战丹',null,'炼丹偶得（一张丹方含五种）'],
-['luxin','炉心丹',{id:'ad6',lv:45,t:6,xp:290,in:{lingzhi:2,longxian:1,yy4:1},out:{luxindan:1}},'奇缘「炉中丹方」']];
+['luxin','炉心丹',null,'奇缘「炉中丹方」']];
 DF.forEach(([id,n,a,src])=>{ITEMS['df_'+id]={n:n+'丹方',ic:'slip',c:'#f2b632',v:2000,pu:1,d:`丹方，留在储物袋里即可：炼丹里可炼${n}。来源：${src}`};if(a)ACT.alch.push({...a,pu:'df_'+id})});
-[['qh_jin',{gengjin:1,baiyin:1,ziyun:1}],['qh_mu',{jianmu:2,qingye:2}],['qh_shui',{xuanbing:2,hanzhu:1}],['qh_huo',{chiyan:3,huolingguo:1}],['qh_tu',{xuanhuang:1,chijin:1,ningl:2}]].forEach(([o,i],k)=>ACT.alch.push({id:'aq'+k,lv:55,t:6,xp:150,in:i,out:{[o]:1},pu:'df_qinhe'}));
-[['lieyangdan',{chiyan:2,huolingshi:1}],['hanpodan',{xuanbing:2,hanjing:1}],['leimingdan',{leiji:2,leijing:1}],['qingmudan',{qingye:2,zitan:1}],['houtudan',{anshen:1,tiemu:1,zhusha:1}]].forEach(([o,i],k)=>ACT.alch.push({id:'az'+k,lv:50,t:5,xp:100,in:i,out:{[o]:1},pu:'df_zhandan'}));
 Object.assign(ITEMS,{df_lingshou:{n:'灵兽丹丹方',ic:'slip',c:'#f2b632',v:2000,pu:1,d:'旧丹方。灵兽丹如今人人会炼，这张方子留作纪念'}});
 const DFDROP={wolf:['df_shouxue',.03],jiao:['df_longxue',.03]};
 const DFROLL=['df_wufa','df_mingxin','df_qinhe','df_zhandan'];
@@ -535,19 +416,27 @@ ti:[{n:'淬皮',lv:5,in:{cuipizhen:1},b:{hpp:.05},d:'银针蘸妖血刺遍周身
 {n:'锻骨',lv:20,in:{duanguchui:1},b:{red:.02},d:'乌金重锤一寸寸敲过，骨节渐密'},
 {n:'固骨',lv:25,in:{guguding:1},b:{hpp:.05,melee:.05},d:'寒晶为钉、阴骨为引，把周身骨骼钉得牢固'},
 {n:'易筋',lv:40,in:{yijindai:1},b:{melee:.05,cdr:.03},d:'冰魄带缠身，筋络寸寸拉开，出手更快'},
-{n:'洗髓',lv:55,in:{xisui:2,yd3:5},b:{hpp:.1,xp_ti:.1},d:'洗去髓中杂质，进境更快'},
-{n:'换血',lv:70,in:{wuxue:1,longxuedan:2,yd4:5},b:{hpp:.1,steal:.03},d:'以龙血、玄武精血换去凡血'},
+{n:'洗髓',lv:45,in:{xisuizhen:1},b:{hpp:.05,xp_ti:.05},d:'以蜥骨为针，洗去髓中杂质'},
+{n:'炼血',lv:60,in:{lianxueding:1},b:{hpp:.05,xp_ti:.05},d:'坐入赤阳鼎中，周身血气炼过一遍'},
+{n:'换血',lv:65,in:{huanxuezhen:1},b:{hpp:.05,steal:.015},d:'以玄龟甲为针，换去凡血'},
+{n:'淬骨',lv:80,in:{cuiguchi:1},b:{hpp:.05,steal:.015},d:'星髓灌骨，骨色如玉'},
 {n:'金身',lv:85,in:{wuse:3,tianwaitie:5,leijing:10},bt:3,b:{red:.05,dmg:.1,trib:.1},d:'借雷劫余威淬出不坏金身，须渡过元婴劫'}],
 fa:[{n:'开窍',lv:5,in:{kaiqiaodan:1},b:{xp_fa:.03},d:'灵窍初开，天地灵气有了入口'},
 {n:'通窍',lv:20,in:{tongqiaodan:1},b:{mpp:.03},d:'周身窍穴连成一片，灵力积得更厚'},
 {n:'通脉',lv:25,in:{fu_tongmai:1},b:{mpRegen:.05},d:'以符力冲开经脉，灵力回转更快'},
-{n:'筑脉',lv:40,in:{fu_zhumai:1},b:{mpp:.05},d:'经脉重筑，如渠引水'}],
+{n:'筑脉',lv:40,in:{fu_zhumai:1},b:{mpp:.05},d:'经脉重筑，如渠引水'},
+{n:'凝丹',lv:45,in:{fu_ningdan:1},b:{mpRegen:.05},d:'法力凝而成丹，流转更快'},
+{n:'丹纹',lv:60,in:{fu_danwen:1},b:{mpp:.05},d:'丹上生纹，灵力更厚'},
+{n:'养婴',lv:65,in:{fu_yangying:1},b:{mpRegen:.05},d:'以符温养元婴，灵力生生不息'},
+{n:'婴变',lv:80,in:{fu_yingbian:1},b:{mpp:.05},d:'元婴蜕变，灵力如海'}],
 shen:[{n:'入定',lv:5,in:{rudingxiang:1},b:{crit:.01},d:'一炷香里心念不动'},
 {n:'守一',lv:20,in:{shouyixiang:1},b:{xp_shen:.05},d:'守住一念，不再散乱'},
 {n:'凝神',lv:25,in:{dinghunxiang:1},b:{burnRed:.1,quality:.3},d:'神识细入毫芒，控火炼器更准'},
 {n:'通玄',lv:40,in:{tongxuanxiang:1},b:{spell:.05,dodge:.02},d:'识破虚妄，法术更凝练'},
-{n:'神游',lv:55,in:{xingmu:5,yaohun:30},b:{soul:.2,beast:.1,pupEff:.1},d:'神识离体远游，御兽、控傀更从容'},
-{n:'化念',lv:70,in:{busi:3,jiuzhuandan:1},b:{mpRegen:.1,cdr:.03,dmg:.05},d:'一念化万念，战斗时心念更快'},
+{n:'入微',lv:45,in:{zhenhunxiang:1},b:{soul:.1,beast:.05,pupEff:.05},d:'神识细入微尘'},
+{n:'神游',lv:60,in:{shenyouxiang:1},b:{soul:.1,beast:.05,pupEff:.05},d:'神识离体远游，御兽、控傀更从容'},
+{n:'定念',lv:65,in:{dingnianxiang:1},b:{mpRegen:.05,cdr:.015,dmg:.025},d:'一念定住，不为外物所动'},
+{n:'化念',lv:80,in:{huanianxiang:1},b:{mpRegen:.05,cdr:.015,dmg:.025},d:'一念化万念，战斗时心念更快'},
 {n:'神念分身',lv:85,in:{jianmushen:1,hundunlian:1,yaohun:50},b:{xp_all:.03},d:'神念凝成分身：身外化身上限 +1'}]};
 const STGSRC={ti:'炼体阶段',fa:'炼法阶段',shen:'神识阶段'};
 for(const k in STG)STG[k].forEach((g,i)=>ACT[k].push({id:'stg_'+k+i,n:'关隘 · '+g.n,lv:g.lv,t:20,xp:g.lv*30,role:'gate',in:g.in,stg:{sk:k,i},d:g.d,self:1}));
@@ -571,8 +460,8 @@ const QYC=[
  {t:'一条守园灵蛇盘在园门，饿得眼睛发红',cost:{yaorou:20},btn:'喂饱灵蛇'},
  {t:'园中灵药将熟未熟，守上一个时辰',wait:3600}],
  b:{dbl_herb:.05,farm:.1},items:{k_yaowang:1,tianxin:3,xueputi:5},rd:'采得满园灵药，园主遗下的药王令（寻灵草双倍 +5%、灵田产量 +10%）'},
-{id:'qiling',n:'器灵初醒',sk:'forge',lv:50,p:.004,gear:1,start:'刚出炉的法宝里传来一个细小的声音：「……饿……」',steps:[
- {t:'器灵太虚弱，要以妖魂温养',cost:{yaohun:10},btn:'以妖魂温养'},
+{id:'qiling',n:'器灵初醒',sk:'forge',lv:65,p:.004,gear:1,start:'刚出炉的法宝里传来一个细小的声音：「……饿……」',steps:[
+ {t:'器灵太虚弱，要以阴魂丝温养',cost:{yinhunsi:10},btn:'以阴魂丝温养'},
  {t:'器灵想见识天地，带它斩妖历练',cnt:()=>S.meta.st.kills,n:100,u:'只妖兽'},
  {t:'器灵要随你一同经历天劫才能稳固',need:()=>S.bt>=3?'':'需要元婴境界',btn:'与器灵同心'}],
  b:{dmg:.05,crit:.03},items:{},rd:'器灵认主，护你斩妖（伤害 +5%、暴击 +3%）'},
@@ -594,7 +483,7 @@ const QYC=[
 {id:'danfang',n:'炉中丹方',sk:'alch',lv:45,p:.003,start:'丹炉里的火苗忽然扭成一行行古篆，是一张残缺的古丹方',steps:[
  {t:'古篆转瞬即逝，要以神识记下',need:()=>L('shen')>=40?'':'需要神识 40 级',btn:'抄下古篆'},
  {t:'残方缺了几味药，只能一炉一炉试',cnt:()=>(S.st.acts||{}).alch||0,n:200,u:'次炼丹'},
- {t:'只差一味主药，以四阶妖元丹补全',cost:{yy4:3},btn:'补全丹方'}],
+ {t:'只差一味主药，以三阶妖元丹补全',cost:{yy3:3},btn:'补全丹方'}],
  b:{pillEff:.05,dbl_alch:.05},items:{df_luxin:1},rd:'古方补全（丹药效果 +5%、炼丹双倍 +5%），得「炉心丹丹方」'}];
 /* 几率逐次累加，到开启等级后最迟第 QYMAX 次动作必定开启 */
 const QYMAX=600;
@@ -605,10 +494,8 @@ for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
 const XPM={cult:.17,ti:.36,fa:.36,shen:.31,herb:.32,wood:.33,mine:.33,alch:.52,forge:1.2,fu:1.57,zhen:1.03,kui:.35,yushou:.24};
 for(const k in ACT)ACT[k].forEach(a=>{a.xp=Math.max(1,Math.round(a.xp*(XPM[k]||1)))});
 /* 修炼路线：付出越多收益越大。每小时修为约为：采药生食 1 倍 < 采药+炼丹服丹 1.4 倍 < 打怪生吞妖丹 1.7 倍 < 打怪+炼丹妖元丹 2.3 倍（已计入采集、打怪、炼疗伤丹的耗时） */
-const CULTXP={"x5":582,"x6":2500,"x8":7083,"xp2":737,"xp3":3187,"xy3":1808,"xy4":7228,"xy5":21032,"xc4":362,"xc5":145,"xc6":280,"xc7":1473,"xc8":534,"xc9":753,"xc10":1040,"xc11":1454,"xc12":2003,"xc13":5354};
+const CULTXP={"x8":7083,"xy5":21032,"xc11":1454,"xc12":2003,"xc13":5354};
 ACT.cult.forEach(a=>{if(CULTXP[a.id])a.xp=CULTXP[a.id]});
-const YSXP={兽阵操演:140,万兽朝宗:570};
-ACT.yushou.forEach(a=>{if(YSXP[a.n])a.xp=YSXP[a.n]});
 /* 高阶材料须亲自出手：60 级以上采集点，不能差遣，需神识感应 */
 for(const k of GATHER)ACT[k].forEach(x=>{if(x.lv>=60){x.self=1;x.shen=x.lv-30}});
 /* 战傀制造所需材料 ×5（规格 10 尾项；已造好的不补收） */
@@ -618,8 +505,6 @@ ACT.kui.forEach(a=>{if(a.pup&&a.pup.kind==='war')for(const k in a.in)a.in[k]*=5}
 const LFN=[['游山令','#9fe0c8'],['探幽令','#7fcf7a'],['入渊令','#7fb8f0'],['镇海令','#c890ff'],['破界令','#ffd23a']];
 LFN.forEach(([n,c],i)=>{ITEMS['lf'+(i+1)]={n:n,ic:'fu',c,v:0,nt:1,lf:1,d:`${['炼气','筑基','金丹','元婴','化神'][i]}秘境的入场令符，进一趟秘境（打到宝箱为止）耗一张。制符制作，可交给傀儡或弟子代劳，不能买卖。`}});
 ACT.fu.push(
-{id:'lp3',lv:45,t:6,xp:200,in:{fuzhi:12,z_mi:12,leiling:1},out:{lf3:1},lf:1,sk:'fu'},
-{id:'lp4',lv:65,t:7,xp:790,in:{fuzhi:14,z_liangyi:12,guike:1},out:{lf4:1},lf:1,sk:'fu'},
 {id:'lp5',lv:85,t:8,xp:3300,in:{fuzhi:23,z_wanxiang:11,wuyu:1},out:{lf5:1},lf:1,sk:'fu'});
 /* 规格 09B 宗门传承：六宗各一方（胜长老得，本宗真传宝库换方笺）。方子带 cc，未得此方不能做 */
 Object.assign(ITEMS,{
@@ -636,7 +521,7 @@ tj:['forge',{id:'cctj',lv:70,t:6,xp:1500,in:{hanjing:3,lingjing:1},out:{cuifeng:
 ql:['alch',{id:'ccql',lv:80,t:7,xp:1000,in:{jiuzhuan:1,wannian:1,tianxin:1,lingzhi:3},out:{yangyuandan:1}}],
 xh:['alch',{id:'ccxh',lv:85,t:7,xp:1800,in:{yaoxue:20,huiyuan:2,wannian:1},out:{chihedan:1}}]};
 for(const id in CCREC){const [sk,a]=CCREC[id];ACT[sk].push({...a,sk,cc:id})}
-ACT.cult.push({id:'xp4',lv:82,t:6.6,xp:Math.round(CULTXP.xp3*1.2),n:'服青岚养元丹',in:{yangyuandan:1},sk:'cult',cc:'ql'});
+ACT.cult.push({id:'xp4',lv:70,t:6.4,xp:7508,n:'服青岚养元丹',in:{yangyuandan:1},sk:'cult',cc:'ql'});
 /* ================= 规格 31A：1～40 级重排 =================
    规矩：一境界二十级，每门系统每段五档（1、5、10、15、20／21、25、30、35、40）；配方只用本段材料；修行不直接吃草木矿；灵晶不进配方。
    经验已是最终值，不再乘上面的倍率。算法：摊入备料后的每秒经验按 最长链 10：进阶 7：初阶 6：基础 5：不耗材料 1.5，整段练满的用时与重排前相同。
@@ -844,8 +729,287 @@ Object.entries({f2:'qingfeng',f3:'qingyun',f16:'qingyuguan',f20:'wenyupei',f24:'
 ACT.forge.push({id:'fr1',req:2,lv:10,t:5,xp:53,in:{cb_duanshui:1,...{tieding:3}},gear:'gj_duanshui',n:'修复断水剑',ex:1},{id:'fr2',req:2,lv:25,t:6,xp:235,in:{cb_baigu:1,...{handing:3,yaohun:2}},gear:'gj_baigu',n:'修复白骨古剑',ex:1});
 /* 采集法器：[等级, 经验, 材料] */
 GATHER.forEach(sk=>[[5,37,{tongding:2,zhu:2}],[15,69,{tieding:3,wutong:2}],[25,140,{handing:3,tiemu:1}]].forEach(([lv,xp,m],i)=>ACT.forge.push({id:`tl_${sk}_${i+1}`,lv,t:4+i,xp,in:m,tool:{sk,t:i+1},ex:1})));
+/* ================= 规格 31B：41～80 级重排（金丹 41～60、元婴 61～80），规矩同上 ================= */
+Object.assign(ITEMS,{
+/* 灵草、灵木、灵矿 */
+zhuguo:{n:'朱果',ic:'fruit',c:'#f0402a',v:70,d:'炼凝婴丹的主药，也画丹纹符'},
+xuanmingzhi:{n:'玄冥芝',ic:'herb',c:'#4a5a9a',v:190,d:'炼化神丹的主药，也画婴变符'},
+fengqi:{n:'凤栖木',ic:'log',c:'#d8305a',v:80},
+wanhuai:{n:'万年槐',ic:'log',c:'#8a9a4a',v:270},
+chiyangtong:{n:'赤阳铜',ic:'ore',c:'#ffb46a',v:82},
+xingsui:{n:'星髓',ic:'ore',c:'#b9a4ff',v:270},
+ningxiang:{n:'凝香草',ic:'herb',c:'#e8b0a0',v:24,d:'灵田所种，紫檀香、镇魂香、神游香的主药'},
+chidao:{n:'赤灵稻',ic:'grain',c:'#e2663a',v:22,d:'灵田所种的灵稻，喂养灵兽，也炼育灵丹'},
+chenhunlan:{n:'沉魂兰',ic:'herb',c:'#3f3a7a',v:80,d:'灵田所种，扶桑香、定念香、化念香的主药'},
+yusuimi:{n:'玉髓米',ic:'grain',c:'#f4f0dc',v:76,d:'灵田所种的灵米，喂养灵兽，也炼化形丹'},
+s_ningxiang:{n:'凝香草种',ic:'seed',c:'#e8b0a0',v:24,seed:1},
+s_chidao:{n:'赤灵稻种',ic:'seed',c:'#e2663a',v:26,seed:1},
+s_longxian:{n:'龙涎草种',ic:'seed',c:'#7fd0b8',v:34,seed:1},
+s_xueputi:{n:'血菩提子',ic:'seed',c:'#e2483a',v:40,seed:1},
+s_qicai:{n:'七彩灵花种',ic:'seed',c:'#f2b2e0',v:48,seed:1},
+s_chenhunlan:{n:'沉魂兰种',ic:'seed',c:'#3f3a7a',v:70,seed:1},
+s_yusuimi:{n:'玉髓米种',ic:'seed',c:'#f4f0dc',v:76,seed:1},
+s_tianxin:{n:'天心莲子',ic:'seed',c:'#ffd76a',v:90,seed:1},
+s_wannian:{n:'万年参籽',ic:'seed',c:'#d9b07a',v:110,seed:1},
+s_youming:{n:'幽冥花种',ic:'seed',c:'#7a5af0',v:130,seed:1},
+/* 锭、纸、墨 */
+xhding:{n:'玄黄锭',ic:'ingot',c:'#c9a46a',v:63},
+ljding:{n:'雷晶锭',ic:'ingot',c:'#7a8aff',v:114},
+cyding:{n:'赤阳锭',ic:'ingot',c:'#ffb46a',v:184},
+yxding:{n:'陨星锭',ic:'ingot',c:'#6a80b0',v:204},
+wsding:{n:'五色锭',ic:'ingot',c:'#f2a0c0',v:493},
+xsding:{n:'星髓锭',ic:'ingot',c:'#b9a4ff',v:605},
+tanzhi:{n:'紫檀纸',ic:'paper',c:'#a05a80',v:31},
+fuszhi:{n:'扶桑纸',ic:'paper',c:'#ff9a5a',v:102},
+huomo:{n:'火灵墨',ic:'ink',c:'#e2583a',v:21,d:'火灵石研成，画符用'},
+xingmo:{n:'星墨',ic:'ink',c:'#4a5ac0',v:68,d:'天外玄铁研成，画符用'},
+/* 妖兽独有材料 */
+huojing:{n:'火精',ic:'jing',c:'#ff7a3a',v:60,d:'火灵散去后凝下的一点真火，做防具与三阶御兽符'},
+yimi:{n:'蚁蜜',ic:'honey',c:'#e8a23a',v:66,d:'赤甲蚁巢里的蜜，炼育灵丹'},
+xigu:{n:'蜥骨',ic:'ribs',c:'#c8b48a',v:74,d:'石蜥的肋骨，磨成洗髓针'},
+xieweizhen:{n:'蝎尾针',ic:'sting',c:'#a8c04a',v:82,d:'火尾蝎的毒针，炼镇魂香、画凝丹符与入渊令'},
+rongyanhe:{n:'熔岩核',ic:'magma',c:'#ff6a2a',v:104,d:'熔岩傀胸口的火核，做饰物与万剑杀阵盘'},
+yanmojiao:{n:'炎魔角',ic:'mohorn',c:'#8a2a2a',v:118,d:'炎魔的断角，画焚天符'},
+queling:{n:'雀翎',ic:'feather',c:'#ff5a3a',v:124,d:'赤焰雀的尾翎，炼赤魂丹，也助灵兽化形'},
+bingjing:{n:'冰精',ic:'jing',c:'#9fe0ff',v:190,d:'冰魄散去后凝下的一点寒精，做防具与四阶御兽符'},
+xueaosui:{n:'雪獒髓',ic:'marrow',c:'#e8f0ff',v:205,d:'雪獒的骨髓，炼化形丹'},
+yinhunsi:{n:'阴魂丝',ic:'silk',c:'#a08ae0',v:245,d:'阴魂散成的丝，炼定念香、画养婴符与镇海令'},
+jiaojin:{n:'蛟筋',ic:'tendon',c:'#5ab0c8',v:280,d:'寒渊蛟的大筋，做神石宝甲与四阶战傀'},
+diefen:{n:'蝶粉',ic:'dust',c:'#c8f0ff',v:290,d:'冰晶蝶翅上的粉，做饰物与都天神煞阵盘'},
+hansui:{n:'寒髓',ic:'drip',c:'#6ac0f0',v:340,d:'冰甲巨人体内的寒髓，画玄冥符'},
+youquanzhu:{n:'幽泉珠',ic:'bead',c:'#6a5af0',v:360,d:'幽泉灵的珠子，炼九转还魂丹，也助灵兽化形'},
+/* 丹与香 */
+zitanxiang:{n:'紫檀香',ic:'incense',c:'#a05a7a',v:85,d:'修炼神识时点燃'},
+zhenhunxiang:{n:'镇魂香',ic:'incense',c:'#c86a4a',v:188,d:'过神识关隘「入微」时点燃'},
+yulingdan:{n:'育灵丹',ic:'pill',c:'#a8c86a',v:435,d:'灵兽爱吃的丹药，温养灵兽用'},
+chihundan:{n:'赤魂丹',ic:'pill',c:'#e0506a',v:479,d:'修炼神识时服用'},
+shenyouxiang:{n:'神游香',ic:'incense',c:'#e0a060',v:222,d:'过神识关隘「神游」时点燃'},
+fusangxiang:{n:'扶桑香',ic:'incense',c:'#ff9a5a',v:281,d:'修炼神识时点燃'},
+dingnianxiang:{n:'定念香',ic:'incense',c:'#6aa0c0',v:590,d:'过神识关隘「定念」时点燃'},
+huaxingdan:{n:'化形丹',ic:'pill',c:'#7fd8c8',v:965,d:'助灵兽化形的丹药，温养灵兽用'},
+huanianxiang:{n:'化念香',ic:'incense',c:'#7a9a5a',v:694,d:'过神识关隘「化念」时点燃'},
+/* 炼体器具与磨石 */
+zhenshi:{n:'玄黄镇石',ic:'slab',c:'#c9a46a',v:282,d:'压在背上行功的石碑，压裂即废'},
+xisuizhen:{n:'洗髓针',ic:'needle',c:'#e8d8a0',v:307,d:'过炼体关隘「洗髓」时用'},
+cuimaihuan:{n:'雷晶淬脉环',ic:'bangle',c:'#7a8aff',v:440,d:'套在四肢上引雷走脉，晶石碎尽即废'},
+zhanjia:{n:'庚金战甲',ic:'heavyrobe',c:'#f2e2a0',v:719,d:'披着练功的重甲，甲叶磨穿即废'},
+lianxueding:{n:'赤阳炼血鼎',ic:'cauldron',c:'#ff9a4a',v:502,d:'过炼体关隘「炼血」时用'},
+chiyangmoshi:{n:'赤阳磨石',ic:'whet',c:'#ff7a3a',v:450,d:'四阶法宝升品时用'},
+fuzhongzhuang:{n:'陨铁负重桩',ic:'post',c:'#6a80b0',v:914,d:'扛着行走的陨铁桩，桩断方休'},
+huanxuezhen:{n:'换血针',ic:'needle',c:'#d8503a',v:972,d:'过炼体关隘「换血」时用'},
+mopan:{n:'混沌磨盘',ic:'mill',c:'#5a7a7a',v:1393,d:'推着打磨筋骨的石磨，磨平即废'},
+baojia:{n:'神石宝甲',ic:'heavyrobe',c:'#f2a0c0',v:2284,d:'五色神石打成的练功甲，光泽尽失即废'},
+cuiguchi:{n:'星髓淬骨池',ic:'pool',c:'#b9a4ff',v:1658,d:'过炼体关隘「淬骨」时用'},
+xingsuimoshi:{n:'星髓磨石',ic:'whet',c:'#b9a4ff',v:1476,d:'五阶法宝升品时用'},
+/* 符与阵 */
+fu_ys3:{n:'三阶御兽符',ic:'fu',c:'#e8a05a',v:102,d:'斩杀妖兽时有几率收服，金丹境的妖兽要用它',ch:'契'},
+fu_ys4:{n:'四阶御兽符',ic:'fu',c:'#7fb0e0',v:327,d:'斩杀妖兽时有几率收服，元婴境的妖兽要用它',ch:'伏'},
+fu_juqi:{n:'聚气符',ic:'fu',c:'#8fd8f0',v:65,d:'贴身而用，修炼法力时消耗',ch:'聚'},
+fu_ningdan:{n:'凝丹符',ic:'fu',c:'#f0b040',v:177,d:'过炼法关隘「凝丹」时用',ch:'丹'},
+fu_fentian:{n:'焚天符',ic:'fu',c:'#ff5a3a',v:242,d:'引地火淬炼法力，修炼法力时消耗',ch:'焚'},
+fu_danwen:{n:'丹纹符',ic:'fu',c:'#e08ac8',v:192,d:'过炼法关隘「丹纹」时用',ch:'纹'},
+fu_ningyuan:{n:'凝元符',ic:'fu',c:'#6fd0b0',v:195,d:'贴身固元，修炼法力时消耗',ch:'元'},
+fu_yangying:{n:'养婴符',ic:'fu',c:'#f0a8b8',v:558,d:'过炼法关隘「养婴」时用',ch:'婴'},
+fu_chuqiao:{n:'出窍符',ic:'fu',c:'#a0a8ff',v:254,d:'引元婴出窍吐纳，修炼法力时消耗',ch:'窍'},
+fu_xuanming:{n:'玄冥符',ic:'fu',c:'#4a6ab0',v:700,d:'引玄冥寒气淬炼法力，修炼法力时消耗',ch:'冥'},
+fu_yingbian:{n:'婴变符',ic:'fu',c:'#c070f0',v:591,d:'过炼法关隘「婴变」时用',ch:'变'},
+z_sancai:{n:'三才聚灵阵盘',ic:'pan',c:'#f2b0d0',v:171,d:'生活阵：修炼经验 +25%',zl:'life',zb:{xp_cult:.25}},
+z_xiaozhou:{n:'小周天阵盘',ic:'pan',c:'#8ab8ff',v:213,d:'生活阵：炼法、神识经验 +20%',zl:'life',zb:{xp_fa:.2,xp_shen:.2}},
+z_jiuzhuan:{n:'九转丹火阵盘',ic:'pan',c:'#ff6a5a',v:1351,d:'生活阵：炼丹、炼器、制符经验 +25%',zl:'life',zb:{xp_alch:.25,xp_forge:.25,xp_fu:.25}}});
+Object.assign(ITEMS.leiling,{ic:'feather',v:96,d:'雷鹰的翎羽。做庚金战甲、三阶战傀，也作铭刻与妖王引子'});Object.assign(ITEMS.guike,{ic:'shell',v:230,d:'渊海玄龟的背甲。磨成换血针，也作铭刻与妖王引子'});ITEMS.longxin.d='炎龙掉落（有保底）。铭刻四阶法宝，也作妖王引子';ITEMS.wuxue.d='玄武真灵掉落（有保底）。铭刻五阶法宝，也作妖王引子';ITEMS.wuyu.d='金乌掉落（有保底）。铭刻六阶法宝，也作妖王引子';ITEMS.mogu.d='天魔尊掉落（有保底）。铭刻六阶法宝，也作妖王引子';
+ITEMS.gengding.v=150;ITEMS.hunding.v=360;ITEMS.lingmo.ic='ink';ITEMS.fu_dajl.d+='。也是修炼法力的用品';ITEMS.lingjing.d='掘矿时偶得。祭炼、升品六阶法宝用，也能当灵石使';ITEMS.z_liangyi.d='战斗阵：闪避 +40，减伤 10%（占 5 神识）。也用来画入渊令';
+for(const [k,d] of [['longxiandan','修炼时服用'],['qicaidan','修炼神识时服用'],['tianxindan','修炼时服用'],['youmingdan','修炼神识时服用'],['jiuzhuandan','修炼神识时服用']])ITEMS[k].d=d;
+const A31B={
+cult:[
+{id:'x5',lv:41,t:5,xp:388,n:'炼化三阶妖丹',in:{yd3:1},role:'base'},
+{id:'xp2',lv:45,t:5.2,xp:1024,n:'服血菩丹',in:{xuepudan:1},role:'low'},
+{id:'xc4',lv:50,t:5.4,xp:1226,n:'服龙涎丹',in:{longxiandan:1},role:'mid'},
+{id:'xy3',lv:55,t:5.6,xp:2403,n:'服三阶妖元丹',in:{yy3:1},role:'top'},
+{id:'x6',lv:61,t:6,xp:1813,n:'炼化四阶妖丹',in:{yd4:1},role:'base'},
+{id:'xp3',lv:65,t:6.2,xp:5247,n:'服九窍丹',in:{jiuqiaodan:1},role:'low'},
+{id:'xc7',lv:70,t:6.4,xp:6257,n:'服天心丹',in:{tianxindan:1},role:'mid'},
+{id:'xy4',lv:75,t:6.6,xp:11470,n:'服四阶妖元丹',in:{yy4:1},role:'top'}],
+ti:[
+{id:'tc1',lv:41,t:5,xp:469,n:'负玄黄镇石',in:{zhenshi:1},role:'base'},
+{id:'tc2',lv:50,t:5.4,xp:611,n:'雷晶环淬脉',in:{cuimaihuan:1},role:'mid'},
+{id:'tc3',lv:55,t:5.6,xp:1388,n:'披庚金战甲',in:{zhanjia:1},role:'top'},
+{id:'tc4',lv:61,t:6,xp:2060,n:'负陨铁桩',in:{fuzhongzhuang:1},role:'base'},
+{id:'tc5',lv:70,t:6.4,xp:2665,n:'推混沌磨盘',in:{mopan:1},role:'mid'},
+{id:'tc6',lv:75,t:6.6,xp:5650,n:'披神石宝甲',in:{baojia:1},role:'top'}],
+fa:[
+{id:'fac1',lv:41,t:5,xp:145,n:'聚气符纳灵',in:{fu_juqi:1},role:'base'},
+{id:'fac2',lv:50,t:5.4,xp:218,n:'大聚灵符凝法',in:{fu_dajl:1},role:'mid'},
+{id:'fac3',lv:55,t:5.6,xp:580,n:'焚天符炼法',in:{fu_fentian:1},role:'top'},
+{id:'fac4',lv:61,t:6,xp:726,n:'凝元符固元',in:{fu_ningyuan:1},role:'base'},
+{id:'fac5',lv:70,t:6.4,xp:1081,n:'出窍符游神',in:{fu_chuqiao:1},role:'mid'},
+{id:'fac6',lv:75,t:6.6,xp:2671,n:'玄冥符淬法',in:{fu_xuanming:1},role:'top'}],
+shen:[
+{id:'nc1',lv:41,t:5,xp:351,n:'点紫檀香',in:{zitanxiang:1},role:'base'},
+{id:'nc2',lv:50,t:5.4,xp:327,n:'服七彩灵丹',in:{qicaidan:1},role:'mid'},
+{id:'nc3',lv:55,t:5.6,xp:1164,n:'服赤魂丹',in:{chihundan:1},role:'top'},
+{id:'nc4',lv:61,t:6,xp:1161,n:'点扶桑香',in:{fusangxiang:1},role:'base'},
+{id:'nx6',lv:70,t:6.4,xp:876,n:'服幽冥丹',in:{youmingdan:1},role:'mid'},
+{id:'nx11',lv:75,t:6.6,xp:2833,n:'服还魂丹',in:{jiuzhuandan:1},role:'top'}],
+herb:[
+{id:'hx3',lv:41,t:5,xp:42,out:{longxian:1},seed:'s_longxian'},
+{id:'hx4',lv:45,t:5.2,xp:48.4,out:{xueputi:1},seed:'s_xueputi'},
+{id:'hx5',lv:50,t:5.4,xp:55.6,out:{qicai:1},seed:'s_qicai'},
+{id:'hx6',lv:55,t:5.6,xp:63.8,out:{huolingguo:1},seed:'s_chidao'},
+{id:'hc1',lv:60,t:5.8,xp:73.1,out:{zhuguo:1},seed:'s_ningxiang'},
+{id:'hx7',lv:61,t:6,xp:187.7,out:{tianxin:1},seed:'s_tianxin'},
+{id:'hx9',lv:65,t:6.2,xp:214.6,out:{wannian:1},seed:'s_wannian'},
+{id:'hx8',lv:70,t:6.4,xp:245.2,out:{youming:1},seed:'s_youming'},
+{id:'hx10',lv:75,t:6.6,xp:279.8,out:{jiuzhuan:1},seed:'s_yusuimi'},
+{id:'hc2',lv:80,t:6.8,xp:319,out:{xuanmingzhi:1},seed:'s_chenhunlan'}],
+wood:[
+{id:'wx4',lv:41,t:5,xp:42,out:{zitan:1}},
+{id:'wx5',lv:45,t:5.2,xp:48.4,out:{xuefeng:1}},
+{id:'wx6',lv:50,t:5.4,xp:55.6,out:{luohun:1}},
+{id:'wx7',lv:55,t:5.6,xp:63.8,out:{yanghun:1}},
+{id:'wc1',lv:60,t:5.8,xp:73.1,out:{fengqi:1}},
+{id:'wx8',lv:61,t:6,xp:188.8,out:{fusang:1}},
+{id:'wx9',lv:65,t:6.2,xp:215.9,out:{xingmu:1}},
+{id:'wx10',lv:70,t:6.4,xp:246.6,out:{busi:1}},
+{id:'wx11',lv:75,t:6.6,xp:281.4,out:{qinglong:1}},
+{id:'wc2',lv:80,t:6.8,xp:320.9,out:{wanhuai:1}}],
+mine:[
+{id:'mx4',lv:41,t:5,xp:42.3,out:{xuanhuang:1}},
+{id:'mx5',lv:45,t:5.2,xp:48.7,out:{huolingshi:1}},
+{id:'mx6',lv:50,t:5.4,xp:56,out:{leijing:1}},
+{id:'mx7',lv:55,t:5.6,xp:64.3,out:{gengjin:1}},
+{id:'mc1',lv:60,t:5.8,xp:73.7,out:{chiyangtong:1}},
+{id:'mx8',lv:61,t:6,xp:188.8,out:{yunxing:1}},
+{id:'mx9',lv:65,t:6.2,xp:215.9,out:{tianwaitie:1}},
+{id:'mx10',lv:70,t:6.4,xp:246.6,out:{hundunshi:1}},
+{id:'mx11',lv:75,t:6.6,xp:281.4,out:{wuse:1}},
+{id:'mc2',lv:80,t:6.8,xp:320.9,out:{xingsui:1}}],
+alch:[
+{id:'ad4',lv:40,t:6,xp:145,in:{nilin:2,yuehua:1},out:{longxuedan:1},pu:'df_longxue',ex:1},
+{id:'ax6',lv:41,t:5.5,xp:135,in:{longxian:3},out:{shengsheng:1}},
+{id:'c1',lv:41,t:5.5,xp:218,in:{ningxiang:2,zitan:1},out:{zitanxiang:1}},
+{id:'ap2',lv:45,t:5.7,xp:155,in:{xueputi:2,xuefeng:1},out:{xuepudan:1}},
+{id:'am4',lv:45,t:5.7,xp:155,in:{xueputi:3},out:{lingquanlu:2}},
+{id:'c2',lv:45,t:5.7,xp:359,in:{ningxiang:2,xuefeng:1,xieweizhen:1},out:{zhenhunxiang:1}},
+{id:'ax5',lv:50,t:6,xp:176,in:{qicai:2,longxian:1},out:{longxiandan:1}},
+{id:'ax8',lv:50,t:6,xp:179,in:{qicai:2,luohun:1},out:{qicaidan:1}},
+{id:'c3',lv:50,t:6,xp:552,in:{yimi:2,chidao:2,yd3:1},out:{yulingdan:1}},
+{id:'a13',lv:50,t:6,xp:179,in:{qicai:3},out:{xisui:1},ex:1},
+{id:'ad6',lv:50,t:6,xp:221,in:{qicai:2,longxian:1,yd3:1},out:{luxindan:1},pu:'df_luxin',ex:1},
+{id:'ay3',lv:55,t:6.4,xp:268,in:{yd3:2,huolingguo:2},out:{yy3:1}},
+{id:'c4',lv:55,t:6.4,xp:489,in:{huolingguo:2,yanghun:1,queling:2},out:{chihundan:1}},
+{id:'az0',lv:55,t:6,xp:199,in:{huolingguo:2,huolingshi:1},out:{lieyangdan:1},pu:'df_zhandan',ex:1},
+{id:'az1',lv:55,t:6,xp:190,in:{longxian:2,xuanhuang:1},out:{hanpodan:1},pu:'df_zhandan',ex:1},
+{id:'az2',lv:55,t:6,xp:195,in:{xueputi:2,leijing:1},out:{leimingdan:1},pu:'df_zhandan',ex:1},
+{id:'az3',lv:55,t:6,xp:192,in:{longxian:2,luohun:1},out:{qingmudan:1},pu:'df_zhandan',ex:1},
+{id:'az4',lv:55,t:6,xp:198,in:{huolingguo:2,xuanhuang:1},out:{houtudan:1},pu:'df_zhandan',ex:1},
+{id:'a14',lv:60,t:8.5,xp:432,in:{zhuguo:3,yd3:3},out:{ningying:1}},
+{id:'c5',lv:60,t:7,xp:401,in:{ningxiang:2,fengqi:1,zhuguo:1},out:{shenyouxiang:1}},
+{id:'aq0',lv:60,t:6,xp:221,in:{qicai:2,gengjin:1},out:{qh_jin:1},pu:'df_qinhe',ex:1},
+{id:'aq1',lv:60,t:6,xp:180,in:{zhuguo:1,luohun:1},out:{qh_mu:1},pu:'df_qinhe',ex:1},
+{id:'aq2',lv:60,t:6,xp:216,in:{zhuguo:1,longxian:2},out:{qh_shui:1},pu:'df_qinhe',ex:1},
+{id:'aq3',lv:60,t:6,xp:225,in:{huolingguo:2,chiyangtong:1},out:{qh_huo:1},pu:'df_qinhe',ex:1},
+{id:'aq4',lv:60,t:6,xp:219,in:{xueputi:2,chiyangtong:1},out:{qh_tu:1},pu:'df_qinhe',ex:1},
+{id:'ax11',lv:61,t:6.5,xp:626,in:{tianxin:3},out:{dahuan:1}},
+{id:'c6',lv:61,t:6.5,xp:1233,in:{chenhunlan:2,fusang:1},out:{fusangxiang:1}},
+{id:'ap3',lv:65,t:6.7,xp:716,in:{wannian:2,xingmu:1},out:{jiuqiaodan:1}},
+{id:'am5',lv:65,t:6.7,xp:716,in:{wannian:3},out:{taiqingye:2}},
+{id:'c7',lv:65,t:6.7,xp:1825,in:{chenhunlan:2,xingmu:1,yinhunsi:1},out:{dingnianxiang:1}},
+{id:'ax9',lv:70,t:7,xp:812,in:{youming:2,tianxin:1},out:{tianxindan:1}},
+{id:'ax10',lv:70,t:7,xp:822,in:{youming:2,busi:1},out:{youmingdan:1}},
+{id:'c8',lv:70,t:7,xp:2649,in:{xueaosui:2,yusuimi:2,yd4:1},out:{huaxingdan:1}},
+{id:'ay4',lv:75,t:7.4,xp:1153,in:{yd4:2,jiuzhuan:2},out:{yy4:1}},
+{id:'ax13',lv:75,t:7.4,xp:2043,in:{jiuzhuan:2,qinglong:1,youquanzhu:2},out:{jiuzhuandan:1}},
+{id:'a15',lv:80,t:9.5,xp:1836,in:{xuanmingzhi:3,yd4:3},out:{huashen:1}},
+{id:'c9',lv:80,t:8,xp:2170,in:{chenhunlan:2,wanhuai:1,xuanmingzhi:1},out:{huanianxiang:1}}],
+forge:[
+{id:'fm1',lv:41,t:4.2,xp:89,in:{xuanhuang:2},out:{xhding:1},mid:1},
+{id:'fc1',lv:41,t:5.5,xp:328,in:{xhding:4},out:{zhenshi:1}},
+{id:'fc2',lv:45,t:5.7,xp:427,in:{xhding:2,xigu:2},out:{xisuizhen:1}},
+{id:'fr3',lv:45,t:7,xp:303,n:'修复焚天古剑',in:{cb_fentian:1,xhding:3},gear:'gj_fentian',req:2,ex:1},
+{id:'fm2',lv:50,t:4.5,xp:117,in:{leijing:2},out:{ljding:1},mid:1},
+{id:'fc3',lv:50,t:6,xp:375,in:{ljding:3,luohun:1},out:{cuimaihuan:1}},
+{id:'fi0',lv:55,t:4.7,xp:135,in:{gengjin:2},out:{gengding:1},mid:1},
+{id:'fc4',lv:55,t:6.4,xp:658,in:{gengding:3,leiling:2},out:{zhanjia:1}},
+{id:'fm3',lv:60,t:5,xp:157,in:{chiyangtong:2},out:{cyding:1},mid:1},
+{id:'fc5',lv:60,t:7,xp:384,in:{cyding:2,fengqi:1},out:{lianxueding:1}},
+{id:'fc6',lv:60,t:7,xp:378,in:{gengding:1,cyding:1,yanghun:1},out:{chiyangmoshi:1}},
+{id:'fm4',lv:61,t:5,xp:470,in:{yunxing:2},out:{yxding:1},mid:1},
+{id:'fc7',lv:61,t:6.5,xp:1732,in:{yxding:4},out:{fuzhongzhuang:1}},
+{id:'fc8',lv:65,t:6.7,xp:2068,in:{yxding:2,guike:2},out:{huanxuezhen:1}},
+{id:'fr4',lv:65,t:7.5,xp:1562,n:'修复寒渊古剑',in:{cb_hanyuan:1,yxding:3},gear:'gj_hanyuan',req:3,ex:1},
+{id:'fi1',lv:70,t:5.4,xp:618,in:{hundunshi:2},out:{hunding:1},mid:1},
+{id:'fc9',lv:70,t:7,xp:1964,in:{hunding:3,busi:1},out:{mopan:1}},
+{id:'fm5',lv:75,t:5.6,xp:707,in:{wuse:2},out:{wsding:1},mid:1},
+{id:'fc10',lv:75,t:7.4,xp:3223,in:{wsding:3,jiaojin:2},out:{baojia:1}},
+{id:'fm6',lv:80,t:6,xp:821,in:{xingsui:2},out:{xsding:1},mid:1},
+{id:'fc11',lv:80,t:8,xp:1989,in:{xsding:2,wanhuai:1},out:{cuiguchi:1}},
+{id:'fc12',lv:80,t:8,xp:1957,in:{wsding:1,xsding:1,qinglong:1},out:{xingsuimoshi:1}}],
+fu:[
+{id:'um1',lv:41,t:2,xp:55,in:{zitan:1},out:{tanzhi:1},mid:1},
+{id:'u5c',lv:41,t:5.5,xp:232,in:{tanzhi:1,huojing:1},out:{fu_ys3:1}},
+{id:'uc1',lv:41,t:5.5,xp:141,in:{tanzhi:1,longxian:1},out:{fu_juqi:1}},
+{id:'u10',lv:41,t:5,xp:177,in:{tanzhi:2,xuanhuang:1},out:{fu_pojin:1},ex:1},
+{id:'um2',lv:45,t:2.2,xp:65,in:{huolingshi:1},out:{huomo:2},mid:1},
+{id:'uc2',lv:45,t:5.7,xp:298,in:{huomo:2,xueputi:1,xieweizhen:1},out:{fu_ningdan:1}},
+{id:'lp3',lv:45,t:342,xp:5824,in:{tanzhi:12,z_liangyi:5,xieweizhen:1},out:{lf3:1},lf:1,ex:1},
+{id:'ux3',lv:50,t:6,xp:186,in:{huomo:2,qicai:1},out:{fu_dajl:1}},
+{id:'u12',lv:50,t:6,xp:171,in:{leijing:1,luohun:1},out:{fu_wl:1}},
+{id:'uc3',lv:55,t:6.4,xp:379,in:{huomo:2,huolingguo:1,yanmojiao:1},out:{fu_fentian:1}},
+{id:'ux4',lv:55,t:6.4,xp:199,in:{gengjin:1,yanghun:1},out:{fu_gengjin:1}},
+{id:'uc4',lv:60,t:7,xp:269,in:{huomo:1,fengqi:1,zhuguo:1},out:{fu_danwen:1}},
+{id:'ux5',lv:60,t:6,xp:292,in:{tanzhi:2,chiyangtong:1},out:{fu_taiyi:1},ex:1},
+{id:'um3',lv:61,t:2.3,xp:306,in:{fusang:1},out:{fuszhi:1},mid:1},
+{id:'u5d',lv:61,t:6.5,xp:1191,in:{fuszhi:1,bingjing:1},out:{fu_ys4:1}},
+{id:'uc5',lv:61,t:6.5,xp:787,in:{fuszhi:1,tianxin:1},out:{fu_ningyuan:1}},
+{id:'um4',lv:65,t:2.5,xp:357,in:{tianwaitie:1},out:{xingmo:2},mid:1},
+{id:'uc6',lv:65,t:6.7,xp:1541,in:{xingmo:2,wannian:1,yinhunsi:1},out:{fu_yangying:1}},
+{id:'ux7',lv:65,t:6,xp:719,in:{xingmo:1,xingmu:1},out:{fu_dashen:1},ex:1},
+{id:'lp4',lv:65,t:507.5,xp:39476,in:{fuszhi:14,z_xiaozhou:5,yinhunsi:1},out:{lf4:1},lf:1,ex:1},
+{id:'uc7',lv:70,t:7,xp:1027,in:{xingmo:2,youming:1},out:{fu_chuqiao:1}},
+{id:'ux6',lv:70,t:7,xp:946,in:{hundunshi:1,busi:1},out:{fu_jiutian:1}},
+{id:'uc8',lv:75,t:7.4,xp:1957,in:{xingmo:2,jiuzhuan:1,hansui:1},out:{fu_xuanming:1}},
+{id:'ux9',lv:75,t:7.4,xp:1094,in:{wuse:1,qinglong:1},out:{fu_mingwang:1}},
+{id:'uc9',lv:80,t:8,xp:1468,in:{xingmo:1,wanhuai:1,xuanmingzhi:1},out:{fu_yingbian:1}}],
+zhen:[
+{id:'zc1',lv:41,t:5.5,xp:295,in:{xhding:2,longxian:1},out:{z_sancai:1}},
+{id:'z7',lv:41,t:6,xp:207,in:{xhding:1,zitan:1},out:{z_pojin:1},ex:1},
+{id:'zx4',lv:45,t:5.7,xp:149,in:{huomo:1,xuefeng:1},out:{z_liangyi:1}},
+{id:'zx2',lv:50,t:6,xp:510,in:{ljding:2,rongyanhe:1},out:{z_wanjian:1}},
+{id:'zx1',lv:55,t:6.4,xp:452,in:{gengding:2,yanghun:1},out:{z_danhuo:1}},
+{id:'zx3',lv:60,t:7,xp:529,in:{cyding:2,fengqi:1},out:{z_zhoutian:1}},
+{id:'zx5',lv:61,t:6.5,xp:1234,in:{yxding:2,tianxin:1},out:{z_jiugong:1}},
+{id:'zc2',lv:65,t:6.7,xp:617,in:{xingmo:1,xingmu:1},out:{z_xiaozhou:1}},
+{id:'zx6',lv:70,t:7,xp:2008,in:{hunding:2,diefen:1},out:{z_dutian:1}},
+{id:'zc3',lv:75,t:7.4,xp:1863,in:{wsding:2,qinglong:1},out:{z_jiuzhuan:1}},
+{id:'zx7',lv:80,t:8,xp:2166,in:{xsding:2,wanhuai:1},out:{z_bagua:1}}],
+kui:[
+{id:'k5',lv:41,t:5.5,xp:12,in:{zitan:2,longxian:1},pup:{kind:'labor',tier:3}},
+{id:'kc1',lv:45,t:5.7,xp:15,in:{xuefeng:1,xueputi:1,yd3:1},pup:{kind:'dan',tier:3}},
+{id:'k6',lv:50,t:6,xp:39,in:{ljding:2,luohun:1,leiling:1},pup:{kind:'war',tier:3}},
+{id:'kc2',lv:55,t:6.4,xp:32,in:{gengding:2,yanghun:1},pup:{kind:'qi',tier:3}},
+{id:'kc3',lv:60,t:8.5,xp:49,in:{cyding:2,fengqi:1,yd3:2},pup:{kind:'hufa',tier:3}},
+{id:'k7',lv:61,t:6.5,xp:55,in:{fusang:2,tianxin:1},pup:{kind:'labor',tier:4}},
+{id:'kc4',lv:65,t:6.7,xp:65,in:{xingmu:1,wannian:1,yd4:1},pup:{kind:'dan',tier:4}},
+{id:'k8',lv:70,t:7,xp:167,in:{hunding:2,busi:1,jiaojin:1},pup:{kind:'war',tier:4}},
+{id:'kc5',lv:75,t:7.4,xp:142,in:{wsding:2,qinglong:1},pup:{kind:'qi',tier:4}},
+{id:'kc6',lv:80,t:9.5,xp:211,in:{xsding:2,wanhuai:1,yd4:2},pup:{kind:'hufa',tier:4}}],
+yushou:[
+{id:'yc1',lv:45,t:5.2,xp:809,n:'赤灵稻喂养',in:{chidao:6},d:'需有灵兽'},
+{id:'yc2',lv:50,t:5.4,xp:868,n:'育灵丹温养',in:{yulingdan:1},d:'需有灵兽'},
+{id:'yc3',lv:55,t:5.6,xp:951,n:'雀翎化形',in:{queling:4},d:'需有灵兽'},
+{id:'yc4',lv:60,t:5.8,xp:1118,n:'血菩丹共修',in:{xuepudan:4},d:'需有灵兽'},
+{id:'yc5',lv:65,t:6.2,xp:5243,n:'玉髓米喂养',in:{yusuimi:6},d:'需有灵兽'},
+{id:'yc6',lv:70,t:6.4,xp:4284,n:'化形丹温养',in:{huaxingdan:1},d:'需有灵兽'},
+{id:'yc7',lv:75,t:6.6,xp:3857,n:'幽泉化形',in:{youquanzhu:4},d:'需有灵兽'},
+{id:'yc8',lv:80,t:6.8,xp:5323,n:'九窍丹共修',in:{jiuqiaodan:4},d:'需有灵兽'}]
+};
+for(const k of GATHER)A31B[k].forEach(a=>{if(a.lv>=60){a.self=1;a.shen=a.lv-30}});/* 60 级以上采集点须亲自出手，同上 */
+for(const k in A31B)ACT[k].push(...A31B[k]);
+/* 四阶（星陨）、五阶（紫霄）法宝：每阶依次是兵器、饰物、防具三档 */
+const G31B={'4':[[41,7,298,{xhding:3,zitan:1}],[45,6.5,356,{xhding:2,xuefeng:1,rongyanhe:1}],[50,7,591,{ljding:3,huojing:2}]],'5':[[61,8,1561,{yxding:3,fusang:1}],[65,7.5,1780,{yxding:2,xingmu:1,diefen:1}],[70,8,2897,{hunding:3,bingjing:2}]]};
+Object.entries({f13:'xingyun',f19:'xingchenguan',f23:'xinghunpei',f27:'xinghepifeng',f14:'xingyi',f31:'xingdoupan',f35:'xingwenhuwan',f39:'xingchenjie',f43:'xingbuxue',fg0:'zxweapon',fg1:'zxarmor',fg2:'zxhead',fg3:'zxneck',fg4:'zxback',fg5:'zxoff',fg6:'zxhand',fg7:'zxring',fg8:'zxfeet'}).forEach(([id,gear])=>{const g=GEAR[gear],[lv,t,xp,m]=G31B[g.tier][g.slot==='weapon'?0:['neck','ring','off','hand'].includes(g.slot)?1:2];ACT.forge.push({id,lv,t,xp,in:{...m},gear})});
 /* 不耗材料的练法全程一条，经验随所在境界涨 */
-const XPS={cult:[1.95,6.97,21.9,94.5,252.3],ti:[0.79,2.11,5.4,19.8,74.2],fa:[0.79,1.92,5.4,19.8,53.7],shen:[0.6,2.65,7.8,13.6,93.6]};
+const XPS={cult:[1.95,6.97,29,124.9,252.3],ti:[0.79,2.11,6.3,23,74.2],fa:[0.79,1.92,5.8,24.4,53.7],shen:[0.6,2.65,7.6,17.3,93.6]};
 [['cult','x1'],['ti','t1'],['fa','fa1'],['shen','n1']].forEach(([k,id])=>{const a=ACT[k].find(x=>x.id===id);a.role='free';a.xps=XPS[k];a.xp=a.xps[0]});ACT.yushou.find(a=>a.id==='y1').xp=3;
 for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
 const ALLACT={};
@@ -1041,9 +1205,10 @@ const LAYERN=['未入门','一层','二层','三层','四层','五层','六层',
 const COMBATK=['melee','spell','red','eva','hpp','soul','beast','steal','cdr','bossDmg','dmg','war','fu'];
 
 /* ---- 灵田作物：生长秒数 ---- */
-/* 规格 31A 退场的旧物：不再产出，手里有的能用能卖；图鉴里没得过就不列、不计收集 */
-for(const k of ['s_anshen','s_lingzhi','zixiadan','huanhun','yaoyu','fu_xw','yangling','cuiti','ningyuan','langya','df_lingshou'])ITEMS[k].old=1;
-const CROPS={s_jingxinlan:{out:'jingxinlan',lv:1,t:120,xp:12},s_linggu:{out:'linggu',lv:5,t:180,xp:18},s_ningl:{out:'ningl',lv:10,t:210,xp:24},s_qingye:{out:'qingye',lv:15,t:240,xp:30},s_chiyan:{out:'chiyan',lv:20,t:300,xp:42},s_youtan:{out:'youtan',lv:21,t:330,xp:48},s_yulumi:{out:'yulumi',lv:25,t:420,xp:64},s_xuanbing:{out:'xuanbing',lv:30,t:480,xp:78},s_ziyun:{out:'ziyun',lv:35,t:600,xp:98},s_xuelian:{out:'xuelian',lv:40,t:720,xp:120}};
+/* 规格 31 退场的旧物：不再产出，手里有的能用能卖；图鉴里没得过就不列、不计收集 */
+for(const k of ['s_anshen','s_lingzhi','zixiadan','huanhun','yaoyu','fu_xw','yangling','cuiti','ningyuan','langya','df_lingshou',/* 31B */'jingangdan','fu_bingpo','fu_sanmei','kq_qu','kq_jie'])ITEMS[k].old=1;
+const CROPS={s_jingxinlan:{out:'jingxinlan',lv:1,t:120,xp:12},s_linggu:{out:'linggu',lv:5,t:180,xp:18},s_ningl:{out:'ningl',lv:10,t:210,xp:24},s_qingye:{out:'qingye',lv:15,t:240,xp:30},s_chiyan:{out:'chiyan',lv:20,t:300,xp:42},s_youtan:{out:'youtan',lv:21,t:330,xp:48},s_yulumi:{out:'yulumi',lv:25,t:420,xp:64},s_xuanbing:{out:'xuanbing',lv:30,t:480,xp:78},s_ziyun:{out:'ziyun',lv:35,t:600,xp:98},s_xuelian:{out:'xuelian',lv:40,t:720,xp:120},
+s_ningxiang:{out:'ningxiang',lv:41,t:780,xp:230},s_chidao:{out:'chidao',lv:45,t:840,xp:270},s_longxian:{out:'longxian',lv:50,t:960,xp:350},s_xueputi:{out:'xueputi',lv:55,t:1080,xp:430},s_qicai:{out:'qicai',lv:60,t:1200,xp:530},s_chenhunlan:{out:'chenhunlan',lv:61,t:1260,xp:1380},s_yusuimi:{out:'yusuimi',lv:65,t:1380,xp:1670},s_tianxin:{out:'tianxin',lv:70,t:1500,xp:2010},s_wannian:{out:'wannian',lv:75,t:1620,xp:2400},s_youming:{out:'youming',lv:80,t:1800,xp:2960}};
 
 /* ---- 炼体境界 ---- */
 const BODY=[{n:'凡体',lv:1},{n:'淬皮',lv:10},{n:'锻骨',lv:25},{n:'易筋',lv:40},{n:'洗髓',lv:55},{n:'换血',lv:70},{n:'金身',lv:85}];
@@ -1072,13 +1237,23 @@ const MON=[
 {id:'leibao',n:'雷纹豹',sp:'leopard',col:['#5a5a8a','#c0c0e8','#ffe07a'],el:'金',hp:1816,atk:36,def:40,spd:2.1,cls:1,xp:138,gold:[31,69],uq:['leiwengu',.3,1],drops:[['yd2',0.5,1]],kw:{thunder:1},nt:1},
 {id:'hunya',n:'噬魂鸦',sp:'raven',col:['#2a2438','#4a3a6a','#c890ff'],el:'火',hp:3375,atk:60,bh:520,ba:29,def:42,spd:2.2,cls:2,xp:330,gold:[75,165],uq:['hunyu',.3,1],drops:[['yd2',0.85,1]],kw:{burn:1},fly:1},
 {id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:3151,atk:110,def:52,spd:2,cls:3,xp:700,gold:[300,500],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['yaohun',1,2],['lingjing',1,1]],kw:{reflect:.15}},
-{id:'huoling',n:'火灵',sp:'wisp',col:['#ff7a3a','#ffd23a','#fff'],el:'火',hp:6267,atk:40,bh:1100,ba:55,def:60,spd:2.2,cls:1,xp:300,gold:[60,120],drops:[['yd3',0.5,1],['yaohun',.4,1]],kw:{burn:1}},
-{id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:9321,atk:86,bh:1500,ba:60,def:80,spd:2.5,cls:2,xp:720,gold:[144,288],drops:[['yd3',.85,1],['yaopi',.6,1],['yaogu',.5,1]],kw:{reflect:.15}},
-{id:'leiying',n:'雷鹰',sp:'bird',col:['#5a6af0','#2a3a8a','#ffe07a'],el:'金',hp:11400,atk:102,bh:1300,ba:70,def:70,spd:2,cls:2,xp:720,gold:[144,288],drops:[['yd3',.85,1],['yaoxue',.5,1]],kw:{thunder:1},fly:1},
+{id:'huoling',n:'火灵',sp:'wisp',col:['#ff7a3a','#ffd23a','#fff'],el:'火',hp:3760,atk:24,bh:1100,ba:55,def:60,spd:2.2,cls:1,xp:180,gold:[36,72],uq:['huojing',.3,1],drops:[['yd3',0.5,1]],kw:{burn:1}},
+{id:'chijiayi',n:'赤甲蚁',sp:'ant',col:['#c0402a','#7a1f1a','#ffd23a'],el:'水',hp:6216,atk:56,def:64,spd:2.4,cls:2,xp:432,gold:[86,173],uq:['yimi',.3,1],drops:[['yd3',0.85,1]],kw:{poison:1},nt:1},
+{id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:5014,atk:32,bh:1500,ba:60,def:80,spd:2.5,cls:1,xp:240,gold:[48,96],uq:['xigu',.3,1],drops:[['yd3',0.5,1]],kw:{reflect:.15}},
+{id:'huoweixie',n:'火尾蝎',sp:'scorpion',col:['#5a6a2a','#a8c04a','#ff7a2a'],el:'木',hp:8288,atk:75,bh:1400,ba:62,def:72,spd:2.3,cls:2,xp:576,gold:[115,230],uq:['xieweizhen',.3,1],drops:[['yd3',0.85,1]],kw:{poison:1}},
+{id:'leiying',n:'雷鹰',sp:'bird',col:['#5a6af0','#2a3a8a','#ffe07a'],el:'金',hp:6267,atk:40,bh:1300,ba:70,def:70,spd:2,cls:1,xp:300,gold:[60,120],uq:['leiling',.3,1],drops:[['yd3',0.5,1]],kw:{thunder:1},fly:1},
+{id:'rongyankui',n:'熔岩傀',sp:'golem',col:['#4a3a36','#6a544a','#ff7a2a'],el:'土',hp:10360,atk:94,def:90,spd:2.8,cls:2,xp:720,gold:[144,288],uq:['rongyanhe',.3,1],drops:[['yd3',0.85,1]],kw:{reflect:.12},nt:1},
+{id:'yanmo',n:'炎魔',sp:'demon',col:['#7a1f1a','#c0402a','#ffd23a'],el:'火',hp:7834,atk:50,def:76,spd:2.1,cls:1,xp:375,gold:[75,150],uq:['yanmojiao',.3,1],drops:[['yd3',0.5,1]],kw:{burn:1},nt:1},
+{id:'chiyanque',n:'赤焰雀',sp:'sparrow',col:['#e2482a','#ffb03a','#2a1410'],el:'火',hp:12950,atk:118,bh:1200,ba:68,def:74,spd:1.9,cls:2,xp:900,gold:[180,360],uq:['queling',.3,1],drops:[['yd3',0.85,1]],kw:{burn:1},fly:1},
 {id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:24171,atk:137,def:110,spd:2.2,cls:3,xp:2500,gold:[1200,2000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
-{id:'bingpo',n:'冰魄',sp:'wisp',col:['#bfe8ff','#ffffff','#3a6af0'],el:'水',hp:27040,atk:151,bh:3500,ba:120,def:140,spd:2.2,cls:1,xp:900,gold:[150,300],drops:[['yd4',0.5,1],['yaohun',.5,1]],kw:{freeze:.25}},
-{id:'yinhun',n:'阴魂',sp:'wisp',col:['#4a3a6a','#8a7aaa','#7ff0d0'],el:'土',hp:53300,atk:203,bh:3000,ba:130,def:120,spd:2,cls:2,xp:2160,gold:[360,720],drops:[['yaohun',.7,2],['yd4',.85,1]],kw:{stun:.15}},
-{id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:41500,atk:157,bh:5000,ba:140,def:180,spd:2.8,cls:2,xp:2160,gold:[360,720],drops:[['yd4',.85,1],['yaogu',.6,2]],kw:{reflect:.2}},
+{id:'bingpo',n:'冰魄',sp:'wisp',col:['#bfe8ff','#ffffff','#3a6af0'],el:'水',hp:16224,atk:91,bh:3500,ba:120,def:140,spd:2.2,cls:1,xp:540,gold:[90,180],uq:['bingjing',.3,1],drops:[['yd4',0.5,1]],kw:{freeze:.25}},
+{id:'xueao',n:'雪獒',sp:'mastiff',col:['#eef4fa','#b8c8dc','#5ac8ff'],el:'金',hp:28440,atk:108,bh:4200,ba:132,def:150,spd:2.2,cls:2,xp:1296,gold:[216,432],uq:['xueaosui',.3,1],drops:[['yd4',0.85,1]],kw:{combo:.2}},
+{id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:21632,atk:121,bh:5000,ba:140,def:180,spd:2.8,cls:1,xp:720,gold:[120,240],uq:['guike',.3,1],drops:[['yd4',0.5,1]],kw:{reflect:.2}},
+{id:'yinhun',n:'阴魂',sp:'wisp',col:['#4a3a6a','#8a7aaa','#7ff0d0'],el:'土',hp:37920,atk:144,bh:3000,ba:130,def:130,spd:2,cls:2,xp:1728,gold:[288,576],uq:['yinhunsi',.3,1],drops:[['yd4',0.85,1]],kw:{stun:.15}},
+{id:'hanyuanjiao',n:'寒渊蛟',sp:'jiao',col:['#3a5a9a','#e0ecff','#a8f0ff'],el:'水',hp:27040,atk:151,def:160,spd:2.4,cls:1,xp:900,gold:[150,300],uq:['jiaojin',.3,1],drops:[['yd4',0.5,1]],kw:{freeze:.15},nt:1},
+{id:'bingjingdie',n:'冰晶蝶',sp:'moth',col:['#8fd4ff','#e0f6ff','#5a5af0'],el:'木',hp:47400,atk:180,bh:3200,ba:126,def:140,spd:2,cls:2,xp:2160,gold:[360,720],uq:['diefen',.3,1],drops:[['yd4',0.85,1]],kw:{poison:1},fly:1},
+{id:'bingjia',n:'冰甲巨人',sp:'golem',col:['#8ab4d0','#d8f0ff','#5af0ff'],el:'金',hp:33800,atk:189,def:200,spd:2.8,cls:1,xp:1125,gold:[188,375],uq:['hansui',.3,1],drops:[['yd4',0.5,1]],kw:{reflect:.15},nt:1},
+{id:'youquanling',n:'幽泉灵',sp:'spring',col:['#5a4ac0','#a08aff','#ff9ae0'],el:'火',hp:59250,atk:225,def:150,spd:2.2,cls:2,xp:2700,gold:[450,900],uq:['youquanzhu',.3,1],drops:[['yd4',0.85,1]],kw:{burn:1},nt:1},
 {id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:53936,atk:576,def:240,spd:2.4,cls:3,xp:8000,gold:[4000,6000],drops:[['shui_jp',.15,1],['bingsui',.05,1],['tu_jp',.1,1],['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
 {id:'tianmo',n:'天魔',sp:'demon',col:['#4a1a3a','#8a2a5a','#ff3a3a'],el:'金',hp:96444,atk:250,bh:9000,ba:260,def:300,spd:2,cls:1,xp:2600,gold:[400,700],drops:[['yd5',0.5,1],['yaohun',.6,2]],kw:{steal:.1}},
 {id:'xingshou',n:'星兽',sp:'star',col:['#ffd76a','#fff','#3a3a8a'],el:'土',hp:132000,atk:442,bh:12000,ba:280,def:340,spd:2.4,cls:2,xp:6240,gold:[960,1680],drops:[['yd5',.85,1],['yaogu',.7,2]]},
@@ -1094,12 +1269,12 @@ MON.push({id:'qy_guard',n:'守府傀儡',sp:'rival',col:['#8a7a5a','#d9c89a','#7
 MON.forEach(m=>{if(m.uq)m.drops.splice(1,0,m.uq)});
 const MONM={};MON.forEach(m=>MONM[m.id]=m);
 for(const id in YB){const m=MONM[YB[id].from];if(m)m.gd=[id,YB[id].p]}
-/* zs：一张地图分四处，每处一只轻松、一只耗资源；打赢上一处的第二只才开下一处，首领守在最后一处（规格 31A，先做炼气、筑基） */
+/* zs：一张地图分四处，每处一只轻松、一只耗资源；打赢上一处的第二只才开下一处，首领守在最后一处（规格 31，化神待排） */
 const MAPS=[
 {n:'青岚山',d:'炼气修士的历练之地',req:0,mons:['shanxiao','boar','fox','zhusnake','wolf','shigui','leopard','yaoqin'],boss:'huwang',zs:[{n:'青岚山脚',mons:['shanxiao','boar']},{n:'翠竹林',mons:['fox','zhusnake']},{n:'黑风岭',mons:['wolf','shigui']},{n:'狐王谷',mons:['leopard','yaoqin']}]},
 {n:'落霞谷',d:'筑基修士方可深入',req:1,mons:['snake','shanzhu','skel','youhun','jiao','chan','leibao','hunya'],boss:'gujiang',zs:[{n:'落霞谷口',mons:['snake','shanzhu']},{n:'乱葬岗',mons:['skel','youhun']},{n:'黑水潭',mons:['jiao','chan']},{n:'魔将陵',mons:['leibao','hunya']}]},
-{n:'焚天原',d:'地火喷涌，金丹修士的试炼场',req:2,mons:['huoling','shixie','leiying'],boss:'yanlong'},
-{n:'寒渊',d:'元婴之下，入渊即冻',req:3,mons:['bingpo','yinhun','haishou'],boss:'xuanwu'},
+{n:'焚天原',d:'地火喷涌，金丹修士的试炼场',req:2,mons:['huoling','chijiayi','shixie','huoweixie','leiying','rongyankui','yanmo','chiyanque'],boss:'yanlong',zs:[{n:'焦土原',mons:['huoling','chijiayi']},{n:'乱石滩',mons:['shixie','huoweixie']},{n:'雷鸣崖',mons:['leiying','rongyankui']},{n:'炎龙巢',mons:['yanmo','chiyanque']}]},
+{n:'寒渊',d:'元婴之下，入渊即冻',req:3,mons:['bingpo','xueao','haishou','yinhun','hanyuanjiao','bingjingdie','bingjia','youquanling'],boss:'xuanwu',zs:[{n:'冰原',mons:['bingpo','xueao']},{n:'幽魂渡',mons:['haishou','yinhun']},{n:'深渊',mons:['hanyuanjiao','bingjingdie']},{n:'玄武殿',mons:['bingjia','youquanling']}]},
 {n:'天外魔域',d:'化神修士方能立足',req:4,mons:['tianmo','xingshou','jinwu'],boss:'tianmozun'}];
 /* 标准配装斩一只要几秒（含换只的空当），算备料耗时用（tests/reach.test.js） */
 const KTIME={};
@@ -1224,7 +1399,7 @@ const DAO=[
 /* ---- 灵兽副产物（v0.94 规格 10 B）----
    每种灵兽养着就按小时被动产出一种副产物：满级满契约时每小时 = 标准配装亲自去打这种妖兽每小时所得的 1/4（只/时 × 掉率 × 数量 ÷ 4）；
    灵兽等级（1~50）与契约阶段（0~5）各占一半，线性长到满值，一级未结契是满值的一成；出战与否都产，离线也产，最多攒 24 小时 */
-const BYP={shanxiao:['yaopi',45],fox:['yaoxue',45],wolf:['yaogu',45],shigui:['shiguike',30],yaoqin:['lingyu',30],skel:['yingu',28],snake:['mangpi',45],chan:['chanzhu',30],hunya:['hunyu',30],jiao:['jiaozhu',20.3],huoling:['huolingshi',43.5],shixie:['shisui',20.5],leiying:['leijing',22.5],bingpo:['hanjing',108],yinhun:['hunjing',20.3],haishou:['xuanjia',20],tianmo:['yaohun',227],xingshou:['xinghe',23.1],jinwu:['jinyan',21.3]};
+const BYP={shanxiao:['yaopi',45],fox:['yaoxue',45],wolf:['yaogu',45],shigui:['shiguike',30],yaoqin:['lingyu',30],skel:['yingu',28],snake:['mangpi',45],chan:['chanzhu',30],hunya:['hunyu',30],jiao:['jiaozhu',20.3],huoling:['huojing',45],shixie:['shisui',20.5],huoweixie:['xieweizhen',30],leiying:['leiling',45],chiyanque:['queling',30],bingpo:['bingjing',45],xueao:['xueaosui',30],yinhun:['hunjing',20.3],haishou:['xuanjia',20],bingjingdie:['diefen',30],tianmo:['yaohun',227],xingshou:['xinghe',23.1],jinwu:['jinyan',21.3]};
 const BYPCAP=24;
 /* 灵兽与战傀伤害按境界重标（规格 10 D4）：标准配装、同阶同等投入的一只出战灵兽、一具战傀各占总伤害 10%~15% */
 const BEASTM=[1.6,2.55,2.2,3.37,3.7],PUPM=[1,1,1,4.3,10.1];
@@ -1241,10 +1416,14 @@ shanzhu:[['zhM','迷踪阵引它撞空'],['fuD','防御符的护盾扛住冲撞'
 youhun:[['mp','回灵丹安神定魂'],['kui','战傀无魂，不惧震魂']],
 chan:[['el:火','火系灵兽化开寒气'],['kui','战傀不怕冰封']],
 hunya:[['el:水','水系灵兽压住鸦火'],['zhM','迷踪阵避开俯冲']],
-shixie:[['fuD','防御符的护盾吸掉反震'],['el:木','木系灵兽克土']],
-leiying:[['el:火','火系灵兽克金'],['zhM','迷踪阵避开雷击']],
+chijiayi:[['el:土','土系灵兽克水'],['hp','疗伤丹压住蚁毒']],
+huoweixie:[['el:金','金系灵兽克木'],['hp','疗伤丹压住蝎毒']],
+rongyankui:[['fuD','防御符的护盾吸掉反震'],['el:木','木系灵兽克土']],
+chiyanque:[['el:水','水系灵兽压住雀火'],['zhM','迷踪阵避开俯冲']],
+xueao:[['el:火','火系灵兽克金'],['zhM','迷踪阵引它扑空']],
 yinhun:[['mp','回灵丹安神定魂'],['kui','战傀无魂，不惧震魂']],
-haishou:[['kui','战傀不怕反震'],['zhS','杀阵破开龟甲']],
+bingjingdie:[['el:金','金系灵兽克木'],['hp','疗伤丹压住蝶毒']],
+youquanling:[['el:水','水系灵兽压住幽火'],['mp','回灵丹稳住心神']],
 xingshou:[['fuD','防御符的护盾扛住星力'],['hp','疗伤丹稳住气血']],
 jinwu:[['el:水','水系灵兽压住金乌之火'],['zhM','迷踪阵避开火鸦']]};
 const DZW={hp:.15,mp:.15,fuD:.15,kui:.15},dzW=c=>DZW[c]??.3;
@@ -1295,8 +1474,9 @@ const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66
 const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[0.827,0.746,0.781,0.666,0.676],掌:[1.51,1.013,1.602,1.31,1.207],腿:[2.111,1.539,1.291,1.427,1.332],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.130.0',VDATE='2026-12-23';
+const VERSION='0.131.0',VDATE='2026-12-23';
 const CHANGELOG=[
+  ['0.131.0','2026-12-23',['金丹、元婴两段（41～80 级）的内容整个重排：每条动作、每张配方的材料都在本段拿得到；修炼、炼体、炼法、神识都有基础、进阶、最长链三样练法和关隘，采集物先做成丹、器具、符、香才能拿来修行','炼法新增四道关隘：凝丹、丹纹、养婴、婴变；炼体、神识后面的关隘拆细成更多道，加成合起来不变','焚天原、寒渊各分成四处地方，每处两种妖兽，斩过第二种开下一处。新增八种妖兽，各有独门掉落；火尾蝎、赤焰雀、雪獒、冰晶蝶可以收服，各有特技和五阶样子','新增口粮：低一境的草、木、矿可以投给弟子和干活的傀儡，有口粮时出活快 25%，最多攒 8 小时，离线照样吃。在右栏「同时在做」最后一行投','灵田 41～80 级每 5 级一种新作物；御兽符多了三阶、四阶；升品多了赤阳磨石、星髓磨石，四阶五阶法宝不再用灵晶升品','布阵多了三才聚灵阵、小周天阵、九转丹火阵三种生活阵','老存档：撤下的动作熟稔转给接替它的动作，关隘加成保留，到过的地界四处全开，旧材料还能卖或当口粮']],
   ['0.130.0','2026-12-23',['炼气、筑基两段（1～40 级）的内容整个重排：每条动作、每张配方的材料都在本段拿得到，不会再出现刚解锁却做不出的东西','修炼、炼体、炼法、神识每段都有不耗材料、基础、进阶、最长链四样练法和两道关隘，链条越长收益越高。采集来的草木矿不再直接炼化修行，先经炼丹、炼器、制符做成丹、器具、符、香','炼法新增关隘；炼体、神识各多一道关隘','青岚山、落霞谷各分成四处地方，每处两种妖兽，斩过第二种开下一处。新增十种妖兽，每种有独门掉落；石甲龟、青翼妖禽、寒潭蟾、噬魂鸦可以收服，各有特技和五阶样子','采集多了乌金矿、冰魄银、紫竹、阴沉木等，炼器多了炼体器具和磨石，灵田多了静心兰、幽昙花、玉露米','灵晶不再进配方，只当通货和祭炼、升品用','老存档：撤下的动作熟稔转给接替它的动作，关隘加成保留，到过的地界四处全开，旧材料还能卖']],
   ['0.129.11','2026-12-23',['熟稔改成和技艺经验一样的样子：每个动作有自己的熟稔等级和经验条，做一次得 1 点熟稔经验，攒满就升一级，满级 30。卡片上直接看到等级和本级进度，升级时在消息里说一声','熟稔的升级速度和好处都不变：每级用时少 0.50%，炼丹每级还让炸炉率按比例降 1.50%；以前做过的次数全部算数','界面上带小数的数字统一显示两位小数：每次经验、每小时收益、用时、成功率、百分比加成和倍率都不再四舍五入成整数。整数照常显示，件数、灵石、气血和伤害不加小数']],
   ['0.129.10','2026-12-23',['修正队列做一次就结束：正在做的事再设次数排进队列（或点「马上开始」），以前会被当成「再点一下停止」，做完手上这一次就停了；现在会做满次数。连着排两项同一动作、做完后回到原来的事，也不再停下','队列里一项中途缺材料、自动撤离或打不过时，会接着做下一项，不再停在原地；没设目标地斩着妖时排进别的事，斩完手上这只就开始','设目标的弹窗默认改为「做 N 次」，「不限」放到最后并写明后面排了别的就只做一次；要练到的等级已经够了会直接说明；帮手做的同一件事不再算进你的次数']],
@@ -1705,7 +1885,7 @@ heal:{火: [0.0075, 0.0041, 0.003, 0.0025, 0.0015], 水: [0.0101, 0.0076, 0.0121
 pre:{火:2,水:2,木:3,土:.05,金:1,拳:1,掌:2,腿:.4,剑:2}};
 /* 共鸣：同一路满三件招牌 +RES3（与圆满同一口子），满五件触发本路机制并再加本路伤害 RES5D */
 let RES3={火:.5,水:.5,木:.8,土:.5,金:.35,拳:.35,掌:.5,腿:.5,剑:.5},RES5D={火:.18,水:.26,木:.29,土:.24,金:.22,拳:0,掌:1.1,腿:.1,剑:.53};
-const MKMAT=[['shiguike','weimao'],['baojin','weimao'],['leiwengu','gusui'],['guike','wuxue'],['wuyu','mogu']];
+const MKMAT=[['shiguike','weimao'],['baojin','weimao'],['leiwengu','gusui'],['leiling','longxin'],['guike','wuxue'],['wuyu','mogu']];
 /* ---- v0.115 规格 25B：高级法宝固定铭刻、成形、老 19 件 ---- */
 /* 宗门镇派兵器：固定形制与路 */
 const SECTW={sw_ql:['木','青岚杖'],sw_dd:['火','丹火扇'],sw_tj:['剑','天剑'],sw_wf:['水','符纹珠'],sw_yl:['土','御灵印'],sw_xh:['掌','饮血掌套']};
@@ -1754,6 +1934,8 @@ ZCNEW.forEach(([id,n,sl,t,p,c,fx,src,how,cost])=>{const B0=GEAR[BLKID(sl,t)],g={
  else if(kd==='sk'){const a={id:'mk'+id.slice(2),lv:70,t:8,xp:2000,n:'炼'+n,in:ZCSKMAT[v],gear:id,sk:v,zc:1};ACT[v].push(a);ALLACT[a.id]=a}});
 /* 规格 31A：两件低阶器谱换成本段材料 */
 Object.assign(ALLACT.mk_luoxia,{lv:10,xp:102,in:{yinding:3,shiguike:2}});Object.assign(ALLACT.mk_guwen,{lv:40,xp:344,in:{bingding:3,chanzhu:2}});ACT.forge.sort((a,b)=>a.lv-b.lv);
+/* 规格 31B：秘方、妖王器谱、自造法宝换成本段材料 */
+Object.entries({ccdd:{lv:55,t:6.2,xp:270,in:{longxian:2,huolingguo:1,xueputi:2}},ccyl:{lv:55,t:6,xp:693,in:{yulingdan:1,huolingguo:1}},ccql:{lv:70,t:7,xp:1143,in:{tianxindan:1,youming:1}},mk_shennong:{lv:70,t:8,xp:3583,in:{tianxindan:4,youming:4}},mk_fentian:{lv:55,t:6,xp:784,in:{gengding:3,huojing:3}},fyw3:{lv:60,t:7,xp:1187,in:{cyding:3,longxin:2,leiling:5}},mk_hanyuan:{lv:70,t:6,xp:3316,in:{hunding:3,bingjing:3}},mk_qihun:{lv:70,t:8,xp:4107,in:{hunding:4,yxding:4}},cctj:{lv:70,t:6,xp:1236,in:{hunding:1,yxding:1}},fyw4:{lv:80,t:7.5,xp:5575,in:{xsding:3,wuxue:2,guike:5}},mk_fushen:{lv:70,t:8,xp:3244,in:{fuszhi:6,xingmo:6}},ccwf:{lv:75,t:6.6,xp:1680,in:{fuszhi:2,wuse:1,qinglong:1}},mk_zhenwen:{lv:70,t:8,xp:3278,in:{hunding:4,xingmo:6}},mk_qianji:{lv:70,t:8,xp:324,in:{hunding:4,jiaojin:3}},mk_yushou:{lv:70,t:8,xp:19646,in:{huaxingdan:4,xueaosui:4}},mk_yunjie:{lv:81},fyw5:{lv:85}}).forEach(([i,o])=>Object.assign(ALLACT[i],o));for(const k in ACT)ACT[k].sort((a,b)=>a.lv-b.lv);
 const ZCDG={};ZCNEW.forEach(z=>{if(z[8].startsWith('dg:'))ZCDG[z[8].slice(3)]=z[0]});const ZCQY={};ZCNEW.forEach(z=>{if(z[8].startsWith('qy:'))ZCQY[z[8].slice(3)]=z[0]});
 /* 珍藏：来源独一份的法宝；老 19 件和普通妖兽妖宝不算 */
 const isZC=b=>{const G=GEAR[b];return !!G&&!G.old&&(G.zc||G.rw||G.sect||b.startsWith('gj_')||G.yw!=null||(G.from&&G.p>=.05))};

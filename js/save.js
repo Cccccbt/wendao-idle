@@ -132,19 +132,31 @@ function mig29(S,note){if(S.v29)return;const n=Object.keys((S.ev||{}).done||{}).
 /* v0.130 内容重排（规格 31A，1～40 级）：删掉的动作熟稔转给同段同类的新动作；关隘按加成对应到新的次序；已到过的地界四处地方全开；撤下的作物连地里长着的折成收成 */
 const ACT31={xc0:'xb1',xc2:'xb2',xc3:'xb2',xp1:'xc1',t2:'tb2',tx1:'tb3',t3:'tb4',tx2:'tb5',tx3:'tb5',t4:'tb6',fx0:'fab1',fa2:'fab2',fx1:'fab3',fa3:'fab4',fx2:'fab4',fx3:'fab5',fa4:'fab6',nx0:'n2',n3:'nb2',ns1:'nb3',nx2:'nb3',ns2:'nb3',nx3:'nx1',n4:'nb4',mx3:'m4',a3:'ad3',ax2:'ad3',am2:'ad5',a8:'ax0',a12:'ax0',ap1:'ax1',ax4:'b13',u11:'u9',yx1:'yx0',yx2:'yx3',yx4:'yb3',yx5:'yb3',yx6:'yb4',yx7:'yb5'};
 const FREE31={cult:'x1',ti:'t1',fa:'fa1',shen:'n1'};
-function mig31(S,note){if(S.v31)return;S.v31=1;const M=S.mast||{},gone=id=>ACT31[id]&&!ALLACT[id],to=id=>gone(id)?ACT31[id]:id,bank=S.bank;
- let n=0;for(const o in ACT31)if(M[o]){M[ACT31[o]]=(M[ACT31[o]]||0)+M[o];delete M[o];n++}
- const g=S.stg=S.stg||{ti:0,shen:0},b0=(g.ti||0)+(g.shen||0);for(const k of ['ti','shen'])if(g[k]>0)g[k]=Math.min(STG[k].length,g[k]+1);g.fa=g.fa||0;
- S.zo=S.zo||{};MAPS.forEach((mp,i)=>{if(mp.zs&&mp.req<=(S.bt||0)&&(mp.req<(S.bt||0)||mp.zs.some((z,j)=>j&&z.mons.some(m=>(S.kills||{})[m]>0))))S.zo[i]=mp.zs.length-1});
- const A=S.act;let st=0;if(A&&gone(A.id)){S.act={sk:FREE31[A.sk]?A.sk:'cult',id:FREE31[A.sk]||'x1'};S.prog=0;st=1}
+/* 按对照表 T 把撤下的动作换掉：熟稔转给接替的，正在做、排队、目标里撤下的停掉，追踪和帮手的活接上。n=转了几门熟稔，st=有没有停掉正在做的 */
+function reAct(S,T){const M=S.mast||{},gone=id=>T[id]&&!ALLACT[id],to=id=>gone(id)?T[id]:id,A=S.act;let n=0,st=0;
+ for(const o in T)if(M[o]&&gone(o)){M[T[o]]=(M[T[o]]||0)+M[o];delete M[o];n++}
+ if(A&&gone(A.id)){S.act={sk:FREE31[A.sk]?A.sk:'cult',id:FREE31[A.sk]||'x1'};S.prog=0;st=1}
  for(const k of ['queue','pend'])if(Array.isArray(S[k])){const m=S[k].length;S[k]=S[k].filter(q=>!(q&&gone(q.id)));if(S[k].length<m)st=1}
  for(const k of ['goal','qBack'])if(S[k]&&gone(S[k].id)){S[k]=null;st=1}
- if(S.track)S.track=[...new Set(S.track.map(to))];(S.pups||[]).forEach(p=>{if(p&&gone(p.job)){p.job=to(p.job);p.prog=0}});
+ if(S.track)S.track=[...new Set(S.track.map(to))];(S.pups||[]).forEach(p=>{if(p&&gone(p.job)){p.job=to(p.job);p.prog=0}});return {n,st}}
+/* 到过的地界（下标 ids），四处地方全开 */
+const zoOpen=(S,ids,from)=>{S.zo=S.zo||{};ids.forEach(i=>{const mp=MAPS[i];if(mp&&mp.zs&&mp.req<=(S.bt||0)&&(mp.req<(S.bt||0)||mp.zs.some((z,j)=>j>=from&&z.mons.some(m=>(S.kills||{})[m]>0))))S.zo[i]=mp.zs.length-1})};
+function mig31(S,note){if(S.v31)return;S.v31=1;const bank=S.bank,{n,st}=reAct(S,ACT31);
+ const g=S.stg=S.stg||{ti:0,shen:0},b0=(g.ti||0)+(g.shen||0);for(const k of ['ti','shen'])if(g[k]>0)g[k]=Math.min(STG[k].length,g[k]+1);g.fa=g.fa||0;
+ zoOpen(S,[0,1],1);
  const crop=[];(S.farm||[]).forEach(p=>{if(!p||!p.seed||CROPS[p.seed])return;const o=p.seed.slice(2);if(ITEMS[o]){bank[o]=(bank[o]||0)+5;crop.push(ITEMS[o].n)}p.seed=null;p.t=0;p.fert=false});
  if(n)note(`一到四十级的动作和配方重新排过，撤下的 ${n} 个动作，熟稔次数已转给同一门技艺里接替它的动作。`);
  if(b0)note('炼体、神识各多了一道关隘，次序重排：你已破的关隘加成都保留，中间新增的那一道直接算过。');
  if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。');
  if(crop.length)note(`灵田不再种安神草和九叶灵芝，地里长着的已按收成给你（${[...new Set(crop)].join('、')}每块 5 株），剩下的种子可以卖掉。`)}
+/* v0.131 内容重排（规格 31B，41～80 级）：同上。炼体、神识在 41～80 段把原来一道拆成两道，加成合起来不变，所以洗髓及以后的关隘按拆分后的次序往后数 */
+const ACT31B={xc5:'xc4',xc6:'xy3',xc8:'xp4',xc9:'xc7',xc10:'xc7',tx4:'tc1',tx5:'tc2',t5:'tc2',tx6:'tc3',tx7:'tc4',tx8:'tc4',tx9:'tc5',tx10:'tc6',fx4:'fac1',fx5:'fac2',fa5:'fac2',fx6:'fac3',fx7:'fac4',fx8:'fac5',fx9:'fac5',fx10:'fac6',nx4:'nc1',nx5:'nc2',nx7:'nc3',nx8:'nc4',nx9:'nc4',nx10:'nc4',ax7:'ad4',f10:'fm1',f11:'fm1',ux2:'u5c',ux8:'uc3',yx8:'yc1',yx9:'yc2',yx10:'yc3',yx11:'yc4',yx12:'yc5',yx13:'yc6',yx14:'yc7',yx15:'yc8'};
+function mig31B(S,note){if(S.v31b)return;S.v31b=1;const {n,st}=reAct(S,ACT31B),g=S.stg=S.stg||{ti:0,shen:0,fa:0};let b=0;
+ for(const k of ['ti','shen']){const v={5:6,6:8,7:9}[g[k]];if(v){g[k]=v;b=1}}
+ zoOpen(S,[2,3],0);
+ if(n)note(`四十一到八十级的动作和配方重新排过，撤下的 ${n} 个动作，熟稔次数已转给同一门技艺里接替它的动作。`);
+ if(b)note('炼体、神识后面的关隘拆细了：你已破的关隘加成都保留，拆出来的也直接算过。');
+ if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。')}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -230,7 +242,8 @@ const MIGS=[
  for(const q of [S.act,S.goal,S.qBack,...(S.queue||[]),...(Array.isArray(S.pend)?S.pend:[])])if(q&&q.id===o)q.id=n;
  if(S.track)S.track=[...new Set(S.track.map(x=>x===o?n:x))];(S.pups||[]).forEach(p=>{if(p&&p.job===o)p.job=n});
  if(had)note('炼体的「负石扎马」并入「举鼎」，两边的熟稔次数已相加。')}],
-['0.130.0',mig31]
+['0.130.0',mig31],
+['0.131.0',mig31B]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -239,6 +252,9 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.131.0',o=>(o.bt||0)>=2,'金丹、元婴两段（41～80 级）的内容整个重排：修炼、炼体、炼法、神识只用本段做得出的东西，采集物不再直接拿来修行。手里的旧丹药、旧材料还能卖。',1],
+['0.131.0',o=>(o.bt||0)>=1,'低一境的草、木、矿可以投给弟子和傀儡当口粮：在右栏「同时在做」最后一行投，有口粮时他们出活快 25%。'],
+['0.131.0',o=>(o.bt||0)>=2,'焚天原、寒渊各分成四处地方，各有两种妖兽，斩过一处的第二种妖兽才开下一处。你到过的地界已经全开。'],
 ['0.130.0',()=>true,'炼气、筑基两段（1～40 级）的内容整个重排：修炼、炼体、炼法、神识只用本段做得出的东西，采集物不再直接拿来修行；灵晶不进配方，只当通货和祭炼升品用。手里的旧丹药、旧材料还能卖。',1],
 ['0.130.0',played,'青岚山、落霞谷各分成四处地方，各有两种妖兽，斩过一处的第二种妖兽才开下一处，首领在最后一处。你到过的地界已经全开。'],
 ['0.126.0',played,'修行时弹出来的奇遇去掉了。其中三件改成奇缘：前辈遗骸（斩妖）、幼兽求救（御兽）、炉中丹方（炼丹），奇缘共七条；每个技艺页右上角有个卷轴，悬停看有没有奇缘、几级开启，到等级后最迟 600 次动作必遇到。'],
