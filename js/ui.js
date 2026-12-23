@@ -87,7 +87,7 @@ fa:()=>{const i=faIdx(),nx=FABODY[i+1];return `<div class="rlm cmp"><div class="
 shen:()=>stgHead('shen'),
 zhen:()=>zhenPanel(),kui:()=>S.bt<3?'<div class="rlm cmp"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。部件（傀儡躯干、关节）在炼器里打造。</p></div></div>':'',
 forge:()=>`<p class="tool">每件法宝的属性和特效都是固定的，品质只影响数值大小。同名法宝可以融进另一件里升品。器室和《天工开物》能提高出炉品质。</p>`,
-alch:()=>`<ul class="tl tool"><li>等级低时可能炸炉${L('shen')>=3?`；神识 ${L('shen')} 级让炸炉率 -${pct(L('shen')*.004)}`:''}</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
+alch:()=>`<ul class="tl tool"><li>同一张丹方炼得越熟，炸炉越少：熟稔每级让炸炉率按比例降 1.5%，30 级降 45%</li><li>等级低时可能炸炉${L('shen')>=3?`；神识 ${L('shen')} 级让炸炉率 -${pct(L('shen')*.004)}`:''}</li><li>炸炉与成丹都会产出药渣（灵田肥料）</li></ul>`};
 const fxChips=o=>{const t=fxText(o);return t?`<span class="fxc">${t.split('，').map(x=>`<span>${x}</span>`).join('')}</span>`:'<span class="tool">无</span>'};
 const KWS=k=>Object.keys(k||{}).map(x=>KWN[x]).join('、');
 const splDmg=x=>{const lv=splLv(x.id),k=(1+lv*.15)*(lv>=9?1.3:1)*rmP(x.k!=='wu',x.k==='wu'?menOf(x):x.el);return Math.round(x.k==='wu'?(spBase(x)+(x.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!x.wq&&!armed()?1.25:1)*(1+L('ti')*.03)*k*wuP()*guMul(x):spBase(x)*(1+L('fa')*.03)*k*(1+(B.spell||0)+gSum('sp')+(x.soul?(B.soul||0):0))*(x.id==='wuxingmie'?wxmMul():1)*(S.spells.includes(x.id)?spReso(x):1))};
