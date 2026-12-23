@@ -387,3 +387,12 @@ body.stcol #stage .qyi{top:3px}
 /* 功法页：已得、未得两段 */
 .gfsec{font-size:17px;margin:18px 0 2px;padding-bottom:5px;border-bottom:1px solid var(--line)}.gfsec[data-gfsec="1"]{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.gfsec small{color:var(--mut);font-weight:400;font-size:12px;margin-left:6px}
 .chsec .gfsec{font-size:14px;margin-top:10px}
+
+/* v0.129 灵力见底：蓝条变暗闪一下；放不出的招原地标「灵力不足」 */
+.bar.mplow>i{filter:brightness(.55) saturate(.7);animation:mplow .45s ease-out 1}
+@keyframes mplow{0%{filter:brightness(2.2)}100%{filter:brightness(.55) saturate(.7)}}
+.skb .cdi.nomp{border-color:#5b666e}
+.skb .cdi.nomp em{color:var(--mut)}
+.skb .cdi.nomp em small{font-size:0;line-height:0}
+.skb .cdi.nomp em small::after{content:'灵力不足';font-size:11px;line-height:1.2;color:#b9c4cc;background:#ffffff1c;border-radius:4px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){.bar.mplow>i{animation:none}}

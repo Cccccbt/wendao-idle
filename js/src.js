@@ -52,7 +52,7 @@ bossDmg:()=>sPct('首领增伤',sRows('bossDmg'),{real:B.bossDmg||0}),
 mobDmg:()=>sPct('斩妖增伤（非首领）',sRows('mobDmg'),{real:B.mobDmg||0}),
 drop:()=>sPct('掉落加成',sRows('drop'),{real:B.drop||0,note:'掉落几率按这个比例放大；妖兽研究另按每种妖兽算。'}),
 mpSave:()=>sPct('灵耗减免',sRows('mpSave'),{cap:.5,real:Math.min(.5,B.mpSave||0)}),
-mprg:()=>({n:'战斗中回灵',v:`${mpRegen(true).toFixed(1)}/秒`,base:[{n:'灵力上限的 0.5%',v:maxMp()*.005}],add:sRows('mpRegen'),real:mpRegen(true)}),
+mprg:()=>({n:'战斗中回灵',v:`${mpRegen(true).toFixed(1)}/秒`,base:[{n:`灵力上限的 ${+(MPB.rg*100).toFixed(1)}%`,v:maxMp()*MPB.rg}],add:sRows('mpRegen'),real:mpRegen(true)}),
 trib:()=>sPct('天劫减伤',sRows('trib'),{cap:.5,real:Math.min(.5,B.trib||0)}),
 life:()=>({n:'寿元',v:`${fmt(lifespan())} 岁`,round:1,real:lifespan(),base:[...sR('境界',REALMS[S.bt].life,REALMS[S.bt].n),...sR('肉身',bodyIdx()*15,`${bodyIdx()} 关，每关 15`),...sR('延寿丹',S.yanshou*10,`${S.yanshou} 颗`)],add:sRows('lifep')}),
 shen:()=>sPt('神识上限',[{n:'本底',v:10},...sLv('shen',1,'每级 1'),...sRealm(S.bt*5),...sRows('shenCap',sn1)],{real:shenCap(),note:`已占用 ${shenUsed()}：战傀与战斗阵。`}),
@@ -130,7 +130,7 @@ drop:'<path d="M5.5 4.5h5C13 6.5 14 9 14 11c0 2-1.5 3.2-6 3.2S2 13 2 11c0-2 1-4.
 shen:'<path d="M1 8s2.7-4.7 7-4.7S15 8 15 8s-2.7 4.7-7 4.7S1 8 1 8z" fill="#e8dcff"/><circle cx="8" cy="8" r="2.9" fill="#8a5ad8"/><circle cx="8" cy="8" r="1.2" fill="#1a1030"/>',
 trib:'<path d="M9.5 1L3 9h4l-1 6 6.5-8.5h-4z" fill="#b78aff"/>'};
 const asi=k=>`<svg viewBox="0 0 16 16" class="msi asi" aria-hidden="true">${(ASI[k]||ASI.dmg)}</svg>`;
-SX.flow=()=>{const b=mpBudget();return {n:'灵力运转',v:b.ls.length?`${b.net>=0?'+':''}${b.net.toFixed(1)}/秒`:'不耗灵',base:[{n:'战斗中回灵',v:b.rg,s:'灵力上限的 0.5%，再乘回灵加成'},...b.ls.map(([n,c,v])=>({n,v:-v,s:`每次 ${Math.round(c)}`}))],bn:'每秒进出',real:b.net,note:!b.ls.length?'没装耗灵法术。':b.net>=0?'回灵跟得上法术消耗。':`满灵约 ${Math.round(b.first)} 秒后聚气，之后聚气占 ${pct(b.share)}。`}};
+SX.flow=()=>{const b=mpBudget();return {n:'灵力运转',v:b.ls.length?`${b.net>=0?'+':''}${b.net.toFixed(1)}/秒`:'不耗灵',base:[{n:'战斗中回灵',v:b.rg,s:`灵力上限的 ${+(MPB.rg*100).toFixed(1)}%，再乘回灵加成`},...b.ls.map(([n,c,v])=>({n,v:-v,s:`每次 ${Math.round(c)}`}))],bn:'每秒进出',real:b.net,note:!b.ls.length?'没装耗灵法术。':b.net>=0?'回灵跟得上法术消耗。':`灵力见底后，约放得出 ${mpCheng(b.out)}，其余由基础战法顶上。${b.f?`带${ITEMS[b.f].n}约 ${mpCheng(b.outP)}。`:''}`}};
 /* 根底：直接属性，常驻展开；每格一个图标，悬停看来源 */
 function statsPanel(){const T=(k,ic,n,v,z)=>`<div class="gdt${z?' z':''}" data-tipk="st:${k}">${ic}<span>${n}</span><b>${v}</b></div>`,A=(k,n)=>{const o=SX[k]();return T(k,asi(k),n||o.n,o.v,o.sumOnly&&!sSum(o.add))};
  const els=ELS.map(e=>T('el:'+e,elDot(e),`${e}系伤害`,sp1(B['el_'+e]||0),!B['el_'+e])),men=MENS.map(m=>T('men:'+m,mvi({拳:'fist',掌:'palm',腿:'kick',剑:'sword'}[m],SIGN[m][1]),`${m}门伤害`,sp1((B['men_'+m]||0)+(B.wuElDmg||0)),!B['men_'+m]&&!B.wuElDmg)),
