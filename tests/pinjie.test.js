@@ -40,7 +40,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  /* 各场景：有角色的都带灵光，关掉后全没有 */
  await pg.evaluate(()=>{S.jie[4]=2});
  const scenes=()=>pg.evaluate(async()=>{const r={},w=()=>new Promise(f=>setTimeout(f,120));S.hp=maxHp();
-  for(const [v,a] of [['cult','x1'],['ti','t1'],['ti','tx0'],['herb'],['wood'],['mine'],['forge'],['fa','fa1'],['zhen'],['yushou'],['dong'],['dg'],['combat']]){stop();if(ACT[v]){const id=a||ACT[v].find(x=>!x.self||1).id;S.act={id,sk:v,t:0,dur:9e9}}S.view=v;stKey='';stageSync();r[v+(a||'')]=document.querySelectorAll('#stage .jgl').length;await w()}S.act=null;return r});
+  for(const [v,a] of [['cult','x1'],['ti','t1'],['ti','t2'],['herb'],['wood'],['mine'],['forge'],['fa','fa1'],['zhen'],['yushou'],['dong'],['dg'],['combat']]){stop();if(ACT[v]){const id=a||ACT[v].find(x=>!x.self||1).id;S.act={id,sk:v,t:0,dur:9e9}}S.view=v;stKey='';stageSync();r[v+(a||'')]=document.querySelectorAll('#stage .jgl').length;await w()}S.act=null;return r});
  let s=await scenes();ck(nm+' 各场景有灵光',Object.values(s).every(x=>x===1),s);
  await pg.evaluate(()=>{S.act=null;S.view='combat';fight(MAPS[0].mons[0]);force=dirty=true});await pg.waitForTimeout(700);ck(nm+' 战斗中有灵光',(await look()).ring===1,await look());await shot('斩妖-第三档');
  await pg.evaluate(()=>{stop();S.view='opt';force=dirty=true});await pg.waitForTimeout(400);await quiet();await pg.locator('[data-glow]').click();await pg.waitForTimeout(300);
