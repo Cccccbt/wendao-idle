@@ -3,7 +3,7 @@
    每条：k 键、i 图标、n 名称、v 标签上的数、bar [现在, 最多]、left 还剩几秒（没有则写 keep 说明怎么消失）、
    rows [名, 值] 效果数字、d 一句规则、hint 只在汇总里列出的（不占标签位）、from 固定来源、good 对你有利。
    来源由 core.js 的 fxQ / fxBy 在出招前后比对层数记下，只留在内存里。 */
-Object.assign(STI,{mpb:['ball','#7fb8f0'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
+Object.assign(STI,{mpb:['ball','#7fb8f0'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
 const fxIc=k=>{const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
 const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(2)} 秒`;
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
@@ -23,6 +23,7 @@ if(C.chill){const c=C.frN?5:WUK.chill0;add({k:'chill',n:'寒气',v:C.chill,bar:[
 if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:C.sui?'这次冰封已经碎过冰':`下一次水系法术打中会碎冰，伤害 ×${WUK.sui.toFixed(2)}`});
 if(C.stun>0)add({k:'stun',n:'震魂',left:C.stun,rows:[['出手','停住']]});
 if(C.thaw>0)add({k:'thaw',n:'解冻迟缓',left:C.thaw,from:'水系五件共鸣',rows:[['出手变慢','40%']]});
+if(C.dust)add({k:'dust',n:'迷粉',v:pct(C.dust),bar:[1,1],keep:'打中你就散',rows:[['它下一次打中你','伤害 -'+pct(C.dust)]]});
 if(C.weak)add({k:'weak',n:'噬元',v:pct(C.weak),bar:[C.weak,BSK.tianmo.max],keep:wx,rows:[['它的攻击','-'+pct(C.weak)]]});
 if(C.ccImm>0&&C.frozen<=0&&C.stun<=0)add({k:'imm',n:'抗控',left:C.ccImm,bad:1,from:'上一次被控住',rows:[['冰封、震魂','无效']]});
 if(C.downImm>0&&!(C.down>0))add({k:'dimm',i:'imm',n:'倒地抗性',left:C.downImm,bad:1,from:'上一次倒地',rows:[['倒地','无效']],d:'失衡照样叠，抗性过了再踢倒'});

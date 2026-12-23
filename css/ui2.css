@@ -425,3 +425,7 @@ body.stcol #stage .qyi{top:3px}
 .znw svg{width:52px;height:52px;filter:brightness(0) invert(1) opacity(.2)}.znw small{grid-column:1/-1;color:var(--mut);font-size:12px;text-align:center}
 @media(max-width:1100px){.zns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.zns{grid-template-columns:1fr}.znh{height:64px}}
+/* 口粮：右栏「同时在做」帮手下面一行 */
+#rdo .dl>div.klr small{flex:none}
+#rdo .dl .klp{width:52px}#rdo .dl .klp b{background:var(--gold,#f2b632)}
+.pk-o.klph{display:none}.pk-o.avcap.on{color:var(--mut)}

@@ -15,7 +15,7 @@ const useOnly=d=>/^[^，。；：]*(材料|核心部件)$/.test(d||'');
 function itemFx(o){const it=ITEMS[o],r=[];if(it.heal)r.push(`回复气血 ${it.heal}`);if(it.mp)r.push(`战斗中回复灵力 ${it.mp}`);if(it.pw)r.push(`${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`);if(it.zb)r.push(fxText(it.zb));if(BTPILL.includes(o))r.push('渡劫时自动服用，雷伤 -15%');
 if(!r.length&&it.d&&!useOnly(it.d)&&!consOf(o).some(a=>['cult','ti','fa','shen'].includes(a.sk)))r.push(it.d);return r.join(' · ')}
 function actFx(a,o){if(a.gear){const G=GEAR[a.gear];return `${GSLOTN[G.slot]} · ${gStatTxt({b:a.gear,q:0,af:[]})}${G.fx?` · <b class="arch">特效</b> ${fxText(G.fx)}`:''}${GEAR[a.gear].rw===2?' · 万剑归宗：每 2 秒，得到过的每种飞剑化作剑影追击（随境界解封）；人道之力：按见闻录人界总收集加伤害，最多 +30%':''}`}if(a.tool)return `${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`;if(o&&a.sk!=='cult'&&!['herb','wood','mine'].includes(a.sk))return itemFx(o);return ''}
-const upMats=['mofengsha','xingshamoshi'];
+const upMats=['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi'];
 function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao)return '至宝';if(a.stg)return '关隘';
 if(['cult','ti','fa','shen'].includes(k)){if(!ins.length)return '徒手';if(ins.some(i=>/^yy\d/.test(i)))return '妖元丹';if(ins.some(i=>/^yd\d/.test(i)))return '妖丹';const ic=(ITEMS[ins[0]]||{}).ic;if(ic==='incense')return '燃香';if(ic==='fu')return '用符';if(ACT.forge.some(x=>x.out&&x.out[ins[0]]))return '器具';if(ins.some(i=>ACT.alch.some(x=>x.out&&x.out[i])))return '服丹';return '天材地宝'}
 if(['herb','wood','mine'].includes(k))return '';
@@ -183,7 +183,7 @@ body=`<p class="sk2">出战灵兽 ${fb}/${fightBeastCap()}</p><div class="chips"
 <p class="sk2">随行战傀</p><div class="chips">${wars.map(p=>`<button class="chip ${p.fight?'on':''}" data-pupfight="${p.u}"><span class="ci">${icon('puppet','#d9b34a')}</span>${pupName(p)}</button>`).join('')||'<span class="si">元婴后可在傀儡术造战傀</span>'}</div>`}
 else if(tab==='zc'){const pans=Object.keys(ITEMS).filter(k=>ITEMS[k].zl&&ITEMS[k].zl!=='life'&&has(k));
 body=(S.zc.map(z=>row(`<span class="ci">${icon('pan',ITEMS[z.id].c)}</span>`+ITEMS[z.id].n,`<span class="sv">余 ${z.ch} 次</span>`,'每斩一妖耗 1 次')).join('')||row('战阵','<span class="sv">未布</span>','占 5 神识'))+`<p class="sk2">可布阵盘</p><div class="chips">${pans.map(k=>`<button class="chip" data-zhen="${k}"><span class="ci">${icon('pan',ITEMS[k].c)}</span>布 ${ITEMS[k].n} ×${S.bank[k]}</button>`).join('')||'<span class="si">没有战斗阵盘，去阵法里炼制</span>'}</div>`}
-else{body=row('自动撤离',sel('id="retreat"','不撤离',[[.1,'气血 <10%'],[.2,'气血 <20%'],[.3,'气血 <30%'],[.5,'气血 <50%']],+S.retreat||''))+row('收服',`<button class="chip ${S.tame?'on':''}" data-tame="1">${S.tame?'开':'关'}</button>`,`御兽符 ${fmt(tameN())} · 击败能收服的妖兽时有几率收服，炼气境用一阶，往上用二阶`)}
+else{body=row('自动撤离',sel('id="retreat"','不撤离',[[.1,'气血 <10%'],[.2,'气血 <20%'],[.3,'气血 <30%'],[.5,'气血 <50%']],+S.retreat||''))+row('收服',`<button class="chip ${S.tame?'on':''}" data-tame="1">${S.tame?'开':'关'}</button>`,`御兽符 ${fmt(tameN())} · 击败能收服的妖兽时有几率收服，炼气境用一阶，筑基二阶，金丹三阶，元婴往上四阶`)}
 return `<div class="cfg bc"><div class="cfgh"><b>招式配置</b><span>${stv('shen',`神识 ${shenUsed()}/${shenCap()}`)}</span></div>
 <div class="psets">${S.presets.map((P,i)=>P?`<span class="pset"><button class="chip on" data-pload="${i}">${P.n}</button><button class="chip ic" data-pmenu="${i}" aria-label="方案选项">⋯</button></span>`:`<button class="chip dash" data-psave="${i}">＋存方案${i+1}</button>`).join('')}</div>
 <div class="tabs" role="tablist">${CFGT.map(([k,n])=>`<button role="tab" class="${tab===k?'on':''}" data-ctab="${k}">${n}</button>`).join('')}</div>
@@ -208,7 +208,7 @@ const c=CROPS[p.seed],f=clamp(p.t/c.t,0,1);return `<div class="fig plt"><div cla
 
 /* ---------- 御兽 ---------- */
 function vBeast(){
-return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/${beastCap()} · 出战 ${S.beasts.filter(b=>b.role==='fight').length}/${fightBeastCap()}</span><span class="tool">斩妖时开启「收服」并带御兽符，击败能收服的妖兽时有几率收服：炼气境用一阶御兽符，往上用二阶。</span></div>
+return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/${beastCap()} · 出战 ${S.beasts.filter(b=>b.role==='fight').length}/${fightBeastCap()}</span><span class="tool">斩妖时开启「收服」并带御兽符，击败能收服的妖兽时有几率收服：炼气境用一阶御兽符，筑基二阶，金丹三阶，元婴往上四阶。</span></div>
 <div class="grid">${ACT.yushou.map(actCard).join('')}</div>
 <div class="ctrl"><button class="btn gold" data-bypall="1" ${S.beasts.some(b=>(b.byp||0)>=1)?'':'disabled'}>全部收取副产物</button><span class="tool">每种灵兽养着就按小时产出一种副产物，出战与否都产，离线也产，每只最多攒 24 小时。</span></div>
 <div class="shop bsg">${S.beasts.map(bstCard).join('')||'<p class="empty">还没有灵兽。</p>'}</div>`}
@@ -216,7 +216,7 @@ return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/
 const BTIER=[['凡兽','#9fb0a8'],['灵兽','#7fd0b8'],['妖兽','#8fb8ff'],['圣兽','#c890ff'],['神兽','#f2b632']];
 const BROLE={idle:['休息','wheel|#8fb8a8'],fight:['出战','sword|#7fd0b8'],mount:['坐骑','step|#e8c56a'],guard:['守山','house|#8fb8ff']};
 /* 筑基起喂养换成本段的玉露米、灵兽丹；手里只剩旧的就还喂旧的 */
-const feedOf=(lo,hi)=>S.bt>=1&&(has(hi)||!has(lo))?hi:lo;
+const feedOf=(...l)=>{const m=l.slice(0,Math.max(1,S.bt+1));return [...m].reverse().find(k=>has(k))||m[m.length-1]};
 function bstCard(b){const m=MONM[b.sp],inj=b.inj>S.time,cap=bLvCap(b),top=b.tier>=4,full=b.lv>=cap,[tn,tc]=BTIER[b.tier],by=BYP[b.sp],bi=by&&ITEMS[by[0]];
 const roles=['idle','fight','mount',...(hasTown()?['guard']:[])],mx=by?bypRate(b)*BYPCAP:0,bk=Math.floor(b.byp||0);
 const need=evoNeed(b),ok=full&&!top&&has('shoudan',need),nx=BTIER[Math.min(4,b.tier+1)];
@@ -226,7 +226,7 @@ return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span c
 <div class="bsp" title="${by?`副产物「${bi.n}」：满级满契约每小时 ${n2(by[1])} 个（值亲自斩这种妖兽每小时副产物的四分之一）；灵兽等级与契约阶段各占一半，一级未结契是满值的一成；最多攒 24 小时`:'没有副产物'}">${by?`${icon(bi.ic,bi.c)}<span>${bi.n}<small>${bypRate(b).toFixed(2)}/时</small></span><b>${fmt(bk)}</b><i class="hpl g"><u style="width:${mx?clamp(bk/mx,0,1)*100:0}%"></u></i>`:'<span>无副产物</span>'}</div>
 <div class="bsk">${bkList(b).map(x=>`<span data-tipk="bkw:${b.u}:${x.k}">${x.ic}${x.n}</span>`).join('')}</div>
 <select data-brole="${b.u}" aria-label="职责">${roles.map(v=>`<option value="${v}" data-ic="${BROLE[v][1]}" ${b.role===v?'selected':''}>${BROLE[v][0]}</option>`).join('')}</select>
-<div class="bsf">${[feedOf('linggu','yulumi'),'yaorou',feedOf('shoudan','lingshoudan')].map(f=>`<button class="btn" data-feed="${b.u}:${f}" data-tipk="item:${f}" aria-label="喂${ITEMS[f].n}" ${has(f)?'':'disabled'}>${icon(ITEMS[f].ic,ITEMS[f].c)}<span>喂${ITEMS[f].n}</span></button>`).join('')}</div>
+<div class="bsf">${[feedOf('linggu','yulumi','chidao','yusuimi'),'yaorou',feedOf('shoudan','lingshoudan','yulingdan','huaxingdan')].map(f=>`<button class="btn" data-feed="${b.u}:${f}" data-tipk="item:${f}" aria-label="喂${ITEMS[f].n}" ${has(f)?'':'disabled'}>${icon(ITEMS[f].ic,ITEMS[f].c)}<span>喂${ITEMS[f].n}</span></button>`).join('')}</div>
 <div class="bse">${top?`<span class="done">${icon('paw',tc)}已至神兽</span>`:`<button class="btn${ok?' gold':''}" data-bevo="${b.u}" data-tipk="bst:${b.u}" aria-label="进化为${nx[0]}" ${ok?'':'disabled'}><span class="nx">${bSprite(b.sp,b.tier+1)}</span><span>进化</span><span class="cost${has('shoudan',need)?'':' bad'}">${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)}${need}</span></button>`}</div></div>`}
 /* v0.113 每路唯一招牌，一句话说明（数字取自 WUK，调数后自动跟着变） */
 const SIGN={火:['灼烧','#ff7a4a'],水:['冰封','#8fd3ff'],木:['中毒','#7fd46a'],土:['护盾','#d9b07a'],金:['连击','#f2d36b'],拳:['崩解','#e8b06a'],掌:['破甲','#e89a7a'],腿:['倒地','#e8c56a'],剑:['剑意斩','#cfe8ff']};
@@ -612,7 +612,7 @@ ${m.town?`<p>回家：你的宗门「${m.town.name}」仍在，转世后你将�
 /* ---------- 行囊 ---------- */
 const BCATS=['灵草','灵木','矿石','炼材','妖材','丹药','符箓','阵盘','秘籍','珍宝','灵田'];let ICAT=null,bankF='all';
 function itemCat(id){if(!ICAT){ICAT={};const P={};for(const k in ACT)ACT[k].forEach(a=>Object.keys(a.out||{}).forEach(o=>{if(!P[o])P[o]=k}));const D=new Set();MON.forEach(m=>(m.drops||[]).forEach(d=>D.add(d[0])));
-for(const i in ITEMS){const it=ITEMS[i],p=P[i];let c;if(i.startsWith('mj_'))c='秘籍';else if(it.zbao||it.zzk)c='珍宝';else if(it.seed||i==='lingu'||i==='yaozha'||it.n==='灵谷'||it.n==='药渣')c='灵田';else if(it.use&&['xiling','jingpo','mutate','yanshou','lingmai'].includes(it.use))c='珍宝';else if(i==='lingjing'||i==='leijing')c='珍宝';else if(it.ic==='pill'&&!p)c='丹药';else if(it.ic==='fu'&&!p)c='符箓';else if(p==='herb'||['jingxinlan','youtan','yulumi'].includes(i))c='灵草';else if(p==='wood')c='灵木';else if(p==='mine')c='矿石';else if(p==='alch')c='丹药';else if(p==='forge')c='炼材';
+for(const i in ITEMS){const it=ITEMS[i],p=P[i];let c;if(i.startsWith('mj_'))c='秘籍';else if(it.zbao||it.zzk)c='珍宝';else if(it.seed||i==='lingu'||i==='yaozha'||it.n==='灵谷'||it.n==='药渣')c='灵田';else if(it.use&&['xiling','jingpo','mutate','yanshou','lingmai'].includes(it.use))c='珍宝';else if(i==='lingjing'||i==='leijing')c='珍宝';else if(it.ic==='pill'&&!p)c='丹药';else if(it.ic==='fu'&&!p)c='符箓';else if(p==='herb'||['jingxinlan','youtan','yulumi','ningxiang','chidao','longxian','xueputi','qicai','chenhunlan','yusuimi','tianxin','wannian','youming'].includes(i))c='灵草';else if(p==='wood')c='灵木';else if(p==='mine')c='矿石';else if(p==='alch')c='丹药';else if(p==='forge')c='炼材';
 else if(p==='fu')c=(it.fk||it.use||!consOf(i).some(a=>a.sk==='fu'))?'符箓':'炼材';else if(p==='zhen')c=it.zl||!consOf(i).some(a=>a.sk==='zhen')?'阵盘':'炼材';else if(D.has(i))c='妖材';else c='珍宝';ICAT[i]=c}}return ICAT[id]||'珍宝'}
 function vBank(){const ks=Object.keys(ITEMS).filter(k=>S.bank[k]);if(sel&&!S.bank[sel])sel=null;const it=sel&&ITEMS[sel];
 return `<div class="sh"><span class="big">${icon('bag','#2f8f7a')}</span><div><h2>储物袋</h2><p>${ks.length} 种物品 · 共值 ${fmt(ks.reduce((s,k)=>s+ITEMS[k].v*S.bank[k],0))} 灵石</p></div></div>
@@ -623,7 +623,7 @@ return `<div class="catbar"><button class="zchip ${f==='all'?'on':''}" data-bank
 ${it.use?`<button class="btn gold" data-use="${sel}">使用</button>`:''}${sel.startsWith('mj_')?(()=>{const c=canwu(sel.slice(3));return c?`<button class="btn gold" data-canwu="${sel.slice(3)}" ${c==='ok'?'':'disabled'}>${c==='ok'?'参悟':c}</button>`:''})():''}${it.zl?`<button class="btn gold" data-zhen="${sel}">布阵</button>`:''}${noTrade(sel)?'':`<button class="btn" data-sell="${sel}:1">卖 1</button><button class="btn" data-sell="${sel}:all">全卖（${fmt(it.v*S.bank[sel])}）</button>`}</div>`:'<div class="det dnone"><p>点一件物品，在这里看效果、完整脉络和出售。</p></div>'}</aside></div>`}
 function vGear(){const f=S.gearF||'all';
 const list=S.gear.filter(g=>f==='all'||GEAR[g.b].slot===f).sort((a,b)=>SLOTS.indexOf(GEAR[a.b].slot)-SLOTS.indexOf(GEAR[b.b].slot)||gT(b)-gT(a)||b.q-a.q);
-return `<div class="sh"><span class="big">${icon('gear','#7fd0b8')}</span><div><h2>法宝囊 <span class="tool">${S.gear.length} 件</span></h2><ul class="tl"><li>点人形上的格子换装</li><li><b>升品</b>融一件同名法宝 + 灵晶，必定升一品；没有同名法宝就多耗灵晶</li><li><b>铭刻</b>每件法宝可铭一路，自带的也能改，同一路穿满三件、五件有共鸣</li></ul></div></div>
+return `<div class="sh"><span class="big">${icon('gear','#7fd0b8')}</span><div><h2>法宝囊 <span class="tool">${S.gear.length} 件</span></h2><ul class="tl"><li>点人形上的格子换装</li><li><b>升品</b>融一件同名法宝 + 磨石，必定升一品；没有同名法宝就多耗灵晶</li><li><b>铭刻</b>每件法宝可铭一路，自带的也能改，同一路穿满三件、五件有共鸣</li></ul></div></div>
 <div class="ctrl gsellc"><span>新得法宝自动卖出：<select data-gsellq="1">${[[-1,'不卖'],[1,'凡品'],[2,'良品及以下']].map(([v,n])=>`<option value="${v}" ${(S.meta.gsell==null?-1:S.meta.gsell)===v?'selected':''}>${n}</option>`).join('')}</select><small>妖宝和穿着的永远不卖</small></span><span><button class="btn sm" data-gsellall="1">卖出闲置凡品</button><button class="btn sm" data-gsellall="2">卖出闲置良品及以下</button></span></div>
 <div class="cfg">${dollHtml()}</div>
 <div class="tabs gtabs">${[['all','全部'],...SLOTS.map(sl=>[sl,GSLOTN[sl]])].map(([k,n])=>`<button class="${f===k?'on':''}" data-gearf="${k}">${n}${k==='all'?'':` ${S.gear.filter(g=>GEAR[g.b].slot===k).length||''}`}</button>`).join('')}</div>
@@ -994,7 +994,7 @@ else if(d.spslot!==undefined){const i=+d.spslot;S.spells=S.spells.slice(0,spellS
 else if(d.eqs){const sl=d.eqs;S.eq[sl]=v?+v:null;S.hp=Math.min(S.hp,maxHp());recalc()}
 else if(d.gfs){const[sl,i]=d.gfs.split(':');if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][+i]=v;recalc()}
 else if(d.zyst){S.zyStrat=t.value==='full'?'full':'now';C.zyBurst=false;force=true}else if(d.potout){potC().out=t.value;force=true}else if(d.pot){const p=potC();p[d.pot]=d.pot==="mb"?t.checked:+t.value}else if(d.gsellq){S.meta.gsell=+t.value}else if(d.mk){mkAsk(+d.mk,t.value);render()}else if(d.rwf){rwForm(+d.rwf,t.value);render()}else if(d.warfu){WARFU=t.checked;const v=document.querySelector('[data-wargo]');if(v)warModal(v.dataset.wargo.split(':')[0])}else if(d.dzrole){const x=(S.meta.town.dz||[]).find(q=>q.id===+d.dzrole);if(x)x.role=t.value}else if(d.brole)setRole(+d.brole,v||'idle');else if(d.pjob&&v==='__rep'||d.pwar&&v==='__rep'){const p=S.pups.find(x=>x.u===+(d.pjob||d.pwar));if(p&&has('tieding')){add('tieding',-1);p.dur=100;log(`${pupName(p)}修好了`,'good')}force=true}
-else if(d.pjob)setJob(+d.pjob,v);else if(d.pwar)setPupFight(+d.pwar,v==='1');else if(d.pseed&&v)plant(+d.pseed,v);
+else if(d.pjob)setJob(+d.pjob,v);else if(d.kl){if(v){const [n,id]=v.split(':');klPut(id,+n)}}else if(d.pwar)setPupFight(+d.pwar,v==='1');else if(d.pseed&&v)plant(+d.pseed,v);
 else return;dirty=force=true;save()});
 const ROOTODDS=()=>{return `<details class="dhint"><summary>几率</summary><div class="oddg">${[['天灵根','5%'],['双灵根','15%'],['三灵根','40%'],['四灵根','30%'],['五行伪灵根','10%'],['每系变异','3%'],['混沌灵根','0.50%']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}</div></details>`};
 const BODYODDS=()=>`<details class="dhint"><summary>几率</summary><div class="oddg"><span>通一门</span><b>50%</b><span>通两门</span><b>35%</b><span>通三门</span><b>15%</b></div><p class="tool">四门：拳、掌、腿、剑，哪几门随机。特殊体质不再天生，要靠后天培养。</p></details>`;
@@ -1105,7 +1105,7 @@ else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else row
 /* 同一种帮手排在一起：分身、化身、劳作傀、工匠傀、战傀、弟子 */
 const KO={yy:0,avatar:1,labor:2,dan:3,qi:3.5,craft:3.8,war:4,hufa:4.5,dz:5};let lastK=null;[...S.pups].sort((a,b)=>(KO[a.kind]??9)-(KO[b.kind]??9)||(b.tier||0)-(a.tier||0)||a.u-b.u).forEach(p=>{const r=pupDoing(p);if(r){r[5]=p;r[6]=p.kind!==lastK;lastK=p.kind;rows.push(r)}});
 /* v0.106：帮手差遣都在这里（每行末尾的下拉）；进度条逐帧由 smoothBars 推进，HTML 不变就不重画，免得打断下拉 */
-const html=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id,p,g1])=>`<div class="${id?'idle':''}${p?' rdh':''}${g1?' rdg':''}">${i}<span ${p?`data-tipk="pup:${p.u}"`:''}>${t}</span><small>${w}</small>${pr!=null&&p?`<i class="rdp"><b id="rdp${p.u}" style="width:0%"></b></i>`:''}${p?pupMenu(p):''}</div>`).join('')}</div>`;
+const html=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id,p,g1])=>`<div class="${id?'idle':''}${p?' rdh':''}${g1?' rdg':''}">${i}<span ${p?`data-tipk="pup:${p.u}"`:''}>${t}</span><small>${w}</small>${pr!=null&&p?`<i class="rdp"><b id="rdp${p.u}" style="width:0%"></b></i>`:''}${p?pupMenu(p):''}</div>`).join('')}${klRow()}</div>`;
 if(html!==RDOH){RDOH=html;setH($('#rdo'),html)}}
 /* 右栏 · 奇缘提示 */
 {const L2=QYC.filter(q=>S.qy&&S.qy[q.id]&&!S.qy[q.id].done);setH($('#rqy'),L2.length?`<button class="qyl" data-qyt="1">${icon('slip','#c890ff')}<span>奇缘 · ${L2.length} 件进行中 ${QYOPEN?'▴':'▾'}</span></button>${QYOPEN?qyPanel():''}`:'')}
