@@ -5,13 +5,13 @@
    来源由 core.js 的 fxQ / fxBy 在出招前后比对层数记下，只留在内存里。 */
 Object.assign(STI,{mpb:['ball','#7fb8f0'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
 const fxIc=k=>{const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
-const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(1)} 秒`;
+const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(2)} 秒`;
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
 const fxFight=()=>!!(S.act&&S.act.sk==='combat'&&C.mon);
 
 function fxMon(){const m=C.mon,W=C.ws||{},o=[],M=BOSSM[m.id]||{},b=C.bm||{},base=meleeMax(),wx='不会自己消退，打倒它为止';
 const add=x=>o.push(x),n=v=>fmt(Math.round(v));
-if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,5],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 5 层踢倒 ${+(wk('down')*(m.boss?WUK.ccBoss:1)).toFixed(1)} 秒`});
+if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,5],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 5 层踢倒 ${n2(wk('down')*(m.boss?WUK.ccBoss:1))} 秒`});
 if(W.拳){const mx=C.bjN?5:WUK.beng0;add({k:'zhen',n:'震伤',v:W.拳,bar:[W.拳,mx],keep:wx,rows:[['受武技伤害','+'+pct(wk('zhen')*W.拳)]],d:`满 ${mx} 层崩解，补一击当次伤害的 ${pct((wk('beng')+(B.bengUp||0))*(1+mkv('拳','cap')))}`})}
 if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,5+(B.pojiaCap||0)+mkv('掌','cap')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});
 if(W.剑)add({k:'jianhen',n:'剑痕',v:W.剑,bar:[W.剑,5+(B.jhCap||0)],keep:'斩出剑意斩时消耗',rows:[['下一次剑意斩','+'+pct(wk('jianhen')*W.剑)]]});
@@ -20,7 +20,7 @@ if(C.burn){const c=5+(B.burnCap||0),q=1+mkv('火','cap');add({k:'burn',n:'灼烧
 if(C.poison)add({k:'poison',n:'中毒',v:C.poison,bar:[C.poison,WUK.poisCap+(B.poisonCap||0)+mkv('木','cap')],keep:wx,rows:[['每秒毒伤',n(base*.09*C.poison*wk('poisK')*rmP(true,'木'))],['受木法伤害','+'+pct(wk('dushi')*C.poison)]],d:M.shell?'5 层以上时，它缩进玄甲回血减半':''});
 if(C.shock)add({k:'shock',n:'感电',v:C.shock,bar:[C.shock,5+(B.shockCap||0)],keep:wx,rows:[['你的暴击几率','+'+pct(.04*C.shock)]]});
 if(C.chill){const c=C.frN?5:WUK.chill0;add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,5),5],keep:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
-if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:C.sui?'这次冰封已经碎过冰':`下一次水系法术打中会碎冰，伤害 ×${WUK.sui}`});
+if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:C.sui?'这次冰封已经碎过冰':`下一次水系法术打中会碎冰，伤害 ×${WUK.sui.toFixed(2)}`});
 if(C.stun>0)add({k:'stun',n:'震魂',left:C.stun,rows:[['出手','停住']]});
 if(C.thaw>0)add({k:'thaw',n:'解冻迟缓',left:C.thaw,from:'水系五件共鸣',rows:[['出手变慢','40%']]});
 if(C.weak)add({k:'weak',n:'噬元',v:pct(C.weak),bar:[C.weak,BSK.tianmo.max],keep:wx,rows:[['它的攻击','-'+pct(C.weak)]]});
@@ -33,7 +33,7 @@ if(b.cast)add({k:'cast',n:'蓄力 · '+M.cn,left:M.cast-b.cast.t,dur:M.cast,bad:
 if(M.enrage&&C.mhp/m.hp<=M.enrage)add({k:'rage',n:'狂暴',bad:1,keep:'直到打倒',from:`气血低于 ${pct(M.enrage)}`,rows:[['出手','快 30%'],['单次伤害','不再受六成上限']]});
 if(b.ph>1&&M.p2)add({k:'phase',i:'rage',n:b.ph>=3?'天魔解体':'魔影',bad:1,keep:'直到打倒',from:`气血低于 ${pct(b.ph>=3?M.p3:M.p2)}`,rows:[['魔影助战','每 6 秒打你半击'],...(b.ph>=3?[['天魔焰',`每 ${M.every} 秒蓄力一次`]]:[])]});
 const Y=C.yw,y=ywCur();if(Y&&y){const K=y.mech,t=C.ft||0;
-if(Y.sh>0)add({k:'ysh',i:'sh',n:'水盾',v:n(Y.sh),bad:1,keep:'打破为止',from:y.n,rows:[['还能挡',n(Y.sh)],...(K.shAtk?[['有盾时它的攻击','+'+pct(K.shAtk)]]:[])],d:`攻击符打盾 ×${K.fuK}`});
+if(Y.sh>0)add({k:'ysh',i:'sh',n:'水盾',v:n(Y.sh),bad:1,keep:'打破为止',from:y.n,rows:[['还能挡',n(Y.sh)],...(K.shAtk?[['有盾时它的攻击','+'+pct(K.shAtk)]]:[])],d:`攻击符打盾 ×${n2(K.fuK)}`});
 if(Y.hun.length)add({k:'yhun',i:'stun',n:'分魂',v:Y.hun.length,bad:1,keep:'打散为止',from:y.n,rows:[['本体受伤','-'+pct(K.hunCut)]],d:'灵兽、战傀每打一下散掉一个'});
 if(K.dual&&ywDualOn())add({k:'ydual',i:'chain',n:'法武交加',keep:'法术状态与武技状态同在时',from:'你的法术和武技',rows:[['受到伤害','+'+pct(K.dual)]]});
 if(K.jsMax)add({k:'yjs',i:'chain',n:'剑势',v:Y.js||0,bar:[Y.js||0,K.jsMax],bad:1,keep:'下一剑斩出时清空',from:y.n+'打中你',rows:[['满层后下一剑','×'+K.jsMul]]});
@@ -50,7 +50,7 @@ if(C.zy>=zyMax())add({k:'zy',n:'战意满',keep:'放出一招武技为止',from:
 if(armed())add({k:'jy',n:'剑意',v:Math.min(20,Math.floor(C.jy||0))+'/20',bar:[Math.min(20,C.jy||0),20],keep:'攒着不散，满了自动斩出',from:'持剑打中妖兽',d:'满 20 自动斩出剑意斩'});
 if(C.sh>0){const s=fxSrc('p','sh'),rf=C.tuLast&&wk('tuRf');add({k:'sh',n:'护盾',v:n(C.sh),bar:[C.sh,Math.max(C.sh,s.d||0,mx*wk('shMax'))],keep:'挡完为止',rows:[['还能挡',n(C.sh)],['合气血上限',pct(C.sh/mx)],...(rf?[['挡下时反震',n(C.tuLast*wk('tuRf'))]]:[])]})}
 if(C.dodgeT>0)add({k:'step',n:'身法',left:C.dodgeT,rows:[['妖兽打中你的几率','只剩 35%']]});
-if(C.mpb>0){const it=ITEMS[S.mpFood];add({k:'mpb',n:'化丹',left:C.mpb,dur:Math.max(MPB.dur,C.mpb),from:it?it.n:'回灵丹',rows:[['每秒多回灵力',mpPillRate().toFixed(1)]]})}
+if(C.mpb>0){const it=ITEMS[S.mpFood];add({k:'mpb',n:'化丹',left:C.mpb,dur:Math.max(MPB.dur,C.mpb),from:it?it.n:'回灵丹',rows:[['每秒多回灵力',mpPillRate().toFixed(2)]]})}
 if(C.pburn>0)add({k:'pburn',i:'burn',n:'灼身',v:C.pburn+'秒',left:C.pburn,dur:3,bad:1,from:m.n,rows:[['每秒烧掉你',n(m.atk*.4*(1-redT()))]]});
 if(C.pfz>0){const k=m.kw||{};add({k:'pfz',i:k.freeze?'frozen':'stun',n:k.freeze?'被冰封':'被震魂',left:C.pfz,dur:1,bad:1,from:m.n,rows:[['战法和招式','停住']],d:'灵兽和战傀照常出手'})}
 const Y=C.yw,y=ywCur();if(Y&&y){const K=y.mech;
@@ -61,7 +61,7 @@ if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);if(d)for(const a of d.afx)add
 return o}
 STI.blood=['blood','#e2483a'];
 const fxList=sd=>fxFight()?(sd==='p'?fxMe():fxMon()).map(x=>{const s=fxSrc(sd,x.k);return {i:x.k,...x,dur:x.dur||Math.max(s.d||0,x.left||0),from:s.n?s.n.join('、'):x.from}}):[];
-const fxVal=x=>x.v!=null?x.v:x.left!=null?(x.left>=60?Math.ceil(x.left/60)+'分':(x.left>=10?Math.ceil(x.left):x.left.toFixed(1))+'秒'):'';
+const fxVal=x=>x.v!=null?x.v:x.left!=null?(x.left>=60?Math.ceil(x.left/60)+'分':x.left.toFixed(2)+'秒'):'';
 const fxBar=x=>{const b=x.left!=null?[x.left,x.dur]:x.bar;if(!b||!b[1])return '';const c=(STI[x.i]||STI.tx)[1],p=clamp(b[0]/b[1]*100,0,100);
  return x.left==null&&b[1]<=12&&Number.isInteger(b[1])?`<span class="fxp">${Array.from({length:b[1]},(_,i)=>`<i style="${i<b[0]?`background:${c}`:''}"></i>`).join('')}</span>`:`<span class="fxb"><i style="width:${p.toFixed(1)}%;background:${c}"></i></span>`};
 

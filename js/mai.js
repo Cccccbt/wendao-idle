@@ -36,7 +36,7 @@ function maiBuild(){
  MON.forEach(m=>{const M=maiN('m:'+m.id,{k:'m',x:m.id});
   (m.drops||[]).forEach(d=>maiE(M.id,mI(d[0]),d[2]||1,d[1]));
   [SPMAT[m.id],KEYDROP[m.id],PUDROP[m.id],DFDROP[m.id]].forEach(x=>{if(x)maiE(M.id,mI(x[0]),1)});
-  /* 筑基起斩妖直接长修为和神识 */if(MONT[m.id]!=null)maiE(M.id,mFx('kx:'+m.id,{sys:'cult',lab:()=>S.bt<1?'修为、神识（筑基起）':`${killXpS(m)?fmt(Math.round(killXpS(m)))+' 修为':'修为已圆满'} · ${fmt(Math.round(killShS(m)))} 神识`}));
+  /* 筑基起斩妖直接长修为和神识 */if(MONT[m.id]!=null)maiE(M.id,mFx('kx:'+m.id,{sys:'cult',lab:()=>S.bt<1?'修为、神识（筑基起）':`${killXpS(m)?n2(killXpS(m))+' 修为':'修为已圆满'} · ${n2(killShS(m))} 神识`}));
   if(BOSSJP[m.id])maiE(M.id,mI(BOSSJP[m.id]),1);
   if(m.gd)maiE(M.id,mG(m.gd[0]),1);
   /* 灵兽副产物：养着这种灵兽就按小时产 */
@@ -72,7 +72,7 @@ function maiBuild(){
   P('mut','灵根圆满',Object.values(SUIOF).map(j=>[j,1]),'本系招牌加强一档');P('tz','根骨圆满',MENS.map(m=>['by_'+TZREQ[GYTZ[m]][1],GROW.tzBy]).filter(x=>ITEMS[x[0]]),'本门招牌加强一档');
   P('hd','混沌灵根',[[GROW.hd.m,GROW.hd.n]]);P('dt','先天道体',[[GROW.dt.m,GROW.dt.n],[GROW.dt.by,GROW.dt.byn]])}
  /* 9. 祭炼、渡劫、洞府与宗门建造、对症、至宝 */
- {const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.5%'}),0);
+ {const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.50%'}),0);
  {const mkn=mSys('mk',{sys:'gear',n:'铭刻法宝',ic:['gear','#f2d36b']});MKMAT.flat().forEach(i=>maiE(mI(i),mkn,1));maiE(mkn,mFx('mk',{sys:'gear',lab:()=>'铭一路：本路加成，三件、五件共鸣'}),0)}
   const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
   const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});
@@ -149,7 +149,7 @@ function maiIc(id){const N=MAI.n[id];
   case 'e':return icon('lotus',maiCol(N.sys));default:return N.ic?icon(N.ic[0],N.ic[1]):icon('slip','#888')}}
 function maiNum(id){const N=MAI.n[id];
  switch(N.k){case 'i':return `持有 ${fmt(S.bank[N.x]||0)}`;case 'g':{const n=S.gear.filter(g=>g.b===N.x).length;return n?`已有 ${n} 件`:''}
-  case 'a':{const a=ALLACT[N.x];return `${SK[a.sk].n} ${a.lv} 级 · ${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(1)+' 秒'}`}
+  case 'a':{const a=ALLACT[N.x];return `${SK[a.sk].n} ${a.lv} 级 · ${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'}`}
   case 'm':case 'y':return `已斩 ${fmt(S.kills[N.x]||0)}`;case 'd':return `需${REALMS[DGS.find(d=>d.id===N.x).req].n}`;case 'c':return `灵田 ${CROPS[N.x].lv} 级`;default:return ''}}
 /* 见过：得到过（见闻录）、正持有、做过、达到解锁条件，或方子的成品已见过 */
 /* 老存档的见闻录不全：做过产出它或用它的方子、斩过常掉它的妖兽（两成以上），也算见过 */

@@ -55,8 +55,8 @@ const want=ELS.filter(e=>S.root.includes(e)&&!gwS().ry[e]&&!gwHave(SUIOF[e]));co
 
 /* 操作 */
 function growAct(key){const [k,a,b]=key.split(':'),g=gwS();let c;
-if(k==='puri'){c=puriCost(a);if(!S.root.includes(a)||isHundun()||!gwCan(c))return;gwPay(c);S.rootP[a]=(S.rootP[a]||0)+1;log(`${a}灵根提纯一次（${S.rootP[a]}/3）：${a}系法术 +${Math.round(GROW.per*100)}%`,'good')}
-else if(k==='cui'){c=cuiCost(a);if(!guHas(a)||!gwCan(c))return;gwPay(c);S.guP[a]=(S.guP[a]||0)+1;log(`${a}门淬骨一次（${S.guP[a]}/3）：${a}门武技 +${Math.round(GROW.per*100)}%`,'good')}
+if(k==='puri'){c=puriCost(a);if(!S.root.includes(a)||isHundun()||!gwCan(c))return;gwPay(c);S.rootP[a]=(S.rootP[a]||0)+1;log(`${a}灵根提纯一次（${S.rootP[a]}/3）：${a}系法术 +${pct(GROW.per)}`,'good')}
+else if(k==='cui'){c=cuiCost(a);if(!guHas(a)||!gwCan(c))return;gwPay(c);S.guP[a]=(S.guP[a]||0)+1;log(`${a}门淬骨一次（${S.guP[a]}/3）：${a}门武技 +${pct(GROW.per)}`,'good')}
 else if(k==='jp'){const e=$('#gwEl')&&$('#gwEl').value;c=jpCraftCost();if(!ELS.includes(e)||!gwCan(c))return;gwPay(c);add(JPOF[e],1);log(`以灵材炼成一枚${ITEMS[JPOF[e]].n}`,'good')}
 else if(k==='sui'){const e=$('#gwEl')&&$('#gwEl').value;c=suiCraftCost();if(!ELS.includes(e)||!gwCan(c))return;gwPay(c);add(SUIOF[e],1);log(`以灵材换得一枚${ITEMS[SUIOF[e]].n}`,'good')}
 else if(k==='yinling'){const e=$('#gwYl')&&$('#gwYl').value;if(!ELS.includes(e)||S.root.includes(e)||isHundun())return;c=yinlingCost(e);if(!gwCan(c))return;gwPay(c);S.root=ELS.filter(x=>S.root.includes(x)||x===e);log(`引灵入体，添了${e}灵根，如今是${rootName()}`,'good')}
@@ -74,7 +74,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const GWSEL={};document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.gwsel){GWSEL[t.dataset.gwsel]=t.value;if(t.closest('#modal'))growRootModal()}});
 function growRootModal(){modal(`<h3>灵根与体质</h3>${rootDesc()}${guDesc()}${bodyDesc()}<div class="gwroot">${growRootHtml()}</div>`)}
 function growRootHtml(){const o=[];const hd=isHundun();
-if(!hd){o.push(`<h5 class="mh">提纯 · 每次该系法术 +${Math.round(GROW.per*100)}%</h5><p class="tool">三次分别在筑基、金丹、元婴开放，用该境界灵材和该系精魄。</p><div class="gwl">${S.root.map(e=>{const n=(S.rootP||{})[e]||0,c=puriCost(e);
+if(!hd){o.push(`<h5 class="mh">提纯 · 每次该系法术 +${pct(GROW.per)}</h5><p class="tool">三次分别在筑基、金丹、元婴开放，用该境界灵材和该系精魄。</p><div class="gwl">${S.root.map(e=>{const n=(S.rootP||{})[e]||0,c=puriCost(e);
 return `<div class="gwr"><span class="el" style="background:${ELC[e]};width:20px;height:20px;font-size:11px">${e}</span><b>${n}/3</b><span class="gwc">${c?gwList(c):'已提纯满'}</span>${c?gwBtn('puri:'+e,c,'提纯'):''}</div>`}).join('')}</div>`)}
 const t=gwTier(),lc=GROW.lc[t];
 o.push(`<h5 class="mh">炼精魄 · 换灵髓</h5><p class="tool">精魄：首领首斩必掉，之后每五次必掉。灵髓：每十次首领必掉。也可以用同阶灵材（现为${ITEMS[lc].n}，有 ${fmt(gwHave(lc))}）炼：精魄 ${GROW.jpCraft} 个、灵髓 ${GROW.suiCraft} 个。</p>
@@ -90,8 +90,8 @@ return o.join('')}
 
 /* 炼体页：根骨培养与特殊体质 */
 function growGuHtml(){const o=[];const P=S.guP||{};
-o.push(`<div class="rlm cmp gwroot"><div class="row"><h3>根骨培养</h3><span>通${['','一','两','三','四','五'][(S.gu||[]).length]}门 · ${MENS.filter(guHas).map(m=>`${m}门 +${Math.round((guMen(m)-1)*100)}%`).join(' · ')}</span></div>
-<h5 class="mh">淬骨 · 每次该门武技 +${Math.round(GROW.per*100)}%</h5><p class="tool">三次分别在筑基、金丹、元婴开放，用该境界骨材和妖丹。</p><div class="gwl">${MENS.filter(guHas).map(m=>{const c=cuiCost(m);
+o.push(`<div class="rlm cmp gwroot"><div class="row"><h3>根骨培养</h3><span>通${['','一','两','三','四','五'][(S.gu||[]).length]}门 · ${MENS.filter(guHas).map(m=>`${m}门 +${pct((guMen(m)-1))}`).join(' · ')}</span></div>
+<h5 class="mh">淬骨 · 每次该门武技 +${pct(GROW.per)}</h5><p class="tool">三次分别在筑基、金丹、元婴开放，用该境界骨材和妖丹。</p><div class="gwl">${MENS.filter(guHas).map(m=>{const c=cuiCost(m);
 return `<div class="gwr"><span class="tz" style="border-color:#e8c56a;color:#e8c56a">${m}</span><b>${P[m]||0}/3</b><span class="gwc">${c?gwList(c):'已淬骨满'}</span>${c?gwBtn('cui:'+m,c,'淬骨'):''}</div>`}).join('')}</div>`);
 const own=MENS.filter(guHas),no=MENS.filter(m=>!guHas(m));
 o.push(`<h5 class="mh">添门（筑基开放）· 易筋（金丹开放）</h5>${no.length?`<div class="gwr"><span>易筋</span><select id="gwYf">${own.map(m=>`<option value="${m}">${m}门</option>`).join('')}</select><span>换成</span><select id="gwYt">${no.map(m=>`<option value="${m}">${m}门</option>`).join('')}</select><span class="gwc">${gwList(yijinCost())}</span>${gwBtn('yijin',yijinCost(),'易筋')}</div><p class="tool">换掉的那一门淬骨次数作废。</p>

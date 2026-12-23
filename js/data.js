@@ -30,7 +30,7 @@ qingxin:{n:'清心丹',ic:'pill',c:'#cfe8ff',v:20,use:'buff',bf:'qingxin',sec:60
 shoudan:{n:'兽丹',ic:'pill',c:'#d9b07a',v:30,d:'喂给灵兽大涨经验，也是灵兽进化材料'},
 yanshou:{n:'延寿丹',ic:'pill',c:'#7fcf7a',v:150,use:'yanshou',d:'服用后寿元 +10 年（每颗丹药一生最多服 5 颗）'},
 xisui:{n:'洗髓丹',ic:'pill',c:'#e4f4ff',v:250,use:'xisui',d:'易筋换一门根骨时用（金丹起，在炼体页）；不再重测灵根'},
-wudao:{n:'悟道茶',ic:'tea',c:'#8fc46a',v:81,use:'buff',bf:'wudao',sec:900,d:'15 分钟内所有经验 ×1.5'},
+wudao:{n:'悟道茶',ic:'tea',c:'#8fc46a',v:81,use:'buff',bf:'wudao',sec:900,d:'15 分钟内所有经验 ×1.50'},
 zhuji:{n:'筑基丹',ic:'pill',c:'#f2b632',v:150,d:'渡筑基小劫时自动服用，雷伤 -15%'},jinyuan:{n:'金元丹',ic:'pill',c:'#ffd23a',v:500,d:'渡金丹小劫时自动服用，雷伤 -15%'},ningying:{n:'凝婴丹',ic:'pill',c:'#c890ff',v:1500,d:'渡元婴劫时自动服用，天雷伤害 -15%'},huashen:{n:'化神丹',ic:'pill',c:'#f4fbff',v:5000,d:'渡化神天劫、圆满劫时自动服用，天雷伤害 -15%'},
 // 符
 fuzhi:{n:'符纸',ic:'paper',c:'#6fae5a',v:5},lingmo:{n:'灵墨',ic:'blood',c:'#3a1a4a',v:14,d:'朱砂调妖血而成'},
@@ -721,11 +721,11 @@ ACT.fu.push(
 {id:'lp5',lv:85,t:8,xp:3300,in:{fuzhi:23,z_wanxiang:11,wuyu:1},out:{lf5:1},lf:1,sk:'fu'});
 /* 规格 09B 宗门传承：六宗各一方（胜长老得，本宗真传宝库换方笺）。方子带 cc，未得此方不能做 */
 Object.assign(ITEMS,{
-jiuzhuanhc:{n:'九转回春丹',ic:'pill',c:'#ff7a8a',v:260,heal:525,d:'丹鼎谷秘方。回复量是同阶回复丹（生生造化丹）的 1.5 倍'},
+jiuzhuanhc:{n:'九转回春丹',ic:'pill',c:'#ff7a8a',v:260,heal:525,d:'丹鼎谷秘方。回复量是同阶回复丹（生生造化丹）的 1.50 倍'},
 tonglingdan:{n:'通灵丹',ic:'pill',c:'#d9b07a',v:220,use:'buff',bf:'tongling',sec:3600,d:'御灵山秘方。一小时内灵兽契约（亲密）增长翻倍'},
-fu_xuanshui:{n:'玄水护身符',ic:'fu',c:'#6fb8ff',v:380,fk:'def',pw:2400,d:'万符门秘方。护盾量是同阶防御符（不动明王符）的 1.5 倍'},
+fu_xuanshui:{n:'玄水护身符',ic:'fu',c:'#6fb8ff',v:380,fk:'def',pw:2400,d:'万符门秘方。护盾量是同阶防御符（不动明王符）的 1.50 倍'},
 cuifeng:{n:'淬锋石',ic:'ore',c:'#9cc8ff',v:300,d:'天剑阁秘方。留在储物袋里，每次祭炼法宝耗一颗，省两成灵石'},
-yangyuandan:{n:'青岚养元丹',ic:'pill',c:'#2f8f7a',v:10800,d:'青岚宗秘方。服养元丹修炼时消耗，修为是同阶修炼丹（九窍丹）的 1.2 倍'},
+yangyuandan:{n:'青岚养元丹',ic:'pill',c:'#2f8f7a',v:10800,d:'青岚宗秘方。服养元丹修炼时消耗，修为是同阶修炼丹（九窍丹）的 1.20 倍'},
 chihedan:{n:'赤河丹',ic:'pill',c:'#c0303a',v:900,use:'buff',bf:'chihe',sec:600,d:'血河宗秘方。十分钟内掌法伤害 +15%'}});
 const CCREC={dd:['alch',{id:'ccdd',lv:55,t:6.2,xp:560,in:{xueputi:1,lingzhi:2,longxian:1,chiyan:3},out:{jiuzhuanhc:1}}],
 yl:['alch',{id:'ccyl',lv:48,t:5.5,xp:300,in:{lingshoudan:1,lingzhi:2},out:{tonglingdan:1}}],
@@ -863,7 +863,7 @@ const LVCAP=[20,40,60,80,99];
 /* 规格 09B 宗门传承：六宗各一招（胜长老得，本宗真传宝库换）。cc 所属宗；数值参照同阶同类中位数 */
 SPL.push(
 {cc:'dd',det:1,id:'danhuo2',n:'丹火焚天',k:'fa',el:'火',dmg:260,cost:30,cd:8,kw:{burn:2},src:'book',need:40,from:'丹鼎谷传功长老',d:'引爆目标身上全部灼烧，每层伤害 +40%'},
-{cc:'yl',id:'yuling',n:'御灵合击',k:'fa',el:'土',dmg:240,cost:30,cd:9,kw:{},src:'book',need:40,from:'御灵山传功长老',d:'出战灵兽随之各出手一次（伤害 ×1.5）'},
+{cc:'yl',id:'yuling',n:'御灵合击',k:'fa',el:'土',dmg:240,cost:30,cd:9,kw:{},src:'book',need:40,from:'御灵山传功长老',d:'出战灵兽随之各出手一次（伤害 ×1.50）'},
 {cc:'wf',id:'fuhai',n:'符海潮生',k:'fa',el:'水',dmg:340,cost:34,cd:8,kw:{freeze:.3},src:'book',need:55,from:'万符门传功长老',d:'储物袋里每有一种斗法符（攻击或护身），伤害 +10%，最多 +50%'},
 {cc:'tj',id:'wanjian',n:'万剑朝宗',k:'wu',el:'',dmg:248,zy:40,cd:7,kw:{},wq:1,src:'book',need:55,from:'天剑阁传功长老',d:'耗尽全部剑痕，每层伤害 +25%'},
 {cc:'ql',id:'qingmu2',n:'青木回春诀',k:'fa',el:'木',dmg:400,cost:36,cd:8,kw:{poison:3,steal:.1},src:'book',need:65,from:'青岚宗传功长老',d:'命中叠中毒，并按伤害的一成回复自身气血'},
@@ -875,8 +875,8 @@ const BASIC=[
 {id:'jifeng',n:'疾风剑式',ty:'wu',iv:1.6,mul:0.676,jy:.6,wq:1,kw:{},d:'出手快',src:'持剑出手累计 300 次'},
 {id:'pojunj',n:'破军剑式',ty:'wu',iv:3.6,mul:1.631,jy:2.5,wq:1,kw:{},heavy:1,d:'一击沉重',src:'持剑出手累计 1000 次，且炼体 25 级'},
 {id:'cangfeng',n:'藏锋剑式',ty:'wu',iv:3,mul:1,jy:4,wq:1,d:'专精积累剑意',src:'拜入天剑阁，或斩出剑意斩 50 次'},
-{id:'b_yujian',n:'御剑式',ty:'wu',iv:2,mul:.9,mp:.6,jy:1.5,wq:1,shen:1,zym:.6,d:'耗灵力，受神识加成（每级 +0.5%）',src:'神识 30 级'},
-{id:'hanshan',n:'撼山拳',ty:'wu',iv:2,mul:.85,jy:0,fist:1,zym:1.2,d:'受炼体加成（每级 +0.5%）；空手时威力 +30%',src:'炼体 20 级'},
+{id:'b_yujian',n:'御剑式',ty:'wu',iv:2,mul:.9,mp:.6,jy:1.5,wq:1,shen:1,zym:.6,d:'耗灵力，受神识加成（每级 +0.50%）',src:'神识 30 级'},
+{id:'hanshan',n:'撼山拳',ty:'wu',iv:2,mul:.85,jy:0,fist:1,zym:1.2,d:'受炼体加成（每级 +0.50%）；空手时威力 +30%',src:'炼体 20 级'},
 {id:'lingdan',n:'灵力弹',ty:'fa',iv:2.2,mul:1.1,mp:1,el:'',d:'受炼法加成',src:'炼法 15 级'},
 {id:'huodan',n:'火弹术',ty:'fa',iv:2.5,mul:1.05,mp:1,el:'火',kw:{burn:1},d:'附加灼烧',src:'火球术修到三层（或已进化）',line:'huoqiu'},
 {id:'bingzhen',n:'冰针术',ty:'fa',iv:2.3,mul:.9,mp:1,el:'水',chill:1,d:'附加寒气：每层让敌人出手变慢，满 5 层冰封',src:'冰锥术修到三层（或已进化）',line:'bingzhui'},
@@ -885,7 +885,7 @@ const BASIC=[
 {id:'yanqiang',n:'岩枪术',ty:'fa',iv:3.2,mul:1.485,mp:1.2,el:'土',kw:{},d:'命中凝护体罡气',src:'落石术修到三层（或已进化）',line:'luoshi'}];
 /* 进阶战法：基础战法练到九层圆满后领悟，原战法保留 */
 const BSADV=[
-['pugong',{id:'guiyuan',n:'归元式',ty:'wu',iv:2.4,mul:1.25,jy:1.5,zym:1.5,d:'返璞归真，战意积累 ×1.5'}],
+['pugong',{id:'guiyuan',n:'归元式',ty:'wu',iv:2.4,mul:1.25,jy:1.5,zym:1.5,d:'返璞归真，战意积累 ×1.50'}],
 ['jifeng',{id:'liuguang',n:'流光剑式',ty:'wu',iv:1.3,mul:0.69,jy:.8,wq:1,kw:{},d:'更快'}],
 ['pojunj',{id:'zhanyue',n:'斩岳剑式',ty:'wu',iv:4,mul:2.34,jy:3.5,wq:1,kw:{},heavy:1,d:'一击极重'}],
 ['cangfeng',{id:'guizang',n:'归藏剑式',ty:'wu',iv:3,mul:1.1,jy:6,wq:1,d:'剑意积累极快'}],
@@ -975,7 +975,7 @@ const MAPS=[
 {n:'天外魔域',d:'化神修士方能立足',req:4,mons:['tianmo','xingshou','jinwu'],boss:'tianmozun'}];
 
 /* ---- 秘境 ---- */
-const AFX={huomai:{n:'火脉之地',d:'火系 +30%，水系 -20%'},luan:{n:'灵气紊乱',d:'法术冷却 +50%'},hantan:{n:'寒潭',d:'冰封几率 +10%'},leiyu:{n:'雷域',d:'雷击伤害 ×1.5'}};
+const AFX={huomai:{n:'火脉之地',d:'火系 +30%，水系 -20%'},luan:{n:'灵气紊乱',d:'法术冷却 +50%'},hantan:{n:'寒潭',d:'冰封几率 +10%'},leiyu:{n:'雷域',d:'雷击伤害 ×1.50'}};
 const DGS=[
 {id:'luoxia',n:'落霞秘境',req:0,list:['shanxiao','fox','fox','wolf','huwang'],afx:['huomai'],first:{gf:'yufeng'},gold:[900,1200],loot:[['wudao',.3,1],['xisui',.03,1],['fu_ling',.3,1],['s_lingzhi',.1,1]],hidden:{shen:15,loot:[['lingjing',1,2],['xuehe_clue',.3,1]]},beast:'fox'},
 {id:'wangu',n:'万骨冢',req:1,list:['skel','skel','snake','gujiang'],afx:[],first:{gf:'baigu'},gold:[13800,16700],loot:[['yd2',.6,25],['yaohun',.6,25],['lingjing',.4,12],['xisui',.08,1]],hidden:{shen:30,loot:[['lingmai',.3,1],['xuehe_clue',.5,1]]},beast:'gujiang'},
@@ -1161,8 +1161,9 @@ const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66
 const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[0.827,0.746,0.781,0.666,0.676],掌:[1.51,1.013,1.602,1.31,1.207],腿:[2.111,1.539,1.291,1.427,1.332],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.129.10',VDATE='2026-12-23';
+const VERSION='0.129.11',VDATE='2026-12-23';
 const CHANGELOG=[
+  ['0.129.11','2026-12-23',['熟稔改成和技艺经验一样的样子：每个动作有自己的熟稔等级和经验条，做一次得 1 点熟稔经验，攒满就升一级，满级 30。卡片上直接看到等级和本级进度，升级时在消息里说一声','熟稔的升级速度和好处都不变：每级用时少 0.50%，炼丹每级还让炸炉率按比例降 1.50%；以前做过的次数全部算数','界面上带小数的数字统一显示两位小数：每次经验、每小时收益、用时、成功率、百分比加成和倍率都不再四舍五入成整数。整数照常显示，件数、灵石、气血和伤害不加小数']],
   ['0.129.10','2026-12-23',['修正队列做一次就结束：正在做的事再设次数排进队列（或点「马上开始」），以前会被当成「再点一下停止」，做完手上这一次就停了；现在会做满次数。连着排两项同一动作、做完后回到原来的事，也不再停下','队列里一项中途缺材料、自动撤离或打不过时，会接着做下一项，不再停在原地；没设目标地斩着妖时排进别的事，斩完手上这只就开始','设目标的弹窗默认改为「做 N 次」，「不限」放到最后并写明后面排了别的就只做一次；要练到的等级已经够了会直接说明；帮手做的同一件事不再算进你的次数']],
   ['0.129.9','2026-12-23',['除人王外，所有法宝都能改铭：妖宝、珍藏、宗门镇派兵器、秘境古兵都行，在法宝囊那件的「铭刻」下拉里改。只换铭刻的那一路，外形、五行和独门效果都不变；自带的那一路不花钱，随时切回','兵器不再只能铭自己那一路，九路都能铭，花费和「铭过的路切回不花钱」照旧']],
   ['0.129.8','2026-12-23',['战斗里悬停或长按就能看身上的状态：指着场景里的你或妖兽、两边的血条和名字，列出那一边现在的全部状态；指着单个标签，写明层数、剩余时间、是哪一招打出来的、现在每秒掉多少血之类的实际效果，数字跟着战斗走','补上以前没显示的状态：身法闪避、噬元减攻、解冻迟缓、倒地抗性；汇总里还列出首领蓄力和打断进度、妖王下一次落雷或合击的倒数、丹药药效和秘境地气。流血、灼身这类压在你身上的，改放到你这一边','修正吃下回灵丹后，斩妖页的数字和血条会停住一分钟，这段时间也不自动存档']],
@@ -1509,7 +1510,7 @@ const YWOPEN=10,YWDX=[5,10,20,40,80];
 const YW=[
 {id:'yw_lang',map:0,n:'啸月狼王',kao:'丹药',sp:'wolf',col:['#2a2a38','#c8c8d8','#ff3a3a'],el:'金',hp:9400,atk:34,def:24,spd:2,rage:120,
  yin:[['yaoxue',20],['langya',20],['weimao',1]],sui:'fengsui',gf:'yw_xiaoyue',pu:'pu_yw1',mech:{bleed:.005,bleedMax:6,pillClr:3},
- tip:'撕咬叠流血：每层每秒掉 0.5% 气血，最多 6 层，不会自己消；服任意回复丹清掉 3 层。不带够丹就会被流血拖死'},
+ tip:'撕咬叠流血：每层每秒掉 0.50% 气血，最多 6 层，不会自己消；服任意回复丹清掉 3 层。不带够丹就会被流血拖死'},
 {id:'yw_jiao',map:1,n:'覆海蛟王',kao:'符',sp:'jiao',col:['#123a4a','#bfe0ea','#ffe07a'],el:'水',hp:59000,atk:410,def:60,spd:2.2,rage:120,
  yin:[['yaohun',20],['nilin',20],['gusui',1]],sui:'leisui',gf:'yw_fuhai',pu:'pu_yw2',mech:{shield:.08,shEvery:15,shAtk:.5,fuK:3},
  tip:'每 15 秒起一层水盾（盾量 = 自身气血的 8%，可叠）；有盾时攻击 +50%。攻击符打盾伤害 ×3'},
@@ -1528,12 +1529,12 @@ YW.forEach((y,i)=>{y.i=i;MONM[y.id]={id:y.id,n:y.n,sp:y.sp,col:y.col,el:y.el,hp:
    zz 宗主特色机制（从该宗新招式派生），接在妖王的战斗状态上（ywTick/ywHit/ywAtkM） */
 const CCOPEN=[2,3,4],CCMAX=5,CCCD=7200,CCBASE={2:500,3:1500,4:3000},CCK=.1,CCPROT=30*86400,CCINV=86400,CCHATE=43200,CCLOSE=.2,CCGIVE=300;
 const CCS={
-dd:{t:2,mv:'danhuo2',rec:'ccdd',gift:['shengsheng',60],zn:'丹鼎谷主',zo:{atk:270},zz:{n:'丹火灼身',burnP:.002,burnMax:5,detEvery:12,detK:.02},tip:'每次命中给你叠一层灼身（每层每秒掉 0.2% 气血，最多 5 层）；每 12 秒引爆，每层造成你气血上限 2% 的伤害后清空'},
-yl:{t:2,mv:'yuling',rec:'ccyl',gift:['lingshoudan',40],zn:'御灵山主',zo:{atk:300},zz:{n:'万兽合击',pack:1.2,packEvery:8},tip:'每 8 秒驱使兽群合击一次，伤害是它攻击的 1.2 倍'},
+dd:{t:2,mv:'danhuo2',rec:'ccdd',gift:['shengsheng',60],zn:'丹鼎谷主',zo:{atk:270},zz:{n:'丹火灼身',burnP:.002,burnMax:5,detEvery:12,detK:.02},tip:'每次命中给你叠一层灼身（每层每秒掉 0.20% 气血，最多 5 层）；每 12 秒引爆，每层造成你气血上限 2% 的伤害后清空'},
+yl:{t:2,mv:'yuling',rec:'ccyl',gift:['lingshoudan',40],zn:'御灵山主',zo:{atk:300},zz:{n:'万兽合击',pack:1.2,packEvery:8},tip:'每 8 秒驱使兽群合击一次，伤害是它攻击的 1.20 倍'},
 wf:{t:3,mv:'fuhai',rec:'ccwf',gift:['fu_mingwang',60],zn:'万符门主',zo:{atk:950},zz:{n:'符海护体',shield:.04,shEvery:15,shAtk:0,fuK:2},tip:'每 15 秒起一层符海护盾，盾量 = 自身气血的 4%；攻击符打盾的伤害 ×2'},
-tj:{t:3,mv:'wanjian',rec:'cctj',gift:['gear:4',6],zn:'天剑阁主',zz:{n:'万剑归一',jsMax:5,jsMul:2.2},tip:'每次命中积一层剑势，满 5 层后的下一剑伤害 ×2.2'},
+tj:{t:3,mv:'wanjian',rec:'cctj',gift:['gear:4',6],zn:'天剑阁主',zz:{n:'万剑归一',jsMax:5,jsMul:2.2},tip:'每次命中积一层剑势，满 5 层后的下一剑伤害 ×2.20'},
 ql:{t:4,mv:'qingmu2',rec:'ccql',gift:['jiuqiaodan',10],zn:'青岚宗主',zo:{hp:4250000},zz:{n:'青木回春',heal:.02,healEvery:10,healPoison:5},tip:'每 10 秒回复自身气血的 2%；身上中毒 5 层以上时只回一半'},
-xh:{t:4,mv:'xuehedj',rec:'ccxh',gift:['yaoxue',600],zn:'血河老祖',zz:{n:'血河倒卷',xhEvery:10,xhCost:.03,xhMul:2.5,xhSteal:.5},tip:'每 10 秒自扣 3% 气血，下一击伤害 ×2.5，并按造成伤害的一半回血'}};
+xh:{t:4,mv:'xuehedj',rec:'ccxh',gift:['yaoxue',600],zn:'血河老祖',zz:{n:'血河倒卷',xhEvery:10,xhCost:.03,xhMul:2.5,xhSteal:.5},tip:'每 10 秒自扣 3% 气血，下一击伤害 ×2.50，并按造成伤害的一半回血'}};
 /* 长老：首领气血 ×2.5，攻击按境界 ×2.5 / ×2.3 / ×1.8（规格写 ×1.5，按验收「标准配装不嗑丹打不过」标定）；宗主：同阶妖王数值，zo 为标定后的改动 */
 const CCZK={2:2.5,3:2.3,4:1.8};
 const CCSTG=[['d','真传弟子','兵器谱'],['z','传功长老','一招一方'],['b','宗主','专属玩法']];
