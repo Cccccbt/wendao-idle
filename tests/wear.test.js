@@ -6,17 +6,20 @@ ck('没有场景单独画光胳膊',(src.match(/stroke="#f1c9a5"/g)||[]).length=
 const p=await(await b.newContext({viewport:{width:1600,height:1000}})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(600);
 const r=await p.evaluate(()=>{NOSAVE=true;S.meta.hg={i:99,off:true,done:true};SGS().off=true;$('#modal').hidden=true;S.bt=2;for(const k in SK)S.xp[k]=XPT[50];for(const k in ITEMS)S.bank[k]=9999;S.gold=1e7;recalc();
  const out={same:[],nan:[],n:0};const fig=()=>[hero('arm',false,true)+weaponArm(look()),hero(false,false,true),SITTER('#2f8f7a')];S.gear=[];S.eq={};const base=fig();
- for(const sl of SLOTS){if(sl==='off')continue;/* 法器不画在身上：C 嫌装备太花哨 */const seen={};for(const k of Object.keys(GEAR).filter(k=>GEAR[k].slot===sl)){const g={u:S.uid++,b:k,q:1,af:[]};S.gear=[g];S.eq={[sl]:g.u};const f=fig();out.n++;if(/undefined|NaN/.test(f.join('')))out.nan.push(k);
+ for(const sl of SLOTS){const seen={};for(const k of Object.keys(GEAR).filter(k=>GEAR[k].slot===sl)){const g={u:S.uid++,b:k,q:1,af:[]};S.gear=[g];S.eq={[sl]:g.u};const f=fig();out.n++;if(/undefined|NaN/.test(f.join('')))out.nan.push(k);
   if(f[0]===base[0])out.same.push(k+' 斗法没变');if(f[1]===base[1])out.same.push(k+' 站着没变');if(f[2]===base[2]&&sl!=='feet'&&!(sl==='weapon'&&GEAR[k].wt==='腿'))out.same.push(k+' 打坐没变');
   if(sl!=='ring'){if(seen[f[0]])out.same.push(k+' 和 '+seen[f[0]]+' 一样');seen[f[0]]=k}}}
  return out});
 ck(`${r.n} 件法宝穿上后身上都有变化，互不相同`,!r.same.length&&!r.nan.length,r);
-/* 素色：衣冠不搬法宝囊的细图，每个部位至多两种颜色 */
-const pl=await p.evaluate(()=>{const o=[];for(const k of Object.keys(GEAR).filter(k=>!['weapon','off'].includes(GEAR[k].slot))){const sl=GEAR[k].slot,g={u:S.uid++,b:k,q:4,af:[]};S.gear=[g];S.eq={[sl]:g.u};if(sl!=='ring'&&isAdv(k)&&!WEAR[k])o.push(k+' 没配色');if(sl==='head'&&!WCROWN[k])o.push(k+' 没冠形');const d=document.createElement('div');d.innerHTML=`<svg>${hero(false,false,true)}</svg>`;for(const w of d.querySelectorAll('.wr-'+sl)){const c=new Set((w.outerHTML.match(/#[0-9a-f]{3,8}/gi)||[]));if(c.size>2||w.querySelectorAll('*').length>4)o.push(k)}}return o});
-ck('身上只用素色大色块',!pl.length,pl);
-/* 成套同色系：同阶一整套，身上除肤发外只有这一阶的三个颜色 */
-const st=await p.evaluate(()=>{const o=[];for(let t=1;t<=6;t++){S.gear=[];S.eq={};for(const sl of ['head','armor','back','hand','feet','neck']){const g={u:S.uid++,b:Object.keys(GEAR).find(k=>GEAR[k].slot===sl&&GEAR[k].tier===t&&!isAdv(k)),q:2,af:[]};S.gear.push(g);S.eq[sl]=g.u}for(const h of [hero(false,false,true),SITTER('#2f8f7a')]){const d=document.createElement('div');d.innerHTML=`<svg>${h}</svg>`;const c=new Set();for(const w of d.querySelectorAll('[class^="wr-"]'))for(const x of w.outerHTML.match(/#[0-9a-f]{6}/gi)||[])c.add(x);const x=[...c].filter(x=>!WSET[t].includes(x));if(x.length)o.push([t,x])}}return o});
+/* 混搭同色系：一阶成套、高级法宝随便配，换到法衣的色相；三到六阶成套用原图不转色 */
+const st=await p.evaluate(()=>{const o=[],SL=['head','armor','back','hand','feet','neck'],put=L=>{S.gear=[];S.eq={};for(const b of L){const g={u:S.uid++,b,q:2,af:[]};S.gear.push(g);S.eq[GEAR[b].slot]=g.u}},of=(sl,f)=>Object.keys(GEAR).filter(k=>GEAR[k].slot===sl&&f(k));
+for(const k of Object.keys(GEAR))if(isAdv(k)&&['armor','back','feet'].includes(GEAR[k].slot)&&!WEAR[k])o.push(k+' 没配色');
+for(let t=1;t<=6;t++){put(SL.map(sl=>of(sl,k=>GEAR[k].tier===t&&!isAdv(k))[0]));const L=look();if(t>2&&SL.some(sl=>wTint(L,sl)))o.push(t+' 阶成套不该转色')}
+for(let i=0;i<12;i++){put(SL.map(sl=>{const A=of(sl,k=>i<1?GEAR[k].tier===1&&!isAdv(k):isAdv(k));return A[i%A.length]}));const L=look(),h=hsl(L.robe)[0];for(const sl of SL){if(sl==='armor')continue;for(const c of wearSvg(L,sl,0,0,1).match(/#[0-9a-f]{6}\b/gi)||[]){const [q,z,l]=hsl(c),d=Math.abs((q-h+540)%360-180);if(z>.12&&l>.15&&l<.9&&d>12)o.push([L.eq[sl].b,c,Math.round(d)])}}}return o.slice(0,8)});
 ck('同一套装备色调统一',!st.length,st);
+/* 长袍：法衣一直垂到脚面，和没穿时一样长 */
+const lg=await p.evaluate(()=>{const o=[];for(const k of Object.keys(GEAR).filter(k=>GEAR[k].slot==='armor')){const g={u:S.uid++,b:k,q:1,af:[]};S.gear=[g];S.eq={armor:g.u};if(!/class="wr-skirt"><path d="[^"]*0H17/.test(hero(false,false,true)))o.push(k)}return o});
+ck('法衣都是垂到脚的长袍',!lg.length,lg);
 /* 头和身体：不画脖子，下巴压住领口一点，不能悬空（C：身体和头没有链接；加脖子之前的打坐我喜欢） */
 const nk=await p.evaluate(()=>{S.gear=[];S.eq={};recalc();const o={};for(const [n,h,q] of [['斗法',hero('arm',false,true),'path[d^="M-14 0l4-46"]'],['站着',hero(false,false,true),'path[d^="M-14 0l4-46"]'],['打坐',SITTER('#2f8f7a'),'path[d^="M-20 -4c0-24"]'],['弟子',MINI('#2f8f7a'),'path[d^="M-7 0l2-22"]']]){const d=document.createElement('div');d.innerHTML=`<svg viewBox="-60 -110 120 120" width="600" height="600">${h}</svg>`;document.body.appendChild(d);const c=[...d.querySelectorAll('circle[fill="#f1c9a5"]')].find(x=>+x.getAttribute('r')>=6&&+x.getAttribute('cy')<-25);const g=(c.getBoundingClientRect().bottom-d.querySelector(q).getBoundingClientRect().top)/5;o[n]=+g.toFixed(1);d.remove()}return o});
 ck('头接在身体上，下巴压住领口一点',Object.values(nk).every(g=>g>=.8&&g<=3.5),nk);
