@@ -13,7 +13,7 @@ const boot=`S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};S.meta
    Math.random=()=>.999999;let n=0;while(!S.qy[q.id]&&n<2000){qyRoll(act);n++}w.n=n;Math.random=R;w.popOpen=!$('#modal').hidden;w.star=/^★ 奇缘/.test(LOG[0].m);
    const b0={...B};let g=0;
    while(!S.qy[q.id].done&&g++<9){const st=qyStep(q.id);if(g===2){const c=JSON.parse(JSON.stringify(S.qy[q.id]));w.keep=JSON.stringify(c)===JSON.stringify(S.qy[q.id])}
-    if(st.need){S.bt=4;S.xp.shen=XPT[70];if(qyWhy(q.id)){w.stuck=qyWhy(q.id);break}qyGo(q.id)}
+    if(st.need){S.bt=4;S.xp.shen=XPT[85];if(qyWhy(q.id)){w.stuck=qyWhy(q.id);break}qyGo(q.id)}
     else if(st.cost){for(const i in st.cost)S.bank[i]=st.cost[i];qyGo(q.id);if(Object.keys(st.cost).some(i=>S.bank[i]))w.cost='没扣'}
     else if(st.wait){S.time+=st.wait;qyCheck()}
     else if(st.cnt){if(q.id==='danfang')S.st.acts.alch=(S.st.acts.alch||0)+st.n;else if(q.sk==='cult')S.st.acts.cult=(S.st.acts.cult||0)+st.n;else S.meta.st.kills+=st.n;qyCheck()}
