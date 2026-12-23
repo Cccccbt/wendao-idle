@@ -5,7 +5,7 @@
 let WHO=null,whoAt=0;/* 当前标签；null 是没打开 */
 const WTAB=[['all','总览','body'],['stat','属性','sword'],['gear','装备','gear'],['art','招式<u>功法</u>','book'],['sk','技艺','ding'],['help','帮手','paw'],['dao','道途','wheel']];
 const whoPic=(vb,cls)=>`<svg viewBox="${vb}" class="${cls}" aria-hidden="true">${hero(false,false,true)}</svg>`;
-const whoFace=()=>whoPic('-19 -84 38 38','whf');
+const whoFace=()=>whoPic('-19.5 -92 39 39','whf');
 const whoBar=(p,c)=>`<i class="whb"><i style="width:${clamp(p*100,0,100).toFixed(1)}%${c?`;background:${c}`:''}"></i></i>`;
 const whoP=k=>{const n=L(k),T=xpT(k);return atCap(k)?1:clamp((S.xp[k]-(T[n-1]||0))/Math.max(1,(T[n]||1)-(T[n-1]||0)),0,1)};
 const whoH=(n,go,r)=>`<h4 class="whh">${n}${r?`<small>${r}</small>`:''}${go&&navVis(go)?`<button class="btn sm" data-go="${go}">前往</button>`:''}</h4>`;
