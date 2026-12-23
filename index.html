@@ -125,10 +125,10 @@ button{cursor:pointer}
 .cct{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}.cct th,.cct td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}.cct td b{display:block;font-weight:600}.cct td small{display:block;color:var(--mut)}
 .cct td.on{background:#2f8f7a22}.cct td.on small{color:#9fe0c8}.cct td.seal{background:#c0303a22}.cct td.seal small{color:#ff8a8a}.cct td.nx{background:#f2d36b14}.cct td.nx small{color:#f2d36b}.cct td.dim{opacity:.55}.cct select{margin:0 4px 4px 0}.cct th small{display:block;font-weight:400}
 </style>
-<link rel="stylesheet" href="css/ui2.css?v=0.129.1">
-<link rel="stylesheet" href="css/viz.css?v=0.129.1">
-<link rel="stylesheet" href="css/mai.css?v=0.129.1">
-<link rel="stylesheet" href="css/who.css?v=0.129.1">
+<link rel="stylesheet" href="css/ui2.css?v=0.129.2">
+<link rel="stylesheet" href="css/viz.css?v=0.129.2">
+<link rel="stylesheet" href="css/mai.css?v=0.129.2">
+<link rel="stylesheet" href="css/who.css?v=0.129.2">
 </head>
 <body>
 <style>
@@ -198,8 +198,8 @@ main{display:flex;flex-direction:column;gap:14px}
 .tool{font-size:14px;color:var(--mut);margin:0;font-family:"Noto Sans SC",system-ui,sans-serif}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:start;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:13px;transition:transform .12s,border-color .12s}
-.card:hover:not(:disabled){transform:translateY(-2px);border-color:var(--jade)}
-.card:disabled{opacity:.5;cursor:not-allowed}
+.card:hover:not([aria-disabled]){transform:translateY(-2px);border-color:var(--jade)}
+.card:disabled,.card[aria-disabled]{opacity:.5;cursor:not-allowed}
 .card.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
 
 .card .big .ic{width:44px;height:44px}
@@ -409,28 +409,28 @@ body:has(.qp) main{padding-bottom:0}
 [data-tk],[data-tkplan],[data-tktog]{display:none!important}
 #above:empty{display:none}#above{display:flex;flex-direction:column;gap:14px}
 </style>
-<script src="js/art.js?v=0.129.1"></script>
-<script src="js/beastart.js?v=0.129.1"></script>
-<script src="js/gearart.js?v=0.129.1"></script>
-<script src="js/viz.js?v=0.129.1"></script>
-<script src="js/data.js?v=0.129.1"></script>
-<script src="js/save.js?v=0.129.1"></script>
-<script src="js/core.js?v=0.129.1"></script>
-<script src="js/partner.js?v=0.129.1"></script>
-<script src="js/moves.js?v=0.129.1"></script>
-<script src="js/stage.js?v=0.129.1"></script>
-<script src="js/morph.js?v=0.129.1"></script>
-<script src="js/ui.js?v=0.129.1"></script>
-<script src="js/grow.js?v=0.129.1"></script>
-<script src="js/ui2.js?v=0.129.1"></script>
-<script src="js/guide.js?v=0.129.1"></script>
-<script src="js/mai.js?v=0.129.1"></script>
-<script src="js/eff.js?v=0.129.1"></script>
-<script src="js/src.js?v=0.129.1"></script>
-<script src="js/dex.js?v=0.129.1"></script>
-<script src="js/who.js?v=0.129.1"></script>
-<script src="js/test.js?v=0.129.1"></script>
-<script src="js/main.js?v=0.129.1"></script>
+<script src="js/art.js?v=0.129.2"></script>
+<script src="js/beastart.js?v=0.129.2"></script>
+<script src="js/gearart.js?v=0.129.2"></script>
+<script src="js/viz.js?v=0.129.2"></script>
+<script src="js/data.js?v=0.129.2"></script>
+<script src="js/save.js?v=0.129.2"></script>
+<script src="js/core.js?v=0.129.2"></script>
+<script src="js/partner.js?v=0.129.2"></script>
+<script src="js/moves.js?v=0.129.2"></script>
+<script src="js/stage.js?v=0.129.2"></script>
+<script src="js/morph.js?v=0.129.2"></script>
+<script src="js/ui.js?v=0.129.2"></script>
+<script src="js/grow.js?v=0.129.2"></script>
+<script src="js/ui2.js?v=0.129.2"></script>
+<script src="js/guide.js?v=0.129.2"></script>
+<script src="js/mai.js?v=0.129.2"></script>
+<script src="js/eff.js?v=0.129.2"></script>
+<script src="js/src.js?v=0.129.2"></script>
+<script src="js/dex.js?v=0.129.2"></script>
+<script src="js/who.js?v=0.129.2"></script>
+<script src="js/test.js?v=0.129.2"></script>
+<script src="js/main.js?v=0.129.2"></script>
 <style id="themeA">
 /* ===== 界面方向 A：紧凑 · 仿梅尔沃（深色、信息密集） ===== */
 :root{color-scheme:dark;--bg:#10181a;--pan:#142022;--pan2:#1a2a2c;--ink:#dfeae6;--mut:#8fb1a8;--line:#1e3a38;--jade:#2f8f7a;--acc:#e2483a;--gold:#f2b632;--hi:#7fe0c0;--sel:#1c3331;--sky:#0b2324}
@@ -460,10 +460,10 @@ main,#view{gap:10px}
 .card>.big{grid-column:1;grid-row:1;display:flex}.card>b{grid-column:2;grid-row:1}
 .card .big .ic{width:28px;height:28px}
 .card b{font-size:15px;line-height:1.2}
-.card:hover:not(:disabled){transform:none;border-color:#2f6b5f}
+.card:hover:not([aria-disabled]){transform:none;border-color:#2f6b5f}
 .card.on{border-color:var(--gold);box-shadow:none;background:#1a2a22}
 .card.on .bar i{background:var(--gold)}.card.on .cta{color:var(--gold)}
-.card:disabled{opacity:.6;border-style:dashed;background:transparent}
+.card:disabled,.card[aria-disabled]{opacity:.6;border-style:dashed;background:transparent}
 .card .bar{margin-top:3px;height:4px}
 .meta,.mast,.ins,.req,.cta{font-size:12px}
 .ins{flex-direction:row;flex-wrap:wrap;gap:2px 8px}.ins .ic{width:14px;height:14px;vertical-align:-2px}

@@ -162,7 +162,7 @@ function maiActSeen(a){if(S.sd&&S.sd[a.id])return true;if(a.pu&&!has(a.pu))retur
  if(a.sk!=='cult'&&!gateOk(a.sk))return false;if(L(a.sk)>=a.lv)return true;
  const outs=Object.keys(a.out||{});if(outs.some(maiIt)||(a.gear&&S.meta.codex.items['g_'+a.gear]))return true;
  const ins=Object.keys(a.in||{});return !outs.length&&!a.gear&&!a.tool&&!a.pup&&ins.length>0&&ins.every(maiIt)}
-function maiSeen(id){const N=MAI.n[id];if(!N)return false;
+function maiSeen(id){const N=MAI.n[id];if(!N)return false;if(MAIV&&MAIV.k===id)return true;
  switch(N.k){case 'i':return maiIt(N.x);case 'g':return !!S.meta.codex.items['g_'+N.x];case 'a':return maiActSeen(ALLACT[N.x]);
   case 'm':return !!S.meta.codex.mons[N.x]||MAPS.some(mp=>mp.req<=S.bt&&[...mp.mons,mp.boss].includes(N.x));case 'y':return !!S.meta.codex.mons[N.x];case 'd':{const d=DGS.find(x=>x.id===N.x);return d.key?(has(d.key)||!!(S.dgc&&S.dgc.clears&&S.dgc.clears[d.id])):S.bt>=d.req}
   case 'c':return maiIt(N.x);case 'b':return !!S.meta.codex.mons[N.x]&&S.bt>=0;case 'q':return !!((S.qy||{})[N.x]||(S.meta.qy||{})[N.x]);
@@ -232,7 +232,8 @@ function maiMiniLines(root){const g=root&&root.querySelector('.mm2');if(!g)retur
  const E=[];(g.dataset.e||'').split('|').forEach(s=>{const [a,b]=s.split('>');if(pos[a]&&pos[b])E.push({A:pos[a],B:pos[b],g:a.split(':')[0]})});svg.innerHTML=maiPaths(E,v)}
 /* ---------- 完整脉络图（弹层） ---------- */
 let MAIV=null; /* {c, hist:[], ex:{}} */
-function maiOpen(id){if(!MAI.ok||!MAI.n[id])return;if(!maiSeen(id))return;MAIV={c:id,hist:[],ex:{},msg:''};maiDraw()}
+/* known：配方、货架上已经写着名字的东西，没得到过也能点开看从哪来 */
+function maiOpen(id,known){if(!MAI.ok||!MAI.n[id])return;MAIV=null;if(!known&&!maiSeen(id))return;MAIV={c:id,hist:[],ex:{},msg:'',k:known?id:null};maiDraw()}
 /* 一层里：先按与中心的关系排序（直接产出、主要用途在前），同一系统的动作有 3 个以上就合成一个「炼丹：N 种丹方」节点，点开再展开 */
 const MAIGN={alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'};
 function maiLayer(nx,dir,key){const rk=dir<0?maiSrcRank:maiUseRank;nx.sort((a,b)=>(maiSeen(b)-maiSeen(a))||rk(a)-rk(b));
@@ -271,8 +272,8 @@ function maiLines(){const o=document.getElementById('maio');if(!o||o.hidden)retu
   g.addEventListener('mouseover',ev=>{const b=ev.target.closest('[data-mk2]');hl(b?b.dataset.mk2:null)});g.addEventListener('mouseleave',()=>hl(null))}}
 function maiClose(){MAIV=null;const o=document.getElementById('maio');if(o){o.hidden=true;o.innerHTML=''}}
 /* 点物品（非按钮的物品标签）打开；按钮类的物品格（储物袋）在详情里有入口；动作卡片右下角的小图（maiBtn） */
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const m=t.closest('[data-mai]');if(m){e.preventDefault();e.stopPropagation();closeModalIf();maiOpen(m.dataset.mai);return}
- const it=t.closest('[data-tipk^="item:"]');if(!it||it.closest('#maio'))return;if(it.matches('button,a,[data-sel],[data-repair]'))return;{const c=t.closest('button,a,input,select,label');if(c&&it.contains(c))return}e.preventDefault();e.stopPropagation();maiOpen('i:'+it.dataset.tipk.slice(5))},true);
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const m=t.closest('[data-mai]');if(m){e.preventDefault();e.stopPropagation();closeModalIf();maiOpen(m.dataset.mai,!!m.closest('.ins'));return}
+ const it=t.closest('[data-tipk^="item:"]');if(!it||it.closest('#maio'))return;if(it.matches('button,a,[data-sel],[data-repair]'))return;{const c=t.closest('button,a,input,select,label');if(c&&it.contains(c))return}e.preventDefault();e.stopPropagation();maiOpen('i:'+it.dataset.tipk.slice(5),true)},true);
 function closeModalIf(){const m=document.getElementById('modal');if(m&&!m.hidden)m.hidden=true}
 
 /* ===================== 先尝后造：样品 =====================
