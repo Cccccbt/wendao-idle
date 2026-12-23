@@ -11,9 +11,9 @@ const r=await p.evaluate(()=>{NOSAVE=true;S.meta.hg={i:99,off:true,done:true};SG
   if(sl!=='ring'){if(seen[f[0]])out.same.push(k+' 和 '+seen[f[0]]+' 一样');seen[f[0]]=k}}}
  return out});
 ck(`${r.n} 件法宝穿上后身上都有变化，互不相同`,!r.same.length&&!r.nan.length,r);
-/* 脖子：主角站着坐着都露出一截，领口不顶到下巴 */
-const nk=await p.evaluate(async()=>{S.gear=[];S.eq={};const g={u:S.uid++,b:'xingyi',q:1,af:[]};S.gear=[g];S.eq={armor:g.u};recalc();const o={};for(const [n,h] of [['斗法',hero('arm',false,true)],['站着',hero(false,false,true)],['打坐',SITTER('#2f8f7a')],['弟子',MINI('#2f8f7a')]]){const d=document.createElement('div');d.innerHTML=`<svg viewBox="-60 -110 120 120" width="600" height="600">${h}</svg>`;document.body.appendChild(d);const N=d.querySelector('.nk'),A=d.querySelector('.wr-armor'),c=[...d.querySelectorAll('circle[fill="#f1c9a5"]')].find(x=>+x.getAttribute('r')>=6&&+x.getAttribute('cy')<-25),B=c.getBoundingClientRect();const nb=N&&N.getBoundingClientRect(),top=A?A.getBoundingClientRect().top:nb&&nb.bottom;o[n]=!!N&&nb.top<B.bottom&&(A?nb.bottom>top&&top>=B.bottom+10:nb.bottom>B.bottom+10);d.remove()}return o});
-ck('人物有脖子，下巴和领口隔开一截',Object.values(nk).every(Boolean),nk);
+/* 脖子：主角站着坐着都露出一截，领口不顶到下巴，也不能长（C：脖子太长了） */
+const nk=await p.evaluate(async()=>{S.gear=[];S.eq={};const g={u:S.uid++,b:'xingyi',q:1,af:[]};S.gear=[g];S.eq={armor:g.u};recalc();const o={};for(const [n,h] of [['斗法',hero('arm',false,true)],['站着',hero(false,false,true)],['打坐',SITTER('#2f8f7a')],['弟子',MINI('#2f8f7a')]]){const d=document.createElement('div');d.innerHTML=`<svg viewBox="-60 -110 120 120" width="600" height="600">${h}</svg>`;document.body.appendChild(d);const N=d.querySelector('.nk'),A=d.querySelector('.wr-armor'),c=[...d.querySelectorAll('circle[fill="#f1c9a5"]')].find(x=>+x.getAttribute('r')>=6&&+x.getAttribute('cy')<-25),B=c.getBoundingClientRect();const nb=N&&N.getBoundingClientRect(),top=A?A.getBoundingClientRect().top:nb&&nb.bottom;o[n]=!!N&&nb.top<B.bottom&&(A?nb.bottom>top&&top>=B.bottom+10:nb.bottom>B.bottom+10)&&nb.bottom<=B.bottom+24;d.remove()}return o});
+ck('人物有脖子，只露一小截',Object.values(nk).every(Boolean),nk);
 /* 各场景跑一阵，右臂角度始终朝下，手低于肩，袖子在 */
 await p.evaluate(()=>{S.gear=[];S.eq={};for(const [sl,k] of [['armor','xingyi'],['weapon','xingyun'],['hand','xingwenhuwan']]){const g={u:S.uid++,b:k,q:1,af:[]};S.gear.push(g);S.eq[sl]=g.u}recalc();S.hp=maxHp()});
 const ids=await p.evaluate(()=>[['combat','huoling'],...['herb','wood','mine'].map(k=>[k,ACT[k][0].id]),['forge',ACT.forge.find(a=>a.gear).id],['forge',ACT.forge.find(a=>a.out&&!a.gear).id],['combat',''],['ti','']]);
