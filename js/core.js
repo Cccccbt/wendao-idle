@@ -45,7 +45,10 @@ const knowPath=p=>S.spl.some(id=>{const x=SPLM[id];return x&&!x.gone&&(x.k==='wu
 /* 铭刻：g.mk 当前铭的路，g.mks 铭过的路；人王自带当前形态那一路 */
 const gMk=g=>{if(!g)return null;const b=GEAR[g.b];if(g.mk)return g.mk;if(ADVMK[g.b])return ADVMK[g.b];if(b.slot==='weapon'&&(b.rw||b.nr||b.fx||b.yb||b.arch))return wtOf(g);return null};/* v0.115 高级法宝自带固定铭刻：兵器按成形那一路，其余按 ADVMK */
 const mkBlank=b=>{const G=GEAR[b];return !!G&&!G.fx&&!G.yb&&!G.nr&&!G.rw&&!G.arch};
-const mkPaths=g=>{const b=GEAR[g.b],sl=MKSL[b.slot];return sl==='own'?[wtOf(g)]:sl};
+/* v0.129.9 C「所有的都要能改」：除人王（切形态）外每件都能改铭，只换铭刻的路，外形、五行、独门效果不动。
+   mkOwn 高级法宝自带的那一路，不花钱、随时切回，不铭时就是它 */
+const mkAble=g=>!!g&&GEAR[g.b].rw!==2,mkOwn=g=>mkAble(g)&&!mkBlank(g.b)?gMk({...g,mk:null}):null,mkHas=(g,p)=>p===mkOwn(g)||(g.mks||[]).includes(p);
+const mkPaths=g=>{const sl=MKSL[GEAR[g.b].slot],o=mkOwn(g);return o&&!sl.includes(o)?[o,...sl]:sl};
 const mkVal=(c,p)=>{const v=c==='dmg'||c==='cd'?MKV[c]:c==='cost'?MKV.cost[FA5.includes(p)?0:1]:MKV[c][p];return Array.isArray(v)?v[Math.min(4,Math.max(0,S.bt))]:v};/* 法衣回血按境界分档 */
 let MKC={},MKX={};const mkv=(p,c)=>(MKX[p]&&MKX[p][c])||0,r5=p=>!NO5&&(MKC[p]||0)>=5;let NO5=0;
 const mkHeal=p=>{const h=mkv(p,'heal');if(!h||!C.mon)return;const mx=maxHp(),e=Math.min(mx-S.hp,mx*h);C.mkhP=(C.mkhP||0)+h;if(e>0){S.hp+=e;C.mkh=(C.mkh||0)+e}};/* 法衣铭刻：招牌触发时回一点血 */
@@ -326,13 +329,13 @@ const upDup=g=>S.gear.filter(x=>x!==g&&x.b===g.b&&gearFree(x)).sort((a,b)=>a.q-b
 const upCost=g=>{const t=gT(g),d=upDup(g);return {d,lj:t*(g.q+1)*(d?1:4)}};
 function gearUp(u){const g=gearOf(u);if(!g||g.q>=3)return;const c=upCost(g);if(!has('lingjing',c.lj)){log(`升品需灵晶 ×${c.lj}`,'warn');return}
 add('lingjing',-c.lj);if(c.d){S.gear=S.gear.filter(x=>x!==c.d)}g.q++;S.st.gearUp=(S.st.gearUp||0)+1;log(`「${GEAR[g.b].n}」升为${QN[g.q]}${c.d?`（融了一件${QN[c.d.q]}同名法宝）`:''}`,'good');recalc();force=true}
-/* ---------- v0.114 铭刻（规格 25）：胚子铭一路；铭过的路记在 mks，切回不花钱；首领战中不能改 ---------- */
+/* ---------- v0.114 铭刻（规格 25）：每件铭一路；铭过的路记在 mks，切回不花钱；首领战中不能改 ---------- */
 const mkCost=g=>{const b=GEAR[g.b],t=Math.min(5,gT(g)),big=b.slot==='weapon'||b.slot==='armor',k=MKMAT[t-1][big?1:0],n=(big?1+t:2+t)*(gT(g)>=6?2:1);return {k,n,gold:Math.round(INC[t-1]*.05)}};
 const mkLock=()=>!!(S.act&&S.act.sk==='combat'&&C.mon&&(C.mon.boss||C.mon.yw));
 const mainPath=()=>{const w=wT();if(w&&w!=='剑'||armed())return w;const c={};S.spells.slice(0,spellSlots()).forEach(id=>{const x=SPLM[id];if(!x)return;const p=x.k==='wu'?x.men:x.el;if(P9.includes(p))c[p]=(c[p]||0)+1});const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);return ks[0]||(S.root.find(e=>FA5.includes(e))||'拳')};
 function mkDo(u,p){const g=gearOf(u);if(!g)return;if(mkLock()){log('首领战中不能改铭刻','warn');return}
-if(!p){g.mk=null;log(`「${gName(g)}」不再铭刻`,'');recalc();force=true;return}
-if(!mkBlank(g.b)||!mkPaths(g).includes(p))return;if(!knowPath(p)){log(`还不会${p}这一路的招，铭不了`,'warn');return}
+const own=mkOwn(g);if(!p||p===own){g.mk=null;log(own?`「${gName(g)}」回到自带的${own}`:`「${gName(g)}」不再铭刻`,'');recalc();force=true;return}
+if(!mkAble(g)||!mkPaths(g).includes(p))return;if(!knowPath(p)){log(`还不会${p}这一路的招，铭不了`,'warn');return}
 g.mks=g.mks||[];if(!g.mks.includes(p)){const c=mkCost(g);if(!has(c.k,c.n)||S.gold<c.gold){log(`铭刻${p}需${ITEMS[c.k].n} ×${c.n}、${fmt(c.gold)} 灵石`,'warn');return}add(c.k,-c.n);S.gold-=c.gold;g.mks.push(p);S.st.mk=(S.st.mk||0)+1;log(`「${gName(g)}」铭上${p}`,'good')}else log(`「${gName(g)}」切回${p}`,'');
 g.mk=p;recalc();force=true}
 function rwForm(u,p){const g=gearOf(u);if(!g||GEAR[g.b].rw!==2||!P9.includes(p))return;if(mkLock()){log('首领战中不能切换形态','warn');return}g.fm=p;log(`人王化为${RWN[p]}`,'good');recalc();force=true}

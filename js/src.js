@@ -78,7 +78,7 @@ bh:u=>{const b=S.beasts.find(x=>x.u===+u);return {n:`${bName(b)} · 血`,v:fmt(b
 pe:u=>{const p=S.pups.find(x=>x.u===+u),t=pupEff(p),nm=p.kind==='dz'?'亲传弟子修为':p.kind==='yy'?'元婴品阶':p.kind==='avatar'?'身外化身':'傀儡品阶',own=!['dz','yy','avatar'].includes(p.kind);return sPct(`${pupName(p)} · 效率`,[{n:nm,v:own?[0,.5,.65,.8,.95][p.tier]:t,s:own?PUPN[p.tier]:''},...(own?sRows('pupEff'):[])],{v:pct(t),real:t,note:'本体出活速度的倍数。'})},
 g:u=>{const g=gearOf(+u),b=GEAR[g.b],tb=tierBase(g),st=gStat(g),N=[['atk','攻'],['def','防'],['hp','血'],['mp','灵力'],['sp','法术'],['wsp','武技'],['crit','暴击'],['dodge','闪避']],f=(k,v)=>/^(sp|wsp|crit|dodge)$/.test(k)?sp1(v):sn1(v);
  const mul=[...(g.q?[{n:'品质',v:1+.1*g.q,s:QN[g.q]}]:[]),...(b.rw===2?[{n:'随境界成长',v:.3+.175*S.bt,s:realmName()}]:[]),...(g.jl?[{n:'劫淬',v:1+.08*g.jl,s:`${g.jl} 次`}]:[]),...(g.jx?[{n:'祭炼',v:1+jxK()*g.jx,s:`${g.jx} 层，每层 ${sp1(jxK())}`}]:[])],m=mul.reduce((a,x)=>a*x.v,1);
- return {n:gName(g),v:`${GSLOTN[b.slot]} · ${['','一','二','三','四','五','六'][gT(g)]}阶`,free:1,rows:N.filter(([k])=>st[k]).map(([k,n])=>({n,h:`${f(k,st[k]/m)} → <b>${f(k,st[k])}</b>`})),bn:'本底 → 现在',mul,muln:'倍率（每项属性都乘）',calc:m,real:(()=>{const k=N.find(([k])=>st[k]&&tb[k]);return k?st[k[0]]/tb[k[0]]:m})(),note:g.t&&g.t!==b.tier?`升到${['','一','二','三','四','五','六'][g.t]}阶，本底已换成新阶的。`:''}},
+ return {n:gName(g),v:`${GSLOTN[b.slot]} · ${['','一','二','三','四','五','六'][gT(g)]}阶`,free:1,rows:N.filter(([k])=>st[k]).map(([k,n])=>({n,h:`${f(k,st[k]/m)} → <b>${f(k,st[k])}</b>`})),bn:'本底 → 现在',mul,muln:'倍率（每项属性都乘）',calc:m,real:(()=>{const k=N.find(([k])=>st[k]&&tb[k]);return k?st[k[0]]/tb[k[0]]:m})(),mk:gMkRows(g),note:g.t&&g.t!==b.tier?`升到${['','一','二','三','四','五','六'][g.t]}阶，本底已换成新阶的。`:''}},
 /* 装备合计 */
 gs:k=>{const N={atk:'攻击',def:'防御',hp:'气血',mp:'灵力',sp:'法术威力',wsp:'武技强度',crit:'暴击',dodge:'闪避'}[k],p=/^(sp|wsp|crit|dodge)$/.test(k),r=[...sGear(k),...(k==='crit'?sAff('crit'):[])],real=gSum(k)+(k==='crit'?aff('crit'):0);return p?sPct('装备 · '+N,r,{real}):sPt('装备 · '+N,r,{real,v:fmt(Math.round(real))})},
 /* 一招的单次伤害（和招式页显示的估算同一套） */
@@ -88,6 +88,8 @@ mv:id=>{const x=SPLM[id],lv=splLv(id),wu=x.k==='wu',lm=(1+lv*.15)*(lv>=9?1.3:1),
  return {n:x.n,v:'约 '+fmt(splDmg(x)),round:1,real:splDmg(x),base,add,mul:mul.filter(m=>m.v!==1),note:'打中时再乘全伤害、体法合一、五行加成与克制。'}},
 };
 
+/* 铭刻两行：高级法宝自带的那一路，和现在铭的那一路；改铭后自带的不丢 */
+const gMkRows=g=>{const sl=GEAR[g.b].slot,own=mkOwn(g),now=gMk(g),d=p=>`${sigIc(p)} ${p} · ${mkDesc(MKCAT[sl],p,mkVal(MKCAT[sl],p))}${knowPath(p)?'':'（还不会这一路的招，没生效）'}`;return [...(own&&now!==own?[['自带',`${sigIc(own)} ${own}，随时切回`]]:[]),...(now?[[now===own?'自带':'现铭',d(now)]]:[])]};
 /* 画出来：每行右边是数值，底下一条细线是占比 */
 function stRow(r,f,mx,cls){const w=mx?Math.max(3,Math.abs(r.v)/mx*100):0;return `<div class="srr ${cls||''}${r.v<0?' neg':''}"><span>${r.n}${r.s?`<small>${r.s}</small>`:''}</span><b>${f(r.v)}</b>${mx?`<i style="width:${w.toFixed(0)}%"></i>`:''}</div>`}
 function stSec(t,rows,f,right,max=12){if(!rows.length)return '';let L=rows;if(rows.length>max){const c=[...rows].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)),k=new Set(c.slice(0,max-1)),rest=c.slice(max-1);L=rows.filter(r=>k.has(r)).concat({n:`其余 ${rest.length} 项`,v:sSum(rest),s:rest.map(r=>r.n).join('、')})}
@@ -100,6 +102,7 @@ function stHtml(o){const pb=o.pctBase?v=>sp1(v).replace('+',''):v=>sn1(v)+(o.uni
  if(o.det&&o.det[1].length)h+=stSec(o.det[0],o.det[1],sp1);
  if(!o.rows&&!(o.base||[]).length&&!(o.add||[]).length&&!(o.mul||[]).length)h+=tpP('暂无来源','dim');
  if(o.cap!=null){const raw=o.base?sSum(o.base):sSum(o.add);h+=tpP(`上限 ${sp1(o.cap).slice(1)}${raw>o.cap+1e-9?`，已到顶（溢出 ${sp1(raw-o.cap).slice(1)}）`:''}`,'dim')}
+ if(o.mk&&o.mk.length)h+=`<div class="tts srh"><span>铭刻</span></div>${o.mk.map(r=>tpR(r[0],r[1],r[2])).join('')}`;
  return h+tpP(o.note||'','dim')}
 const stGet=k=>{const i=k.indexOf(':'),f=SX[i<0?k:k.slice(0,i)];return f?f(i<0?'':k.slice(i+1)):null};
 TIPS.st=k=>{const o=stGet(k);return o?stHtml(o):''};
