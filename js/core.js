@@ -347,7 +347,9 @@ function canDo(a,noMat){if(a.gear&&GEAR[a.gear]&&GEAR[a.gear].zc&&S.gear.some(x=
 function start(id){const a=ALLACT[id];if(a&&selfMarch()){log('宗主亲征中，无暇他顾','warn');return}if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
 function useLife(){if(!S.zl.length)return;S.zl.forEach(z=>z.ch--);const gone=S.zl.filter(z=>z.ch<=0);if(gone.length){S.zl=S.zl.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽，阵法消散`,'warn'));recalc();force=true}}
 function useWar(){if(!S.zc.length)return;S.zc.forEach(z=>z.ch--);const gone=S.zc.filter(z=>z.ch<=0);if(gone.length){S.zc=S.zc.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽`,'warn'));recalc();force=true}}
-const burnP=a=>Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0))*dfE(a).burn;
+/* 熟稔：同一张丹方每熟一级，炸炉率按比例降 1.5%，30 级降 45% */
+const mBurn=a=>1-mlv(a.id)*.015;
+const burnP=a=>Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0))*dfE(a).burn*mBurn(a);
 /* ---------- 丹鼎谷 · 丹方参悟：同一丹方炼得越多，心得越深 ---------- */
 const DFT=[15,50,120,260,500],DFN=['初识','上手','省料','火候','精炼','丹成'];
 const DFE=[{burn:1,save:0,more:0,xp:0},{burn:.75,save:0,more:0,xp:0},{burn:.75,save:.15,more:0,xp:0},{burn:.75,save:.15,more:.2,xp:0},{burn:.5,save:.3,more:.2,xp:0},{burn:.5,save:.3,more:.4,xp:.2}];
