@@ -186,8 +186,10 @@ function dur(a){const sk=a.sk;return a.t*(1-((S.tools[sk]||0)*.1))*(1-mlv(a.id)*
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')));
 /* v0.129 灵力：战斗中按上限的固定比例回，回灵丹再补；不够时跳过这一招试下一招，都放不出就用基础战法，基础战法也耗不起就用普通攻击，从不停手。
    比例、耗灵系数、丹药都在 data.js 的 MPB；不斗法时每秒回 5% */
-/* 法术耗灵按境界定价：MPB.u 是本境界一招的价，贵重的招略贵；法武双修 ×MPB.du；一招最多占上限的 MPB.cap */
-const spCost=sp=>{const b=Math.min(4,S.bt);return Math.round(Math.min(MPB.u[b]*Math.pow(sp.cost/MPB.c0[b],.3)*(isDual()?MPB.du:1),maxMp()*MPB.cap)*(1-Math.min(.5,B.mpSave||0)))};const mpRegen=inFight=>inFight?maxMp()*MPB.rg*(1+(B.mpRegen||0)):maxMp()*.05;
+/* 法术耗灵按境界定价：MPB.u 是本境界一招的价，贵重的招略贵；法武双修 ×MPB.du；单修另按 MPB.el 补（金丹水系只有三招可用，不加价就几乎不受限）；一招最多占上限的 MPB.cap */
+const spCost=sp=>{const b=Math.min(4,S.bt);return Math.round(Math.min(MPB.u[b]*Math.pow(sp.cost/MPB.c0[b],.3)*(isDual()?MPB.du[b]:(MPB.el[sp.el]||{})[b]||1),maxMp()*MPB.cap)*(1-Math.min(.5,B.mpSave||0)))};/* 放一次实际付的灵力：再算招式六层的七五折和本路省灵铭刻；招式卡、悬停、收支、出招都用它 */
+const spPay=x=>spCost(x)*(splLv(x.id)>=6?.75:1)*(1-mkv(x.el,'cost'));
+const mpRegen=inFight=>inFight?maxMp()*MPB.rg*(1+(B.mpRegen||0)):maxMp()*.05;
 const maxMp=()=>Math.round((50+L('cult')*2+S.bt*60+L('fa')*5+gSum('mp'))*(1+faIdx()*.12)*(1+(B.mpp||0)));
 const redT=()=>Math.min(.65,L('ti')*.003+(B.red||0)+aff('redp'));
 /* 以剑御法：飞剑攻击也加法术威力（每点攻击 +0.4%） */
@@ -881,7 +883,7 @@ const ELKW={火:{burn:1},水:{freeze:.2},木:{poison:1},金:{combo:.2}};/* v0.11
 S.spells.slice(0,spellSlots()).forEach((sid,i)=>{const sp=SPLM[sid];if(!sp||sp.gone||!S.spl.includes(sid)||C.pfz>0)return;if(sp.cc&&ccSealed(sp.cc,2))return;const lv=splLv(sid),wu=sp.k==='wu';C.spt[i]=(C.spt[i]||0)+dt*(C.down>0&&r5('腿')?1.3:1);
 const cd=spCdOf(sid);if(C.spt[i]<cd)return;
 if(wu&&(S.zyStrat||'now')==='full'&&!C.zyBurst){if((C.zy||0)>=zyMax())C.zyBurst=true;else return}
-const cost=(wu?sp.zy:spCost(sp))*(lv>=6?.75:1)*(1-mkv(wu?sp.men:sp.el,'cost'));if(wu?C.zy<cost:S.mp<cost){if(wu)C.zyBurst=false;if(!wu){C.mpLow=S.time;if(!S.meta.tipMp&&!gains){S.meta.tipMp=1;log('灵力不够，这一招先跳过，改用基础战法。灵力会慢慢回上来；想放得更勤：炼丹 3 级可炼「回灵散」，放进招式配置 · 丹符 · 回灵丹格，灵力低于三成会自动服用。','warn')}}return}
+const cost=wu?sp.zy*(lv>=6?.75:1)*(1-mkv(sp.men,'cost')):spPay(sp);if(wu?C.zy<cost:S.mp<cost){if(wu)C.zyBurst=false;if(!wu){C.mpLow=S.time;if(!S.meta.tipMp&&!gains){S.meta.tipMp=1;log('灵力不够，这一招先跳过，改用基础战法。灵力会慢慢回上来；想放得更勤：炼丹 3 级可炼「回灵散」，放进招式配置 · 丹符 · 回灵丹格，灵力低于三成会自动服用。','warn')}}return}
 C.spt[i]=0;C.spF=C.spF||[];C.spF[i]=performance.now();const mpr=S.mp/maxMp();const zyF=wu&&(C.zy||0)>=zyMax();if(wu)C.zy-=cost;else{S.mp-=cost;S.st.faUse=1}
 S.shm[sid]=(S.shm[sid]||0)+mstM();if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){C.dodgeT=sp.dodge+(lv>=9?1:0);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
@@ -1198,7 +1200,7 @@ function ledRates(){if(LED.length<2)return null;const a=LED[0],z=LED[LED.length-
 for(const k in z.xp){const d=(z.xp[k]||0)-(a.xp[k]||0);if(d>0)xp[k]=d/h}const ks=new Set([...Object.keys(a.b),...Object.keys(z.b)]);ks.forEach(k=>{const d=(z.b[k]||0)-(a.b[k]||0);if(d)it[k]=d/h});
 return {min:(z.t-a.t)/60,gold:(z.g-a.g)/h,kills:(z.k-a.k)/h,xp,it}}
 /* 灵力收支（斗法中）：全力放每秒要多少、每秒回多少、能放出几成（带丹与不带丹） */
-function mpBudget(){const mx=maxMp(),rg=mpRegen(true),cdx=1-(B.cdr||0);let sp=0;const ls=[];S.spells.slice(0,spellSlots()).forEach(id=>{const x=SPLM[id];if(!x||x.k==='wu'||!S.spl.includes(id))return;const c=spCost(x)*(splLv(id)>=6?.75:1)*(1-mkv(x.el,'cost')),v=c/Math.max(.5,x.cd*cdx);sp+=v;ls.push([x.n,c,v])});
+function mpBudget(){const mx=maxMp(),rg=mpRegen(true),cdx=1-(B.cdr||0);let sp=0;const ls=[];S.spells.slice(0,spellSlots()).forEach(id=>{const x=SPLM[id];if(!x||x.k==='wu'||!S.spl.includes(id))return;const c=spPay(x),v=c/Math.max(.5,x.cd*cdx);sp+=v;ls.push([x.n,c,v])});
 const b=BSM[S.bs]||BSM.pugong,bc=bsCost(b);if(bc){const v=bc/bsIv(b);sp+=v;ls.push([b.n,bc,v])}
 const f=S.mpFood&&has(S.mpFood)?S.mpFood:null,pr=f?mx*MPB.pill*mpPillF(f)/MPB.dur:0;
 return {mx,rg,sp,net:rg-sp,ls,first:sp>rg?mx/(sp-rg):Infinity,f,pr,out:sp?Math.min(1,rg/sp):1,outP:sp?Math.min(1,(rg+pr)/sp):1}}
