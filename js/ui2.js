@@ -137,8 +137,8 @@ function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
 return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}${cell('mpFood','回灵',`灵力低于 ${p.mp}% 时自动服用${p.mb?'，只在打首领时':''}${p.mk?`，保留 ${p.mk} 颗`:''}`,I=>{const b=mpBudget(),o=b.sp?Math.min(1,(b.rg+b.mx*MPB.pill*mpPillF(S.mpFood)/MPB.dur)/b.sp):1;return `${MPB.dur} 秒内回灵力 ${fmt(mpPillAmt(S.mpFood))}`+(b.sp?`\n按现在的招式：不带能放${mpCheng(b.out)}，带上能放${mpCheng(o)}`:'\n现在的招式不耗灵力')})}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张',I=>`护盾 ${fmt(I.pw||0)}`)}</div></div>`}
 function meCol(){
-return `<div class="fig me"><h3>你</h3><p class="tool">${realmName()} · ${stv('power','战力 '+power())}</p>
-<div class="row"><span>${asi('hp')}气血</span><span id="phpt" class="stv" data-tipk="st:hp">${Math.ceil(S.hp)} / ${maxHp()}</span></div>${bar(S.hp/maxHp()*100,'php','hp')}
+return `<div class="fig me"><h3 data-tipk="fxs:p">你</h3><p class="tool">${realmName()} · ${stv('power','战力 '+power())}</p>
+<div class="row"><span>${asi('hp')}气血</span><span id="phpt" class="stv" data-tipk="st:hp">${Math.ceil(S.hp)} / ${maxHp()}</span></div><div data-tipk="fxs:p">${bar(S.hp/maxHp()*100,'php','hp')}</div>
 <div class="row"><span>${asi('mp')}灵力</span><span id="pmpt" class="stv" data-tipk="st:mp">${Math.floor(S.mp)} / ${maxMp()}</span></div>${bar(S.mp/maxMp()*100,'pmp','mp')}
 <div class="row"><span>${asi('zy')}战意</span><span id="pzyt" class="stv" data-tipk="st:zy">${Math.floor(C.zy||0)} / ${zyMax()}</span></div>${bar((C.zy||0)/zyMax()*100,'pzy','zy')}
 <div class="row"><span id="pbsn">${(BSM[C.bsCur]||BSM[curBsId()]).n}</span><span id="pbst"></span></div>${bar(0,'pt','tm')}
@@ -150,8 +150,8 @@ const foePick=mp=>{const ids=[...mp.mons,mp.boss],l=S.meta.lastFoe;return MONM[i
 /* 对手信息常驻：换只的空当、还没开打，都照样摆着，不会忽隐忽现 */
 function foeCol(m,cm,inC){const x=cm||m;if(!x)return `<div class="fig foe"><h3>对手</h3><p class="empty">……</p></div>`;const live=!!cm;if(live&&inC&&S.act&&x.id===S.act.id&&!x.yw)S.meta.lastFoe=x.id;
 const row=(k,n,v)=>`<div class="fst"${tipA(n)}>${k==='weak'?msi('weak'):msi(k)}<span>${n}</span><b>${v}</b></div>`,wk=Object.keys(KE).find(k=>KE[k]===x.el);
-return `<div class="fig foe${live?'':' wait'}"><div class="top"><span class="spr">${sprite(x)}</span><div><h3>${x.n}</h3><p class="tool">${elDot(x.el)}属${clsTag(x)}${S.act&&x.id===S.act.id?fbkChip():''}${live?'':`<em class="fwt">${inC?'逼近中':'未开战'}</em>`}</p></div></div>
-<div class="row"><span>${asi('hp')}气血</span><span id="mhpt">${live?'':`${fmt(x.hp)} / ${fmt(x.hp)}`}</span></div>${bar(live?C.mhp/x.hp*100:100,'mhp','hp')}
+return `<div class="fig foe${live?'':' wait'}"><div class="top"${live?' data-tipk="fxs:m"':''}><span class="spr">${sprite(x)}</span><div><h3>${x.n}</h3><p class="tool">${elDot(x.el)}属${clsTag(x)}${S.act&&x.id===S.act.id?fbkChip():''}${live?'':`<em class="fwt">${inC?'逼近中':'未开战'}</em>`}</p></div></div>
+<div${live?' data-tipk="fxs:m"':''}><div class="row"><span>${asi('hp')}气血</span><span id="mhpt">${live?'':`${fmt(x.hp)} / ${fmt(x.hp)}`}</span></div>${bar(live?C.mhp/x.hp*100:100,'mhp','hp')}</div>
 <div class="row"><span>${asi('spd')}出手</span><span id="mivt">间隔 ${x.spd||2.5} 秒</span></div>${bar(0,'mt','tm')}
 <div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
