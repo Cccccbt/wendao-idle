@@ -16,17 +16,19 @@ o.dual={};for(const [e,m] of [['水','拳'],['水','剑'],['水','掌'],['水','
 // 基础战法付不起时换普通攻击
 set(3,['火'],[],[null],bs('火'));resetC();S.mp=0;o.poor=curBs().id;o.poorSw=!!C.bsSw;S.mp=maxMp();o.rich=curBs().id;o.bs=bs('火');
 // 回灵丹：60 秒内化开，共回上限的 MPB.pill 倍；药力没化完不再吃
-S.mpFood='lingquanlu';S.bank.lingquanlu=5;S.mp=0;const m0=maxMp();drinkMp();const left=S.bank.lingquanlu;drinkMp();o.once=left===4&&S.bank.lingquanlu===4;let sum=0;for(let i=0;i<MPB.dur*10;i++){sum+=mpPillRate()*.1;C.mpb=Math.max(0,C.mpb-.1)}o.pill=sum/m0;o.after=mpPillRate();o.lowPill=mpPillF('huiling');
+S.mpFood='lingquanlu';S.bank.lingquanlu=5;S.mp=0;const m0=maxMp();drinkMp();const left=S.bank.lingquanlu;drinkMp();o.once=left===4&&S.bank.lingquanlu===4;o.pk=MPB.pill;let sum=0;for(let i=0;i<MPB.dur*10;i++){sum+=mpPillRate()*.1;C.mpb=Math.max(0,C.mpb-.1)}o.pill=sum/m0;o.after=mpPillRate();o.lowPill=mpPillF('huiling');
 // 收支：带丹能放得比不带多
 set(3,['火'],[],top('fa','火',5),bs('火'));S.mpFood='lingquanlu';S.bank.lingquanlu=50;const q=mpBudget();o.out=q.out;o.outP=q.outP;o.c=[0,.05,.35,.5,.97,1].map(mpCheng);
+/* 招式卡、悬停写的耗灵就是出招实付（双修加价、六层七五折都算上） */
+{set(3,['火'],['剑'],[...fa('火'),...wu('剑')],bs('火'));const x=SPLM[S.spells[0]],num=h=>{const m=h.replace(/<[^>]*>/g,' ').match(/灵力 ?(\d+)/);return m?+m[1]:null};S.shm[x.id]=MOVEXP[7];const du=spPay(x);o.card=num(spCardO(x.id).st.join(' '));resetC();S.act={sk:'combat',id:'xuanwu'};S.time+=.1;combat(.1);S.mp=maxMp();S.spells=[x.id,...wu('剑')];C.spt=[999,-999,-999];const pr=doBasic;doBasic=()=>{};C.pfz=0;S.mp=maxMp();const b0=S.mp;for(let i=0;i<80&&S.mp>=b0-1;i++){C.spt=[999,-999,-999];C.pfz=0;S.hp=maxHp();S.time+=.1;combat(.1)}doBasic=pr;o.paid=b0-S.mp;o.pay=du;S.spells=[x.id];recalc();o.solo=spPay(x);FX.length=0}
 S.presets=[];presetSave(0);o.preset='mpStrat' in S.presets[0]||'bs2' in S.presets[0];
 S.view='combat';S.act={sk:'combat',id:'xuanwu'};resetC();S.time+=5;for(let i=0;i<30;i++){S.time+=.1;combat(.1);S.hp=maxHp()}C.pfz=0;S.mp=0;C.mpLow=S.time;S.spells.forEach((x,i)=>C.spt[i]=99);FX.length=0;force=true;render(true);fast();return o});
 await p.waitForTimeout(400);
 ck('灵力见底也一直出手（两次出手最多隔 6 秒）',r.mage.mxi<6&&r.mage.low>100&&!r.mage.neg,r.mage);
 const d=r.dual,ot=(d.水剑+d.水掌+d.水腿)/3;ck('元婴水拳不低于其余双修的 85%',d.水拳>=ot*.85,d);
 ck('基础战法付不起就用普通攻击，付得起用回来',r.poor==='pugong'&&r.poorSw&&r.rich===r.bs,r);
-ck('回灵丹 60 秒内化开，化完前不再吃',r.once&&Math.abs(r.pill-3.3)<.05&&r.after===0,r);ck('低阶丹药力打折',r.lowPill<.1,r);
-ck('收支：带丹放得更多',r.outP>r.out&&r.out>.3&&r.out<.9,r);ck('几成的说法',JSON.stringify(r.c)===JSON.stringify(['不到一成','不到一成','三成半','五成','九成半','全部']),r.c);ck('配装方案不再存灵力策略',!r.preset);
+ck('回灵丹 60 秒内化开，化完前不再吃',r.once&&Math.abs(r.pill-r.pk)<.05&&r.after===0,r);ck('低阶丹药力打折',r.lowPill<.1,r);
+ck('收支：带丹放得更多',r.outP>r.out&&r.out>.3&&r.out<.9,r);ck('招式卡写的耗灵等于实付',Math.abs(r.card-r.pay)<=.5&&Math.abs(r.paid-r.pay)<1&&r.pay>r.solo*1.3,r);ck('几成的说法',JSON.stringify(r.c)===JSON.stringify(['不到一成','不到一成','三成半','五成','九成半','全部']),r.c);ck('配装方案不再存灵力策略',!r.preset);
 const u=await p.evaluate(()=>{const c=[...document.querySelectorAll('.cdi.nomp')];return{n:c.length,t:c.map(e=>getComputedStyle(e.querySelector('em small'),'::after').content),bar:document.querySelector('#pmp').parentNode.className,txt:document.body.innerText.includes('聚气中')}}).catch(e=>({err:e.message}));
 ck('付不起的招标「灵力不足」，灵力条变暗',u.n>0&&u.t.every(x=>x.includes('灵力不足'))&&/mplow/.test(u.bar)&&!u.txt,u);
 ck('无报错',!er.length,er);await b.close();console.log(bad?'有失败':'全部通过');process.exit(bad?1:0)})();
