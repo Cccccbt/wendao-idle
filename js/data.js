@@ -521,7 +521,7 @@ tj:['forge',{id:'cctj',lv:70,t:6,xp:1500,in:{hanjing:3,lingjing:1},out:{cuifeng:
 ql:['alch',{id:'ccql',lv:80,t:7,xp:1000,in:{jiuzhuan:1,wannian:1,tianxin:1,lingzhi:3},out:{yangyuandan:1}}],
 xh:['alch',{id:'ccxh',lv:85,t:7,xp:1800,in:{yaoxue:20,huiyuan:2,wannian:1},out:{chihedan:1}}]};
 for(const id in CCREC){const [sk,a]=CCREC[id];ACT[sk].push({...a,sk,cc:id})}
-ACT.cult.push({id:'xp4',lv:70,t:6.4,xp:7508,n:'服青岚养元丹',in:{yangyuandan:1},sk:'cult',cc:'ql'});
+ACT.cult.push({id:'xp4',lv:70,t:6.4,xp:5932,n:'服青岚养元丹',in:{yangyuandan:1},sk:'cult',cc:'ql'});
 /* ================= 规格 31A：1～40 级重排 =================
    规矩：一境界二十级，每门系统每段五档（1、5、10、15、20／21、25、30、35、40）；配方只用本段材料；修行不直接吃草木矿；灵晶不进配方。
    经验已是最终值，不再乘上面的倍率。算法：摊入备料后的每秒经验按 最长链 10：进阶 7：初阶 6：基础 5：不耗材料 1.5，整段练满的用时与重排前相同。
@@ -821,35 +821,35 @@ ITEMS.gengding.v=150;ITEMS.hunding.v=360;ITEMS.lingmo.ic='ink';ITEMS.fu_dajl.d+=
 for(const [k,d] of [['longxiandan','修炼时服用'],['qicaidan','修炼神识时服用'],['tianxindan','修炼时服用'],['youmingdan','修炼神识时服用'],['jiuzhuandan','修炼神识时服用']])ITEMS[k].d=d;
 const A31B={
 cult:[
-{id:'x5',lv:41,t:5,xp:388,n:'炼化三阶妖丹',in:{yd3:1},role:'base'},
-{id:'xp2',lv:45,t:5.2,xp:1024,n:'服血菩丹',in:{xuepudan:1},role:'low'},
-{id:'xc4',lv:50,t:5.4,xp:1226,n:'服龙涎丹',in:{longxiandan:1},role:'mid'},
-{id:'xy3',lv:55,t:5.6,xp:2403,n:'服三阶妖元丹',in:{yy3:1},role:'top'},
-{id:'x6',lv:61,t:6,xp:1813,n:'炼化四阶妖丹',in:{yd4:1},role:'base'},
-{id:'xp3',lv:65,t:6.2,xp:5247,n:'服九窍丹',in:{jiuqiaodan:1},role:'low'},
-{id:'xc7',lv:70,t:6.4,xp:6257,n:'服天心丹',in:{tianxindan:1},role:'mid'},
-{id:'xy4',lv:75,t:6.6,xp:11470,n:'服四阶妖元丹',in:{yy4:1},role:'top'}],
+{id:'x5',lv:41,t:5,xp:346,n:'炼化三阶妖丹',in:{yd3:1},role:'base'},
+{id:'xp2',lv:45,t:5.2,xp:911,n:'服血菩丹',in:{xuepudan:1},role:'low'},
+{id:'xc4',lv:50,t:5.4,xp:1091,n:'服龙涎丹',in:{longxiandan:1},role:'mid'},
+{id:'xy3',lv:55,t:5.6,xp:2139,n:'服三阶妖元丹',in:{yy3:1},role:'top'},
+{id:'x6',lv:61,t:6,xp:1432,n:'炼化四阶妖丹',in:{yd4:1},role:'base'},
+{id:'xp3',lv:65,t:6.2,xp:4145,n:'服九窍丹',in:{jiuqiaodan:1},role:'low'},
+{id:'xc7',lv:70,t:6.4,xp:4943,n:'服天心丹',in:{tianxindan:1},role:'mid'},
+{id:'xy4',lv:75,t:6.6,xp:9061,n:'服四阶妖元丹',in:{yy4:1},role:'top'}],
 ti:[
-{id:'tc1',lv:41,t:5,xp:469,n:'负玄黄镇石',in:{zhenshi:1},role:'base'},
-{id:'tc2',lv:50,t:5.4,xp:611,n:'雷晶环淬脉',in:{cuimaihuan:1},role:'mid'},
-{id:'tc3',lv:55,t:5.6,xp:1388,n:'披庚金战甲',in:{zhanjia:1},role:'top'},
-{id:'tc4',lv:61,t:6,xp:2060,n:'负陨铁桩',in:{fuzhongzhuang:1},role:'base'},
-{id:'tc5',lv:70,t:6.4,xp:2665,n:'推混沌磨盘',in:{mopan:1},role:'mid'},
-{id:'tc6',lv:75,t:6.6,xp:5650,n:'披神石宝甲',in:{baojia:1},role:'top'}],
+{id:'tc1',lv:41,t:5,xp:417,n:'负玄黄镇石',in:{zhenshi:1},role:'base'},
+{id:'tc2',lv:50,t:5.4,xp:544,n:'雷晶环淬脉',in:{cuimaihuan:1},role:'mid'},
+{id:'tc3',lv:55,t:5.6,xp:1236,n:'披庚金战甲',in:{zhanjia:1},role:'top'},
+{id:'tc4',lv:61,t:6,xp:1627,n:'负陨铁桩',in:{fuzhongzhuang:1},role:'base'},
+{id:'tc5',lv:70,t:6.4,xp:2106,n:'推混沌磨盘',in:{mopan:1},role:'mid'},
+{id:'tc6',lv:75,t:6.6,xp:4464,n:'披神石宝甲',in:{baojia:1},role:'top'}],
 fa:[
-{id:'fac1',lv:41,t:5,xp:145,n:'聚气符纳灵',in:{fu_juqi:1},role:'base'},
-{id:'fac2',lv:50,t:5.4,xp:218,n:'大聚灵符凝法',in:{fu_dajl:1},role:'mid'},
-{id:'fac3',lv:55,t:5.6,xp:580,n:'焚天符炼法',in:{fu_fentian:1},role:'top'},
-{id:'fac4',lv:61,t:6,xp:726,n:'凝元符固元',in:{fu_ningyuan:1},role:'base'},
-{id:'fac5',lv:70,t:6.4,xp:1081,n:'出窍符游神',in:{fu_chuqiao:1},role:'mid'},
-{id:'fac6',lv:75,t:6.6,xp:2671,n:'玄冥符淬法',in:{fu_xuanming:1},role:'top'}],
+{id:'fac1',lv:41,t:5,xp:129,n:'聚气符纳灵',in:{fu_juqi:1},role:'base'},
+{id:'fac2',lv:50,t:5.4,xp:194,n:'大聚灵符凝法',in:{fu_dajl:1},role:'mid'},
+{id:'fac3',lv:55,t:5.6,xp:517,n:'焚天符炼法',in:{fu_fentian:1},role:'top'},
+{id:'fac4',lv:61,t:6,xp:574,n:'凝元符固元',in:{fu_ningyuan:1},role:'base'},
+{id:'fac5',lv:70,t:6.4,xp:854,n:'出窍符游神',in:{fu_chuqiao:1},role:'mid'},
+{id:'fac6',lv:75,t:6.6,xp:2110,n:'玄冥符淬法',in:{fu_xuanming:1},role:'top'}],
 shen:[
-{id:'nc1',lv:41,t:5,xp:351,n:'点紫檀香',in:{zitanxiang:1},role:'base'},
-{id:'nc2',lv:50,t:5.4,xp:327,n:'服七彩灵丹',in:{qicaidan:1},role:'mid'},
-{id:'nc3',lv:55,t:5.6,xp:1164,n:'服赤魂丹',in:{chihundan:1},role:'top'},
-{id:'nc4',lv:61,t:6,xp:1161,n:'点扶桑香',in:{fusangxiang:1},role:'base'},
-{id:'nx6',lv:70,t:6.4,xp:876,n:'服幽冥丹',in:{youmingdan:1},role:'mid'},
-{id:'nx11',lv:75,t:6.6,xp:2833,n:'服还魂丹',in:{jiuzhuandan:1},role:'top'}],
+{id:'nc1',lv:41,t:5,xp:312,n:'点紫檀香',in:{zitanxiang:1},role:'base'},
+{id:'nc2',lv:50,t:5.4,xp:291,n:'服七彩灵丹',in:{qicaidan:1},role:'mid'},
+{id:'nc3',lv:55,t:5.6,xp:1036,n:'服赤魂丹',in:{chihundan:1},role:'top'},
+{id:'nc4',lv:61,t:6,xp:917,n:'点扶桑香',in:{fusangxiang:1},role:'base'},
+{id:'nx6',lv:70,t:6.4,xp:692,n:'服幽冥丹',in:{youmingdan:1},role:'mid'},
+{id:'nx11',lv:75,t:6.6,xp:2238,n:'服还魂丹',in:{jiuzhuandan:1},role:'top'}],
 herb:[
 {id:'hx3',lv:41,t:5,xp:42,out:{longxian:1},seed:'s_longxian'},
 {id:'hx4',lv:45,t:5.2,xp:48.4,out:{xueputi:1},seed:'s_xueputi'},
@@ -1009,7 +1009,7 @@ for(const k in A31B)ACT[k].push(...A31B[k]);
 const G31B={'4':[[41,7,298,{xhding:3,zitan:1}],[45,6.5,356,{xhding:2,xuefeng:1,rongyanhe:1}],[50,7,591,{ljding:3,huojing:2}]],'5':[[61,8,1561,{yxding:3,fusang:1}],[65,7.5,1780,{yxding:2,xingmu:1,diefen:1}],[70,8,2897,{hunding:3,bingjing:2}]]};
 Object.entries({f13:'xingyun',f19:'xingchenguan',f23:'xinghunpei',f27:'xinghepifeng',f14:'xingyi',f31:'xingdoupan',f35:'xingwenhuwan',f39:'xingchenjie',f43:'xingbuxue',fg0:'zxweapon',fg1:'zxarmor',fg2:'zxhead',fg3:'zxneck',fg4:'zxback',fg5:'zxoff',fg6:'zxhand',fg7:'zxring',fg8:'zxfeet'}).forEach(([id,gear])=>{const g=GEAR[gear],[lv,t,xp,m]=G31B[g.tier][g.slot==='weapon'?0:['neck','ring','off','hand'].includes(g.slot)?1:2];ACT.forge.push({id,lv,t,xp,in:{...m},gear})});
 /* 不耗材料的练法全程一条，经验随所在境界涨 */
-const XPS={cult:[1.95,6.97,29,124.9,252.3],ti:[0.79,2.11,6.3,23,74.2],fa:[0.79,1.92,5.8,24.4,53.7],shen:[0.6,2.65,7.6,17.3,93.6]};
+const XPS={cult:[1.95,6.97,25.8,98.7,252.3],ti:[0.79,2.11,5.6,18.2,74.2],fa:[0.79,1.92,5.2,19.3,53.7],shen:[0.6,2.65,6.8,13.6,93.6]};
 [['cult','x1'],['ti','t1'],['fa','fa1'],['shen','n1']].forEach(([k,id])=>{const a=ACT[k].find(x=>x.id===id);a.role='free';a.xps=XPS[k];a.xp=a.xps[0]});ACT.yushou.find(a=>a.id==='y1').xp=3;
 for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
 const ALLACT={};
