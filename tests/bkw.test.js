@@ -8,15 +8,15 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000},deviceScaleFactor:
  await pg.goto(URL);await pg.waitForTimeout(1000);
  await pg.evaluate(()=>{NOSAVE=true;$('#modal').hidden=true;S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=3;Object.keys(SK).forEach(k=>S.xp[k]=xpT(k)[70]);S.dong.g=4;DONG.forEach(f=>S.dong.b[f.id]=5);recalc()});
  if(nm==='1600'){
-  /* 同一只木桩妖兽前进攻类各打约 130 分钟、防守类 260 分钟，攻击拉平到 1000：有特技对没特技，比输出与你挨的伤害。每 40 秒算换一只，前 20 秒气血满、后 20 秒剩三成 */
-  const r=await pg.evaluate(()=>{const m0={...MONM.shanxiao},ids=Object.keys(BSK),out={},DF=['jiao','shixie','bingpo','yinhun','haishou','tianmo'];bsCheck();
+  /* 同一只木桩妖兽前进攻类各打约 130 分钟、防守类 260 分钟，攻击拉平到 1000：有特技对没特技，比输出与你挨的伤害。每 40 秒算换一只，前 20 秒气血满、后 20 秒剩三成（妖禽只在三成以下追猎，按真打的占比给它 12 秒） */
+  const r=await pg.evaluate(()=>{const m0={...MONM.shanxiao},ids=Object.keys(BSK),out={},DF=['shigui','chan','jiao','shixie','bingpo','yinhun','haishou','tianmo'];bsCheck();
    const run=(sp,strip)=>{const N=DF.includes(sp)?160000:80000;S.beasts=[];const b=addBeast(sp);b.role='fight';b.tier=2;b.lv=20;b.old={atk:1,kw:{}};b.old.atk=1000/bAtk(b);const sv=BSK[sp];if(strip){BSK[sp]={n:'',kw:{}};MONM.__x=MONM[sp];b.sp='__x';MONM.__x={...MONM[sp],id:'__x'};b.old.atk*=1000/bAtk(b)}
     const M=Object.assign(MONM.shanxiao,{el:sp==='shanxiao'?'土':MONM[sp].el,hp:1e12,atk:500,spd:2.4});S.spells=[null,null,null,null];S.fuD=null;S.act={type:'none'};fight('shanxiao');C.resp=0;let g=0;while(!C.mon&&g++<200)combat(.1);const G=gains;gains={};let dmg=0,tk=0,sh=0;C.sh=0;
-    for(let i=0;i<N;i++){const c=i%400;C.mon=M;C.mhp=M.hp*(c<200?1:.3);if(!c){C.weak=0;C.burn=0;C.poison=0;C.chill=0;C.ccImm=0;C.frN=0}S.mp=9999;S.hp=maxHp()*.9;b.inj=0;b.hp=bMaxHp(b);const h=S.hp,m0=C.mhp,t0=C.dmgBy.ti||0;combat(.1);dmg+=m0-C.mhp-((C.dmgBy.ti||0)-t0);tk+=h-S.hp}
+    for(let i=0;i<N;i++){const c=i%400;C.mon=M;C.mhp=M.hp*(c<(sp==='yaoqin'?280:200)?1:.29);if(!c){C.weak=0;C.burn=0;C.poison=0;C.chill=0;C.ccImm=0;C.frN=0}S.mp=9999;S.hp=maxHp()*.9;b.inj=0;b.hp=bMaxHp(b);const h=S.hp,m0=C.mhp,t0=C.dmgBy.ti||0;combat(.1);dmg+=m0-C.mhp-((C.dmgBy.ti||0)-t0);tk+=h-S.hp}
     gains=G;C.mon=null;BSK[sp]=sv;return [dmg/N*10,tk/N*10]};
    for(const sp of ids){const a=run(sp,0),b=run(sp,1);out[sp]=[+(a[0]/b[0]-1).toFixed(2),+(1-a[1]/b[1]).toFixed(2)]}Object.assign(MONM.shanxiao,m0);S.beasts=[];delete MONM.__x;return out});
   console.log('     [输出增加, 你少受伤]',JSON.stringify(r));
-  const dps=['shanxiao','fox','wolf','snake','skel','huoling','leiying','xingshou','jinwu'],def=['jiao','shixie','bingpo','yinhun','haishou','tianmo'];
+  const dps=['shanxiao','yaoqin','fox','wolf','snake','skel','huoling','leiying','xingshou','jinwu'],def=['shigui','chan','jiao','shixie','bingpo','yinhun','haishou','tianmo'];
   ck('进攻类拉平：输出都在 +23%～+37%',dps.every(k=>r[k][0]>.23&&r[k][0]<.37),r);ck('防守类拉平：你少受伤都在 12%～30%',def.every(k=>r[k][1]>.12&&r[k][1]<.3),r);
  }
  /* 每种特技独有，副产物也不重复 */

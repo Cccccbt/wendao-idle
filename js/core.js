@@ -527,10 +527,10 @@ const bMaxHp=b=>Math.round((40+(MONM[b.sp].bh||MONM[b.sp].hp)*.15)*(1+b.lv*.1)*(
 /* 灵兽特技（v0.120.0 起每种一个，互不共用；与妖兽自己的 kw 无关）。kw 走通用命中效果，其余在 bStrike / bHurt / monHit 里结算；n、ic 给界面用 */
 const BSK={
 shanxiao:{n:'裂石',ic:['rock','#d9b07a'],kw:{pierce:1},m:1.04},
-shigui:{n:'缩壳',ic:['shell','#b8b48a'],p:.35},
-yaoqin:{n:'追猎',ic:['kick','#7fd0a0'],hp:.3,m:1.6},
-chan:{n:'吐珠',ic:['pearl','#9fd8e8'],every:4,heal:.02},
-hunya:{n:'衔灵',ic:['plume','#a88ae8'],mp:.02},
+shigui:{n:'缩壳',ic:['shell','#b8b48a'],cut:.2},
+yaoqin:{n:'追猎',ic:['kick','#7fd0a0'],hp:.3,m:2},
+chan:{n:'吐珠',ic:['pearl','#9fd8e8'],every:4,heal:.08},
+hunya:{n:'衔灵',ic:['plume','#a88ae8'],mp:.015},
 fox:{n:'狐火',ic:['ball','#ff8a3a'],kw:{burn:2},m:1.16},
 wolf:{n:'连咬',ic:['claw','#f2d36b'],p:.4,m:.8},
 snake:{n:'蟒毒',ic:['vine','#7fcf7a'],kw:{poison:1},m:1.15},
@@ -568,10 +568,12 @@ if(b.sp==='chan'&&big){const h=Math.round(maxHp()*K.heal);S.hp=Math.min(maxHp(),
 if(b.sp==='hunya')S.mp=Math.min(maxMp(),S.mp+maxMp()*K.mp);
 if(b.sp==='haishou'&&big){const mx=maxHp();C.sh=Math.max(C.sh||0,Math.min(mx*K.cap,(C.sh||0)+mx*K.sh));say='玄甲'}
 fxBy(`${bName(b)}${K.n?' · '+K.n:''}`);ylqPt(b.sp,1);if(!gains)FX.push({k:'beast',v:r,u:b.u,sp:b.sp,tier:b.tier,trig,lv,fz,t:say})}
-/* 灵兽挨打 d：石甲龟缩壳全免；石肤减半；炉心熄一层；骨刺弹回所受伤害再补上自身攻击 */
-function bHurt(b,m,d){const K=bSk(b);let back=0;if(b.sp==='shigui'&&Math.random()<K.p){if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,v:0,back:0,down:false})}return}if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
+/* 灵兽挨打 d：石肤减半；炉心熄一层；骨刺弹回所受伤害再补上自身攻击 */
+function bHurt(b,m,d){const K=bSk(b);let back=0;if(b.sp==='shixie')d=Math.max(1,Math.round(d*(1-K.cut)));if(b.sp==='huoling'){const c=bCnt(b);c.h=Math.max(0,c.h-1)}
 if(b.sp==='skel'&&C.mon&&C.mhp>0)back=hitMon((d+bAtk(b)*K.m)*elMult(MONM[b.sp].el,m),'yushou',{});
 b.hp-=d;if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,v:d,back:back&&fmt(back),down:b.hp<=0})}}
+/* 石甲龟在场：你挨的每一下由它的石壳挡下一部分，几只也只算一次 */
+const guiCut=()=>S.beasts.some(b=>b.sp==='shigui'&&b.role==='fight'&&b.inj<=S.time)?BSK.shigui.cut:0;
 /* 妖兽这一下打谁：平时三成几率打出战灵兽；有石蜥时提到四成五，多出来的都由石蜥挡 */
 function bTaker(){const fb=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time);if(!fb.length)return null;const r=Math.random(),sx=fb.filter(b=>b.sp==='shixie');
 if(r<.3)return pick(fb);return sx.length&&r<BSK.shixie.p?pick(sx):null}
@@ -968,7 +970,7 @@ const ev=L('cult')+aDef()*1.5+S.bt*10+(B.eva||0)+10,ch=clamp((m.atk+10)/(m.atk+1
 if(C.weak)mult*=1-C.weak;/* 天魔噬元 */const tk=bTaker();
 if(tk){const b=tk;if(Math.random()<ch){const d=Math.max(1,Math.round(rnd(1,m.atk)*mult*.8));bHurt(b,m,d);if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}else if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,miss:1})}return}
 let d=0;if(Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12);gwAwk('木')}
-if(Math.random()<ch){C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(rnd(1,m.atk)*mult*ywAtkM()*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m)))-Math.floor(aDef()*.4));
+if(Math.random()<ch){C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(rnd(1,m.atk)*mult*ywAtkM()*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m))*(1-guiCut()))-Math.floor(aDef()*.4));
 if(C.sh<=0&&S.fuD&&has(S.fuD)){const it=ITEMS[S.fuD];fuUse(S.fuD);fxQ();C.sh=Math.round(it.pw*(1+L('fu')*.02)*(1+(B.fu||0)));fxBy(it.n)}
 if(C.sh>0){const a=Math.min(C.sh,d);C.sh-=a;d=Math.round(d-a);if(a>0&&C.tuLast&&wk('tuRf')&&C.mon){HITCAT='反震';const e=hitMon(C.tuLast*wk('tuRf')*(C.sh<=0&&r5('土')?3:1),'fa',{});HITCAT='';ft((C.sh<=0&&r5('土')?'盾碎反震 ':'反震 ')+fmt(e),'#d9b07a')}}
 /* 首领单次伤害（含蓄力大招、感电追加）最多打掉气血上限 60%，狂暴阶段不限 */const bcap=m.boss&&!(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage)&&!(C.yw&&C.yw.rage)?Math.round(maxHp()*.6):Infinity;d=Math.min(d,bcap);
