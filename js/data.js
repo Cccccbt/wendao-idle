@@ -666,32 +666,32 @@ ITEMS.zhusha.d='调制灵墨、刻画阵纹';ITEMS.lingmo.d='朱砂调成，画�
 ITEMS.linggu.d='灵兽饲料，也炼兽丹';ITEMS.yaopi.d='山魈身上剥下，做防具与一阶御兽符';ITEMS.yaoxue.d='赤焰狐的血，炼体、画令符的材料';ITEMS.yaohun.d='游魂散去后留下，炼定魂香、画通脉符';ITEMS.yaorou.d='灰鬃山猪的肉，炼灵兽丹';ITEMS.fu_yushou.d='旧制的御兽符，仍能用：斩妖时有几率收服';
 const A31={
 cult:[
-{id:'x2',lv:1,t:3,xp:21,n:'炼化一阶妖丹',in:{yd1:1},role:'base'},
-{id:'xb1',lv:5,t:3.2,xp:39,n:'服纳气散',in:{naqisan:1},role:'low'},
-{id:'x3',lv:10,t:3.5,xp:49,n:'服聚气丹',in:{juqi:1},role:'mid'},
-{id:'xy1',lv:15,t:3.7,xp:120,n:'服一阶妖元丹',in:{yy1:1},role:'top'},
+{id:'x2',lv:1,t:3,xp:22,n:'炼化一阶妖丹',in:{yd1:1},role:'base'},
+{id:'xb1',lv:5,t:3.2,xp:41,n:'服纳气散',in:{naqisan:1},role:'low'},
+{id:'x3',lv:10,t:3.5,xp:51,n:'服聚气丹',in:{juqi:1},role:'mid'},
+{id:'xy1',lv:15,t:3.7,xp:126,n:'服一阶妖元丹',in:{yy1:1},role:'top'},
 {id:'x4',lv:21,t:4.2,xp:87,n:'炼化二阶妖丹',in:{yd2:1},role:'base'},
 {id:'xb2',lv:25,t:4.4,xp:208,n:'服凝气丹',in:{ningqidan:1},role:'low'},
 {id:'xc1',lv:30,t:4.6,xp:249,n:'服紫府丹',in:{zifu:1},role:'mid'},
 {id:'xy2',lv:35,t:4.8,xp:525,n:'服二阶妖元丹',in:{yy2:1},role:'top'}],
 ti:[
-{id:'tb1',lv:1,t:3,xp:33,n:'负铜砂袋',in:{tongshadai:1},role:'base'},
-{id:'tb2',lv:10,t:3.5,xp:47,n:'着玄铁负重衣',in:{fuzhongyi:1},role:'mid'},
-{id:'tb3',lv:15,t:3.7,xp:133,n:'撞兽骨桩',in:{shouguzhuang:1},role:'top'},
+{id:'tb1',lv:1,t:3,xp:34,n:'负铜砂袋',in:{tongshadai:1},role:'base'},
+{id:'tb2',lv:10,t:3.5,xp:50,n:'着玄铁负重衣',in:{fuzhongyi:1},role:'mid'},
+{id:'tb3',lv:15,t:3.7,xp:140,n:'撞兽骨桩',in:{shouguzhuang:1},role:'top'},
 {id:'tb4',lv:21,t:4.2,xp:132,n:'撞寒晶桩',in:{hanjingzhuang:1},role:'base'},
 {id:'tb5',lv:30,t:4.6,xp:175,n:'紫晶砂轮磨身',in:{zijinglun:1},role:'mid'},
 {id:'tb6',lv:35,t:4.8,xp:427,n:'披星辰重甲',in:{xingchenzhongjia:1},role:'top'}],
 fa:[
-{id:'fab1',lv:1,t:3,xp:11.5,n:'服养气散',in:{yangqisan:1},role:'base'},
-{id:'fab2',lv:10,t:3.5,xp:20,n:'服凝神丹',in:{ningshendan:1},role:'mid'},
-{id:'fab3',lv:15,t:3.7,xp:65,n:'服引灵丹',in:{yinlingdan:1},role:'top'},
+{id:'fab1',lv:1,t:3,xp:12.5,n:'服养气散',in:{yangqisan:1},role:'base'},
+{id:'fab2',lv:10,t:3.5,xp:22,n:'服凝神丹',in:{ningshendan:1},role:'mid'},
+{id:'fab3',lv:15,t:3.7,xp:68,n:'服引灵丹',in:{yinlingdan:1},role:'top'},
 {id:'fab4',lv:21,t:4.2,xp:40,n:'引气符导气',in:{fu_yinqi:1},role:'base'},
 {id:'fab5',lv:30,t:4.6,xp:62,n:'聚灵符凝法',in:{fu_ling:1},role:'mid'},
 {id:'fab6',lv:35,t:4.8,xp:177,n:'引雷符炼法',in:{fu_yinlei:1},role:'top'}],
 shen:[
-{id:'n2',lv:1,t:3,xp:7.5,n:'点安神香',in:{anxiang:1},role:'base'},
-{id:'nb1',lv:10,t:3.5,xp:15.5,n:'服清心丹',in:{qingxin:1},role:'mid'},
-{id:'nb2',lv:15,t:3.7,xp:75,n:'服定神丹',in:{dingshendan:1},role:'top'},
+{id:'n2',lv:1,t:3,xp:8,n:'点安神香',in:{anxiang:1},role:'base'},
+{id:'nb1',lv:10,t:3.5,xp:16.5,n:'服清心丹',in:{qingxin:1},role:'mid'},
+{id:'nb2',lv:15,t:3.7,xp:79,n:'服定神丹',in:{dingshendan:1},role:'top'},
 {id:'nb3',lv:21,t:4.2,xp:70,n:'点静心香',in:{jingxinxiang:1},role:'base'},
 {id:'nx1',lv:30,t:4.6,xp:96,n:'服养神丹',in:{yangshen:1},role:'mid'},
 {id:'nb4',lv:35,t:4.8,xp:380,n:'服炼魂丹',in:{lianhundan:1},role:'top'}],
@@ -789,7 +789,7 @@ fu:[
 {id:'u1',lv:1,t:1.5,xp:11.5,in:{zhu:1},out:{fuzhi:1},mid:1},
 {id:'u5',lv:1,t:2,xp:55,in:{fuzhi:1,yaopi:1},out:{fu_ys1:1}},
 {id:'u2',lv:5,t:3,xp:39,in:{yinding:1,qingye:1},out:{fu_huo:1}},
-{id:'lp1',lv:5,t:4,xp:445,in:{fuzhi:6,z_wuxing:10,yaoxue:1},out:{lf1:1},lf:1,req:2},
+{id:'lp1',lv:5,t:112.5,xp:680,in:{fuzhi:6,z_wuxing:3,yaoxue:1},out:{lf1:1},lf:1,req:2},
 {id:'u4',lv:10,t:3.5,xp:48,in:{wutong:1,tieding:1},out:{fu_jin:1}},
 {id:'u7',lv:15,t:4,xp:40,in:{tanxiang:1,anshen:1},out:{fu_xing:1}},
 {id:'ux0',lv:20,t:4.5,xp:71,in:{zizhu:1,wuding:1},out:{fu_huoyan:1}},
@@ -799,7 +799,7 @@ fu:[
 {id:'ub1',lv:21,t:4.5,xp:59,in:{leizhi:1,xuanbing:1},out:{fu_yinqi:1}},
 {id:'u3',lv:25,t:2,xp:29,in:{zhusha:1},out:{lingmo:2},mid:1},
 {id:'ub2',lv:25,t:4.8,xp:138,in:{lingmo:2,ziyun:1,yaohun:1},out:{fu_tongmai:1}},
-{id:'lp2',lv:25,t:5,xp:1244,in:{leizhi:10,z_mi:22,yingu:1},out:{lf2:1},lf:1,req:2},
+{id:'lp2',lv:25,t:212.5,xp:1944,in:{leizhi:10,z_mi:5,yingu:1},out:{lf2:1},lf:1,req:2},
 {id:'u8',lv:30,t:5,xp:80,in:{lingmo:2,xuelian:1},out:{fu_ling:1}},
 {id:'u9',lv:30,t:5,xp:105,in:{ziding:1,hanzhu:1},out:{fu_lei:1}},
 {id:'ub3',lv:35,t:5.4,xp:176,in:{lingmo:2,lingzhi:1,leiwengu:1},out:{fu_yinlei:1}},
@@ -845,7 +845,7 @@ ACT.forge.push({id:'fr1',req:2,lv:10,t:5,xp:53,in:{cb_duanshui:1,...{tieding:3}}
 /* 采集法器：[等级, 经验, 材料] */
 GATHER.forEach(sk=>[[5,37,{tongding:2,zhu:2}],[15,69,{tieding:3,wutong:2}],[25,140,{handing:3,tiemu:1}]].forEach(([lv,xp,m],i)=>ACT.forge.push({id:`tl_${sk}_${i+1}`,lv,t:4+i,xp,in:m,tool:{sk,t:i+1},ex:1})));
 /* 不耗材料的练法全程一条，经验随所在境界涨 */
-const XPS={cult:[1.85,6.97,21.9,94.5,252.3],ti:[0.75,2.11,5.4,19.8,74.2],fa:[0.75,1.92,5.4,19.8,53.7],shen:[0.57,2.65,7.8,13.6,93.6]};
+const XPS={cult:[1.95,6.97,21.9,94.5,252.3],ti:[0.79,2.11,5.4,19.8,74.2],fa:[0.79,1.92,5.4,19.8,53.7],shen:[0.6,2.65,7.8,13.6,93.6]};
 [['cult','x1'],['ti','t1'],['fa','fa1'],['shen','n1']].forEach(([k,id])=>{const a=ACT[k].find(x=>x.id===id);a.role='free';a.xps=XPS[k];a.xp=a.xps[0]});ACT.yushou.find(a=>a.id==='y1').xp=3;
 for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
 const ALLACT={};
