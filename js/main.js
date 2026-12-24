@@ -71,8 +71,9 @@ document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur){c
 /* 键盘切到的才弹；鼠标点出来的焦点不弹，免得刚点完又冒出来挡着 */
 document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const el=find(e.target);el?show(el):hide()});
 addEventListener('keydown',hide,true);
-/* 滚动时收起；刚停到新目标上、说明还没弹就碰上滚动的尾巴，重新计时，不丢掉这一次 */
-addEventListener('scroll',()=>{const w=want;hide();if(w)ask(w)},true);
+/* 滚动时收起；刚停到新目标上、说明还没弹就碰上滚动的尾巴，重新计时，不丢掉这一次。
+   在页面最底下时，卡片少一行也会带出一次滚动：鼠标还停在原处就再弹出来 */
+addEventListener('scroll',()=>{const w=want||(touchY==null&&cur&&cur.isConnected&&cur.matches(':hover')?cur:null);hide();if(w)ask(w)},true);
 addEventListener('mousedown',hide,true);
 /* 长按期间页面可能已重画，原来的元素不在了：记下手指位置，按位置重新找 */
 let lh=0;document.addEventListener('touchstart',e=>{clearTimeout(lp);const t=e.touches&&e.touches[0];if(t){mxy.x=t.clientX;mxy.y=t.clientY}if(find(e.target))lp=setTimeout(()=>{let el=find(e.target);if(el&&!el.isConnected){const n=document.elementFromPoint(mxy.x,mxy.y);el=n&&find(n)}if(!el)return;touchY=mxy.y;show(el);clearTimeout(lh);lh=setTimeout(hide,4000)},450)},{passive:true});
