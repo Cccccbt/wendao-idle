@@ -138,8 +138,8 @@ if(!S.stg){let i=0;STG.ti.forEach((g,j)=>{if(!g.bt&&L('ti')>=g.lv)i=j+1});S.stg=
 if(!S.meta.res){S.meta.res={};for(const k in (S.kills||{}))S.meta.res[k]=S.kills[k]}
 B={};BS={};BX={};let SRC='功法';const ad=(o,m=1,nm='')=>{for(const k in o){const v=o[k]*m;B[k]=(B[k]||0)+v;if(v){(BS[k]=BS[k]||{})[SRC]=(BS[k][SRC]||0)+v;if(nm){const x=BX[k]=BX[k]||{},y=x[SRC]=x[SRC]||{};y[nm]=(y[nm]||0)+v}}}};
 const ym=1;
-/* 神识：耳目通明，暴击、闪避、控火都更准 */
-SRC='神识';{const n=L('shen');ad({crit:n*.001,dodge:n*.001,burnRed:n*.004})}SRC='功法';
+/* 神识：耳目通明，暴击、闪避更准，炼丹更容易一炉出双份 */
+SRC='神识';{const n=L('shen');ad({crit:n*.001,dodge:n*.001,dbl_alch:n*SHDBL})}SRC='功法';
 SRC='剑冢';if(S.jz&&S.jz.jy>0){const j=jzB();ad({melee:j.melee,crit:j.crit})}SRC='根底';ad({mpRegen:.1,xp_cult:.05});SRC='功法';
 {const raw=gfRaw();ad(gfCapped(raw))}
 SRC='招式';if(S.spl.includes('kongshui'))ad({farm:.1});SRC='道果';
@@ -405,6 +405,10 @@ function halt(){if(S.fq.on){C.fqd=oneShot()?2:1;stop();return}const q=S.queue.le
 function start(id){const a=ALLACT[id];if(a&&selfMarch()){log('宗主亲征中，无暇他顾','warn');return}if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
 function useLife(){if(!S.zl.length)return;S.zl.forEach(z=>z.ch--);const gone=S.zl.filter(z=>z.ch<=0);if(gone.length){S.zl=S.zl.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽，阵法消散`,'warn'));recalc();force=true}}
 function useWar(){if(!S.zc.length)return;S.zc.forEach(z=>z.ch--);const gone=S.zc.filter(z=>z.ch<=0);if(gone.length){S.zc=S.zc.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽`,'warn'));recalc();force=true}}
+/* 神识：每级炼丹双倍几率；不管炸炉。再高元婴的卖丹收入会超过斩妖，见 tests/danjia.test.js */
+const SHDBL=.0006;
+/* 炸炉返料按期望给：零头按几率补一份，只用一份的材料也返得到 */
+const refN=x=>Math.floor(x)+(Math.random()<x%1?1:0);
 /* 熟稔：同一张丹方越熟，炸炉率按比例越低 */
 const mBurn=a=>1-mBurnCut(mlv(a.id));
 const burnP=a=>Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0))*dfE(a).burn*mBurn(a);
@@ -440,7 +444,7 @@ if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W){const q=LAYERXP[9]/(GFHOUR*3600)*a.t*mstM();if(a.sk==='cult')gfGrow('cult',q);gfGrow(a.sk,q)}
 checkInsight(a.sk);
-if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;litNote('burn',a.id);dfGain(a,2,W);gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,Math.floor(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${actName(a)}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;dfGain(a,1,W);
+if(a.sk==='alch'){const fail=burnP(a);if(Math.random()<fail){S.st.burns++;litNote('burn',a.id);dfGain(a,2,W);gainXp('alch',1);if(B.burnRefund&&a.in)for(const i in a.in)add(i,refN(a.in[i]*B.burnRefund));if(!W&&!gains){log(`丹炉炸了，${actName(a)}没炼成……`);FX.push({k:'burn'})}dirty=true;return true}S.st.ok=S.st.ok||{};S.st.ok[a.id]=(S.st.ok[a.id]||0)+1;dfGain(a,1,W);
 if(Math.random()<.25)add('yaozha',1)}
 let got=null;const dbl=!a.zbao&&Math.random()<(B['dbl_'+a.sk]||0)?2:1;
 if(a.out)for(const o in a.out){const more=a.sk==='alch'&&Math.random()<dfE(a).more?1:0;add(o,a.out[o]*dbl+more);if(more&&!W&&!gains)FX.push({k:'txt',who:'p',v:'多出一炉',c:'#f2d36b'});got=o}
