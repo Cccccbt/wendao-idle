@@ -436,6 +436,7 @@ body.stcol #stage .qyi{top:3px}
 .fqh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:36px}.fqh .ic{width:22px;height:22px}.fqh>b{font-size:15px}.fqhint{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
 .fqe{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--mut)}
 .fqbf{display:inline-flex;align-items:center;gap:5px;min-height:32px;font-size:12.5px}.fqbf:not(.on) svg{opacity:.35}.fqi.bs{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.fqlk,.fqh .vch{display:inline-flex;align-items:center;gap:5px}.qfs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;padding:2px;border:0;background:none;color:var(--mut);font:inherit;cursor:pointer;width:100%;text-align:left}.qfs>span{width:26px;height:26px;border-radius:6px;overflow:hidden;background:light-dark(#e6f0ec,#0b1719);border:1px solid var(--line)}.qfs>span.on{border-color:var(--hi,var(--jade))}.qfs>span.x{opacity:.4}.qfs svg{width:100%;height:100%;display:block}.qfs small{display:inline-flex;align-items:center;gap:4px}.qfs small svg{width:14px;height:14px}
 .fql{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
 .fqi{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);min-width:0}
 .fqi.on{border-color:var(--hi,var(--jade));box-shadow:0 0 0 1px var(--hi,var(--jade)) inset}.fqi.x{border-style:dashed}.fqi.x>.spr,.fqi.x>svg,.fqi.x .fqb{opacity:.5}

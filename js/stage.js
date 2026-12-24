@@ -390,6 +390,8 @@ const st=document.getElementById('stage');if(document.hidden||!st||st.hidden)ret
 const reduce=RM.matches||!!S.meta.rm;
 if(stTrib&&now-stTrib.at>3600){stTrib=null;stKey=''}
 if(stKey==='')stageSync();
+/* 页面在后台时攒下的飘字只留最近的，免得切回来一次画几千个把页面卡住；渡劫的不丢 */
+if(FX.length>60){const k=FX.length-40;for(let i=k-1;i>=0;i--)if(FX[i].k!=='trib')FX.splice(i,1)}
 while(FX.length){const f=FX.shift();
 if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync()}continue}
 if(reduce)continue;
