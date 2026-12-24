@@ -1046,6 +1046,7 @@ if(n===1){const got=[];if(!S.gf.includes(y.gf)){learnGf(y.gf,`斩${y.n}，悟得
  if(S.bt<=mp.req){S.meta.daoxin+=YWDX[y.map];S.meta.ywT=S.meta.ywT||{};S.meta.ywT[y.i]=1;got.push(`道心 ${YWDX[y.map]}（同阶首破，记入见闻录）`)}
  log(`首斩${y.n}！得 ${got.join('、')}`,'good');if(!gains)FX.push({k:'insight',t:`斩 ${y.n}`})}
 else{const by='by_'+mp.boss,got=[];add(by,3);got.push(`${ITEMS[by].n} ×3`);if(n%3===0){add(y.sui,1);got.push(ITEMS[y.sui].n)}log(`斩${y.n}（第 ${n} 次），得 ${got.join('、')}`,'good')}
+const yc=ycOf(m.id,y.map);yc.forEach(i=>add(i,10));log(`另得 ${yc.map(i=>`${ITEMS[i].n} ×10`).join('、')}`,'good');
 S.meta.codex.mons[m.id]=1;force=true}
 function ywHurt(e,tag,c){e=Math.round(e);if(C.sh>0){const a=Math.min(C.sh,e);C.sh-=a;e-=Math.round(a)}if(e<=0)return false;S.hp-=e;C.taken+=e;if(!gains)FX.push({k:'dmg',who:'p',v:e,tag});
 if(S.hp<maxHp()*potC().hp/100)eat();if(S.hp<=0){bossRec(C.mon,0);S.hp=maxHp();log(`你被${C.mon.n}${tag?'的'+tag:''}重创，遁回洞府疗伤。${C.mon.yw?'引子已经耗掉了':''}`,'warn');stop();return true}return false}
@@ -1368,7 +1369,7 @@ const ZZB=[
 {id:'shu',n:'万年灵树',ic:'herb',c:'#7fcf7a',key:'建木种子',kic:'seed',sk:['herb'],src:'寻灵草 60 级后采药偶得',cost:{gold:20000,items:{jianmu:40,lingzhi:20}},rk:1,d:'灵田峰产出 ×1.50，每次结算另产九叶灵芝 1',b:{farm:.15}},
 {id:'zhen',n:'护山大阵',ic:'pan',c:'#c890ff',key:'阵枢',kic:'pan',sk:['zhen'],src:'布阵 60 级后布阵偶得',cost:{gold:25000,items:{z_zhoutian:2,lingjing:20}},rk:1,d:'外敌来犯时宗门战力 ×1.50',b:{red:.03}},
 {id:'quan',n:'天地灵泉',ic:'gem',c:'#7fd8ff',key:'灵泉眼',kic:'gem',sk:['mine'],src:'掘灵矿 60 级后采矿偶得',cost:{gold:25000,items:{xingding:20,lingjing:30}},rk:2,d:'亲传弟子成长 +30%，宗门气运每次结算 +1',b:{mpRegen:.1}},
-{id:'ta',n:'炼妖塔',ic:'seal',c:'#e2483a',key:'镇妖印',kic:'seal',src:'斩杀首领偶得',cost:{gold:30000,items:{yaogu:100,yaohun:30}},rk:2,d:'每次结算产妖骨 3、妖血 2、妖魂 1',b:{mobDmg:.05}},
+{id:'ta',n:'炼妖塔',ic:'seal',c:'#e2483a',key:'镇妖印',kic:'seal',src:'斩杀首领偶得',cost:{gold:30000,items:{yaogu:100,yaohun:30}},rk:2,d:'每次结算产一阶妖骨 3、一阶妖血 2、二阶妖魂 1',b:{mobDmg:.05}},
 {id:'bei',n:'悟道碑',ic:'stone',c:'#e8d8a8',key:'悟道石',kic:'stone',sk:['cult','shen'],src:'修炼或神识 60 级后偶有所悟',cost:{gold:40000,items:{lingjing:40,xingding:20}},rk:3,d:'藏经阁传承 ×1.50',b:{xp_all:.05}}];
 const ZZM=Object.fromEntries(ZZB.map(z=>[z.id,z]));
 ZZB.forEach(z=>{z.k='zk_'+z.id;ITEMS[z.k]={n:z.key,ic:z.kic,c:z.c,v:3000,zzk:1,d:`镇宗之宝「${z.n}」的信物，留在储物袋里即可，不可出售。去自建宗门的宗门页建造。来源：${z.src}（有保底）。`}});
@@ -1588,7 +1589,7 @@ function mkTick(dt){const m=mk();mkEvTick();aucTick();if(S.time>=m.rsAt)mkRestoc
 /* ---------- 行情：每 6 小时一件市场大事，影响各类货物的买卖价 ---------- */
 const MKEV=[{n:'风平浪静',d:'各类货价平稳',m:{}},{n:'丹道大会',d:'各派丹师云集，灵草抢手',m:{herb:.3}},{n:'妖兽围城',d:'前线吃紧，丹药符箓紧俏',m:{pill:.5,fu:.5}},{n:'新矿脉现世',d:'矿料大量涌入',m:{ore:-.25}},{n:'宗门大战',d:'各宗备战，法宝与符箓涨价',m:{gear:.4,fu:.2}},{n:'灵气复苏',d:'天材地宝随处可见',m:{herb:-.2}},{n:'灵田受灾',d:'灵草歉收',m:{herb:.45}},{n:'兽潮将至',d:'各派备战，妖材被高价收购',m:{yao:.4}},{n:'突破之潮',d:'众修冲关，丹药大涨',m:{pill:.35}}];
 let ITCAT=null;function itCat(id){if(!ITCAT){ITCAT={};const map={herb:'herb',farm:'herb',mine:'ore',wood:'ore',forge:'ore',alch:'pill',fu:'fu',zhen:'fu'};Object.values(ALLACT).forEach(a=>{if(a.out&&map[a.sk])for(const o in a.out)if(!ITCAT[o])ITCAT[o]=map[a.sk]})}
-if(/^y[dy]\d/.test(id)||['yaogu','yaorou','yaohun','yaoxue','yaozha'].includes(id))return 'yao';return ITCAT[id]||'other'}
+if(/^y[dy]\d/.test(id)||/^yao(pi|xue|gu|hun)\d?$/.test(id)||['yaorou','yaozha'].includes(id))return 'yao';return ITCAT[id]||'other'}
 const CATN={herb:'灵草',ore:'矿木',pill:'丹药',fu:'符阵',yao:'妖材',gear:'法宝'};
 function mkEvTick(){const m=mk();if(m.evAt==null||S.time>=m.evAt||m.evAt>S.time+7*3600){m.ev=Math.random()<.25?0:1+Math.floor(Math.random()*(MKEV.length-1));m.evAt=S.time+6*3600;if(m.ev&&!gains)log(`坊市行情：${MKEV[m.ev].n}——${MKEV[m.ev].d}`,'')}}
 const mkMul=id=>{const m=mk(),e=MKEV[m.ev||0];return clamp(1+(e.m[itCat(id)]||0),.5,1.5)};
