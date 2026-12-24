@@ -17,7 +17,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
   /* 延寿丹：炼丹 35 级丹方，有来处 */
   o.ys=ALLACT.ays&&ALLACT.ays.lv===35&&ALLACT.ays.out.yanshou===1&&(MAI.i['i:yanshou']||[]).some(e=>e.t==='a:ays');o.orph=maiOrphans().noSrc.length;
   /* 完整脉络图同类合并 */
-  for(const k in SK)S.xp[k]=XPT[59];add('yd2',1);maiOpen('i:yd2');o.grp=[...document.querySelectorAll('#maio .mgrp b')].map(b=>b.textContent);const gb=document.querySelector('#maio .mgrp');if(gb){gb.click();o.grpOpen=document.querySelectorAll('#maio .mgrp').length<o.grp.length}maiClose();
+  for(const k in SK)S.xp[k]=XPT[59];S.bt=2;add('yd2',1);maiOpen('i:yd2');o.grp=[...document.querySelectorAll('#maio .mgrp b')].map(b=>b.textContent);const gb=document.querySelector('#maio .mgrp');if(gb){gb.click();o.grpOpen=document.querySelectorAll('#maio .mgrp').length<o.grp.length}maiClose();
   const M=S.meta;M.lives=2;M.smp={};smpKill(MONM.gujiang,true);o.life2=S.bank.yy2||0;
   const old={meta:{lives:1,codex:{mons:{}}},kills:{huwang:1},bt:2,xp:{}};smpMigrate(old);o.mig=old.meta.smp;return o});
  ck('建图',r.built&&r.ms<50,r.ms);ck('全部物品和动作都在图里',r.allItems&&r.allActs);
@@ -38,6 +38,6 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
    const m=document.getElementById('maio');return {tip,modal:!document.getElementById('modal').hidden,map:!!m&&!m.hidden}},sel)};
  const h1=await hold('.cardw .maib'),h2=await hold('.cardw[data-aid] .card');
  ck('长按小图只出说明',h1.tip&&!h1.modal&&!h1.map,h1);ck('长按卡片照旧设目标',h2.modal,h2);
- ck('每个动作的小图都有来处或去处',await pg.evaluate(()=>Object.keys(ALLACT).every(k=>(maiGlyph(k).match(/<circle/g)||[]).length>1)));
+ ck('每个动作的小图都有来处或去处',await pg.evaluate(()=>{S.bt=4;return Object.keys(ALLACT).every(k=>(maiGlyph(k).match(/<circle/g)||[]).length>1)}));
  ck('无报错',!errs.length,errs);
  await br.close();console.log(bad?`${bad} 项失败`:'全部通过');process.exit(bad?1:0)})();

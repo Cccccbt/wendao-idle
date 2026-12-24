@@ -7,7 +7,7 @@ const DEXI={灵草:['herb','#7fcf7a'],灵木:[SK.wood.ic,'#b98a5a'],矿石:['ore
 let DEXL=null;
 /* 键：物品 id，法宝前面加 g_，与见闻录一致 */
 const dexOn=id=>!ITEMS[id].old||dexGot(id);/* 退场的旧物只有得过的才列 */
-function dexList(){const cut=L=>L.filter(x=>!x.i||dexOn(x.i));if(DEXL)return cut(DEXL);const L=[];
+function dexList(){const cut=L=>L.filter(x=>(!x.i||dexOn(x.i))&&cxOk((x.g?'g:':'i:')+(x.g||x.i),dexGot(x.k)));/* 没得到过的只列本境界得得到的 */if(DEXL)return cut(DEXL);const L=[];
  for(const id in ITEMS){let c=itemCat(id);if(c!=='秘籍'&&/^(pu_|df_|zt_|ccf_|cb_|k_)/.test(id))c='图谱';L.push({k:id,i:id,c:DEXC.includes(c)?c:'珍宝',o:ITEMS[id].v||0,n:ITEMS[id].n})}
  for(const b in GEAR){const G=GEAR[b],c=isZC(b)?'珍藏':G.slot==='weapon'?'兵器':['armor','head','hand','feet','back'].includes(G.slot)?'防具':'饰品';L.push({k:'g_'+b,g:b,c,o:(G.tier||0)*10,n:G.n})}
  const ci=c=>DEXC.indexOf(c);L.sort((a,b)=>ci(a.c)-ci(b.c)||a.o-b.o);return cut(DEXL=L)}

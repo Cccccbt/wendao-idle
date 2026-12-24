@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 await Promise.all([1600,390].map(async w=>{const p=await(await b.newContext({viewport:{width:w,height:w>500?1000:844},deviceScaleFactor:2})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));
 await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(700);
-const run=o=>p.evaluate(o=>{NOSAVE=true;S.root=['金'];S.gu=['拳'];S.meta.hg={i:99,off:true,done:true};SGS().off=true;$('#modal').hidden=true;S.gf=o==='all'?GF.map(g=>g.id):o==='none'?[]:GF.filter((g,i)=>i%3===1).map(g=>g.id);recalc();S.view='gf';force=dirty=true;render();
+const run=o=>p.evaluate(o=>{NOSAVE=true;S.bt=4;S.root=['金'];S.gu=['拳'];S.meta.hg={i:99,off:true,done:true};SGS().off=true;$('#modal').hidden=true;S.gf=o==='all'?GF.map(g=>g.id):o==='none'?[]:GF.filter((g,i)=>i%3===1).map(g=>g.id);recalc();S.view='gf';force=dirty=true;render();
  const v=$('#view'),h=[...v.querySelectorAll('.gfsec')].map(e=>e.dataset.gfsec).join(''),cs=[...v.querySelectorAll('.shop')].map(s=>[...s.children].map(c=>/未得|data-gfbuy/.test(c.innerHTML)?0:1));
  const lib=[...v.querySelectorAll('h4')].findIndex(e=>/^藏经阁/.test(e.textContent)),main=cs.slice(0,lib).flat(),vault=cs[lib];
  const up=a=>a.every((x,i)=>!i||a[i-1]>=x);return {h,n:main.length,own:main.filter(x=>x).length,tot:GF.length,has:S.gf.length,up:up(main),vault:up(vault),ov:document.documentElement.scrollWidth-innerWidth}},o);

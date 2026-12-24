@@ -389,7 +389,7 @@ const dfOn=()=>inSect()&&S.sect.id==='dd'&&S.sect.rank>=1||ccP('dd');
 /* ---------- 宗门专属玩法：青岚宗三峰轮修、万符门符文研究、御灵山灵兽繁育 ---------- */
 const W0=w=>w?.5:1;
 const sOn=id=>inSect()&&S.sect.id===id&&S.sect.rank>=1||ccP(id);
-const QLT=[300,1000,3000,8000,20000],QLF={dan:{n:'丹峰',sk:'炼丹、寻灵草',b:{xp_alch:.04,dbl_alch:.02}},jian:{n:'剑峰',sk:'斩妖、炼器',b:{melee:.03,crit:.005}},zhen:{n:'阵峰',sk:'布阵、制符、神识',b:{xp_zhen:.04,zch:.05}}};
+const QLT=[300,1000,3000,8000,20000],QLF={dan:{n:'丹峰',sk:'炼丹、寻灵草',b:{xp_alch:.04,dbl_alch:.02}},jian:{n:'剑峰',sk:'斩妖、炼器',b:{melee:.03,crit:.005}},zhen:{n:'阵峰',get sk(){return S.bt<2?'制符、神识':'布阵、制符、神识'},b:{xp_zhen:.04,zch:.05}}};
 const qlLv=k=>{const p=(S.qlf||{})[k]||0;let l=0;while(l<5&&p>=QLT[l])l++;return l};
 function qlPt(k,n){if(!sOn('ql'))return;S.qlf=S.qlf||{dan:0,jian:0,zhen:0};const l0=qlLv(k);S.qlf[k]+=n*(1+(B.sfeng||0));if(qlLv(k)>l0){recalc();if(!gains)log(`青岚宗${QLF[k].n}修行进至第 ${qlLv(k)} 层：${fxText(QLF[k].b)}（每层）`,'good')}}
 const WFT=[200,800,2000,5000,12000],WFN=['未入门','符力','符生','省符','阵符相合','符道通玄'],WFB=[{fu:.1},{dbl_fu:.1},{fuSave:.15},{zch:.25},{fu:.2,xp_shen:.1}];
@@ -1378,7 +1378,7 @@ function zzGet(z,why){add(z.k,1);log(`${why}，得「${z.key}」！可以在宗�
 function zzRoll(sk,p0,pity,why,list){const t=S.meta.town;if(!t)return;(list||ZZB.filter(z=>(z.sk||[]).includes(sk)&&L(sk)>=60)).forEach(z=>{if(zzOn(t,z.id)||has(z.k))return;S.pity=S.pity||{};S.pity[z.k]=(S.pity[z.k]||0)+1;if(Math.random()<p0||S.pity[z.k]>=pity){S.pity[z.k]=0;zzGet(z,why||`${SK[sk].n}时偶有所得`)}})}
 function zzBuild(id){const t=S.meta.town,z=ZZM[id];if(!t||!z||zzOn(t,id))return;if(!has(z.k)){log(`还没有「${z.key}」`,'warn');return}if((t.rk||0)<z.rk){log(`宗门品阶要到${TRANK[z.rk][0]}`,'warn');return}const g=z.cost.gold;if((t.gold||0)+S.gold<g){log(`需要 ${fmt(g)} 灵石（先用库银）`,'warn');return}const lack=Object.entries(z.cost.items).filter(([i,n])=>!has(i,n));if(lack.length){log('缺少 '+lack.map(([i,n])=>`${ITEMS[i].n} ×${n}`).join('、'),'warn');return}
 {const f=Math.min(t.gold||0,g);t.gold-=f;S.gold-=g-f}Object.entries(z.cost.items).forEach(([i,n])=>add(i,-n));add(z.k,-1);t.zz=t.zz||{};t.zz[id]=1;recalc();log(`${t.name}立起镇宗之宝「${z.n}」！`,'good');if(!gains)FX.push({k:'insight',t:`立 镇宗之宝 ${z.n}`});force=true}
-ITEMS.lg_seed={n:'洞天灵种',ic:'seed',c:'#9fe0a0',v:5000,zzk:1,use:'lgplant',d:'种在洞府灵眼处，长成洞天灵根。灵根一直生长（离线也长），转世不枯萎，越长加成越多。来源：寻灵草 50 级后采药偶得（有保底）。'};
+ITEMS.lg_seed={n:'洞天灵种',ic:'seed',c:'#9fe0a0',v:5000,zzk:1,use:'lgplant',d:'种在洞府灵眼处，长成洞天灵根。灵根一直生长（离线也长），{4|转世不枯萎，}越长加成越多。来源：寻灵草 50 级后采药偶得（有保底）。'};
 const myTown=()=>S.sect&&S.sect.own&&S.meta.town||null;
 const dtLv=(t,id)=>{const p=((t&&t.dt)||{})[id||(t&&t.idea)]||0;let l=0;while(l<5&&p>=DTT[l])l++;return l};
 const dtOn=(t,id,l)=>t&&t.idea===id&&dtLv(t,id)>=l;
@@ -1542,18 +1542,18 @@ const repLv=()=>{const r=mk().rep;let i=0;REPN.forEach((x,j)=>{if(r>=x[0])i=j});
 const mkDisc=()=>repLv()*.03,mkBonus=()=>repLv()*.05;
 const mkTier=()=>Math.min(3,S.bt);
 /* 常驻货：按境界开放的基础材料与常用丹符，价钱是市价的 2.50 倍（比自己做贵，省时间） */
-function mkBase(){const t=mkTier(),H=['ningl','chiyan','xuanbing','lingzhi'],W=['zhu','wutong','leiji','jianmu'],O=['chitong','xuantie','hanjing','xingchen'],I=['tongding','tieding','handing','xingding'];
+function mkBase(){const t=mkTier(),t0=S.bt,H=['ningl','chiyan','xuanbing','lingzhi'],W=['zhu','wutong','leiji','jianmu'],O=['chitong','xuantie','hanjing','xingchen'],I=['tongding','tieding','handing','xingding'];
 const l=[];for(let i=0;i<=t;i++)l.push(H[i],W[i],O[i]);if(t>=1)l.push(I[0]);if(t>=2)l.push(I[1]);
 /* v0.99 破境丹用料常驻：筑基丹的百年灵芝（炼气期）、金元丹的月华草（筑基期）、凝婴丹的朱果（金丹期）、化神丹的玄冥芝（元婴期） */l.push('bainian');if(t>=1)l.push('yuehua');if(t>=2)l.push('zhuguo','lingjing');if(t>=3)l.push('xuanmingzhi');
 l.push('huichun','huiling','juqi','fuzhi');if(t>=1)l.push('s_ningl','s_linggu','s_jingxinlan','s_youtan','s_yulumi','qingxin','lingmo','zhusha','huiyuan','xuanling');if(t>=2)l.push('s_ningxiang','s_chidao');if(t>=3)l.push('dahuan','s_chenhunlan','s_yusuimi');if(t>=4)l.push('s_wangyoulan','s_xianlingdao');
-SHOP.forEach(x=>l.push(x[0]));return [...new Set(l)].filter(id=>ITEMS[id]&&ITEMS[id].v>0)}
+/* 灵种、清心丹筑基起才卖（灵田、神识那时才开），本境界还参悟不了的玉简不摆 */SHOP.forEach(x=>{if(t0||!/^s_|^qingxin$/.test(x[0]))l.push(x[0])});return [...new Set(l)].filter(id=>ITEMS[id]&&ITEMS[id].v>0&&!(/^mj_/.test(id)&&SPLM[id.slice(3)]&&rSeg(SPLM[id.slice(3)].need||1)>t0))}
 const mkPrice=(id,m=2.5)=>Math.max(1,Math.ceil(ITEMS[id].v*m*mkMul(id)*(1-mkDisc())));
 /* 限量货：突破丹、阵盘、灵晶等，每 6 小时补货 */
 function mkLim(){const bt=S.bt,l=[[['zhuji','jinyuan','ningying','huashen'][Math.min(3,bt)],2],['z_hufa',2],['lingjing',30],['fu_hufa',3],['yd'+Math.min(5,bt+1),20]];if(bt>=2)l.push(['xuelian',100],['fu_xw',20]);if(bt>=3)l.push(['fu_taiyi',10],['wudao',2]);return l.filter(([id])=>ITEMS[id]&&!(id==='lingjing'&&bt>=2))}
 function mkRestock(){const m=mk();m.stock={};mkLim().forEach(([id,n])=>m.stock[id]=n);m.rsAt=S.time+6*3600}
 /* 珍宝：每 4 小时换一批 4 件，可能是稀有材料、没学过的玉简或好法宝 */
-function mkTreasure(){const m=mk(),bt=S.bt,pool=['xisui','wudao','lingmai','leijie','lingjing','yaohun','s_xuelian','xilingguo'].filter(id=>ITEMS[id]);
-const books=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&!SHOP.some(x=>x[0]===k)&&!S.spl.includes(k.slice(3))&&SPLM[k.slice(3)]&&!SPLM[k.slice(3)].cc&&!SPLM[k.slice(3)].gone&&(!SPLM[k.slice(3)].req||SPLM[k.slice(3)].req<=bt));
+function mkTreasure(){const m=mk(),bt=S.bt,pool=['xisui','wudao','lingmai','leijie','lingjing','yaohun','s_xuelian','xilingguo'].filter(id=>ITEMS[id]&&rOf('i:'+id)<=bt);
+const books=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&!SHOP.some(x=>x[0]===k)&&!S.spl.includes(k.slice(3))&&SPLM[k.slice(3)]&&!SPLM[k.slice(3)].cc&&!SPLM[k.slice(3)].gone&&(!SPLM[k.slice(3)].req||SPLM[k.slice(3)].req<=bt)&&rOf('i:'+k)<=bt);
 const jp=[]; /* v0.91 精魄不再进坊市：灵石买不到「第一次」 */
 const out=[];for(let i=0;i<4;i++){const r=Math.random();if(jp.length&&r<.15){const id=pick(jp);out.push({id,n:1,p:mkPrice(id,40)});continue}if(r<.3){const ids=Object.keys(GEAR).filter(k=>!GEAR[k].yb&&!GEAR[k].nr&&GEAR[k].tier===Math.min(5,bt+1));if(ids.length){const b=pick(ids),q=Math.random()<.3?3:2;out.push({g:1,b,q,p:Math.round(gearPrice({b,q})*3)});continue}}
 if(r<.5&&books.length){const id=pick(books);out.push({id,n:1,p:mkPrice(id,3)});continue}const id=pick(pool);const n=id==='lingjing'?5+bt*3:1;out.push({id,n,p:mkPrice(id,3.5)*n})}m.tre=out;m.trAt=S.time+4*3600}
@@ -1587,7 +1587,7 @@ const base=mkBase();for(const id in m.buy){const [lo,to,mx]=m.buy[id];if(!base.i
 if(sold)mkLog('自动卖出',sold);if(cost)mkLog('自动补货',-cost)}
 function mkTick(dt){const m=mk();mkEvTick();aucTick();if(S.time>=m.rsAt)mkRestock();if(S.time>=m.trAt)mkTreasure();if(S.time>=m.oAt||m.ord.length<6)mkOrdersFill(S.time>=m.oAt);m.aT+=dt;if(m.aT>=30){m.aT=0;mkAuto()}}
 /* ---------- 行情：每 6 小时一件市场大事，影响各类货物的买卖价 ---------- */
-const MKEV=[{n:'风平浪静',d:'各类货价平稳',m:{}},{n:'丹道大会',d:'各派丹师云集，灵草抢手',m:{herb:.3}},{n:'妖兽围城',d:'前线吃紧，丹药符箓紧俏',m:{pill:.5,fu:.5}},{n:'新矿脉现世',d:'矿料大量涌入',m:{ore:-.25}},{n:'宗门大战',d:'各宗备战，法宝与符箓涨价',m:{gear:.4,fu:.2}},{n:'灵气复苏',d:'天材地宝随处可见',m:{herb:-.2}},{n:'灵田受灾',d:'灵草歉收',m:{herb:.45}},{n:'兽潮将至',d:'各派备战，妖材被高价收购',m:{yao:.4}},{n:'突破之潮',d:'众修冲关，丹药大涨',m:{pill:.35}}];
+const MKEV=[{n:'风平浪静',d:'各类货价平稳',m:{}},{n:'丹道大会',d:'各派丹师云集，灵草抢手',m:{herb:.3}},{n:'妖兽围城',d:'前线吃紧，丹药紧俏',m:{pill:.5,fu:.5}},{n:'新矿脉现世',d:'矿料大量涌入',m:{ore:-.25}},{n:'诸派混战',d:'各派备战，法宝大涨',m:{gear:.4,fu:.2}},{n:'灵气复苏',d:'天材地宝随处可见',m:{herb:-.2}},{n:'山野大旱',d:'灵草歉收',m:{herb:.45}},{n:'兽潮将至',d:'各派备战，妖材被高价收购',m:{yao:.4}},{n:'突破之潮',d:'众修冲关，丹药大涨',m:{pill:.35}}];
 let ITCAT=null;function itCat(id){if(!ITCAT){ITCAT={};const map={herb:'herb',farm:'herb',mine:'ore',wood:'ore',forge:'ore',alch:'pill',fu:'fu',zhen:'fu'};Object.values(ALLACT).forEach(a=>{if(a.out&&map[a.sk])for(const o in a.out)if(!ITCAT[o])ITCAT[o]=map[a.sk]})}
 if(/^y[dy]\d/.test(id)||/^yao(pi|xue|gu|hun)\d?$/.test(id)||['yaorou','yaozha'].includes(id))return 'yao';return ITCAT[id]||'other'}
 const CATN={herb:'灵草',ore:'矿木',pill:'丹药',fu:'符阵',yao:'妖材',gear:'法宝'};
@@ -1600,8 +1600,8 @@ const AUCN=['小型拍卖会','万宝拍卖会','天宝拍卖会','人界顶级�
 function aucGen(){const bt=S.bt,lots=[];for(let i=0;i<5;i++){const r=Math.random();let L;
 if(r<.4){const ids=Object.keys(GEAR).filter(k=>!GEAR[k].yb&&!GEAR[k].nr&&GEAR[k].tier===Math.min(5,bt+1));const b=pick(ids);L={g:1,b,q:3,af:[]}}
 else if(r<.55){const ids=Object.keys(YB).filter(k=>YB[k].tier<=bt+1);const b=pick(ids.length?ids:Object.keys(YB));L={g:1,b,q:Math.random()<.4?3:2,af:null}}
-else if(r<.75){const p=['zhuji','jinyuan','ningying','huashen'][Math.min(3,bt)];L={id:pick([p,'xilingguo','xisui','wudao','lingmai']),n:1}}
-else if(r<.9){const bk=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&SPLM[k.slice(3)]&&!S.spl.includes(k.slice(3))&&!SPLM[k.slice(3)].gone&&!SPLM[k.slice(3)].cc);L=bk.length?{id:pick(bk),n:1}:{id:'xisui',n:2}}
+else if(r<.75){const p=['zhuji','jinyuan','ningying','huashen'][Math.min(3,bt)];L={id:pick([p,'xilingguo','xisui','wudao','lingmai'].filter(k=>rOf('i:'+k)<=bt)),n:1}}
+else if(r<.9){const bk=Object.keys(ITEMS).filter(k=>k.startsWith('mj_')&&SPLM[k.slice(3)]&&!S.spl.includes(k.slice(3))&&!SPLM[k.slice(3)].gone&&!SPLM[k.slice(3)].cc&&rOf('i:'+k)<=bt);L=bk.length?{id:pick(bk),n:1}:{id:'wudao',n:2}}
 else if(r<.95&&bt>=2){const ids=RWB.find(b=>b.id==='tiangang').s.filter(k=>!(inSect()&&curSect().id===GEAR[k].sect));L={g:1,b:pick(ids),q:2,af:[]}}
 else L={id:'lingjing',n:20+bt*15};
 const base=L.g?(GEARV[L.b]||400)*(1+.3*L.q)*(L.af==null?1.5:1):ITEMS[L.id].v*L.n;L.st=Math.round(base*1.5/10)*10;L.npc=Math.round(L.st*(1.3+Math.random()*1.2));L.who=pick(BIDDERS);L.my=0;lots.push(L)}

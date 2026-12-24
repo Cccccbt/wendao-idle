@@ -16,7 +16,7 @@ function sNames(o,f,max=6){const L=Object.entries(o).filter(x=>Math.abs(x[1])>1e
 function sGf(k,f){const o={};S.gf.forEach(id=>{const g=GFM[id];if(g&&g.p[k])o[g.n]=(o[g.n]||0)+g.p[k]*(k==='sha2xp'?1:gfMult(id))});
  const raw=Object.values(o).reduce((a,b)=>a+b,0),c=gfCapFor(k,gfRaw());return sNames(o,f)+(c!=null&&raw>c+1e-9?`（${k==='xp_all'?'全部经验':k==='spd_all'?'全部速度':'功法'}这几部合计上限 ${f(c)}）`:'')}
 /* 一个或几个加成键的来源行（同一大类合并） */
-function sRows(ks,f=sp1){const T={},D={};[].concat(ks).forEach(k=>{const o=BS[k]||{};for(const g in o){T[g]=(T[g]||0)+o[g];if(g==='功法'){const t=sGf(k,f);if(t)D[g]=(D[g]?D[g]+'；':'')+t}else{const x=((BX[k]||{})[g])||{};D[g]=D[g]&&typeof D[g]==='object'?D[g]:{};for(const n in x)D[g][n]=(D[g][n]||0)+x[n]}}});
+function sRows(ks,f=sp1){const T={},D={};[].concat(ks).forEach(k=>{const o=BS[k]||{};for(const g0 in o){const g=g0==='神识'&&!gateOk('shen')?'本底':g0;T[g]=(T[g]||0)+o[g0];if(g==='功法'){const t=sGf(k,f);if(t)D[g]=(D[g]?D[g]+'；':'')+t}else{const x=((BX[k]||{})[g0])||{};D[g]=D[g]&&typeof D[g]==='object'?D[g]:{};for(const n in x)D[g][n]=(D[g][n]||0)+x[n]}}});
  return Object.keys(T).filter(g=>Math.abs(T[g])>1e-9).sort((a,b)=>T[b]-T[a]).map(g=>({n:g,v:T[g],s:typeof D[g]==='string'?D[g]:sNames(D[g]||{},f)}))}
 /* 身上每件法宝给的基础属性、旧词条 */
 const sGear=(k,m=1)=>SLOTS.map(sl=>{const g=eqG(sl),v=g?(gStat(g)[k]||0)*m:0;return v?{n:GSLOTN[sl],v,s:gName(g)}:null}).filter(Boolean);
@@ -28,7 +28,7 @@ const sCalc=o=>{let x=(o.base?sSum(o.base):1)*(o.sumOnly?1:1+sSum(o.add));if(o.s
 /* 只有百分比相加的那一类 */
 const sPct=(n,rows,o={})=>({n,add:[...rows].sort((a,b)=>b.v-a.v),sumOnly:1,v:sp1(o.cap!=null?Math.min(o.cap,sSum(rows)):sSum(rows)),...o});
 const sPt=(n,rows,o={})=>({n,base:rows,v:sn1(sSum(rows)),...o});
-const sLv=(k,m,f)=>sR(SK[k].n,L(k)*m,`${L(k)} 级${f?'，'+f:''}`);
+const sLv=(k,m,f)=>sR(k!=='cult'&&!gateOk(k)?'本底':SK[k].n,L(k)*m,`${L(k)} 级${f?'，'+f:''}`);
 const sRealm=v=>sR('境界',v,realmName());
 const SX={
 hp:()=>({n:'气血上限',v:fmt(maxHp()),round:1,real:maxHp(),base:[{n:'本底',v:80},...sLv('ti',8,'每级 8'),...sLv('cult',3,'每级 3'),...sRealm(S.bt*100),...sR('肉身',bodyIdx()*30,`${bodyIdx()} 重，每重 30`),...sGear('hp'),...sRows('hp',sn1)],add:[...sRows('hpp'),...sAff('hpp')]}),
@@ -38,7 +38,7 @@ rm:()=>({n:'境界伤害倍率',v:'×'+rm().toFixed(2),base:[{n:'本底',v:1},..
 melee:()=>({n:'近战伤害',v:`${fmt(Math.round(meleeMax()*.5))}~${fmt(meleeMax())}`,real:meleeMax(),base:[{n:'本底',v:4},...sLv('ti',.6,'每级 0.60'),...sGear('atk',1.3)],bn:'底数（最高一击）',add:[...sRows('melee'),...sAff('atkp')],mul:[{n:'境界',v:rm(),s:realmName()}]}),
 spell:()=>sPct('法术威力',[...sLv('fa',.03,'每级 3%'),...sRows('spell'),...sGear('sp'),...sR('飞剑御法',swordSp(),'剑的攻击折成法术威力')],{real:L('fa')*.03+(B.spell||0)+gSum('sp')+swordSp(),note:'施法时炼法那一份与其余几份相乘。'}),
 wu:()=>sPct('武技威力',[...sLv('ti',.03,'每级 3%'),...sRows('melee'),...sGear('wsp'),...sAff('atkp')],{real:L('ti')*.03+(B.melee||0)+gSum('wsp')+aff('atkp'),note:'出招时炼体那一份与其余几份相乘。'}),
-dmg:()=>sPct('全伤害',sRows('dmg'),{real:B.dmg||0,note:'法术、武技、灵兽、符箓、战傀都吃。'}),
+dmg:()=>sPct('全伤害',sRows('dmg'),{real:B.dmg||0,note:`法术、武技${S.bt>0?'、灵兽、符箓':''}${S.bt>2?'、战傀':''}都吃。`}),
 tf:()=>sPct('体法合一',sR('炼体与炼法取低者',tfHe(),`炼体 ${L('ti')} · 炼法 ${L('fa')}，每十级 ${sp1(WUK.tfh)}`),{real:tfHe()}),
 red:()=>sPct('减伤',[...sLv('ti',.003,'每级 0.30%'),...sRows('red'),...sAff('redp')],{cap:.65,real:redT()}),
 def:()=>sPt('防御',sGear('def'),{real:aDef(),note:'挨打时抵掉一部分伤害，也让妖兽更难打中你。'}),
@@ -55,7 +55,7 @@ mpSave:()=>sPct('灵耗减免',sRows('mpSave'),{cap:.5,real:Math.min(.5,B.mpSave
 mprg:()=>({n:'战斗中回灵',v:`${mpRegen(true).toFixed(2)}/秒`,base:[{n:`灵力上限的 ${pct(MPB.rg)}`,v:maxMp()*MPB.rg}],add:sRows('mpRegen'),real:mpRegen(true)}),
 trib:()=>sPct('天劫减伤',sRows('trib'),{cap:.5,real:Math.min(.5,B.trib||0)}),
 life:()=>({n:'寿元',v:`${fmt(lifespan())} 岁`,round:1,real:lifespan(),base:[...sR('境界',REALMS[S.bt].life,REALMS[S.bt].n),...sR('肉身',bodyIdx()*15,`${bodyIdx()} 重，每重 15`),...sR('延寿丹',S.yanshou*10,`${S.yanshou} 颗`)],add:sRows('lifep')}),
-shen:()=>sPt('神识上限',[{n:'本底',v:10},...sLv('shen',1,'每级 1'),...sRealm(S.bt*5),...sRows('shenCap',sn1)],{real:shenCap(),note:`已占用 ${shenUsed()}：战傀与战斗阵。`}),
+shen:()=>sPt('神识上限',[{n:'本底',v:10},...sLv('shen',1,'每级 1'),...sRealm(S.bt*5),...sRows('shenCap',sn1)],{real:shenCap(),note:`已占用 ${shenUsed()}：${S.bt>2?'战傀与':''}战斗阵。`}),
 power:()=>{const spl=S.spl.reduce((a,id)=>a+splLv(id)*3,0),bs=S.beasts.filter(b=>b.role==='fight').length;return sPt('战力',[...sLv('cult',2),...sLv('ti',2),...sLv('fa',2),...sR('招式熟稔',spl,`共 ${spl/3} 层，每层 3`),...sR('攻击',wAtk()*3,'每点 3'),...sR('防御',aDef()*2,'每点 2'),...sRealm(S.bt*30),...sR('出战灵兽',bs*15,`${bs} 只`)],{v:fmt(power()),round:1,real:power()})},
 el:e=>sPct(`${e}系伤害`,[...sRows('el_'+e)],{real:B['el_'+e]||0,note:hasEl(e)?`身有${e}灵根，这一系另乘 ×${(1+RTB*(B.elx?2:1)).toFixed(2)}。`:''}),
 men:m=>sPct(`${m}门伤害`,[...sRows('men_'+m),...sRows('wuElDmg')],{real:(B['men_'+m]||0)+(B.wuElDmg||0),note:guHas(m)?`根骨同门，另乘 ×${guMen(m).toFixed(2)}。`:''}),
@@ -142,7 +142,7 @@ function statsPanel(){const T=(k,ic,n,v,z)=>`<div class="gdt${z?' z':''}" data-t
  return `<div class="cfg gd"><div class="cfgh"><b>根底</b>${stv('power','战力 '+power())}</div>
 ${G('护身',[A('hp'),A('red'),A('def'),A('eva'),A('dodge'),A('steal')])}
 ${G('出手',[A('dmg'),A('tf'),A('melee'),A('wu'),A('spell'),A('crit'),A('critDmg'),A('bossDmg'),A('mobDmg','斩妖增伤')])}
-${G('运转',[A('mp'),A('flow'),A('mpSave'),A('zy'),A('cdr'),A('shen'),A('trib'),A('drop')])}
+${G('运转',[A('mp'),A('flow'),A('mpSave'),A('zy'),A('cdr'),...(gateOk('shen')?[A('shen')]:[]),A('trib'),A('drop')])}
 ${G('五行与武门',[...els,...men])}${kws.length?G('附带效果',kws):''}</div>`}
 const KWG={burn:['ball','#ff8a3a'],freeze:['shard','#bfe6ff'],thunder:['bolt','#ffe07a'],poison:['vine','#7fcf7a'],reflect:['ring','#7fb8f0'],combo:['thread','#f2d36b'],stun:['soul','#c890ff'],devour:['blood','#e2483a'],pierce:['palm','#d9b07a']};
 const mvi=(k,c)=>`<svg viewBox="0 0 32 32" class="msi" aria-hidden="true">${MVG[k](c)}</svg>`;

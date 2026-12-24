@@ -41,7 +41,7 @@ function effTable(E,full){if(!E)return '';const k=E.a.sk,H=EFI.hr(k),r=[effR('�
  if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE)),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':'')));
  if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次熟稔经验',effN(E.mE)+(E.mO?`<small>（含多出经验折的 ${effN(E.mO)}）</small>`:'')),effR('每小时熟稔经验',effN(E.mH)));if(E.ml<MLMAX)r.push(effR(`熟稔到 ${E.ml+1} 级`,`${effT(Math.ceil(E.mNext/E.mE)*E.d)} · ${fmt(Math.ceil(E.mNext/E.mE))} 次`))}
  if(E.succ<1)r.push(effR('成功率',pct(E.succ),EFI.ok()));
- const oi=Object.entries(E.out).filter(([,n])=>n>0);if(oi.length)r.push(...oi.map(([i,n])=>effR(`产 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
+ const oi=Object.entries(E.out).filter(([i,n])=>n>0&&rOk('i:'+i));if(oi.length)r.push(...oi.map(([i,n])=>effR(`产 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
  const ii=Object.entries(E.inp);if(ii.length)r.push(...ii.map(([i,n])=>effR(`耗 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
  if(E.feeH)r.push(effR('耗灵石',`每小时 ${effN(E.feeH)}`,EFI.gem()));
  r.push(effR('剩余可做',isFinite(E.left)?`${fmt(E.left)} 次`:'不限',EFI.bag()));if(isFinite(E.left))r.push(effR('材料可撑',effT(E.leftT),EFI.bag()));

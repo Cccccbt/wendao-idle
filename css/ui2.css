@@ -76,7 +76,6 @@ div.card.lk .cta{color:var(--mut)}
 .fig,.mon,.cfg,.ctrl{border-radius:14px}
 @media(prefers-reduced-motion:reduce){#tip.on,.pick.mob .pk-box{animation:none}.card{transition:none}.card:hover:not([aria-disabled]){transform:none}}
 
-.hibar{display:block;width:100%;margin:12px 0;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:none;color:var(--mut);font:inherit;text-align:left;cursor:pointer}.hibar:hover{border-color:var(--jade);color:var(--ink)}
 .gdb.gdc{padding:8px 14px}.gdb.gdc .gdt{margin:0}.gdb .gdex{background:none;border:0;color:var(--mut);cursor:pointer;margin-left:auto;font:inherit}
 
 /* ---- 右栏队列 ---- */
