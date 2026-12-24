@@ -19,19 +19,19 @@ zhusha:{n:'朱砂',ic:'ore',c:'#d0303a',v:6,d:'掘灵矿副产物{1|，调制灵
 // 锭
 tongding:{n:'赤铜锭',ic:'ingot',c:'#e08a4a',v:9},tieding:{n:'玄铁锭',ic:'ingot',c:'#4a5260',v:29},handing:{n:'寒晶锭',ic:'ingot',c:'#a8e4ff',v:66},xingding:{n:'星辰锭',ic:'ingot',c:'#ffd76a',v:150},
 // 妖兽材料
-zixiadan:{n:'紫霞丹',ic:'pill',c:'#d08ae0',v:300,d:'服紫霞丹修炼时消耗'},xuepudan:{n:'血菩丹',ic:'pill',c:'#e2483a',v:1800,d:'服血菩丹修炼时消耗'},jiuqiaodan:{n:'九窍丹',ic:'pill',c:'#ffd76a',v:9000,d:'服九窍丹修炼时消耗'},
-yd5:{n:'五阶妖丹',ic:'core',c:'#ff5ac8',v:2400},yy1:{n:'一阶妖元丹',ic:'pill',c:'#e08060',v:72,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy2:{n:'二阶妖元丹',ic:'pill',c:'#a060e0',v:180,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy3:{n:'三阶妖元丹',ic:'pill',c:'#60a0e0',v:480,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy4:{n:'四阶妖元丹',ic:'pill',c:'#f2c050',v:2000,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy5:{n:'五阶妖元丹',ic:'pill',c:'#ff7ad8',v:5000,d:'以妖丹为主药炼成，炼化所得远胜生吞'},
+zixiadan:{n:'紫霞丹',ic:'pill',c:'#d08ae0',v:300,d:'服紫霞丹修炼时消耗'},xuepudan:{n:'血菩丹',ic:'pill',c:'#e2483a',v:159,d:'服血菩丹修炼时消耗'},jiuqiaodan:{n:'九窍丹',ic:'pill',c:'#ffd76a',v:534,d:'服九窍丹修炼时消耗'},
+yd5:{n:'五阶妖丹',ic:'core',c:'#ff5ac8',v:2400},yy1:{n:'一阶妖元丹',ic:'pill',c:'#e08060',v:72,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy2:{n:'二阶妖元丹',ic:'pill',c:'#a060e0',v:240,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy3:{n:'三阶妖元丹',ic:'pill',c:'#60a0e0',v:480,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy4:{n:'四阶妖元丹',ic:'pill',c:'#f2c050',v:1600,d:'以妖丹为主药炼成，炼化所得远胜生吞'},yy5:{n:'五阶妖元丹',ic:'pill',c:'#ff7ad8',v:5000,d:'以妖丹为主药炼成，炼化所得远胜生吞'},
 yd1:{n:'一阶妖丹',ic:'core',c:'#d0603a',v:15},yd2:{n:'二阶妖丹',ic:'core',c:'#8a3ad0',v:45},yd3:{n:'三阶妖丹',ic:'core',c:'#3a8ad0',v:120},yd4:{n:'四阶妖丹',ic:'core',c:'#f2b632',v:300},
 yaogu:{n:'一阶妖骨',ic:'bone',c:'#efe6d2',v:2},yaoxue:{n:'一阶妖血',ic:'blood',c:'#b3261e',v:2},yaopi:{n:'一阶妖皮',ic:'skin',c:'#b9874a',v:2},yaohun:{n:'二阶妖魂',ic:'soul',c:'#c890ff',v:25,d:'炼化以涨神识'},yaorou:{n:'妖兽肉',ic:'meat',c:'#c86a5a',v:5,d:'灵兽饲料'},
 // 丹药
 huichun:{n:'回春丹',ic:'pill',c:'#f28aa0',v:10,heal:90},peiyuan:{n:'培元丹',ic:'pill',c:'#e67a3a',v:35,heal:250},huanhun:{n:'九转还魂丹',ic:'pill',c:'#d0304e',v:130,heal:450},
 juqi:{n:'聚气丹',ic:'pill',c:'#8fe0b0',v:24,d:'服聚气丹修炼时消耗'},yaoyu:{n:'药浴丹',ic:'pill',c:'#e6a23a',v:14,d:'药浴淬体时消耗'},
-qingxin:{n:'清心丹',ic:'pill',c:'#cfe8ff',v:30,use:'buff',bf:'qingxin',sec:600,d:'10 分钟内神识修炼经验 +20%'},anxiang:{n:'安神香',ic:'pill',c:'#b8a0e0',v:29,d:'点香观想，涨神识'},
+qingxin:{n:'清心丹',ic:'pill',c:'#cfe8ff',v:30,use:'buff',bf:'qingxin',sec:600,d:'10 分钟内神识修炼经验 +20%'},anxiang:{n:'安神香',ic:'pill',c:'#b8a0e0',v:24,d:'点香观想，涨神识'},
 shoudan:{n:'兽丹',ic:'pill',c:'#d9b07a',v:59,d:'喂给灵兽大涨经验，也是灵兽进化材料'},
-yanshou:{n:'延寿丹',ic:'pill',c:'#7fcf7a',v:150,use:'yanshou',d:'服用后寿元 +10 年（每颗丹药一生最多服 5 颗）'},
+yanshou:{n:'延寿丹',ic:'pill',c:'#7fcf7a',v:305,use:'yanshou',d:'服用后寿元 +10 年（每颗丹药一生最多服 5 颗）'},
 xisui:{n:'洗髓丹',ic:'pill',c:'#e4f4ff',v:250,use:'xisui',d:'易筋换一门根骨时用（金丹起，在「根骨灵根」页）；不再重测灵根'},
 wudao:{n:'悟道茶',ic:'tea',c:'#8fc46a',v:81,use:'buff',bf:'wudao',sec:900,d:'15 分钟内所有经验 ×1.50'},
-zhuji:{n:'筑基丹',ic:'pill',c:'#f2b632',v:150,d:'渡筑基小劫时自动服用，雷伤 -15%'},jinyuan:{n:'金元丹',ic:'pill',c:'#ffd23a',v:500,d:'渡金丹小劫时自动服用，雷伤 -15%'},ningying:{n:'凝婴丹',ic:'pill',c:'#c890ff',v:1500,d:'渡元婴劫时自动服用，天雷伤害 -15%'},huashen:{n:'化神丹',ic:'pill',c:'#f4fbff',v:5000,d:'渡化神天劫{4|、圆满劫}时自动服用，天雷伤害 -15%'},
+zhuji:{n:'筑基丹',ic:'pill',c:'#f2b632',v:128,bv:150,d:'渡筑基小劫时自动服用，雷伤 -15%'},jinyuan:{n:'金元丹',ic:'pill',c:'#ffd23a',v:500,d:'渡金丹小劫时自动服用，雷伤 -15%'},ningying:{n:'凝婴丹',ic:'pill',c:'#c890ff',v:1330,bv:1500,d:'渡元婴劫时自动服用，天雷伤害 -15%'},huashen:{n:'化神丹',ic:'pill',c:'#f4fbff',v:2580,bv:5000,d:'渡化神天劫{4|、圆满劫}时自动服用，天雷伤害 -15%'},
 // 符
 fuzhi:{n:'符纸',ic:'paper',c:'#6fae5a',v:5},lingmo:{n:'灵墨',ic:'blood',c:'#3a1a4a',v:14,d:'朱砂调妖血而成'},
 fu_huo:{n:'火弹符',ch:'火',ic:'fu',c:'#e2483a',v:14,fk:'atk',pw:30,el:'火'},fu_lei:{n:'雷火符',ic:'fu',c:'#7a5af0',v:62,fk:'atk',pw:110,el:'金'},fu_wl:{n:'五雷正法符',ic:'fu',c:'#3a6af0',v:120,fk:'atk',pw:420,el:'金'},
@@ -93,11 +93,11 @@ tianwaitie:{n:'天外玄铁',ic:'ore',c:'#3a3a6a',v:122},
 hundunshi:{n:'混沌石',ic:'ore',c:'#4a5a5a',v:164},
 wuse:{n:'五色神石',ic:'ore',c:'#f2a0c0',v:220},
 xirang:{n:'息壤',ic:'ore',c:'#a08a5a',v:294},
-huiyuan:{n:'回元丹',ic:'pill',c:'#f28a8a',v:46,heal:100},
+huiyuan:{n:'回元丹',ic:'pill',c:'#f28a8a',v:75,heal:100},
 huiling:{n:'回灵散',ic:'pill',c:'#9cc8ff',v:12,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},yangling:{n:'养灵丹',ic:'pill',c:'#7fb8f0',v:40,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},xuanling:{n:'玄灵丹',ic:'pill',c:'#5a9ae8',v:110,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},lingquanlu:{n:'灵泉露',ic:'pill',c:'#6ad0f0',v:190,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},taiqingye:{n:'太清玉液',ic:'pill',c:'#c8e8ff',v:420,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},
-zifu:{n:'紫府丹',ic:'pill',c:'#c890ff',v:39,d:'服紫府丹修炼时消耗'},
+zifu:{n:'紫府丹',ic:'pill',c:'#c890ff',v:82,d:'服紫府丹修炼时消耗'},
 cuiti:{n:'淬体丹',ic:'pill',c:'#d9a07a',v:42,d:'淬体时消耗'},
-yangshen:{n:'养神丹',ic:'pill',c:'#cfe8ff',v:43,d:'服养神丹修炼神识时消耗'},
+yangshen:{n:'养神丹',ic:'pill',c:'#cfe8ff',v:81,d:'服养神丹修炼神识时消耗'},
 ningyuan:{n:'凝元丹',ic:'pill',c:'#7fb8f0',v:55,d:'凝元炼法时消耗'},
 longxiandan:{n:'龙涎丹',ic:'pill',c:'#7fd0b8',v:116,d:'服龙涎丹修炼时消耗'},
 shengsheng:{n:'生生造化丹',ic:'pill',c:'#ff9aa0',v:170,heal:350},
@@ -329,11 +329,11 @@ ACT.forge.push(
 
 /* ---- v0.63 多用途材料与特殊丹药：丹方需先得到（df_*，留在储物袋即可），未得的方子不显示 ---- */
 Object.assign(ITEMS,{
-wufadan:{n:'悟法丹',ic:'pill',c:'#c890ff',v:300,use:'gfxp',d:'服下后指定一部功法增加其圆满所需熟稔的 10%'},
-mingxin:{n:'明心丹',ic:'pill',c:'#9fdcff',v:400,use:'mvxp',d:'服下后招式栏里的招式各增 20 熟稔，当前基础战法增 150 熟稔'},
-shouxuedan:{n:'兽血淬体丹',ic:'pill',c:'#c0503a',v:200,use:'tixp',tx:.2,d:'妖兽精血淬体：炼体经验 +本级所需的 20%'},
-longxuedan:{n:'龙血淬体丹',ic:'pill',c:'#e04a4a',v:1500,use:'tixp',tx:.6,d:'蛟龙精血淬体：炼体经验 +本级所需的 60%'},
-lingshoudan:{n:'灵兽丹',ic:'pill',c:'#d9b07a',v:250,use:'beastxp',d:'出战灵兽各得 300 经验'},
+wufadan:{n:'悟法丹',ic:'pill',c:'#c890ff',v:225,use:'gfxp',d:'服下后指定一部功法增加其圆满所需熟稔的 10%'},
+mingxin:{n:'明心丹',ic:'pill',c:'#9fdcff',v:245,use:'mvxp',d:'服下后招式栏里的招式各增 20 熟稔，当前基础战法增 150 熟稔'},
+shouxuedan:{n:'兽血淬体丹',ic:'pill',c:'#c0503a',v:36,use:'tixp',tx:.2,d:'妖兽精血淬体：炼体经验 +本级所需的 20%'},
+longxuedan:{n:'龙血淬体丹',ic:'pill',c:'#e04a4a',v:540,use:'tixp',tx:.6,d:'蛟龙精血淬体：炼体经验 +本级所需的 60%'},
+lingshoudan:{n:'灵兽丹',ic:'pill',c:'#d9b07a',v:155,use:'beastxp',d:'出战灵兽各得 300 经验'},
 qh_jin:{n:'庚金亲和丹',ic:'pill',c:'#f2e2a0',v:600,use:'elaff',el:'金',d:'金系亲和 +150（同用金系招式斩妖 150 只）'},
 qh_mu:{n:'乙木亲和丹',ic:'pill',c:'#7fcf7a',v:600,use:'elaff',el:'木',d:'木系亲和 +150'},
 qh_shui:{n:'癸水亲和丹',ic:'pill',c:'#7fb8f0',v:600,use:'elaff',el:'水',d:'水系亲和 +150'},
@@ -480,7 +480,7 @@ jiuzhuanhc:{n:'九转回春丹',ic:'pill',c:'#ff7a8a',v:260,heal:525,d:'丹鼎�
 tonglingdan:{n:'通灵丹',ic:'pill',c:'#d9b07a',v:220,use:'buff',bf:'tongling',sec:3600,d:'御灵山秘方。一小时内灵兽契约（亲密）增长翻倍'},
 fu_xuanshui:{n:'玄水护身符',ic:'fu',c:'#6fb8ff',v:380,fk:'def',pw:2400,d:'万符门秘方。护盾量是同阶防御符（不动明王符）的 1.50 倍'},
 cuifeng:{n:'淬锋石',ic:'ore',c:'#9cc8ff',v:300,d:'天剑阁秘方。留在储物袋里，每次祭炼法宝耗一颗，省两成灵石'},
-yangyuandan:{n:'青岚养元丹',ic:'pill',c:'#2f8f7a',v:10800,d:'青岚宗秘方。服养元丹修炼时消耗，修为是同阶修炼丹（九窍丹）的 1.20 倍'},
+yangyuandan:{n:'青岚养元丹',ic:'pill',c:'#2f8f7a',v:636,d:'青岚宗秘方。服养元丹修炼时消耗，修为是同阶修炼丹（九窍丹）的 1.20 倍'},
 chihedan:{n:'赤河丹',ic:'pill',c:'#c0303a',v:900,use:'buff',bf:'chihe',sec:600,d:'血河宗秘方。十分钟内掌法伤害 +15%'}});
 const CCREC={dd:['alch',{id:'ccdd',lv:55,t:6.2,xp:560,in:{xueputi:1,lingzhi:2,longxian:1,chiyan:3},out:{jiuzhuanhc:1}}],
 yl:['alch',{id:'ccyl',lv:48,t:5.5,xp:300,in:{lingshoudan:1,lingzhi:2},out:{tonglingdan:1}}],
@@ -506,7 +506,7 @@ shoujin:{n:'兽筋',ic:'tendon',c:'#d9a07a',v:8,d:'铁背野猪身上的老筋{1
 mangpi:{n:'蟒皮',ic:'skin',c:'#3f8a4a',v:24,d:'碧鳞蟒的整皮，画二阶御兽符'},chanzhu:{n:'寒蟾珠',ic:'bead',c:'#9fd8e8',v:40,d:'寒潭蟾口中的珠子{2|，炼骨纹冠与诛邪杀阵盘}'},leiwengu:{n:'雷纹骨',ic:'bone',c:'#c8b0ff',v:44,d:'雷纹豹身上带雷纹的骨，画引雷符，也作铭刻'},hunyu:{n:'魂羽',ic:'feather',c:'#6a5a9a',v:48,d:'噬魂鸦的黑羽，炼炼魂丹，也助灵兽化形'},
 /* 丹与香 */
 yangqisan:{n:'养气散',ic:'pill',c:'#a8d8f0',v:10,d:'修炼法力时服用'},naqisan:{n:'纳气散',ic:'pill',c:'#bfe8a0',v:20,d:'修炼时服用{1|，灵兽共修也用}'},rudingxiang:{n:'入定香',ic:'incense',c:'#b8a0e0',v:33,d:'过神识关隘「入定」时点燃'},kaiqiaodan:{n:'开窍丹',ic:'pill',c:'#7fc8b0',v:36,d:'过炼法关隘「开窍」时服用'},ningshendan:{n:'凝神丹',ic:'pill',c:'#6fa8e8',v:30,d:'修炼法力时服用'},dingshendan:{n:'定神丹',ic:'pill',c:'#d0c8ff',v:84,d:'修炼神识时服用'},yinlingdan:{n:'引灵丹',ic:'pill',c:'#5a8af0',v:83,d:'修炼法力时服用'},shouyixiang:{n:'守一香',ic:'incense',c:'#9a7ad0',v:46,d:'过神识关隘「守一」时点燃'},tongqiaodan:{n:'通窍丹',ic:'pill',c:'#4aa8a0',v:120,d:'过炼法关隘「通窍」时服用'},
-jingxinxiang:{n:'静心香',ic:'incense',c:'#8f7ae0',v:48,d:'修炼神识时点燃'},ningqidan:{n:'凝气丹',ic:'pill',c:'#d8a8f0',v:42,d:'修炼时服用，灵兽同修也用'},dinghunxiang:{n:'定魂香',ic:'incense',c:'#6a5ab0',v:76,d:'过神识关隘「凝神」时点燃'},lianhundan:{n:'炼魂丹',ic:'pill',c:'#a88ae8',v:210,d:'修炼神识时服用'},tongxuanxiang:{n:'通玄香',ic:'incense',c:'#c8d0ff',v:130,d:'过神识关隘「通玄」时点燃'},
+jingxinxiang:{n:'静心香',ic:'incense',c:'#8f7ae0',v:72,d:'修炼神识时点燃'},ningqidan:{n:'凝气丹',ic:'pill',c:'#d8a8f0',v:63,d:'修炼时服用，灵兽同修也用'},dinghunxiang:{n:'定魂香',ic:'incense',c:'#6a5ab0',v:98,d:'过神识关隘「凝神」时点燃'},lianhundan:{n:'炼魂丹',ic:'pill',c:'#a88ae8',v:302,d:'修炼神识时服用'},tongxuanxiang:{n:'通玄香',ic:'incense',c:'#c8d0ff',v:191,d:'过神识关隘「通玄」时点燃'},
 /* 炼体器具与磨石 */
 tongshadai:{n:'铜砂袋',ic:'sandbag',c:'#e08a4a',v:36,d:'缚在身上负重炼体，砂漏尽即废'},cuipizhen:{n:'淬皮银针',ic:'needle',c:'#d8dde4',v:50,d:'过炼体关隘「淬皮」时用'},fuzhongyi:{n:'玄铁负重衣',ic:'heavyrobe',c:'#4a5260',v:90,d:'穿着练功，铁片磨穿即废'},shouguzhuang:{n:'兽骨桩',ic:'post',c:'#e8d8b0',v:85,d:'日日撞桩，桩断方休'},duanguchui:{n:'乌金锻骨锤',ic:'hammer',c:'#8a7440',v:106,d:'过炼体关隘「锻骨」时用'},
 hanjingzhuang:{n:'寒晶桩',ic:'post',c:'#a8e4ff',v:260,d:'寒气透骨的晶桩，撞碎一根筋骨便密一分'},guguding:{n:'固骨钉',ic:'nail',c:'#a8c8d8',v:240,d:'过炼体关隘「固骨」时用'},zijinglun:{n:'紫晶砂轮',ic:'wheel2',c:'#b07ae0',v:180,d:'贴身打磨皮肉的砂轮'},xingchenzhongjia:{n:'星辰重甲',ic:'heavyrobe',c:'#ffd76a',v:582,d:'重逾千斤的练功甲，甲叶碎尽即废'},yijindai:{n:'冰魄易筋带',ic:'belt',c:'#d8f2ff',v:494,d:'过炼体关隘「易筋」时用'},
@@ -1622,8 +1622,9 @@ const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66
 const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[0.827,0.746,0.781,0.666,0.676],掌:[1.51,1.013,1.602,1.31,1.207],腿:[2.111,1.539,1.291,1.427,1.332],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.145.0',VDATE='2026-12-24';
+const VERSION='0.146.0',VDATE='2026-12-24';
 const CHANGELOG=[
+  ['0.146.0','2026-12-24',['筑基期丹药卖价提到材料价的 1.5～1.7 倍，炼成丹比直接卖材料多：回元丹 46 升到 75，紫府丹 39 到 82，二阶妖元丹 180 到 240，其余同样上调；坊市买价跟着涨','部分丹药卖价下调，连采带炼卖丹每小时不再多过同阶斩妖：血菩丹 1800 降到 159，九窍丹 9000 降到 534，青岚养元丹 1.08 万降到 636，龙血淬体丹 1500 降到 540，化神丹 5000 降到 2580，另有安神香、筑基丹等 8 种','筑基丹、凝婴丹、化神丹在坊市的买价不变']],
   ['0.145.0','2026-12-24',['炼气期妖兽掉的灵石提到约三倍：山魈 3～6、铁背野猪 3～18、赤焰狐 3～9、竹影蛇 6～24、黑风妖狼 3～12、石甲龟 6～30、赤瞳豹 3～15、青翼妖禽 8～35；九尾狐王不变','炼气期丹药卖得更贵，约为材料价的 1.5～1.7 倍，算上炸炉也不亏：回春丹 8 升到 10，纳气散 13 到 20，聚气丹 12 到 24，兽丹 30 到 59，引灵丹 49 到 83，通窍丹 67 到 120，其余炼气丹同样上调；坊市买这些丹的价钱跟着涨','啸月狼王的引子随收入改为 1500 灵石，仍约合半小时斩妖所得']],
   ['0.144.2','2026-12-24',['妖王引子改用本境界的妖材，在它所在的地图就能凑齐：九霄雷鹏的一阶妖骨换成三阶妖骨，万魂之主的二阶妖魂换成四阶妖魂，三足金乌的一阶妖骨换成五阶妖骨，都还是 20 个']],
   ['0.144.1','2026-12-24',['妖王引子要的灵石降低：啸月狼王 5700 降到 500，覆海蛟王 3.60 万降到 1.20 万，九霄雷鹏 8.25 万降到 2.70 万，万魂之主 19.10 万降到 7.50 万，三足金乌 88.50 万降到 15.00 万，约合同阶斩妖半小时到手的灵石；妖兽材料和首领信物不变']],
