@@ -14,8 +14,8 @@ const whoTs=ks=>`<div class="gdts">${ks.map(([k,n])=>{const o=SX[k]();return who
 
 /* 灵根、根骨、体质：提纯和淬骨的次数画成三格 */
 function whoRoot(){const gw=S.gw||{},hd=isHundun();
- const el=S.root.map(e=>{const n=(S.rootP||{})[e]||0,m=(S.mut||{})[e];return `<span class="whr"${tipA(`${m?'变异':''}${e}灵根\n提纯 ${n} / 3${(gw.ry||{})[e]?'\n灵根圆满：本系招牌加强一档':''}`)}>${elDot(e)}<b>${m?MUT[e].n:e}</b>${vPips(n,3,ELHEX[e])}${(gw.ry||{})[e]?'<em>圆满</em>':''}</span>`}).join('');
- const gu=(S.gu||[]).map(m=>{const n=(S.guP||{})[m]||0;return `<span class="whr"${tipA(`${m}门根骨\n淬骨 ${n} / 3${(gw.gy||{})[m]?'\n根骨圆满：本门招牌加强一档':''}`)}>${mvi({拳:'fist',掌:'palm',腿:'kick',剑:'sword'}[m],SIGN[m][1])}<b>${m}</b>${vPips(n,3,SIGN[m][1])}${(gw.gy||{})[m]?'<em>圆满</em>':''}</span>`}).join('');
+ const el=S.root.map(e=>{const n=(S.rootP||{})[e]||0,m=(S.mut||{})[e];return `<span class="whr"${tipA(`${m?'变异':''}${e}灵根${S.bt>0||n?`\n提纯 ${n} 次`:''}${(gw.ry||{})[e]?'\n灵根圆满：本系招牌加强一档':''}`)}>${elDot(e)}<b>${m?MUT[e].n:e}</b>${vPips(n,3,ELHEX[e])}${(gw.ry||{})[e]?'<em>圆满</em>':''}</span>`}).join('');
+ const gu=(S.gu||[]).map(m=>{const n=(S.guP||{})[m]||0;return `<span class="whr"${tipA(`${m}门根骨${S.bt>0||n?`\n淬骨 ${n} 次`:''}${(gw.gy||{})[m]?'\n根骨圆满：本门招牌加强一档':''}`)}>${mvi({拳:'fist',掌:'palm',腿:'kick',剑:'sword'}[m],SIGN[m][1])}<b>${m}</b>${vPips(n,3,SIGN[m][1])}${(gw.gy||{})[m]?'<em>圆满</em>':''}</span>`}).join('');
  const tz=[S.body,S.body2].filter(b=>b&&TIZHIM[b]).map(b=>`<span class="whr"${tipA(TIZHIM[b].d||fxText(TIZHIM[b].b||{}))}>${icon('body','#8fc0a0')}<b>${TIZHIM[b].n}</b></span>`).join('');
  return `<div class="whrs">${hd?`<span class="whr">${rootHtml(1)}<b>混沌灵根</b></span>`:el||'<span class="whr">未测灵</span>'}</div><div class="whrs">${gu}${tz}</div>`}
 
@@ -26,11 +26,11 @@ function whoAll(){const p=whoP('cult'),lp=mainPath(),sc=inSect()?curSect():null,
  return `<div class="whtop"><div class="whpic">${whoPic('-52 -100 104 106','whm')}</div><div class="whid">
 <div class="whn"><b>${S.daohao?esc(S.daohao):'无名修士'}</b>${S.meta.title?`<span class="vch y">${icon('seal','#f2b632')}${S.meta.title}</span>`:''}</div>
 <div class="whrl"><b class="jc${jieCurT()}">${realmName()}</b><span>${L('cult')} / ${lvCap('cult')} 级</span></div>${whoBar(p,'#c9a6ff')}<div class="whbs">${asi('hp')}${whoBar(S.hp/maxHp(),'#e2483a')}<span data-tipk="st:hp">${fmt(Math.ceil(S.hp))} / ${fmt(maxHp())}</span>${asi('mp')}${whoBar(S.mp/maxMp(),'#5aa9f0')}<span data-tipk="st:mp">${fmt(Math.floor(S.mp))} / ${fmt(maxMp())}</span></div>${whoRoot()}</div></div>
-<div class="whcs">${tile('sword','#ffb03a','战力',fmt(power()),'','st:power')}${tile('lotus','#e98aa8','主修',lp?`${sigIc(lp)}${lp}`:'—','铭刻或招式最多的一路')}${tile('hetu','#9fd0ff','寿元',`${fmt(age)} 岁`,'','st:life')}${tile('flag','#2f8f7a',sc?sc.n:'宗门',S.sect.own?'宗主':sc?RANKS[S.sect.rank].n:'散修','宗门与身份')}${tile('coin','#f2b632','灵石',fmt(S.gold),'')}${tile('wheel','#c890ff','轮回',`第 ${S.meta.lives} 世`,`道心 ${S.meta.daoxin}`)}</div>
+<div class="whcs">${tile('sword','#ffb03a','战力',fmt(power()),'','st:power')}${tile('lotus','#e98aa8','主修',lp?`${sigIc(lp)}${lp}`:'—','铭刻或招式最多的一路')}${tile('hetu','#9fd0ff','寿元',`${fmt(age)} 岁`,'','st:life')}${!navVis('sect')?'':tile('flag','#2f8f7a',sc?sc.n:'宗门',S.sect.own?'宗主':sc?RANKS[S.sect.rank].n:'散修','宗门与身份')}${tile('coin','#f2b632','灵石',fmt(S.gold),'')}${!rLife()?'':tile('wheel','#c890ff','轮回',`第 ${S.meta.lives} 世`,`道心 ${S.meta.daoxin}`)}</div>
 <div class="whdo">${doing[0]}<span>${doing[1]}</span></div>
 ${whoH('身上法宝','',resoTxt())}<button class="whg" data-who="gear" aria-label="看装备">${SLOTS.map(sl=>`<span class="${eqG(sl)?'':'emp'}">${gIc(eqG(sl),sl)}</span>`).join('')}</button>
 ${whoH('要紧属性')}${whoTs([['dmg'],['spell'],['wu'],['crit'],['red'],['def'],['dodge'],['bossDmg']])}
-${whoH('五次突破')}${jieMarks()}`}
+${whoH('历次突破')}${jieMarks()}`}
 const resoTxt=()=>P9.filter(p=>MKC[p]>=3).map(p=>`${p} ${MKC[p]>=5?'五':'三'}件共鸣`).join(' · ');
 
 /* 装备 */
@@ -46,7 +46,7 @@ ${whoH('功法','gf',gfCnt())}<div class="whvs">${gf.sort((a,b)=>gfMl(b)-gfMl(a)
 
 /* 技艺 */
 function whoSk(){const by={};Object.keys(SK).forEach(k=>{(by[SK[k].g]=by[SK[k].g]||[]).push(k)});
- return `<div class="whcs">${[['ding','#f2b632','技艺合计',TOTLV()],['star','#7fd0b8','练到上限',Object.keys(SK).filter(k=>atCap(k)).length+' 门']].map(([i,c,l,v])=>`<div class="whc">${icon(i,c)}<small>${l}</small><b>${v}</b></div>`).join('')}</div>${Object.keys(by).map(g=>`${whoH(g)}<div class="whks">${by[g].map(k=>{const ok=navVis(k);return `<button class="whk${ok?'':' lk'}" ${ok?`data-go="${k}"`:'disabled'}>${icon(SK[k].ic,SK[k].c)}<b>${SK[k].n}</b><em>${ok?`${L(k)}<small> / ${lvCap(k)}</small>`:'未开放'}</em>${whoBar(whoP(k),SK[k].c)}<span data-tipk="st:xp:${k}">${icon('star','#f2b632')}×${xpMul(k).toFixed(2)}</span><span data-tipk="st:spd:${k}">${asi('eva')}${SX.spd(k).v}</span></button>`}).join('')}</div>`).join('')}`}
+ return `<div class="whcs">${[['ding','#f2b632','技艺合计',TOTLV()],['star','#7fd0b8','练到上限',Object.keys(SK).filter(k=>atCap(k)).length+' 门']].map(([i,c,l,v])=>`<div class="whc">${icon(i,c)}<small>${l}</small><b>${v}</b></div>`).join('')}</div>${Object.keys(by).map(g=>`${whoH(g)}<div class="whks">${by[g].map(k=>{const ok=navVis(k);return !ok?'':`<button class="whk${ok?'':' lk'}" ${ok?`data-go="${k}"`:'disabled'}>${icon(SK[k].ic,SK[k].c)}<b>${SK[k].n}</b><em>${ok?`${L(k)}<small> / ${lvCap(k)}</small>`:'未开放'}</em>${whoBar(whoP(k),SK[k].c)}<span data-tipk="st:xp:${k}">${icon('star','#f2b632')}×${xpMul(k).toFixed(2)}</span><span data-tipk="st:spd:${k}">${asi('eva')}${SX.spd(k).v}</span></button>`}).join('')}</div>`).join('')}`}
 
 /* 帮手 */
 function whoHelp(){const bs=[...S.beasts].sort((a,b)=>(a.role==='idle')-(b.role==='idle')||b.tier-a.tier||b.lv-a.lv),RN={fight:['cross','#e2786a','出战'],mount:['step','#9fe0c8','坐骑']};
@@ -55,13 +55,13 @@ function whoHelp(){const bs=[...S.beasts].sort((a,b)=>(a.role==='idle')-(b.role=
 ${whoH('分身、傀儡与弟子','',ps.length?`${ps.filter(x=>!x[1][4]).length} / ${ps.length} 在忙`:'')}<div class="whl">${ps.map(([p,r])=>`<div class="whi${r[4]?' emp':''}" data-tipk="pup:${p.u}"><span class="whsp">${pupIc(p)}</span><div><b>${r[2]}</b><small>${r[1]}</small></div><span>${r[4]?'':r[0]}</span></div>`).join('')||'<p class="empty">还没有分身、傀儡或弟子。</p>'}</div>`}
 
 /* 道途：跨世的东西 */
-function whoDao(){const m=S.meta,pk=PERKS.filter(p=>!p.hide&&(m.perks[p.id]||0)>0),aN=ACH.filter(a=>!ACHX.has(a[1])).length,ch=CHAL.filter(x=>!x.hide),cn=ch.filter(x=>(m.chal||{})[x.id]).length,dl=dexList(),dn=dl.filter(x=>dexGot(x.k)).length,qn=QYC.filter(q=>(S.qy||{})[q.id]&&S.qy[q.id].done).length;
+function whoDao(){const m=S.meta,pk=PERKS.filter(p=>!p.hide&&(m.perks[p.id]||0)>0),aN=ACH.filter(a=>!ACHX.has(a[1])&&rAch(a[1])).length,ch=CHAL.filter(x=>!x.hide),cn=ch.filter(x=>(m.chal||{})[x.id]).length,dl=dexList(),dn=dl.filter(x=>dexGot(x.k)).length,qn=QYC.filter(q=>(S.qy||{})[q.id]&&S.qy[q.id].done).length;
  const pr=(ic,c,n,x,y,go)=>`<button class="whk" ${go?`data-go="${go}"`:''}>${icon(ic,c)}<b>${n}</b><em>${x}<small> / ${y}</small></em>${whoBar(y?x/y:0,c)}</button>`;
- return `<div class="whcs"><div class="whc"${tipA('用来买永久加成')}>${icon('lotus','#e98aa8')}<small>道心</small><b>${fmt(m.daoxin)}</b></div><div class="whc">${icon('wheel','#c890ff')}<small>轮回</small><b>第 ${m.lives} 世</b></div><div class="whc">${icon('seal','#f2b632')}<small>此世身份</small><b>${S.ident&&IDM[S.ident]?IDM[S.ident].n:'—'}</b></div></div>
-${whoH('收集进度')}<div class="whks">${pr('seal','#f2b632','成就',achN(),aN,'ach')}${pr('codex','#9cc8ff','见闻录',dn,dl.length,'codex')}${pr('star','#7fcf7a','跨世挑战',cn,ch.length,'life')}${pr('slip','#c890ff','奇缘圆满',qn,QYC.length)}</div>
-${whoH('人界圆满','codex')}<div class="whks">${yuanRows().map(r=>`<div class="whk"${tipA(r.d)}>${icon(({jie:'bolt',yw:'cross',cc:'flag',gf:'book',mt:'lotus',hd:'hetu',dt:'body'})[r.id]||'star',r.x>=r.y?'#f2b632':'#8fa8a2')}<b>${r.n}</b><em>${r.x}<small> / ${r.y}</small></em>${whoBar(r.x/r.y,r.x>=r.y?'#f2b632':'#7fd0b8')}</div>`).join('')}</div>
-${whoH('道果','dao')}<div class="whrs">${S.dao.map(id=>{const d=DAO.find(x=>x.id===id);return d?`<span class="whr${S.daoe.includes(id)?' on':''}"${tipA(`${d.d||''}\n${fxText(d.b||{})}${S.daoe.includes(id)?'\n已佩':''}`)}>${icon('fruit','#f2b632')}<b>${d.n}</b></span>`:''}).join('')||'<span class="tool">还没有道果</span>'}</div>
-${whoH('道心加成','life')}<div class="whrs">${pk.map(p=>`<span class="whr"${tipA(p.d(m.perks[p.id]))}>${icon('lotus','#e98aa8')}<b>${p.n}</b>${p.max<=12?vPips(m.perks[p.id],p.max,'#e98aa8'):`<em>${m.perks[p.id]} / ${p.max}</em>`}</span>`).join('')||'<span class="tool">还没有买过</span>'}</div>`}
+ return `<div class="whcs"><div class="whc"${tipA('用来买永久加成')}>${icon('lotus','#e98aa8')}<small>道心</small><b>${fmt(m.daoxin)}</b></div>${rLife()?`<div class="whc">${icon('wheel','#c890ff')}<small>轮回</small><b>第 ${m.lives} 世</b></div><div class="whc">${icon('seal','#f2b632')}<small>此世身份</small><b>${S.ident&&IDM[S.ident]?IDM[S.ident].n:'—'}</b></div>`:''}</div>
+${whoH('收集进度')}<div class="whks">${pr('seal','#f2b632','成就',achN(),aN,'ach')}${pr('codex','#9cc8ff','见闻录',dn,dl.length,'codex')}${rLife()?pr('star','#7fcf7a','跨世挑战',cn,ch.length,'life'):''}${pr('slip','#c890ff','奇缘圆满',qn,QYC.filter(q=>rOf('q:'+q.id)<=S.bt||(S.qy||{})[q.id]).length)}</div>
+${rLife()?`${whoH('人界圆满','codex')}<div class="whks">${yuanRows().map(r=>`<div class="whk"${tipA(r.d)}>${icon(({jie:'bolt',yw:'cross',cc:'flag',gf:'book',mt:'lotus',hd:'hetu',dt:'body'})[r.id]||'star',r.x>=r.y?'#f2b632':'#8fa8a2')}<b>${r.n}</b><em>${r.x}<small> / ${r.y}</small></em>${whoBar(r.x/r.y,r.x>=r.y?'#f2b632':'#7fd0b8')}</div>`).join('')}</div>`:''}
+${navVis('dao')?`${whoH('道果','dao')}<div class="whrs">${S.dao.map(id=>{const d=DAO.find(x=>x.id===id);return d?`<span class="whr${S.daoe.includes(id)?' on':''}"${tipA(`${d.d||''}\n${fxText(d.b||{})}${S.daoe.includes(id)?'\n已佩':''}`)}>${icon('fruit','#f2b632')}<b>${d.n}</b></span>`:''}).join('')||'<span class="tool">还没有道果</span>'}</div>`:''}
+${rLife()?`${whoH('道心加成','life')}<div class="whrs">${pk.map(p=>`<span class="whr"${tipA(p.d(m.perks[p.id]))}>${icon('lotus','#e98aa8')}<b>${p.n}</b>${p.max<=12?vPips(m.perks[p.id],p.max,'#e98aa8'):`<em>${m.perks[p.id]} / ${p.max}</em>`}</span>`).join('')||'<span class="tool">还没有买过</span>'}</div>`:''}`}
 
 const WHOV={all:whoAll,stat:()=>statsPanel(),gear:whoGear,art:whoArt,sk:whoSk,help:whoHelp,dao:whoDao};
 function whoDraw(fresh){let o=document.getElementById('who');if(!WHO){if(o)o.hidden=true;return}

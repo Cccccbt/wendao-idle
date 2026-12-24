@@ -70,7 +70,7 @@ function townBldg(t){const mx=t.lm*3;return `<div class="bldg">${TOWNB.map(b=>{c
 return `<div class="bld ${top?'max':''}"><div class="bhd"${tipA(`${b.n}\n现在：${b.d(l)}${b.need&&l?`（需弟子 ${b.need*l}）`:''}${top?'':`\n下一级：${b.d(l+1)}`}${top?`\n已到灵脉上限 ${mx} 级，灵脉升阶后可再升`:''}`)}>${icon(ic,cl)}<b>${b.n}</b><em>${l} / ${mx}</em></div>${vPips(l,mx,top?'var(--gold)':'var(--jade)')}<div class="fx">${b.d(l)}</div><div class="ft">${top?vChips([['seal','已到上限','灵脉升阶后上限 +3','y','#ffd76a']]):`<span class="vch ${okG?'':'r'}"${tipA('先用库银，不够用你的灵石')}>${icon('coin','#f2b632')}${fmt(c)}</span><span class="vch ${okM?'':'r'}" data-tipk="item:${mat}">${icon(I.ic,I.c)}×${q}</span>`}${top?"":`<button class="btn sm" data-tup="${b.id}">升级</button>`}</div></div>`}).join('')}</div>`}
 
 /* ---------- 洞府设施：同宗门建筑卡 ---------- */
-function dongFac(d,mx){return `<div class="bldg">${DONG.map(f=>{const l=d.b[f.id]||0,k=dongCost(f,l);
+function dongFac(d,mx){return `<div class="bldg">${DONG.map(f=>{const l=d.b[f.id]||0,k=dongCost(f,l);if(!l&&S.bt<(({zhentai:2,kuifang:3})[f.id]||0))return '';
 if(f.g&&d.g<f.g)return `<div class="bld dim"${tipA(`每级：${f.d(1)}\n洞府升到${DONGG[f.g]}后可建`)}><div class="bhd">${icon(f.ic,'#7fd0b8')}<b>${f.n}</b><em>${DONGG[f.g]}</em></div>${vPips(0,mx)}<div class="fx tool">未建</div></div>`;
 const top=l>=mx,ok=S.gold>=k.c&&k.it.every(([i,q])=>has(i,q));
 return `<div class="bld ${top?'max':''}"><div class="bhd"${tipA(`${f.n}\n现在：${l?f.d(l):'未建'}${top?`\n已到当前品阶上限 ${mx} 级`:`\n下一级：${f.d(l+1)}`}`)}>${icon(f.ic,'#7fd0b8')}<b>${f.n}</b><em>${l} / ${mx}</em></div>${vPips(l,mx,top?'var(--gold)':'var(--jade)')}<div class="fx">${l?f.d(l):'<span class="tool">未建</span>'}</div><div class="ft">${top?vChips([['seal','已到上限','洞府品阶提高后上限提高','y','#ffd76a']]):`<span class="vch ${S.gold>=k.c?'':'r'}">${icon('coin','#f2b632')}${fmt(k.c)}</span>${k.it.map(([i,q])=>`<span class="vch ${has(i,q)?'':'r'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)}${has(i,q)?'':ITEMS[i].n}×${q}</span>`).join('')}<button class="btn sm pri" data-dup="${f.id}" ${ok?'':'disabled'}>${l?'升级':'建造'}</button>`}</div></div>`}).join('')}</div>`}
@@ -85,7 +85,7 @@ function ccTop(t){const n=ccSects().length,held=ccHeld(),own=hasTown()&&S.sect.o
 if(!own)inv=vTile({ic:'pan',c:'#777',l:'来犯',v:'无',sub:'没有自建宗门',tip:'没有自建宗门，不会被来犯'});
 else if(!I||!held)inv=vTile({ic:'pan',c:'#c890ff',l:'来犯',v:'暂无',sub:`防守 ${fmt(townDef(t))}`});
 else{const ep=ccInvPow(I.v),mp=townDef(t),rem=I.at-S.time;inv=`<div class="vt ${mp>=ep?'':'warn'}"${tipA(ccDefTxt(t))}>${vRing(rem<=0?1:1-rem/86400,rem<=0?'临门':rem<3600?Math.ceil(rem/60)+'分':Math.round(rem/3600)+'时','','#e2483a')}<span class="vtb"><small>${SECTM[I.v].n}来犯</small>${vVs(mp,ep,'防守','来犯')}</span></div>`}
-return `<div class="vtiles cct">${vTile({ic:'flag',c:'#e2483a',l:'已夺宗门',v:`${n}<small>/ ${CCMAX}</small>`,pips:[Math.min(n,CCMAX),CCMAX],bc:'#e2483a',tip:'一世最多夺五家，转世清空'})}${vTile({ic:'book',c:'#c890ff',l:'握有传承',v:`${held}<small> 份</small>`,tip:'每家三份：真传兵器谱、长老一招一方、宗主专属玩法'})}${inv}</div>`}
+return `<div class="vtiles cct">${vTile({ic:'flag',c:'#e2483a',l:'已夺宗门',v:`${n}<small>/ ${CCMAX}</small>`,pips:[Math.min(n,CCMAX),CCMAX],bc:'#e2483a',tip:rLife()?'一世最多夺五家，转世清空':'最多夺五家'})}${vTile({ic:'book',c:'#c890ff',l:'握有传承',v:`${held}<small> 份</small>`,tip:'每家三份：真传兵器谱、长老一招一方、宗主专属玩法'})}${inv}</div>`}
 /* 玩法说明：右上角一个小标签，悬停看全文 */
 const vInfo=s=>`<span class="vinfo"${tipA(s)}>玩法</span>`;
 /* 把「a +1%，b +2%；开局 20 级」这类一句话拆成标签 */
@@ -102,7 +102,7 @@ return `<div class="vtiles"${tipA(`最近 ${Math.round(R.min)} 分钟的实际�
 function ledCurV(){const a=S.act&&ALLACT[S.act.id],m=S.act&&S.act.sk==='combat'&&MONM[S.act.id];
 if(m){const fs=S.fights.filter(f=>f.n===m.n),use=fs.length?fs:S.fights,t=use.length?use.reduce((s,f)=>s+f.t,0)/use.length:0;
  if(!t)return `<h4>正在斩${m.n}</h4><p class="tool">打完几只后这里会算出每小时收益。</p>`;
- const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2,dm=1+(B.drop||0);let cv=0;const rows=(m.drops||[]).map(([id,p,q])=>{const v=p*dm*q*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${n2(v*cultVal(id))}`:''}});
+ const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2,dm=1+(B.drop||0);let cv=0;const rows=dropSee(m).map(([id,p,q])=>{const v=p*dm*q*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${n2(v*cultVal(id))}`:''}});
  return `<h4>正在斩${m.n}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'平均每场',v:`${t.toFixed(2)}<small> 秒</small>`,tip:`取最近 ${use.length} 场`})}${vTile({ic:'sword',c:'#ff9a7a',l:'只 / 小时',v:n2(kph)})}${vTile({ic:'coin',c:'#f2b632',l:'灵石 / 小时',v:ph(gold*kph)})}${cv?vTile({ic:'core',c:'#f2b632',l:'妖丹折修为',v:ph(cv),tip:'掉落的妖丹全部拿去炼化'}):''}</div>${vRates(rows,'掉落 · 每小时')}`}
 if(!a)return '<p class="tool">现在待命。开始任意动作后，这里会算出它每小时的收益。</p>';
 const d=dur(a),n=3600/d,f=a.sk==='alch'?burnP(a):0,rows=[];let lim=Infinity;

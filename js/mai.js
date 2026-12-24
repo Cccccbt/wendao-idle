@@ -174,11 +174,11 @@ const maiNm=id=>maiSeen(id)?maiName(id):'？？？';
 
 /* ---------- 主要来源、用途的排序 ---------- */
 function maiSrcRank(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return 100+a.lv}if(N.k==='c')return 200;if(N.k==='m')return 300+(MONM[N.x].boss?50:0);if(N.k==='b')return 380;if(N.k==='d')return 400;if(N.k==='y')return 450;if(N.k==='q')return 600;if(N.id==='s:shop')return 900;if(N.id==='s:vault')return 950;return 500}
-function maiMain(id){const p=MAI.i[id]||[];if(!p.length)return null;return p.map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiSrcRank(a)-maiSrcRank(b))[0]}
+function maiMain(id){const p=maiIn(id);if(!p.length)return null;return p.map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiSrcRank(a)-maiSrcRank(b))[0]}
 /* 一个效果节点（叶子）或做完直接出效果的动作 */
-const maiDirect=id=>{const N=MAI.n[id];if(N.k==='e')return !N.nd;if(N.k!=='a'||MAI.o[id].length!==1)return false;const F=MAI.n[MAI.o[id][0].t];return F.k==='e'&&!F.nd};
+const maiDirect=id=>{const N=MAI.n[id];if(N.k==='e')return !N.nd;if(N.k!=='a'||maiOut(id).length!==1)return false;const F=MAI.n[maiOut(id)[0].t];return F.k==='e'&&!F.nd};
 function maiUseRank(id){const N=MAI.n[id];if(N.k==='e')return 0;if(maiDirect(id))return 10+(N.k==='a'?ALLACT[N.x].lv/100:0);if(N.k==='a'){const a=ALLACT[N.x];return (a.pup||a.tool?400:100)+a.lv}if(N.k==='s'&&N.grow)return 300;return 200}
-function maiUses(id){return (MAI.o[id]||[]).map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiUseRank(a)-maiUseRank(b))}
+function maiUses(id){return maiOut(id).map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiUseRank(a)-maiUseRank(b))}
 
 /* ---------- 物品还是动作：只靠外形分，方框是物品，圆头是动作；效果是没有框的金字（v0.128.1） ---------- */
 const maiKind=id=>{const k=MAI.n[id].k;return k==='i'||k==='g'?'i':k==='e'?'e':'a'};
@@ -187,25 +187,25 @@ const MAILEG='<span class="mleg"><span><i></i>物品</span><span><i class="a"></
 function maiChipIc(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return icon(SK[a.sk].ic,SK[a.sk].c)}if(N.k==='e')return icon(SK[N.sys]?SK[N.sys].ic:'lotus',maiCol(N.sys));return maiIc(id)}
 function maiChip(id,cls){const s=maiSeen(id),N=MAI.n[id],fx=N.k==='e',a=N.k==='a'&&!cls?ALLACT[N.x]:null,nm=a&&!a.n&&(a.out||a.gear)?SK[a.sk].n:maiName(id);return `<span class="mc k${maiKind(id)} ${s?'':'unk'} ${fx&&s?'fx':''} ${cls||''}" style="--sc:${maiCol(maiSys(id))}">${maiChipIc(id)}<b>${s?nm:'？？？'}</b></span>`}
 /* 往下一层：动作直接出效果的跳到效果；出东西的跳到东西 */
-function maiStep(id){const N=MAI.n[id],u=MAI.o[id].map(e=>e.t);if(N.k==='a'){const outs=u.filter(t=>MAI.n[t].k!=='e');return outs.length?outs[0]:(u[0]||null)}return maiUses(id)[0]||null}
+function maiStep(id){const N=MAI.n[id],u=maiOut(id).map(e=>e.t);if(N.k==='a'){const outs=u.filter(t=>MAI.n[t].k!=='e');return outs.length?outs[0]:(u[0]||null)}return maiUses(id)[0]||null}
 /* 一条去处：c 是直接消耗/产出的节点，再往下走一层，末端写数 */
 function maiChain(c){const ch=[c];const n1=maiStep(c);if(n1){ch.push(n1);const N1=MAI.n[n1];if(N1.k!=='e'){const n2=maiStep(n1);if(n2&&MAI.n[n2].k==='e')ch.push(n2);else if(MAI.n[c].k==='a'&&n2)ch.push(n2)}}return ch.slice(0,3)}
 /* 脉络入口的小图：左边来处、中间这件、右边去处，点数和颜色照这个动作的真实脉络画（每边最多三个，副产物不算）。来去关系不变，按动作存一份 */
 const MAIGL={};
-function maiGlyph(aid){if(aid&&MAIGL[aid])return MAIGL[aid];let L=[],R=[];
- if(aid&&MAI.ok&&MAI.n['a:'+aid]){const id='a:'+aid,outs=MAI.o[id].map(e=>e.t),it=outs.filter(t=>MAI.n[t].k!=='e');L=MAI.i[id].map(e=>e.t);R=it.length?(MAI.o[it[0]]||[]).map(e=>e.t):outs}
+function maiGlyph(aid){const gk=aid&&aid+'|'+S.bt;if(aid&&MAIGL[gk])return MAIGL[gk];let L=[],R=[];
+ if(aid&&MAI.ok&&MAI.n['a:'+aid]){const id='a:'+aid,outs=maiOut(id).map(e=>e.t),it=outs.filter(t=>MAI.n[t].k!=='e');L=maiIn(id).map(e=>e.t);R=it.length?maiOut(it[0]).map(e=>e.t):outs}
  const def=['#7fcf7a','#e8b06a','#7fb8f0'],col=(l,i)=>l[i]?maiCol(maiSys(l[i])):def[i],nl=aid?Math.min(3,L.length):2,nr=aid?Math.min(3,R.length):3,ys=[[],[12],[6,18],[4,12,20]];
  const side=(n,l,x,cx)=>ys[n].map((y,i)=>`<path d="M${x} ${y}C${(x+cx)/2} ${y} ${(x+cx)/2} 12 ${cx} 12" stroke="${col(l,i)}"/><circle cx="${x}" cy="${y}" r="2.9" fill="${col(l,i)}"/>`).join('');
- const h=`<svg class="mgl" viewBox="${!nl&&nr?10:nl&&!nr?-10:0} 0 52 24" aria-hidden="true">${side(nl,L,4,26)}${side(nr,R,48,26)}<circle cx="26" cy="12" r="5" class="mgc"/></svg>`;if(aid&&MAI.ok)MAIGL[aid]=h;return h}
+ const h=`<svg class="mgl" viewBox="${!nl&&nr?10:nl&&!nr?-10:0} 0 52 24" aria-hidden="true">${side(nl,L,4,26)}${side(nr,R,48,26)}<circle cx="26" cy="12" r="5" class="mgc"/></svg>`;if(aid&&MAI.ok)MAIGL[gk]=h;return h}
 const maiBtn=aid=>`<button class="maib" data-mai="a:${aid}" data-tipk="mai:${aid}" aria-label="看完整脉络：从哪来、有什么用">${maiGlyph(aid)}</button>`;
 /* 悬停小图：和完整脉络图一样按列排、用分道彩色连线（电脑横排，手机竖排） */
 function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob?2:3,cols={},E=[];let moreR=0,moreL=0;
  const add=(c,t)=>{const L=cols[c]=cols[c]||[];let i=L.indexOf(t);if(i<0){i=L.length;L.push(t)}return c+':'+i},ed=(x,y)=>{if(!E.includes(x+'>'+y))E.push(x+'>'+y)},C='0:0';cols[0]=[id];
  const right=rows=>rows.forEach(ch=>{let prev=C;ch.forEach((t,j)=>{const k=add(j+1,t);ed(prev,k);prev=k})});
- if(act){const ins=MAI.i[id].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t);ins.slice(0,3).forEach(t=>{const k=add(-1,t);ed(k,C);const s=maiMain(t);if(s&&!mob)ed(add(-2,s),k)});moreL=Math.max(0,ins.length-3);
-  const outs=MAI.o[id].map(e=>e.t);right(outs.slice(0,maxR).map(t=>MAI.n[t].k==='e'?[t]:maiChain(t)));moreR=Math.max(0,outs.length-maxR)}
- else{const s=maiMain(id);if(s){const k=add(-1,s);ed(k,C);const up=maiMain(s),ins=MAI.n[s].k==='a'?MAI.i[s].filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t).filter(t=>t!==id):[];
-   if(!mob){if(ins.length)ed(add(-2,ins[0]),k);else if(up&&MAI.n[up].k!=='i')ed(add(-2,up),k)}moreL=Math.max(0,(MAI.i[id]||[]).length-1)}
+ if(act){const ins=maiIn(id).filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t);ins.slice(0,3).forEach(t=>{const k=add(-1,t);ed(k,C);const s=maiMain(t);if(s&&!mob)ed(add(-2,s),k)});moreL=Math.max(0,ins.length-3);
+  const outs=maiOut(id).map(e=>e.t);right(outs.slice(0,maxR).map(t=>MAI.n[t].k==='e'?[t]:maiChain(t)));moreR=Math.max(0,outs.length-maxR)}
+ else{const s=maiMain(id);if(s){const k=add(-1,s);ed(k,C);const up=maiMain(s),ins=MAI.n[s].k==='a'?maiIn(s).filter(e=>['i','g'].includes(MAI.n[e.t].k)).map(e=>e.t).filter(t=>t!==id):[];
+   if(!mob){if(ins.length)ed(add(-2,ins[0]),k);else if(up&&MAI.n[up].k!=='i')ed(add(-2,up),k)}moreL=Math.max(0,maiIn(id).length-1)}
   const U=maiUses(id),D=U.filter(maiDirect),P=U.filter(t=>!maiDirect(t)&&MAI.n[t].k==='a'),O=U.filter(t=>!D.includes(t)&&!P.includes(t)),pick=[];
   [D[0],P[0],...D.slice(1),...P.slice(1),...O].forEach(t=>{if(t&&!pick.includes(t))pick.push(t)});
   right(pick.slice(0,maxR).map(maiChain));moreR=Math.max(0,pick.length-maxR)}
@@ -244,7 +244,7 @@ function maiLayer(nx,dir,key){const rk=dir<0?maiSrcRank:maiUseRank;nx.sort((a,b)
   if(sk&&by[sk].length>=3&&!MAIV.ex[key+':'+sk]){if(!done[sk]){done[sk]=1;out.push({g:sk,ids:by[sk],key:key+':'+sk})}}else out.push(t)});
  return out}
 function maiCols(c,dir,depth){const cols=[],seen=new Set([c]);let cur=[c];
- for(let d=0;d<depth;d++){const nx=[],key=(dir<0?'l':'r')+d;cur.forEach(n=>{const E=dir<0?(MAI.i[n]||[]):(MAI.o[n]||[]);E.forEach(e=>{if(!seen.has(e.t)){seen.add(e.t);nx.push(e.t)}})});
+ for(let d=0;d<depth;d++){const nx=[],key=(dir<0?'l':'r')+d;cur.forEach(n=>{const E=dir<0?maiIn(n):maiOut(n);E.forEach(e=>{if(!seen.has(e.t)){seen.add(e.t);nx.push(e.t)}})});
   if(!nx.length)break;const L=maiLayer(nx,dir,key);cols.push(L);cur=L.slice(0,MAIV.ex[key]?999:6).filter(x=>typeof x==='string')}
  return cols}
 function maiBox(id,cls){const s=maiSeen(id),sys=maiSys(id);return `<button class="mnd k${maiKind(id)} ${s?'':'unk'} ${cls||''}" data-maic="${id}" style="--sc:${maiCol(sys)}"${tipA(s?maiSysN(sys):'尚未见过')}><i class="mst"></i><span class="mic">${maiIc(id)}</span><b>${s?maiName(id):'？？？'}</b>${s&&MAI.n[id].k!=='e'?`<small>${maiNum(id)}</small>`:''}</button>`}
@@ -267,7 +267,7 @@ function maiLines(){const o=document.getElementById('maio');if(!o||o.hidden)retu
  const pos={},els=[],P=b=>{let i=els.indexOf(b);if(i<0){i=els.length;els.push(b);b.dataset.mk2=i}const r=b.getBoundingClientRect();return {k:i,x:r.left-R.left+g.scrollLeft,y:r.top-R.top+g.scrollTop,w:r.width,h:r.height,col:b.closest('.mcol'),c:b.style.getPropertyValue('--sc')||'var(--line)'}};
  g.querySelectorAll('[data-maic]').forEach(b=>{pos[b.dataset.maic]=P(b)});g.querySelectorAll('[data-maig]').forEach(b=>{const q=P(b);b.dataset.maig.split(',').forEach(t=>{if(!pos[t])pos[t]=q})});
  const cols=[...g.querySelectorAll('.mcol')],ci=el=>cols.indexOf(el),seenP=new Set(),E=[];
- for(const a in pos)(MAI.o[a]||[]).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;const kk=A.k+'>'+B.k;if(seenP.has(kk))return;seenP.add(kk);E.push({A,B})});
+ for(const a in pos)maiOut(a).forEach(e=>{const A=pos[a],B=pos[e.t];if(!B||ci(B.col)!==ci(A.col)+1)return;const kk=A.k+'>'+B.k;if(seenP.has(kk))return;seenP.add(kk);E.push({A,B})});
  E.forEach(e=>e.g=ci(e.A.col));const p=maiPaths(E,v);
  svg.innerHTML=p;
  if(!g._hl){g._hl=1;const hl=k=>{svg.classList.toggle('hl',k!=null);svg.querySelectorAll('path').forEach(q=>q.classList.toggle('on',k!=null&&(q.dataset.a===k||q.dataset.b===k)))};
