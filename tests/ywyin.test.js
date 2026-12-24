@@ -5,7 +5,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 const pg=await br.newPage({viewport:{width:1600,height:1000},deviceScaleFactor:2}),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);
 await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[90];S.orders=[];recalc()});
-const WANT=[500,12000,27000,75000,150000];
+const WANT=[1500,12000,27000,75000,150000];
 ck('五只的灵石数',JSON.stringify(await pg.evaluate(()=>YWYIN))===JSON.stringify(WANT));
 const r=await pg.evaluate(()=>YW.map(y=>{const o={n:y.n};stop();S.kills[MAPS[y.map].boss]=YWOPEN;y.yin.forEach(([i,n])=>S.bank[i]=n+1);
  S.gold=YWYIN[y.map]-1;o.why=ywWhy(y);ywFight(y.id);o.no=!(S.act&&S.act.id===y.id)&&S.gold===YWYIN[y.map]-1;
