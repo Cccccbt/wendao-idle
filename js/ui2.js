@@ -49,7 +49,7 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
   ins.forEach(([i,n])=>{const have=S.bank[i]||0;h+=tpR(tpI(i,n,have>=n),fmt(have),have>=n?'':'bad')})}
  const f=a.sk==='alch'?burnP(a):0;if(f>0)h+=tpR('炸炉率',pct(f));
  h+=tpR('每次',`${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${n2(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}`);
- if(!a.tool&&!a.pup){const M=mastP(a.id);h+=tpR('熟稔',`等级 ${M.lv} / ${MLMAX} · ${M.full?'已满级':`${fmt(M.cur)} / ${fmt(M.need)} 经验`}`)+`<div class="msb">${bar(M.p,'','ms')}</div>`+tpP(`共做 ${fmt(M.n)} 次${M.lv?`，用时 -${pct(M.lv*.005)}${a.sk==='alch'?`，炸炉 -${pct(1-mBurn(a))}`:''}`:''}`,'dim')}
+ if(!a.tool&&!a.pup){const M=mastP(a.id);h+=tpR('熟稔',`等级 ${M.lv} / ${MLMAX} · ${M.full?'已满级':`${n2(M.cur)} / ${fmt(M.need)} 经验`}`)+`<div class="msb">${bar(M.p,'','ms')}</div>`+tpP(`共做 ${fmt(S.st.acts[a.id]||0)} 次${M.lv?`，用时 -${pct(mSpd(M.lv))}${a.sk==='alch'?`，炸炉 -${pct(1-mBurn(a))}`:''}`:''}`,'dim')}
  const sh=why&&!lack&&/缺少|不足/.test(why);if(!lack&&(!why||sh))h+=tpP(sh?'材料齐了再点开始；右键或长按可先加入队列':'点击开始，右键或长按加入队列','hint');
 if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+effTable(effA(a));if(typeof maiTip==='function')h+=maiTip('a:'+id,1);
 return h};

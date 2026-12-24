@@ -189,15 +189,23 @@ const hasEl=el=>isHundun()||S.root.includes(el);
 function xpMul(k){let m=1+(B['xp_'+k]||0)+(B.xp_all||0)+rootB(k);return Math.max(.1,m)*(S.buffs.wudao>0?1.5:1)}
 /* 修为系数：每个境界的修为线比前一个长（只作用于修为）；按本境界比例给的修为不受影响 */
 const cultDiv=()=>CULTK[Math.min(4,S.bt||0)];
-/* 熟稔（v0.129.11 起按技艺经验的样子显示）：做一次得 1 点熟稔经验，升到第 l 级累计要 l² 点，满级 30。
-   等级、经验、加成仍是从 S.mast 的累计次数算出来的，存档不变。 */
-const MLMAX=30,mlvOf=n=>Math.min(MLMAX,Math.floor(Math.sqrt(n||0))),mlv=id=>mlvOf(S.mast[id]);
-/* 本级进度：lv 等级，cur 本级已得，need 本级共需，p 百分比 */
-const mastP=id=>{const n=S.mast[id]||0,lv=mlvOf(n),full=lv>=MLMAX,need=full?0:2*lv+1,cur=full?0:n-lv*lv;return {n,lv,full,cur,need,p:full?100:cur/need*100}};
-const mastTxt=id=>{const m=mastP(id);return `熟稔 ${m.lv} 级 · ${m.full?'已满级':`${fmt(m.cur)}/${fmt(m.need)}`}`};
-/* 得一点熟稔经验；本体在线升级时记一笔（帮手和离线不记，免得刷屏） */
-function mastAdd(a,quiet){const o=mlv(a.id);S.mast[a.id]=(S.mast[a.id]||0)+1;const l=mlv(a.id);if(l>o&&!quiet)log(`「${actName(a)}」熟稔升到 ${l} 级${l>=MLMAX?'，已满级':''}`,'up')}
-function dur(a){const sk=a.sk;return a.t*(1-((S.tools[sk]||0)*.1))*(1-mlv(a.id)*.005)/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
+/* 熟稔（v0.135.0）：和技艺一样的等级与经验，满级 99。
+   S.mast[动作] 存「折合做了几次」：做一次加 1；技艺到顶后多出来的经验按 MOVK 折算也加进来（可以带小数）。真正做过的次数看 S.st.acts。
+   曲线：30 级以前和旧版一样（升到 l 级累计 l² 次），30 级起每级比上一级多 5%，99 级累计约 3.5 万次。
+   界面上的熟稔经验 = 折合次数 × 这个动作的基础经验，所以高级动作一次给得多、要得也多，各动作升级要做的次数相同。 */
+const MLMAX=99,MLK=30,MOVK=.5,MLT=[0];for(let l=1;l<=MLMAX;l++)MLT[l]=l<=MLK?l*l:MLT[l-1]+Math.round((2*MLK+1)*1.05**(l-1-MLK));
+const mlvOf=n=>{n=(n||0)+1e-6;if(n<MLT[MLK])return Math.floor(Math.sqrt(n));let l=MLK;while(l<MLMAX&&n>=MLT[l+1])l++;return l},mlv=id=>mlvOf(S.mast[id]);
+/* 好处：前 30 级和旧版一样，每级用时 -0.5%、炸炉 -1.5%；之后每级用时 -0.07%、炸炉 -0.15%，满级用时约 -19.8%、炸炉约 -55% */
+const mCut=(l,a,b)=>Math.min(l,MLK)*a+Math.max(0,l-MLK)*b,mSpd=l=>mCut(l,.005,.0007),mBurnCut=l=>mCut(l,.015,.0015);
+const mUnit=a=>a.xp||1;
+/* 本级进度：lv 等级，cur 本级已得，need 本级共需（都是熟稔经验），left 还差几次的量，p 百分比 */
+const mastP=id=>{const n=S.mast[id]||0,u=mUnit(ALLACT[id]),lv=mlvOf(n),full=lv>=MLMAX,nd=full?0:MLT[lv+1]-MLT[lv],c=full?0:Math.max(0,n-MLT[lv]);return {n,lv,full,cur:c*u,need:nd*u,left:nd-c,p:full?100:c/nd*100}};
+const mastTxt=id=>{const m=mastP(id);return `熟稔 ${m.lv} 级 · ${m.full?'已满级':`${n2(m.cur)}/${fmt(m.need)}`}`};
+/* 加 n 次的熟稔；本体在线升级时记一笔（帮手和离线不记，免得刷屏） */
+function mastAdd(a,quiet,n=1){const o=mlv(a.id);S.mast[a.id]=(S.mast[a.id]||0)+n;const l=mlv(a.id);if(l>o&&!quiet)log(`「${actName(a)}」熟稔升到 ${l} 级${l>=MLMAX?'，已满级':''}`,'up')}
+/* 技艺到顶后多出来的经验折成几次熟稔：满 1 份「这个动作此时的基础经验」折 MOVK 次 */
+const mOver=(a,ov)=>ov>0&&!a.tool&&!a.pup&&!a.stg&&axp(a)>0?ov*MOVK/axp(a):0;
+function dur(a){const sk=a.sk;return a.t*(1-((S.tools[sk]||0)*.1))*(1-mSpd(mlv(a.id)))/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')));
 /* v0.129 灵力：战斗中按上限的固定比例回，回灵丹再补；不够时跳过这一招试下一招，都放不出就用基础战法，基础战法也耗不起就用普通攻击，从不停手。
    比例、耗灵系数、丹药都在 data.js 的 MPB；不斗法时每秒回 5% */
@@ -252,14 +260,15 @@ const rb=rootB(k);if(rb)add.push(`灵根亲和 ${pc(rb)}`);
 const sum=(B['xp_'+k]||0)+(B.xp_all||0)+rb;L1.push(...(add.length?add:['（暂无百分比加成）']),`加成合计 ${pc(sum)} → ×${Math.max(.1,1+sum).toFixed(2)}`);
 if(S.buffs.wudao>0)L1.push('悟道丹药效 ×1.50');
 L1.push(`每次实得 ${n2(xpGain(a))} ${u}`);return L1.join('\n')}
-function gainXp(k,n){
-if(!n)return;const o=L(k);n=n*xpMul(k)*(k!=='cult'&&o<((S.meta.bestLv||{})[k]||0)?1+.1*(S.meta.perks.chongxiu||0):1);
-if(k==='cult'){const c=cultCap(),b=S.xp.cult;S.xp.cult=Math.min(S.xp.cult+n,c);n=S.xp.cult-b;
+/* 返回超出上限没记进技艺的经验 */
+function gainXp(k,n){let n0=0;
+if(!n)return 0;const o=L(k);n=n*xpMul(k)*(k!=='cult'&&o<((S.meta.bestLv||{})[k]||0)?1+.1*(S.meta.perks.chongxiu||0):1);
+if(k==='cult'){const c=cultCap(),b=S.xp.cult;S.xp.cult=Math.min(S.xp.cult+n,Math.max(c,b));n0=n;n=S.xp.cult-b;
 if(S.xp.cult>=c&&b<c&&!capLogged){capLogged=true;log(S.bt<4?`修为已至${REALMS[S.bt].n}大圆满，可在修炼页渡${TRIB[S.bt].n}。`:jieT(4)==null?'你已化神大圆满，可在修炼页渡圆满劫，渡过后才能轮回转世。':'你已化神大圆满，可去轮回页轮回转世。','good');force=true}}
-else{const c=k==='cult'?cultCap():lvCap(k)>=99?Infinity:XPT[lvCap(k)]-1,b=S.xp[k];S.xp[k]=Math.min(S.xp[k]+n,Math.max(c,b));n=S.xp[k]-b}
+else{const c=lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1,b=S.xp[k];S.xp[k]=Math.min(S.xp[k]+n,Math.max(c,b));n0=n;n=S.xp[k]-b}
 if(gains&&n>0)gains.xp[k]=(gains.xp[k]||0)+n;
 const nl=L(k);if(nl>o){const lp0=k==='cult'&&S.law?lawPts():0;checkSpells();if(k==='cult'&&S.law){recalc();const lp=lawPts();if(lp>lp0&&!gains)log(`${LAWM[S.law].n}领悟第 ${lp} 层：${LAWM[S.law].nodes[lp-1].d}`,'good')}log(`${SK[k].n}精进至 ${nl} 级`,'up');force=true;if(k==='ti'||k==='cult')S.hp=Math.min(S.hp,maxHp())}
-}
+return Math.max(0,n0-n)}
 /* 法宝囊不设上限；可选：新得的低品质法宝自动卖出（妖宝除外，默认关闭） */
 const gearPrice=g=>Math.round((GEARV[g.b]||gT(g)*40)*(1+.3*g.q));
 const gearFree=g=>!Object.values(S.eq).includes(g.u);
@@ -371,8 +380,8 @@ function halt(){const q=S.queue.length||S.goal&&S.goal.type!=='none'&&goalAlive(
 function start(id){const a=ALLACT[id];if(a&&selfMarch()){log('宗主亲征中，无暇他顾','warn');return}if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
 function useLife(){if(!S.zl.length)return;S.zl.forEach(z=>z.ch--);const gone=S.zl.filter(z=>z.ch<=0);if(gone.length){S.zl=S.zl.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽，阵法消散`,'warn'));recalc();force=true}}
 function useWar(){if(!S.zc.length)return;S.zc.forEach(z=>z.ch--);const gone=S.zc.filter(z=>z.ch<=0);if(gone.length){S.zc=S.zc.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽`,'warn'));recalc();force=true}}
-/* 熟稔：同一张丹方每熟一级，炸炉率按比例降 1.5%，30 级降 45% */
-const mBurn=a=>1-mlv(a.id)*.015;
+/* 熟稔：同一张丹方越熟，炸炉率按比例越低 */
+const mBurn=a=>1-mBurnCut(mlv(a.id));
 const burnP=a=>Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02))*(1-Math.min(.9,B.burnRed||0))*dfE(a).burn*mBurn(a);
 /* ---------- 丹鼎谷 · 丹方参悟：同一丹方炼得越多，心得越深 ---------- */
 const DFT=[15,50,120,260,500],DFN=['初识','上手','省料','火候','精炼','丹成'];
@@ -420,7 +429,7 @@ if(a.sk==='wood'&&Math.random()<.025){const sd=Object.keys(CROPS).filter(s=>L('f
 if(a.sk==='mine'){if(Math.random()<.06)add('zhusha',1);if(Math.random()<.012*(1+a.lv*.18)*(1+(B.lingjing||0))){add('lingjing',1);if(!W&&!gains){log('挖到了一枚灵晶！','good');FX.push({k:'item',id:'lingjing'})}}}
 if(a.sk==='shen'&&L('shen')>=30&&!a.stg){if(Math.random()<.01)add('lingmai',1);if(!S.clue&&Math.random()<.03){S.clue=true;add('xuehe_clue',1);log('神识远游，你瞥见一座血色的秘境……隐藏秘境「血河秘境」已出现在秘境列表。','good');force=true}}
 
-gainXp(a.sk,axp(a)*(W?.5:1)*(1+dfE(a).xp));
+{const m=mOver(a,gainXp(a.sk,axp(a)*(W?.5:1)*(1+dfE(a).xp)));if(m)mastAdd(a,W||gains,m)}
 if(!W){useLife();if(!gains)FX.push({k:'done',id:got,sk:a.sk})}
 dirty=true;return true}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
