@@ -143,7 +143,7 @@ function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  else if(k==='suit'){tSuit(tNum('tst',S.bt+1,1,6),TV.tsp||'火',tNum('tgj',0,0,10));log('测试：全身换好了','good')}
  else if(k==='clrgear'){S.gear=[];for(const s in S.eq)S.eq[s]=null}
  else if(k==='bosses')MAPS.forEach(m=>S.kills[m.boss]=Math.max(1,S.kills[m.boss]||0));
- else if(k==='res'){S.meta.res=S.meta.res||{};RESMON().forEach(m=>{const T=m.boss?RESTB:REST;S.meta.res[m.id]=Math.max(S.meta.res[m.id]||0,T[T.length-1])})}
+ else if(k==='res'){S.meta.res=S.meta.res||{};RESMON().forEach(m=>{const T=resT(m);S.meta.res[m.id]=Math.max(S.meta.res[m.id]||0,T[T.length-1])})}
  else if(k==='mon'){const mp=MAPS.find(x=>x.boss===v);stop();if(mp){bossC(mp);S.bossC[mpK(mp)]=BOSSN}{const i=MAPS.findIndex(x=>x.zs&&(x.boss===v||x.mons.includes(v)));if(i>=0)(S.zo=S.zo||{})[i]=MAPS[i].zs.length-1}/* 测试直接打：四处地方全开 */fight(v);S.view='combat'}
  else if(k==='yw'){const y=YW.find(x=>x.id===v),bs=MAPS[y.map].boss;stop();S.kills[bs]=Math.max(YWOPEN,S.kills[bs]||0);y.yin.forEach(([i,n])=>{if(!has(i,n))S.bank[i]=n});S.gold=Math.max(S.gold,YWYIN[y.map]);ywFight(v);S.view='combat'}
  else if(k==='dg'){const d=DGS.find(x=>x.id===v);stop();if(S.bt<d.req)tRealm(d.req);if(d.sect&&!hasTown()){if(!inSect())S.sect.id='ql';S.sect.rank=Math.max(S.sect.rank,d.sect)}if(d.clue)S.clue=true;if(d.key&&!has(d.key))S.bank[d.key]=1;const lf='lf'+(d.req+1);if(!has(lf))S.bank[lf]=1;if(d.seal&&!has('z_pojin')&&!has('fu_pojin'))S.bank.fu_pojin=1;enterDg(v);S.view='dg'}

@@ -194,8 +194,8 @@
 - 跨世：炼成过的至宝记入 S.meta.zt，转世时补回图谱，至宝本身需重炼。
 
 ## 妖兽研究（v0.65）
-- 数据：S.meta.res[monId] 跨世累计斩杀（首次载入从 S.kills 补）。层数阈值 REST/RESTB，名称 RESN，说明 RESD（data.js）。宗门战敌人 RESX 不计。
-- core.js：resLv/resB/resKill/resDone。resB 给对该妖兽的 dmg/red/drop/sp(专属材料)/rare(丹方器谱功法遗藏倍率)/tame。圆满计数进 recalc SRC「妖兽研究」（mobDmg 1%/只、bossDmg 2%/只）。
+- 数据：S.meta.res[monId] 跨世累计斩杀（首次载入从 S.kills 补）。层数阈值 REST（按类别 1、2、boss，取用走 resT(m)），名称 RESN，说明 RESD（data.js）。宗门战敌人 RESX 不计。
+- core.js：resLv/resB/resKill/resDone。resB 给对该妖兽的 dmg/red/drop/sp(专属材料)/rare(丹方器谱功法遗藏倍率)/tame。圆满计数进 recalc SRC「妖兽研究」（mobDmg RESMOB 0.4%/种、bossDmg RESBOSS 2%/种；S.meta.resOld 是旧门槛下已圆满的种数，加成不低于 1%×它）。
 - 信息门槛：初识前隐藏技能/机制（神识 40 可看破），识性前掉率显示 ?%。UI：monCard 的 resTag，图鉴妖兽录 data-res → resModal。
 
 ## 图鉴与目标追踪（v0.66）
