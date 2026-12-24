@@ -1,4 +1,4 @@
-/* 回归：v0.140.1 出关时长。页面在后台时浏览器一分钟才让计时器动一次，回来要报总时长和全部收获，不能只报最后一分钟
+/* 回归：v0.141.1 出关时长。页面在后台时浏览器一分钟才让计时器动一次，回来要报总时长和全部收获，不能只报最后一分钟
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/away.test.js */
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
