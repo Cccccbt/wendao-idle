@@ -94,7 +94,7 @@ hundunshi:{n:'混沌石',ic:'ore',c:'#4a5a5a',v:164},
 wuse:{n:'五色神石',ic:'ore',c:'#f2a0c0',v:220},
 xirang:{n:'息壤',ic:'ore',c:'#a08a5a',v:294},
 huiyuan:{n:'回元丹',ic:'pill',c:'#f28a8a',v:46,heal:100},
-huiling:{n:'回灵散',ic:'pill',c:'#9cc8ff',v:12,mp:100,d:'斗法中慢慢化开，六十秒内共回两倍半灵力上限；境界高了再吃低阶丹，药力打折。渡劫时立刻回 100 灵力'},yangling:{n:'养灵丹',ic:'pill',c:'#7fb8f0',v:40,mp:260,d:'斗法中慢慢化开，六十秒内共回两倍半灵力上限；境界高了再吃低阶丹，药力打折。渡劫时立刻回 260 灵力'},xuanling:{n:'玄灵丹',ic:'pill',c:'#5a9ae8',v:110,mp:600,d:'斗法中慢慢化开，六十秒内共回两倍半灵力上限；境界高了再吃低阶丹，药力打折。渡劫时立刻回 600 灵力'},lingquanlu:{n:'灵泉露',ic:'pill',c:'#6ad0f0',v:190,mp:1300,d:'斗法中慢慢化开，六十秒内共回两倍半灵力上限；境界高了再吃低阶丹，药力打折。渡劫时立刻回 1300 灵力'},taiqingye:{n:'太清玉液',ic:'pill',c:'#c8e8ff',v:420,mp:2600,d:'斗法中慢慢化开，六十秒内共回两倍半灵力上限；境界高了再吃低阶丹，药力打折。渡劫时立刻回 2600 灵力'},
+huiling:{n:'回灵散',ic:'pill',c:'#9cc8ff',v:12,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},yangling:{n:'养灵丹',ic:'pill',c:'#7fb8f0',v:40,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},xuanling:{n:'玄灵丹',ic:'pill',c:'#5a9ae8',v:110,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},lingquanlu:{n:'灵泉露',ic:'pill',c:'#6ad0f0',v:190,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},taiqingye:{n:'太清玉液',ic:'pill',c:'#c8e8ff',v:420,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},
 zifu:{n:'紫府丹',ic:'pill',c:'#c890ff',v:39,d:'服紫府丹修炼时消耗'},
 cuiti:{n:'淬体丹',ic:'pill',c:'#d9a07a',v:42,d:'淬体时消耗'},
 yangshen:{n:'养神丹',ic:'pill',c:'#cfe8ff',v:43,d:'服养神丹修炼神识时消耗'},
@@ -592,7 +592,6 @@ alch:[
 {id:'a7',lv:1,t:2,xp:7.5,in:{jingxinlan:2,zhu:1},out:{anxiang:1},req:1},
 {id:'b1',lv:1,t:2,xp:8.5,in:{ningl:2,zhu:1},out:{yangqisan:1}},
 {id:'b2',lv:5,t:3,xp:11.5,in:{qingye:2,songmu:1},out:{naqisan:1}},
-{id:'am1',lv:5,t:3,xp:11.5,in:{qingye:3},out:{huiling:2}},
 {id:'b3',lv:5,t:3,xp:25,in:{jingxinlan:2,songmu:1,shedan:1},out:{rudingxiang:1},req:1},
 {id:'b4',lv:5,t:3,xp:26,in:{qingye:2,songmu:1,shedan:1},out:{kaiqiaodan:1}},
 {id:'a2',lv:10,t:3.5,xp:14,in:{chiyan:2,ningl:1},out:{juqi:1}},
@@ -609,7 +608,6 @@ alch:[
 {id:'ax0',lv:21,t:4.5,xp:36,in:{xuanbing:3},out:{huiyuan:1}},
 {id:'b10',lv:21,t:4.5,xp:41,in:{youtan:2,leiji:1},out:{jingxinxiang:1}},
 {id:'b11',lv:25,t:4.8,xp:43,in:{ziyun:2,tiemu:1},out:{ningqidan:1}},
-{id:'am3',lv:25,t:4.8,xp:43,in:{ziyun:3},out:{xuanling:2}},
 {id:'b12',lv:25,t:4.8,xp:84,in:{youtan:2,tiemu:1,yaohun:1},out:{dinghunxiang:1}},
 {id:'ad1',lv:25,t:5,xp:83,in:{ziyun:2,youtan:1,yaohun:1},out:{wufadan:1},pu:'df_wufa',ex:1},
 {id:'ax1',lv:30,t:5,xp:48,in:{xuelian:2,xuanbing:1},out:{zifu:1}},
@@ -862,7 +860,6 @@ alch:[
 {id:'ax6',lv:41,t:5.5,xp:135,in:{longxian:3},out:{shengsheng:1}},
 {id:'c1',lv:41,t:5.5,xp:218,in:{ningxiang:2,zitan:1},out:{zitanxiang:1}},
 {id:'ap2',lv:45,t:5.7,xp:155,in:{xueputi:2,xuefeng:1},out:{xuepudan:1}},
-{id:'am4',lv:45,t:5.7,xp:155,in:{xueputi:3},out:{lingquanlu:2}},
 {id:'c2',lv:45,t:5.7,xp:359,in:{ningxiang:2,xuefeng:1,yaohun3:1},out:{zhenhunxiang:1}},
 {id:'ax5',lv:50,t:6,xp:176,in:{qicai:2,longxian:1},out:{longxiandan:1}},
 {id:'ax8',lv:50,t:6,xp:179,in:{qicai:2,luohun:1},out:{qicaidan:1}},
@@ -886,7 +883,6 @@ alch:[
 {id:'ax11',lv:61,t:6.5,xp:626,in:{tianxin:3},out:{dahuan:1}},
 {id:'c6',lv:61,t:6.5,xp:1233,in:{chenhunlan:2,fusang:1},out:{fusangxiang:1}},
 {id:'ap3',lv:65,t:6.7,xp:716,in:{wannian:2,xingmu:1},out:{jiuqiaodan:1}},
-{id:'am5',lv:65,t:6.7,xp:716,in:{wannian:3},out:{taiqingye:2}},
 {id:'c7',lv:65,t:6.7,xp:1825,in:{chenhunlan:2,xingmu:1,yaohun4:1},out:{dingnianxiang:1}},
 {id:'ax9',lv:70,t:7,xp:812,in:{youming:2,tianxin:1},out:{tianxindan:1}},
 {id:'ax10',lv:70,t:7,xp:822,in:{youming:2,busi:1},out:{youmingdan:1}},
@@ -1019,7 +1015,7 @@ mojiangjiao:{n:'魔将角',ic:'mohorn',c:'#5a5a7a',v:980,d:'魔将的断角，�
 yanjing:{n:'魇晶',ic:'nightgem',c:'#b05ae0',v:1040,d:'魇魔眼中的晶，炼不老炼神丹，也助灵兽化形'},
 /* 丹与香 */
 taiyidan:{n:'太乙回春丹',ic:'pill',c:'#ff5a7a',v:638,heal:2000},
-qiongjiang:{n:'琼浆玉露',ic:'pill',c:'#a8b8ff',v:407,d:'斗法中慢慢化开，六十秒内共回两倍半灵力上限；境界高了再吃低阶丹，药力打折。渡劫时立刻回 5000 灵力',mp:5000},
+qiongjiang:{n:'琼浆玉露',ic:'pill',c:'#a8b8ff',v:407,d:'从前回灵力用的旧丹，如今用不上了，可以卖掉'},
 jianmuxiang:{n:'建木香',ic:'incense',c:'#e8c56a',v:777,d:'修炼神识时点燃'},
 daocaodan:{n:'道草丹',ic:'pill',c:'#a8e4a0',v:900,d:'修炼时服用，灵兽共修也用'},
 fenshenxiang:{n:'分神香',ic:'incense',c:'#5a8af0',v:1635,d:'过神识关隘「神念分身」时点燃'},
@@ -1083,7 +1079,6 @@ alch:[
 {id:'cd1',lv:81,t:7.5,xp:2944,in:{daocao:3},out:{taiyidan:1}},
 {id:'cd2',lv:81,t:7.5,xp:7034,in:{wangyoulan:2,jianmushen:1},out:{jianmuxiang:1}},
 {id:'cd3',lv:85,t:7.8,xp:3367,in:{xianling:2,leiyinzhu:1},out:{daocaodan:1}},
-{id:'cd4',lv:85,t:7.8,xp:3367,in:{xianling:3},out:{qiongjiang:2}},
 {id:'cd5',lv:85,t:7.8,xp:9667,in:{wangyoulan:2,leiyinzhu:1,yaohun5:1},out:{fenshenxiang:1}},
 {id:'ax12',lv:85,t:7.5,xp:3313,in:{xianling:2,leiyinzhu:1},out:{wanshoudan:1},ex:1},
 {id:'ax15',lv:90,t:8.1,xp:3807,in:{hundunlian:2,daocao:1},out:{xianlingdan:1}},
@@ -1254,11 +1249,12 @@ const SPL=[
 const FABODY=[{n:'凡识',lv:1},{n:'纳气',lv:10},{n:'凝液',lv:25},{n:'结晶',lv:40,d:'灵力回复翻倍'},{n:'法相',lv:60,d:'法术冷却 -10%'},{n:'万法',lv:80,d:'法术附带本系关键词'}];
 /* 五次突破都是劫（v0.90）：TRIB[次] 对应从 S.bt=次 出发的那次突破；b[档] = 该档每道雷 [威力, 类型]，档 0/1/2 = 第一/二/三档。
    z 护法阵盘基础耐久；small 小劫（无心魔）；yuan 圆满劫（不升境界，渡过才能轮回）。
-   雷值在 v0.90 按当前代码重标（sim/v090/cal.js）：三路最弱一路雷势 +3% 仍能过、正中最低气血 8%～28%；心魔使道心剩约 21%/13%/3.5% */
+   雷值在 v0.90 按当前代码重标（sim/v090/cal.js）：三路最弱一路雷势 +3% 仍能过、正中最低气血 8%～28%；心魔使道心剩约 21%/13%/3.5%。
+   v0.143 去掉回灵丹后：金丹小劫第三档 ×0.86，元婴天劫三档 ×0.98/0.92/0.88，使法修不带回灵丹也过得去 */
 const TRIB=[
 {n:'筑基小劫',small:1,z:150,b:[[[107,'lei'],[156,'lei'],[220,'lei']],[[161,'lei'],[235,'lei'],[330,'lei']],[[262,'lei'],[381,'lei'],[536,'lei']]]},
-{n:'金丹小劫',small:1,z:400,b:[[[183,'lei'],[255,'shi'],[366,'lei'],[488,'po']],[[310,'lei'],[430,'shi'],[619,'lei'],[825,'po']],[[664,'lei'],[921,'shi'],[1326,'lei'],[1768,'po']]]},
-{n:'元婴天劫',z:900,b:[[[610,'lei'],[916,'shi'],[1373,'po']],[[973,'lei'],[1459,'shi'],[2188,'po']],[[1870,'lei'],[2804,'shi'],[4207,'po']]]},
+{n:'金丹小劫',small:1,z:400,b:[[[183,'lei'],[255,'shi'],[366,'lei'],[488,'po']],[[310,'lei'],[430,'shi'],[619,'lei'],[825,'po']],[[571,'lei'],[792,'shi'],[1140,'lei'],[1520,'po']]]},
+{n:'元婴天劫',z:900,b:[[[598,'lei'],[898,'shi'],[1346,'po']],[[895,'lei'],[1342,'shi'],[2013,'po']],[[1646,'lei'],[2468,'shi'],[3702,'po']]]},
 {n:'化神天劫',z:1800,b:[[[822,'jin'],[1027,'mu'],[1232,'shui'],[1506,'huo'],[2054,'tu'],[655,'xin']],[[1297,'jin'],[1621,'mu'],[1946,'shui'],[2377,'huo'],[3242,'tu'],[669,'xin']],[[2612,'jin'],[3266,'mu'],[3918,'shui'],[4789,'huo'],[6530,'tu'],[466,'xin']]]},
 {n:'圆满劫',yuan:1,z:3600,b:[[[1392,'jin'],[1623,'mu'],[1855,'shui'],[2203,'huo'],[2668,'tu'],[3248,'po'],[1154,'xin']],[[2135,'jin'],[2492,'mu'],[2848,'shui'],[3382,'huo'],[4093,'tu'],[4983,'po'],[1250,'xin']],[[5026,'jin'],[5865,'mu'],[6702,'shui'],[7958,'huo'],[9635,'tu'],[11728,'po'],[493,'xin']]]}];
 /* 劫档奖励：品阶只看渡过的档。境界奖励只给数值；通用奖励 g[档] = [伤害, 全部经验]，各次相加（圆满劫的下一世生效）；第三档另给道心 dx3 与一部功法 */
@@ -1343,7 +1339,7 @@ const COMBATK=['melee','spell','red','eva','hpp','soul','beast','steal','cdr','b
 
 /* ---- 灵田作物：生长秒数 ---- */
 /* 规格 31 退场的旧物：不再产出，手里有的能用能卖；图鉴里没得过就不列、不计收集 */
-for(const k of ['s_anshen','s_lingzhi','zixiadan','huanhun','yaoyu','fu_xw','yangling','cuiti','ningyuan','langya','df_lingshou',/* 31B */'jingangdan','fu_bingpo','fu_sanmei','kq_qu','kq_jie',/* 31C */'zhenwen'])ITEMS[k].old=1;
+for(const k of ['s_anshen','s_lingzhi','zixiadan','huanhun','yaoyu','fu_xw','yangling','cuiti','ningyuan','langya','df_lingshou',/* 31B */'jingangdan','fu_bingpo','fu_sanmei','kq_qu','kq_jie',/* 31C */'zhenwen',/* v0.143 */'huiling','xuanling','lingquanlu','taiqingye','qiongjiang'])ITEMS[k].old=1;
 const CROPS={s_jingxinlan:{out:'jingxinlan',lv:1,t:120,xp:12},s_linggu:{out:'linggu',lv:5,t:180,xp:18},s_ningl:{out:'ningl',lv:10,t:210,xp:24},s_qingye:{out:'qingye',lv:15,t:240,xp:30},s_chiyan:{out:'chiyan',lv:20,t:300,xp:42},s_youtan:{out:'youtan',lv:21,t:330,xp:48},s_yulumi:{out:'yulumi',lv:25,t:420,xp:64},s_xuanbing:{out:'xuanbing',lv:30,t:480,xp:78},s_ziyun:{out:'ziyun',lv:35,t:600,xp:98},s_xuelian:{out:'xuelian',lv:40,t:720,xp:120},
 s_ningxiang:{out:'ningxiang',lv:41,t:780,xp:230},s_chidao:{out:'chidao',lv:45,t:840,xp:270},s_longxian:{out:'longxian',lv:50,t:960,xp:350},s_xueputi:{out:'xueputi',lv:55,t:1080,xp:430},s_qicai:{out:'qicai',lv:60,t:1200,xp:530},s_chenhunlan:{out:'chenhunlan',lv:61,t:1260,xp:1380},s_yusuimi:{out:'yusuimi',lv:65,t:1380,xp:1670},s_tianxin:{out:'tianxin',lv:70,t:1500,xp:2010},s_wannian:{out:'wannian',lv:75,t:1620,xp:2400},s_youming:{out:'youming',lv:80,t:1800,xp:2960},
 s_wangyoulan:{out:'wangyoulan',lv:81,t:1920,xp:7610},s_xianlingdao:{out:'xianlingdao',lv:85,t:2040,xp:8940},s_daocao:{out:'daocao',lv:90,t:2160,xp:10480},s_xianling:{out:'xianling',lv:95,t:2340,xp:12550},s_hundunlian:{out:'hundunlian',lv:99,t:2520,xp:14960}};
@@ -1554,15 +1550,15 @@ const BYPCAP=24;
 const BEASTM=[1.6,2.55,2.2,3.37,3.7],PUPM=[1,1,1,4.3,8.1];
 /* ---- 二类妖兽对症（v0.94 规格 10 C）----
    每只二类妖兽两样对症配件（分属不同系统），带着任一样受它的伤害降低，两样不叠加（取高的）。
-   v0.98.1：本来就带着的配件（疗伤丹、回灵丹、防御符、战傀随行）-15%，要专门准备的（指定五行灵兽、迷踪/杀阵类战阵）-30%。
-   配件类：fuD 装备了防御符；zhM 布着迷踪类战阵（迷踪、两仪微尘、混元一气）；zhS 布着杀阵类战阵（诛邪、万剑、都天、诛仙）；hp 配了疗伤丹；mp 配了回灵丹；el:X 出战灵兽里有 X 系；kui 有战傀随行 */
+   v0.98.1：本来就带着的配件（疗伤丹、防御符、战傀随行）-15%，要专门准备的（指定五行灵兽、迷踪/杀阵类战阵）-30%。
+   配件类：fuD 装备了防御符；zhM 布着迷踪类战阵（迷踪、两仪微尘、混元一气）；zhS 布着杀阵类战阵（诛邪、万剑、都天、诛仙）；hp 配了疗伤丹；el:X 出战灵兽里有 X 系；kui 有战傀随行 */
 const DZK={
 boar:[['fuD','防御符的护盾吸掉反震'],['hp','疗伤丹稳住气血']],
 zhusnake:[['el:金','金系灵兽克木'],['hp','疗伤丹压住蛇毒']],
 shigui:[['el:土','土系灵兽克水'],['fuD','防御符的护盾吸掉反震']],
 yaoqin:[['zhM','迷踪阵让它扑空'],['hp','疗伤丹压住羽毒']],
 shanzhu:[['zhM','迷踪阵引它撞空'],['fuD','防御符的护盾扛住冲撞']],
-youhun:[['mp','回灵丹安神定魂'],['kui','战傀无魂，不惧震魂']],
+youhun:[['fuD','防御符镇住心魂'],['kui','战傀无魂，不惧震魂']],
 chan:[['el:火','火系灵兽化开寒气'],['kui','战傀不怕冰封']],
 hunya:[['el:水','水系灵兽压住鸦火'],['zhM','迷踪阵避开俯冲']],
 chijiayi:[['el:土','土系灵兽克水'],['hp','疗伤丹压住蚁毒']],
@@ -1570,16 +1566,16 @@ huoweixie:[['el:金','金系灵兽克木'],['hp','疗伤丹压住蝎毒']],
 rongyankui:[['fuD','防御符的护盾吸掉反震'],['el:木','木系灵兽克土']],
 chiyanque:[['el:水','水系灵兽压住雀火'],['zhM','迷踪阵避开俯冲']],
 xueao:[['el:火','火系灵兽克金'],['zhM','迷踪阵引它扑空']],
-yinhun:[['mp','回灵丹安神定魂'],['kui','战傀无魂，不惧震魂']],
+yinhun:[['fuD','防御符镇住心魂'],['kui','战傀无魂，不惧震魂']],
 bingjingdie:[['el:金','金系灵兽克木'],['hp','疗伤丹压住蝶毒']],
-youquanling:[['el:水','水系灵兽压住幽火'],['mp','回灵丹稳住心神']],
+youquanling:[['el:水','水系灵兽压住幽火'],['fuD','防御符护住心神']],
 shixingchong:[['el:金','金系灵兽克木'],['hp','疗伤丹压住虫毒']],
-yingmo:[['mp','回灵丹稳住心神'],['kui','战傀无魂，不惧影袭']],
+yingmo:[['fuD','防御符护住心神'],['kui','战傀无魂，不惧影袭']],
 xukongyao:[['el:土','土系灵兽克水'],['fuD','防御符的护盾挡住虚空寒潮']],
-mengyan:[['el:金','金系灵兽克木'],['mp','回灵丹安神破魇']],
+mengyan:[['el:金','金系灵兽克木'],['fuD','防御符挡下梦魇']],
 jinwu:[['el:水','水系灵兽压住金乌之火'],['zhM','迷踪阵避开火鸦']]};
-const DZW={hp:.15,mp:.15,fuD:.15,kui:.15},dzW=c=>DZW[c]??.3;
-const DZN={fuD:'防御符',zhM:'迷踪类战阵',zhS:'杀阵类战阵',hp:'疗伤丹',mp:'回灵丹',kui:'战傀随行'};
+const DZW={hp:.15,fuD:.15,kui:.15},dzW=c=>DZW[c]??.3;
+const DZN={fuD:'防御符',zhM:'迷踪类战阵',zhS:'杀阵类战阵',hp:'疗伤丹',kui:'战傀随行'};
 /* 洞府加成类设施每级加成（规格 10 D：按品阶分档，使每品阶回本比落在 1.5～3，改前一律 5%/4%） */
 const DONGP={jingshi:[.085,.05,.05,.05],leichi:[0,0,.08,.065],yanghun:[0,.08,.08,.08],danfang:[.1,.1,.1,.1],qishi:[.1,.1,.1,.1],fushi:[.1,.1,.1,.1]};
 /* 丹房、器室、符室另加「不耗材料」几率（每级，按品阶；与丹方、功法里的省料叠加后总几率封顶 50%） */
@@ -1626,8 +1622,9 @@ const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66
 const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[0.827,0.746,0.781,0.666,0.676],掌:[1.51,1.013,1.602,1.31,1.207],腿:[2.111,1.539,1.291,1.427,1.332],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.142.0',VDATE='2026-12-24';
+const VERSION='0.143.0',VDATE='2026-12-24';
 const CHANGELOG=[
+  ['0.143.0','2026-12-24',['去掉回灵丹系列：回灵散、玄灵丹、灵泉露、太清玉液、琼浆玉露不再炼制，斗法和渡劫都不用再备它们。手里的旧丹留着，可以卖掉；五个配方的熟稔转给同级的丹','战斗中每秒自己回灵力上限的 15%（原来 11%）。法修刷怪和从前带着丹时差不多快；灵力仍有限制，不配省灵的功法和铭刻时，筑基以后的法术大约放得出八成多','渡劫时每秒回灵从上限的 1% 提到 3%；金丹小劫最高档的雷减一成四，元婴天劫三档的雷减 2%、8%、12%','游魂、阴魂、幽泉灵、影魔、梦魇的对症配件由回灵丹换成防御符，同样减伤 15%','斩妖页自动使用、招式配置、渡劫准备、灵力收支里的回灵丹都去掉；第一次败给阴魂捡到的改为太乙护身符 ×5']],
   ['0.142.0','2026-12-24',['得到功法、招式、玉简、器谱丹方、妖宝珍藏、灵兽、精魄灵髓、首领材料、奇缘、成就这些要紧东西时，右下角弹出一张卡片：是什么、有什么用，点一下就去看；几秒后自己收起，不挡操作，鼠标停着就不收','一次得了好几样会并成一张；同一样东西十分钟内再得到不重复弹；普通材料不弹','右栏「消息」旁多了「获得」：最近 80 样要紧所得都在，写着从哪来、什么时候得的','离线回来的「出关」单子把要紧所得排在最前面；页面挂在后台时几段结算并成一份','妖宝、器谱、至宝图谱原来的弹窗改成卡片，不再打断操作；珍藏第一次到手仍是大图','不想看可以在「玉简」里关掉获得提示']],
   ['0.141.2','2026-12-24',["战斗队列多了「先打首领」开关（默认开）：正在斩的地方首领一现身就先去打它，打完回来接着数；队列里正好也排着这只首领就一并算上", "打输的首领这一轮先不再去，不会死磕；点「开始」会重新试"]],
   ['0.141.1','2026-12-24',['修正：游戏页放在后台时，出关窗口总写「闭关了 1 分钟」。现在回到页面时报这一趟的总时长和全部收获；收益本来就没少算','电脑睡眠的时间也算进闭关']],
@@ -2047,8 +2044,8 @@ const RWN={剑:'人王剑',火:'人王扇',水:'人王珠',木:'人王杖',土:'
 const MKSL={weapon:P9,off:FA5,hand:WU4,neck:FA5,ring:WU4,head:P9,back:P9,armor:P9,feet:P9};
 const MKCAT={weapon:'dmg',off:'rate',hand:'rate',neck:'cost',ring:'cost',head:'cap',back:'cd',armor:'heal',feet:'pre'};
 const MKCATN={dmg:'本路伤害',rate:'招牌上得更快',cost:'本路招更省',cap:'招牌上限更高',cd:'本路招冷却更短',heal:'招牌触发时回血',pre:'出场自带招牌'};
-/* v0.129 灵力（规格 30）：rg 战斗中每秒回上限的比例；u 各境界一招法术的价、c0 该境界常用招的面板耗灵（折价基准）、du 双修系数、cap 一招最多占上限几成；bs 各境界基础战法耗灵系数；pill 一颗同阶回灵丹共回上限几倍、dur 几秒化完 */
-const MPB={rg:.11,u:[170,203,308,455,585],c0:[6,12,22,26,22],du:[1.85,1.8,2.1,1.76,1.85],el:{水:{2:1.5}},cap:.6,bs:[5,1,1,1,1],pill:2.5,dur:60};
+/* v0.129 灵力（规格 30）：rg 战斗中每秒回上限的比例；u 各境界一招法术的价、c0 该境界常用招的面板耗灵（折价基准）、du 双修系数、cap 一招最多占上限几成；bs 各境界基础战法耗灵系数；trib 渡劫时每秒回上限的比例 */
+const MPB={rg:.15,u:[170,203,308,455,585],c0:[6,12,22,26,22],du:[1.85,1.8,2.1,1.76,1.85],el:{水:{2:1.5}},cap:.6,bs:[5,1,1,1,1],trib:.03};
 const MKV={dmg:.07,cost:[.1,.03],cd:.05,
 rate:{火:.2,水:.4,木:.45,土:.3,金:.15,拳:.1,掌:.8,腿:.1,剑:.09},
 cap:{火:.1,水:.5,木:2,土:.05,金:.1,拳:.08,掌:3,腿:.2,剑:.12},

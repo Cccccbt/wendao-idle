@@ -101,8 +101,8 @@ function tSetup(bt,p){tRealm(bt);const cap=LVCAP[bt];for(const s in SK)if(s!=='c
  /* 每条进化线只取本境界用得上的最高一式 */
  const evo=new Set(SPL.map(x=>x.evo).filter(Boolean)),L1=SPL.filter(x=>!x.gone&&!x.dodge&&(fa?x.k==='fa'&&x.el===p:x.k==='wu'&&x.men===p)),dep=x=>{let d=0,y=x;while((y=SPL.find(z=>z.evo===y.id)))d++;return d},ok=L1.filter(x=>dep(x)<=Math.ceil(bt/2)),top=ok.filter(x=>!(x.evo&&ok.some(y=>y.id===x.evo))).sort((a,b)=>b.dmg-a.dmg).slice(0,spellSlots());
  ok.forEach(x=>{if(!S.spl.includes(x.id))S.spl.push(x.id)});S.spells=top.map(x=>x.id);top.forEach(x=>S.shm[x.id]=MOVEXP[9]);
- tSuit(bt+1,p,0);const by=f=>Object.keys(ITEMS).filter(f),hs=by(i=>ITEMS[i].heal).sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal),ms=by(i=>ITEMS[i].mp&&ITEMS[i].ic==='pill').sort((a,b)=>ITEMS[a].mp-ITEMS[b].mp);
- const h=hs[Math.min(bt,hs.length-1)],m=ms[Math.min(bt,ms.length-1)];if(h){tPut(h,500);S.food=h}if(m){tPut(m,500);S.mpFood=m}checkSpells();recalc();S.hp=maxHp();S.mp=maxMp();for(const k in TV)if(k.startsWith('tl_'))delete TV[k];log(`测试：${REALMS[bt].n}${p}修已成型`,'good')}
+ tSuit(bt+1,p,0);const by=f=>Object.keys(ITEMS).filter(f),hs=by(i=>ITEMS[i].heal).sort((a,b)=>ITEMS[a].heal-ITEMS[b].heal);
+ const h=hs[Math.min(bt,hs.length-1)];if(h){tPut(h,500);S.food=h}checkSpells();recalc();S.hp=maxHp();S.mp=maxMp();for(const k in TV)if(k.startsWith('tl_'))delete TV[k];log(`测试：${REALMS[bt].n}${p}修已成型`,'good')}
 
 function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  if(k==='tab'){TTAB=v;force=dirty=true;return}

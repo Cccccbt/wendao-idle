@@ -167,6 +167,14 @@ function mig31C(S,note){if(S.v31c)return;S.v31c=1;const {n,st}=reAct(S,ACT31C),g
  if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。')}
 /* v0.135 熟稔从「做了几次」改成独立经验值：旧次数 × 这个动作现在一次给的熟稔经验（至少按 10 算，旧版 l 级要 l² 次，所以等级不会降）；做过的次数留在 st.acts */
 function migMxp(S){const M=S.mast||{},X=S.mxp=S.mxp||{},T=(S.st=S.st||{}).acts=S.st.acts||{};for(const id in M){const a=ALLACT[id],n=M[id]||0;if(!a||n<=0)continue;T[id]=Math.max(T[id]||0,n);const g=mGain(a);if(g)X[id]=(X[id]||0)+n*Math.max(10,g)}delete S.mast}
+/* v0.143 去掉回灵丹系列：配方的熟稔转给同级的丹，正在炼、排队、差遣的接上或停掉，丹药格、坊市挂单、师门任务清干净；手里的旧丹留着能卖 */
+const ACTHL={am1:'b2',am3:'b11',am4:'ap2',am5:'ap3',cd4:'cd3'},ITHL=['huiling','yangling','xuanling','lingquanlu','taiqingye','qiongjiang'];
+function migHl(S,note){if(S.vhl)return;S.vhl=1;const X=S.mxp||{},it=id=>ITHL.includes(id),{st}=reAct(S,ACTHL);
+ for(const o in ACTHL)if(X[o]){X[ACTHL[o]]=(X[ACTHL[o]]||0)+X[o];delete X[o]}
+ delete S.mpFood;(S.presets||[]).forEach(p=>{if(p)delete p.mpFood});if(S.pot){delete S.pot.mp;delete S.pot.mk;delete S.pot.mb}
+ if(S.orders)S.orders=S.orders.filter(o=>o&&!it(o.id));if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&it(q.id))q.id='huichun'});
+ const m=S.mk;if(m){for(const k of ['buy','stock'])if(m[k])ITHL.forEach(i=>delete m[k][i]);if(m.ord)m.ord=m.ord.filter(o=>!(o.items||[]).some(x=>it(x[0])))}
+ if(st)note('正在炼或排队的回灵丹已撤下，请重新安排。')}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -255,6 +263,7 @@ const MIGS=[
 ['0.130.0',mig31],
 ['0.131.0',mig31B],
 ['0.132.0',mig31C],
+['0.143.0',migHl],/* 要排在 0.135.0 前面：那一步会丢掉没有动作的旧熟稔 */
 ['0.135.0',migMxp],
 ['0.140.0',S=>{/* 妖兽研究降次数，每种圆满的全局加成 1% 改 0.4%：按旧门槛已圆满的种数留底，加成不低于从前 */
  if(S.meta.resOld!=null)return;const k=S.meta.res||S.kills||{};/* 读档时 core.js 还没加载，不能用 RESMON */S.meta.resOld=MON.filter(m=>!m.boss&&!m.qy&&(k[m.id]||0)>=1500).length}]
@@ -266,6 +275,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.143.0',played,'回灵丹系列取消：战斗中每秒自己回灵力上限的 15%（原来 11%），不用再备丹；渡劫时回灵也快了。手里的旧丹可以卖掉，配方的熟稔已转给同级的丹。',1],
 ['0.140.0',played,'妖兽研究要的次数大减：普通妖兽斩 80～120 只圆满，首领 10 次。以前斩的都算数，层数只升不降；普通妖兽每种圆满的全局斩妖伤害改为 +0.4%，你原来已经圆满的不会变少。',1],
 ['0.138.0',()=>true,'妖皮、妖血、妖骨改成同境界的兽类都掉，灵体、骷髅、傀和魔掉妖魂。二阶以上的防具、饰物改用本阶妖皮、妖骨，旧材料还能做御兽符、阵盘，或卖掉；一阶妖皮、妖血、妖骨的售价降到 2 灵石。',1],
 ['0.135.0',o=>Object.values(o.mast||{}).some(n=>n>0),'熟稔改成独立的经验值，上限 99 级：每个动作做一次加若干熟稔经验，高级的给得多。以前做过的次数已经折成熟稔经验，等级只升不降。技艺到顶后多出来的经验会转成熟稔。',1],
