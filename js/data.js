@@ -34,9 +34,9 @@ wudao:{n:'悟道茶',ic:'tea',c:'#8fc46a',v:81,use:'buff',bf:'wudao',sec:900,d:'
 zhuji:{n:'筑基丹',ic:'pill',c:'#f2b632',v:128,bv:150,d:'渡筑基小劫时自动服用，雷伤 -15%'},jinyuan:{n:'金元丹',ic:'pill',c:'#ffd23a',v:500,d:'渡金丹小劫时自动服用，雷伤 -15%'},ningying:{n:'凝婴丹',ic:'pill',c:'#c890ff',v:1330,bv:1500,d:'渡元婴劫时自动服用，天雷伤害 -15%'},huashen:{n:'化神丹',ic:'pill',c:'#f4fbff',v:2580,bv:5000,d:'渡化神天劫{4|、圆满劫}时自动服用，天雷伤害 -15%'},
 // 符
 fuzhi:{n:'符纸',ic:'paper',c:'#6fae5a',v:5},lingmo:{n:'灵墨',ic:'blood',c:'#3a1a4a',v:14,d:'朱砂调妖血而成'},
-fu_huo:{n:'火弹符',ch:'火',ic:'fu',c:'#e2483a',v:14,fk:'atk',pw:30,el:'火'},fu_lei:{n:'雷火符',ic:'fu',c:'#7a5af0',v:62,fk:'atk',pw:110,el:'金'},fu_wl:{n:'五雷正法符',ic:'fu',c:'#3a6af0',v:120,fk:'atk',pw:420,el:'金'},
-fu_jin:{n:'金光符',ic:'fu',c:'#c58a00',v:25,fk:'def',pw:70},fu_xw:{n:'玄武符',ic:'fu',c:'#1f6a5a',v:96,fk:'def',pw:300},
-fu_xing:{n:'神行符',ic:'fu',c:'#2f8f7a',v:20,use:'buff',bf:'shenxing',sec:600,d:'10 分钟内寻灵草、取灵木、掘灵矿速度 +25%'},fu_ling:{n:'聚灵符',ic:'fu',c:'#c890ff',v:36,use:'buff',bf:'juling',sec:600,d:'10 分钟内修炼与炼体经验 +25%'},
+fu_huo:{n:'火弹符',ch:'火',ic:'fu',c:'#e2483a',v:19,fk:'atk',pw:30,el:'火'},fu_lei:{n:'雷火符',ic:'fu',c:'#7a5af0',v:80,fk:'atk',pw:110,el:'金'},fu_wl:{n:'五雷正法符',ic:'fu',c:'#3a6af0',v:151,fk:'atk',pw:420,el:'金'},
+fu_jin:{n:'金光符',ic:'fu',c:'#c58a00',v:30,fk:'def',pw:70},fu_xw:{n:'玄武符',ic:'fu',c:'#1f6a5a',v:96,fk:'def',pw:300},
+fu_xing:{n:'神行符',ic:'fu',c:'#2f8f7a',v:25,use:'buff',bf:'shenxing',sec:600,d:'10 分钟内寻灵草、取灵木、掘灵矿速度 +25%'},fu_ling:{n:'聚灵符',ic:'fu',c:'#c890ff',v:36,use:'buff',bf:'juling',sec:600,d:'10 分钟内修炼与炼体经验 +25%'},
 fu_hufa:{n:'护法符',ic:'fu',c:'#f2b632',v:49,d:'渡筑基{1|、金丹}小劫时自动使用，雷威 -5%（与功法、顿悟等合计最多 -10%）'},fu_yushou:{n:'御兽符',ic:'fu',c:'#d9b07a',v:35,d:'斩妖时妖兽气血低于两成时有几率收服'},fu_pojin:{n:'破禁符',ic:'fu',c:'#9cc8ff',v:127,d:'进入有禁制的秘境'},
 // 阵
 zhenwen:{n:'核心阵纹',ic:'pan',c:'#d0303a',v:12,d:'阵盘与傀儡的核心部件'},
@@ -113,16 +113,16 @@ xianlingdan:{n:'仙灵丹',ic:'pill',c:'#ffe07a',v:927,d:'仙灵修炼时消耗'
 jiuzhuanjin:{n:'九转金丹',ic:'pill',c:'#ffcf3a',v:1074,heal:2000},
 gengding:{n:'庚金锭',ic:'ingot',c:'#f2e2a0',v:213,d:'炼器材料'},
 hunding:{n:'混沌锭',ic:'ingot',c:'#4a6a6a',v:545,d:'炼器材料'},
-fu_huoyan:{n:'火鸦符',ic:'fu',c:'#ff8a3a',v:33,fk:'atk',pw:80,el:'火'},
-fu_tiebu:{n:'铁布符',ic:'fu',c:'#a9b4c4',v:64,fk:'def',pw:180},
+fu_huoyan:{n:'火鸦符',ic:'fu',c:'#ff8a3a',v:38,fk:'atk',pw:80,el:'火'},
+fu_tiebu:{n:'铁布符',ic:'fu',c:'#a9b4c4',v:82,fk:'def',pw:180},
 fu_bingpo:{n:'冰魄符',ic:'fu',c:'#bfe8ff',v:88,fk:'atk',pw:220,el:'水'},
 fu_dajl:{n:'大聚灵符',ic:'fu',c:'#c890ff',v:83,use:'buff',bf:'juling',sec:1800,d:'30 分钟内修炼与炼体经验 +25%'},
-fu_gengjin:{n:'庚金剑符',ic:'fu',c:'#f2e2a0',v:156,fk:'atk',pw:600,el:'金'},
+fu_gengjin:{n:'庚金剑符',ic:'fu',c:'#f2e2a0',v:187,fk:'atk',pw:600,el:'金'},
 fu_taiyi:{n:'太乙护身符',ic:'fu',c:'#e8c56a',v:140,fk:'def',pw:700},
-fu_jiutian:{n:'九天雷符',ic:'fu',c:'#8a7aff',v:200,fk:'atk',pw:900,el:'金'},
+fu_jiutian:{n:'九天雷符',ic:'fu',c:'#8a7aff',v:302,fk:'atk',pw:900,el:'金'},
 fu_dashen:{n:'大神行符',ic:'fu',c:'#2f8f7a',v:168,use:'buff',bf:'shenxing',sec:1800,d:'30 分钟内寻灵草、取灵木、掘灵矿速度 +25%'},
 fu_sanmei:{n:'三昧真火符',ic:'fu',c:'#ff6a3a',v:241,fk:'atk',pw:1500,el:'火'},
-fu_mingwang:{n:'不动明王符',ic:'fu',c:'#ffcf3a',v:251,fk:'def',pw:1600},
+fu_mingwang:{n:'不动明王符',ic:'fu',c:'#ffcf3a',v:353,fk:'def',pw:1600},
 fu_taishang:{n:'太上敕令符',ic:'fu',c:'#a8e4ff',v:683,fk:'atk',pw:2400,el:'金'},
 fu_jingang:{n:'金刚不坏符',ic:'fu',c:'#e8c56a',v:397,fk:'def',pw:3000},
 fu_zhanxian:{n:'斩仙符',ic:'fu',c:'#ff4a4a',v:517,fk:'atk',pw:4000,el:'金'},
@@ -645,11 +645,11 @@ forge:[
 fu:[
 {id:'u1',lv:1,t:1.5,xp:11.5,in:{zhu:1},out:{fuzhi:1},mid:1},
 {id:'u5',lv:1,t:2,xp:55,in:{fuzhi:1,xiaomao:1},out:{fu_ys1:1}},
-{id:'u2',lv:5,t:3,xp:39,in:{yinding:1,qingye:1},out:{fu_huo:1}},
+{id:'u2',lv:5,t:3,xp:39,in:{fuzhi:1,yinding:1,qingye:1},out:{fu_huo:1}},
 {id:'lp1',lv:5,t:112.5,xp:680,in:{fuzhi:6,z_wuxing:3,huhao:1},out:{lf1:1},lf:1,req:2},
-{id:'u4',lv:10,t:3.5,xp:48,in:{wutong:1,tieding:1},out:{fu_jin:1}},
-{id:'u7',lv:15,t:4,xp:40,in:{tanxiang:1,anshen:1},out:{fu_xing:1}},
-{id:'ux0',lv:20,t:4.5,xp:71,in:{zizhu:1,wuding:1},out:{fu_huoyan:1}},
+{id:'u4',lv:10,t:3.5,xp:48,in:{fuzhi:1,wutong:1,tieding:1},out:{fu_jin:1}},
+{id:'u7',lv:15,t:4,xp:40,in:{fuzhi:1,tanxiang:1,anshen:1},out:{fu_xing:1}},
+{id:'ux0',lv:20,t:4.5,xp:71,in:{fuzhi:1,zizhu:1,wuding:1},out:{fu_huoyan:1}},
 {id:'u6',lv:20,t:4.5,xp:97,in:{fuzhi:2,zizhu:1,wuding:1},out:{fu_hufa:1},ex:1},
 {id:'u1b',lv:21,t:1.8,xp:24,in:{leiji:1},out:{leizhi:1},mid:1},
 {id:'u5b',lv:21,t:4.5,xp:108,in:{leizhi:1,mangpi:1},out:{fu_ys2:1}},
@@ -658,9 +658,9 @@ fu:[
 {id:'ub2',lv:25,t:4.8,xp:138,in:{lingmo:2,ziyun:1,youlin:1},out:{fu_tongmai:1}},
 {id:'lp2',lv:25,t:212.5,xp:1944,in:{leizhi:10,z_mi:5,yingu:1},out:{lf2:1},lf:1,req:2},
 {id:'u8',lv:30,t:5,xp:80,in:{lingmo:2,xuelian:1},out:{fu_ling:1}},
-{id:'u9',lv:30,t:5,xp:105,in:{ziding:1,hanzhu:1},out:{fu_lei:1}},
+{id:'u9',lv:30,t:5,xp:105,in:{leizhi:1,ziding:1,hanzhu:1},out:{fu_lei:1}},
 {id:'ub3',lv:35,t:5.4,xp:206,in:{lingmo:2,lingzhi:1,leiwengu:1,yd2:1},out:{fu_yinlei:1}},
-{id:'ux1',lv:35,t:5.4,xp:123,in:{xingding:1,jianmu:1},out:{fu_tiebu:1}},
+{id:'ux1',lv:35,t:5.4,xp:123,in:{leizhi:1,xingding:1,jianmu:1},out:{fu_tiebu:1}},
 {id:'ub4',lv:40,t:6,xp:215,in:{lingmo:1,yinchen:1,yuehua:1,yd2:3},out:{fu_zhumai:1}}],
 zhen:[
 {id:'z2',lv:1,t:2,xp:33,in:{tongding:2,ningl:1},out:{z_juling:1}},
@@ -923,9 +923,9 @@ fu:[
 {id:'uc2',lv:45,t:5.7,xp:298,in:{huomo:2,xueputi:1,xieweizhen:1},out:{fu_ningdan:1}},
 {id:'lp3',lv:45,t:342,xp:5824,in:{tanzhi:12,z_liangyi:5,xieweizhen:1},out:{lf3:1},lf:1,ex:1},
 {id:'ux3',lv:50,t:6,xp:186,in:{huomo:2,qicai:1},out:{fu_dajl:1}},
-{id:'u12',lv:50,t:6,xp:171,in:{leijing:1,luohun:1},out:{fu_wl:1}},
+{id:'u12',lv:50,t:6,xp:171,in:{tanzhi:1,leijing:1,luohun:1},out:{fu_wl:1}},
 {id:'uc3',lv:55,t:6.4,xp:437,in:{huomo:2,huolingguo:1,yanmojiao:1,yd3:1},out:{fu_fentian:1}},
-{id:'ux4',lv:55,t:6.4,xp:199,in:{gengjin:1,yanghun:1},out:{fu_gengjin:1}},
+{id:'ux4',lv:55,t:6.4,xp:199,in:{tanzhi:1,gengjin:1,yanghun:1},out:{fu_gengjin:1}},
 {id:'uc4',lv:60,t:7,xp:463,in:{huomo:1,fengqi:1,zhuguo:1,yd3:3},out:{fu_danwen:1}},
 {id:'ux5',lv:60,t:6,xp:292,in:{tanzhi:2,chiyangtong:1},out:{fu_taiyi:1},ex:1},
 {id:'um3',lv:61,t:2.3,xp:306,in:{fusang:1},out:{fuszhi:1},mid:1},
@@ -936,9 +936,9 @@ fu:[
 {id:'ux7',lv:65,t:6,xp:719,in:{xingmo:1,xingmu:1},out:{fu_dashen:1},ex:1},
 {id:'lp4',lv:65,t:507.5,xp:39476,in:{fuszhi:14,z_xiaozhou:5,yinhunsi:1},out:{lf4:1},lf:1,ex:1},
 {id:'uc7',lv:70,t:7,xp:1027,in:{xingmo:2,youming:1},out:{fu_chuqiao:1}},
-{id:'ux6',lv:70,t:7,xp:946,in:{hundunshi:1,busi:1},out:{fu_jiutian:1}},
+{id:'ux6',lv:70,t:7,xp:946,in:{fuszhi:1,hundunshi:1,busi:1},out:{fu_jiutian:1}},
 {id:'uc8',lv:75,t:7.4,xp:2233,in:{xingmo:2,jiuzhuan:1,hansui:1,yd4:1},out:{fu_xuanming:1}},
-{id:'ux9',lv:75,t:7.4,xp:1094,in:{wuse:1,qinglong:1},out:{fu_mingwang:1}},
+{id:'ux9',lv:75,t:7.4,xp:1094,in:{fuszhi:1,wuse:1,qinglong:1},out:{fu_mingwang:1}},
 {id:'uc9',lv:80,t:8,xp:2384,in:{xingmo:1,wanhuai:1,xuanmingzhi:1,yd4:3},out:{fu_yingbian:1}}],
 zhen:[
 {id:'zc1',lv:41,t:5.5,xp:295,in:{xhding:2,longxian:1},out:{z_sancai:1}},
@@ -1037,7 +1037,7 @@ fu_zhenmo:{n:'镇魔符',ic:'fu',c:'#c04a6a',v:3688,d:'镇住魔气淬炼法力�
 fu_hedao:{n:'合道符',ic:'fu',c:'#f0f0ff',v:7433,d:'过炼法关隘「合道」时用',ch:'合'},
 z_zaohua:{n:'造化阵盘',ic:'pan',c:'#e88a5a',v:2395,d:'生活阵：修炼经验 +15%，炼法、神识经验 +30%',zl:'life',zb:{xp_cult:.15,xp_fa:.3,xp_shen:.3}}});
 for(const [k,d] of [['taiqing','修炼神识时服用'],['xianlingdan','修炼时服用'],['wanshoudan','炼制神农鼎用'],['lingjing','掘矿时偶得。祭炼{4|、炼造化炉}用，也能当灵石使'],['wuyu','金乌的翎羽。做鸿蒙宝甲、五阶战傀，也作铭刻与妖王引子'],['z_hunyuan','战斗阵：伤害 +50%，减伤 15%，闪避 +30（占 5 神识）。也用来画破界令']])ITEMS[k].d=d;
-for(const [k,v] of [['wanshoudan',900],['xianlingdan',905],['taiqing',1084],['yy5',6182],['jiuzhuanjin',9509],['fu_taishang',747],['fu_jingang',784],['fu_zhanxian',874],['z_wanxiang',1689],['z_hunyuan',559],['z_zhuxian',2719],['z_tiandi',2762],['wuyu',900]])ITEMS[k].v=v;
+for(const [k,v] of [['wanshoudan',900],['xianlingdan',905],['taiqing',1084],['yy5',6182],['jiuzhuanjin',9509],['fu_taishang',747],['fu_jingang',1113],['fu_zhanxian',1203],['z_wanxiang',1689],['z_hunyuan',559],['z_zhuxian',2719],['z_tiandi',2762],['wuyu',900]])ITEMS[k].v=v;
 ITEMS.wuyu.ic='feather';delete ITEMS.jiuzhuanjin.heal;ITEMS.jiuzhuanjin.d='渡圆满劫的破境丹';
 const A31C={
 cult:[
@@ -1108,9 +1108,9 @@ fu:[
 {id:'ud2',lv:85,t:7.8,xp:5857,in:{taiyinmo:2,xianling:1,yingsi:1},out:{fu_fenshen:1}},
 {id:'lp5',lv:85,t:609.5,xp:165578,in:{jianmuzhi:16,z_hunyuan:5,yingsi:1},out:{lf5:1},lf:1,ex:1},
 {id:'ux10',lv:90,t:8.1,xp:4125,in:{taiyinmo:2,hundunlian:1},out:{fu_taishang:1}},
-{id:'ux11',lv:90,t:8.1,xp:3806,in:{taiyangjin:1,putimu:1},out:{fu_jingang:1}},
+{id:'ux11',lv:90,t:8.1,xp:3806,in:{jianmuzhi:1,taiyangjin:1,putimu:1},out:{fu_jingang:1}},
 {id:'ud3',lv:95,t:8.5,xp:8377,in:{taiyinmo:2,bulaoteng:1,mojiangjiao:1,yd5:1},out:{fu_zhenmo:1}},
-{id:'ux12',lv:95,t:8.5,xp:4375,in:{hongmengshi:1,pantaomu:1},out:{fu_zhanxian:1}},
+{id:'ux12',lv:95,t:8.5,xp:4375,in:{jianmuzhi:1,hongmengshi:1,pantaomu:1},out:{fu_zhanxian:1}},
 {id:'ud4',lv:99,t:9,xp:8988,in:{taiyinmo:1,fuyaomu:1,taichuzhi:1,yd5:3},out:{fu_hedao:1}}],
 zhen:[
 {id:'zx9',lv:81,t:7.5,xp:4639,in:{xrding:2,daocao:1},out:{z_wanxiang:1}},
@@ -1622,8 +1622,9 @@ const RMKD={拳:[1,1,1.9,1,1],掌:[1,1,1,1,1],腿:[1,1,1,1,1],剑:[1,1,.85,1,.66
 const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114],木:[1.738,3.784,5.03,3.618,9.352],土:[1.205,3.184,3.474,1.86,6.795],金:[1.442,2.01,2.778,3.3,5.568],拳:[0.827,0.746,0.781,0.666,0.676],掌:[1.51,1.013,1.602,1.31,1.207],腿:[2.111,1.539,1.291,1.427,1.332],剑:[0.375,0.818,1.379,2.576,3.194]};/* v0.113 九路境界系数（炼气到化神），按真实代码重量拉平：同阶首领九路差 ≤ 一成；拳掌腿共用的普攻与撼山拳按拳那一行算 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.147.0',VDATE='2026-12-24';
+const VERSION='0.148.0',VDATE='2026-12-24';
 const CHANGELOG=[
+  ['0.148.0','2026-12-24',['火弹符、金光符、神行符、火鸦符、雷火符、铁布符、五雷正法符、庚金剑符、九天雷符、不动明王符、金刚不坏符、斩仙符这 12 种符以前既不用纸也不用墨，现在每张加 1 张本境界的符纸，卖价跟着加上一张纸的钱','已经画好的符照旧能用，符的效果不变']],
   ['0.147.0','2026-12-24',['筑基期丹药卖价提到材料价的 1.5～1.7 倍，炼成丹比直接卖材料多：回元丹 46 升到 75，紫府丹 39 到 82，二阶妖元丹 180 到 240，其余同样上调；坊市买价跟着涨','部分丹药卖价下调，连采带炼卖丹每小时不再多过同阶斩妖：血菩丹 1800 降到 159，九窍丹 9000 降到 534，青岚养元丹 1.08 万降到 636，龙血淬体丹 1500 降到 540，化神丹 5000 降到 2580，另有安神香、筑基丹等 8 种','筑基丹、凝婴丹、化神丹在坊市的买价不变']],
   ['0.146.0','2026-12-24',['斩妖、秘境、妖王的战况里能看到双方命中率：你的法术、武技打中它的几率，克制它的那一系单列一条；它打中你的几率。悬停或长按看由哪些来源组成','修正：闪开与挨打原来各算一次，有时挨了打却拿闪避的战意；现在只算一次，闪开得 12 战意，挨打得 8。命中率本身没有变']],
   ['0.145.2','2026-12-24',['戴的头盔和发冠画对位置：玄铁冠罩住整个头顶、盔沿压在额上、护颊在两侧，不再顶在头发上面；其余十一顶发冠放宽，箍在发际，不遮眼睛','人物身上的衣冠、袖子、披风、靴子和手里的兵器都不再描黑边；法宝囊里的图标不变']],

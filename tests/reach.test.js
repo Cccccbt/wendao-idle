@@ -52,7 +52,7 @@ const grp=x=>{const a=x.a;if(a.gear){const g=GEAR[a.gear];if(!a.pu&&!a.ex)return
 for(let s=0;s<DONE;s++){const U={};for(const x of ALL)if(x.s===s&&!KEEP.has(x.a.id))for(const i in x.a.in||{})(U[i]=U[i]||new Set()).add(grp(x));
  /* 炼成锭、裁成纸的那一步不算用处，用处算在加工品上 */
  const n=i=>{let t=0;for(const g of U[i]||[]){const y=ALL.find(x=>x.a.id===g),o=y&&outOf(y.a);if(y&&y.a.mid)t+=(U[o]||new Set()).size;else t++}return t};
- for(const k of RAW){const l=ACT[k].filter(a=>seg(a.lv)===s&&!KEEP.has(a.id)).map(a=>[nm(outOf(a)),n(outOf(a))]);const c=l.map(x=>x[1]);if(!c.length||Math.max(...c)>2*Math.min(...c))bad('用处不均',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]}：${l.map(x=>x.join(' ')).join('、')}`)}
+ for(const k of RAW){const l=ACT[k].filter(a=>seg(a.lv)===s&&!KEEP.has(a.id)).map(a=>[nm(outOf(a)),n(outOf(a))]);/* 裁纸的灵木不计上限：符都要用纸（C 2026-12-24） */const paper=new Set(ACT.fu.filter(a=>a.mid&&a.in).flatMap(a=>Object.keys(a.in)).map(nm)),c=l.map(x=>x[1]),hi=l.filter(x=>!paper.has(x[0])).map(x=>x[1]);if(!c.length||Math.max(...hi)>2*Math.min(...c))bad('用处不均',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]}：${l.map(x=>x.join(' ')).join('、')}`)}
  for(const k of RAW)ACT[k].filter(a=>seg(a.lv)===s&&!n(outOf(a))).forEach(a=>bad('采了没用',nm(outOf(a))));
  MAPS[s].mons.forEach(id=>{const m=MON.find(x=>x.id===id);if(m.uq&&!n(m.uq[0]))bad('掉了没用',`${m.n}的${nm(m.uq[0])}`)})}
 
@@ -85,6 +85,8 @@ const speed=[];for(let s=0;s<DONE;s++){const c=unit(s);for(const k of PRAC){cons
 for(const k of ['ti','fa'])for(let s=0;s<DONE;s++)for(const [t,a,q] of [['最高档',ACT[k].find(a=>a.role==='top'&&seg(a.lv)===s),k==='ti'?2:1],['段末关隘',ACT[k].find(a=>a.role==='gate'&&a.lv===LVCAP[s]),3]]){
  const i=a&&Object.keys(a.in)[0],m=i&&ALL.find(x=>outOf(x.a)===i&&!x.a.cc);if(!m||m.a.in['yd'+(s+1)]!==q)bad('器材没用本段妖丹',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]} ${t}：${i?nm(i):'没有'}，应为 ${q} 颗`);
  else{const v=Object.entries(m.a.in).reduce((n,[x,c])=>n+ITEMS[x].v*c,0);if(ITEMS[i].ic!=='pill'&&ITEMS[i].v>v)bad('器材卖价高过材料',`${nm(i)} ${ITEMS[i].v}，材料 ${v}`)}}
+/* 10. 每张符、每张令符都要用本段的纸或墨（C 2026-12-24 选的「只补连墨也没有的」） */
+{const pm=new Set(ACT.fu.filter(a=>a.mid).map(outOf));for(const a of ACT.fu)if(/^(fu_|lf)/.test(outOf(a)||'')&&!Object.keys(a.in||{}).some(i=>pm.has(i)))bad('符没用纸也没用墨',`制符 ${a.lv} 级「${actN(a)}」`)}
 if(process.argv.includes('-v'))speed.forEach(([s,k,R])=>console.log(REALMS[s].n,SK[k].n,Object.entries(R).map(([r,v])=>r+' '+v.toFixed(2)).join('  ')));
 const n=Object.values(err).reduce((a,b)=>a+b.length,0);for(const t in err){console.log(`✗ ${t}（${err[t].length}）`);err[t].forEach(m=>console.log('   '+m))}
 if(n){console.log(`连通性检查不过：${n} 处`);process.exit(1)}console.log(`连通性检查通过：${TIER[0][0]}～${TIER[DONE-1][4]} 级，${ALL.filter(x=>x.s<DONE).length} 条动作与配方`);
