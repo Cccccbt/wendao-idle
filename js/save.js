@@ -3,7 +3,7 @@
    写档：先校验能被解析，先写临时键再写正式键
    出错：不覆盖原存档，弹出说明，可导出原存档或还原备份
    本文件只定义函数，由 core.js 在 KEY、freshLife 定义之后调用 loadSave()。 */
-const QMAX=5,FQMAX=8;
+const QMAX=5,FQMAX=8,FQID='_fq';
 const BAKN=3;
 let SAVE_RAW=null,LOADFAIL=null,BOOT=true;
 const bakKey=()=>KEY+'-bak',tmpKey=()=>KEY+'-tmp',lostKey=()=>KEY+'-lost';/* lost：放弃的、读不出的原存档，单独一格，不占 3 份自动备份的名额 */

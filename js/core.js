@@ -1836,7 +1836,7 @@ S.fuA=P.fuA;S.fuD=P.fuD;S.food=P.food;
 S.beasts.forEach(b=>{if(b.role==='fight'&&!P.beasts.includes(b.u))b.role='idle'});P.beasts.forEach(u=>{const b=S.beasts.find(x=>x.u===u);if(b&&b.role!=='fight'&&S.beasts.filter(x=>x.role==='fight').length<fightBeastCap())b.role='fight'});
 S.pups.forEach(p=>{if(p.kind==='war')p.fight=P.pups.includes(p.u)});recalc();log(`已切换到「${P.n}」`,'good');force=true}
 /* ================= 挂机目标与队列 ================= */
-const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?`练到 ${g.v} 级`:g.type==='kill'?(g.f&&MONM[g.id]&&MONM[g.id].boss?`斩 ${g.v} 次`:`斩 ${g.v} 只`):g.type==='have'?`凑够 ${g.v} 个${ITEMS[g.item]?ITEMS[g.item].n:''}`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
+const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='fq'?'战斗队列':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?`练到 ${g.v} 级`:g.type==='kill'?(g.f&&MONM[g.id]&&MONM[g.id].boss?`斩 ${g.v} 次`:`斩 ${g.v} 只`):g.type==='have'?`凑够 ${g.v} 个${ITEMS[g.item]?ITEMS[g.item].n:''}`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
 function goalMet(g){if(!g||g.type==='none')return false;if(g.type==='have')return (S.bank[g.item]||0)>=g.v;if(g.f){if(!MONM[g.id])return true;return g.type==='kill'&&(S.kills[g.id]||0)-(g.k0||0)>=g.v}const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
 /* 目标追踪：最多 3 个方子，显示缺料与来源，可一键排产；做成一次后自动结束追踪 */
 function trackOn(id){S.track=S.track||[];const i=S.track.indexOf(id);if(i>=0)S.track.splice(i,1);else{if(S.track.length>=3)S.track.shift();S.track.push(id)}force=true}
@@ -1847,20 +1847,22 @@ if(!canDo(a,1))plan.push({id,g:{type:'n',v:1}});const qr=qAddBulk(plan);log(plan
 /* ---- 规格 13：队列 ---- 最多五项（含正在做的），超出的进「待排」；战斗项带 f:1，id 是妖兽 id */
 /* QMAX 在 save.js */
 const mapOfMon=id=>MAPS.findIndex(x=>x.mons.includes(id)||x.boss===id);
-const goalName=g=>g.f?(MONM[g.id]?MONM[g.id].n:''):(ALLACT[g.id]?actName(ALLACT[g.id]):'');
+const goalName=g=>g.id===FQID?'斩妖':g.f?(MONM[g.id]?MONM[g.id].n:''):(ALLACT[g.id]?actName(ALLACT[g.id]):'');
 function goalAlive(g){if(!g)return false;if(g.f)return !!(S.act&&S.act.sk==='combat'&&!S.dgRun&&(S.act.id===g.id||(g.bm>=0&&mapOfMon(S.act.id)===g.bm)));return !!(S.act&&S.act.id===g.id)}
-const qSlots=()=>S.queue.length+(S.goal&&goalAlive(S.goal)?1:0);
+/* 正在做的那一项占一格：带目标的事，或由挂机队列连过来的战斗队列 */
+const qCur=()=>S.goal&&goalAlive(S.goal)||S.fq.on&&S.fq.lk?1:0;
+const qSlots=()=>S.queue.length+qCur();
 function fightWhy(id){const i=mapOfMon(id),m=MONM[id];if(!m||i<0)return '这个对手不能排进队列';if(selfMarch())return '宗主亲征中';if(S.bt<MAPS[i].req)return `需${REALMS[MAPS[i].req].n}境界`;if(!mOpen(id))return mLockTxt(id);return ''}
 function fightStart(id){const i=mapOfMon(id),mp=MAPS[i],m=MONM[id];let tid=id;if(m.boss&&!bossOk(mp))tid=farmMon(mp)||loopMon(mp);/* 本来就在这里刷，接着刷那只攒首领 */
  if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))fight(tid);
  if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))return false;if(tid!==id)S.bossLoop=mpK(mp);return true}
-function qRemember(){if(!S.goal&&!S.queue.length&&S.act&&!S.dgRun&&!(S.act.sk==='combat'&&MONM[S.act.id]&&(MONM[S.act.id].yw||MONM[S.act.id].cc||MONM[S.act.id].ccb)))S.qBack=S.act.sk==='combat'?{f:1,id:S.act.id}:{id:S.act.id}}
+function qRemember(){if(!C.qkeep&&!S.goal&&!S.queue.length&&S.act&&!S.dgRun&&!(S.act.sk==='combat'&&MONM[S.act.id]&&(MONM[S.act.id].yw||MONM[S.act.id].cc||MONM[S.act.id].ccb)))S.qBack=S.act.sk==='combat'?{f:1,id:S.act.id}:{id:S.act.id}}
 /* start 对正在做的同一件事是「再点一下停止」；队列里接着做同一件事要继续，不能停 */
 const qStart=id=>{if(!(S.act&&S.act.id===id))start(id)};
 function startGoal(id,g,f){g=g||{type:'none'};if(f){if(fightWhy(id))return false;qRemember();if(!fightStart(id))return false;S.goal={id,f:1,...g,done:0,k0:S.kills[id]||0,bm:mapOfMon(id)};return true}
  const a=ALLACT[id];if(!a||canDo(a))return false;qRemember();qStart(id);S.goal={id,...g,done:0,x0:S.xp[a.sk]||0,b0:g.item?(S.bank[g.item]||0):0};return true}
 /* 老存档队列超出五项转入待排：见 save.js normalize */
-function qFill(){S.pend=S.pend||[];const cur=S.goal&&goalAlive(S.goal)?1:0;while(S.pend.length&&S.queue.length+cur<QMAX)S.queue.push(S.pend.shift())}
+function qFill(){S.pend=S.pend||[];const cur=qCur();while(S.pend.length&&S.queue.length+cur<QMAX)S.queue.push(S.pend.shift())}
 /* 手动加一项：满了返回 false；没在做带目标的事时，战斗项马上开始，其余等当前这一次做完 */
 function qAdd(it){if(qSlots()>=QMAX){log('队列已满','warn');window.QFL=performance.now();force=true;setTimeout(()=>{force=true;dirty=true},1700);return false}qRemember();S.queue.push(it);if(!S.act||(it.f&&S.act.sk==='combat'&&(!S.goal||S.goal.type==='none')))nextInQueue();force=true;return true}
 /* 批量排产（一键排产、收购单）：放不下的进待排 */
@@ -1881,7 +1883,7 @@ if(g.type==='n'){const dn=cur?(g.done||0):0;return [dn/g.v,`${dn} / ${g.v} 次`,
 if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=xpT(a.sk)[cap-1]||0,xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${cap} 级`,Math.max(0,tx-xp)/xpa*d]}
 if(g.type==='item'){const have=S.bank[g.item]||0,per=(a.in&&a.in[g.item])||1,b0=cur&&g.b0?g.b0:have;const p=b0<=g.v?1:(b0-have)/(b0-g.v);return [Math.max(0,Math.min(1,p)),`${ITEMS[g.item]?ITEMS[g.item].n:''} 剩 ${fmt(have)} → ${g.v}`,Math.max(0,have-g.v)/per*d]}
 return [0,'',0]}
-function nextInQueue(){qFill();while(S.queue.length){const q=S.queue.shift();if(startGoal(q.id,q.g,q.f)){log(`队列：开始「${goalName(S.goal)}」（${goalTxt(q.g)}）`,'');qFill();return true}const nm=goalName(q);if(nm)log(`队列：跳过「${nm}」，${q.f?fightWhy(q.id)||'现在打不了':canDo(ALLACT[q.id])||'现在做不了'}`,'warn');qFill()}
+function nextInQueue(){qFill();while(S.queue.length){const q=S.queue.shift();if(q.id===FQID){if(fqLink()){qFill();return true}qFill();continue}if(startGoal(q.id,q.g,q.f)){log(`队列：开始「${goalName(S.goal)}」（${goalTxt(q.g)}）`,'');qFill();return true}const nm=goalName(q);if(nm)log(`队列：跳过「${nm}」，${q.f?fightWhy(q.id)||'现在打不了':canDo(ALLACT[q.id])||'现在做不了'}`,'warn');qFill()}
 S.goal=null;qEndGo();return false}
 function goalTick(){if(fqTick())return;if(C.qgo){C.qgo=0;C.cyc=0;if(!S.act){S.goal=null;nextInQueue();force=true;return}}
 /* 没设目标地斩着妖：斩完手上这只就切到队列 */if(C.cycK){C.cycK=0;if(S.queue.length&&S.act&&S.act.sk==='combat'&&!S.dgRun&&(!S.goal||S.goal.type==='none'||!goalAlive(S.goal))){nextInQueue();force=true;return}}
