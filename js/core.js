@@ -79,6 +79,8 @@ const shenCap=()=>10+L('shen')+S.bt*5+(B.shenCap||0);
 const shenUsed=()=>S.pups.filter(p=>p.fight).reduce((a,p)=>a+(p.corpse?15:p.tier*5),0)+S.zc.length*5;
 const lifeSlots=()=>1+Math.floor(S.dong.b.zhentai/2);
 const plotN=()=>2+S.dong.b.tian;
+/* 坐骑：只在秘境赶路和带队办差时有用，两样都要金丹，之前不列这个职责 */
+const mtFx=b=>1+b.tier*.25,mtCan=b=>b.tier>=1||!!MONM[b.sp].fly,mtOpen=()=>S.bt>=GATE.dg,misT=m=>600/(m||1);
 const beastCap=()=>3+S.dong.b.shouyuan*2+(dtOn(myTown(),'shou',5)?2:0);
 const fightBeastCap=()=>1+Math.floor(L('yushou')/25);
 const pupCap=()=>S.dong.b.kuifang+Math.floor(L('kui')/20);
@@ -156,7 +158,7 @@ for(const p in MKX)if(MKX[p].dmg)ad({[(FA5.includes(p)?'el_':'men_')+p]:MKX[p].d
 SRC='共鸣';for(const p in MKC){if(MKC[p]>=3)ad({['sg_'+p]:RES3[p]},1,p+'三件');if(MKC[p]>=5&&RES5D[p])ad({[(FA5.includes(p)?'el_':'men_')+p]:RES5D[p]},1,p+'五件')}SRC='宗门';if(inSect()){const x=curSect();ad(x.b,1,x.n);if(x.el&&S.root.includes(x.el))ad(sectAff(x),1,'灵根相合');if(S.sect.master){const m=MASTERS.find(y=>y.id===S.sect.master&&y.sect===x.id);if(m)ad(m.b,1,'师承'+m.n)}}if(ccP('xh'))ad(SECTM.xh.b,1,'血河宗传承');
 if(inSect())ad({xp_all:RANKXP[Math.min(4,S.sect.rank)]},1,'门中职级');
 SRC='道心天赋';const pk=S.meta.perks;ad({xp_all:(pk.wisdom||0)*WISP});SRC='成就';ad(achBonus());SRC='灵兽';
-const mt=S.beasts.find(b=>b.role==='mount');if(mt)ad({mount:1+mt.tier*.25});
+const mt=S.beasts.find(b=>b.role==='mount');if(mt)ad({mount:mtFx(mt)});
 SRC='丹药';if(S.buffs.juling>0)ad({xp_cult:.25,xp_ti:.25},1,'聚灵符');
 if(S.buffs.shenxing>0)ad({spd_herb:.25,spd_wood:.25,spd_mine:.25},1,'神行符');for(const k in BUFFB)if(S.buffs[k]>0)ad(BUFFB[k],1,(Object.values(ITEMS).find(x=>x.bf===k)||{n:''}).n);
 }
@@ -641,7 +643,7 @@ if(!has('shoudan',n)){log(`进化需要兽丹 ×${n}`,'warn');return}
 add('shoudan',-n);evoUp(b)}
 function setRole(u,role){const b=S.beasts.find(x=>x.u===u);if(!b)return;
 if(role==='fight'&&S.beasts.filter(x=>x.role==='fight').length>=fightBeastCap()){log(`御兽等级只够同时带 ${fightBeastCap()} 只出战`,'warn');return}
-if(role==='mount'){if(b.tier<1&&!MONM[b.sp].fly){log('灵兽需进化一次（或天生善飞）才能当坐骑','warn');return}S.beasts.forEach(x=>{if(x.role==='mount')x.role='idle'})}
+if(role==='mount'){if(!mtCan(b)){log('灵兽需进化一次（或天生善飞）才能当坐骑','warn');return}S.beasts.forEach(x=>{if(x.role==='mount')x.role='idle'})}
 if(role==='guard'&&(!hasTown()||S.beasts.filter(x=>x.role==='guard').length>=(S.meta.town?.b.shoufeng||0))){log('灵兽峰位置不够','warn');return}
 b.role=role;recalc();force=true}
 
@@ -971,7 +973,7 @@ S.beasts.forEach(b=>{if(b.role==='fight'&&b.inj<=S.time)C.bt[b.u]=(C.bt[b.u]||0)
 function combat(dt){
 let m=curMon();
 if(!C.mon&&C.heal>0){C.heal=Math.max(0,C.heal-dt);S.hp=Math.max(1,maxHp()*(1-C.heal/20));if(C.heal<=0){S.hp=maxHp();S.mp=maxMp();C.resp=0}dirty=true;return}
-if(!C.mon){if(C.gx&&C.resp>.5)gapTick(dt);C.resp-=dt/(1+((B.mount||0)*(S.dgRun?1:0)));if(C.resp<=0){C.gx=0;
+if(!C.mon){if(C.gx&&C.resp>.5)gapTick(dt);C.resp-=dt*(S.dgRun?1+(B.mount||0):1);/* 坐骑脚程：秘境里赶路快这么多 */if(C.resp<=0){C.gx=0;
 if(S.dgRun&&!m){dgHiddenChest();return}
 if(m&&pillOutRetreat(m)){if(!S.act||S.act.sk!=='combat')return;m=curMon()}
 /* 妖兽身上的状态每只都清；出手计时、招式冷却、战意、灵兽战傀与攻击符计时在普通妖兽之间保留（出手不清零），

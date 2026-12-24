@@ -220,7 +220,7 @@ const c=CROPS[p.seed],f=clamp(p.t/c.t,0,1);return `<div class="fig plt"><div cla
 /* 各境界妖兽要几阶御兽符：只说到当前境界 */
 const ysNeed=()=>REALMS.slice(0,S.bt+1).map((r,i)=>`${r.n}的妖兽用${'一二三四五'[i]}阶`).join('，');
 function vBeast(){
-return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/${beastCap()} · 出战 ${S.beasts.filter(b=>b.role==='fight').length}/${fightBeastCap()}</span><span class="tool">斩妖时开启「收服」并带御兽符，击败能收服的妖兽时有几率收服：${ysNeed()}。</span></div>
+return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/${beastCap()} · 出战 ${S.beasts.filter(b=>b.role==='fight').length}/${fightBeastCap()}${mtOpen()?` · 坐骑 ${S.beasts.filter(b=>b.role==='mount').length}/1`:''}</span><span class="tool">斩妖时开启「收服」并带御兽符，击败能收服的妖兽时有几率收服：${ysNeed()}。</span></div>
 <div class="grid">${ACT.yushou.filter(rAct).map(actCard).join('')}</div>
 <div class="ctrl"><button class="btn gold" data-bypall="1" ${S.beasts.some(b=>(b.byp||0)>=1)?'':'disabled'}>全部收取副产物</button><span class="tool">每种灵兽养着就按小时产出一种副产物，出战与否都产，离线也产，每只最多攒 24 小时。</span></div>
 <div class="shop bsg">${S.beasts.map(bstCard).join('')||'<p class="empty">还没有灵兽。</p>'}</div>`}
@@ -229,15 +229,17 @@ const BTIER=[['凡兽','#9fb0a8'],['灵兽','#7fd0b8'],['妖兽','#8fb8ff'],['�
 const BROLE={idle:['休息','wheel|#8fb8a8'],fight:['出战','sword|#7fd0b8'],mount:['坐骑','step|#e8c56a'],guard:['守山','house|#8fb8ff']};
 /* 筑基起喂养换成本段的玉露米、灵兽丹；手里只剩旧的就还喂旧的 */
 const feedOf=(...l)=>{const m=l.slice(0,Math.max(1,S.bt+1));return [...m].reverse().find(k=>has(k))||m[m.length-1]};
+/* 职责下拉右侧的小字：各自管什么 */
+const BROLED={idle:()=>'不参战',fight:()=>'助战、挡伤、发动特技',mount:b=>!mtCan(b)?'进化一次后可骑':mtOpen()?'秘境赶路、办差更快，不参战':'不参战',guard:()=>'提高宗门战力，不参战'};
 function bstCard(b){const m=MONM[b.sp],inj=b.inj>S.time,cap=bLvCap(b),top=b.tier>=4,full=b.lv>=cap,[tn,tc]=BTIER[b.tier],by=BYP[b.sp],bi=by&&ITEMS[by[0]];
-const roles=['idle','fight','mount',...(hasTown()?['guard']:[])],mx=by?bypRate(b)*BYPCAP:0,bk=Math.floor(b.byp||0);
+const roles=['idle','fight',...(mtOpen()||b.role==='mount'?['mount']:[]),...(hasTown()?['guard']:[])],mx=by?bypRate(b)*BYPCAP:0,bk=Math.floor(b.byp||0);
 const need=evoNeed(b),ok=full&&!top&&has('shoudan',need),nx=BTIER[Math.min(4,b.tier+1)];
 return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span class="spr t${b.tier}" style="--c:${tc}" data-tipk="bst:${b.u}">${bSprite(b.sp,b.tier)}</span><div><h3 title="${bName(b)}">${bName(b)}</h3><div class="bsb"><span class="vch" style="color:${tc}">${icon('paw',tc)}${tn}</span><span class="vch el" title="${m.el}系">${elDot(m.el)}</span>${inj?'<span class="vch bad" title="重伤休养中">伤</span>':''}</div></div></div>
 <div class="bsl" title="${full?(top?'已到最高等级':'这一阶已满级'):`经验 ${fmt(b.xp)} / ${fmt(b.lv*50)}`}"><small>${b.lv}/${cap} 级</small>${bar(full?100:b.xp/(b.lv*50)*100)}</div>
 <div class="bs2"><span class="bsv" data-tipk="st:ba:${b.u}">${asi('atk')}${n2(bAtk(b))}</span><span class="bsv" data-tipk="st:bh:${b.u}">${asi('hp')}${fmt(Math.round(b.hp))}<i class="hpl"><u style="width:${clamp(b.hp/bMaxHp(b),0,1)*100}%"></u></i></span></div>
 <div class="bsp" title="${by?`副产物「${bi.n}」：满级满契约每小时 ${n2(by[1])} 个（值亲自斩这种妖兽每小时副产物的四分之一）；灵兽等级与契约阶段各占一半，一级未结契是满值的一成；最多攒 24 小时`:'没有副产物'}">${by?`${icon(bi.ic,bi.c)}<span>${bi.n}<small>${bypRate(b).toFixed(2)}/时</small></span><b>${fmt(bk)}</b><i class="hpl g"><u style="width:${mx?clamp(bk/mx,0,1)*100:0}%"></u></i>`:'<span>无副产物</span>'}</div>
 <div class="bsk">${bkList(b).map(x=>`<span data-tipk="bkw:${b.u}:${x.k}">${x.ic}${x.n}</span>`).join('')}</div>
-<select data-brole="${b.u}" aria-label="职责">${roles.map(v=>`<option value="${v}" data-ic="${BROLE[v][1]}" ${b.role===v?'selected':''}>${BROLE[v][0]}</option>`).join('')}</select>
+<select data-brole="${b.u}" aria-label="职责">${roles.map(v=>`<option value="${v}" data-ic="${BROLE[v][1]}" data-sub="${BROLED[v](b)}" ${b.role===v?'selected':''} ${v==='mount'&&!mtCan(b)?'disabled':''}>${BROLE[v][0]}</option>`).join('')}</select>
 <div class="bsf">${[feedOf('linggu','yulumi','chidao','yusuimi','xianlingdao'),'yaorou',feedOf('shoudan','lingshoudan','yulingdan','huaxingdan','wanshoudan5')].map(f=>`<button class="btn" data-feed="${b.u}:${f}" data-tipk="item:${f}" aria-label="喂${ITEMS[f].n}" ${has(f)?'':'disabled'}>${icon(ITEMS[f].ic,ITEMS[f].c)}<span>喂${ITEMS[f].n}</span></button>`).join('')}</div>
 <div class="bse">${top?`<span class="done">${icon('paw',tc)}已至神兽</span>`:`<button class="btn${ok?' gold':''}" data-bevo="${b.u}" data-tipk="bst:${b.u}" aria-label="进化为${nx[0]}" ${ok?'':'disabled'}><span class="nx">${bSprite(b.sp,b.tier+1)}</span><span>进化</span><span class="cost${has('shoudan',need)?'':' bad'}">${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)}${need}</span></button>`}</div></div>`}
 /* v0.113 每路唯一招牌，一句话说明（数字取自 WUK，调数后自动跟着变） */
@@ -430,7 +432,7 @@ if(tab==='renwu'){h+=`<div class="shop">${s.q.map((q,i)=>{const p=qProg(q),done=
 if(tab==='baoku'){h+=`<div class="shop">${vaultSee(x).map(([id,c])=>`<div class="fig"><h3>${GEAR[id]?`${gIc({b:id,q:2},GEAR[id].slot)} ${gNm({b:id})} <span class="rwtag">珍藏</span>`:itn(id)}</h3>${GEAR[id]?`<p class="tool">${gStatTxt({b:id,q:2,af:[]})} · ${fxText(GEAR[id].fx)}</p>`:''}<p>${c} 贡献</p><div><button class="btn pri" data-vault="${id}" ${s.contrib>=c?'':'disabled'}>兑换</button></div></div>`).join('')}</div>`}
 if(tab==='yanwu')h+=`<div class="ctrl"><span>${s.rank>=2?'宗门大比':'宗门小比'}：与同门切磋，胜者得贡献与奖励。</span><button class="btn pri" data-xiaobi="1" ${S.time<s.bijiT?'disabled':''}>${s.rank>=2?'参加大比':'参加小比'}${S.time<s.bijiT?`（${Math.ceil((s.bijiT-S.time)/60)} 分钟后）`:''}</button></div>`;
 if(tab==='feng'){const ms=MASTERS.filter(m=>m.sect===x.id);h+=`<div class="shop">${ms.map(m=>`<div class="fig ${s.master===m.id?'on':''}"><h3>${m.n}${s.master===m.id?' · 你的师父':''}</h3><div class="fxr"><span class="fxl">师承</span>${fxChips(m.b)}</div>${m.gf?`<p>传《${GFM[m.gf].n}》</p>`:''}${s.master?'':`<div><button class="btn pri" data-master="${m.id}">拜师</button></div>`}</div>`).join('')}</div>${s.master?'':'<p class="tool">只能拜一位师父。</p>'}`}
-if(tab==='waiwu')h+=`<div class="ctrl"><span>带外门弟子外出办差，10 分钟后回来领贡献。</span><button class="btn pri" data-mission="1" ${s.mission>S.time?'disabled':''}>${s.mission>S.time?`带队中（${Math.ceil((s.mission-S.time)/60)} 分钟）`:'出发'}</button></div>`;
+if(tab==='waiwu')h+=`<div class="ctrl"><span>带外门弟子外出办差，${n2(misT(B.mount)/60)} 分钟后回来领贡献${B.mount>1?'（骑着坐骑，原本 10 分钟）':''}。</span><button class="btn pri" data-mission="1" ${s.mission>S.time?'disabled':''}>${s.mission>S.time?`带队中（${Math.ceil((s.mission-S.time)/60)} 分钟）`:'出发'}</button></div>`;
 if(tab==='shanmen')h+=`<div class="ctrl"><span>改投他宗：身份、贡献、师承清零，${x.n}不再收你。</span><button class="btn" data-leave="1">离开${x.n}</button></div>`+(S.bt>=2?`<div class="ctrl"><span>自立门户：叛出${x.n}，在大地图上开宗立派。</span><button class="btn" data-zili="1">自立门户</button></div>`:'');
 }
 return h}
@@ -992,7 +994,7 @@ else if(d.gfbuy){const g=GFM[d.gfbuy];if(g&&inSect()&&curSect().gf.includes(g.id
 else if(d.promote){if(canPromote()){S.sect.rank++;log(`晋升为${RANKS[S.sect.rank].n}！`,'good');recalc()}}
 else if(d.master){const m=MASTERS.find(x=>x.id===d.master);if(m&&inSect()&&m.sect===S.sect.id&&!S.sect.master){S.sect.master=m.id;if(m.gf)learnGf(m.gf,`拜入${m.n}门下，得传《${GFM[m.gf].n}》`);else log(`拜入${m.n}门下。`,'good');recalc()}}else if(d.join){joinSect(d.join)}else if(d.leave){const x=curSect();modal(`<h3>离开${x.n}</h3><ul class="tl"><li>身份、贡献、师承全部清零（已学功法保留）</li><li>${x.n}以后不再收你</li><li>30 分钟内不能拜入其他宗门</li></ul>`,()=>{leaveSect();render()})}
 else if(d.xiaobi){const need=[0,60,160,320,600][S.bt]||600;const ok=power()>=need*(.7+Math.random()*.6);S.sect.bijiT=S.time+600;if(ok){const c=50*S.sect.rank;addContrib(c);log(`你在比试中胜出，贡献 +${c}`,'good')}else log('比试落败，回去再练练','warn')}
-else if(d.mission){S.sect.mission=S.time+600*(1/(1+((B.mount||1)-1)));setTimeout(()=>{},0);log('你带着几名外门弟子出发了，十分钟后回来领赏。');S.sect.missionPay=1}
+else if(d.mission){S.sect.mission=S.time+misT(B.mount);log(`你带着几名外门弟子出发了，${n2(misT(B.mount)/60)} 分钟后回来领赏。`);S.sect.missionPay=1}
 else if(d.faction){if(S.sect.contrib>=1500&&S.sect.faction<3){S.sect.contrib-=1500;S.sect.faction++;log(`又一位长老站到了你这边（${S.sect.faction}/3）`)}}
 else if(d.jiren){S.act={sk:'combat',id:'sect_rival'};S.dgRun=null;resetC();S.view='combat';log('宗门大比开始！','good')}
 else if(d.cuan){modal('<h3>逼宫</h3><p>你将与老宗主一战。胜了，宗主之位归你，但一部分弟子会出走、声望受损。</p>',()=>{S.act={sk:'combat',id:'zongzhu'};S.dgRun=null;resetC();S.view='combat';force=true;render()})}
