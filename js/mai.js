@@ -213,7 +213,7 @@ function maiTip(id,act,from){if(!MAI.ok)return '';const mob=MOB.matches,maxR=mob
  const ks=Object.keys(cols).map(Number).sort((x,y)=>x-y);
  const body=ks.map(c=>`<div class="mmk">${cols[c].map((t,i)=>`<span data-mk="${c}:${i}">${maiChip(t,c===0?'ctr':'')}</span>`).join('')}</div>`).join('');
  const note=[moreL?`来处另有 ${moreL} 处`:'',moreR?`另有 ${moreR} 种${act?'产出':'用途'}`:''].filter(Boolean).join(' · ');
- return `<div class="tts">脉络</div><div class="mm2 ${mob?'v':'h'}" data-e="${E.join('|')}"><svg class="mml"></svg>${body}</div>${MAILEG}${note?`<small class="mmn">${note}</small>`:''}<p class="ttp hint">${from==='bank'?'选中后在右侧看完整脉络':from==='btn'?'点开看完整脉络':act?`点右下角 ${maiGlyph()} 看完整脉络`:(mob?'轻点':'点击')+'看完整脉络'}</p>`}
+ return `<div class="tts">脉络</div><div class="mm2 ${mob?'v':'h'}" data-e="${E.join('|')}"><svg class="mml"></svg>${body}</div>${MAILEG}${note?`<small class="mmn">${note}</small>`:''}<p class="ttp hint">${from==='got'?'点击前往':from==='bank'?'选中后在右侧看完整脉络':from==='btn'?'点开看完整脉络':act?`点右下角 ${maiGlyph()} 看完整脉络`:(mob?'轻点':'点击')+'看完整脉络'}</p>`}
 /* 分道连线：同一间隔里每个来源走自己的线道、颜色各不相同；同一节点的多条线出入点按对端位置错开。E 的每项 {A,B,g}，A/B 带 k x y w h c */
 const MAIPAL=['#7fd0b8','#f2b632','#c890ff','#ff7a3a','#6fb6ff','#f28aa0','#b5e06a','#e0c08a'];
 function maiPaths(E,v){const ax=v?'x':'y',len=v?'w':'h',ctr=q=>q[ax]+q[len]/2,outs={},ins={},gap={},lane={};

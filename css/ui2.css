@@ -4,6 +4,7 @@
 #tip.rich{max-width:340px;min-width:200px;white-space:normal;padding:9px 12px}
 #tip .tth{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:4px}
 #tip .tth b{font-size:14px;display:inline-flex;align-items:center;gap:5px}#tip .tth b .ic{width:18px;height:18px}
+#tip .tth b .sic{width:20px;height:20px;flex:none}
 #tip .tth>span{color:var(--mut);font-size:12px;white-space:nowrap}
 #tip .ttr{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:1px 0;font-variant-numeric:tabular-nums}
 #tip .ttr>span:first-child{color:var(--mut)}#tip .ttr>span:last-child{text-align:right}

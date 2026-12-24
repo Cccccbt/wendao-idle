@@ -1,7 +1,7 @@
 /* ===================== 启动与主循环 ===================== */
 /* 读档失败（见 save.js）：只弹保护窗口，不再往下启动，免得用空白新档覆盖原存档 */
 if(LOADFAIL){failUI();throw new Error('存档保护：读档失败，已停止启动')}
-recalc();checkSpells();syncPlots();
+GOTM=!S.root.length;/* 新开局自带的不算新得 */recalc();checkSpells();syncPlots();
 if(!S.orders.length)genOrders();
 while(S.sect.q.length<3)S.sect.q.push(genQuest());
 let achT=0;
@@ -11,7 +11,7 @@ if(S.sect.missionPay&&S.time>=S.sect.mission){S.sect.missionPay=0;const c=80+S.b
 if(S.time%30<.11)checkDao();
 }
 const NEWSAVE=!S.root.length;
-if(NEWSAVE)applyRoot(rollFull());
+if(NEWSAVE){applyRoot(rollFull());GOTM=false}
 else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60);if(!document.hidden)awayShow()}
 /* 测灵、验骨仪式：对应位没置上就重新弹出（刷新或关页不会丢）；老档只有刚开局时才补，免得误改已成型的灵根 */
 {const fresh=NEWSAVE||(S.bt===0&&S.time<3600&&!S.dead);if(!(S.tested&1)){if(fresh)rootModal(true)}else if(!(S.tested&2)&&fresh)bodyModal()}
