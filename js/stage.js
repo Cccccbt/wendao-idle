@@ -47,9 +47,9 @@ zc_fushen:'<path d="M-8.4 -7V-18Q0 -25.4 7.6 -18V-7z" fill="#4a3a8a"/><path d="M
 /* side=侧脸朝右。朝向只由动作定（见 hero），头盔发冠跟着换画法 */
 function hatSvg(L,x,y,side){const b=L.eq.head.b,w=(side?HEADSIDE:HEADWORN)[b];if(w){const t=wTint(L,'head');return `<g class="wr-head" transform="translate(${x} ${y})" ${WGRP}>${t?tint(w,t):w}</g>`}
 const [kx,ky,by,up]=HEADFIT[b]||HFIT0;return wearSvg(L,'head',x,+(y-up-(by-16)*ky).toFixed(2),kx,ky)}
-/* 头：头发、五官、发冠一起画，y 是头心。face：front 正脸两只眼，side 侧脸朝右一只眼，shut 正脸闭目（打坐）。没戴冠是发髻加一根金簪 */
+/* 头：头发、五官、发冠一起画，y 是头心。face：front 正脸两只眼，side 侧脸朝右一只眼、不画鼻子（C：「不要鼻子」），shut 正脸闭目（打坐）。没戴冠是发髻加一根金簪 */
 function headSvg(L,x,y,face='front'){const side=face==='side';return `<g class="hd-${face}"><circle cx="${x}" cy="${y}" r="11" fill="#f1c9a5"/>${side
-?`<g transform="translate(${x} ${y})"><path d="M10.2 -2.4Q11.2 0 12.9 2.8 12.2 4.2 10.2 4.2z" fill="#f1c9a5"/><path d="M9.6 -5.4Q3 -7.4 .8 -4.4L.4 1.4 -2 -1.6Q-5 -2.6 -5 1.4 -4.6 4.4 -6.4 8.8 -11.6 5 -11.2 -2C-11 -15.4 7.6 -14.8 9.6 -5.4z" fill="#1d1d24"/><path d="M-4 .6a2 2.4 0 1 1 1.6 3.6" fill="#e2b48e"/><circle cx="6" cy="-.2" r="1.4" fill="#222"/>${L.eq.head?'':'<circle cx="-3.4" cy="-13.6" r="5" fill="#1d1d24"/><path d="M-9 -15.4L2.4 -13.6" stroke="#f2b632" stroke-width="2"/>'}</g>`
+?`<g transform="translate(${x} ${y})"><path d="M9.6 -5.4Q3 -7.4 .8 -4.4L.4 1.4 -2 -1.6Q-5 -2.6 -5 1.4 -4.6 4.4 -6.4 8.8 -11.6 5 -11.2 -2C-11 -15.4 7.6 -14.8 9.6 -5.4z" fill="#1d1d24"/><path d="M-4 .6a2 2.4 0 1 1 1.6 3.6" fill="#e2b48e"/><circle cx="6" cy="-.2" r="1.4" fill="#222"/>${L.eq.head?'':'<circle cx="-3.4" cy="-13.6" r="5" fill="#1d1d24"/><path d="M-9 -15.4L2.4 -13.6" stroke="#f2b632" stroke-width="2"/>'}</g>`
 :`<path d="M${x-11} ${y}c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/>${L.eq.head?'':`<circle cx="${x}" cy="${y-14}" r="5" fill="#1d1d24"/><path d="M${x-7} ${y-15}h14" stroke="#f2b632" stroke-width="2"/>`}${face==='shut'
 ?`<path d="M${x-5} ${y+1}q2 2 4 0M${x+1} ${y+1}q2 2 4 0" stroke="#222" stroke-width="1.3" fill="none"/>`
 :`<circle cx="${x-4}" cy="${y+.6}" r="1.4" fill="#222"/><circle cx="${x+4}" cy="${y+.6}" r="1.4" fill="#222"/>`}`}${L.eq.head?hatSvg(L,x,y,side):''}</g>`}

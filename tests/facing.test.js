@@ -9,6 +9,7 @@ const hd=await p.evaluate(()=>{const o=[];for(const k of [null,...HEADS]){if(k&&
  for(const f of ['front','side','shut']){const d=document.createElement('div');d.innerHTML=`<svg viewBox="-60 -60 120 120" width="600" height="600">${headSvg(look(),0,0,f)}</svg>`;document.body.appendChild(d);
   if(/undefined|NaN/.test(d.innerHTML))o.push([k,f,'坏图']);
   const eyes=[...d.querySelectorAll('circle[r="1.4"][fill="#222"]')].filter(e=>!e.closest('.wr-head')),want={front:2,side:1,shut:0}[f];if(eyes.length!==want)o.push([k,f,'眼睛',eyes.length]);
+  /* 不画鼻子：脸上的皮肤色不许超出头的圆 */if([...d.querySelectorAll('[fill="#f1c9a5"]')].length!==1)o.push([k,f,'脸上多了东西']);
   if(k){const h=d.querySelector('.wr-head');art[f]=h.innerHTML;const m=d.querySelector('svg').getScreenCTM(),X=v=>(v-m.e)/m.a,Y=v=>(v-m.f)/m.d,r=h.getBoundingClientRect(),B=Y(r.bottom),L=X(r.left),R=X(r.right),T=Y(r.top);
    if(/stroke="#000/.test(f==='side'?h.innerHTML:''))o.push([k,'侧面描了黑边']);
    if(f==='side'){if(HEADWORN[k]?(B<2||B>9||L>-11||R<11):(B<-7||B>-2.5||R-L<16))o.push([k,f,'位置',L,R,T,B]);if(T<-29)o.push([k,'太高',T])}
