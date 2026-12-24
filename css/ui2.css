@@ -434,6 +434,7 @@ body.stcol #stage .qyi{top:3px}
 .fqp{border:1px solid var(--line);border-radius:14px;background:var(--pan);padding:8px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}.fqp.run{border-color:var(--jade)}
 .fqh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:36px}.fqh .ic{width:22px;height:22px}.fqh>b{font-size:15px}.fqhint{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
 .fqe{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--mut)}
+.fqbf{display:inline-flex;align-items:center;gap:5px;min-height:32px;font-size:12.5px}.fqbf:not(.on) svg{opacity:.35}.fqi.bs{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .fql{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
 .fqi{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);min-width:0}
 .fqi.on{border-color:var(--hi,var(--jade));box-shadow:0 0 0 1px var(--hi,var(--jade)) inset}.fqi.x{border-style:dashed}.fqi.x>.spr,.fqi.x>svg,.fqi.x .fqb{opacity:.5}

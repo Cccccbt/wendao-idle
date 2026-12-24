@@ -355,7 +355,7 @@ function normalize(S){
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
  if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});
  if(S.jieMig&&!S.jieMig.paid){S.meta.daoxin=(S.meta.daoxin||0)+S.jieMig.c;S.jieMig.paid=1}
- if(!isObj(S.fq))S.fq={l:[],on:0,end:'stay'};S.fq.l=(Array.isArray(S.fq.l)?S.fq.l:[]).filter(q=>q&&q.g&&MAPS.some(x=>x.boss===q.id||x.mons.includes(q.id))&&(q.g.type!=='have'||ITEMS[q.g.item])).slice(0,FQMAX);
+ if(!isObj(S.fq))S.fq={l:[],on:0,end:'stay'};if(S.fq.bf==null)S.fq.bf=1;S.fq.l=(Array.isArray(S.fq.l)?S.fq.l:[]).filter(q=>q&&q.g&&MAPS.some(x=>x.boss===q.id||x.mons.includes(q.id))&&(q.g.type!=='have'||ITEMS[q.g.item])).slice(0,FQMAX);
  /* 队列最多五项（含正在做的），多出的转入待排 */
  S.pend=S.pend||[];S.queue=S.queue||[];{const keep=Math.max(0,QMAX-(S.goal?1:0));if(S.queue.length>keep)S.pend=S.queue.splice(keep).concat(S.pend)}if(!['stop','cult','back'].includes(S.qEnd))S.qEnd='cult';
 }

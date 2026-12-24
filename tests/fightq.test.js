@@ -5,7 +5,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 const setup=()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=2;for(const k in SK)S.xp[k]=XPT[60];S.orders=[];recalc();
  window.MP=MAPS[0];window.X=MP.mons[0];window.Y=MP.mons[1];window.BO=MP.boss;window.HB=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));
- window.R=()=>{stop();S.goal=null;S.queue=[];S.pend=[];S.qBack=null;S.qEnd='stop';S.fq={l:[],on:0,end:'stop'};S.zo={0:MP.zs.length-1};S.bossC={0:0};S.bossFrom=S.bossLoop=S.fbk=null;S.retreat=0;S.food=null;S.st.acts={};S.kills={};S.meta.res={};S.hp=maxHp();Object.assign(C,{qgo:0,cyc:0,cycK:0,fl:0,fqd:0,fqw:0});$('#modal').hidden=true};
+ window.R=()=>{stop();S.goal=null;S.queue=[];S.pend=[];S.qBack=null;S.qEnd='stop';S.fq={l:[],on:0,end:'stop',bf:0};S.zo={0:MP.zs.length-1};S.bossC={0:0};S.bossFrom=S.bossLoop=S.fbk=null;S.retreat=0;S.food=null;S.st.acts={};S.kills={};S.meta.res={};S.hp=maxHp();Object.assign(C,{qgo:0,cyc:0,cycK:0,fl:0,fqd:0,fqw:0});$('#modal').hidden=true};
  /* 真跑：血锁满、对手一碰就倒，记下依次斩了谁几只 */
  window.K=(id,v)=>fqAdd(id,{type:'kill',v});window.HARD=MP.mons.find(id=>MONM[id].cls===2&&easyMon(MONM[id]));window.IDS=()=>S.fq.l.map(q=>q.id).join();
  window.RUN=(n,off)=>{const seq=[];if(off)gains={items:{},xp:{},gold:0};for(let i=0;i<n;i++){S.hp=maxHp();const id=S.act&&S.act.sk==='combat'?S.act.id:null,k=id?S.kills[id]||0:0;tick(off?1:.5);goalTick();if(C.mon)C.mhp=Math.min(C.mhp,1);const d=id?(S.kills[id]||0)-k:0;if(d){const l=seq[seq.length-1];if(l&&l[0]===id)l[1]+=d;else seq.push([id,d])}if(!S.act)break}if(off)gains=null;return seq}};
@@ -17,6 +17,15 @@ await T(w+' 研究到「初识」：正好斩满就转下一项',off=>{R();S.met
 await T(w+' 首领没现身：引满 30 只、斩首领一次、转下一项',off=>{R();K(BO,1);K(Y,2);const s=RUN(9000,off);return s.length===3&&s[0][1]===30&&s[1][0]===BO&&s[1][1]===1&&s[2][0]===Y&&s[2][1]===2||s},off);
 await T(w+' 从头再来：一圈圈轮着斩',off=>{R();S.fq.end='loop';K(X,2);K(Y,2);const s=RUN(400,off);return s.length>=5&&s.slice(0,-1).every((x,i)=>x[0]===[X,Y][i%2]&&x[1]===2)&&S.fq.l.length===2||s},off);
 await T(w+' 挂机队列在做采药时开始战斗队列：斩完回去把剩下的次数做满',off=>{R();startGoal(HB.id,{type:'n',v:4});S.qBack=null;RUN(Math.ceil(dur(HB)*(off?1:2))+2,off);const d=S.goal.done;K(X,2);if(S.fq.on||S.act.id!==HB.id)return '不该自己抢着开始';fqStart();if(S.queue.length!==1||S.queue[0].g.v!==4-d)return ['没放回',S.queue,d];const s=RUN(4000,off);return s.length===1&&s[0][1]===2&&S.st.acts[HB.id]===4&&!S.act||[s,S.st.acts,S.act]},off)}
+for(const off of [0,1]){const w=off?'离线':'在线';
+await T(w+' 先打首领：斩到第 30 只首领现身，先打它，回来接着数满',off=>{R();S.fq.bf=1;K(X,40);K(Y,2);const s=RUN(9000,off);return JSON.stringify(s)===JSON.stringify([[X,30],[BO,1],[X,10],[Y,2]])&&!S.act||s},off);
+await T(w+' 先打首领：正好斩满时现身，也先打完再转下一项；从头再来不乱',off=>{R();S.fq.bf=1;S.fq.end='loop';S.bossC={0:28};K(X,2);K(Y,3);const s=RUN(600,off);return JSON.stringify(s.slice(0,4))===JSON.stringify([[X,2],[BO,1],[Y,3],[X,2]])&&S.fq.l.length===2||s},off)}
+await T('先打首领：开队列时首领已在，先打它',()=>{R();S.fq.bf=1;S.bossC={0:BOSSN};K(X,3);const b=S.act.id;const s=RUN(3000);return b===BO&&s[0][0]===BO&&s[1][0]===X&&s[1][1]===3||[b,s]});
+await T('先打首领：打输了回去接着斩，这一轮不再去；再点开始会重试',()=>{R();S.fq.bf=1;S.bossC={0:BOSSN};K(X,5);halt();goalTick();if(!S.fq.on||S.act.id!==X)return [S.act,S.fq];const s=RUN(3000);if(s.length!==1||s[0][1]!==5)return s;K(X,5);return S.act.id===BO||S.act});
+await T('先打首领：队列里也排着它，一并算上，不多打一次',()=>{R();S.fq.bf=1;K(X,30);K(BO,1);K(Y,1);const s=RUN(9000);return s.filter(x=>x[0]===BO).length===1&&s[s.length-1][0]===Y&&s.length===3||s});
+await T('先打首领：打首领时自己撤离就停下，不会又被拉起来',()=>{R();S.fq.bf=1;S.bossC={0:BOSSN};K(X,5);stop();RUN(4);return !S.act&&!S.fq.on&&!S.fq.bo||[S.act,S.fq]});
+await T('先打首领：打首领途中进秘境，出来接着',()=>{R();S.fq.bf=1;S.bossC={0:BOSSN};K(X,3);RUN(1);const d=DGS.find(x=>x.req<=S.bt);S.bank['lf'+(d.req+1)]=0;add('lf'+(d.req+1),1);enterDg(d.id);goalTick();dgLeave(d);goalTick();if(S.act.id!==BO||!S.fq.on)return [S.act,S.fq];const s=RUN(3000);return s.length===2&&s[1][1]===3||s});
+await T('老存档：先打首领默认开',()=>{S.fq={l:[],on:0,end:'stay'};normalize(S);return S.fq.bf===1});
 await T('研究首领到「识性」：反复引出来打',()=>{R();S.meta.res={[BO]:resT(MONM[BO])[1]-2};fqAdd(BO,{type:'res',v:2});const s=RUN(9000);return s.filter(x=>x[0]===BO).length===2&&resLv(BO)===2&&!S.act||s});
 await T('斩完首领接着斩本地 40 只：中途不被带去打首领',()=>{R();S.bossC={0:BOSSN};K(BO,1);K(loopMon(MP),40);const s=RUN(9000);return s.length===2&&s[1][1]===40||s});
 await T('凑材料：凑够就停',()=>{R();const it=dropSee(MONM[X])[0][0];S.bank[it]=0;fqAdd(X,{type:'have',item:it,v:3});RUN(9000);return (S.bank[it]||0)>=3&&!S.act||[it,S.bank[it],S.act]});
@@ -38,6 +47,7 @@ await pg.click(Q(X));await pg.click('[data-fgs="n:30"]');await pg.click('[data-f
 await T('点 ⏱ → 30 → 加入：闲着就马上开始',()=>S.fq.on&&S.act.id===X&&S.fq.l[0].g.v===30&&$('#modal').hidden||S.fq);
 await D();await pg.click(Q(BO));await pg.click('[data-fqa]');await D();await pg.click(Q(Y));await pg.click('[data-fgt="res"]');await pg.click('[data-fqa]');
 await T('首领没现身也排得进；研究默认到圆满；不占挂机队列',()=>IDS()===[X,BO,Y].join()&&S.fq.l[2].g.type==='res'&&S.fq.l[2].g.v===5&&!S.queue.length&&!S.goal||S.fq);
+await D();await pg.click('[data-fqbf]');await T('点开关：先打首领打开',()=>S.fq.bf===1);await D();await pg.click('[data-fqbf]');
 await D();await pg.click('[data-fqm="2:-1"]');await T('往前挪',()=>IDS()===[X,Y,BO].join()||IDS());
 await D();await pg.click('[data-fqx="0"]');await T('移出正在斩的：转到下一只',()=>IDS()===[Y,BO].join()&&S.act.id===Y&&!!S.fq.on||[IDS(),S.act]);
 await D();await pg.click('[data-fqgo="0"]');await T('暂停',()=>!S.fq.on&&!S.act||S.act);await D();await pg.click('[data-fqgo="1"]');await T('开始',()=>S.fq.on&&S.act.id===Y||S.act);
