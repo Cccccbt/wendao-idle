@@ -8,7 +8,7 @@ const at=l=>{S.mxp[a.id]=MXT[l];return burnP(a)};const o={b0:at(0),b10:at(10),b3
 S.mxp[a.id]=MXT[20];const q=SX.ab(a.id);o.chain=q.mul.reduce((v,m)=>v*m.v,q.base[0].v)-q.real;o.has=q.mul.some(m=>m.n==='熟稔');
 let f=0;S.mxp[a.id]=MXT[30];S.bank={};for(const i in a.in)S.bank[i]=1e6;NOSAVE=true;const g=gainXp;gainXp=()=>{};const n0=S.st.burns;for(let i=0;i<4000;i++){S.mxp[a.id]=MXT[30];complete(a)};FX.length=0;gainXp=g;o.real=(S.st.burns-n0)/4000;S.xp.alch=XPT[98];o.max=burnP(a);
 /* v0.152.0：神识不碰炸炉，只加炼丹双倍；不炸炉时也有用。丹痴返料：只用 1 份的材料也按一半几率返 */
-S.xp.shen=XPT[98];S.stg={};recalc();o.sh=[burnP(a),B.dbl_alch||0,SHDBL*L('shen')];const pid=Object.keys(a.out)[0];gainXp=()=>{};S.dfy={};S.bank={};for(const i in a.in)S.bank[i]=1e6;for(let i=0;i<20000;i++)complete(a);FX.length=0;o.dbl=S.bank[pid]/20000;
+S.xp.shen=XPT[98];S.stg={};recalc();o.sh=[burnP(a),B.dbl_alch||0,SHDBL*L('shen')];const pid=Object.keys(a.out)[0];gainXp=()=>{};S.bank={};for(const i in a.in)S.bank[i]=1e6;for(let i=0;i<20000;i++)complete(a);FX.length=0;o.dbl=S.bank[pid]/20000;
 S.stg={shen:STG.shen.filter(g=>g.lv<=25).length};recalc();o.gate=[(B.dbl_alch||0)-o.sh[1],B.burnRed||0];S.stg={};S.xp.shen=0;recalc();
 S.xp.alch=XPT[a.lv-1];S.mxp[a.id]=0;o.shen0=burnP(a);S.xp.shen=XPT[98];recalc();o.shen99=burnP(a);S.xp.shen=0;recalc();
 const one=ACT.alch.find(x=>x.in&&x.out&&Object.values(x.in).includes(1)&&x.lv<=20),k1=Object.keys(one.in).find(i=>one.in[i]===1),R=Math.random;let ret=0;S.xp.alch=XPT[one.lv-1];for(let i=0;i<4000;i++){B.burnRefund=.5;S.mxp[one.id]=0;for(const j in one.in)S.bank[j]=100;const b0=S.st.burns;complete(one);if(S.st.burns>b0){ret+=S.bank[k1]-99;o.nb=(o.nb||0)+1}}o.ret=ret/o.nb;FX.length=0;gainXp=g;S.mxp[a.id]=MXT[30];recalc();
