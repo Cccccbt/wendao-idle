@@ -3,7 +3,7 @@
    写档：先校验能被解析，先写临时键再写正式键
    出错：不覆盖原存档，弹出说明，可导出原存档或还原备份
    本文件只定义函数，由 core.js 在 KEY、freshLife 定义之后调用 loadSave()。 */
-const QMAX=5;
+const QMAX=5,FQMAX=8;
 const BAKN=3;
 let SAVE_RAW=null,LOADFAIL=null,BOOT=true;
 const bakKey=()=>KEY+'-bak',tmpKey=()=>KEY+'-tmp',lostKey=()=>KEY+'-lost';/* lost：放弃的、读不出的原存档，单独一格，不占 3 份自动备份的名额 */
@@ -355,6 +355,7 @@ function normalize(S){
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
  if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});
  if(S.jieMig&&!S.jieMig.paid){S.meta.daoxin=(S.meta.daoxin||0)+S.jieMig.c;S.jieMig.paid=1}
+ if(!isObj(S.fq))S.fq={l:[],on:0,end:'stay'};S.fq.l=(Array.isArray(S.fq.l)?S.fq.l:[]).filter(q=>q&&q.g&&MAPS.some(x=>x.boss===q.id||x.mons.includes(q.id))&&(q.g.type!=='have'||ITEMS[q.g.item])).slice(0,FQMAX);
  /* 队列最多五项（含正在做的），多出的转入待排 */
  S.pend=S.pend||[];S.queue=S.queue||[];{const keep=Math.max(0,QMAX-(S.goal?1:0));if(S.queue.length>keep)S.pend=S.queue.splice(keep).concat(S.pend)}if(!['stop','cult','back'].includes(S.qEnd))S.qEnd='cult';
 }

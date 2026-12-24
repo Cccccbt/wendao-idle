@@ -428,3 +428,33 @@ body.stcol #stage .qyi{top:3px}
 #rdo .dl>div.klr small{flex:none}
 #rdo .dl .klp{width:52px}#rdo .dl .klp b{background:var(--gold,#f2b632)}
 .pk-o.klph{display:none}.pk-o.avcap.on{color:var(--mut)}
+/* ---------- 战斗队列（v0.141.0） ---------- */
+.mbw{position:relative;min-width:0}.mbw>.mbtn{width:100%;height:100%;padding-right:42px}.mbw>.qbtn{background:var(--pan2)}
+.zn>.mbw{margin:0 8px}
+.fqp{border:1px solid var(--line);border-radius:14px;background:var(--pan);padding:8px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}.fqp.run{border-color:var(--jade)}
+.fqh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:36px}.fqh .ic{width:22px;height:22px}.fqh>b{font-size:15px}.fqhint{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
+.fqe{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--mut)}
+.fql{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
+.fqi{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);min-width:0}
+.fqi.on{border-color:var(--hi,var(--jade));box-shadow:0 0 0 1px var(--hi,var(--jade)) inset}.fqi.x{border-style:dashed}.fqi.x>.spr,.fqi.x>svg,.fqi.x .fqb{opacity:.5}
+.fqi>.spr,.fqi>svg{width:38px;height:38px;flex:none;border-radius:8px;background:light-dark(#e6f0ec,#0b1719);overflow:hidden}
+.fqb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fqb b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fqn{display:flex;align-items:center;gap:3px;font-size:11.5px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}.fqn .ic{width:15px;height:15px}
+.fqb .fgbar{width:100%;height:5px}.fgbar.ld i{background:var(--gold)}
+.fqc{display:grid;grid-template-columns:24px 24px;flex:none}.fqc button{border:0;background:none;color:var(--mut);cursor:pointer;width:24px;height:24px;padding:0;border-radius:6px;display:grid;place-items:center}.fqc button:hover:not(:disabled){color:var(--ink);background:var(--pan)}.fqc button:disabled{opacity:.25}.fqc [data-fqm]{grid-column:1}.fqc [data-fqx]{grid-column:2;grid-row:1/3;height:48px}
+.qic2 .spr,.qic2>svg{width:24px;height:24px;border-radius:6px;overflow:hidden;display:block}
+.fgh{display:flex;align-items:center;gap:10px;margin:0 44px 12px 0}.fgh h3{margin:0}.fgh>.spr,.fgh>svg{width:52px;height:52px;flex:none;border-radius:10px;background:light-dark(#e6f0ec,#0b1719);overflow:hidden}
+.fgb2{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:var(--mut)}.fgb2 .spr,.fgb2>svg{width:26px;height:26px}.fgbar{display:block;width:64px;height:6px;border-radius:3px;background:#8882;overflow:hidden}.fgbar i{display:block;height:100%;background:var(--jade)}
+.fgts{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:8px;margin-bottom:12px}
+.fgt,.fgc,.fgi,.fgv{font:inherit;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.fgt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;font-size:13px}.fgt .ic{width:28px;height:28px}
+.fgt:hover,.fgc:hover,.fgi:hover,.fgv:hover:not(:disabled){border-color:var(--jade)}
+.fgt.on,.fgc.on,.fgi.on,.fgv.on{border-color:var(--hi,var(--jade));box-shadow:0 0 0 1px var(--hi,var(--jade)) inset;background:var(--sel,var(--pan2))}
+.fgr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.fgn{display:inline-flex;align-items:center;gap:6px}.fgn input{width:80px;min-height:36px;padding:0 10px;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:10px}
+.fgc{min-width:44px;min-height:36px;padding:0 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.fgi{display:flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 6px 4px}.fgi .ic{width:28px;height:28px}.fgi small{font-size:11px;color:var(--mut)}
+.fgl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.fgv{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;font-size:13px}.fgv small{font-size:10.5px;color:var(--mut);white-space:nowrap}
+.fgv i{width:80%;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--jade) calc(var(--p)*100%),#8883 0)}
+.fgv.d{opacity:.5;cursor:default}
+@media(max-width:700px){.fgv small span{display:none}.fql{grid-template-columns:minmax(0,1fr)}.fqc{grid-template-columns:36px 36px}.fqc button{width:36px}}

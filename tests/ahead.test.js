@@ -46,7 +46,7 @@ const run=bt=>p.evaluate(bt=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cle
  for(const [s,n] of [['#navList','左栏'],['#navTools','左栏工具'],['#stage','场景'],['#above','引导条'],['aside','右栏'],['.right','右栏'],['#side','右栏'],['header','顶栏']])document.querySelectorAll(s).forEach(e=>txt(e,n));
  if(typeof WTAB!=='undefined')for(const [t,n] of WTAB){try{WHO=t;whoSync();document.querySelectorAll('#who').forEach(e=>txt(e,'角色面板·'+n))}catch(e){}}WHO=null;try{whoSync()}catch(e){}
  for(const k of ['food','mpFood','fuA','fuD','bs'])pop('选用·'+k,()=>slotModal(k,0));pop('选招式',()=>slotModal('sp',0));for(const sl of SLOTS)pop('装备格·'+sl,()=>eqSlotModal(sl));pop('渡劫准备',()=>tribModal());
- for(const m of MONT?Object.keys(MONT):[])if(rOf('m:'+m)<=S.bt)pop('妖兽研究',()=>resModal(m));
+ for(const m of MONT?Object.keys(MONT):[])if(rOf('m:'+m)<=S.bt)pop('妖兽研究',()=>resModal(m));for(let i=0;i<=S.bt;i++)for(const m of [...MAPS[i].mons,MAPS[i].boss]){pop('斩妖排队',()=>fightGoal(m));for(const k of ['res','have'])pop('斩妖排队',()=>{fightGoal(m);FG.t=k;fgDraw()})}
  for(const id in ALLACT)if(rOf('a:'+id)<=S.bt){pop('设目标',()=>goalModal(id));const h=tipOf('act:'+id);D.innerHTML=h;txt(D,'动作悬浮窗');pop('脉络',()=>maiOpen('a:'+id,true))}
  for(const id in ITEMS)if(!ITEMS[id].old&&rOf('i:'+id)<=S.bt){D.innerHTML=tipOf('item:'+id);txt(D,'物品悬浮窗');pop('脉络',()=>maiOpen('i:'+id,true))}
  for(const m in MONM)if((MAI.n['m:'+m])&&rOf('m:'+m)<=S.bt){D.innerHTML=tipOf('mon:'+m);txt(D,'妖兽悬浮窗')}
