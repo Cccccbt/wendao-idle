@@ -19,11 +19,11 @@ const unhsl=(h,s,l)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(2
 /* 整张图换到法衣的色相；不动带透明度的描边 */
 const tint=(a,to)=>{const [h,s]=hsl(to);return a.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,c=>{const [,q,l]=hsl(c);return q<.06?c:unhsl(h,Math.min(q,s+.08)*.85,l)})};
 const wTint=(L,sl)=>{const e=L.eq[sl],r=L.eq.armor;if(!e||!r||sl==='armor')return '';const t=GEAR[r.b].tier;return !WEAR[e.b]&&!WEAR[r.b]&&GEAR[e.b].tier===t&&t>=3?'':L.robe};
-/* 人物身上不描黑边（v0.144.1，C：「顺便把边框黑线去掉」），只留图案自己的线条；法宝囊图标的描边照旧 */
+/* 人物身上不描黑边（v0.145.1，C：「顺便把边框黑线去掉」），只留图案自己的线条；法宝囊图标的描边照旧 */
 const WGRP='stroke="none" stroke-linejoin="round" stroke-linecap="round"';
 /* (x,y) 是图标中心，kx、ky 是横竖缩放 */
 function wearSvg(L,sl,x,y,kx,ky=kx,r=0){const e=L.eq[sl];if(!e)return '';const t=wTint(L,sl),a=gearArt(e.b);return `<g class="wr-${sl}" transform="translate(${x} ${y})${r?` rotate(${r})`:''} scale(${kx} ${ky}) translate(-16 -16)" ${WGRP}>${t?tint(a,t):a}</g>`}
-/* 头上戴的（v0.144.1，C：「你这头盔放在哪」）。HEADFIT：[横缩放, 竖缩放, 图标里冠底的 y, 冠底落在头心上方多少]。
+/* 头上戴的（v0.145.1，C：「你这头盔放在哪」）。HEADFIT：[横缩放, 竖缩放, 图标里冠底的 y, 冠底落在头心上方多少]。
    冠箍要宽到箍住额头，冠底压在发际，不许顶在头顶上，也不许盖到眼睛；新发冠要补一行，没补的按 HFIT0。
    盔不能直接用图标（图标是合面的），HEADWORN 单画戴着的样子，坐标以头心为原点，颜色和图标一致 */
 const HFIT0=[.94,.76,28.5,4.4],HEADFIT={qingyuguan:[.88,.78,26.6,6],bingpoguan:[.92,.73,29.4,3.8],xingchenguan:[1.06,.78,28,4.4],zxhead:[1,.74,29,3.8],hyhead:[.94,.73,28.4,4],yb_yingguan:[.92,.76,30.6,3.6],yb_mozun:[1.06,.76,28,4.4],yb_yw2:[1.06,.8,28,4.4],zc_sanfeng:[.94,.77,29,4.2],zc_guwen:[.94,.76,28.6,4.2],zc_fushen:[1,.76,29,4.2]};
