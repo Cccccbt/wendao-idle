@@ -34,7 +34,7 @@ const gotBar=I=>I.bar?`<span class="gotb${I.bar[3]?' ok':''}"><i><u style="width
 const gotAgo=t=>{const s=(Date.now()-t)/1000;return s<60?'刚才':s<3600?`${Math.floor(s/60)} 分钟前`:s<86400?`${Math.floor(s/3600)} 小时前`:new Date(t).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})};
 /* 悬停：原来那件东西的说明，加上来处和时间 */
 TIPS.got=key=>{const e=(S.meta.got||[]).find(y=>y.k+':'+y.x===key);if(!e)return '';const I=gotInfo(e);if(!I)return '';
- const add=(e.w?tpR('这次得自',e.w):'')+tpR('时间',gotAgo(e.t)),b=I.tip?tipOf(I.tip):'';
+ const add=(e.w?tpR('这次得自',e.w):'')+tpR('时间',gotAgo(e.t)),b=I.tip?tipOf(/^item:[^:]+$/.test(I.tip)?I.tip+':got':I.tip):'';
  if(b){const i=b.indexOf('</div>')+6;return b.slice(0,i)+add+b.slice(i)}
  return tpH(I.n,gotKind(e))+add+(I.fx&&I.fx.length?tpP(I.fx.join('，')):'')+(I.d?tpP(I.d):'')};
 const gotTipK=e=>`data-tipk="got:${e.k}:${e.x}"`;

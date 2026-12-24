@@ -12,16 +12,20 @@ if(S.time%30<.11)checkDao();
 }
 const NEWSAVE=!S.root.length;
 if(NEWSAVE){applyRoot(rollFull());GOTM=false}
-else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60)}
+else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60);if(!document.hidden)awayShow()}
 /* 测灵、验骨仪式：对应位没置上就重新弹出（刷新或关页不会丢）；老档只有刚开局时才补，免得误改已成型的灵根 */
 {const fresh=NEWSAVE||(S.bt===0&&S.time<3600&&!S.dead);if(!(S.tested&1)){if(fresh)rootModal(true)}else if(!(S.tested&2)&&fresh)bodyModal()}
 /* 按住鼠标或手指时先不重绘，免得按钮在按下和松开之间被换掉、点击丢失 */
 let PDOWN=false;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#view,#modal'))PDOWN=true},true);
 ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>setTimeout(()=>PDOWN=false,0),true));
-let lastT=performance.now(),saveT=0;
+let lastT=performance.now(),lastW=Date.now(),saveT=0;
 setInterval(()=>{
-const now=performance.now(),dt=(now-lastT)/1000;lastT=now;
-if(TRB&&dt<=5)tribTick(dt*Math.min(TSPD,10));if(!S.dead){if(dt>5)offline(dt,dt>60);else{for(let i=0;i<TSPD&&!S.dead;i++){tick(dt);sideTick();goalTick()}}}
+const now=performance.now(),wall=Date.now();let dt=(now-lastT)/1000;const dw=(wall-lastW)/1000;lastT=now;lastW=wall;
+/* 有的系统上电脑睡眠时 performance.now 不走，按钟表时间补上 */
+if(dw-dt>5)dt=dw;
+if(document.hidden&&!S.away)S.away=awayNew();
+if(TRB&&dt<=5)tribTick(dt*Math.min(TSPD,10));if(!S.dead){if(dt>5)offline(dt,dt>60);else{for(let i=0;i<TSPD&&!S.dead;i++){tick(dt);sideTick();goalTick()}if(S.away)S.away.sec+=dt*TSPD}}
+if(S.away&&!document.hidden)awayShow();
 if(S.dead&&!render.deadShown){render.deadShown=1;force=true;dirty=true}
 if(!S.dead)render.deadShown=0;
 lastTickAt=performance.now();
@@ -29,7 +33,7 @@ const ae=document.activeElement,typing=ae&&(ae.tagName==='TEXTAREA'||ae.tagName=
 saveT+=dt;if(saveT>5){saveT=0;save()}
 },100);
 addEventListener('pagehide',save);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!S.away)S.away=awayNew();save()}});
 ledSnap();render();fast();
 /* 更新后第一次进来：老存档弹「变更说明」（只列和这份存档有关的条目，见 save.js），没有的话弹这期间的更新日志 */
 (function(){const lv=S.meta.lastVer||((S.meta.lives>1||L('cult')>1)?'0.46.1':null);S.meta.lastVer=VERSION;{const N=S.meta.migNote;if(N&&!N.shown&&S.root.length){N.shown=1;const show=(n=0)=>{if(!$('#modal').hidden&&n<80){setTimeout(()=>show(n+1),500);return}modal(noteHtml(N))};setTimeout(show,800);return}}if(!lv||lv===VERSION||!S.root.length)return;const list=[];for(const c of CHANGELOG){if(c[0]===lv)break;list.push(c)}if(!list.length)return;
