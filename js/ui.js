@@ -226,7 +226,7 @@ return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/
 <div class="shop bsg">${S.beasts.map(bstCard).join('')||'<p class="empty">还没有灵兽。</p>'}</div>`}
 /* 灵兽卡：每一行固定占位（名号、等级、攻血、副产物、特技、职责、喂养、进化），同排各卡行行对齐，不留空缺 */
 const BTIER=[['凡兽','#9fb0a8'],['灵兽','#7fd0b8'],['妖兽','#8fb8ff'],['圣兽','#c890ff'],['神兽','#f2b632']];
-const BROLE={idle:['休息','wheel|#8fb8a8'],fight:['出战','sword|#7fd0b8'],mount:['坐骑','step|#e8c56a'],guard:['守山','house|#8fb8ff']};
+const BROLE={idle:['休息','wheel|#8fb8a8'],fight:['出战','sword|#7fd0b8'],mount:['坐骑','paw|#e8c56a'],guard:['守山','house|#8fb8ff']};
 /* 筑基起喂养换成本段的玉露米、灵兽丹；手里只剩旧的就还喂旧的 */
 const feedOf=(...l)=>{const m=l.slice(0,Math.max(1,S.bt+1));return [...m].reverse().find(k=>has(k))||m[m.length-1]};
 /* 职责下拉右侧的小字：各自管什么 */
