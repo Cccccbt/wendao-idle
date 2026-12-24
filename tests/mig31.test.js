@@ -8,7 +8,7 @@ const r=await p.evaluate(()=>{NOSAVE=true;S.root=['火'];S.tested=3;S.bt=1;recal
   farm:[{seed:'s_anshen',t:50,fert:true},{seed:'s_ningl',t:9,fert:false}],bank:{anshen:2,yaoyu:3,cuiti:4,s_lingzhi:6,s_anshen:1}});delete S.v31;delete S.zo;S.meta.lastVer='0.129.11';S.pups=[{u:S.uid++,kind:'labor',tier:1,dur:9,job:'mx3',prog:3}];
  const raw=JSON.stringify(S),m=readSave(raw);if(LOADFAIL)return {fail:LOADFAIL.why};const s1=JSON.stringify(m),m2=JSON.parse(JSON.stringify(readSave(s1)));
  const notes=(m.meta.migNote||{rows:[]}).rows.filter(x=>x[0]==='0.130.0'||/四十级|关隘|灵田|1～40/.test(JSON.stringify(x))).length;
- return {mast:m.mast,stg:m.stg,zo:m.zo,act:m.act,q:m.queue.map(x=>x.id),goal:m.goal,track:m.track,farm:m.farm.slice(0,2),bank:m.bank,job:m.pups[0].job,twice:JSON.stringify(m2.mast)===JSON.stringify(m.mast)&&JSON.stringify(m2.stg)===JSON.stringify(m.stg)&&m2.bank.anshen===m.bank.anshen,notes,gone:Object.keys(ACT31).filter(k=>ALLACT[k]),to:Object.values(ACT31).filter(k=>!ALLACT[k])}});
+ return {mast:Object.fromEntries(Object.entries(m.mxp).map(([k,v])=>[k,v/Math.max(10,mGain(ALLACT[k]))])),stg:m.stg,zo:m.zo,act:m.act,q:m.queue.map(x=>x.id),goal:m.goal,track:m.track,farm:m.farm.slice(0,2),bank:m.bank,job:m.pups[0].job,twice:JSON.stringify(m2.mxp)===JSON.stringify(m.mxp)&&!m.mast&&JSON.stringify(m2.stg)===JSON.stringify(m.stg)&&m2.bank.anshen===m.bank.anshen,notes,gone:Object.keys(ACT31).filter(k=>ALLACT[k]),to:Object.values(ACT31).filter(k=>!ALLACT[k])}});
 ck('读得进来',!r.fail,r.fail);if(!r.fail){
 ck('熟稔转给接替的动作',r.mast.tb2===100&&r.mast.tb5===80&&r.mast.t1===9&&r.mast.a2===7&&!r.mast.t2,r.mast);
 ck('关隘加成不少，炼法从头破',r.stg.ti===3&&r.stg.shen===2&&r.stg.fa===0,r.stg);

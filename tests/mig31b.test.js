@@ -6,7 +6,7 @@ p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+path.join(__dirna
 const r=await p.evaluate(()=>{NOSAVE=true;S.root=['火'];S.tested=3;S.bt=3;recalc();
  Object.assign(S,{sv:'0.130.0',v31:1,mast:{tx5:100,t5:50,xc10:30,xp3:4,nx9:7},stg:{ti:6,fa:4,shen:5},kills:{huoling:40,bingpo:30},act:{sk:'shen',id:'nx8'},queue:[{id:'fx9',g:{type:'n',v:5}},{id:'a2',g:{type:'n',v:3}}],goal:{id:'nx8',type:'n',v:9,n:1},qBack:null,track:['tx5','t5','h1'],bank:{jingangdan:3,ningl:500,fu_bingpo:2}});delete S.v31b;S.zo={0:3,1:3};S.meta.lastVer='0.130.0';S.pups=[{u:S.uid++,kind:'craft',tier:1,dur:9,job:'f10',prog:3}];
  const cp=o=>JSON.parse(JSON.stringify(o)),m=cp(readSave(JSON.stringify(S)));if(LOADFAIL)return {fail:LOADFAIL.why};const m2=cp(readSave(JSON.stringify(m)));
- const pick=m=>({mast:m.mast,stg:m.stg,zo:m.zo,act:m.act,q:m.queue.map(x=>x.id),goal:m.goal,track:m.track,bank:m.bank,job:m.pups[0].job});
+ const pick=m=>({mast:Object.fromEntries(Object.entries(m.mxp).map(([k,v])=>[k,v/Math.max(10,mGain(ALLACT[k]))])),stg:m.stg,zo:m.zo,act:m.act,q:m.queue.map(x=>x.id),goal:m.goal,track:m.track,bank:m.bank,job:m.pups[0].job});
  const A1=pick(m),A2=pick(m2);
  /* 最老的存档一路读上来，关隘两次搬迁接得上 */
  delete S.v31;delete S.v31b;S.sv='0.129.11';S.stg={ti:7,shen:7};S.meta.lastVer='0.129.11';const o=readSave(JSON.stringify(S));

@@ -14,7 +14,7 @@ function freshMeta(){return {guide:{i:0,off:true,done:true},hg:{i:0,off:false,do
 function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,sv:VERSION,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
-mast:{},pool:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
+mxp:{},pool:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
 pets:{},loot:null,fights:[],retreat:0,queue:[],goal:null,qEnd:'back',qBack:null,pend:[],presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
 farm:[],beasts:[],pups:[],uid:1,tame:false,stg:{ti:0,shen:0},
 gf:[],gfe:{main:[null],aux:[null,null],move:[null]},gfm:{},dao:[],daoe:[],
@@ -189,22 +189,21 @@ const hasEl=el=>isHundun()||S.root.includes(el);
 function xpMul(k){let m=1+(B['xp_'+k]||0)+(B.xp_all||0)+rootB(k);return Math.max(.1,m)*(S.buffs.wudao>0?1.5:1)}
 /* 修为系数：每个境界的修为线比前一个长（只作用于修为）；按本境界比例给的修为不受影响 */
 const cultDiv=()=>CULTK[Math.min(4,S.bt||0)];
-/* 熟稔（v0.135.0）：和技艺一样的等级与经验，满级 99。
-   S.mast[动作] 存「折合做了几次」：做一次加 1；技艺到顶后多出来的经验按 MOVK 折算也加进来（可以带小数）。真正做过的次数看 S.st.acts。
-   曲线：30 级以前和旧版一样（升到 l 级累计 l² 次），30 级起每级比上一级多 5%，99 级累计约 3.5 万次。
-   界面上的熟稔经验 = 折合次数 × 这个动作的基础经验，所以高级动作一次给得多、要得也多，各动作升级要做的次数相同。 */
-const MLMAX=99,MLK=30,MOVK=.5,MLT=[0];for(let l=1;l<=MLMAX;l++)MLT[l]=l<=MLK?l*l:MLT[l-1]+Math.round((2*MLK+1)*1.05**(l-1-MLK));
-const mlvOf=n=>{n=(n||0)+1e-6;if(n<MLT[MLK])return Math.floor(Math.sqrt(n));let l=MLK;while(l<MLMAX&&n>=MLT[l+1])l++;return l},mlv=id=>mlvOf(S.mast[id]);
-/* 好处：前 30 级和旧版一样，每级用时 -0.5%、炸炉 -1.5%；之后每级用时 -0.07%、炸炉 -0.15%，满级用时约 -19.8%、炸炉约 -55% */
+/* 熟稔（v0.135.0）：每个动作一份独立的经验值 S.mxp[动作]，和技艺经验一样按表查等级，满级 99，不看做过几次。
+   表 MXT[l] = 升到 l 级累计要的熟稔经验：前 30 级 10×l²，之后每级比上一级多 7%，99 级约 93 万。所有动作共用这一张表。 */
+const MLMAX=99,MLK=30,MXT=[0];for(let l=1;l<=MLMAX;l++)MXT[l]=l<=MLK?10*l*l:MXT[l-1]+Math.round(10*(2*MLK+1)*1.07**(l-1-MLK));
+const mlvOf=x=>{let l=0;while(l<MLMAX&&x>=MXT[l+1])l++;return l},mlv=id=>mlvOf(S.mxp[id]||0);
+/* 做一次给多少：越费时、越高级给得越多（工具、傀儡、关隘不算熟稔） */
+const mGain=a=>a.tool||a.pup||a.stg?0:Math.max(1,Math.round(a.t*4*(1+a.lv/100)));
+/* 技艺到本境界上限后多出来的经验转成熟稔：多出「这个动作一次的基础经验」那么多，就多得一次熟稔的 MOVK */
+const MOVK=.5,mOver=(a,ov)=>ov>0&&axp(a)>0?ov/axp(a)*mGain(a)*MOVK:0;
+/* 好处：前 30 级每级用时 -0.5%、炸炉 -1.5%；之后每级用时 -0.07%、炸炉 -0.15%，满级用时约 -19.8%、炸炉约 -55% */
 const mCut=(l,a,b)=>Math.min(l,MLK)*a+Math.max(0,l-MLK)*b,mSpd=l=>mCut(l,.005,.0007),mBurnCut=l=>mCut(l,.015,.0015);
-const mUnit=a=>a.xp||1;
-/* 本级进度：lv 等级，cur 本级已得，need 本级共需（都是熟稔经验），left 还差几次的量，p 百分比 */
-const mastP=id=>{const n=S.mast[id]||0,u=mUnit(ALLACT[id]),lv=mlvOf(n),full=lv>=MLMAX,nd=full?0:MLT[lv+1]-MLT[lv],c=full?0:Math.max(0,n-MLT[lv]);return {n,lv,full,cur:c*u,need:nd*u,left:nd-c,p:full?100:c/nd*100}};
+/* 本级进度：lv 等级，cur 本级已得，need 本级共需，p 百分比 */
+const mastP=id=>{const x=S.mxp[id]||0,lv=mlvOf(x),full=lv>=MLMAX,need=full?0:MXT[lv+1]-MXT[lv],cur=full?0:x-MXT[lv];return {x,lv,full,cur,need,p:full?100:cur/need*100}};
 const mastTxt=id=>{const m=mastP(id);return `熟稔 ${m.lv} 级 · ${m.full?'已满级':`${n2(m.cur)}/${fmt(m.need)}`}`};
-/* 加 n 次的熟稔；本体在线升级时记一笔（帮手和离线不记，免得刷屏） */
-function mastAdd(a,quiet,n=1){const o=mlv(a.id);S.mast[a.id]=(S.mast[a.id]||0)+n;const l=mlv(a.id);if(l>o&&!quiet)log(`「${actName(a)}」熟稔升到 ${l} 级${l>=MLMAX?'，已满级':''}`,'up')}
-/* 技艺到顶后多出来的经验折成几次熟稔：满 1 份「这个动作此时的基础经验」折 MOVK 次 */
-const mOver=(a,ov)=>ov>0&&!a.tool&&!a.pup&&!a.stg&&axp(a)>0?ov*MOVK/axp(a):0;
+/* 加熟稔经验；本体在线升级时记一笔（帮手和离线不记，免得刷屏） */
+function mastAdd(a,x,quiet){if(!x)return;const o=mlv(a.id);S.mxp[a.id]=(S.mxp[a.id]||0)+x;const l=mlv(a.id);if(l>o&&!quiet)log(`「${actName(a)}」熟稔升到 ${l} 级${l>=MLMAX?'，已满级':''}`,'up')}
 function dur(a){const sk=a.sk;return a.t*(1-((S.tools[sk]||0)*.1))*(1-mSpd(mlv(a.id)))/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')));
 /* v0.129 灵力：战斗中按上限的固定比例回，回灵丹再补；不够时跳过这一招试下一招，都放不出就用基础战法，基础战法也耗不起就用普通攻击，从不停手。
@@ -411,7 +410,7 @@ if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大�
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
 if(Math.random()<Math.min(.5,dfE(a).save+(B['sv_'+a.sk]||0))){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
 if(a.gin){for(const b of a.gin)if(!rwFree(b)){if(!W){log(`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`,'warn');halt()}else w.job=null;return false}a.gin.forEach(b=>{const g=rwFree(b);S.gear=S.gear.filter(x=>x!==g)})}
-if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}mastAdd(a,W||gains||a.tool||a.pup);if(!W)(S.sd=S.sd||{})[a.id]=1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
+if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W){const q=LAYERXP[9]/(GFHOUR*3600)*a.t*mstM();if(a.sk==='cult')gfGrow('cult',q);gfGrow(a.sk,q)}
 checkInsight(a.sk);
@@ -429,7 +428,7 @@ if(a.sk==='wood'&&Math.random()<.025){const sd=Object.keys(CROPS).filter(s=>L('f
 if(a.sk==='mine'){if(Math.random()<.06)add('zhusha',1);if(Math.random()<.012*(1+a.lv*.18)*(1+(B.lingjing||0))){add('lingjing',1);if(!W&&!gains){log('挖到了一枚灵晶！','good');FX.push({k:'item',id:'lingjing'})}}}
 if(a.sk==='shen'&&L('shen')>=30&&!a.stg){if(Math.random()<.01)add('lingmai',1);if(!S.clue&&Math.random()<.03){S.clue=true;add('xuehe_clue',1);log('神识远游，你瞥见一座血色的秘境……隐藏秘境「血河秘境」已出现在秘境列表。','good');force=true}}
 
-{const m=mOver(a,gainXp(a.sk,axp(a)*(W?.5:1)*(1+dfE(a).xp)));if(m)mastAdd(a,W||gains,m)}
+mastAdd(a,mOver(a,gainXp(a.sk,axp(a)*(W?.5:1)*(1+dfE(a).xp))),W||gains);
 if(!W){useLife();if(!gains)FX.push({k:'done',id:got,sk:a.sk})}
 dirty=true;return true}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
@@ -774,7 +773,7 @@ function syncPlots(){while(S.farm.length<plotN())S.farm.push({seed:null,t:0,fert
 function plant(i,seed){syncPlots();const p=S.farm[i];if(!p||p.seed||!has(seed)||L('farm')<CROPS[seed].lv)return;add(seed,-1);p.seed=seed;p.t=0;p.fert=false;force=true}
 function fert(i){const p=S.farm[i];if(!p||!p.seed||p.fert||!has('yaozha'))return;add('yaozha',-1);p.fert=true;force=true}
 function harvest(i){const p=S.farm[i];if(!p||!p.seed)return false;const c=CROPS[p.seed];if(p.t<c.t)return false;petRoll('farm');
-const q=Math.round(rnd(3,6)*(1+(B.farm||0)+(p.fert?.5:0)));add(c.out,q);if(Math.random()<.35)add(p.seed,1);gainXp('farm',c.xp);S.st.harvest++;S.pool.farm=Math.min(poolMax('farm'),(S.pool.farm||0)+1);S.mast['f_'+p.seed]=(S.mast['f_'+p.seed]||0)+1;
+const q=Math.round(rnd(3,6)*(1+(B.farm||0)+(p.fert?.5:0)));add(c.out,q);if(Math.random()<.35)add(p.seed,1);gainXp('farm',c.xp);S.st.harvest++;S.pool.farm=Math.min(poolMax('farm'),(S.pool.farm||0)+1);
 if(!gains)FX.push({k:'harvest',id:c.out});p.seed=null;p.t=0;p.fert=false;force=true;return true}
 function harvestAll(){syncPlots();S.farm.forEach((p,i)=>{const s=p.seed;if(harvest(i)&&has(s))plant(i,s)})}
 
