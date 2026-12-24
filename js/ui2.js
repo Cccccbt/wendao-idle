@@ -48,7 +48,7 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
   (a.gin||[]).forEach(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;h+=tpR(GEAR[b].n,n?`闲置 ${n}`:'未有',n?'':'bad')});
   ins.forEach(([i,n])=>{const have=S.bank[i]||0;h+=tpR(tpI(i,n,have>=n),fmt(have),have>=n?'':'bad')})}
  const f=a.sk==='alch'?burnP(a):0;if(f>0)h+=tpR('炸炉率',pct(f));
- h+=tpR('每次',`${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${n2(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}`);
+ h+=tpR('每次',`${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} · ${n2(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}${mGain(a)&&mEach(a)?` · ${n2(mEach(a))} 熟稔经验`:''}`);
  if(!a.tool&&!a.pup){const M=mastP(a.id);h+=tpR('熟稔',`等级 ${M.lv} / ${MLMAX} · ${M.full?'已满级':`${n2(M.cur)} / ${fmt(M.need)} 经验`}`)+`<div class="msb">${bar(M.p,'','ms')}</div>`+tpP(`共做 ${fmt(S.st.acts[a.id]||0)} 次${M.lv?`，用时 -${pct(mSpd(M.lv))}${a.sk==='alch'?`，炸炉 -${pct(1-mBurn(a))}`:''}`:''}`,'dim')}
  const sh=why&&!lack&&/缺少|不足/.test(why);if(!lack&&(!why||sh))h+=tpP(sh?'材料齐了再点开始；右键或长按可先加入队列':'点击开始，右键或长按加入队列','hint');
 if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+effTable(effA(a));if(typeof maiTip==='function')h+=maiTip('a:'+id,1);
@@ -85,7 +85,7 @@ const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
 const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':a.lv>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${it.h||icon(it.ic,it.c)}</span><b>${it.n}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
-${req}<span class="meta">${stv('at:'+a.id,dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒')} · ${stv('ax:'+a.id,`${n2(effXpEach(a))} ${unit}`)}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
+${req}<span class="meta">${stv('at:'+a.id,dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒')} · ${stv('ax:'+a.id,`${n2(effXpEach(a))} ${unit}`)}${mGain(a)&&!lvLk&&mEach(a)?` · <span class="mpl">${n2(mEach(a))} 熟稔</span>`:''}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
 ${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">${mastTxt(a.id)}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?(a.lv>lvCap(k)?`本境界上限 ${lvCap(k)} 级`:'继续修炼'):hardLk?(got?(/已圆满/.test(why)?'已圆满':/此关/.test(why)?'已过':'已有'):'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`${goalTxt(S.goal)}（${fmt(S.goal.done||0)} 次）`:'进行中 · 点击停止'):'开始'}</span>`;

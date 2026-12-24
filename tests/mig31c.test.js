@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),path=require('path');
 p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(600);
 const r=await p.evaluate(()=>{NOSAVE=true;S.root=['火'];S.tested=3;S.bt=4;recalc();const cp=o=>JSON.parse(JSON.stringify(o));
  Object.assign(S,{sv:'0.131.0',v31:1,v31b:1,mast:{tx12:100,xc13:30,nx14:7,yx17:3},stg:{ti:9,fa:8,shen:9},kills:{tianmo:40},act:{sk:'fa',id:'fx13'},queue:[{id:'xc11',g:{type:'n',v:5}},{id:'ax16',g:{type:'n',v:3}}],goal:{id:'fx13',type:'n',v:9,n:1},qBack:null,track:['tx13','h1'],bank:{zhenwen:9,z_tiandi:2,taiqing:3}});delete S.v31c;S.zo={0:3,1:3,2:3,3:3};S.meta.lastVer='0.131.0';S.pups=[{u:S.uid++,kind:'avatar',tier:5,dur:9}];
- const m=cp(readSave(JSON.stringify(S)));if(LOADFAIL)return {fail:LOADFAIL.why};const m2=cp(readSave(JSON.stringify(m)));const pick=m=>({mast:m.mast,stg:m.stg,zo:m.zo,act:m.act,q:m.queue.map(x=>x.id),goal:m.goal,track:m.track,bank:m.bank,av:m.pups.map(x=>x.kind)});const A1=pick(m),A2=pick(m2);
+ const m=cp(readSave(JSON.stringify(S)));if(LOADFAIL)return {fail:LOADFAIL.why};const m2=cp(readSave(JSON.stringify(m)));const pick=m=>({mast:Object.fromEntries(Object.entries(m.mxp).map(([k,v])=>[k,v/Math.max(10,mGain(ALLACT[k]))])),stg:m.stg,zo:m.zo,act:m.act,q:m.queue.map(x=>x.id),goal:m.goal,track:m.track,bank:m.bank,av:m.pups.map(x=>x.kind)});const A1=pick(m),A2=pick(m2);
  /* 没破金身的不多算；没到过化神的不开地方 */
  S.stg={ti:8,shen:8,fa:0};S.bt=3;S.kills={};S.zo={0:3,1:3,2:3,3:3};delete S.v31c;const o=readSave(JSON.stringify(S));
  return {...A1,twice:JSON.stringify(A1)===JSON.stringify(A2),low:o.stg,lz:o.zo[4],gone:Object.keys(ACT31C).filter(k=>ALLACT[k]),to:Object.values({...ACT31,...ACT31B,...ACT31C}).filter(k=>!ALLACT[k])}});

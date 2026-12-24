@@ -22,10 +22,12 @@ function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Mat
  let left=Infinity;for(const i in a.in||{})left=Math.min(left,Math.floor((S.bank[i]||0)/a.in[i]));
  const xp=S.xp[k]||0,lv=L(k),cap=k==='cult'?cultCap():(lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1),nx=k==='cult'?Math.min(XPC[lv]||Infinity,cap):(lv<lvCap(k)?XPT[lv]:cap);
  const toNx=Math.max(0,nx-xp),toCap=Math.max(0,cap-xp),per=Math.max(1e-9,xpE);
- const M=mastP(a.id),ml=M.lv,xg=xpMul(k)*effChong(k)*axp(a)*(1+dfE(a).xp)*(w?.5:1)*(k==='alch'&&a.out?1-burnP(a):1),over=toCap>0?0:mOver(a,xg),mNext=M.left;
+ const M=mastP(a.id),ml=M.lv,xg=xpMul(k)*effChong(k)*axp(a)*(1+dfE(a).xp)*(w?.5:1)*(k==='alch'&&a.out?1-burnP(a):1),over=toCap>0?0:mOver(a,xg),mG=mGain(a),mNext=M.need-M.cur;
  const fee=w&&!['avatar','yy','dz'].includes(w.kind)?w.tier:0;
- return {a,w,d,nH,succ,xpE,xpH:xpE*nH,unit:k==='cult'?'修为':'经验',mE:1+over,mO:over,mU:mUnit(a),mH:nH*(1+over),mNext,ml,out,inp,left,leftT:left*d,
+ return {a,w,d,nH,succ,xpE,xpH:xpE*nH,unit:k==='cult'?'修为':'经验',mE:mG+over,mO:over,mH:nH*(mG+over),mNext,ml,out,inp,left,leftT:left*d,
   toNx:{n:Math.ceil(toNx/per),t:Math.ceil(toNx/per)*d,lv:lv+1},toCap:{n:Math.ceil(toCap/per),t:Math.ceil(toCap/per)*d,cap:k==='cult'?null:lvCap(k)},atCap:toCap<=0,feeH:fee*nH}}
+/* 现在做一次得多少熟稔经验（到顶后含多出来的经验折的） */
+const mEach=a=>mlv(a.id)>=MLMAX?0:effA(a).mE;
 /* 斩妖：最近实测（不足 5 只时只说还要打几只） */
 function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.length<5)return {m,need:5-a.length};const t=mstat(id),kph=3600/t.sec,dm=1+(B.drop||0)+((typeof resB==='function'?resB(m).drop:0)||0),drops={};
  (m.drops||[]).forEach(([i,p,q])=>drops[i]=(drops[i]||0)+p*q*dm*kph);const food=S.food&&ITEMS[S.food]?S.food:null;
@@ -37,7 +39,7 @@ const effR=(k,v,ic)=>`<span>${ic||''}${k}</span><b>${v}</b>`;
 const EFI={hr:k=>icon(SK[k].ic,SK[k].c),ok:()=>icon('ding','#f2b632'),gem:()=>icon('gem','#7fe0c0'),bag:()=>icon('bag','#c9a26a'),up:()=>icon('star','#f2b632'),it:i=>icon(ITEMS[i].ic,ITEMS[i].c),sw:()=>icon('sword','#e0584a'),pill:()=>icon('pill','#f28aa0')};
 function effTable(E,full){if(!E)return '';const k=E.a.sk,H=EFI.hr(k),r=[effR('每小时',`${effN(E.nH)} 次`,H)];
  if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE)),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':'')));
- if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次熟稔经验',effN(E.mE*E.mU)+(E.mO?`<small>（含多出经验折的 ${effN(E.mO*E.mU)}）</small>`:'')),effR('每小时熟稔经验',effN(E.mH*E.mU)));if(E.ml<MLMAX)r.push(effR(`熟稔到 ${E.ml+1} 级`,`${effT(Math.ceil(E.mNext/E.mE)*E.d)} · ${fmt(Math.ceil(E.mNext/E.mE))} 次`))}
+ if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次熟稔经验',effN(E.mE)+(E.mO?`<small>（含多出经验折的 ${effN(E.mO)}）</small>`:'')),effR('每小时熟稔经验',effN(E.mH)));if(E.ml<MLMAX)r.push(effR(`熟稔到 ${E.ml+1} 级`,`${effT(Math.ceil(E.mNext/E.mE)*E.d)} · ${fmt(Math.ceil(E.mNext/E.mE))} 次`))}
  if(E.succ<1)r.push(effR('成功率',pct(E.succ),EFI.ok()));
  const oi=Object.entries(E.out).filter(([,n])=>n>0);if(oi.length)r.push(...oi.map(([i,n])=>effR(`产 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
  const ii=Object.entries(E.inp);if(ii.length)r.push(...ii.map(([i,n])=>effR(`耗 ${ITEMS[i].n}`,`每小时 ${effN(n*E.nH)}`,EFI.it(i))));
@@ -81,4 +83,4 @@ function effItemTip(id){const r=effItemRate(id);if(!r)return '';const have=S.ban
 TIPS.lvl=k=>{const cur=S.act&&ALLACT[S.act.id]&&ALLACT[S.act.id].sk===k?ALLACT[S.act.id]:null,id=cur?cur.id:EFFLAST[k],a=id&&ALLACT[id];
  let h=tpH(`${SK[k].n} ${L(k)} 级`,k==='cult'?'':`本境上限 ${lvCap(k)}`);if(!a)return h+tpP(`还没在这里做过事，做起来后这里会算到下一级要多久`,'hint');
  const E=effA(a);h+=tpP(`${cur?'按正在做的':'按上一次在本页做的'}「${actName(a)}」估算`,'hint');
- if(E.atCap)return h+`<div class="eff e2">${effR('等级','已到本境上限',EFI.up())}</div>`+tpP(`多出来的经验按 ${pct(MOVK)} 转成正在做的动作的熟稔`,'dim');return h+`<div class="eff e2">${effR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`,EFI.up())}${effR(k==='cult'?'到大圆满':'到本境上限',`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`,EFI.up())}</div>`};
+ if(E.atCap)return h+`<div class="eff e2">${effR('等级','已到本境上限',EFI.up())}</div>`+tpP(`多出来的经验会转成正在做的动作的熟稔经验`,'dim');return h+`<div class="eff e2">${effR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`,EFI.up())}${effR(k==='cult'?'到大圆满':'到本境上限',`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`,EFI.up())}</div>`};

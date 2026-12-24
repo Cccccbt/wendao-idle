@@ -22,11 +22,11 @@ if(!isObj(o))return '不是存档数据';
 if(o.v!==5)return `存档格式标记不对（v = ${JSON.stringify(o.v)}）`;
 for(const k of ['meta','xp','bank'])if(!isObj(o[k]))return `「${k}」损坏`;
 for(const k of ['root','gear'])if(!Array.isArray(o[k]))return `「${k}」损坏`;
-for(const k of ['kills','mast','eq','sect','dong','st','grade','jie','pool','buffs','tools'])if(o[k]!==undefined&&!isObj(o[k]))return `「${k}」损坏`;
+for(const k of ['kills','mast','mxp','eq','sect','dong','st','grade','jie','pool','buffs','tools'])if(o[k]!==undefined&&!isObj(o[k]))return `「${k}」损坏`;
 for(const k of ['spells','spl','gf','queue','pend','beasts','pups','farm','orders','fights'])if(o[k]!==undefined&&o[k]!==null&&!Array.isArray(o[k]))return `「${k}」损坏`;
 if(!Number.isInteger(o.bt)||o.bt<0||o.bt>=REALMS.length)return `境界「bt」损坏（${JSON.stringify(o.bt)}）`;
 for(const k of ['gold','time','hp','mp','age'])if(o[k]!=null&&typeof o[k]!=='number')return `「${k}」损坏（${JSON.stringify(o[k]).slice(0,40)}）`;
-for(const k of ['xp','bank','kills','mast'])if(isObj(o[k]))for(const i in o[k])if(o[k][i]!=null&&typeof o[k][i]!=='number')return `「${k}.${i}」损坏（${JSON.stringify(o[k][i]).slice(0,40)}）`;
+for(const k of ['xp','bank','kills','mast','mxp'])if(isObj(o[k]))for(const i in o[k])if(o[k][i]!=null&&typeof o[k][i]!=='number')return `「${k}.${i}」损坏（${JSON.stringify(o[k][i]).slice(0,40)}）`;
 const M=o.meta;
 for(const k of ['codex','perks','st','ach'])if(M[k]!==undefined&&M[k]!==null&&!isObj(M[k]))return `「meta.${k}」损坏`;
 for(const k of ['daoxin','lives'])if(M[k]!=null&&typeof M[k]!=='number')return `「meta.${k}」损坏`;
@@ -35,7 +35,7 @@ for(const g of o.gear)if(!isObj(g))return '「gear」里有损坏的法宝';
 return ''}
 /* 数值里的 null（多半是以前算出 NaN 存进去的）按 0 计，返回修了几处 */
 function fixNums(o){let n=0;
-for(const k of ['xp','kills','mast'])if(isObj(o[k]))for(const i in o[k])if(o[k][i]==null){o[k][i]=0;n++}
+for(const k of ['xp','kills','mast','mxp'])if(isObj(o[k]))for(const i in o[k])if(o[k][i]==null){o[k][i]=0;n++}
 for(const i in o.bank)if(o.bank[i]==null){delete o.bank[i];n++}
 if(o.gold===null){o.gold=0;n++}if(o.time===null){o.time=0;n++}if(o.hp===null){o.hp=1;n++}if(o.mp===null){o.mp=0;n++}
 if(o.meta.daoxin===null){o.meta.daoxin=0;n++}
@@ -165,6 +165,8 @@ function mig31C(S,note){if(S.v31c)return;S.v31c=1;const {n,st}=reAct(S,ACT31C),g
  if(n)note(`八十一级以上的动作和配方重新排过，撤下的 ${n} 个动作，熟稔次数已转给同一门技艺里接替它的动作。`);
  if(b)note('炼体的金身、神识的神念分身各拆成两道：你已破的加成都保留，拆出来的也直接算过。');
  if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。')}
+/* v0.135 熟稔从「做了几次」改成独立经验值：旧次数 × 这个动作现在一次给的熟稔经验（至少按 10 算，旧版 l 级要 l² 次，所以等级不会降）；做过的次数留在 st.acts */
+function migMxp(S){const M=S.mast||{},X=S.mxp=S.mxp||{},T=(S.st=S.st||{}).acts=S.st.acts||{};for(const id in M){const a=ALLACT[id],n=M[id]||0;if(!a||n<=0)continue;T[id]=Math.max(T[id]||0,n);const g=mGain(a);if(g)X[id]=(X[id]||0)+n*Math.max(10,g)}delete S.mast}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -252,7 +254,8 @@ const MIGS=[
  if(had)note('炼体的「负石扎马」并入「举鼎」，两边的熟稔次数已相加。')}],
 ['0.130.0',mig31],
 ['0.131.0',mig31B],
-['0.132.0',mig31C]
+['0.132.0',mig31C],
+['0.135.0',migMxp]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -261,7 +264,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
-['0.135.0',o=>Object.values(o.mast||{}).some(n=>n>=900),'熟稔的上限从 30 级提到 99 级，以前满级之后多做的次数也都算上，等级已经往上走了。技艺到顶后多出来的经验会转成熟稔。',1],
+['0.135.0',o=>Object.values(o.mast||{}).some(n=>n>0),'熟稔改成独立的经验值，上限 99 级：每个动作做一次加若干熟稔经验，高级的给得多。以前做过的次数已经折成熟稔经验，等级只升不降。技艺到顶后多出来的经验会转成熟稔。',1],
 ['0.132.0',o=>(o.bt||0)>=4,'化神段（81～99 级）的内容整个重排，材料全在本段可得。撤下的旧动作，熟稔已转给接替它的动作；手里的旧东西照旧能用能卖。',1],
 ['0.132.0',o=>(o.bt||0)>=4,'天外魔域分成四处地方，斩过一处的第二种妖兽才开下一处。你去过的话已经全开。六阶法宝升品改用混元磨石。'],
 ['0.132.0',o=>(o.bt||0)>=2,'洞府升品要的核心阵纹换成聚灵阵盘，宗门「护山大阵」要的换成周天星斗阵盘；核心阵纹不再产出，剩下的可以卖。'],
