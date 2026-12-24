@@ -27,7 +27,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  const tips=await pg.evaluate(()=>[0,1,2,3,4].map(i=>tipOf('jie:'+i)));
  ck(nm+' 悬停内容',/四品金丹/.test(tips[1])&&/灵力 \+10%/.test(tips[1])&&/历世最高<\/span><span>一品金丹/.test(tips[1])&&/更高品阶：一品金丹/.test(tips[1])&&!/更高品阶/.test(tips[0])&&/更高品阶：玄婴、圣婴/.test(tips[2]),tips);
  await quiet();const m=pg.locator('#view .jm').nth(1);await m.evaluate(e=>e.scrollIntoView({block:'center'}));await pg.waitForTimeout(500);if(o.hasTouch)await m.evaluate(e=>{const r=e.getBoundingClientRect(),t=new Touch({identifier:1,target:e,clientX:r.left+r.width/2,clientY:r.top+r.height/2});e.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[t]}))});else await m.hover();await pg.waitForTimeout(700);
- ck(nm+' 悬停浮层出现',await pg.locator('#tip').isVisible());await shot('印记悬停');
+ /* 页面在最底下，卡片少一行会带出一次滚动，说明收起后 0.2 秒内自己回来 */ck(nm+' 悬停浮层出现',await pg.locator('#tip').waitFor({state:'visible',timeout:1500}).then(()=>true,()=>false));await shot('印记悬停');
  if(!o.hasTouch){await pg.evaluate(()=>scrollTo(0,0));await pg.waitForTimeout(300);/* 滚动会收起说明，先滚到位再移鼠标 */await pg.locator('#realm').hover();await pg.waitForTimeout(400);ck(nm+' 顶条悬停五枚',await pg.locator('#tip .jm').count()===5);await shot('顶条悬停');await pg.mouse.move(5,5)}
  /* 场景画右下角的印记 */
  await pg.evaluate(()=>scrollTo(0,0));await pg.waitForTimeout(500);await quiet();
