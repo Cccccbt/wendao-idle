@@ -189,7 +189,7 @@ const spear=(h,a,b)=>`<path d="M-10 0L-6 ${-h*.55} 0 ${-h} 6 ${-h*.55} 10 0z" fi
 const ice=(h,w=9)=>`<path d="M${-w} 0L${-w*.6} ${-h*.7} 0 ${-h} ${w*.7} ${-h*.65} ${w} 0z" fill="#7cc4f4" opacity=".9"/><path d="M${-w} 0L${-w*.6} ${-h*.7} 0 ${-h} -1 0z" fill="#dff4ff" opacity=".9"/>`;
 /* 兵器尖在哪：蓄力光跟着人走 */
 const hand=()=>{const q=heroPose(performance.now())||{},a=swing(stWt,q.w||0)*Math.PI/180;return [214+(q.x||0)+40*Math.cos(a),151+(q.y||0)+40*Math.sin(a)]};
-const heroG=()=>hero(false,false,true);
+const heroG=()=>hero(false,false,true,'','side');/* 残影和斩妖时的本人同一朝向 */
 const shadow=(n,fn,dur=520)=>P(dur,N(n,()=>heroG()),fn);
 /* h 动作：cast 施法 throw 掷 slam 跃起砸 punch 冲拳 thrust 冲到身前 spin 旋身 leap 飞踢 iai 拔刀掠过 blink 瞬移 roar 仰天 */
 const MVA={
