@@ -36,7 +36,7 @@ await p.evaluate(()=>{S.gear=[];S.eq={};for(const [sl,k] of [['armor','xingyi'],
 const ids=await p.evaluate(()=>[['combat','huoling'],...['herb','wood','mine'].map(k=>[k,ACT[k][0].id]),['forge',ACT.forge.find(a=>a.gear).id],['forge',ACT.forge.find(a=>a.out&&!a.gear).id],['combat',''],['ti','']]);
 for(const [v,id] of ids){const q=await p.evaluate(async([v,id])=>{S.act=null;S.view=v;if(id)v==='combat'?fight(id):start(id);force=true;render(true);stageSync();const bad=[];const W=new Set();const t0=performance.now();let k=0;
  while(performance.now()-t0<(id?1100:200)){await new Promise(requestAnimationFrame);const h=document.querySelector('#rh');if(v==='combat'&&id&&k++===3){HM.mo='chop';HM.at=performance.now();HM.dur=700;HM.h=.5}
-  if(h){W.add(h.getAttribute('transform'));if(!/rotate\(72\)/.test(h.parentNode.getAttribute('transform')))bad.push(h.parentNode.getAttribute('transform'));if(!h.previousElementSibling||h.previousElementSibling.tagName!=='path')bad.push('没袖子')}else if(id||v==='combat')bad.push('没有手')}
+  if(h){W.add(h.getAttribute('transform'));if(!/rotate\((72|50)\)/.test(h.parentNode.getAttribute('transform')))bad.push(h.parentNode.getAttribute('transform'));if(!h.previousElementSibling||h.previousElementSibling.tagName!=='path')bad.push('没袖子')}else if(id||v==='combat')bad.push('没有手')}
  return{bad:[...new Set(bad)],mv:W.size}},[v,id]);ck(`${v}${id?' '+id:' 待机'}：手臂垂着、有袖子${id?'，手里的东西会动':''}`,!q.bad.length&&(!id||v==='herb'/* 灵盘在掌上自转，不靠手腕 */||q.mv>3),q)}
 /* 举重物：掌心贴着重物底边，动起来也不脱手；手臂在头两侧不挡脸；法衣自带的垂袖收掉 */
 for(const id of ['t1','tb1','tb2','tb6']){const q=await p.evaluate(async id=>{for(const k in SK)S.xp[k]=XPT[50];recalc();S.act=null;S.view='ti';start(id);force=true;render(true);stageSync();const bad=[];if(!S.act||S.act.id!==id)return['没做起来'];

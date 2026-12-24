@@ -70,24 +70,26 @@ const ybAura=(L,cy)=>L.yb?`<ellipse class="yba" cx="0" cy="${cy}" rx="22" ry="34
 /* 手臂：沿横轴画，肩在原点，手在 20 处；始终垂着，任何场景都不举手（举重物用 liftArms）。
    护腕和手露在最前面 */
 const sleeve=L=>`<path d="M0 -4.8L15 -6.4Q17 0 15 6.4L0 4.8A4.8 4.8 0 0 1 0 -4.8z" fill="${L.robe}"/>`;
+/* 侧身时手臂叠在同色的法衣上，压暗一点才分得出来 */
+const sleeveS=L=>`${sleeve(L)}${sleeve({robe:'#000'}).replace('/>',' opacity=".08"/>')}`;
 const cuffHand=(L,ring)=>`${wearSvg(L,'hand',14,0,.36,.36,90)}${HOLD[L.wt]==='hand'&&L.wkey?'':`<circle cx="20" cy="0" r="4" fill="#f1c9a5"/>${ring?ringDot(L,21,2):''}`}`;
 /* 举重物的两臂：肩在领口两侧，肘朝外弯，小臂竖直，掌心朝上托在 (±x,y)，y 是重物的底边。在身前、头后，不挡脸 */
 const liftArms=(L,x,y)=>[-1,1].map(d=>`<g class="lift"><g transform="scale(${d} 1)"><ellipse cx="${x}" cy="${y+2.6}" rx="5.4" ry="3.2" fill="#f1c9a5"/><path d="M${x-2.6} ${y+4}h5.2v7h-5.2z" fill="#f1c9a5"/><path d="M7 -41.5Q12 -42 ${x-5.4} -52L${x-4.6} ${y+8.5}Q${x} ${y+7} ${x+4.6} ${y+8.5}L${x+6.4} -48Q${x+5} -40 ${x-3} -36.5L9 -30.5z" fill="${L.robe}"/></g>${wearSvg(L,'hand',d*x,y+13,.36)}${d>0?ringDot(L,x+2,y+3):''}</g>`).join('');
 const ARMR=[9,-41,72],ARML=[-9,-41,108];
-/* 侧身时的两臂：前臂在胸前（拿兵器、工具的那只），后臂贴着身侧 */
-const ARMS=[8,-41,72],ARMB=[-3.5,-41,102];
+/* 侧身只看得见靠外的一条手臂，肩在身子正中（C 圈出胸前那只手：「这只手奇怪」）：ARMS 拿东西往前伸，ARMD 空手垂着（手让开丹田的金丹）；另一条被身子挡住，不画 */
+const ARMS=[1,-41,50],ARMD=[1,-41,62];
 const atArm=([x,y,r],h)=>`<g transform="translate(${x} ${y}) rotate(${r})">${h}</g>`;
 /* 拿东西的右臂：手臂不动，手里的东西握在掌心，按手腕转（setHold）。stW 是不动手时朝哪个角 */
-let stW=-50,stWt='';
-const holdAt=(W,d=0)=>`rotate(${-ARMR[2]}) translate(${(17*Math.cos(ARMR[2]*Math.PI/180)).toFixed(1)} ${(17*Math.sin(ARMR[2]*Math.PI/180)).toFixed(1)}) rotate(${W.toFixed(1)}) translate(${d.toFixed(1)} 0)`;
+let stW=-50,stWt='',stA=72;/* stA 是这条手臂的角度 */
+const holdAt=(W,d=0)=>`rotate(${-stA}) translate(${(17*Math.cos(stA*Math.PI/180)).toFixed(1)} ${(17*Math.sin(stA*Math.PI/180)).toFixed(1)}) rotate(${W.toFixed(1)}) translate(${d.toFixed(1)} 0)`;
 const setHold=(W,d)=>setA('rh','transform',holdAt(W,d));
 /* inner 是手里拿的，画在原点朝右 */
-function liveArm(L,inner,rest,front){stW=rest;return atArm(front?ARMR:ARMS,`${sleeve(L)}<g id="rh" transform="${holdAt(rest)}">${inner}</g>${cuffHand(L,1)}`)}
+function liveArm(L,inner,rest,front){const A=front?ARMR:ARMS;stA=A[2];stW=rest??stA;return atArm(A,`${front?sleeve(L):sleeveS(L)}<g id="rh" transform="${holdAt(stW)}">${inner}</g>${cuffHand(L,1)}`)}
 /* 兵器：剑、扇、杖握在手里，珠、印、轮托在掌上，拳套掌套戴在手上。w 是招式给的转角，戴的和托的少转一些 */
-const HOLDW={剑:-50,火:-55,木:-62,水:-60,土:-60,金:-60,拳:72,掌:72},weaponArm=(L,front)=>(stWt=L.wt,liveArm(L,weaponSvg(L,true),HOLDW[L.wt]??-50,front));
+const HOLDW={剑:-50,火:-55,木:-62,水:-60,土:-60,金:-60,拳:null,掌:null}/* null=顺着手臂 */,weaponArm=(L,front)=>(stWt=L.wt,liveArm(L,weaponSvg(L,true),L.wt in HOLDW?HOLDW[L.wt]:-50,front));
 const swing=(wt,w)=>HOLD[wt]==='grip'?clamp(stW+w*.8,-88,30):stW+w*(HOLD[wt]==='orb'?.3:.15);/* 往后不扫过脸，往前不插进地里 */
 /* 采集炼器的工具：戴着拳套掌套时手套照画 */
-const toolArm=(L,inner='',rest=-30)=>liveArm(L,(HOLD[L.wt]==='hand'&&L.wkey?`<g transform="rotate(${72-rest})">${weaponSvg(L,true)}</g>`:'')+inner,rest);
+const toolArm=(L,inner='',rest=-30)=>liveArm(L,(HOLD[L.wt]==='hand'&&L.wkey?`<g transform="rotate(${ARMS[2]-rest})">${weaponSvg(L,true)}</g>`:'')+inner,rest);
 /* 手持的器形跟着兵器类别走（v0.129.2）：扇、杖、剑握在手里，珠、印、轮浮在身前，拳套掌套戴在手上，胫甲穿在腿上。
    图形和法宝囊的图标同源（gearart.js） */
 const HOLD={火:'grip',木:'grip',剑:'grip',水:'orb',土:'orb',金:'orb',拳:'hand',掌:'hand',腿:'leg'};
@@ -99,7 +101,7 @@ return `<g class="limb">${h==='leg'?at(-7,L.eq.feet?-15:-9,4,.56)+at(7,L.eq.feet
 function weaponSvg(L,held){const hd=HOLD[L.wt];if(!L.wkey||hd==='leg')return '';
 if(hd==='hand')return held?`<g class="wpn" transform="translate(6 0) rotate(90) scale(${(.62+L.wtier*.03).toFixed(2)}) translate(-16 -20)">${heldArt(L)}</g>`:'';
 {const a=hd&&heldArt(L);if(a){const k=1.1+L.wtier*.08,q=L.wq>=2?QC[L.wq]:'';
-if(hd==='orb'){const o=(x,y,r,z)=>`<g class="wpn" transform="translate(${x} ${y}) rotate(${r}) scale(${z.toFixed(2)})">${q?`<circle r="18" fill="${q}" opacity=".14"/>`:''}<g transform="translate(-16 -16)">${a}</g></g>`;return held?o(6+13*k*.62,0,60,k*.62):o(-27,-62,0,k*.55)}
+if(hd==='orb'){const o=(x,y,r,z)=>`<g class="wpn" transform="translate(${x} ${y}) rotate(${r}) scale(${z.toFixed(2)})">${q?`<circle r="18" fill="${q}" opacity=".08"/>`:''}<g transform="translate(-16 -16)">${a}</g></g>`;return held?o(6+13*k*.62,0,60,k*.62):o(-27,-62,0,k*.55)}
 const body=`${!q?'':L.wt==='剑'?`<path d="M10 0H${Math.round(30*k)}" stroke="${q}" stroke-width="12" stroke-linecap="round" opacity=".15"/>`:`<circle cx="${Math.round(18*k)}" r="${Math.round(15*k)}" fill="${q}" opacity=".13"/>`}${L.wt==='木'?`<path d="M-20 0H${Math.round(16*k)}" stroke="#7a5a3a" stroke-width="3.4" stroke-linecap="round"/>`:''}<g transform="rotate(90) scale(${k.toFixed(2)}) translate(-16 -29)">${a}</g>`;
 return held?`<g class="wpn">${body}</g>`:L.wt==='剑'?`<g transform="translate(-10 -50) rotate(62) scale(.8)">${body}</g>`:/* 扇、杖斜背着，露出头 */`<g transform="translate(0 -34) rotate(-124) scale(.85)">${body}</g>`}}
 return ''}
@@ -153,8 +155,8 @@ function capeSide(L){const e=L.eq.back;if(!e)return '';if(!WEAR[e.b]&&GEAR[e.b].
 const w=wBase(e.b,'back'),t=wTint(L,'back');return `<g class="wr-back"><path d="M3 -45C-9 -45 -13 -32 -16 -18 -18 -9 -22 -4 -27 0H2z" fill="${t?tint(w[0],t):w[0]}"/></g>`}
 const shoeSide=L=>{const e=L.eq.feet;if(!e)return '';const w=wBase(e.b,'feet'),t=wTint(L,'feet');return `<g class="wr-feet" fill="${t?tint(w[0],t):w[0]}">${[-9.5,3].map(x=>`<path transform="translate(${x} 0)" d="M0 2.8V-2H6.4Q11.6 -1 12.4 2.8z"/>`).join('')}</g>`};
 function limbSide(L,held){const h=HOLD[L.wt];if(!L.wkey||h!=='hand'&&h!=='leg')return '';const a=heldArt(L),at=(x,y,r,kx,ky=kx)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${kx} ${ky}) translate(-16 -16)">${a}</g>`,y=L.eq.feet?-15:-9;
-return `<g class="limb">${h==='leg'?at(5.4,y,-3,.42,.54)+at(-5.6,y,4,.46,.56):at(-8,-19.6,192,.5)+(held?'':at(10.8,-20,162,.5))}</g>`}
-function heroSide(held,bare,plain){const L=look(),wb=weaponSvg(L,false);return `${plain?'':jieBack()+jieGlow()}${ybAura(L,-36)}<g class="bd-side">${capeSide(L)}${held==='arm'||!wb?'':`<g transform="translate(-4 0)">${wb}</g>`}${wearSvg(L,'off',-33,-40,.4,.5)}${shoeSide(L)}${held?'':atArm(ARMS,sleeve(L))}${robeSide(L)}${held?'':atArm(ARMS,cuffHand(L,1))}${wearSvg(L,'neck',4,-37,.3,.42)}${atArm(ARMB,sleeve(L)+cuffHand(L))}${limbSide(L,held)}${headSvg(L,0,-55,'side')}</g>${plain?'':jieFront(bare)}`}
+return `<g class="limb">${h==='leg'?at(5.4,y,-3,.42,.54)+at(-5.6,y,4,.46,.56):held?'':at(1,-19,176,.5)}</g>`}
+function heroSide(held,bare,plain){const L=look(),wb=weaponSvg(L,false);return `${plain?'':jieBack()+jieGlow()}${ybAura(L,-36)}<g class="bd-side">${capeSide(L)}${held==='arm'||!wb?'':`<g transform="translate(-4 0)">${wb}</g>`}${wearSvg(L,'off',-33,-40,.4,.5)}${shoeSide(L)}${robeSide(L)}${wearSvg(L,'neck',4,-37,.3,.42)}${held?'':atArm(ARMD,sleeveS(L)+cuffHand(L,1))}${limbSide(L,held)}${headSvg(L,0,-55,'side')}</g>${plain?'':jieFront(bare)}`}
 /* plain=残影，只画人不带异象。held：'arm' 右臂由场景用 weaponArm 画；'tool' 右臂由场景用 toolArm 画，兵器背着；'none' 两臂都由场景画，画好的从 arms 传进来 */
 /* face 是人的朝向，由动作定，全身装备跟着换：手里拿着东西对着目标（斩妖、出征、采集、炼器）默认侧身，空手站着、举重物默认正面；别的动作由场景指定 */
 function hero(held,bare,plain,arms='',face=held==='arm'||held==='tool'?'side':'front'){if(face==='side')return heroSide(held,bare,plain);const L=look();return `${plain?'':jieBack()+jieGlow()}${ybAura(L,-36)}${capeSvg(L)}${held==='arm'?'':weaponSvg(L,false)}${wearSvg(L,'off',-33,-40,.5)}${held==='none'?'':atArm(ARML,sleeve(L))}${held?'':atArm(ARMR,sleeve(L))}${shoeSvg(L)}${robeSvg(L,held)}${arms}${held==='none'?'':atArm(ARML,cuffHand(L))}${held?'':atArm(ARMR,cuffHand(L,1))}${held==='none'?'':limbSvg(L,held)}${wearSvg(L,'neck',0,-37,.42)}${headSvg(L,0,-55)}${plain?'':jieFront(bare)}`}

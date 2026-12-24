@@ -36,6 +36,9 @@ if(!/hd-front/.test(whoPic('0 0 1 1','x')))o.push('角色面板');
  const src=stageSync.toString();if(!/id="mar"[\s\S]*?'side'/.test(src))o.push('宗门出征');if(!/id="whero"[^`]*?hero\('arm'\)/.test(src))o.push('宗门战');return o});
 ck('斩妖、待机、洞府、渡劫、残影、角色面板的脸朝向都对',!sp.length,sp);
 ck('残影和本人同一朝向',/const heroG=\(\)=>hero\(false,false,true,'','side'\)/.test(require('fs').readFileSync(path.join(__dirname,'../js/moves.js'),'utf8')));
+/* 侧身只画靠外的一条手臂，肩在身子里，不从胸口外面长出来（C：「这只手奇怪」） */
+const ar=await p.evaluate(()=>{const o=[];S.gear=[];S.eq={};for(const [n,h] of [['拿兵器',hero('arm',false,true)+weaponArm(look())],['拿工具',hero('tool',false,true)+toolArm(look())],['空手',hero(false,false,true,'','side')]]){const m=[...h.matchAll(/<g transform="translate\((-?[\d.]+) -41\) rotate/g)];if(m.length!==1)o.push([n,'手臂数',m.length]);else if(Math.abs(+m[0][1])>3)o.push([n,'肩在身子外',m[0][1]])}return o});
+ck('侧身只有一条手臂，肩在身子正中',!ar.length,ar);
 /* 所有装备都跟着朝向换（C：「不只是头盔 所有装备都要」）：逐件穿上，侧身的画法和正面不同、和没穿不同、互不相同、没坏图、没黑边 */
 const al=await p.evaluate(()=>{const o=[];let n=0;S.gear=[];S.eq={};const F=(h,f)=>hero(h,false,true,'',f),b0=F('arm','side')+weaponArm(look());
  const part=(h,sl)=>{const d=document.createElement('div');d.innerHTML='<svg>'+h+'</svg>';return [...d.querySelectorAll({head:'.wr-head',armor:'.wr-armor,.wr-skirt',back:'.wr-back',feet:'.wr-feet',neck:'.wr-neck',off:'.wr-off'}[sl])].map(e=>(e.closest('g[clip-path]')?e.closest('g[clip-path]').parentNode.getAttribute('transform'):'')+e.getAttribute('transform')+e.innerHTML).join()};
