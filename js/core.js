@@ -790,20 +790,24 @@ const mOpen=id=>{const i=mapOfMon(id);return i<0||zOpen(i,zOfMon(id))};
 const mLockTxt=id=>{const mp=MAPS[mapOfMon(id)];return `打赢${MONM[zKey(mp,zOfMon(id))].n}后打开${mp.zs[zOfMon(id)].n}`};
 /* 等首领时刷哪只：分处的地图取已开放地方里最靠后的轻松妖兽 */
 const loopMon=mp=>{if(!mp.zs)return mp.mons[mp.mons.length-1];const l=mp.mons.filter(id=>MONM[id].cls===1&&mOpen(id));return l[l.length-1]||mp.mons[0]};
+/* 现在正在这张图上刷的寻常妖兽；没在刷、在秘境里、在打首领或在别的图，都是 null */
+const farmMon=mp=>S.act&&S.act.sk==='combat'&&!S.dgRun&&mp.mons.includes(S.act.id)?S.act.id:null;
+/* 斩了首领回去刷哪只：打首领之前正在刷的那只（S.bossFrom），没有或已打不了就用默认的 loopMon */
+const backMon=mp=>{const id=S.bossFrom;return id&&MONM[id]&&mp.mons.includes(id)&&S.bt>=mp.req&&mOpen(id)?id:loopMon(mp)};
 /* 首领不在寻常斩妖之列：本地妖兽斩满 BOSSN 只才会现身 */
 const BOSSN=30;const mapKills=mp=>mp.mons.reduce((a,id)=>a+(S.kills[id]||0),0);/* 首领每次现身都要先在本地斩妖 BOSSN 只；斩了首领计数清零 */
 const mpK=mp=>MAPS.indexOf(mp);
 const bossC=mp=>{S.bossC=S.bossC||{};const k=mpK(mp);if(S.bossC[k]==null)S.bossC[k]=Math.min(BOSSN,mapKills(mp));return S.bossC[k]};
 const bossOk=mp=>bossC(mp)>=BOSSN;
-function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;bossC(mp);S.bossC[mpK(mp)]=0;const nm=loopMon(mp);S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（先去斩${MONM[nm].n}）`,'warn');force=true}
-function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.act.id=mp.boss;S.bossLoop=null;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
+function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;bossC(mp);S.bossC[mpK(mp)]=0;const nm=backMon(mp);S.bossFrom=null;S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（接着斩${MONM[nm].n}）`,'warn');force=true}
+function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.bossFrom=farmMon(mp);S.act.id=mp.boss;S.bossLoop=null;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
 /* 自动退怪的记录（M05）：正在打的是退回后的那只才算数，自己点开打就清掉 */
 const fbkNow=()=>{const f=S.fbk;return f&&S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===f.to&&MONM[f.f]?f:null};
 function fbkTip(f){const from=MONM[f.f].n;return f.w==='丹'?`${ITEMS[f.it]?ITEMS[f.it].n:'疗伤丹'}用尽（保留数之外），从${from}退回来打${MONM[f.to].n}`:`连败${from}三次，退回来打${MONM[f.to].n}`}
 function fight(id){S.fbk=null;S.bossLoop=null;/* 自己点了某只就一直打它，不再被首领轮换带走 */if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(mp&&!mOpen(id)){log(mLockTxt(id),'warn');return}if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
-S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
+S.bossFrom=mp&&mp.boss===id?farmMon(mp):null;S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 /* 令符用完：退出秘境，回到进来之前做的事 */
-function dgLeave(d){const b=S.dgBack;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id)}else start(b.id)}force=true}
+function dgLeave(d){const b=S.dgBack,bf=S.bossFrom;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id);if(MONM[b.id]&&MONM[b.id].boss)S.bossFrom=bf}else start(b.id)}force=true}
 function enterDg(id){gcnt('dg');if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}S.loot={g:0,n:0,it:{}};const d=DGS.find(x=>x.id===id);if(!d)return;
 if(S.dgRun&&S.dgRun.id===id){stop();return}
 if(S.bt<d.req){log(`需${REALMS[d.req].n}境界`,'warn');return}
@@ -1825,7 +1829,7 @@ const goalName=g=>g.f?(MONM[g.id]?MONM[g.id].n:''):(ALLACT[g.id]?actName(ALLACT[
 function goalAlive(g){if(!g)return false;if(g.f)return !!(S.act&&S.act.sk==='combat'&&!S.dgRun&&(S.act.id===g.id||(g.bm>=0&&mapOfMon(S.act.id)===g.bm)));return !!(S.act&&S.act.id===g.id)}
 const qSlots=()=>S.queue.length+(S.goal&&goalAlive(S.goal)?1:0);
 function fightWhy(id){const i=mapOfMon(id),m=MONM[id];if(!m||i<0)return '这个对手不能排进队列';if(selfMarch())return '宗主亲征中';if(S.bt<MAPS[i].req)return `需${REALMS[MAPS[i].req].n}境界`;if(!mOpen(id))return mLockTxt(id);return ''}
-function fightStart(id){const i=mapOfMon(id),mp=MAPS[i],m=MONM[id];let tid=id;if(m.boss&&!bossOk(mp))tid=loopMon(mp);
+function fightStart(id){const i=mapOfMon(id),mp=MAPS[i],m=MONM[id];let tid=id;if(m.boss&&!bossOk(mp))tid=farmMon(mp)||loopMon(mp);/* 本来就在这里刷，接着刷那只攒首领 */
  if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))fight(tid);
  if(!(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===tid))return false;if(tid!==id)S.bossLoop=mpK(mp);return true}
 function qRemember(){if(!S.goal&&!S.queue.length&&S.act&&!S.dgRun&&!(S.act.sk==='combat'&&MONM[S.act.id]&&(MONM[S.act.id].yw||MONM[S.act.id].cc||MONM[S.act.id].ccb)))S.qBack=S.act.sk==='combat'?{f:1,id:S.act.id}:{id:S.act.id}}
