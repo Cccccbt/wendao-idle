@@ -79,7 +79,8 @@ const speed=[];for(let s=0;s<DONE;s++){const c=unit(s);for(const k of PRAC){cons
  for(const i of S2)if(ITEMS[i]&&!ok.has(i)&&(ITEMS[i].old||!SRC[i])&&!ALL.some(x=>outOf(x.a)===i))bad('代码里要花的东西没有来源',`${f} 要 ${nm(i)}`)}}
 /* 9. 炼体、炼法最高档和段末关隘的器材要用本段妖丹（C 2026-12-24 选的「最高档加关隘器材」） */
 for(const k of ['ti','fa'])for(let s=0;s<DONE;s++)for(const [t,a,q] of [['最高档',ACT[k].find(a=>a.role==='top'&&seg(a.lv)===s),k==='ti'?2:1],['段末关隘',ACT[k].find(a=>a.role==='gate'&&a.lv===LVCAP[s]),3]]){
- const i=a&&Object.keys(a.in)[0],m=i&&ALL.find(x=>outOf(x.a)===i&&!x.a.cc);if(!m||m.a.in['yd'+(s+1)]!==q)bad('器材没用本段妖丹',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]} ${t}：${i?nm(i):'没有'}，应为 ${q} 颗`)}
+ const i=a&&Object.keys(a.in)[0],m=i&&ALL.find(x=>outOf(x.a)===i&&!x.a.cc);if(!m||m.a.in['yd'+(s+1)]!==q)bad('器材没用本段妖丹',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]} ${t}：${i?nm(i):'没有'}，应为 ${q} 颗`);
+ else{const v=Object.entries(m.a.in).reduce((n,[x,c])=>n+ITEMS[x].v*c,0);if(ITEMS[i].v>v)bad('器材卖价高过材料',`${nm(i)} ${ITEMS[i].v}，材料 ${v}`)}}
 if(process.argv.includes('-v'))speed.forEach(([s,k,R])=>console.log(REALMS[s].n,SK[k].n,Object.entries(R).map(([r,v])=>r+' '+v.toFixed(2)).join('  ')));
 const n=Object.values(err).reduce((a,b)=>a+b.length,0);for(const t in err){console.log(`✗ ${t}（${err[t].length}）`);err[t].forEach(m=>console.log('   '+m))}
 if(n){console.log(`连通性检查不过：${n} 处`);process.exit(1)}console.log(`连通性检查通过：${TIER[0][0]}～${TIER[DONE-1][4]} 级，${ALL.filter(x=>x.s<DONE).length} 条动作与配方`);
