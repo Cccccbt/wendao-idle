@@ -12,7 +12,9 @@ const hunt=await pg.evaluate(()=>MAPS[0].mons.map(id=>{const m=MONM[id];S.bank={
  const n=(S.kills[id]||0)-k0;return {n:m.n,k:n,per:S.gold/n,lo:m.gold[0],hi:m.gold[1],h:S.gold*3600/t,all:(S.gold+Object.keys(S.bank).filter(i=>i!=='huichun'&&i!=='yd1'&&!noTrade(i)).reduce((a,i)=>a+ITEMS[i].v*S.bank[i],0))*3600/t}}));
 ck('八只妖兽掉的灵石落在写明的范围，平均数对得上',hunt.every(x=>x.k>50&&Math.abs(x.per/((x.lo+x.hi)/2)-1)<.2),hunt);
 const cap=hunt.reduce((a,x)=>a+x.all,0)/hunt.length;console.log('     斩妖八只平均每小时：只算灵石',Math.round(hunt.reduce((a,x)=>a+x.h,0)/hunt.length),'，连掉落（不含妖丹）',Math.round(cap));
-ck('炼气越往后的妖兽灵石不超过筑基第一只',await pg.evaluate(()=>MAPS[0].mons.every(i=>MONM[i].gold[0]+MONM[i].gold[1]<=MONM[MAPS[1].mons[0]].gold[0]+MONM[MAPS[1].mons[0]].gold[1])));
+/* v0.151.0：地点越往后越难，后面的妖兽每只给得多但打得慢，所以按每小时比：刚筑基、穿一阶旧装，回头打炼气不比打筑基第一处的同类妖兽赚 */
+const back=await pg.evaluate(()=>{const x0={...S.xp};S.bt=1;recalc();const r=[...MAPS[0].mons,...MAPS[1].zs[0].mons].map(id=>{S.bank={huichun:1e6};S.food='huichun';stop();S.goal=null;S.queue=[];S.retreat=0;S.zo={0:3,1:3};S.gold=0;S.hp=maxHp();fight(id);let t=0;for(;t<1200&&S.act;t+=.25){tick(.25);FX.length=0}return [MONM[id].n,Math.round(S.gold*3600/t)]});stop();S.bt=0;Object.assign(S.xp,x0);recalc();return r});
+ck('刚筑基回头打炼气，每小时灵石不超过筑基第一处（轻松比碧鳞蟒，苦战比灰鬃山猪）',back.slice(0,8).every((x,i)=>x[1]<=back[8+i%2][1]),back);console.log('     ',back.map(x=>x.join(' ')).join('、'));
 const P=await pg.evaluate(()=>{stop();return ACT.alch.filter(a=>a.out&&a.in&&!a.pu&&!a.cc&&a.lv<=20).map(a=>{for(const k in SK)S.xp[k]=XPT[Math.min(20,a.lv+5)-1];recalc();let T=0,V=0,D=0;
  for(const i in a.in){const v=ITEMS[i].v*a.in[i],t=Math.min(...['herb','wood','mine'].flatMap(k=>ACT[k]).filter(x=>x.out&&x.out[i]&&x.lv<=a.lv).map(x=>dur(x)/x.out[i]));V+=v;if(isFinite(t))T+=t*a.in[i];else D+=v}
  const E=effA(a),id=Object.keys(a.out)[0],v=ITEMS[id].v;return {id,n:ITEMS[id].n,v,mat:V,sell:sellP(id),buy:mkPrice(id),h:T?(v*E.succ-D)/(T+E.d)*3600:0}})});

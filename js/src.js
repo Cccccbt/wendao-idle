@@ -44,7 +44,7 @@ red:()=>sPct('减伤',[...sLv('ti',.003,'每级 0.30%'),...sRows('red'),...sAff(
 /* 命中（v0.146.0）：hit:fa|wu:妖兽:克制的系；foehit:妖兽 */
 hit:s=>{const [k,id,el]=s.split(':'),m=MONM[id],fa=k==='fa',a=hitAcc(fa),p=hitCh(m,fa,el);return {n:`${fa?'法术':'武技'}打中${m.n}`,v:pct(p),bn:'准头',tot:1,base:[{n:'本底',v:fa?20:10},...(fa?[...sLv('fa',2,'每级 2'),...sLv('shen',1,'每级 1')]:[...sLv('cult',1,'每级 1'),...sLv('ti',1,'每级 1'),...sR('兵器攻击',wAtk()*1.5,'每点 1.50')]),...sRealm(S.bt*10)],real:a,note:`准头和${m.n}的防御 ${fmt(m.def)} 比高低，越高越准。${el?`${el}克${m.el}，命中另加 10%。`:''}${p>=.95?'最高 95%，已到顶。':''}${(x=>x.length?x.join('、')+'必中。':'')([gateOk('yushou')&&'灵兽',S.bt>2&&'战傀',gateOk('fu')&&'符箓'].filter(Boolean))}`}},
 foehit:id=>{const m=MONM[id],r=dodgeR();return {n:`${m.n}打中你`,v:pct(monCh(m)),bn:'身法点数',tot:1,base:SX.eva().base,mul:r<1?[{n:'闪避',v:r,s:r<=.4?'最多削六成，已到顶':'再乘在它的命中率上'}]:[],muln:'闪避',real:evaPt(),calc:evaPt(),note:`身法点数和${m.n}的攻击 ${fmt(m.atk)} 比高低，越高越难被打中。${S.beasts.some(b=>b.role==='fight')?'灵兽替你挡时也按这个算。':''}`}},
-def:()=>sPt('防御',sGear('def'),{real:aDef(),note:'挨打时抵掉一部分伤害，也让妖兽更难打中你。'}),
+def:()=>sPt('防御',sGear('def'),{real:aDef(),note:`挨打时按比例减伤：对${REALMS[Math.min(4,S.bt)].n}的妖兽，现在减 ${pct(1-defR(Math.min(4,S.bt)))}。防御越高减得越多，但减不到零；也让妖兽更难打中你。`}),
 eva:()=>sPt('身法点数',[{n:'本底',v:10},...sLv('cult',1,'每级 1'),...sR('防御',aDef()*1.5,'每点 1.50'),...sRealm(S.bt*10),...sRows('eva',sn1)],{real:evaPt(),note:'和妖兽的攻击比高低，点数越高越难被打中。'}),
 dodge:()=>sPct('闪避',[...sRows('dodge'),...sGear('dodge')],{real:(B.dodge||0)+gSum('dodge'),note:'直接削妖兽的命中率，最多削六成；身法点数另算。'}),
 crit:()=>sPct('暴击',[...sRows('crit'),...sAff('crit'),...sGear('crit')],{real:(B.crit||0)+aff('crit')+gSum('crit'),note:'招式自带的暴击另加。'}),
