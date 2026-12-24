@@ -17,7 +17,7 @@ const P=await pg.evaluate(()=>{stop();return ACT.alch.filter(a=>a.out&&a.in&&!a.
  for(const i in a.in){const v=ITEMS[i].v*a.in[i],t=Math.min(...['herb','wood','mine'].flatMap(k=>ACT[k]).filter(x=>x.out&&x.out[i]&&x.lv<=a.lv).map(x=>dur(x)/x.out[i]));V+=v;if(isFinite(t))T+=t*a.in[i];else D+=v}
  const E=effA(a),id=Object.keys(a.out)[0],v=ITEMS[id].v;return {id,n:ITEMS[id].n,v,mat:V,sell:sellP(id),buy:mkPrice(id),h:T?(v*E.succ-D)/(T+E.d)*3600:0}})});
 ck('炼气丹共 16 种，卖价都不低于材料价 1.5 倍',P.length===16&&P.every(x=>x.v>=1.5*x.mat),P.filter(x=>x.v<1.5*x.mat));
-/* 安神香、筑基丹是以前就有的定价，略高出这条线（约 1.25 万），这次没动 */const OLD=['anxiang','zhuji'];
+/* 口径（设计线程 2026-12-24 定）：灵石加卖掉妖丹以外的掉落，同段妖兽平均。豁免名单只许减不许加：安神香、筑基丹是以前就有的定价，略高出这条线（约 1.25 万），这次没动 */const OLD=['anxiang','zhuji'];
 ck('连采带炼卖丹每小时不高于斩妖所得',P.filter(x=>!OLD.includes(x.id)).every(x=>x.h<=cap),P.filter(x=>x.h>cap));
 console.log('     卖丹每小时',P.map(x=>x.n+' '+Math.round(x.h)).join('、'));
 ck('坊市实卖价等于定价，买价是 2.5 倍',P.every(x=>x.sell===x.v&&x.buy===Math.ceil(x.v*2.5)),P);
