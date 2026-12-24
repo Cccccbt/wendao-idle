@@ -5,8 +5,8 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const ROOT=process.env.REACH_ROOT||path.join(__dirname,'..'),DONE=+(process.env.REACH_DONE||5);
 const ctx={console,localStorage:{getItem(){},setItem(){}},document:{},navigator:{}};ctx.window=ctx;vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,SHOP,QYC,REALMS,KTIME:typeof KTIME=="undefined"?null:KTIME};',ctx);
-const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,KTIME}=ctx.D,MON=ctx.D.MON;
+vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,SHOP,QYC,REALMS,YCAI,KTIME:typeof KTIME=="undefined"?null:KTIME};',ctx);
+const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,YCAI,KTIME}=ctx.D,MON=ctx.D.MON;
 const TIER=[[1,5,10,15,20],[21,25,30,35,40],[41,45,50,55,60],[61,65,70,75,80],[81,85,90,95,99]];
 /* 五把古剑合铸、人王剑、五件至宝工具按规矩 14 不动，不参加材料与用处数的检查 */
 const KEEP=new Set('fw0 fw1 fw2 fw3 fw4 fw5 zb0 zb1 zb2 zb3 zb4'.split(' '));
@@ -60,6 +60,10 @@ for(let s=0;s<DONE;s++){const U={};for(const x of ALL)if(x.s===s&&!KEEP.has(x.a.
 for(let s=0;s<DONE;s++){const mp=MAPS[s],z=mp.zs||[];if(z.length!==4||mp.mons.length!==8||!mp.boss||z.some(p=>p.mons.length!==2))bad('地点妖兽数不对',`${mp.n}：${z.length} 处 ${mp.mons.length} 只`);
  const el=new Set(),uq=new Set();mp.mons.forEach(id=>{const m=MON.find(x=>x.id===id);el.add(m.el);if(!m.uq)bad('没有独有掉落',m.n);else if(uq.has(m.uq[0]))bad('独有掉落重复',m.n+' '+nm(m.uq[0]));else uq.add(m.uq[0]);
   if(!(m.drops||[]).some(d=>d[0]==='yd'+(s+1)))bad('没有本段妖丹',m.n)});if(el.size<5)bad('五行不齐',`${mp.n}：${[...el].join('')}`)}
+/* 基础妖材（皮、血、骨、魂）不许绑死在一种妖兽上，且每样都有配方用；防具和饰物不吃单只妖兽的独有掉落（妖宝和铭刻类除外） */
+for(let s=0;s<DONE;s++){const own=new Set(MAPS[s].mons.map(id=>MON.find(x=>x.id===id).uq[0]));
+ for(const i of YCAI[s]){if(!i)continue;const by=MAPS[s].mons.filter(id=>MON.find(x=>x.id===id).drops.some(d=>d[0]===i)).length;if(by<2)bad('基础妖材绑死在个别妖兽上',`${nm(i)}：${by} 种掉`);if(!ALL.some(x=>x.s===s&&(x.a.in||{})[i]))bad('掉了没用',nm(i))}
+ for(const x of ALL)if(x.s===s&&x.a.gear&&/^(f|fg)\d+$/.test(x.a.id)&&(GEAR[x.a.gear].tier||0)===s+1)for(const i in x.a.in||{})if(own.has(i)&&GEAR[x.a.gear].slot!=='weapon')bad('防具饰物绑死在一种妖兽上',`${where(x)} 要 ${nm(i)}`)}
 /* 奇缘每段至少一条，要的东西不超出本段 */
 for(let s=0;s<DONE;s++)if(!QYC.some(q=>seg(q.lv)===s))bad('没有奇缘',`${TIER[s][0]}～${TIER[s][4]}`);
 QYC.forEach(q=>{const s=seg(q.lv);if(s<DONE)q.steps.forEach(st=>{for(const i in st.cost||{}){const g=SRC[i];if(!g||!g.some(o=>o.s<=s))bad('奇缘要的东西拿不到',`${q.n} 要 ${nm(i)}`)}})});
