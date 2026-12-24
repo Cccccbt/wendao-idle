@@ -1,0 +1,25 @@
+/* 回归：v0.146.0 命中：公式数值不变、界面显示的就是实战的命中率；闪开与挨打只算一次，战意对得上
+   用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/hit.test.js */
+const {chromium,devices}=require('playwright');
+const URL=process.env.URL||'http://localhost:8765/index.html';
+(async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
+for(const [nm,o] of [['1600',{viewport:{width:1600,height:1000}}],['390',devices['iPhone 13']]]){
+ const pg=await (await br.newContext({...o,defaultBrowserType:undefined})).newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(1000);
+ await pg.evaluate(()=>{NOSAVE=true;modal=()=>{};$('#modal').hidden=true;S.root=['土'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=3;for(const k in SK)S.xp[k]=xpT(k)[79];S.gear=[];for(const s in S.eq)S.eq[s]=null;
+  const pk=f=>SPL.find(x=>!x.gone&&x.dmg&&f(x)).id;S.spells=[pk(x=>x.k==='fa'&&x.el==='土'),pk(x=>x.k==='fa'&&x.el==='火'),pk(x=>x.k==='wu')];S.spells.forEach(i=>{if(!S.spl.includes(i))S.spl.push(i)});recalc();S.hp=maxHp();S.mp=maxMp()});
+ if(nm==='1600'){
+  /* 公式照旧：独立再写一遍，逐只妖兽对 */
+  const f=await pg.evaluate(()=>{const o=[],c=(v,a,b)=>Math.max(a,Math.min(b,v)),q=(a,b)=>Math.abs(a-b)<1e-9;for(const w of [0,1]){B.eva=w*40;B.dodge=w*.9;C.dodgeT=0;for(const m of MON){const fa=L('fa')*2+L('shen')+S.bt*10+20,wu=L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10,ev=L('cult')+aDef()*1.5+S.bt*10+B.eva+10;
+   if(!q(hitCh(m,true,'土'),c(fa/(fa+m.def*.7)+(m.el==='水'?.1:0),.15,.95))||!q(hitCh(m,false,''),c(wu/(wu+m.def*.7),.15,.95))||!q(monCh(m),c((m.atk+10)/(m.atk+10+ev*.8),.1,.95)*Math.max(.4,1-gSum('dodge')-B.dodge)))o.push(m.id)}}recalc();return o});ck('命中公式没变',!f.length,f);
+  /* 战意与挨没挨打一一对应；实测命中率等于显示值 */
+  const z=await pg.evaluate(()=>{const G=gains;gains={};S.beasts=[];S.fuD=null;S.food=null;S.act={sk:'combat',id:'bingpo'};const m=MONM.bingpo,N=20000;let err=0,h=0;resetC();C.mon=m;C.mhp=1e12;C.bm={};C.yw=null;for(let i=0;i<N;i++){C.zy=0;C.sh=0;C.taken=0;S.hp=maxHp();monHit(m,1);const hit=C.taken>0;if(hit)h++;if(C.zy!==(hit?8:12))err++}
+   gains=G;C.mon=null;return {err,r:h/N,p:monCh(m)}});ck('闪开 12、挨打 8，次次对得上',z.err===0,z);ck('妖兽实测命中率等于显示值',Math.abs(z.r-z.p)<.015,z)}
+ /* 界面 */
+ await pg.evaluate(()=>{combat=()=>{};S.view='combat';S.cmap=3;S.act={sk:'combat',id:'bingpo'};C.mon=MONM.bingpo;C.mhp=9999;C.bm={t:0,ar:0,sh:0,cast:null,ph:1};force=dirty=true});await pg.waitForTimeout(500);
+ const u=await pg.evaluate(()=>{const m=MONM.bingpo,r=[...document.querySelectorAll('#view .hitr')].map(e=>({t:e.innerText.replace(/\s+/g,''),tip:tipOf(e.dataset.tipk),w:e.querySelector('.bar i').style.width,ov:e.scrollWidth>e.clientWidth+1}));return {r,want:[hitCh(m,true,''),hitCh(m,true,'土'),hitCh(m,false,''),monCh(m)].map(pct),ov:document.documentElement.scrollWidth>innerWidth}});
+ ck(nm+' 四条命中率，数字与结算一致',u.r.length===4+(0)&&u.want.every(w=>u.r.some(x=>x.t.endsWith(w)))&&!u.ov&&!u.r.some(x=>x.ov),u);
+ ck(nm+' 每条都有来源说明',u.r.every(x=>/本底/.test(x.tip)&&!/NaN|undefined|null/.test(x.tip))&&/土克水/.test(u.r.map(x=>x.tip).join()),u);
+ /* 没开打时也按摆着的那只显示 */
+ await pg.evaluate(()=>{S.act=null;C.mon=null;force=dirty=true});await pg.waitForTimeout(300);ck(nm+' 没开打也显示',await pg.locator('#view .hitr').count()>=2);
+ ck(nm+' 无报错',!errs.length,errs)}
+await br.close();console.log(bad?`${bad} 项没过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

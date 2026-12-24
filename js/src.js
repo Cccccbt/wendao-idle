@@ -41,8 +41,11 @@ wu:()=>sPct('武技威力',[...sLv('ti',.03,'每级 3%'),...sRows('melee'),...sG
 dmg:()=>sPct('全伤害',sRows('dmg'),{real:B.dmg||0,note:`法术、武技${S.bt>0?'、灵兽、符箓':''}${S.bt>2?'、战傀':''}都吃。`}),
 tf:()=>sPct('体法合一',sR('炼体与炼法取低者',tfHe(),`炼体 ${L('ti')} · 炼法 ${L('fa')}，每十级 ${sp1(WUK.tfh)}`),{real:tfHe()}),
 red:()=>sPct('减伤',[...sLv('ti',.003,'每级 0.30%'),...sRows('red'),...sAff('redp')],{cap:.65,real:redT()}),
+/* 命中（v0.146.0）：hit:fa|wu:妖兽:克制的系；foehit:妖兽 */
+hit:s=>{const [k,id,el]=s.split(':'),m=MONM[id],fa=k==='fa',a=hitAcc(fa),p=hitCh(m,fa,el);return {n:`${fa?'法术':'武技'}打中${m.n}`,v:pct(p),bn:'准头',tot:1,base:[{n:'本底',v:fa?20:10},...(fa?[...sLv('fa',2,'每级 2'),...sLv('shen',1,'每级 1')]:[...sLv('cult',1,'每级 1'),...sLv('ti',1,'每级 1'),...sR('兵器攻击',wAtk()*1.5,'每点 1.50')]),...sRealm(S.bt*10)],real:a,note:`准头和${m.n}的防御 ${fmt(m.def)} 比高低，越高越准。${el?`${el}克${m.el}，命中另加 10%。`:''}${p>=.95?'最高 95%，已到顶。':''}${(x=>x.length?x.join('、')+'必中。':'')([gateOk('yushou')&&'灵兽',S.bt>2&&'战傀',gateOk('fu')&&'符箓'].filter(Boolean))}`}},
+foehit:id=>{const m=MONM[id],r=dodgeR();return {n:`${m.n}打中你`,v:pct(monCh(m)),bn:'身法点数',tot:1,base:SX.eva().base,mul:r<1?[{n:'闪避',v:r,s:r<=.4?'最多削六成，已到顶':'再乘在它的命中率上'}]:[],muln:'闪避',real:evaPt(),calc:evaPt(),note:`身法点数和${m.n}的攻击 ${fmt(m.atk)} 比高低，越高越难被打中。${S.beasts.some(b=>b.role==='fight')?'灵兽替你挡时也按这个算。':''}`}},
 def:()=>sPt('防御',sGear('def'),{real:aDef(),note:'挨打时抵掉一部分伤害，也让妖兽更难打中你。'}),
-eva:()=>sPt('身法点数',[{n:'本底',v:10},...sLv('cult',1,'每级 1'),...sR('防御',aDef()*1.5,'每点 1.50'),...sRealm(S.bt*10),...sRows('eva',sn1)],{real:L('cult')+aDef()*1.5+S.bt*10+(B.eva||0)+10,note:'和妖兽的攻击比高低，点数越高越难被打中。'}),
+eva:()=>sPt('身法点数',[{n:'本底',v:10},...sLv('cult',1,'每级 1'),...sR('防御',aDef()*1.5,'每点 1.50'),...sRealm(S.bt*10),...sRows('eva',sn1)],{real:evaPt(),note:'和妖兽的攻击比高低，点数越高越难被打中。'}),
 dodge:()=>sPct('闪避',[...sRows('dodge'),...sGear('dodge')],{real:(B.dodge||0)+gSum('dodge'),note:'直接削妖兽的命中率，最多削六成；身法点数另算。'}),
 crit:()=>sPct('暴击',[...sRows('crit'),...sAff('crit'),...sGear('crit')],{real:(B.crit||0)+aff('crit')+gSum('crit'),note:'招式自带的暴击另加。'}),
 critDmg:()=>({n:'暴击伤害',v:'×'+(1.8+(B.critDmg||0)).toFixed(2),base:[{n:'本底',v:1.8},...sRows('critDmg')],pctBase:1,real:1.8+(B.critDmg||0)}),
@@ -96,7 +99,7 @@ function stSec(t,rows,f,right,max=12){if(!rows.length)return '';let L=rows;if(ro
  const mx=L.length>1?Math.max(...L.map(r=>Math.abs(r.v))):0;return `<div class="tts srh"><span>${t}</span>${right?`<b>${right}</b>`:''}</div>${L.map(r=>stRow(r,f,mx)).join('')}`}
 function stHtml(o){const pb=o.pctBase?v=>sp1(v).replace('+',''):v=>sn1(v)+(o.unit||'');let h=tpH(o.n,`<b class="srv">${o.v}</b>`);
  if(o.rows)h+=`<div class="tts srh"><span>${o.bn}</span></div>${o.rows.map(r=>`<div class="srr"><span>${r.n}</span><span>${r.h}</span></div>`).join('')}`;
- if(o.base)h+=stSec(o.bn||(o.add||o.mul?'底数':'来源'),o.base,pb,o.base.length>1&&(o.add||o.mul)?pb(sSum(o.base)):'');
+ if(o.base)h+=stSec(o.bn||(o.add||o.mul?'底数':'来源'),o.base,pb,o.base.length>1&&(o.add||o.mul||o.tot)?pb(sSum(o.base)):'');
  if(o.add&&o.add.length)h+=stSec(o.sumOnly?'来源':'加成',o.add,sp1,!o.sumOnly&&o.add.length>1?sp1(sSum(o.add)):'');
  if(o.mul&&o.mul.length)h+=`<div class="tts srh"><span>${o.muln||'再乘'}</span></div>${o.mul.map(r=>stRow(r,sx1,0,'mu')).join('')}`;
  if(o.det&&o.det[1].length)h+=stSec(o.det[0],o.det[1],sp1);
@@ -119,6 +122,7 @@ wu:'<path d="M2 2l9 9M14 2L5 11" stroke="#d8e4e8" stroke-width="1.9" stroke-line
 dmg:'<path d="M8 1l4 4.5H9.7V10H6.3V5.5H4z" fill="#ff7a5a"/><path d="M3.5 12h9M5 14.5h6" stroke="#ff7a5a" stroke-width="1.5" stroke-linecap="round"/>',
 tf:'<circle cx="8" cy="8" r="6.4" fill="#e8f0ee"/><path d="M8 1.6a6.4 6.4 0 0 1 0 12.8 3.2 3.2 0 0 1 0-6.4 3.2 3.2 0 0 0 0-6.4z" fill="#2f6b5a"/><circle cx="8" cy="4.8" r="1.1" fill="#2f6b5a"/><circle cx="8" cy="11.2" r="1.1" fill="#e8f0ee"/>',
 red:'<path d="M2 4h12M2 8h12M2 12h12" stroke="#8fb0a8" stroke-width="3"/><path d="M6 2.5v3M10.5 6.5v3M6 10.5v3" stroke="#22302e" stroke-width="1.1"/>',
+hit:'<circle cx="8" cy="8" r="5.6" fill="none" stroke="#f2b632" stroke-width="1.5"/><path d="M8 .8v4M8 11.2v4M.8 8h4M11.2 8h4" stroke="#f2b632" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="#ff7a5a"/>',
 eva:'<path d="M4 2h4.5v6l4.5 2.2c.8.4 1 1 1 2.3H4z" fill="#7fd0b8"/><path d="M4 14h10" stroke="#cfeee4" stroke-width="1.3" stroke-linecap="round"/>',
 dodge:'<path d="M1.5 5.5h8a2 2 0 1 0-2-2M1.5 8.5h11a2 2 0 1 1-2 2M1.5 11.5h5.5a1.6 1.6 0 1 1-1.6 1.6" stroke="#9fe0f0" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
 crit:'<path d="M8 .8l1.7 3.9 3.9-1.7-1.6 3.9L15.5 8l-3.5 1.4 1.6 3.7-3.9-1.6L8 15.2l-1.6-3.7-3.9 1.6 1.6-3.7L.5 8l3.6-1.1L2.5 3l3.9 1.7z" fill="#ffc94a"/><path d="M8 5v3.8M8 10.3v.9" stroke="#7a3a10" stroke-width="1.7" stroke-linecap="round"/>',
