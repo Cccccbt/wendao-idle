@@ -9,20 +9,20 @@ const EFFU={cult:'修为'};
 const effChong=k=>k!=='cult'&&L(k)<((S.meta.bestLv||{})[k]||0)?1+.1*((S.meta.perks||{}).chongxiu||0):1;
 /* 每次实得经验（按成功率取期望）：和 complete() → gainXp() 一致 */
 function effXpEach(a,w){const k=a.sk,W=w?.5:1,mul=xpMul(k)*effChong(k);
- const base=axp(a)*W*(1+dfE(a).xp)*mul;if(k!=='alch'||!a.out)return base;const s=1-burnP(a);return s*base+(1-s)*1*mul}
+ const base=axp(a)*W*mul;if(k!=='alch'||!a.out)return base;const s=1-burnP(a);return s*base+(1-s)*1*mul}
 function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Math.max(.01,spd),nH=3600/d;
  const succ=k==='alch'&&a.out?1-burnP(a):1,xpE=effXpEach(a,w);
- const sv=a.in?Math.min(.5,dfE(a).save+(B['sv_'+k]||0)):0,inp={},out={};
+ const sv=a.in?Math.min(.5,B['sv_'+k]||0):0,inp={},out={};
  for(const i in a.in||{})inp[i]=a.in[i]*(1-sv);
- const dbl=a.zbao?1:1+Math.min(1,B['dbl_'+k]||0),more=k==='alch'?dfE(a).more:0;
- for(const o in a.out||{})out[o]=(a.out[o]*dbl+more)*succ;
+ const dbl=a.zbao?1:1+Math.min(1,B['dbl_'+k]||0);
+ for(const o in a.out||{})out[o]=a.out[o]*dbl*succ;
  if(k==='alch'&&a.out&&ITEMS.yaozha)out.yaozha=(out.yaozha||0)+.25*succ;
  if(a.seed)out[a.seed]=(out[a.seed]||0)+.03;
  if(k==='mine'){out.zhusha=(out.zhusha||0)+.06;out.lingjing=(out.lingjing||0)+.012*(1+a.lv*.18)*(1+(B.lingjing||0))}
  let left=Infinity;for(const i in a.in||{})left=Math.min(left,Math.floor((S.bank[i]||0)/a.in[i]));
  const xp=S.xp[k]||0,lv=L(k),cap=k==='cult'?cultCap():(lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1),nx=k==='cult'?Math.min(XPC[lv]||Infinity,cap):(lv<lvCap(k)?XPT[lv]:cap);
  const toNx=Math.max(0,nx-xp),toCap=Math.max(0,cap-xp),per=Math.max(1e-9,xpE);
- const M=mastP(a.id),ml=M.lv,xg=xpMul(k)*effChong(k)*axp(a)*(1+dfE(a).xp)*(w?.5:1)*(k==='alch'&&a.out?1-burnP(a):1),over=toCap>0?0:mOver(a,xg),mG=mGain(a),mNext=M.need-M.cur;
+ const M=mastP(a.id),ml=M.lv,xg=xpMul(k)*effChong(k)*axp(a)*(w?.5:1)*(k==='alch'&&a.out?1-burnP(a):1),over=toCap>0?0:mOver(a,xg),mG=mGain(a),mNext=M.need-M.cur;
  const fee=w&&!['avatar','yy','dz'].includes(w.kind)?w.tier:0;
  return {a,w,d,nH,succ,xpE,xpH:xpE*nH,unit:k==='cult'?'修为':'经验',mE:mG+over,mO:over,mH:nH*(mG+over),mNext,ml,out,inp,left,leftT:left*d,
   toNx:{n:Math.ceil(toNx/per),t:Math.ceil(toNx/per)*d,lv:lv+1},toCap:{n:Math.ceil(toCap/per),t:Math.ceil(toCap/per)*d,cap:k==='cult'?null:lvCap(k)},atCap:toCap<=0,feeH:fee*nH}}
