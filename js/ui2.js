@@ -154,17 +154,23 @@ const zl=mp.zs||[{n:mp.n,mons:mp.mons}],bossB=monBtn(MONM[mp.boss],lock||!ok||!m
 return `${fqPanel()}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
 ${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
-${cs==='fight'?`<div class="c3">${meCol()}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
+${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
 /* 斩妖时自动用的三样：疗伤丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
 function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS[id],q=I?S.bank[id]||0:0;
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
 return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张',I=>`护盾 ${fmt(I.pw||0)}`)}</div></div>`}
-function meCol(){
+/* 命中条：你手上的招式按法术、武技分开，克制它的单列一条；悬停看由什么组成 */
+const hitRow=(n,p,k)=>`<div class="hitr" data-tipk="st:${k}">${asi('hit')}<span>${n}</span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
+function hitRows(m){if(!m||!MONM[m.id])return '';const b=BSM[curBsId()],R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};put(b.ty==='fa',b.el);
+S.spells.slice(0,spellSlots()).forEach(id=>{const x=SPLM[id];if(x&&!x.gone&&S.spl.includes(id))put(x.k!=='wu',x.el)});
+return `<div class="hits">${Object.keys(R).sort().map(k=>{const [fa,el]=R[k];return hitRow((fa?'法术':'武技')+'命中'+(el?elDot(el):''),hitCh(m,fa,el),`hit:${fa?'fa':'wu'}:${m.id}:${el}`)}).join('')}</div>`}
+function meCol(m){
 return `<div class="fig me"><h3 data-tipk="fxs:p">你</h3><p class="tool">${realmName()} · ${stv('power','战力 '+power())}</p>
 <div class="row"><span>${asi('hp')}气血</span><span id="phpt" class="stv" data-tipk="st:hp">${Math.ceil(S.hp)} / ${maxHp()}</span></div><div data-tipk="fxs:p">${bar(S.hp/maxHp()*100,'php','hp')}</div>
 <div class="row"><span>${asi('mp')}灵力</span><span id="pmpt" class="stv" data-tipk="st:mp">${Math.floor(S.mp)} / ${maxMp()}</span></div>${bar(S.mp/maxMp()*100,'pmp','mp')}
 <div class="row"><span>${asi('zy')}战意</span><span id="pzyt" class="stv" data-tipk="st:zy">${Math.floor(C.zy||0)} / ${zyMax()}</span></div>${bar((C.zy||0)/zyMax()*100,'pzy','zy')}
 <div class="row"><span id="pbsn">${(BSM[C.bsCur]||BSM[curBsId()]).n}</span><span id="pbst"></span></div>${bar(0,'pt','tm')}
+${hitRows(m)}
 <div class="pst" id="pst"></div>
 <div class="kv"><span>每秒输出</span><b id="dpsNow">${dpsLine(C.fd||{},C.ft)}</b></div>
 ${autoUse()}</div>`}
@@ -176,6 +182,7 @@ const row=(k,n,v)=>`<div class="fst"${tipA(n)}>${k==='weak'?msi('weak'):msi(k)}<
 return `<div class="fig foe${live?'':' wait'}"><div class="top"${live?' data-tipk="fxs:m"':''}><span class="spr">${sprite(x)}</span><div><h3>${x.n}</h3><p class="tool">${elDot(x.el)}属${clsTag(x)}${S.act&&x.id===S.act.id?fbkChip():''}${live?'':`<em class="fwt">${inC?'逼近中':'未开战'}</em>`}</p></div></div>
 <div${live?' data-tipk="fxs:m"':''}><div class="row"><span>${asi('hp')}气血</span><span id="mhpt">${live?'':`${fmt(x.hp)} / ${fmt(x.hp)}`}</span></div>${bar(live?C.mhp/x.hp*100:100,'mhp','hp')}</div>
 <div class="row"><span>${asi('spd')}出手</span><span id="mivt">间隔 ${n2(x.spd||2.5)} 秒</span></div>${bar(0,'mt','tm')}
+${MONM[x.id]?`<div class="hits">${hitRow('打中你',monCh(x),'foehit:'+x.id)}</div>`:''}
 <div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
 ${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
@@ -189,7 +196,7 @@ function dropsRow(mp){const ids=[...mp.mons,mp.boss],seen=new Set(),chips=[];ids
  return `<div class="cfg dr"><b>${mp.n}掉落一览</b><div class="lootl">${chips.join('')||'<span class="tool">暂无</span>'}</div></div>`}
 VIEWS.combat=vCombat;
 /* 秘境、妖王、宗门战、斗法都用同一套三栏 */
-function combatPanel(m,cm){return `<div class="c3">${meCol()}${foeCol(m,cm,true)}${lootCol(cm)}</div>${skillBar()}`}
+function combatPanel(m,cm){return `<div class="c3">${meCol(cm||m)}${foeCol(m,cm,true)}${lootCol(cm)}</div>${skillBar()}`}
 function lootBox(){return ''}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mapk]');if(!b)return;S.cmap=+b.dataset.mapk;cTab='mon';force=dirty=true});
 
@@ -404,7 +411,7 @@ const bkRows=b=>bkList(b).map(x=>tpR(`${x.ic} ${x.n}`,x.t[0])).join('');
 TIPS.bkw=a=>{const [u,k]=a.split(':'),b=S.beasts.find(x=>x.u===+u),x=b&&bkList(b).find(y=>y.k===k);return x?tpH(`${x.ic} ${x.n}`,`${bName(b)} · 出战时生效`)+x.t[1].map(r=>tpR(...r)).join('')+tpP([x.t[2],x.old?'以前选形态得来的，一直保留。':''].filter(Boolean).join(''),'hint'):''};
 /* 五阶样子一览：悬停阶位或进化按钮时看，还没到过的阶位显示剪影 */
 TIPS.bst=u=>{const b=S.beasts.find(x=>x.u===+u);if(!b)return '';const top=b.tier>=4,f=S.meta.codex.forms;
-return tpH(MONM[b.sp].n,`${BTIER[b.tier][0]} · ${b.lv}/${bLvCap(b)} 级`)+`<div class="bs5">${BTIER.map(([n,c],i)=>`<span class="${i===b.tier?'on':''}${i>b.tier&&!f[b.sp+':'+i]?' dim':''}" style="--c:${c}">${bSprite(b.sp,i)}<i>${n}</i></span>`).join('')}</div>`+tpR('攻击、气血',`×${(1+b.tier*.6).toFixed(2)}${top?'':` → ×${(1.6+b.tier*.6).toFixed(2)}`}`)+(top?'':tpR('等级上限',`${bLvCap(b)} → ${bLvCap(b)+10}`)+tpR(`${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)} 兽丹`,`${evoNeed(b)}（有 ${fmt(S.bank.shoudan||0)}）`,has('shoudan',evoNeed(b))?'':'bad')+tpR('需要等级',`${bLvCap(b)}`,b.lv>=bLvCap(b)?'':'bad'))+bkRows(b)+tpP(bevOf(b.sp).s)+(b.old?tpP('以前选过形态，那时得的特技一直保留。','hint'):'')};
+return tpH(MONM[b.sp].n,`${BTIER[b.tier][0]} · ${b.lv}/${bLvCap(b)} 级`)+`<div class="bs5">${BTIER.map(([n,c],i)=>`<span class="${i===b.tier?'on':''}${i>b.tier&&!f[b.sp+':'+i]?' dim':''}" style="--c:${c}">${bSprite(b.sp,i)}<i>${n}</i></span>`).join('')}</div>`+tpR('攻击、气血',`×${(1+b.tier*.6).toFixed(2)}${top?'':` → ×${(1.6+b.tier*.6).toFixed(2)}`}`)+(top?'':tpR('等级上限',`${bLvCap(b)} → ${bLvCap(b)+10}`)+tpR(`${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)} 兽丹`,`${evoNeed(b)}（有 ${fmt(S.bank.shoudan||0)}）`,has('shoudan',evoNeed(b))?'':'bad')+tpR('需要等级',`${bLvCap(b)}`,b.lv>=bLvCap(b)?'':'bad'))+bkRows(b)+(mtOpen()&&mtCan(b)?tpR('当坐骑 · 秘境换怪',`1.20 → ${(1.2/(1+mtFx(b))).toFixed(2)} 秒`)+tpR('当坐骑 · 带队办差',`10 → ${n2(misT(mtFx(b))/60)} 分钟`):'')+tpP(bevOf(b.sp).s)+(b.old?tpP('以前选过形态，那时得的特技一直保留。','hint'):'')};
 TIPS.pup=u=>{const p=S.pups.find(x=>x.u===+u);if(!p)return '';const cur=p.job&&ALLACT[p.job];
  let h=tpH(pupName(p),p.kind==='war'?'战傀':pupFree(p)?'':`${PUPN[p.tier]||''}`);
  if(p.kind==='war'){const hit=pupHit(p);

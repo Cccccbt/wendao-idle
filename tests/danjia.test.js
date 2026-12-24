@@ -5,9 +5,10 @@
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};const errs=[];
-const open=async()=>{const pg=await br.newPage();pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);
- await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;let a=7;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.orders=[]});return pg};
-const R=await Promise.all([0,1,2,3,4].map(async s=>(await open()).evaluate(s=>{S.bt=s;mk().ev=0;for(const k in SK)S.xp[k]=XPT[LVCAP[s]-3];
+const open=async(sd=1)=>{const pg=await br.newPage();pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);
+ await pg.evaluate(sd=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;let a=sd*7919;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.orders=[]},sd);return pg};
+/* 单次十五分钟有百分之几的运气起伏，每段换四个随机种子各打一遍取平均 */
+const one=async(s,sd)=>{const pg=await open(sd),x=await pg.evaluate(s=>{S.bt=s;mk().ev=0;for(const k in SK)S.xp[k]=XPT[LVCAP[s]-3];
  for(const sl of SLOTS){const b=Object.keys(GEAR).find(x=>GEAR[x].slot===sl&&GEAR[x].tier===s+1&&!GEAR[x].yb&&!GEAR[x].arch&&!GEAR[x].nr);if(b){const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}}recalc();
  const food=['huichun','huichun','huiyuan','dahuan','taiyidan'][s];let cap=0;
  for(const id of MAPS[s].mons){S.bank={[food]:1e6};S.food=food;stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[s]:3};S.gold=0;mk().sell={};S.hp=maxHp();fight(id);let t=0;for(;t<900&&S.act;t+=.25){tick(.25);FX.length=0}
@@ -17,7 +18,8 @@ const R=await Promise.all([0,1,2,3,4].map(async s=>(await open()).evaluate(s=>{S
   const c=ACT.alch.find(x=>x.out&&x.out[i]);if(c&&dep<2){let T=dur(c),D=0;for(const j in c.in){const [a,b]=cost(j,lv,dep+1);T+=a*c.in[j];D+=b*c.in[j]}const e=effA(c);return [T/e.succ,D/e.succ]}return [0,ITEMS[i].v]};
  const pills=ACT.alch.filter(a=>a.out&&a.in&&LVCAP.findIndex(c=>a.lv<=c)===s).map(a=>{for(const k in SK)S.xp[k]=XPT[Math.min(LVCAP[s],a.lv+5)-1];recalc();let T=0,D=0,V=0;for(const i in a.in){const [t,d]=cost(i,a.lv,0);T+=t*a.in[i];D+=d*a.in[i];V+=ITEMS[i].v*a.in[i]}
   const E=effA(a),id=Object.keys(a.out)[0];return {id,n:ITEMS[id].n,v:ITEMS[id].v,mat:V,pu:!!(a.pu||a.cc),h:Math.round((ITEMS[id].v*E.succ-D)/(T+E.d)*3600)}});
- return {r:REALMS[s].n,cap:Math.round(cap),pills}},s)));
+ return {r:REALMS[s].n,cap:Math.round(cap),pills}},s);await pg.close();return x};
+const R=[];for(let s=0;s<5;s++){const l=await Promise.all([1,2,3,4].map(sd=>one(s,sd)));R.push({...l[0],cap:Math.round(l.reduce((a,x)=>a+x.cap,0)/l.length)})}
 R.forEach((x,s)=>{const o=x.pills.filter(p=>p.h>x.cap),m=x.pills.reduce((a,p)=>p.h>a.h?p:a);ck(`${x.r} ${x.pills.length} 种丹：每小时都不高于斩妖所得`,x.pills.length>9&&!o.length,o);console.log(`     斩妖 ${x.cap}，最高的丹 ${m.n} ${m.h}`);
  if(s<2){const l=x.pills.filter(p=>!p.pu&&p.id!=='wudao'&&p.v<1.5*p.mat);/* 悟道茶自己喝，不当商品 */ck(`${x.r}常用丹卖价不低于材料价 1.5 倍`,!l.length,l)}});
 const pg=await open();const b=await pg.evaluate(()=>{mk().ev=0;return ['zhuji','jinyuan','ningying','huashen','huiyuan'].map(i=>[mkPrice(i,3),sellP(i)])});
