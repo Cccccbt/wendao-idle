@@ -38,7 +38,7 @@ const run=bt=>p.evaluate(bt=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cle
  for(const v of nav){S.view=v;const nm=((NAV.find(e=>e[0]===v)||[])[1])||SK[v].n;
   if(v==='gen'){for(const t of ['root','gu','ti']){GWT=t;page('根骨灵根·'+t);if(t!=='ti'){for(const x of (t==='root'?ELS.map(e=>'r'+e):MENS.map(m=>'g'+m))){GWO=x;page('根骨灵根·'+t+'·展开')}GWO=''}}continue}
   if(v==='combat'){for(let i=0;i<=S.bt;i++){S.cmap=i;cSec='fight';page('斩妖·'+MAPS[i].n)}for(const [t,n] of CFGT){cSec='cfg';S.cfgTab=t;page('斩妖·招式配置·'+n)}cSec='fight';continue}
-  if(v==='shop'){for(const t of ['shop','lim','tre','ord','auto','auc','sell','buy','ev']){S.mkTab=t;page('坊市·'+t)}continue}
+  if(v==='shop'){for(const t of ['shop','lim','tre','ord','auto','auc','sell','buy','ev']){S.mkTab=t;page('坊市·'+t)}/* 行情是随机来的，逐条都摆一遍 */S.mkTab='shop';const e0=mk().ev;MKEV.forEach((e,i)=>{mk().ev=i;page('坊市·行情·'+e.n)});mk().ev=e0;continue}
   if(v==='sect'){for(const t of ['main','cc']){S.sectPg=t;page('宗门·'+t)}S.sectPg='main';const s=S.sect;S.sect={...s,id:null,rank:0};page('宗门·拜山');S.sect=s;continue}
   page(nm)}
  for(const v of ['ach','codex','opt','ledger']){S.view=v;page((NAV.find(e=>e[0]===v)||[])[1])}
