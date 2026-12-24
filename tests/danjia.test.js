@@ -15,9 +15,9 @@ const one=async(s,sd)=>{const pg=await open(sd),x=await pg.evaluate(s=>{S.bt=s;m
   cap+=(S.gold+Object.keys(S.bank).filter(i=>i!==food&&!/^yd\d$/.test(i)&&!noTrade(i)).reduce((a,i)=>a+ITEMS[i].v*S.bank[i],0))*3600/t/MAPS[s].mons.length}stop();
  /* 一份材料要采多久；采不到的（妖兽掉落、灵田）按卖价扣；材料本身是丹的往下拆 */
  const cost=(i,lv,dep)=>{const t=Math.min(...['herb','wood','mine'].flatMap(k=>ACT[k]).filter(x=>x.out&&x.out[i]&&x.lv<=lv).map(x=>dur(x)/x.out[i]));if(isFinite(t))return [t,0];
-  const c=ACT.alch.find(x=>x.out&&x.out[i]);if(c&&dep<2){let T=dur(c),D=0;for(const j in c.in){const [a,b]=cost(j,lv,dep+1);T+=a*c.in[j];D+=b*c.in[j]}const e=effA(c);return [T/e.succ,D/e.succ]}return [0,ITEMS[i].v]};
- const pills=ACT.alch.filter(a=>a.out&&a.in&&LVCAP.findIndex(c=>a.lv<=c)===s).map(a=>{for(const k in SK)S.xp[k]=XPT[Math.min(LVCAP[s],a.lv+5)-1];recalc();let T=0,D=0,V=0;for(const i in a.in){const [t,d]=cost(i,a.lv,0);T+=t*a.in[i];D+=d*a.in[i];V+=ITEMS[i].v*a.in[i]}
-  const E=effA(a),id=Object.keys(a.out)[0];return {id,n:ITEMS[id].n,v:ITEMS[id].v,mat:V,pu:!!(a.pu||a.cc),h:Math.round((ITEMS[id].v*E.succ-D)/(T+E.d)*3600)}});
+  const c=ACT.alch.find(x=>x.out&&x.out[i]);if(c&&dep<2){let T=dur(c),D=0;for(const j in c.in){const [a,b]=cost(j,lv,dep+1);T+=a*c.in[j];D+=b*c.in[j]}const e=effA(c);return [T/e.out[i],D/e.out[i]]}return [0,ITEMS[i].v]};
+ /* 神识的炼丹双倍（每级加关隘）算进收入 */const pills=ACT.alch.filter(a=>a.out&&a.in&&LVCAP.findIndex(c=>a.lv<=c)===s).map(a=>{for(const k in SK)S.xp[k]=XPT[Math.min(LVCAP[s],a.lv+5)-1];S.stg={shen:STG.shen.filter(g=>g.lv<=L('shen')).length};recalc();let T=0,D=0,V=0;for(const i in a.in){const [t,d]=cost(i,a.lv,0);T+=t*a.in[i];D+=d*a.in[i];V+=ITEMS[i].v*a.in[i]}
+  const E=effA(a),id=Object.keys(a.out)[0];return {id,n:ITEMS[id].n,v:ITEMS[id].v,mat:V,pu:!!(a.pu||a.cc),h:Math.round((ITEMS[id].v*E.out[id]-D)/(T+E.d)*3600)}});
  return {r:REALMS[s].n,cap:Math.round(cap),pills}},s);await pg.close();return x};
 const R=[];for(let s=0;s<5;s++){const l=await Promise.all([1,2,3,4].map(sd=>one(s,sd)));R.push({...l[0],cap:Math.round(l.reduce((a,x)=>a+x.cap,0)/l.length)})}
 R.forEach((x,s)=>{const o=x.pills.filter(p=>p.h>x.cap),m=x.pills.reduce((a,p)=>p.h>a.h?p:a);ck(`${x.r} ${x.pills.length} 种丹：每小时都不高于斩妖所得`,x.pills.length>9&&!o.length,o);console.log(`     斩妖 ${x.cap}，最高的丹 ${m.n} ${m.h}`);
