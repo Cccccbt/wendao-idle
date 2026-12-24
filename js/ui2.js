@@ -158,7 +158,7 @@ ${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(
 /* 斩妖时自动用的三样：疗伤丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
 function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS[id],q=I?S.bank[id]||0:0;
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
-return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张',I=>`护盾 ${fmt(I.pw||0)}`)}</div></div>`}
+return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张，每下替你挡一半伤害',I=>`护盾 ${fmt(I.pw||0)}`)}</div></div>`}
 /* 命中条：你手上的招式按法术、武技分开，克制它的单列一条；悬停看由什么组成 */
 const hitRow=(n,p,k)=>`<div class="hitr" data-tipk="st:${k}">${asi('hit')}<span>${n}</span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
 function hitRows(m){if(!m||!MONM[m.id])return '';const b=BSM[curBsId()],R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};put(b.ty==='fa',b.el);

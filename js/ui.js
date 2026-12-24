@@ -403,7 +403,7 @@ ${lit?Array.from({length:6},(_,i)=>`<circle class="dfsm" cx="${-20+i*8}" cy="-46
 /* 一条进度分五层的玩法共用一个面板：进度条、五层名字、每层加成 */
 function lvPanel(id,n,p,T,N,F,u,tip,art=''){const why=sWhy(id,n),l=lvBy(T,p),nx=T[l],p0=l?T[l-1]:0;
 return `<div class="rlm cmp">${art}${why?`<p class="tool"><span class="tno">${why}</span></p>`:vInfo(tip)}<div class="row"><h3>${N[l]}</h3><span>${l<5?`${u} ${fmt(Math.floor(p))}/${fmt(nx)}`:'已至圆满'}</span></div>${bar(l>=5?100:clamp((p-p0)/(nx-p0),0,1)*100)}<div class="steps">${N.slice(1).map((n,i)=>`<span class="${i<l?'d':i===l?'c':''}" title="${fxText(F[i])}">${n}</span>`).join('')}</div><ul class="tl tool">${F.map((b,i)=>`<li class="${i<l?'':'dim'}">${i<l?'✓ ':''}${N[i+1]}（${fmt(T[i])}）：${fxText(b)}</li>`).join('')}</ul></div>`}
-const dhPanel=()=>lvPanel('dd','丹鼎谷',S.dhz||0,DHT,DHN,DHB,'丹火','每炼成一炉得 1 点丹火，炸炉也得 2 点（代劳减半），不分丹方。丹火养身，每层气血更厚，效果累加。离开丹鼎谷后进度保留，加成要回来才生效。',dfArt());
+const dhPanel=()=>lvPanel('dd','丹鼎谷',S.dhz||0,DHT,DHN,DHB,'丹火','每炼成一炉得 1 点丹火，炸炉也得 2 点（代劳减半），不分丹方。丹火养身，每层气血更厚、出手更重，效果累加。离开丹鼎谷后进度保留，加成要回来才生效。',dfArt());
 const xhPanel=()=>lvPanel('xh','血河宗',S.xhz||0,XHT,XHN,XHB,'掌势','斩妖时用过掌法，每斩一只得 1 点掌势。掌势越深掌法越重，效果累加。离开血河宗后进度保留，加成要回来才生效。');
 function sWhy(id,n){if(ccP(id))return '';return !inSect()||S.sect.id!==id?`${n}门人方可修行`:S.sect.rank<1?'内门弟子起方可修行':''}
 function qlPanel(){const why=sWhy('ql','青岚宗'),mn=Math.min(...Object.keys(QLF).map(qlLv));

@@ -51,6 +51,7 @@ if(S.zyStrat==='full'&&C.zyBurst)add({k:'burst',i:'zy',n:'连放',keep:'战意�
 if(C.zy>=zyMax())add({k:'zy',n:'战意满',keep:'放出一招武技为止',from:'打中与挨打攒出',rows:[['满战意放的武技','伤害 +'+pct(WUK.zyFull)],['附带状态','多叠两层']]});
 if(armed())add({k:'jy',n:'剑意',v:Math.min(20,Math.floor(C.jy||0))+'/20',bar:[Math.min(20,C.jy||0),20],keep:'攒着不散，满了自动斩出',from:'持剑打中妖兽',d:'满 20 自动斩出剑意斩'});
 if(C.sh>0){const s=fxSrc('p','sh'),rf=C.tuLast&&wk('tuRf');add({k:'sh',n:'护盾',v:n(C.sh),bar:[C.sh,Math.max(C.sh,s.d||0,mx*wk('shMax'))],keep:'挡完为止',rows:[['还能挡',n(C.sh)],['合气血上限',pct(C.sh/mx)],...(rf?[['挡下时反震',n(C.tuLast*wk('tuRf'))]]:[])]})}
+if(C.fsh>0)add({k:'fsh',i:'sh',n:'护身符',v:n(C.fsh),bar:[C.fsh,Math.max(C.fsh,C.fshM||0)],keep:'挡完为止，还有就再用一张',from:C.fshN,rows:[['每下替你挡',pct(FUDK)],['还能挡',n(C.fsh)]]});
 if(C.dodgeT>0)add({k:'step',n:'身法',left:C.dodgeT,rows:[['妖兽打中你的几率','只剩 35%']]});
 if(C.pburn>0)add({k:'pburn',i:'burn',n:'灼身',v:C.pburn+'秒',left:C.pburn,dur:3,bad:1,from:m.n,rows:[['每秒烧掉你',n(m.atk*.4*(1-redT()))]]});
 if(C.pfz>0){const k=m.kw||{};add({k:'pfz',i:k.freeze?'frozen':'stun',n:k.freeze?'被冰封':'被震魂',left:C.pfz,dur:1,bad:1,from:m.n,rows:[['战法和招式','停住']],d:'灵兽和战傀照常出手'})}
