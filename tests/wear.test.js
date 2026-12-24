@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x).slice(0,1200))};
 const src=fs.readFileSync(path.join(__dirname,'../js/stage.js'),'utf8');
-ck('没有场景单独画光胳膊',(src.match(/stroke="#f1c9a5"/g)||[]).length===1,src.match(/.{50}stroke="#f1c9a5".{20}/g));/* 唯一一处是举鼎托底的手掌 */
+ck('没有场景单独画光胳膊',!/stroke="#f1c9a5"/.test(src),src.match(/.{50}stroke="#f1c9a5".{20}/g));
 const p=await(await b.newContext({viewport:{width:1600,height:1000}})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(600);
 const r=await p.evaluate(()=>{NOSAVE=true;S.meta.hg={i:99,off:true,done:true};SGS().off=true;$('#modal').hidden=true;S.bt=2;for(const k in SK)S.xp[k]=XPT[50];for(const k in ITEMS)S.bank[k]=9999;S.gold=1e7;recalc();
  const out={same:[],nan:[],n:0};const fig=()=>[hero('arm',false,true)+weaponArm(look()),hero(false,false,true),SITTER('#2f8f7a')];S.gear=[];S.eq={};const base=fig();
@@ -30,4 +30,9 @@ for(const [v,id] of ids){const q=await p.evaluate(async([v,id])=>{S.act=null;S.v
  while(performance.now()-t0<(id?1100:200)){await new Promise(requestAnimationFrame);const h=document.querySelector('#rh');if(v==='combat'&&id&&k++===3){HM.mo='chop';HM.at=performance.now();HM.dur=700;HM.h=.5}
   if(h){W.add(h.getAttribute('transform'));if(!/rotate\(72\)/.test(h.parentNode.getAttribute('transform')))bad.push(h.parentNode.getAttribute('transform'));if(!h.previousElementSibling||h.previousElementSibling.tagName!=='path')bad.push('没袖子')}else if(id||v==='combat')bad.push('没有手')}
  return{bad:[...new Set(bad)],mv:W.size}},[v,id]);ck(`${v}${id?' '+id:' 待机'}：手臂垂着、有袖子${id?'，手里的东西会动':''}`,!q.bad.length&&(!id||v==='herb'/* 灵盘在掌上自转，不靠手腕 */||q.mv>3),q)}
+/* 举重物：掌心贴着重物底边，动起来也不脱手；手臂在头两侧不挡脸；法衣自带的垂袖收掉 */
+for(const id of ['t1','tb1','tb2','tb6']){const q=await p.evaluate(async id=>{for(const k in SK)S.xp[k]=XPT[50];recalc();S.act=null;S.view='ti';start(id);force=true;render(true);stageSync();const bad=[];if(!S.act||S.act.id!==id)return['没做起来'];
+ for(let i=0;i<25;i++){await new Promise(requestAnimationFrame);const k=document.querySelector('#hero').getScreenCTM().a,rk=document.querySelector('#rock').getBoundingClientRect(),hd=[...document.querySelectorAll('#hero circle[fill="#f1c9a5"]')].find(c=>+c.getAttribute('r')===11).getBoundingClientRect(),h=[...document.querySelectorAll('.lift ellipse')].map(e=>e.getBoundingClientRect());
+  if(h.length!==2)bad.push('手数 '+h.length);for(const r of h){const g=(r.top-rk.bottom)/k;if(g>.5||g<-4)bad.push('手离重物 '+g.toFixed(1));if(r.left<rk.left-2*k||r.right>rk.right+2*k)bad.push('手在重物外');if(r.right>hd.left&&r.left<hd.right)bad.push('手挡脸')}
+  if(!document.querySelector('#hero #armcl path').getAttribute('d').includes('H11V'))bad.push('垂袖没收')}return[...new Set(bad)]},id);ck('举重物 '+id+'：双手托住，不挡脸，没有多余的袖子',!q.length,q)}
 ck('无报错',!er.length,er);await b.close();console.log(bad?'有失败':'全部通过');process.exit(bad?1:0)})();
