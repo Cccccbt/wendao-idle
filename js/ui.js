@@ -4,7 +4,7 @@ let sel=null,mOk=null,mCancel=null;
 function modal(html,ok,okL='确定',noL='取消',onNo){$('#mbody').innerHTML=html;mOk=ok||null;mCancel=onNo||null;const own=/class="(acts|sll2|eql)/.test(html),flow=/data-(palm|bodytest|bodyroll|rebody|reroll)=/.test(html);$('#mbtn').innerHTML=ok?`<button class="btn" data-x="mno">${noL}</button><button class="btn pri" data-x="mok">${okL}</button>`:own?'':'<button class="btn pri" data-x="mclose">好</button>';$('#mx').hidden=!!ok||!own||flow;$('#modal').hidden=false}
 const bar=(p,id,cls='')=>`<span class="bar ${cls}"><i ${id?`id="${id}"`:''} style="width:${clamp(p,0,100)}%"></i></span>`;
 const itn=(id,n)=>`${icon(ITEMS[id].ic,ITEMS[id].c)} ${ITEMS[id].n}${n?' ×'+fmt(n):''}`;
-const NAV=[['#','修行'],['cult'],['ti'],['fa'],['shen'],['#','历练'],['combat','斩妖','cross'],['dg','秘境','portal'],['yw','妖王','horn'],['#','采集'],['herb'],['wood'],['mine'],['farm'],['#','百艺'],['alch'],['forge'],['fu'],['zhen'],['kui'],['yushou'],['#','宗门'],['sect','宗门','flag'],['dong','洞府','house'],['#','道途'],['gf','功法','book'],['zs','招式','sword'],['dao','道果','fruit'],['life','轮回','wheel'],['#','行囊'],['bank','储物袋','bag'],['gear','法宝囊','gear'],['shop','坊市','coin'],
+const NAV=[['#','修行'],['cult'],['ti'],['fa'],['shen'],['gen','根骨灵根','root'],['#','历练'],['combat','斩妖','cross'],['dg','秘境','portal'],['yw','妖王','horn'],['#','采集'],['herb'],['wood'],['mine'],['farm'],['#','百艺'],['alch'],['forge'],['fu'],['zhen'],['kui'],['yushou'],['#','宗门'],['sect','宗门','flag'],['dong','洞府','house'],['#','道途'],['gf','功法','book'],['zs','招式','sword'],['dao','道果','fruit'],['life','轮回','wheel'],['#','行囊'],['bank','储物袋','bag'],['gear','法宝囊','gear'],['shop','坊市','coin'],
 ['!','工具'],['ledger','账簿','hetu'],['ach','成就','seal'],['codex','见闻录','codex'],['opt','玉简','slip'],...(TESTMODE?[['test','测试','gear']]:[])];
 
 /* ---------- 技艺页 ---------- */
@@ -65,6 +65,7 @@ if(L(k)<60)return '';const n=S.st.acts[k]||0;return `<p class="zbl dim">${icon('
 function skillHead(k){const lv=L(k),T=xpT(k),xp=S.xp[k],cur=T[lv-1]||0,nx=T[lv],p=lv>=99?100:(xp-cur)/(nx-cur)*100;
 const ex=[];if(TOOLN[k])ex.push(`工具：${TOOLN[k][S.tools[k]]}（+${S.tools[k]*10}%）`);
 const xm=xpMul(k);if(xm!==1)ex.push(stv('xp:'+k,`经验 ×${xm.toFixed(2)}`));if(B['spd_'+k]||B.spd_all)ex.push(stv('spd:'+k,`速度 +${pct((B['spd_'+k]||0)+(B.spd_all||0))}`));if(B['dbl_'+k])ex.push(stv('dbl:'+k,`双倍 ${pct(B['dbl_'+k])}`));
+if(gwJump(k))ex.push(gwJump(k));
 const pp=poolPct(k);
 return `<div class="sh"><span class="big">${icon(SK[k].ic,SK[k].c)}</span><div><h2>${SK[k].n}</h2><p>等级 ${lv} / ${lvCap(k)} · ${n2(xp)} ${k==='cult'?'修为':'经验'}${atCap(k)?(S.bt<4?` · 已达${REALMS[S.bt].n}上限，突破${REALMS[S.bt+1].n}后可至 ${k==='cult'?REALMS[S.bt+1].cap:LVCAP[S.bt+1]}`:' · 已满级')+' · 多出的经验转成熟稔':lv>=lvCap(k)?(()=>{const cx=k==='cult'?cultCap():XPT[lvCap(k)]-1,rem=Math.max(0,cx-xp),ca=S.act&&ALLACT[S.act.id]&&ALLACT[S.act.id].sk===k?ALLACT[S.act.id]:null;return ` · 距${k==='cult'?'大圆满':'本境上限'}还差 ${n2(rem)}${ca?`，约 ${tFmt(rem/Math.max(1,xpGain(ca))*dur(ca))}`:''}`})():lv<99?` / 下一级 ${fmt(nx)}`:''}</p><span class="lvb" data-tipk="lvl:${k}">${atCap(k)?(lv>=99?'':bar(100,'','pool')):bar(p)}</span>
 <p style="margin-top:4px">灵感 ${pct(pp)}<span class="tool">${(()=>{const T=[[.1,'经验 +5%'],[.25,'速度 +5%'],[.5,'双倍 +5%'],[.95,'经验与速度再提升']].find(t=>pp<t[0]);return T?` · 下一档 ${pct(T[0])}：${T[1]}`:' · 已满'})()}</span></p>${bar(pp*100,'','pool')}${zbLine(k)}</div></div>${ex.length?`<p class="tool">${ex.join(' · ')}</p>`:''}`}
@@ -91,8 +92,8 @@ cult:()=>{const cs=checks(),ok=cs.filter(c=>c.ok).length,all=cs.length&&ok===cs.
 return `<div class="rlm cmp"><div class="row"><h3${S.ni?` data-tip="逆命：${S.ni}。${S.ni==='身无长物'?'灵石归零，不带前世遗泽与传承':'五灵根，根骨只通一门'}；渡过化神圆满劫时道心与成就各发一次"`:''}>${realmName()}${S.ni?' <small class="tj">逆命</small>':''}</h3>${S.daohao?`<span class="dhn">「${esc(S.daohao)}」</span>`:''}<span>${stv('rm','伤害 ×'+rm().toFixed(2))} · ${stv('hp','气血 '+maxHp())} · ${stv('mp','灵力 '+maxMp())} · ${stv('power','战力 '+power())} · ${stv('life','寿元 '+fmt(lifespan()))}</span></div>
 <div class="row"><div class="steps">${REALMS.map((r,i)=>`<span class="${i<S.bt?'d':i===S.bt?'c':''}">${r.n}</span>`).join('')}</div>
 ${!cs.length?'<span>圆满劫已渡，可去轮回页轮回转世</span>':all?`<button class="btn gold sm" data-bt="pre">渡${TRIB[S.bt].n}${S.bt<4?' · '+REALMS[S.bt+1].n:''} ›</button>`:`<span class="tool">修为圆满后可渡${TRIB[S.bt].n}</span>`}</div>
-${gradeRow()}<div class="row">${(S.tested&1)||S.bt>0||S.time>=3600?`<button class="rootb" data-rootinfo="1">灵根 ${rootHtml()} ${rootName()} ›</button>`:''}</div></div>`},
-ti:()=>stgHead('ti')+growGuHtml(),
+${gradeRow()}</div>`},
+ti:()=>stgHead('ti'),
 fa:()=>stgHead('fa'),
 shen:()=>stgHead('shen'),
 zhen:()=>zhenPanel(),kui:()=>S.bt<3?`<div class="rlm cmp"><div><h3>尚未解锁</h3><p>元婴境界后方可修习傀儡术。材料是灵木、锭和妖丹，第一具劳作傀用 ${gIn('k1')}。</p></div></div>`:'',
@@ -840,7 +841,7 @@ const GUIDE=[
 ['ti','打熬肉身',`去「炼器」做几只${gI('tongshadai')}，到「炼体」点「${gA('tb1')}」（每只要${gIn('fb1')}），比「${gA('t1')}」快得多。炼体涨气血和减伤，渡劫全靠它。`,()=>[L('ti'),4],'级'],
 ['zs','看看招式','招式越用越熟，九层圆满会进阶。打开「招式」页看看。',()=>[S.view==='zs'?1:0,1],''],
 ['cult','排个挂机队列',`给「${gA('x2')}」点右上角 ⏱，设次数后加入队列；再给「${gA('x1')}」也排一项。`,()=>[Math.min(2,S.queue.length+(S.goal?1:0)),2],'项']];
-const GFREE=['opt','bank','gear','shop','ach','codex','ledger','test'];
+const GFREE=['gen','opt','bank','gear','shop','ach','codex','ledger','test'];
 const HG=()=>S.meta.hg||(S.meta.hg={i:99,off:true,done:true});
 function gOn(){const g=S.meta.hg;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<1&&!TESTMODE&&S.root.length)}
 function gAllow(k){if(!gOn()||GFREE.includes(k))return true;return GUIDE.slice(0,S.meta.hg.i+1).some(st=>st[0]===k)}
@@ -949,7 +950,7 @@ if(!S.law||d.lawinfo==='change'){modal(`<h3>${S.law?'改换大道':'参悟大道
 const l=LAWM[S.law];modal(`<h3 class="lawh">${lawIcon(l.id,52)}${l.n}</h3><ul class="chk">${l.nodes.map((n,i)=>`<li class="${i<lawPts()?'ok':''}"><i>${i<lawPts()?'✓':''}</i>第 ${i+1} 层（${LAWSTEP[i][0]}）：${n.d}</li>`).join('')}</ul><p class="tool">${lawLocked()?'道心已定，不能再改。':'元婴之前还可以改道。'}</p>${lawLocked()?'':'<div class="acts"><button class="btn" data-lawinfo="change">改换大道</button></div>'}`);return}
 else if(d.law){if(LAWM[d.law]&&(!S.law||!lawLocked())){const old=S.law;S.law=d.law;recalc();log(old?`你转修${LAWM[d.law].n}。`:`你悟得${LAWM[d.law].n}雏形。`,'good')}$('#modal').hidden=true}
 else if(d.palm){rootTest(($('#dhIn')?.value||'').trim());return}else if(d.nigo){rootTest(PENDT,{ok:1});return}else if(d.nono){rootTest(PENDT,{plain:1});return}else if(d.reroll){if(canRe('rr'))rootModal(true);return}else if(d.bodytest){bodyModal();return}else if(d.bodyroll){bodyTest(($('#dhIn')?.value||'').trim());return}else if(d.rebody){if(canRe('rb'))bodyModal();return}else if(d.retest){if(d.retest==='root')rootModal(true);else bodyModal();return}else if(d.mclose){$('#modal').hidden=true}
-else if(d.rootinfo){growRootModal();return}
+else if(d.rootinfo){gwOpen('root')}
 else if(d.body2!==undefined){S.body2=d.body2||null;recalc();$('#modal').hidden=true;log(S.body2?`开始运转后天体质「${TIZHIM[S.body2].n}」`:'停下了后天体质','');force=true}
 else if(d.xiling){const e=d.xiling;if(has('xilingguo')&&S.root.length>1){add('xilingguo',-1);S.root=S.root.filter(x=>x!==e);if(S.mut)delete S.mut[e];if(S.rootP)delete S.rootP[e];recalc();log(`${e}灵根已去，如今是${rootName()}。`,'good')}$('#modal').hidden=true}else if(d.stab)S.sectTab=d.stab;else if(d.ttab)S.townTab=d.ttab;
 else if(d.terr&&RIVALS.find(x=>x.id===d.terr)){warModal(d.terr);return}else if(d.terr){const t=S.meta.town,R=REGIONS.find(x=>x.id===d.terr),V=RIVALS.find(x=>x.id===d.terr),o=R||V,got=R?t.regions[o.id]:t.rivals[o.id];modal(`<h3>${o.n}</h3><p>${R?{lingmai:'灵脉：灵脉品阶 +1',city:'城池：每次结算库银 +15，多招弟子',nest:'巢穴：每次结算产妖骨、妖兽肉'}[R.t]:'吞并后收编弟子（最多到居所上限，其余遣散换库银）、声望 +20、灵脉 +1'}</p><p>需宗门战力 ${o.pow}（当前 ${fmt(townPower(t))}）</p><div class="acts"><button class="btn pri" ${R?`data-claim="${o.id}"`:`data-annex="${o.id}"`} ${got?'disabled':''}>${got?(R?'已占领':'已吞并'):(R?(t.disc<5?'弟子不足 5 名':'派遣占领'):'宗门战')}</button></div>`);return}
@@ -1018,11 +1019,6 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function rootDesc(){const rows=isHundun()?`<div class="rline"><span class="el hd">${rootHtml(true).replace(/^<span class="el hd"[^>]*>|<\/span>$/g,'')}</span><span>所有技艺</span><b>+${pct(RB[1])}</b></div>`:S.root.map(e=>{const m=(S.mut||{})[e];return `<div class="rline"><span class="el ${m?'mu':''}" style="background:${m?MUT[e].c:ELC[e]}">${m?MUT[e].n:e}</span><span>${ELEMSK[e].map(k=>SK[k].n).join('、')}</span><b>+${pct(rootB(ELEMSK[e][0]))}</b></div>`}).join('');
 const extra=[`同系法术伤害 +${pct(RTB)}`];if(isHundun())extra.push('渡劫雷威 -10%');if(isHundun())extra.push('五行伤害全部 +30%');
 return `<div class="rres">${rootHtml(true)}<b>${rootName()}</b></div><div class="rlines">${rows}</div><p class="tool rx">${extra.join(' · ')}</p>${Object.keys(S.mut||{}).map(e=>`<p class="rmut"><b style="color:${MUT[e].c}">${MUT[e].n}灵根</b>${mutOld(e)?'<i class="oldtag" title="异变灵根已取消，老存档保留原效果，下一世不再带">旧</i>':''}${mutD(e)}</p>`).join('')}`}
-function houHtml(){const own=S.bodies||[];const ids=Object.keys(HOUTZ).filter(id=>id!==S.body);
-const aff=ELS.map(e=>{const k=(S.st.elKills||{})[e]||0,t=elAffT(e),nx=ELAFF[t];return `<span class="zchip" style="--c:${ELC[e]}" title="${nx?`下一档：该系斩妖 ${nx}`:'已满'}"><span class="el" style="background:${ELC[e]};width:18px;height:18px;font-size:11px">${e}</span>+${t*4}%<small> ${fmt(k)}${nx?'/'+fmt(nx):''}</small></span>`}).join('');
-return `<h5 class="mh">后天体质 · 运转一种</h5><p class="tool">没有先天体质也能靠积累炼成。炼成后永久保留，可随时换着运转；先天体质另算，一直生效。</p><div class="hzl">${ids.map(id=>{const t=TIZHIM[id],has=own.includes(id),on=S.body2===id;const p=houP(id);
-return `<button class="hz ${on?'on':''} ${has?'':'lk'}" ${has?`data-body2="${on?'':id}"`:'disabled'}><span><b style="color:${t.c}">${t.n}</b>${on?' <i>运转中</i>':''}<small>${t.d}</small>${has?'':`<small class="hzc">${HOUTZ[id].d}</small><span class="hzb"><span style="width:${Math.round(p*100)}%"></span></span>`}</span><em>${has?(on?'停下':'运转'):Math.floor(p*100)+'%'}</em></button>`}).join('')}</div>
-<h5 class="mh">五行亲和</h5><div class="zrow">${aff}</div><p class="tool">用某系招式斩妖越多，该系伤害越高：${ELAFF.join(' / ')} 只各 +4%。没有这系灵根也能靠它补上差距。</p>`}
 const bodyDesc=()=>bodyDesc0()+(body2On()?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body2].c};color:${TIZHIM[S.body2].c};font-size:16px">${TIZHIM[S.body2].n}</span>${tzOld(S.body2)&&!TZBAIYI.includes(S.body2)?'<i class="oldtag">旧</i>':''}<small class="tool"> 后天 · 运转中</small></div><p>${tzD(S.body2)}</p>`:'');
 const guDesc=()=>`<div class="rres">${MENS.map(m=>`<span class="tz" style="${guHas(m)?'border-color:#e8c56a;color:#e8c56a':'opacity:.35'}">${m}</span>`).join('')}<b>根骨 · 通${['','一','两','三','四','五'][(S.gu||[]).length]}门</b></div><p>通的门，该门武技伤害 +${pct(GUB)}，每淬骨一次再 +${Math.round(GROW.per*100)}%。</p>`;
 const bodyDesc0=()=>S.body?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c};font-size:16px">${TIZHIM[S.body].n}</span>${tzOld(S.body)?'<i class="oldtag" title="特殊体质已取消，老存档保留原效果，下一世不再带">旧</i>':''}</div><p>${tzD(S.body)}</p>`:'';
@@ -1204,7 +1200,7 @@ DGS.forEach(d=>(d.loot||[]).forEach(l=>P(src,l[0]||l,{t:`${d.n}宝箱`,go:'dg'})
 SPL.filter(x=>x.src==='book').forEach(x=>{if(x.boss)P(src,'mj_'+x.id,{t:`${MONM[x.boss].n}几率掉落`,go:'combat'});if(x.dg)P(src,'mj_'+x.id,{t:`${DGS.find(d=>d.id===x.dg).n}（首破必得）`,go:'dg'});P(use,'mj_'+x.id,{t:`参悟学会${x.n}`,go:'zs'})});
 QYC.forEach(q=>{const go=q.sk;for(const i in q.items)P(src,i,{t:`奇缘「${q.n}」圆满`,go});q.steps.forEach(st=>{for(const i in st.cost||{})P(use,i,{t:`奇缘「${q.n}」`,go})})});
 SRCIDX={src,use}}
-const GOC={combat:'#e2786a',dg:'#c890ff',sect:'#2f8f7a',dong:'#d9b07a',gf:'#7fd0b8',zs:'#9cc8ff',dao:'#f2b632',life:'#c9a6ff',bank:'#2f8f7a',gear:'#7fd0b8',shop:'#f2b632'};
+const GOC={gen:'#8fe0b0',combat:'#e2786a',dg:'#c890ff',sect:'#2f8f7a',dong:'#d9b07a',gf:'#7fd0b8',zs:'#9cc8ff',dao:'#f2b632',life:'#c9a6ff',bank:'#2f8f7a',gear:'#7fd0b8',shop:'#f2b632'};
 function goIc(go){if(SK[go])return icon(SK[go].ic,SK[go].c);const n=NAV.find(e=>e[0]===go);return n&&n[2]?icon(n[2],GOC[go]||'#7fd0b8'):''}
 /* ---------- 成就与统计页 ---------- */
 function vAch(){const MS=S.meta.st,n=achN(),groups=[...new Set(ACH.map(a=>a[0]))];
