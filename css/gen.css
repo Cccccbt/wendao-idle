@@ -1,0 +1,31 @@
+/* 「根骨灵根」页（v0.136.0），配 js/grow.js */
+.gwtb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.gwtb .seg button{display:inline-flex;align-items:center;gap:7px;padding:7px 16px;font-size:15px}.gwtb .seg span{display:flex;align-items:baseline;gap:6px}.gwtb .seg small{font-size:12px;opacity:.75;font-weight:400}
+.gwnm{font-size:14px;color:var(--mut)}
+.gwgr{display:grid;gap:10px;margin:0 0 12px;align-items:start;grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}
+@media(min-width:1500px){.gwgr.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.gwgr.c5{grid-template-columns:repeat(5,minmax(0,1fr))}.gwgr.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gwcd,.gwfn{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;background:var(--pan);padding:12px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.gwcd p,.gwfn p{margin:0;font-size:13px;color:var(--mut)}
+.gwcd.full,.gwfn.full{border-color:var(--gold)}
+.gwcd.off{border-style:dashed;border-top-width:1px;background:none}.gwcd.off .gwhd{opacity:.65}
+.gwhd{display:flex;align-items:center;gap:8px}.gwhd>b{font-size:17px}.gwic{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--pan2);flex:none}.gwic svg{width:25px;height:25px}.gwic .el{margin:0}
+.gwpc{margin-left:auto;font-size:18px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap}.off .gwpc,.gwfn .gwpc{font-size:13px;font-weight:400;color:var(--mut)}
+/* 四格进度 */
+.gwtk{display:flex;align-items:flex-start;padding:2px 0}.gwtk>span{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:34px;cursor:help}
+.gwtk i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);background:var(--pan2)}.gwtk .fu i{border-radius:3px;transform:rotate(45deg)}
+.gwtk .on i{background:var(--c);border-color:var(--c)}.gwtk .nx i{border-color:var(--c)}.gwtk .fu.on i{background:var(--gold);border-color:var(--gold)}
+.gwtk small{font-size:11.5px;color:var(--mut);white-space:nowrap}.gwtk .on small,.gwtk .nx small{color:var(--ink)}
+.gwtk>s{flex:1;height:2px;background:var(--line);margin-top:7px}
+/* 眼下这一步 */
+.gwst{display:flex;flex-direction:column;gap:6px;padding-top:9px;border-top:1px solid var(--line)}.gwsh{font-size:13px;font-weight:600}
+.gwn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;font-size:13px}.gwni{display:flex;align-items:center;gap:5px;min-width:0}.gwni .ic{width:18px;height:18px}
+.gwn>b{color:light-dark(#b0362a,#ff9a8a);font-variant-numeric:tabular-nums}.gwn>b small{font-weight:400;opacity:.8}.gwn.ok>b{color:light-dark(#1f7a55,#8fe0b0)}
+.gwn>.vbar{grid-column:1/-1;margin:0}.gwfr{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 6px;padding-left:23px}
+.gwgo{display:inline-flex;align-items:center;gap:4px;border:0;background:var(--pan2);color:light-dark(#1f7a66,#7fd0b8);font:inherit;font-size:12px;border-radius:7px;padding:3px 8px;cursor:pointer;white-space:nowrap}.gwgo:hover:not(:disabled):not(.no){filter:brightness(1.2)}.gwgo:disabled,.gwgo.no{color:var(--mut);cursor:default}.gwgo .ic{width:15px;height:15px}
+.gwj{font-size:13px;vertical-align:middle}
+.gwst .btn,.gwcd>.btn{width:100%;justify-content:center}.gwlt{font-size:12.5px;color:var(--mut)}
+.gwaf{display:grid;grid-template-columns:1fr auto;font-size:12px;color:var(--mut);cursor:help;margin-top:auto}.gwaf b{font-weight:400;font-variant-numeric:tabular-nums}.gwaf .vbar{grid-column:1/-1}
+.gwfr2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 28px}.gwfr2 .gwn{grid-template-columns:auto 1fr auto}.gwfr2 .vpip{margin:0}.gwfr2 .vpip>i{max-width:30px;height:7px}
+.gwfn .gwst{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 24px;align-items:start}
+@media(max-width:760px){.gwgr{grid-template-columns:minmax(0,1fr)}.gwtb .seg{width:100%;flex-wrap:nowrap}.gwtb .seg button{flex:1;justify-content:center;padding:7px 4px}.gwtb .seg span{flex-direction:column;align-items:flex-start;gap:0;line-height:1.2}.gwgo{min-height:32px;padding:4px 10px}}
+.gwtb .vinfo{margin:0;align-self:center}.tz .gwpc{font-size:13px;font-weight:400}

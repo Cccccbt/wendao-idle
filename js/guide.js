@@ -37,8 +37,8 @@ const SG=[
  ['cult','参悟大道雏形','在「修炼」页参悟一条大道，之后随修为逐层领悟；道果页收集永久加成。',()=>[S.law?1:0,1],'条']]},
 {k:'gf',n:'功法',nav:'gf',cond:1,open:()=>S.gf.length>0,snap:()=>[0],st:[
  ['gf','看看功法加成','打开「功法」页，学会的功法永久生效，熟稔会自己涨。',()=>[gc0('v_gf')?1:0,1],'']]},
-{k:'grow',n:'灵根根骨培养',nav:'ti',cond:1,open:()=>GROW.lc.concat(GROW.gc).some(i=>has(i)),snap:()=>[sumP()],st:[
- [()=>GROW.lc.some(i=>has(i))?'cult':'ti','提纯或淬骨一次','灵根提纯：在「修炼」页点灵根那一行打开；根骨淬骨：在「炼体」页。',b=>[sumP()-b[0],1],'次']]},
+{k:'grow',n:'灵根根骨培养',nav:'gen',pg:['gen'],cond:1,open:()=>GROW.lc.concat(GROW.gc).some(i=>has(i)),snap:()=>[sumP()],st:[
+ ['gen','提纯或淬骨一次','在「根骨灵根」页，给一系灵根提纯，或给一门根骨淬骨。',b=>[sumP()-b[0],1],'次']]},
 {k:'yy',n:'元婴分身',nav:'cult',pg:['cult'],open:()=>S.bt>=3,snap:()=>[0],st:[
  ['cult','给分身派一门修行','在右栏「同时在做」给元婴分身选一门修行，它不超过本体修炼等级。',()=>[S.pups.some(p=>p.kind==='yy'&&p.job)?1:0,1],'个']]},
 {k:'kui',n:'傀儡',nav:'kui',pg:['kui'],open:()=>S.bt>=3,snap:()=>[0],st:[

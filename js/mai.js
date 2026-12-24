@@ -62,10 +62,10 @@ function maiBuild(){
  /* 7. 奇缘：耗材 → 奇缘 → 奖励 */
  QYC.forEach(q=>{const Q=maiN('q:'+q.id,{k:'q',x:q.id});(q.steps||[]).forEach(st=>{for(const i in st.cost||{})maiE(mI(i),Q.id,st.cost[i])});for(const i in q.items||{})maiE(Q.id,mI(i),q.items[i]);if(ZCQY[q.id])maiE(Q.id,mG(ZCQY[q.id]),1);(q.gf||[]).forEach(g=>maiE(Q.id,mFx('gf:'+g,{sys:'gf',lab:()=>`学会《${GFM[g].n}》`}),1))});
  /* 8. 培养：提纯、淬骨、凝精魄、凝灵髓、引灵、易筋、通脉、异变、特殊体质、混沌、道体 */
- {const P=(key,n,ins,lab)=>{const s=mSys('gw:'+key,{sys:'ti',n,ic:['lotus','#c890ff'],grow:1});ins.forEach(([i,c])=>maiE(mI(i),s,c));if(lab)maiE(s,mFx('gw:'+key,{sys:'ti',lab:()=>lab}));return s};
+ {const P=(key,n,ins,lab)=>{const s=mSys('gw:'+key,{sys:'gen',n,ic:['lotus','#c890ff'],grow:1});ins.forEach(([i,c])=>maiE(mI(i),s,c));if(lab)maiE(s,mFx('gw:'+key,{sys:'gen',lab:()=>lab}));return s};
   GROW.lc.slice(0,3).forEach((m,i)=>P('puri'+i,`第 ${i+1} 次提纯灵根`,[[m,GROW.n[i]],...Object.values(JPOF).map(j=>[j,1])],'该系法术 +5%'));
   GROW.gc.slice(0,3).forEach((m,i)=>P('cui'+i,`第 ${i+1} 次淬骨`,[[m,GROW.n[i]],[GROW.yd[i],5]],'该门武技增强'));
-  const jc=mSys('gw:jpc',{sys:'ti',n:'凝炼精魄',ic:['lotus','#c890ff']}),sc=mSys('gw:suic',{sys:'ti',n:'凝炼灵髓',ic:['lotus','#c890ff']});
+  const jc=mSys('gw:jpc',{sys:'gen',n:'凝炼精魄',ic:['lotus','#c890ff']}),sc=mSys('gw:suic',{sys:'gen',n:'凝炼灵髓',ic:['lotus','#c890ff']});
   GROW.lc.forEach(m=>{maiE(mI(m),jc,GROW.jpCraft);maiE(mI(m),sc,GROW.suiCraft)});Object.values(JPOF).forEach(j=>maiE(jc,mI(j),1));Object.values(SUIOF).forEach(j=>maiE(sc,mI(j),1));
   P('yinling','添一系灵根',[[GROW.lc[1],GROW.yinling.n],...Object.values(JPOF).map(j=>[j,GROW.yinling.jp])]);
   P('yijin','易筋',[[GROW.yijin.m,GROW.yijin.n],['xisui',1]]);P('tongmai','添一门根骨',[[GROW.gc[1],GROW.tongmai.n],[GROW.tmBy[0],1]]);
