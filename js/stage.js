@@ -28,7 +28,7 @@ function wearSvg(L,sl,x,y,kx,ky=kx,r=0){const e=L.eq[sl];if(!e)return '';const t
    盔不能直接用图标（图标是合面的），HEADWORN 单画戴着的样子，坐标以头心为原点，颜色和图标一致 */
 const HFIT0=[.94,.76,28.5,4.4],HEADFIT={qingyuguan:[.88,.78,26.6,6],bingpoguan:[.92,.73,29.4,3.8],xingchenguan:[1.06,.78,28,4.4],zxhead:[1,.74,29,3.8],hyhead:[.94,.73,28.4,4],yb_yingguan:[.92,.76,30.6,3.6],yb_mozun:[1.06,.76,28,4.4],yb_yw2:[1.06,.8,28,4.4],zc_sanfeng:[.94,.77,29,4.2],zc_guwen:[.94,.76,28.6,4.2],zc_fushen:[1,.76,29,4.2]};
 const HEADWORN={xuantieguan:'<path d="M0 -13Q-2.4 -17.6 1.6 -21 1 -17 5 -15.8 3 -13.6 0 -13z" fill="#b8402a"/><path d="M-12.4 6.6C-13.6 -7 -9.4 -14.4 0 -14.4S13.6 -7 12.4 6.6L8.8 4.4 9.2 -3.4H-9.2L-8.8 4.4z" fill="#76849a"/><path d="M0 -14.4C9.4 -14.4 13.6 -7 12.4 6.6L8.8 4.4 9.2 -3.4H0z" fill="#546074" stroke="none"/><path d="M-12.6 -6.6Q0 -9.6 12.6 -6.6L12.7 -2.8Q0 -5.8 -12.7 -2.8z" fill="#2f3946"/><path d="M-1.7 -14.4h3.4V-3.6L0 -1.6-1.7 -3.6z" fill="#c0cad8"/><circle cx="-10.6" cy=".8" r=".9" fill="#d8e0ea" stroke="none"/><circle cx="10.6" cy=".8" r=".9" fill="#d8e0ea" stroke="none"/>'};
-/* 侧面戴着的样子（v0.147.0，C：「人头朝向和头盔对的上吗」「要根据动作来」「应该是装备适配动作」）：脸朝右，坐标以头心为原点，
+/* 侧面戴着的样子（v0.148.0，C：「人头朝向和头盔对的上吗」「要根据动作来」「应该是装备适配动作」）：脸朝右，坐标以头心为原点，
    颜色和图标一致，冠上的宝石徽记转到前额那一侧。新头盔发冠必须补一项 */
 const hsBand=(c,x=10.6)=>`<path d="M-${x} -9Q0 -6.6 ${x} -9L${x-.5} -4.4Q0 -2.2 -${x-.5} -4.4z" fill="${c}"/>`;
 const HEADSIDE={
@@ -142,7 +142,7 @@ if(i===2)return `<g stroke="${c}" stroke-width="${n?3:2}" stroke-linecap="round"
 if(i===3)return `<g transform="translate(320 84)" opacity="${n?.55:.4}">${spin(`<circle r="112" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="26 9"/>${jrays(118,n?138:128,n?24:12,c,2.5)}`,0,60)}${n?spin(`<circle r="150" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="6 14"/>`,1,80):''}</g>`;
 const cloud=(x,y,k,f)=>`<g transform="translate(${x} ${y}) scale(${f?-k:k} ${k})"><path class="jfl" style="animation-delay:-${x%5}s" d="M-40 10h74c14 0 15-17 2-18c-1-14-22-16-26-3c-8-11-24-5-20 6c-9-3-14 3-11 8c-8-1-15 2-19 7z"/></g>`;
 return `<g fill="${c}" fill-opacity="${n?.2:.12}" stroke="${c}" stroke-opacity="${n?.75:.5}" stroke-width="1.8" stroke-linejoin="round">${n?cloud(196,104,.95)+cloud(444,104,.95,1)+cloud(130,60,.6)+cloud(492,58,.6,1):cloud(196,104,.8)+cloud(444,104,.8,1)}</g><g fill="${n?'#ffd76a':'#8ff2fa'}">${Array.from({length:n?14:7},(_,k)=>`<g transform="translate(${(n?24:50)+k*(n?45:90)} ${(k*47)%80+10})"><path class="jpt" d="M0 0q5-6 10 0q-5 6-10 0z" style="animation-delay:-${(k*1.1)%7}s"/></g>`).join('')}</g>`}
-/* ---- 侧身（v0.147.0，C：「不只是头盔 所有装备都要」）：朝右，对着目标的动作用。全身装备都换成侧面 ----
+/* ---- 侧身（v0.148.0，C：「不只是头盔 所有装备都要」）：朝右，对着目标的动作用。全身装备都换成侧面 ----
    法衣、披风的图是正面的，turn 把它从中缝折成两半：靠前那半收窄、靠后那半放宽，中缝挪到 c，和人转过身去一样。新装备不用另画 */
 const turn=(svg,c,kb,kf,cut='')=>`<clipPath id="tnb${cut}"><path d="M${cut?-11:-60} -120H.2V20H${cut?-11:-60}z"/></clipPath><clipPath id="tnf${cut}"><path d="M-.2 -120H${cut?9:60}V20H-.2z"/></clipPath><g transform="translate(${c} 0) scale(${kf} 1)"><g clip-path="url(#tnf${cut})">${svg}</g></g><g transform="translate(${c} 0) scale(${kb} 1)"><g clip-path="url(#tnb${cut})">${svg}</g></g>`;
 function robeSide(L){const e=L.eq.armor,w=e&&wBase(e.b,'armor'),base=`<path class="rb-side" d="M-8 -46h14.6Q8.4 -22 12.4 0H-15Q-9 -22 -8 -46z" fill="${L.robe}"/>`;
