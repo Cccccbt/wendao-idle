@@ -65,7 +65,7 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('间隔',n2(x.spd)+' 秒');
  const dc=dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
- if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${x.cls===2?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
+ if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${x.cls===2||t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
  const dz=dzTag(x);if(dz)h+=dz;const pn=penTag(x);if(pn)h+=pn;
  const R=(S.meta.bossRec||{})[x.id];if(x.boss||x.yw){if(R&&R.last)h+=tpR('上次',`${R.last.w?'胜':'败'} · ${R.last.t} 秒 · ${R.last.w?'你剩':'它剩'}气血 ${R.last.h}%`)+(R.best?tpR('最好纪录',R.best+' 秒'):'');else h+=tpP('还没打过','')}
  h+=tpP(`已斩 ${fmt(S.kills[x.id]||0)}`);h+=tpP('五行相克：金克木、木克土、土克水、水克火、火克金。出手五行克制对方，伤害 +30%、法术更易命中；被对方克制则伤害 -20%。','hint');return h};
@@ -186,7 +186,7 @@ ${MONM[x.id]?`<div class="hits">${hitRow('打中你',monCh(x),'foehit:'+x.id)}</
 <div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
 ${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
-<p class="tool">${monInfo(x)}</p>${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · ${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</p>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${x.cls===2?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
+<p class="tool">${monInfo(x)}</p>${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · ${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</p>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${x.cls===2||t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
 function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
  const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${n2(n)} 只，灵石约 ${n2(g)}${killXpS(cm)?`，修为约 ${n2(killXpS(cm)*n)}`:''}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}

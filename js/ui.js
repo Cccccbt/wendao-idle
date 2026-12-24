@@ -315,7 +315,7 @@ const CLSN={1:'轻松',2:'苦战',3:'首领',4:'妖王'};
 /* 退怪标记：一直挂着，悬停看从哪只退回、为什么 */
 function fbkChip(){const f=fbkNow();return f?` <em class="fbk" data-tip="${fbkTip(f)}">${f.w==='丹'?'缺丹退回':'连败退回'}</em>`:''}
 function clsTag(x){return x.cls?`<em class="cls c${x.cls}">${CLSN[x.cls]}</em>`:x.boss?'<em>首领</em>':''}
-function mstatTag(x){const t=mstat(x.id);return t?`<span class="pen ok" title="最近 20 只的滚动平均，不进存档">实测 · 约 ${t.sec.toFixed(2)} 秒一只${x.cls===2?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</span>`:''}
+function mstatTag(x){const t=mstat(x.id);return t?`<span class="pen ok" title="最近 20 只的滚动平均，不进存档">实测 · 约 ${t.sec.toFixed(2)} 秒一只${x.cls===2||t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</span>`:''}
 /* 对症的手段只列本境界已有的：战阵金丹起，战傀元婴起，防御符、灵兽筑基起 */
 const DZBT={zhM:2,zhS:2,kui:3,fuD:1};
 function dzTag(x){const z=(DZK[x.id]||[]).filter(([c])=>S.bt>=(c.startsWith('el:')?1:DZBT[c]||0));if(!z.length||!S.kills[x.id])return '';const cut=dzCut(x),on=cut>0;return `<span class="pen ${on?'ok':''}" title="带着下面任意一样，受${x.n}的伤害降低，两样不叠加（取高的）：\n${z.map(([c,w])=>(DZN[c]||c.startsWith('el:')&&c.slice(3)+'系灵兽出战')+' -'+Math.round(dzW(c)*100)+'% · '+w).join('\n')}">对症 · ${z.map(([c])=>(DZN[c]||c.slice(3)+'系灵兽')+' -'+pct(dzW(c))).join(' / ')}${on?` ✓ 已带 -${pct(cut)}`:''}</span>`}
