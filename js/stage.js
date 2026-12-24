@@ -19,7 +19,8 @@ const unhsl=(h,s,l)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(2
 /* 整张图换到法衣的色相；不动带透明度的描边 */
 const tint=(a,to)=>{const [h,s]=hsl(to);return a.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,c=>{const [,q,l]=hsl(c);return q<.06?c:unhsl(h,Math.min(q,s+.08)*.85,l)})};
 const wTint=(L,sl)=>{const e=L.eq[sl],r=L.eq.armor;if(!e||!r||sl==='armor')return '';const t=GEAR[r.b].tier;return !WEAR[e.b]&&!WEAR[r.b]&&GEAR[e.b].tier===t&&t>=3?'':L.robe};
-const WGRP='stroke="#0009" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round"';
+/* 人物身上不描黑边（v0.144.1，C：「顺便把边框黑线去掉」），只留图案自己的线条；法宝囊图标的描边照旧 */
+const WGRP='stroke="none" stroke-linejoin="round" stroke-linecap="round"';
 /* (x,y) 是图标中心，kx、ky 是横竖缩放 */
 function wearSvg(L,sl,x,y,kx,ky=kx,r=0){const e=L.eq[sl];if(!e)return '';const t=wTint(L,sl),a=gearArt(e.b);return `<g class="wr-${sl}" transform="translate(${x} ${y})${r?` rotate(${r})`:''} scale(${kx} ${ky}) translate(-16 -16)" ${WGRP}>${t?tint(a,t):a}</g>`}
 /* 头上戴的（v0.144.1，C：「你这头盔放在哪」）。HEADFIT：[横缩放, 竖缩放, 图标里冠底的 y, 冠底落在头心上方多少]。
@@ -34,12 +35,12 @@ function headSvg(L,x,y){return `<circle cx="${x}" cy="${y}" r="11" fill="#f1c9a5
 /* 披风：画在身后。二到六阶的普通披风用原图；竹叶、狐尾、龟甲、羽翼这些张开来太乱，画成素披风 */
 function capeSvg(L,sit){const e=L.eq.back;if(!e)return '';if(!WEAR[e.b]&&GEAR[e.b].tier>1)return sit?wearSvg(L,'back',0,-22,2.1,1.6):wearSvg(L,'back',0,-24,1.8,1.65);
 const w=wBase(e.b,'back'),t=wTint(L,'back'),d=sit?'M-11 -42C-24 -34 -27 -16 -33 0H33C27 -16 24 -34 11 -42z':'M-10 -45C-17 -34 -19 -14 -22 0H22C19 -14 17 -34 10 -45z',c=t?tint(w[0],t):w[0];
-return `<g class="wr-back"><path d="${d}" fill="${c}" stroke="#0009" stroke-width="1.2" stroke-linejoin="round"/></g>`}
+return `<g class="wr-back"><path d="${d}" fill="${c}"/></g>`}
 /* 法衣：上身是原图，腰带以下罩一幅直垂到脚的袍摆，和没穿时一样长；held 时收掉右边垂着的袖子，右臂由场景画；held='none' 两边都收掉 */
 function robeSvg(L,held,c){const e=L.eq.armor;if(!e)return `<path d="M-14 0l4-46h20l4 46z" fill="${L.robe}"/><path d="M-2 -46l-3 46M2 -46l3 46" stroke="${c||L.trim}" stroke-width="3"/>`;
-const a=wearSvg(L,'armor',0,-28.5,1.32),w=wBase(e.b,'armor');return `<path d="M-14 0l4-46h20l4 46z" fill="${L.robe}"/>${held?`<clipPath id="armcl"><path d="M${held==='none'?-11:-60} -90H${held==='none'?11:9}V10H${held==='none'?-11:-60}z"/></clipPath><g clip-path="url(#armcl)">${a}</g>`:a}<g class="wr-skirt"><path d="M-11.6 -20Q-14 -9 -17 0H17Q14 -9 11.6 -20z" fill="${L.robe}" stroke="#0009" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3 -19.4L-5 -.6M3 -19.4L5 -.6" stroke="${w[1]}" stroke-width="2.4"/></g>`}
+const a=wearSvg(L,'armor',0,-28.5,1.32),w=wBase(e.b,'armor');return `<path d="M-14 0l4-46h20l4 46z" fill="${L.robe}"/>${held?`<clipPath id="armcl"><path d="M${held==='none'?-11:-60} -90H${held==='none'?11:9}V10H${held==='none'?-11:-60}z"/></clipPath><g clip-path="url(#armcl)">${a}</g>`:a}<g class="wr-skirt"><path d="M-11.6 -20Q-14 -9 -17 0H17Q14 -9 11.6 -20z" fill="${L.robe}"/><path d="M-3 -19.4L-5 -.6M3 -19.4L5 -.6" stroke="${w[1]}" stroke-width="2.4"/></g>`}
 /* 靴子被长袍盖住，只从下摆露出一点鞋尖 */
-const shoeSvg=L=>{const e=L.eq.feet;if(!e)return '';const w=wBase(e.b,'feet'),t=wTint(L,'feet');return `<g class="wr-feet" fill="${t?tint(w[0],t):w[0]}" stroke="#0009" stroke-width=".9"><path d="M-9.5 2.8Q-9.5 -2 -4.5 -2T1 2.8z"/><path d="M4 2.8Q4 -2 9 -2T14.5 2.8z"/></g>`};
+const shoeSvg=L=>{const e=L.eq.feet;if(!e)return '';const w=wBase(e.b,'feet'),t=wTint(L,'feet');return `<g class="wr-feet" fill="${t?tint(w[0],t):w[0]}"><path d="M-9.5 2.8Q-9.5 -2 -4.5 -2T1 2.8z"/><path d="M4 2.8Q4 -2 9 -2T14.5 2.8z"/></g>`};
 /* 手上的灵戒：一粒宝石 */
 const ringDot=(L,x,y)=>L.eq.ring?`<circle class="wr-ring" cx="${x}" cy="${y}" r="1.7" fill="${GEAR[L.eq.ring.b].c}"/>`:'';
 /* 穿着妖宝：一圈橙色妖气 */
@@ -47,10 +48,10 @@ const ybAura=(L,cy)=>L.yb?`<ellipse class="yba" cx="0" cy="${cy}" rx="22" ry="34
 /* 头和身体：不画脖子，头直接压在领口上，下巴盖住领口一点。C 喜欢这样 */
 /* 手臂：沿横轴画，肩在原点，手在 20 处；始终垂着，任何场景都不举手（举重物用 liftArms）。
    护腕和手露在最前面 */
-const sleeve=L=>`<path d="M0 -4.8L15 -6.4Q17 0 15 6.4L0 4.8A4.8 4.8 0 0 1 0 -4.8z" fill="${L.robe}" stroke="#0004" stroke-width=".7" stroke-linejoin="round"/>`;
+const sleeve=L=>`<path d="M0 -4.8L15 -6.4Q17 0 15 6.4L0 4.8A4.8 4.8 0 0 1 0 -4.8z" fill="${L.robe}"/>`;
 const cuffHand=(L,ring)=>`${wearSvg(L,'hand',14,0,.36,.36,90)}${HOLD[L.wt]==='hand'&&L.wkey?'':`<circle cx="20" cy="0" r="4" fill="#f1c9a5"/>${ring?ringDot(L,21,2):''}`}`;
 /* 举重物的两臂：肩在领口两侧，肘朝外弯，小臂竖直，掌心朝上托在 (±x,y)，y 是重物的底边。在身前、头后，不挡脸 */
-const liftArms=(L,x,y)=>[-1,1].map(d=>`<g class="lift"><g transform="scale(${d} 1)"><ellipse cx="${x}" cy="${y+2.6}" rx="5.4" ry="3.2" fill="#f1c9a5"/><path d="M${x-2.6} ${y+4}h5.2v7h-5.2z" fill="#f1c9a5"/><path d="M7 -41.5Q12 -42 ${x-5.4} -52L${x-4.6} ${y+8.5}Q${x} ${y+7} ${x+4.6} ${y+8.5}L${x+6.4} -48Q${x+5} -40 ${x-3} -36.5L9 -30.5z" fill="${L.robe}" stroke="#0007" stroke-width=".9" stroke-linejoin="round"/></g>${wearSvg(L,'hand',d*x,y+13,.36)}${d>0?ringDot(L,x+2,y+3):''}</g>`).join('');
+const liftArms=(L,x,y)=>[-1,1].map(d=>`<g class="lift"><g transform="scale(${d} 1)"><ellipse cx="${x}" cy="${y+2.6}" rx="5.4" ry="3.2" fill="#f1c9a5"/><path d="M${x-2.6} ${y+4}h5.2v7h-5.2z" fill="#f1c9a5"/><path d="M7 -41.5Q12 -42 ${x-5.4} -52L${x-4.6} ${y+8.5}Q${x} ${y+7} ${x+4.6} ${y+8.5}L${x+6.4} -48Q${x+5} -40 ${x-3} -36.5L9 -30.5z" fill="${L.robe}"/></g>${wearSvg(L,'hand',d*x,y+13,.36)}${d>0?ringDot(L,x+2,y+3):''}</g>`).join('');
 const ARMR=[9,-41,72],ARML=[-9,-41,108];
 const atArm=([x,y,r],h)=>`<g transform="translate(${x} ${y}) rotate(${r})">${h}</g>`;
 /* 拿东西的右臂：手臂不动，手里的东西握在掌心，按手腕转（setHold）。stW 是不动手时朝哪个角 */
@@ -67,7 +68,7 @@ const toolArm=(L,inner='',rest=-30)=>liveArm(L,(HOLD[L.wt]==='hand'&&L.wkey?`<g 
 /* 手持的器形跟着兵器类别走（v0.129.2）：扇、杖、剑握在手里，珠、印、轮浮在身前，拳套掌套戴在手上，胫甲穿在腿上。
    图形和法宝囊的图标同源（gearart.js） */
 const HOLD={火:'grip',木:'grip',剑:'grip',水:'orb',土:'orb',金:'orb',拳:'hand',掌:'hand',腿:'leg'};
-const heldArt=L=>{const p=L.wt,b=L.wkey,a=p==='剑'?gearArt.upright(b):gearArt(b,p);return a?`<g stroke="#0009" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round">${a}</g>`:''};
+const heldArt=L=>{const p=L.wt,b=L.wkey,a=p==='剑'?gearArt.upright(b):gearArt(b,p);return a?`<g ${WGRP}>${a}</g>`:''};
 /* 套在手脚上的：手套两只、胫甲两只，贴着身子画；held 时右手那只跟着出手动作，由 weaponSvg 画 */
 function limbSvg(L,held){const h=HOLD[L.wt];if(!L.wkey||h!=='hand'&&h!=='leg')return '';const a=heldArt(L),at=(x,y,r,k)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k}) translate(-16 -16)">${a}</g>`;
 return `<g class="limb">${h==='leg'?at(-7,L.eq.feet?-15:-9,4,.56)+at(7,L.eq.feet?-15:-9,-4,.56):at(-15.5,-20,198,.5)+(held?'':at(15.5,-20,162,.5))}</g>`}
@@ -120,7 +121,7 @@ const cloud=(x,y,k,f)=>`<g transform="translate(${x} ${y}) scale(${f?-k:k} ${k})
 return `<g fill="${c}" fill-opacity="${n?.2:.12}" stroke="${c}" stroke-opacity="${n?.75:.5}" stroke-width="1.8" stroke-linejoin="round">${n?cloud(196,104,.95)+cloud(444,104,.95,1)+cloud(130,60,.6)+cloud(492,58,.6,1):cloud(196,104,.8)+cloud(444,104,.8,1)}</g><g fill="${n?'#ffd76a':'#8ff2fa'}">${Array.from({length:n?14:7},(_,k)=>`<g transform="translate(${(n?24:50)+k*(n?45:90)} ${(k*47)%80+10})"><path class="jpt" d="M0 0q5-6 10 0q-5 6-10 0z" style="animation-delay:-${(k*1.1)%7}s"/></g>`).join('')}</g>`}
 /* plain=残影，只画人不带异象。held：'arm' 右臂由场景用 weaponArm 画；'tool' 右臂由场景用 toolArm 画，兵器背着；'none' 两臂都由场景画，画好的从 arms 传进来 */
 function hero(held,bare,plain,arms=''){const L=look();return `${plain?'':jieBack()+jieGlow()}${ybAura(L,-36)}${capeSvg(L)}${held==='arm'?'':weaponSvg(L,false)}${wearSvg(L,'off',-33,-40,.5)}${held==='none'?'':atArm(ARML,sleeve(L))}${held?'':atArm(ARMR,sleeve(L))}${shoeSvg(L)}${robeSvg(L,held)}${arms}${held==='none'?'':atArm(ARML,cuffHand(L))}${held?'':atArm(ARMR,cuffHand(L,1))}${held==='none'?'':limbSvg(L,held)}${wearSvg(L,'neck',0,-37,.42)}${headSvg(L,0,-55)}<circle cx="4" cy="-55" r="1.4" fill="#222"/>${plain?'':jieFront(bare)}`}
-const SITTER=c=>{const L=look(),e=L.eq.armor,t=e?wBase(e.b,'armor')[1]:c;return `${aura()}${jieBack()}${jieGlow()}${ybAura(L,-30)}${capeSvg(L,1)}${weaponSvg(L,false).replace('translate(-10 -50)','translate(-14 -44)')}${wearSvg(L,'off',-36,-34,.5)}<path d="M-20 -4c0-24 9-38 20-38s20 14 20 38z" fill="${L.robe}"/><path d="M0 -42l-6 36M0 -42l6 36" stroke="${t}" stroke-width="3"/>${wearSvg(L,'armor',0,-23,1.42)}<path d="M-30 0c6-10 18-14 30-14s24 4 30 14z" fill="${e?L.robe:'#d6e6ea'}"${e?' stroke="#0006" stroke-width=".8"':''}/>${HOLD[L.wt]==='hand'?`<g transform="translate(0 12)">${limbSvg(L,false)}</g>`:L.eq.hand||L.eq.ring||e?`<g transform="translate(0 9)">${atArm(ARML,cuffHand(L))}${atArm(ARMR,cuffHand(L,1))}</g>`:''}${wearSvg(L,'neck',0,-30,.42)}${headSvg(L,0,-52)}<path d="M-5 -51q2 2 4 0M1 -51q2 2 4 0" stroke="#222" stroke-width="1.3" fill="none"/>${jieFront()}`};
+const SITTER=c=>{const L=look(),e=L.eq.armor,t=e?wBase(e.b,'armor')[1]:c;return `${aura()}${jieBack()}${jieGlow()}${ybAura(L,-30)}${capeSvg(L,1)}${weaponSvg(L,false).replace('translate(-10 -50)','translate(-14 -44)')}${wearSvg(L,'off',-36,-34,.5)}<path d="M-20 -4c0-24 9-38 20-38s20 14 20 38z" fill="${L.robe}"/><path d="M0 -42l-6 36M0 -42l6 36" stroke="${t}" stroke-width="3"/>${wearSvg(L,'armor',0,-23,1.42)}<path d="M-30 0c6-10 18-14 30-14s24 4 30 14z" fill="${e?L.robe:'#d6e6ea'}"/>${HOLD[L.wt]==='hand'?`<g transform="translate(0 12)">${limbSvg(L,false)}</g>`:L.eq.hand||L.eq.ring||e?`<g transform="translate(0 9)">${atArm(ARML,cuffHand(L))}${atArm(ARMR,cuffHand(L,1))}</g>`:''}${wearSvg(L,'neck',0,-30,.42)}${headSvg(L,0,-52)}<path d="M-5 -51q2 2 4 0M1 -51q2 2 4 0" stroke="#222" stroke-width="1.3" fill="none"/>${jieFront()}`};
 const MINI=c=>`<path d="M-7 0l2-22h10l2 22z" fill="${c}"/><circle cx="0" cy="-27" r="6" fill="#f1c9a5"/><path d="M-6 -28c0-8 12-8 12 0z" fill="#1d1d24"/>`;
 const ELHEX={金:'#ffe07a',木:'#7fcf7a',水:'#9cc8ff',火:'#ff8a3a',土:'#d9b07a',魂:'#c890ff'};
 const MAPBG=[['#0e2b2c','#17423f'],['#2a1a22','#4a2a30'],['#2a1010','#4f1d14'],['#0c1e2e','#1d3d58'],['#120a22','#2a1648']];
