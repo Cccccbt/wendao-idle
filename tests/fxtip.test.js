@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html',SHOT=process.env.SHOT;
 const setup=()=>{NOSAVE=true;modal=()=>{};/* 实打时可能掉妖宝弹窗，挡住悬停 */$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[50];recalc();S.hp=maxHp();S.view='combat';fight('huoling');force=true;render(true)};
 /* 停住战斗，摆一组状态 */
-const full=()=>{window.combat=()=>{};combat=()=>{};S.bt=4;const m=MONM.huoling;C.mon=m;C.mhp=m.hp*.7;Object.assign(C,{burn:3,poison:4,shock:2,chill:3,frozen:2.4,stun:0,down:0,ccImm:0,downImm:2,thaw:0,weak:.12,sh:900,tuLast:300,dodgeT:1.5,pburn:2,pfz:.6,mpb:40,zy:zyMax(),jy:12,ws:{拳:2,掌:4,腿:3,剑:2}});S.mpFood='huiling' in ITEMS?'huiling':S.mpFood;
+const full=()=>{window.combat=()=>{};combat=()=>{};S.bt=4;const m=MONM.huoling;C.mon=m;C.mhp=m.hp*.7;Object.assign(C,{burn:3,poison:4,shock:2,chill:3,frozen:2.4,stun:0,down:0,ccImm:0,downImm:2,thaw:0,weak:.12,sh:900,tuLast:300,dodgeT:1.5,pburn:2,pfz:.6,zy:zyMax(),jy:12,ws:{拳:2,掌:4,腿:3,剑:2}});
  C.src={mburn:{n:['炎弹','九尾狐 · 狐火'],d:3},mfrozen:{n:['冰封千里'],d:4},psh:{n:['厚土诀'],d:1200}};S.buffs.lieyang=300;force=true;render(true);fast()};
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 const open=async o=>{const c=await br.newContext({...o,defaultBrowserType:undefined}),pg=await c.newPage();pg.errs=[];pg.on('pageerror',e=>pg.errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(900);await pg.evaluate(setup);await pg.waitForTimeout(500);return pg};
@@ -23,7 +23,7 @@ const wide=async()=>{const pg=await open({viewport:{width:1600,height:1000},devi
  ck('首领、妖王、宗主的状态都有说明',!sp.bad.length&&sp.got.length>=15,sp);
  await pg.evaluate(()=>{resetC();S.act={sk:'combat',id:'huoling'}});await pg.evaluate(full);await pg.waitForTimeout(500);await pg.mouse.move(800,3);
  const chips=await pg.evaluate(()=>[$('#pst').innerText.replace(/\s+/g,' '),$('#mst').innerText.replace(/\s+/g,' ')]);
- ck('标签齐全（含以前没有的身法、噬元、倒地抗性、化丹）',/身法/.test(chips[0])&&/化丹/.test(chips[0])&&/灼身/.test(chips[0])&&/噬元/.test(chips[1])&&/倒地抗性/.test(chips[1])&&/冰封/.test(chips[1]),chips);
+ ck('标签齐全（含以前没有的身法、噬元、倒地抗性）',/身法/.test(chips[0])&&/灼身/.test(chips[0])&&/噬元/.test(chips[1])&&/倒地抗性/.test(chips[1])&&/冰封/.test(chips[1]),chips);
  const hov=async sel=>{await pg.mouse.move(800,3);await pg.waitForTimeout(200);const l=pg.locator(sel).first();await l.scrollIntoViewIfNeeded();await pg.waitForTimeout(120);const b=await l.boundingBox();await pg.mouse.move(b.x+b.width/2,b.y+b.height/2);await pg.waitForTimeout(330);return tip(pg)};
  let t=await hov('#mst [data-tipk="fx:m.burn"]');ck('灼烧：层数、怎么消失、来源、每秒伤害',t.on&&t.in&&/3 \/ 5/.test(t.t)&&/炎弹/.test(t.t)&&/每秒烧掉/.test(t.t)&&/剩余时间/.test(t.t),t);await shot(pg,'桌面-单个状态');
  t=await hov('#mst [data-tipk="fx:m.frozen"]');const a=t.t;await pg.evaluate(()=>{C.frozen=1.1});await pg.waitForTimeout(300);const t2=await tip(pg);ck('冰封倒数跟着走，浮层不断',/2\.40 秒/.test(a)&&t2.on&&/1\.10 秒/.test(t2.t),[a,t2]);

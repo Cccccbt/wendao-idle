@@ -3,7 +3,7 @@
    每条：k 键、i 图标、n 名称、v 标签上的数、bar [现在, 最多]、left 还剩几秒（没有则写 keep 说明怎么消失）、
    rows [名, 值] 效果数字、d 一句规则、hint 只在汇总里列出的（不占标签位）、from 固定来源、good 对你有利。
    来源由 core.js 的 fxQ / fxBy 在出招前后比对层数记下，只留在内存里。 */
-Object.assign(STI,{mpb:['ball','#7fb8f0'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],rift:['rift','#5ad0e0'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
+Object.assign(STI,{step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],rift:['rift','#5ad0e0'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
 const fxIc=k=>{const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
 const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(2)} 秒`;
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
@@ -52,7 +52,6 @@ if(C.zy>=zyMax())add({k:'zy',n:'战意满',keep:'放出一招武技为止',from:
 if(armed())add({k:'jy',n:'剑意',v:Math.min(20,Math.floor(C.jy||0))+'/20',bar:[Math.min(20,C.jy||0),20],keep:'攒着不散，满了自动斩出',from:'持剑打中妖兽',d:'满 20 自动斩出剑意斩'});
 if(C.sh>0){const s=fxSrc('p','sh'),rf=C.tuLast&&wk('tuRf');add({k:'sh',n:'护盾',v:n(C.sh),bar:[C.sh,Math.max(C.sh,s.d||0,mx*wk('shMax'))],keep:'挡完为止',rows:[['还能挡',n(C.sh)],['合气血上限',pct(C.sh/mx)],...(rf?[['挡下时反震',n(C.tuLast*wk('tuRf'))]]:[])]})}
 if(C.dodgeT>0)add({k:'step',n:'身法',left:C.dodgeT,rows:[['妖兽打中你的几率','只剩 35%']]});
-if(C.mpb>0){const it=ITEMS[S.mpFood];add({k:'mpb',n:'化丹',left:C.mpb,dur:Math.max(MPB.dur,C.mpb),from:it?it.n:'回灵丹',rows:[['每秒多回灵力',mpPillRate().toFixed(2)]]})}
 if(C.pburn>0)add({k:'pburn',i:'burn',n:'灼身',v:C.pburn+'秒',left:C.pburn,dur:3,bad:1,from:m.n,rows:[['每秒烧掉你',n(m.atk*.4*(1-redT()))]]});
 if(C.pfz>0){const k=m.kw||{};add({k:'pfz',i:k.freeze?'frozen':'stun',n:k.freeze?'被冰封':'被震魂',left:C.pfz,dur:1,bad:1,from:m.n,rows:[['战法和招式','停住']],d:'灵兽和战傀照常出手'})}
 const Y=C.yw,y=ywCur();if(Y&&y){const K=y.mech;

@@ -80,7 +80,7 @@ function maiBuild(){
   const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
   const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});
   const tw=mSys('town',{sys:'sect',n:'宗门建造',ic:['flag','#2f8f7a']});DONGMAT.forEach(([a])=>maiE(mI(a),tw,0));
-  const dz=mSys('dz',{sys:'combat',n:'对症二类妖兽',ic:['cross','#e2786a']});for(const id in ITEMS){const I=ITEMS[id];if(I.mp||I.fk==='def')maiE('i:'+id,dz,0)}
+  const dz=mSys('dz',{sys:'combat',n:'对症二类妖兽',ic:['cross','#e2786a']});for(const id in ITEMS){const I=ITEMS[id];if(I.fk==='def')maiE('i:'+id,dz,0)}
   ZBAO.forEach(z=>{if(!ALLACT[z.id]&&!MAI.n['a:'+z.id]){const Z=mSys('zb:'+z.id,{sys:z.sk||'forge',n:z.n,ic:[z.ic,z.c]});for(const i in z.in||{})maiE(mI(i),Z,z.in[i])}})}
  /* 9b. 偶得：做某门技艺时偶有所得（丹方、图谱、剑谱、灵种） */
  {const luck=(sk,n)=>mSys('luck:'+sk,{sys:sk,n,ic:[SK[sk]?SK[sk].ic:'slip',SK[sk]?SK[sk].c:'#c890ff']});
@@ -95,7 +95,6 @@ function maiBuild(){
  /* 10. 物品本身的直接用法：战斗服丹、用符、布阵、储物袋里使用、渡劫自动服；法宝穿戴 */
  for(const id in ITEMS){const I=ITEMS[id],me='i:'+id;
   if(I.heal)maiE(me,mFx('heal:'+id,{sys:'combat',lab:()=>`战斗中回复气血 ${I.heal}`}));
-  if(I.mp)maiE(me,mFx('mp:'+id,{sys:'combat',lab:()=>`战斗中回复灵力 ${I.mp}`}));
   if(I.fk)maiE(me,mFx('fu:'+id,{sys:'combat',lab:()=>`${I.fk==='atk'?'符伤':'护盾'} ${I.pw}`}));
   if(I.zb)maiE(me,mFx('zb:'+id,{sys:'zhen',lab:()=>`布阵：${fxText(I.zb)}`}));
   if(I.use)maiE(me,mFx('use:'+id,{sys:'bank',lab:()=>String(I.d||'直接使用').split(/[；。]/)[0]}));
@@ -289,7 +288,7 @@ const SMP={
  jx:{n:'祭炼过一层的法宝'},
  jp:{n:'精魄（首斩必掉，已覆盖）'},
  kui:{n:'旧木傀'},
- dz:{n:'灵泉露 ×5',it:{lingquanlu:5}}};
+ dz:{n:'太乙护身符 ×5',it:{fu_taiyi:5}}};
 /* 祭炼样品：金丹阶的下品兵刃，炼器能做的里等级最低的一件 */
 const SMPJX=(()=>{const a=ACT.forge.filter(x=>x.gear&&GEAR[x.gear]&&GEAR[x.gear].slot==='weapon'&&GEAR[x.gear].tier===3&&!x.gin&&!GEAR[x.gear].rw).sort((x,y)=>x.lv-y.lv)[0];return a?a.gear:null})();
 const smpOn=()=>(S.meta.lives||1)<=1;
@@ -302,7 +301,7 @@ function smpGive(k,why){const M=S.meta.smp=S.meta.smp||{};if(M[k])return '';M[k]
 function smpKill(m,first){if(!first||!smpOn())return;if(m.id==='huwang')smpGive('yy1','斩九尾狐王');if(m.id==='gujiang'){smpGive('yy2','斩白骨魔将');(S.meta.smp=S.meta.smp||{}).jp=1}if(m.id==='yanlong')smpGive('jx','斩炎龙');
  if(S.bt>=1&&!(S.sect&&S.sect.id)&&MAPS[1].mons.includes(m.id))smpGive('fu','妖兽身上掉下一叠符箓')}
 /* 第一次被寒渊阴魂击败 */
-function smpLose(m){if(m&&m.id==='yinhun'&&!S.dgRun&&smpOn())smpGive('dz','败退时在寒渊边捡到一包丹药')}
+function smpLose(m){if(m&&m.id==='yinhun'&&!S.dgRun&&smpOn())smpGive('dz','败退时在寒渊边捡到一叠护身符')}
 /* 渡过金丹小劫：结果页里多一行 */
 function smpTrib(bt){if(bt!==1||!smpOn())return '';const g=smpGive('hufa','劫云散后，地上留着一面阵盘');return g?`<p>劫云散后，地上留着一面阵盘：${g}。</p>`:''}
 /* 修炼到 12 级、进宗门页、秘境页、傀儡页：每 3 秒看一次 */

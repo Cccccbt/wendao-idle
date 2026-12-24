@@ -133,7 +133,7 @@ drop:'<path d="M5.5 4.5h5C13 6.5 14 9 14 11c0 2-1.5 3.2-6 3.2S2 13 2 11c0-2 1-4.
 shen:'<path d="M1 8s2.7-4.7 7-4.7S15 8 15 8s-2.7 4.7-7 4.7S1 8 1 8z" fill="#e8dcff"/><circle cx="8" cy="8" r="2.9" fill="#8a5ad8"/><circle cx="8" cy="8" r="1.2" fill="#1a1030"/>',
 trib:'<path d="M9.5 1L3 9h4l-1 6 6.5-8.5h-4z" fill="#b78aff"/>'};
 const asi=k=>`<svg viewBox="0 0 16 16" class="msi asi" aria-hidden="true">${(ASI[k]||ASI.dmg)}</svg>`;
-SX.flow=()=>{const b=mpBudget();return {n:'灵力运转',v:b.ls.length?`${b.net>=0?'+':''}${b.net.toFixed(2)}/秒`:'不耗灵',base:[{n:'战斗中回灵',v:b.rg,s:`灵力上限的 ${pct(MPB.rg)}，再乘回灵加成`},...b.ls.map(([n,c,v])=>({n,v:-v,s:`每次 ${n2(c)}`}))],bn:'每秒进出',real:b.net,note:!b.ls.length?'没装耗灵法术。':b.net>=0?'回灵跟得上法术消耗。':`灵力见底后，约放得出 ${mpCheng(b.out)}，其余由基础战法顶上。${b.f?`带${ITEMS[b.f].n}约 ${mpCheng(b.outP)}。`:''}`}};
+SX.flow=()=>{const b=mpBudget();return {n:'灵力运转',v:b.ls.length?`${b.net>=0?'+':''}${b.net.toFixed(2)}/秒`:'不耗灵',base:[{n:'战斗中回灵',v:b.rg,s:`灵力上限的 ${pct(MPB.rg)}，再乘回灵加成`},...b.ls.map(([n,c,v])=>({n,v:-v,s:`每次 ${n2(c)}`}))],bn:'每秒进出',real:b.net,note:!b.ls.length?'没装耗灵法术。':b.net>=0?'回灵跟得上法术消耗。':`灵力见底后，约放得出 ${mpCheng(b.out)}，其余由基础战法顶上。`}};
 /* 根底：直接属性，常驻展开；每格一个图标，悬停看来源 */
 function statsPanel(){const T=(k,ic,n,v,z)=>`<div class="gdt${z?' z':''}" data-tipk="st:${k}">${ic}<span>${n}</span><b>${v}</b></div>`,A=(k,n)=>{const o=SX[k]();return T(k,asi(k),n||o.n,o.v,o.sumOnly&&!sSum(o.add))};
  const els=ELS.map(e=>T('el:'+e,elDot(e),`${e}系伤害`,sp1(B['el_'+e]||0),!B['el_'+e])),men=MENS.map(m=>T('men:'+m,mvi({拳:'fist',掌:'palm',腿:'kick',剑:'sword'}[m],SIGN[m][1]),`${m}门伤害`,sp1((B['men_'+m]||0)+(B.wuElDmg||0)),!B['men_'+m]&&!B.wuElDmg)),
