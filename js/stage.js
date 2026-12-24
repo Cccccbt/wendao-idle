@@ -22,8 +22,15 @@ const wTint=(L,sl)=>{const e=L.eq[sl],r=L.eq.armor;if(!e||!r||sl==='armor')retur
 const WGRP='stroke="#0009" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round"';
 /* (x,y) 是图标中心，kx、ky 是横竖缩放 */
 function wearSvg(L,sl,x,y,kx,ky=kx,r=0){const e=L.eq[sl];if(!e)return '';const t=wTint(L,sl),a=gearArt(e.b);return `<g class="wr-${sl}" transform="translate(${x} ${y})${r?` rotate(${r})`:''} scale(${kx} ${ky}) translate(-16 -16)" ${WGRP}>${t?tint(a,t):a}</g>`}
+/* 头上戴的（v0.143.1，C：「你这头盔放在哪」）。HEADFIT：[横缩放, 竖缩放, 图标里冠底的 y, 冠底落在头心上方多少]。
+   冠箍要宽到箍住额头，冠底压在发际，不许顶在头顶上，也不许盖到眼睛；新发冠要补一行，没补的按 HFIT0。
+   盔不能直接用图标（图标是合面的），HEADWORN 单画戴着的样子，坐标以头心为原点，颜色和图标一致 */
+const HFIT0=[.94,.76,28.5,4.4],HEADFIT={qingyuguan:[.88,.78,26.6,6],bingpoguan:[.92,.73,29.4,3.8],xingchenguan:[1.06,.78,28,4.4],zxhead:[1,.74,29,3.8],hyhead:[.94,.73,28.4,4],yb_yingguan:[.92,.76,30.6,3.6],yb_mozun:[1.06,.76,28,4.4],yb_yw2:[1.06,.8,28,4.4],zc_sanfeng:[.94,.77,29,4.2],zc_guwen:[.94,.76,28.6,4.2],zc_fushen:[1,.76,29,4.2]};
+const HEADWORN={xuantieguan:'<path d="M0 -13Q-2.4 -17.6 1.6 -21 1 -17 5 -15.8 3 -13.6 0 -13z" fill="#b8402a"/><path d="M-12.4 6.6C-13.6 -7 -9.4 -14.4 0 -14.4S13.6 -7 12.4 6.6L8.8 4.4 9.2 -3.4H-9.2L-8.8 4.4z" fill="#76849a"/><path d="M0 -14.4C9.4 -14.4 13.6 -7 12.4 6.6L8.8 4.4 9.2 -3.4H0z" fill="#546074" stroke="none"/><path d="M-12.6 -6.6Q0 -9.6 12.6 -6.6L12.7 -2.8Q0 -5.8 -12.7 -2.8z" fill="#2f3946"/><path d="M-1.7 -14.4h3.4V-3.6L0 -1.6-1.7 -3.6z" fill="#c0cad8"/><circle cx="-10.6" cy=".8" r=".9" fill="#d8e0ea" stroke="none"/><circle cx="10.6" cy=".8" r=".9" fill="#d8e0ea" stroke="none"/>'};
+function hatSvg(L,x,y){const b=L.eq.head.b,w=HEADWORN[b];if(w){const t=wTint(L,'head');return `<g class="wr-head" transform="translate(${x} ${y})" ${WGRP}>${t?tint(w,t):w}</g>`}
+const [kx,ky,by,up]=HEADFIT[b]||HFIT0;return wearSvg(L,'head',x,+(y-up-(by-16)*ky).toFixed(2),kx,ky)}
 /* 头发与发冠：y 是头心。没戴冠是发髻加一根金簪 */
-function headSvg(L,x,y){return `<circle cx="${x}" cy="${y}" r="11" fill="#f1c9a5"/><path d="M${x-11} ${y}c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/>${L.eq.head?wearSvg(L,'head',x,y-13.5,.74):`<circle cx="${x}" cy="${y-14}" r="5" fill="#1d1d24"/><path d="M${x-7} ${y-15}h14" stroke="#f2b632" stroke-width="2"/>`}`}
+function headSvg(L,x,y){return `<circle cx="${x}" cy="${y}" r="11" fill="#f1c9a5"/><path d="M${x-11} ${y}c0-15 22-15 22 0-4-6-18-6-22 0z" fill="#1d1d24"/>${L.eq.head?hatSvg(L,x,y):`<circle cx="${x}" cy="${y-14}" r="5" fill="#1d1d24"/><path d="M${x-7} ${y-15}h14" stroke="#f2b632" stroke-width="2"/>`}`}
 /* 披风：画在身后。二到六阶的普通披风用原图；竹叶、狐尾、龟甲、羽翼这些张开来太乱，画成素披风 */
 function capeSvg(L,sit){const e=L.eq.back;if(!e)return '';if(!WEAR[e.b]&&GEAR[e.b].tier>1)return sit?wearSvg(L,'back',0,-22,2.1,1.6):wearSvg(L,'back',0,-24,1.8,1.65);
 const w=wBase(e.b,'back'),t=wTint(L,'back'),d=sit?'M-11 -42C-24 -34 -27 -16 -33 0H33C27 -16 24 -34 11 -42z':'M-10 -45C-17 -34 -19 -14 -22 0H22C19 -14 17 -34 10 -45z',c=t?tint(w[0],t):w[0];
