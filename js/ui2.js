@@ -114,7 +114,7 @@ document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.c
 
 /* ---------- 斩妖页模板 ---------- */
 function monBtn(x,lock,inC){const t=x.boss?'首领':x.cls===2?'苦战':x.cls===1?'轻松':'';
- return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small></span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：排进战斗队列" data-tip="排进战斗队列">${clockI}</button>`}</div>`}
+ return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small></span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}</button>`}</div>`}
 /* 地图里的四处地方：一处一张小景，两只妖兽；没打开的蒙着，悬停说怎么打开 */
 const ZNART={
 焦土原:'<circle cx="74" cy="13" r="7" fill="#ffb03a"/><path d="M0 34l16-8 14 6 18-10 20 9 28-7v32H0z" fill="#6a3226"/><path d="M0 44q24-8 48-2t48-3v17H0z" fill="#3a1f1c"/><path d="M10 50l10-6 8 5 12-7 9 6 13-5 10 5 14-6" stroke="#ff7a2a" stroke-width="2.2" fill="none"/><path d="M22 34V20M22 26l-6-5M22 24l5-6M66 36V24M66 29l6-5" stroke="#2a1614" stroke-width="2.4"/>',
@@ -251,18 +251,18 @@ document.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.c
  document.addEventListener('click',e=>{if(fired){fired=false;if(e.target.closest&&e.target.closest('.mbtn')){e.stopPropagation();e.preventDefault()}}},true)}
 
 /* 右栏队列：五格，第一格是正在做的 */
-function qItem(q,i,cur){const g=cur?S.goal:{id:q.id,f:q.f,...q.g};
+function qItem(q,i,cur){if(q&&q.id===FQID)return fqLinkItem(i,false);const g=cur?S.goal:{id:q.id,f:q.f,...q.g};
  const a=g.f?null:ALLACT[g.id],m=g.f?MONM[g.id]:null;if(!a&&!m)return '';
  const [p,tx,eta]=goalProg(g,cur),ic=g.f?sprite(m):sysIcon(a.sk);
  return `<div class="qi2 ${cur?'on':''}"><div class="qh2"><span class="qic2">${ic}</span><b>${goalName(g)}</b><span class="qtg">${goalTxt(g)}</span>
 ${cur?`<button class="x" data-qskip="1" aria-label="结束这一项，转下一项" data-tip="结束这一项，转下一项">${crossI}</button>`:`<span class="qmv"><button data-qup="${i}" ${i===0?'disabled':''} aria-label="上移">${chev('up')}</button><button data-qdn="${i}" ${i===S.queue.length-1?'disabled':''} aria-label="下移">${chev('dn')}</button></span><button class="x" data-qrm="${i}" aria-label="移出队列">${crossI}</button>`}</div>
 ${cur?`<div class="qp2"><span class="qb"><i style="width:${Math.round((p||0)*100)}%"></i></span><span class="tool">${tx}${isFinite(eta)?' · 约 '+tFmt(eta):''}</span></div>`:''}</div>`}
-function queuePanel(){const cur=S.goal&&goalAlive(S.goal),n=qSlots();if(!cur&&!S.queue.length&&!(S.pend||[]).length)return '';
+function queuePanel(){const cur=S.goal&&goalAlive(S.goal),lk=S.fq.on&&S.fq.lk,n=qSlots();if(!cur&&!lk&&!S.queue.length&&!(S.pend||[]).length)return '';
  const back=S.qBack&&(S.qBack.f?MONM[S.qBack.id]:ALLACT[S.qBack.id]),bn=back?(S.qBack.f?back.n:actName(back)):'';
  const qe=S.qEnd==='back'&&!back?'cult':S.qEnd;
  return `<div class="qp2w"><div class="qph2">${icon('slip','#7fd0b8')}<b>队列</b>${qHelpBtn()}<span class="tool ${performance.now()-(window.QFL||-9e9)<1600?'qfl':''}">${n} / ${QMAX}</span>${S.queue.length||(S.pend||[]).length?'<button class="btn sm" data-qclr="1">清空</button>':''}</div>
-${cur?qItem(null,0,true):''}${S.queue.map((q,i)=>qItem(q,i,false)).join('')}
-${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} 项（前面的做完自动补进来）</summary>${S.pend.map((q,i)=>{const a=q.f?MONM[q.id]:ALLACT[q.id];return a?`<div class="qpi"><span>${goalName(q)}</span><span class="tool">${goalTxt(q.g)}</span><button class="x" data-qpdel="${i}" aria-label="移出待排">${crossI}</button></div>`:''}).join('')}</details>`:''}
+${lk?fqLinkItem(0,true):cur?qItem(null,0,true):''}${S.queue.map((q,i)=>qItem(q,i,false)).join('')}
+${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} 项（前面的做完自动补进来）</summary>${S.pend.map((q,i)=>{const a=q.f?MONM[q.id]:ALLACT[q.id];return a||q.id===FQID?`<div class="qpi"><span>${goalName(q)}</span><span class="tool">${goalTxt(q.g)}</span><button class="x" data-qpdel="${i}" aria-label="移出待排">${crossI}</button></div>`:''}).join('')}</details>`:''}
 <div class="qft2"><label>做完后 <select id="qEnd"><option value="stop" ${qe==='stop'?'selected':''}>停下静候</option><option value="cult" ${qe==='cult'?'selected':''}>回去打坐</option>${back?`<option value="back" ${qe==='back'?'selected':''}>回到原来的事（${bn}）</option>`:''}</select></label></div></div>`}
 
 /* ===================== 规格 17：引导（v0.100.0）=====================
@@ -296,7 +296,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 /* ---- 队列的问号 ---- */
 const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){(S.meta.help=S.meta.help||{}).queue=1;document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
-const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：做 N 次、练到 N 级、或用到只剩 N 个，再选「马上开始」或「加入队列」。斩妖有自己的战斗队列，在斩妖页顶上；它在跑时，这里的事等它斩完再接着做。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：做 N 次、练到 N 级、或用到只剩 N 个，再选「马上开始」或「加入队列」。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「连到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
 
 /* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索 */
 function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(k=>secOf(k));

@@ -5,11 +5,11 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 const setup=()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=2;for(const k in SK)S.xp[k]=XPT[60];S.orders=[];recalc();
  window.MP=MAPS[0];window.X=MP.mons[0];window.Y=MP.mons[1];window.BO=MP.boss;window.HB=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));
- window.R=()=>{stop();S.goal=null;S.queue=[];S.pend=[];S.qBack=null;S.qEnd='stop';S.fq={l:[],on:0,end:'stop',bf:0};S.zo={0:MP.zs.length-1};S.bossC={0:0};S.bossFrom=S.bossLoop=S.fbk=null;S.retreat=0;S.food=null;S.st.acts={};S.kills={};S.meta.res={};S.hp=maxHp();Object.assign(C,{qgo:0,cyc:0,cycK:0,fl:0,fqd:0,fqw:0});$('#modal').hidden=true};
+ window.R=()=>{FX.length=0;stop();S.goal=null;S.queue=[];S.pend=[];S.qBack=null;S.qEnd='stop';S.fq={l:[],on:0,end:'stop',bf:0};S.zo={0:MP.zs.length-1};S.bossC={0:0};S.bossFrom=S.bossLoop=S.fbk=null;S.retreat=0;S.food=null;S.st.acts={};S.kills={};S.meta.res={};S.hp=maxHp();Object.assign(C,{qgo:0,cyc:0,cycK:0,fl:0,fqd:0,fqw:0});$('#modal').hidden=true};
  /* 真跑：血锁满、对手一碰就倒，记下依次斩了谁几只 */
  window.K=(id,v)=>fqAdd(id,{type:'kill',v});window.HARD=MP.mons.find(id=>MONM[id].cls===2&&easyMon(MONM[id]));window.IDS=()=>S.fq.l.map(q=>q.id).join();
  window.RUN=(n,off)=>{const seq=[];if(off)gains={items:{},xp:{},gold:0};for(let i=0;i<n;i++){S.hp=maxHp();const id=S.act&&S.act.sk==='combat'?S.act.id:null,k=id?S.kills[id]||0:0;tick(off?1:.5);goalTick();if(C.mon)C.mhp=Math.min(C.mhp,1);const d=id?(S.kills[id]||0)-k:0;if(d){const l=seq[seq.length-1];if(l&&l[0]===id)l[1]+=d;else seq.push([id,d])}if(!S.act)break}if(off)gains=null;return seq}};
-const c=await br.newContext({viewport:{width:1600,height:1000}}),pg=await c.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);await pg.evaluate(setup);
+const c=await br.newContext({viewport:{width:1600,height:1000}}),pg=await c.newPage(),errs=[];pg.setDefaultTimeout(8000);pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);await pg.evaluate(setup);
 const T=async(n,f,a)=>{const r=await pg.evaluate(f,a);ck(n,r===true,r)};
 for(const off of [0,1]){const w=off?'离线':'在线';
 await T(w+' 斩 X 5 只 → 斩 Y 3 只：按顺序做满，斩完停手',off=>{R();K(X,5);K(Y,3);const s=RUN(3000,off);return JSON.stringify(s)===JSON.stringify([[X,5],[Y,3]])&&!S.act&&!S.fq.l.length||[s,S.act,S.fq]},off);
@@ -40,6 +40,19 @@ await T('在秘境里点开始：不打断；令符用完就开始',()=>{R();con
 await T('队列跑到一半进秘境：出来（用完令符或战败）都接着斩',()=>{const d=DGS.find(x=>x.req<=S.bt);for(const k of [0,1])for(const tg of [X,BO]){R();S.bank['lf'+(d.req+1)]=0;K(tg,2);RUN(1);add('lf'+(d.req+1),1);enterDg(d.id);goalTick();if(!S.dgRun||!S.fq.on)return ['没进',S.fq];k?halt():dgLeave(d);goalTick();if(!S.fq.on||!S.act||!fqAlive(S.fq.l[0])||tg===BO&&S.bossLoop==null)return [k,tg,S.act,S.fq,S.bossLoop]}return true});
 await T('打妖王时点开始：不打断；打完就开始',()=>{R();const y=Object.values(MONM).find(m=>m.yw);S.act={sk:'combat',id:y.id};resetC();K(X,2);fqStart();goalTick();if(S.act.id!==y.id)return '被打断';halt();goalTick();return S.act&&S.act.id===X||S.act});
 await T('最多八项；满了不收',()=>{R();for(let i=0;i<9;i++)K(X,3);return S.fq.l.length===8||S.fq.l.length});
+/* ---- 挂机队列里的「斩妖」：连到战斗队列 ---- */
+await pg.evaluate(()=>{window.H=v=>({id:HB.id,g:{type:'n',v}});window.LK=()=>({id:FQID,g:{type:'fq'}});window.PUT=(id,v)=>S.fq.l.push({id,g:{type:'kill',v},dn:0})});
+for(const off of [0,1]){const w='连挂机队列 '+(off?'离线':'在线');
+await T(w+' 采药 → 斩妖（X 5 只、Y 3 只）→ 采药：按顺序做完',off=>{R();PUT(X,5);PUT(Y,3);qAdd(H(2));qAdd(LK());qAdd(H(2));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,5],[Y,3]])&&S.st.acts[HB.id]===4&&!S.act&&!S.fq.l.length||[s,S.st.acts,S.act]},off);
+await T(w+' 从头再来：只斩一轮就接下一项，单子留着',off=>{R();S.fq.end='loop';PUT(X,2);PUT(Y,2);qAdd(LK());qAdd(H(1));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,2],[Y,2]])&&S.st.acts[HB.id]===1&&IDS()===[X,Y].join()&&S.fq.l.every(q=>!q.r&&!q.dn)||[s,S.fq]},off);
+await T(w+' 先打首领也照样，斩完接下一项',off=>{R();S.fq.bf=1;S.bossC={0:28};PUT(X,4);qAdd(LK());qAdd(H(1));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,2],[BO,1],[X,2]])&&S.st.acts[HB.id]===1||s},off)}
+await T('连挂机队列 战斗队列是空的：跳过，不停住',()=>{R();qAdd(LK());qAdd(H(1));RUN(300);return S.st.acts[HB.id]===1||[S.act,S.queue]});
+await T('连挂机队列 全打不过：接下一项，不来回空转',()=>{R();S.qEnd='cult';PUT(HARD,9);qAdd(LK());qAdd(H(1));for(let i=0;i<3;i++)defeatWild(MONM[HARD]);goalTick();if(!S.act||S.act.id!==HB.id||!S.fq.l[0].x)return [S.act,S.fq];RUN(600);return S.act&&S.act.id==='x1'&&!S.queue.length||S.act});
+await T('连挂机队列 做完回到排队之前的事，不是最后斩的妖兽',()=>{R();S.qEnd='back';start(HB.id);PUT(X,2);qAdd(LK());for(let i=0;i<3000&&(S.fq.l.length||S.act.sk==='combat');i++)RUN(1);return S.act&&S.act.id===HB.id&&!S.queue.length||[S.act,S.qBack]});
+await T('连挂机队列 战斗队列自己先开跑：斩完照常做挂机队列，空的「斩妖」跳过',()=>{R();start('x1');PUT(X,2);qAdd(LK());qAdd(H(2));S.fq.l.length&&fqStart();const s=RUN(6000);return JSON.stringify(s)===JSON.stringify([[X,2]])&&S.st.acts[HB.id]===2||[s,S.st.acts]});
+await T('连挂机队列 中途自己撤离：停下，不会又被拉起来，单子还在',()=>{R();PUT(X,5);qAdd(LK());qAdd(H(1));RUN(2);stop();RUN(5);goalTick();return !S.act&&!S.fq.on&&!S.fq.lk&&S.fq.l.length===1||[S.act,S.fq]});
+await T('连挂机队列 占一格，满五项不再收',()=>{R();PUT(X,5);qAdd(LK());for(let i=0;i<6;i++)qAdd(H(1));return S.fq.lk===1&&qSlots()===5&&S.queue.length===4||[S.fq,S.queue.length]});
+await T('连挂机队列 存档读回后接着跑',()=>{R();PUT(X,3);qAdd(LK());qAdd(H(1));S=JSON.parse(JSON.stringify(S));normalize(S);const s=RUN(6000);return s.length===1&&s[0][1]===3&&S.st.acts[HB.id]===1||[s,S.st.acts]});
 /* 真点按钮 */
 const D=()=>pg.evaluate(()=>{force=true;render(true)}),Q=n=>`[data-qf="${n}"]`,[X,Y,BO]=await pg.evaluate(()=>[window.X,window.Y,window.BO]);
 await pg.evaluate(()=>{R();S.view='combat';S.cmap=0});await D();
@@ -56,6 +69,12 @@ await D();await pg.click(`[data-fight="${Y}"]`);await T('自己点别的妖兽�
 await T('研究已圆满：不再摆研究这张卡',()=>{S.meta.res[X]=9999;fightGoal(X);const r=!document.querySelector('[data-fgt="res"]');$('#modal').hidden=true;return r});
 await T('没到境界的地方没有排队入口',()=>{S.bt=0;S.cmap=null;force=true;render(true);const ids=[...document.querySelectorAll('[data-qf]')].map(e=>mapOfMon(e.dataset.qf));S.bt=2;return ids.length>0&&ids.every(i=>i===0)||ids});
 await T('存档读回后还在；坏的项会清掉；老存档补上空队列',()=>{const q=JSON.stringify(S.fq);S=JSON.parse(JSON.stringify(S));normalize(S);if(JSON.stringify(S.fq)!==q)return S.fq;S.fq.l.push({id:'nope',g:{type:'kill',v:1}},null);normalize(S);if(S.fq.l.length!==3)return S.fq;delete S.fq;normalize(S);return S.fq.l.length===0});
+await pg.evaluate(()=>{R();FX.length=0;start(HB.id);S.view='combat';S.cmap=0});await D();await pg.click(Q(X));await pg.click('[data-fqq]');
+await T('点「随挂机队列斩」：进战斗队列，挂机队列排上一项「斩妖」，不打断手上的事',()=>IDS()===X&&S.queue.length===1&&S.queue[0].id===FQID&&S.act.id===HB.id&&!S.fq.on&&$('#modal').hidden||[S.fq,S.queue]);
+await D();await pg.click(Q(Y));await pg.click('[data-fqq]');await T('再加一只：还是同一项「斩妖」',()=>IDS()===[X,Y].join()&&S.queue.length===1||[S.fq,S.queue]);
+await pg.evaluate(()=>{S.queue=[]});await D();await pg.click('[data-fqlink]');await T('点「连到挂机队列」',()=>S.queue.length===1&&S.queue[0].id===FQID||S.queue);
+await pg.evaluate(()=>{S.queue.push(H(3));S.goal=null;nextInQueue()});await D();await T('右栏第一项是正在斩的「斩妖」',()=>!!document.querySelector('.qi2.on [data-fqskip]')&&S.fq.on===1);await pg.click('[data-fqskip]');await T('✕ 跳过「斩妖」：做下一项，单子留着',()=>S.act.id===HB.id&&!S.fq.on&&S.fq.l.length===2||[S.act,S.fq]);
 {const m=await br.newContext({...devices['iPhone 13']}),p=await m.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForTimeout(800);await p.evaluate(setup);await p.evaluate(()=>{R();S.meta.res={[X]:77};fqAdd(X,{type:'res',v:5});K(BO,3);S.view='combat';S.cmap=0;force=true;render(true)});await p.locator('[data-qf]').first().tap();await p.tap('[data-fgt="res"]');
 const r=await p.evaluate(()=>({w:document.documentElement.scrollWidth,iw:innerWidth,o:[...document.querySelectorAll('#fgb button,.fqn')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.innerText)}));ck('手机：不横向溢出，按钮里的字放得下',r.w<=r.iw&&!r.o.length,r)}
+{const t=await pg.evaluate(async()=>{for(let i=0;i<3000;i++)FX.push({k:'dmg',who:i%2?'p':'m',v:12});const t=performance.now();for(let i=0;i<2;i++)await new Promise(r=>requestAnimationFrame(r));return performance.now()-t});ck('后台攒下三千个飘字，切回来不卡',t<1500,t)}
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

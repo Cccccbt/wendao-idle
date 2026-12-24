@@ -22,7 +22,7 @@ const wTint=(L,sl)=>{const e=L.eq[sl],r=L.eq.armor;if(!e||!r||sl==='armor')retur
 const WGRP='stroke="#0009" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round"';
 /* (x,y) 是图标中心，kx、ky 是横竖缩放 */
 function wearSvg(L,sl,x,y,kx,ky=kx,r=0){const e=L.eq[sl];if(!e)return '';const t=wTint(L,sl),a=gearArt(e.b);return `<g class="wr-${sl}" transform="translate(${x} ${y})${r?` rotate(${r})`:''} scale(${kx} ${ky}) translate(-16 -16)" ${WGRP}>${t?tint(a,t):a}</g>`}
-/* 头上戴的（v0.143.1，C：「你这头盔放在哪」）。HEADFIT：[横缩放, 竖缩放, 图标里冠底的 y, 冠底落在头心上方多少]。
+/* 头上戴的（v0.144.1，C：「你这头盔放在哪」）。HEADFIT：[横缩放, 竖缩放, 图标里冠底的 y, 冠底落在头心上方多少]。
    冠箍要宽到箍住额头，冠底压在发际，不许顶在头顶上，也不许盖到眼睛；新发冠要补一行，没补的按 HFIT0。
    盔不能直接用图标（图标是合面的），HEADWORN 单画戴着的样子，坐标以头心为原点，颜色和图标一致 */
 const HFIT0=[.94,.76,28.5,4.4],HEADFIT={qingyuguan:[.88,.78,26.6,6],bingpoguan:[.92,.73,29.4,3.8],xingchenguan:[1.06,.78,28,4.4],zxhead:[1,.74,29,3.8],hyhead:[.94,.73,28.4,4],yb_yingguan:[.92,.76,30.6,3.6],yb_mozun:[1.06,.76,28,4.4],yb_yw2:[1.06,.8,28,4.4],zc_sanfeng:[.94,.77,29,4.2],zc_guwen:[.94,.76,28.6,4.2],zc_fushen:[1,.76,29,4.2]};
@@ -397,6 +397,8 @@ const st=document.getElementById('stage');if(document.hidden||!st||st.hidden)ret
 const reduce=RM.matches||!!S.meta.rm;
 if(stTrib&&now-stTrib.at>3600){stTrib=null;stKey=''}
 if(stKey==='')stageSync();
+/* 页面在后台时攒下的飘字只留最近的，免得切回来一次画几千个把页面卡住；渡劫的不丢 */
+if(FX.length>60){const k=FX.length-40;for(let i=k-1;i>=0;i--)if(FX[i].k!=='trib')FX.splice(i,1)}
 while(FX.length){const f=FX.shift();
 if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync()}continue}
 if(reduce)continue;
