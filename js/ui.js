@@ -645,12 +645,12 @@ const gNum=n=>n>=1e6?fmt(n/1e4)+'万':n>=1e4?n2(n/1e4)+'万':fmt(n);/* 格子窄
 const gCell=(n,sub,attr,cls)=>`<button class="gab${cls||''}" ${attr}>${n}${sub?`<small>${sub}</small>`:''}</button>`,gFull=(n,t)=>`<span class="gab off"${tipA(t)}><b>${n}</b><small>${t==='已满'?t:'—'}</small></span>`;
 const gCost=(id,h,n)=>`${icon(ITEMS[id].ic,ITEMS[id].c)}${gNum(h)}/${n}`;
 function gActs(g,on,hw){const G=GEAR[g.b],TN=['','一','二','三','四','五','六'],o=[],L=(n,t)=>`<b${tipA(t)}>${n}</b>`;
-o.push(gCell(`<b>${on?'卸下':'装备'}</b>`,'',`data-eqg="${g.u}"`,`${on?'':' on'}${g.u===hw?' gdhl':''}`));
 if(g.q<3){const c=upCost(g);o.push(gCell(L(`升品${c.d?'<i>同名</i>':''}`,c.d?`升到${QN[g.q+1]}：融掉一件${QN[c.d.q]}${G.n}，${ITEMS[c.k].n} ×${c.n}`:`升到${QN[g.q+1]}：${ITEMS[c.k].n} ×${c.n}。没有同名法宝可融，磨石 ×4`),gCost(c.k,S.bank[c.k]||0,c.n),`data-gup="${g.u}" ${has(c.k,c.n)?'':'disabled'} data-tipk="item:${c.k}"`))}else o.push(gFull('升品','已满'));
 const k=tuInfo(g);o.push(k?gCell(`<b>升 ${k.t1} 阶</b>`,`${gArtIc(k.id)}${k.d?1:0}/1`,`data-tup="${g.u}" ${k.d?'':'disabled'} title="${k.d?`吃掉${gName(k.d)}，升到${TN[k.t1]}阶${k.pay?`，补祭炼差价 ${fmt(k.pay)} 灵石`:''}${k.keep<(g.jx||0)?`（灵石不够，祭炼保留 ${k.keep} 层）`:''}`:`要一件${TN[k.t1]}阶${GEAR[k.id].n}白板`}"`):gFull('升阶',gT(g)>=6?'已满':'这件不能升阶'));
 if(S.bt>=2){const x=g.jx||0;if(x<JXMAX){const c=jxCost(g);o.push(gCell(`<b>祭炼 ${x}/${JXMAX}</b>`,`${icon('coin')}${gNum(c.gold)}${icon(ITEMS.lingjing.ic,ITEMS.lingjing.c)}${c.lj}`,`data-jx="${g.u}" ${S.gold>=c.gold&&has('lingjing',c.lj)?'':'disabled'} title="以灵石祭炼，每层属性 +${pct(jxK())}，最多十层。这一层要 ${fmt(c.gold)} 灵石、灵晶 ×${c.lj}"`))}else o.push(gFull('祭炼','已满'))}
 const mk=mkSel(g),p=gMk(g);o.push(mk?`<div class="gmkc"${tipA(`${p?`现在：铭刻 · ${p}${g.mk?'':'（自带）'}\n`:''}${G.rw===2?'人王随时可在九种形态间切换，不花任何东西；首领战中不能切':`会这一路的任意一招就能铭，只换铭刻的路，外形和独门效果不变；铭过的路切回不花钱\n${[...new Set([mkOwn(g),...mkPaths(g)])].filter(q=>q&&knowPath(q)).map(q=>q+' · '+mkTip(G.slot,q)).join('\n')}`}`)}>${mk}</div>`:'<span class="gab off"'+tipA('还不会能铭在这件上的招')+'><b>铭刻</b><small>—</small></span>');
 const v=Math.round((GEARV[g.b]||gT(g)*40)*(1+.3*g.q));o.push(gCell('<b>卖</b>',icon('coin')+gNum(v),`data-gsell="${g.u}" ${on?'disabled title="穿着的不能卖"':`title="卖得 ${fmt(v)} 灵石"`}`));
+o.push(gCell(`<b>${on?'卸下':'装备'}</b>`,'',`data-eqg="${g.u}"`,`${on?'':' on'}${g.u===hw?' gdhl':''}`));
 return `<div class="gacts n${o.length}">${o.join('')}</div>`}
 function vGear(){const f=S.gearF||'all';
 const list=S.gear.filter(g=>f==='all'||GEAR[g.b].slot===f).sort((a,b)=>SLOTS.indexOf(GEAR[a.b].slot)-SLOTS.indexOf(GEAR[b.b].slot)||gT(b)-gT(a)||b.q-a.q);
