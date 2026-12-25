@@ -11,6 +11,6 @@ await p.click(w>500?'#navList [data-go="gear"]':'.gdb [data-go="gear"]');await p
 ck(w+' 兵器格和「装备」亮光',...await p.evaluate(()=>{const q=[...document.querySelectorAll('#view .gdhl')].map(e=>e.className+e.textContent);return [S.view==='gear'&&q.length===2&&/^ds ds-weapon/.test(q[0])&&/装备$/.test(q[1]),[S.view,q]]}));
 ck(w+' 没有和脉络重复的标签',await p.evaluate(()=>!/合剑材料|用于 \d+ 个方子|中服用/.test($('#view').textContent+Object.keys(ALLACT).map(TIPS.act).join('')+Object.keys(ITEMS).map(TIPS.item).join(''))));
 if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+`guide-2-${w}.png`});
-if(w>500)await p.click('#view .chip.gdhl');else{await p.click('#view .ds.gdhl');await p.waitForTimeout(300);await p.click('[data-eqpick]')}await p.waitForTimeout(400);
+if(w>500)await p.click('#view .gab.gdhl');else{await p.click('#view .ds.gdhl');await p.waitForTimeout(300);await p.click('[data-eqpick]')}await p.waitForTimeout(400);
 const c=await p.evaluate(()=>({w:!!S.eq.weapon,i:S.meta.hg.i,hl:document.querySelectorAll('.gdhl').length}));ck(w+' 穿上后进下一步',c.w&&c.i>=12&&!c.hl,c);ck(w+' 无报错',!er.length,er)}
 await b.close();console.log(bad?'有失败':'全部通过');process.exit(bad?1:0)})();
