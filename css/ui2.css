@@ -483,5 +483,5 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 .gmkc{position:relative;min-width:0}.gacts .sel{position:relative;justify-content:center}.gacts .sel>span{display:flex;flex-direction:column;align-items:center;gap:1px}.gacts .sel>svg{position:absolute;right:7px;top:8px;width:10px;height:10px}
 @container (min-width:900px){.gacts{grid-template-columns:repeat(6,96px)}.gacts.n5{grid-template-columns:repeat(5,96px)}.gacts.n5>:nth-child(4){grid-column:auto}}
 @container (max-width:660px){.gi{grid-template-columns:36px minmax(0,1fr)}.gacts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}}
-.gacts .sel .sigi{margin:0;flex:none}
+.gacts .sel .sigi{width:12px;height:12px;margin:0;flex:none}
 .gab[data-jx]{padding:2px}.gab[data-jx] small{gap:2px;font-size:11px}.gab[data-jx] small svg{width:13px;height:13px}
