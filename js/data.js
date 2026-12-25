@@ -27,7 +27,7 @@ yaogu:{n:'一阶妖骨',ic:'bone',c:'#efe6d2',v:2},yaoxue:{n:'一阶妖血',ic:'
 huichun:{n:'回春丹',ic:'pill',c:'#f28aa0',v:10,heal:90},peiyuan:{n:'培元丹',ic:'pill',c:'#e67a3a',v:35,heal:250},huanhun:{n:'九转还魂丹',ic:'pill',c:'#d0304e',v:130,heal:450},
 juqi:{n:'聚气丹',ic:'pill',c:'#8fe0b0',v:24,d:'服聚气丹修炼时消耗'},yaoyu:{n:'药浴丹',ic:'pill',c:'#e6a23a',v:14,d:'药浴淬体时消耗'},
 qingxin:{n:'清心丹',ic:'pill',c:'#cfe8ff',v:30,d:'神识修行时服用'},anxiang:{n:'安神香',ic:'pill',c:'#b8a0e0',v:23,d:'点香观想，涨神识'},
-shoudan:{n:'兽丹',ic:'pill',c:'#d9b07a',v:59,d:'喂给灵兽大涨经验，也是灵兽进化材料'},
+shoudan:{n:'兽丹',ic:'pill',c:'#d9b07a',v:62,d:'喂给灵兽大涨经验，也是灵兽进化材料'},
 yanshou:{n:'延寿丹',ic:'pill',c:'#7fcf7a',v:305,use:'yanshou',d:'服用后寿元 +10 年（每颗丹药一生最多服 5 颗）'},
 xisui:{n:'洗髓丹',ic:'pill',c:'#e4f4ff',v:250,use:'xisui',d:'易筋换一门根骨时用（金丹起，在「根骨灵根」页）；不再重测灵根'},
 wudao:{n:'悟道茶',ic:'tea',c:'#8fc46a',v:81,use:'buff',bf:'wudao',uses:150,d:'所有经验 ×1.50，管 150 次'},
@@ -499,16 +499,16 @@ ACT.cult.push({id:'xp4',lv:70,t:6.4,xp:5932,n:'服青岚养元丹',in:{yangyuand
    role 修行的档；ex 样板之外特意留下的；mid 原料到锭、纸、墨那一步；req 所需境界（材料要等灵田等系统开放）。tests/reach.test.js 逐条查 */
 Object.assign(ITEMS,{
 /* 灵草、灵木、灵矿 */
-bainian:{n:'百年灵芝',ic:'herb',c:'#c8783a',v:12},yuehua:{n:'月华草',ic:'herb',c:'#dfe6ff',v:42},jingxinlan:{n:'静心兰',ic:'herb',c:'#b9a4ff',v:3,d:'灵田所种，安神香、入定香、守一香的主药'},youtan:{n:'幽昙花',ic:'herb',c:'#8f7ae0',v:14,d:'灵田所种，夜里开花。静心香、定魂香、通玄香的主药'},yulumi:{n:'玉露米',ic:'grain',c:'#d8f0e0',v:12,d:'灵田所种的灵米，喂养灵兽，也炼灵兽丹'},
+bainian:{n:'百年灵芝',ic:'herb',c:'#c8783a',v:12},yuehua:{n:'月华草',ic:'herb',c:'#dfe6ff',v:42},jingxinlan:{n:'静心兰',ic:'herb',c:'#b9a4ff',v:3,d:'灵田所种，气味宁神，炼兽丹'},youtan:{n:'幽昙花',ic:'herb',c:'#8f7ae0',v:14,d:'灵田所种，夜里开花。静心香、定魂香、通玄香的主药'},yulumi:{n:'玉露米',ic:'grain',c:'#d8f0e0',v:12,d:'灵田所种的灵米，喂养灵兽，也炼灵兽丹'},
 zizhu:{n:'紫竹',ic:'log',c:'#9a5ac8',v:9},yinchen:{n:'阴沉木',ic:'log',c:'#3f4a52',v:42},wujin:{n:'乌金矿',ic:'ore',c:'#6a5c3a',v:10},bingpoyin:{n:'冰魄银',ic:'ore',c:'#d8f2ff',v:48},
 s_qingye:{n:'青叶草种',ic:'seed',c:'#9fe0a0',v:6,seed:1},s_ziyun:{n:'紫云花种',ic:'seed',c:'#c890ff',v:22,seed:1},s_xuelian:{n:'雪莲子',ic:'seed',c:'#eaf6ff',v:30,seed:1},s_jingxinlan:{n:'静心兰种',ic:'seed',c:'#b9a4ff',v:3,seed:1},s_youtan:{n:'幽昙花种',ic:'seed',c:'#8f7ae0',v:18,seed:1},s_yulumi:{n:'玉露米种',ic:'seed',c:'#d8f0e0',v:16,seed:1},
 /* 锭与纸 */
 yinding:{n:'白银锭',ic:'ingot',c:'#d8dde4',v:14},jinding:{n:'赤金锭',ic:'ingot',c:'#e8b04a',v:20},wuding:{n:'乌金锭',ic:'ingot',c:'#8a7440',v:32},ziding:{n:'紫晶锭',ic:'ingot',c:'#b07ae0',v:52},bingding:{n:'冰魄锭',ic:'ingot',c:'#d8f2ff',v:160},leizhi:{n:'雷纹纸',ic:'paper',c:'#7a7ab0',v:18},
 /* 妖兽独有材料：一种妖兽一样 */
-shoujin:{n:'兽筋',ic:'tendon',c:'#d9a07a',v:8,d:'铁背野猪身上的老筋{1|，炼兽丹}'},shedan:{n:'蛇胆',ic:'gall',c:'#5a9a4a',v:12,d:'竹影蛇的胆，{1|入定香、}开窍丹要用'},shiguike:{n:'石龟壳',ic:'shell',c:'#8a8a6a',v:14,d:'石甲龟的背壳{2|，炼落霞护腕、困兽阵盘}{1|，也作铭刻}'},baojin:{n:'豹筋',ic:'tendon',c:'#e8803a',v:16,d:'赤瞳豹的腿筋，炼引灵丹，也作铭刻与妖王引子'},lingyu:{n:'灵羽',ic:'feather',c:'#7fd0a0',v:16,d:'青翼妖禽的翎羽{1|，炼定神丹，也助灵兽化形}'},
+shoujin:{n:'兽筋',ic:'tendon',c:'#d9a07a',v:8,d:'铁背野猪身上的老筋{1|，炼兽丹}'},shedan:{n:'蛇胆',ic:'gall',c:'#5a9a4a',v:12,d:'竹影蛇的胆，入定香、开窍丹要用'},shiguike:{n:'石龟壳',ic:'shell',c:'#8a8a6a',v:14,d:'石甲龟的背壳{2|，炼落霞护腕、困兽阵盘}{1|，也作铭刻}'},baojin:{n:'豹筋',ic:'tendon',c:'#e8803a',v:16,d:'赤瞳豹的腿筋，炼引灵丹，也作铭刻与妖王引子'},lingyu:{n:'灵羽',ic:'feather',c:'#7fd0a0',v:16,d:'青翼妖禽的翎羽，炼定神丹{1|，也助灵兽化形}'},
 mangpi:{n:'蟒皮',ic:'skin',c:'#3f8a4a',v:24,d:'碧鳞蟒的整皮，画二阶御兽符'},chanzhu:{n:'寒蟾珠',ic:'bead',c:'#9fd8e8',v:40,d:'寒潭蟾口中的珠子{2|，炼骨纹冠与诛邪杀阵盘}'},leiwengu:{n:'雷纹骨',ic:'bone',c:'#c8b0ff',v:44,d:'雷纹豹身上带雷纹的骨，画引雷符，也作铭刻'},hunyu:{n:'魂羽',ic:'feather',c:'#6a5a9a',v:48,d:'噬魂鸦的黑羽，炼炼魂丹，也助灵兽化形'},
 /* 丹与香 */
-yangqisan:{n:'养气散',ic:'pill',c:'#a8d8f0',v:10,d:'修炼法力时服用'},naqisan:{n:'纳气散',ic:'pill',c:'#bfe8a0',v:20,d:'修炼时服用{1|，灵兽共修也用}'},rudingxiang:{n:'入定香',ic:'incense',c:'#b8a0e0',v:33,d:'过神识关隘「入定」时点燃'},kaiqiaodan:{n:'开窍丹',ic:'pill',c:'#7fc8b0',v:36,d:'过炼法关隘「开窍」时服用'},ningshendan:{n:'凝神丹',ic:'pill',c:'#6fa8e8',v:30,d:'修炼法力时服用'},dingshendan:{n:'定神丹',ic:'pill',c:'#d0c8ff',v:84,d:'修炼神识时服用'},yinlingdan:{n:'引灵丹',ic:'pill',c:'#5a8af0',v:83,d:'修炼法力时服用'},shouyixiang:{n:'守一香',ic:'incense',c:'#9a7ad0',v:46,d:'过神识关隘「守一」时点燃'},tongqiaodan:{n:'通窍丹',ic:'pill',c:'#4aa8a0',v:120,d:'过炼法关隘「通窍」时服用'},
+yangqisan:{n:'养气散',ic:'pill',c:'#a8d8f0',v:10,d:'修炼法力时服用'},naqisan:{n:'纳气散',ic:'pill',c:'#bfe8a0',v:20,d:'修炼时服用{1|，灵兽共修也用}'},rudingxiang:{n:'入定香',ic:'incense',c:'#b8a0e0',v:36,d:'过神识关隘「入定」时点燃'},kaiqiaodan:{n:'开窍丹',ic:'pill',c:'#7fc8b0',v:36,d:'过炼法关隘「开窍」时服用'},ningshendan:{n:'凝神丹',ic:'pill',c:'#6fa8e8',v:30,d:'修炼法力时服用'},dingshendan:{n:'定神丹',ic:'pill',c:'#d0c8ff',v:84,d:'修炼神识时服用'},yinlingdan:{n:'引灵丹',ic:'pill',c:'#5a8af0',v:83,d:'修炼法力时服用'},shouyixiang:{n:'守一香',ic:'incense',c:'#9a7ad0',v:59,d:'过神识关隘「守一」时点燃'},tongqiaodan:{n:'通窍丹',ic:'pill',c:'#4aa8a0',v:120,d:'过炼法关隘「通窍」时服用'},
 jingxinxiang:{n:'静心香',ic:'incense',c:'#8f7ae0',v:72,d:'修炼神识时点燃'},ningqidan:{n:'凝气丹',ic:'pill',c:'#d8a8f0',v:63,d:'修炼时服用，灵兽同修也用'},dinghunxiang:{n:'定魂香',ic:'incense',c:'#6a5ab0',v:98,d:'过神识关隘「凝神」时点燃'},lianhundan:{n:'炼魂丹',ic:'pill',c:'#a88ae8',v:302,d:'修炼神识时服用'},tongxuanxiang:{n:'通玄香',ic:'incense',c:'#c8d0ff',v:191,d:'过神识关隘「通玄」时点燃'},
 /* 炼体器具与磨石 */
 tongshadai:{n:'铜砂袋',ic:'sandbag',c:'#e08a4a',v:36,d:'缚在身上负重炼体，砂漏尽即废'},cuipizhen:{n:'淬皮银针',ic:'needle',c:'#d8dde4',v:50,d:'过炼体关隘「淬皮」时用'},fuzhongyi:{n:'玄铁负重衣',ic:'heavyrobe',c:'#4a5260',v:90,d:'穿着练功，铁片磨穿即废'},shouguzhuang:{n:'兽骨桩',ic:'post',c:'#e8d8b0',v:85,d:'日日撞桩，桩断方休'},duanguchui:{n:'乌金锻骨锤',ic:'hammer',c:'#8a7440',v:106,d:'过炼体关隘「锻骨」时用'},
@@ -551,7 +551,7 @@ fa:[
 {id:'fab5',lv:30,t:4.6,xp:70.5,n:'服蕴灵丹',in:{yunling:1},role:'mid'},
 {id:'fab6',lv:35,t:4.8,xp:221,n:'服引雷丹',in:{yinleidan:1},role:'top'}],
 shen:[
-{id:'n2',lv:1,t:3,xp:8,n:'点安神香',in:{anxiang:1},role:'base'},
+{id:'n2',lv:1,t:3,xp:9.5,n:'点安神香',in:{anxiang:1},role:'base'},
 {id:'nb1',lv:10,t:3.5,xp:16.5,n:'服清心丹',in:{qingxin:1},role:'mid'},
 {id:'nb2',lv:15,t:3.7,xp:79,n:'服定神丹',in:{dingshendan:1},role:'top'},
 {id:'nb3',lv:21,t:4.2,xp:70,n:'点静心香',in:{jingxinxiang:1},role:'base'},
@@ -592,24 +592,24 @@ mine:[
 {id:'m6',lv:40,t:5,xp:26.9,out:{bingpoyin:1}}],
 alch:[
 {id:'a1',lv:1,t:2,xp:8.5,in:{ningl:3},out:{huichun:1}},
-{id:'a7',lv:1,t:2,xp:7.5,in:{jingxinlan:2,zhu:1},out:{anxiang:1},req:1},
+{id:'a7',lv:1,t:2,xp:7.5,in:{ningl:2,zhu:1},out:{anxiang:1}},
 {id:'b1',lv:1,t:2,xp:8.5,in:{ningl:2,zhu:1},out:{yangqisan:1}},
 {id:'pt1',lv:1,t:2,xp:9.5,in:{ningl:2,zhu:1},out:{tongpidan:1}},
 {id:'b2',lv:5,t:3,xp:11.5,in:{qingye:2,songmu:1},out:{naqisan:1}},
-{id:'b3',lv:5,t:3,xp:25,in:{jingxinlan:2,songmu:1,shedan:1},out:{rudingxiang:1},req:1},
+{id:'b3',lv:5,t:3,xp:25,in:{qingye:2,songmu:1,shedan:1},out:{rudingxiang:1}},
 {id:'b4',lv:5,t:3,xp:26,in:{qingye:2,songmu:1,shedan:1},out:{kaiqiaodan:1}},
-{id:'a2',lv:10,t:3.5,xp:14,in:{chiyan:2,ningl:1},out:{juqi:1}},
-{id:'a5',lv:10,t:3.5,xp:14.5,in:{chiyan:2,wutong:1},out:{qingxin:1},req:1},
-{id:'a6',lv:10,t:3.5,xp:49,in:{shoujin:2,linggu:2,yd1:1},out:{shoudan:1},req:1},
+{id:'a2',lv:10,t:3.5,xp:14,in:{chiyan:2,qingye:1},out:{juqi:1}},
+{id:'a5',lv:10,t:3.5,xp:14.5,in:{chiyan:2,wutong:1},out:{qingxin:1}},
+{id:'a6',lv:10,t:3.5,xp:49,in:{shoujin:2,linggu:1,jingxinlan:2,yd1:1},out:{shoudan:1},req:1},
 {id:'b5',lv:10,t:3.5,xp:14.5,in:{chiyan:2,wutong:1},out:{ningshendan:1}},
 {id:'pt10',lv:10,t:3.5,xp:28.5,in:{chiyan:1,wutong:1,yaoxue:1},out:{zhuanggudan:1}},
 {id:'ay1',lv:15,t:4,xp:27,in:{yd1:2,anshen:2},out:{yy1:1}},
-{id:'b6',lv:15,t:4,xp:54,in:{anshen:2,tanxiang:1,lingyu:2},out:{dingshendan:1},req:1},
+{id:'b6',lv:15,t:4,xp:54,in:{anshen:2,tanxiang:1,lingyu:2},out:{dingshendan:1}},
 {id:'b7',lv:15,t:4,xp:43,in:{anshen:2,tanxiang:1,baojin:1,yd1:1},out:{yinlingdan:1}},
 {id:'ad3',lv:15,t:4,xp:102,in:{yaoxue:3,yaogu:2,tanxiang:1},out:{shouxuedan:1},pu:'df_shouxue',ex:1},
 {id:'pt15',lv:15,t:4,xp:59.5,in:{anshen:1,yaogu:2,yd1:2},out:{shougudan:1}},
 {id:'a4',lv:20,t:6,xp:45,in:{bainian:3,yd1:3},out:{zhuji:1}},
-{id:'b8',lv:20,t:4.5,xp:21,in:{jingxinlan:2,zizhu:1,bainian:1},out:{shouyixiang:1},req:1},
+{id:'b8',lv:20,t:4.5,xp:21,in:{anshen:2,zizhu:1,bainian:1},out:{shouyixiang:1}},
 {id:'b9',lv:20,t:4.5,xp:43,in:{bainian:1,zizhu:2,yd1:3},out:{tongqiaodan:1}},
 {id:'ax0',lv:21,t:4.5,xp:36,in:{xuanbing:3},out:{huiyuan:1}},
 {id:'b10',lv:21,t:4.5,xp:41,in:{youtan:2,leiji:1},out:{jingxinxiang:1}},
@@ -1200,8 +1200,8 @@ hundeng2:{n:'青磷魂灯',ic:'hundeng',c:'#5ae0c0',v:150,d:'妖魂作芯，青�
 hundeng3:{n:'赤魄魂灯',ic:'hundeng',c:'#ff7a4a',v:260,d:'妖魂作芯，赤焰定住心神'},
 hundeng4:{n:'玄冥魂灯',ic:'hundeng',c:'#7aa8ff',v:700,d:'妖魂作芯，冷焰照彻识海'},
 hundeng5:{n:'太虚魂灯',ic:'hundeng',c:'#d89aff',v:2400,d:'妖魂作芯，焰光照得见虚空'}});
-/* v0.164 魂灯：神识的加成用品，每段一盏，妖魂作芯（炼气段没有妖魂，用一阶妖丹；神识筑基才开，第一盏也筑基才能做） */
-ACT.forge.push({id:'fhd1',lv:1,t:2,xp:22,in:{yd1:1,tongding:1},out:{hundeng1:1},req:1},
+/* v0.164 魂灯：神识的加成用品，每段一盏，妖魂作芯（炼气段没有妖魂，用一阶妖丹） */
+ACT.forge.push({id:'fhd1',lv:1,t:2,xp:22,in:{yd1:1,tongding:1},out:{hundeng1:1}},
 {id:'fhd2',lv:21,t:4.5,xp:75,in:{yaohun:1,handing:1},out:{hundeng2:1}},
 {id:'fhd3',lv:41,t:5.5,xp:168,in:{yaohun3:1,xhding:1},out:{hundeng3:1}},
 {id:'fhd4',lv:61,t:6.5,xp:1097,in:{yaohun4:2,yxding:1},out:{hundeng4:1}},
@@ -1275,7 +1275,7 @@ const XPS={cult:[1.95,6.97,25.8,98.7,343.6],ti:[0.79,2.11,5.6,18.2,91.5],fa:[0.7
 for(const k in ACT)ACT[k].forEach(a=>a.sk=k);
 /* 升级快慢统筹（v0.135.1，C 2026-12-24 选的方案甲「炼气期，等级太容易满了」「要统筹全部」）：按等级段（1～20、21～40……）给单次经验乘同一个数，没写的段不动。
    炼丹、炼器 1～20 级连备料约 50 分钟，炼体、炼法约 41 分钟（再慢会拖累后面境界的备劫）；制符、布阵补 1～20 级约 32 分钟；傀儡术各段提到和炼丹、炼器相近。见 tests/pace.test.js */
-const PACE={alch:[.75],forge:[.46],ti:[.71],fa:[.71],fu:[.36],zhen:[.65],kui:[3.2,8.5,14,13,8]};
+const PACE={alch:[.75],forge:[.46],ti:[.71],fa:[.71],fu:[.36],shen:[.9],zhen:[.65],kui:[3.2,8.5,14,13,8]};
 for(const k in PACE)ACT[k].forEach(a=>{if(a.role==='gate')return;const m=PACE[k][a.role==='free'?0:Math.ceil(a.lv/20)-1]||1;if(m===1)return;const x=a.xp*m;a.xp=x>=20?Math.round(x):x>=2?Math.round(x*2)/2:+x.toFixed(2);if(a.xps){a.xps=[...a.xps];a.xps[0]=a.xp}});
 const ALLACT={};
 /* 法宝基础售价：炼制材料价值 ×1.2 */
@@ -1786,7 +1786,7 @@ const RMK9={火:[1.15,1.81,1.46,1.8,2.55],水:[1.17,2.02,3.05,2.6,4.08],木:[1.8
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
 const VERSION='0.164.0',VDATE='2026-12-25';
 const CHANGELOG=[
-  ['0.164.0','2026-12-25',['神识有自己的加成用品了：魂灯，炼器制，每个境界一盏，用本境界的妖魂和锭。放进神识页的加成格，神识间隔 -5% ～ -9%，一盏管 200 次','限时的加成全部改成按次数：炼法符、聚灵符 100 次，炼体器具 350 次，斩妖用的符和器具 300 只；悟道茶、神行符、丰穰符、五系丹、聚宝香、炉心丹、赤河丹、通灵丹也一样','做一次扣一次，斩妖打完一只扣一次，闲着不扣；单次超过 10 秒的动作每 10 秒扣一次','还剩多少次，看各技艺页的加成格、斩妖的「加成」「药效」和右栏「同时在做」','直接服用的丹药和符，只在你本人做对应的事时起效','清心丹只留作神识练法的用料，不能再单独服用；神识间隔改由魂灯加','老存档里没用完的加成，按每 3 秒一次换成次数，只多不少']],
+  ['0.164.0','2026-12-25',['神识有自己的加成用品了：魂灯，炼器制，每个境界一盏，用本境界的妖魂和锭。放进神识页的加成格，神识间隔 -5% ～ -9%，一盏管 200 次','神识从炼气就开放，不用等筑基；安神香、清心丹、定神丹、入定香、守一香和第一盏魂灯炼气就能做','安神香、入定香、守一香改用野外采得到的凝露草、青叶草、安神草；静心兰改给兽丹用，聚气丹的凝露草换成青叶草','限时的加成全部改成按次数：炼法符、聚灵符 100 次，炼体器具 350 次，斩妖用的符和器具 300 只；悟道茶、神行符、丰穰符、五系丹、聚宝香、炉心丹、赤河丹、通灵丹也一样','做一次扣一次，斩妖打完一只扣一次，闲着不扣；单次超过 10 秒的动作每 10 秒扣一次','还剩多少次，看各技艺页的加成格、斩妖的「加成」「药效」和右栏「同时在做」','直接服用的丹药和符，只在你本人做对应的事时起效','清心丹只留作神识练法的用料，不能再单独服用；神识间隔改由魂灯加','老存档里没用完的加成，按每 3 秒一次换成次数，只多不少']],
   ['0.163.0','2026-12-25',['战败有画面了：人物倒地，场景暗下来，盖一个「败」字，旁边是小战报：败给谁、它还剩多少气血、致命的一下、撑了多久','战败时，对手会夺走你身上随机一个部位的法宝；抽到空部位就没事，同时最多丢一件','斩了那只妖兽就能夺回，自动穿回去，祭炼、铭刻都在','斩妖、首领、妖王、秘境都算；渡劫、宗门战、论道、奇缘、夺传承不夺法宝','离线时照样算，出关窗口会写败了几次、被夺和夺回了什么']],
   ['0.162.0','2026-12-25',['九路刷怪快慢拉平：五系法术、四门武技同境界斩妖的速度，最快的一路原来比最慢的快五成到一倍半，现在快一成到四成','金丹的火、木、土、金四系法术原来偏快，收回来一些；筑基起的拳、掌、剑、腿原来大多偏慢，提上去；突破后伤害反而变低的几处也补平了。打同阶首领的快慢也跟着靠近，妖兽和首领的数值没有动','炼气的拳、金法略慢，腿、剑略快','分神香卖价 1635 改为 1500：不让炼它卖钱比同境界斩妖更赚']],
   ['0.161.0','2026-12-25',['妖兽不再分「轻松」「苦战」：一张图八只排成一条上坡，从前到后一只比一只强，同一处的两只差不多强。筑基起每张图最前面一处照顾刚破境的人，更好打；其余地方原来轻松的那只明显变难，难的那只和从前一样；首领、妖王、秘境不变','原来轻松的妖兽打得慢了，每只给得更多：灵石、经验、妖丹、妖宝都按用时补足，第二处起独有材料和皮血骨魂掉率三成改五成、每只修为和神识多八成','妖兽研究统一斩 80 只圆满，以前斩的都算数','每只普通妖兽都有对症的手段','疗伤丹用尽或连败三次，退回上一处；缺丹要等气血掉到吃丹线下或败过一场才退，打得动就一直打。退下来还是老败，就再退一处','斩妖页改用图标：首领是王冠，时钟是几秒一只，丹瓶是每小时耗丹，地点小景上亮几格就是适合第几个小阶段，说明都在悬停里']],
@@ -2002,7 +2002,7 @@ const xpT=k=>k==='cult'?XPC:XPT;
 const lvl=(xp,T=XPT)=>{let l=1;while(l<99&&xp>=T[l])l++;return l};
 
 /* ---- 系统按境界解锁（数字 = 需要的境界序号：1 筑基、2 金丹、3 元婴、4 化神） ---- */
-const GATE={shen:1,farm:1,fu:0,yushou:1,sect:1,dong:1,zhen:2,dg:2,dao:2,kui:3};
+const GATE={shen:0,farm:1,fu:0,yushou:1,sect:1,dong:1,zhen:2,dg:2,dao:2,kui:3};
 const gateOk=k=>!GATE[k]||S.bt>=GATE[k]||(k==='sect'&&!!(S.meta&&S.meta.town));
 
 /* ---- 旧突破品阶（v0.89 及以前按根基分定）：v0.90 起加成作废，只用来给老存档算一次性道心补偿 ---- */
