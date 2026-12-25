@@ -63,6 +63,7 @@ TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return 
 TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':x.cls===2?' · 苦战':x.cls===1?' · 轻松':''}`);
  h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('间隔',n2(x.spd)+' 秒');
+ if(MONT[x.id]!=null)h+=mxTip(x);
  const dc=dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
  if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${x.cls===2||t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
@@ -113,8 +114,12 @@ document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.c
  document.addEventListener('click',e=>{if(fired){fired=false;if(e.target.closest&&e.target.closest('.cardw[data-aid]')){e.stopImmediatePropagation();e.preventDefault()}}},true)}
 
 /* ---------- 斩妖页模板 ---------- */
+/* v0.156 最大一击对吃丹线：竖线是吃丹线，条是它的最大一击；绿的丹够就能一直打，红的可能一下打死你 */
+const mxOk=x=>mxHit(x)<hpLine();
+function mxBar(x){const ok=mxOk(x),r=Math.min(1,mxHit(x)/hpLine()/1.6);return `<span class="mxb ${ok?'ok':'no'}" role="img" aria-label="最大一击${ok?'低于':'高过'}吃丹线"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">${ok?'<path d="M6 1l4.5 1.6v3C10.5 8.5 8.5 10.3 6 11.2 3.5 10.3 1.5 8.5 1.5 5.6v-3z" fill="currentColor"/>':'<path d="M6 1l5.5 10H.5z" fill="currentColor"/>'}</svg><i class="mxt"><u style="width:${(r*100).toFixed(1)}%"></u><s></s></i></span>`}
+const mxTip=x=>tpR('最大一击',fmt(mxHit(x)))+tpR('你的吃丹线',`${fmt(hpLine())}（气血 ${potC().hp}%）`)+tpP(mxOk(x)?'最大一击低于吃丹线，疗伤丹够就能一直打。':'最大一击高过吃丹线，丹再多也可能被一下打死。提高气血、防御、减伤能过线。');
 function monBtn(x,lock,inC){const t=x.boss?'首领':x.cls===2?'苦战':x.cls===1?'轻松':'';
- return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small></span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}</button>`}</div>`}
+ return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small>${MONT[x.id]!=null?mxBar(x):''}</span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}</button>`}</div>`}
 /* 地图里的四处地方：一处一张小景，两只妖兽；没打开的蒙着，悬停说怎么打开 */
 const ZNART={
 焦土原:'<circle cx="74" cy="13" r="7" fill="#ffb03a"/><path d="M0 34l16-8 14 6 18-10 20 9 28-7v32H0z" fill="#6a3226"/><path d="M0 44q24-8 48-2t48-3v17H0z" fill="#3a1f1c"/><path d="M10 50l10-6 8 5 12-7 9 6 13-5 10 5 14-6" stroke="#ff7a2a" stroke-width="2.2" fill="none"/><path d="M22 34V20M22 26l-6-5M22 24l5-6M66 36V24M66 29l6-5" stroke="#2a1614" stroke-width="2.4"/>',

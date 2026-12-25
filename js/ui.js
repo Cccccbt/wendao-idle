@@ -162,7 +162,7 @@ function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-L
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(gfScl(g.p,gfMult(id))).split('，'),d:'永久：九层时 '+fxText(gfScl(g.p,2))}}
 /* 丹药服用规则面板 */
 function potPanel(){const p=potC(),sel=(k,vals,u)=>`<select data-pot="${k}">${vals.map(v=>`<option value="${v}" ${p[k]===v?'selected':''}>${v}${u}</option>`).join('')}</select>`;
-return `<div class="potp"><div><b>疗伤丹</b> 气血低于 ${sel('hp',[20,30,40,50,60],'%')} 时服用，保留 ${sel('hk',[0,5,10,20,50],' 颗')}</div><div><b>疗伤丹用尽时</b> <select data-potout="1">${[['easy','退去打本图轻松的妖兽'],['stop','停手静候'],['hard','继续硬打']].map(([k,t])=>`<option value="${k}" ${(p.out||'easy')===k?'selected':''}>${t}</option>`).join('')}</select></div><p class="tool">保留的那几颗不会被自动吃掉，留给首领${S.bt>1?'、秘境':''}或渡劫。</p></div>`}
+return `<div class="potp"><div><b>疗伤丹</b> 气血低于 ${sel('hp',[20,30,40],'%')} 时服用，保留 ${sel('hk',[0,5,10,20,50],' 颗')}</div><p class="tool">一次吃到气血回到这条线以上。妖兽的最大一击低于这条线，丹够就死不了。</p><div><b>疗伤丹用尽时</b> <select data-potout="1">${[['easy','退去打本图轻松的妖兽'],['stop','停手静候'],['hard','继续硬打']].map(([k,t])=>`<option value="${k}" ${(p.out||'easy')===k?'selected':''}>${t}</option>`).join('')}</select></div><p class="tool">保留的那几颗不会被自动吃掉，留给首领${S.bt>1?'、秘境':''}或渡劫。</p></div>`}
 /* 系统图标：技艺用自己的图标，其余取导航栏图标 */
 function sysIcon(k){if(SK[k])return icon(SK[k].ic,SK[k].c);const n=NAV.find(x=>x[0]===k);return icon(n&&n[2]||'codex','#e8c56a')}
 function itCardO(k,kind){const it=ITEMS[k];const st=kind==='food'?[`回复气血 ${it.heal}`]:[it.fk==='atk'?`伤害 ${it.pw}`:`护盾 ${it.pw}`].concat(it.el?[it.el+'系']:[]);
