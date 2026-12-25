@@ -14,8 +14,7 @@ function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Mat
  const succ=k==='alch'&&a.out?1-burnP(a):1,xpE=effXpEach(a,w);
  const sv=a.in?Math.min(.5,B['sv_'+k]||0):0,inp={},out={};
  for(const i in a.in||{})inp[i]=a.in[i]*(1-sv);
- const dbl=a.zbao?1:1+Math.min(1,B['dbl_'+k]||0);
- for(const o in a.out||{})out[o]=a.out[o]*dbl*succ;
+ for(const o in a.out||{})out[o]=outE(a,o)*succ;
  if(k==='alch'&&a.out&&ITEMS.yaozha)out.yaozha=(out.yaozha||0)+.25*succ;
  if(a.seed)out[a.seed]=(out[a.seed]||0)+.03;
  if(k==='mine'){out.zhusha=(out.zhusha||0)+.06;out.lingjing=(out.lingjing||0)+.012*(1+a.lv*.18)*(1+(B.lingjing||0))}
@@ -30,7 +29,7 @@ function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Mat
 const mEach=a=>mlv(a.id)>=MLMAX?0:effA(a).mE;
 /* 斩妖：最近实测（不足 5 只时只说还要打几只） */
 function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.length<5)return {m,need:5-a.length};const t=mstat(id),kph=3600/t.sec,dm=1+(B.drop||0)+((typeof resB==='function'?resB(m).drop:0)||0),drops={};
- (m.drops||[]).forEach(([i,p,q])=>drops[i]=(drops[i]||0)+p*q*dm*kph);const food=S.food&&ITEMS[S.food]?S.food:null;
+ (m.drops||[]).forEach(([i,p,q])=>drops[i]=(drops[i]||0)+p*q*dm*(1+killD(i))*kph);const food=S.food&&ITEMS[S.food]?S.food:null;
  return {m,kph,sec:t.sec,xpH:m.xp*kph,goldH:(m.gold[0]+m.gold[1])/2*kph,drops,pillH:t.ph,food,foodT:food&&t.ph>0?(S.bank[food]||0)/t.ph*3600:Infinity}}
 
 /* ---------- 浮层里的效率表（两列） ---------- */

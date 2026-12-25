@@ -61,7 +61,7 @@ const rTx=s=>String(s).replace(/\{(<?)(\d)\|([^}]*)\}/g,(m,lt,b,t)=>{let bt=0;tr
 [ITEMS,SECTS,...Object.values(ACT)].forEach(o=>Object.values(o).forEach(x=>{if(x)['d','tag'].forEach(k=>{const d=x[k];if(typeof d==='string'&&/\{<?\d\|/.test(d))Object.defineProperty(x,k,{get:()=>rTx(d),enumerable:true,configurable:true})})}));
 /* 加成说明里，还没开放的系统的那几项不写（系统开放后自然出现，数值一直有效） */
 const RFX={zch:2,war:2,pupEff:3,beast:1,byp:1,mount:1,farm:1,fu:1,fuSave:1,shenCap:1,soul:1,sfeng:1,jzr:1,quality:0};
-const rFx=k=>{const m=/^(?:xp|spd|dbl|sv)_(.+)$/.exec(k);return (m&&SK[m[1]]?Math.max(GATE[m[1]]||0,SK[m[1]].req||0):RFX[k]||0)<=S.bt};
+const rFx=k=>{const m=/^(?:xp|spd|dbl|sv|cuts?|yld|low)_(.+)$/.exec(k);return (m&&SK[m[1]]?Math.max(GATE[m[1]]||0,SK[m[1]].req||0):RFX[k]||0)<=S.bt};
 /* 成就最早哪个境界够得着；没写的都是一开始就行 */
 const RACH={jindan:1,yuanying:2,huashen:3,trib5:4,life2:4,life5:4,lv30:1,lv50:2,lv85:4,lv99:4,tot300:1,tot800:2,resAll:4,zb9:4,zb1:4,fu500:1,gujiang:1,yanlong:2,xuanwu:3,tianmozun:4,hit10k:2,dg1:2,dgall:4,spl20:1,spl40:2,evo2:2,tame:1,beast4:3,pup:3,join:1,elder:4,leader:2,dao3:2,gf10:1,niming1:4,niming2:4,yuanman:4};
 /* 道果同理，金丹起才有这一页 */
