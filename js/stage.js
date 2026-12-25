@@ -167,7 +167,7 @@ const MAPBG=[['#0e2b2c','#17423f'],['#2a1a22','#4a2a30'],['#2a1010','#4f1d14'],[
 const DGBG={luoxia:['#3a1e2a','#7a3a3a','#f2a06a'],wangu:['#161b19','#2e3a33','#c8d0c0'],fentian:['#2a0e0a','#5a1a10','#ff6a2a'],hanyuan:['#0c1e2e','#1f4a66','#bfe8ff'],tianwai:['#0e0820','#2a1648','#c890ff'],zudi:['#0f2a26','#1f5a4a','#7fe0c0'],xuehe:['#1c0406','#4a0c10','#e2483a']};
 const TIANDI=['combat','dg','sect','dong'];
 let stYs='train',stKey='',stScene='',stTrib=null,strikeIdx=-1,lastP=0,dgI=-1,stForge={};
-const FUCH={fu_huo:'火',fu_lei:'雷',fu_wl:'敕',fu_jin:'金',fu_xw:'玄',fu_xing:'行',fu_ling:'灵',fu_hufa:'护',fu_yushou:'御',fu_ys1:'驯',fu_ys2:'御',fu_yinqi:'引',fu_tongmai:'脉',fu_yinlei:'雷',fu_zhumai:'筑',fu_pojin:'破'};
+const FUCH={fu_huo:'火',fu_lei:'雷',fu_wl:'敕',fu_jin:'金',fu_xw:'玄',fu_xing:'行',fu_ling:'灵',fu_hufa:'护',fu_yushou:'御',fu_ys1:'驯',fu_ys2:'御',fu_yinqi:'引',fu_qingqi:'清',fu_tongmai:'脉',fu_yinlei:'雷',fu_zhumai:'筑',fu_pojin:'破'};
 const NS='http://www.w3.org/2000/svg';let ANIMS=[],MVW={m:null,at:0},MGH=null;
 
 /* ---- 背景：天空、远山；宗主有自家山门 ---- */
@@ -255,10 +255,13 @@ return `<g class="wx ${W[0]}" pointer-events="none">${Array.from({length:22},(_,
 function ingrFloat(a){if(!a||!a.in)return '';const i=Object.keys(a.in)[0],it=ITEMS[i];return it?`<g id="ingr" transform="translate(392 112)"><circle r="14" fill="${it.c}" opacity=".18"/><g transform="translate(-10 -10) scale(.84)">${icon(it.ic,it.c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`:''}
 const ALCHF=lv=>lv<20?['#ff8a3a','#ffd23a']:lv<40?['#ff4a2a','#ffb03a']:lv<60?['#3a8aff','#bfe8ff']:lv<80?['#a04aff','#e8c8ff']:['#fff0b0','#ffffff'];
 /* 炼体各项的画面：举重物、药浴、寒潭、引雷、打木桩、磨皮、火灼、服丹 */
-const TIK={t1:['load','ding','#b08a4a'],tb1:['load','bag','#a8865a'],tb2:['load','block','#4a5260'],tb3:['post','','#e8d8b0'],tb4:['post','','#a8e4ff'],tb5:['grind','','#b07ae0'],tb6:['load','block','#c8a040'],tx4:['load','rock','#c9a650'],tx8:['load','block','#4a4f58'],tx10:['load','block','#2a3a5a'],tx12:['load','rainbow',''],tx13:['load','rock','#8a6a42'],
+const TIK={t1:['load','ding','#b08a4a'],tx4:['load','rock','#c9a650'],tx8:['load','block','#4a4f58'],tx10:['load','block','#2a3a5a'],tx12:['load','rainbow',''],tx13:['load','rock','#8a6a42'],
 t2:['bath','','#c88a3a'],t6:['bath','','#b3261e'],t5:['bath','','#7a1020'],t3:['pool','',''],t4:['thunder','','#e6f0ff'],tx9:['thunder','','#d8b0ff'],tx1:['post','',''],tx3:['grind','','#b07ae0'],tx7:['grind','','#ffd76a'],tx5:['fire','',''],tx2:['pill','',''],tx6:['pill','',''],tx11:['pill','','']};
+/* 服丹练体时，加成格里正用着哪件器具就画哪件，没有就是打坐服丹 */
+const TIA={tongshadai:['load','bag','#a8865a'],hanjingzhuang:['post','','#a8e4ff'],zhenshi:['load','rock','#c9a46a'],fuzhongzhuang:['load','block','#6a80b0'],sushentai:['load','rock','#a08a5a']};
+const tiK=a=>{if(!a||a.sk!=='ti')return TIK.t1;const g=a.in&&!a.stg?TIA[aidOn('ti')]||TIK.tx2:null;return g||TIK[a.id]||TIK.t1};
 /* 炼法：每项归到五种画面之一，并用所耗材料着色 */
-const FAK={fa1:'fa1',fab1:'fa2',fab2:'fa2',fab3:'fa6',fab4:'fa3',fab5:'fa4',fab6:'fa5',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
+const FAK={fa1:'fa1',fab1:'fa2',fab2:'fa2',fab3:'fa6',fab4:'fa2',fab5:'fa2',fab6:'fa6',fac1:'fa2',fac2:'fa2',fac3:'fa6',fac4:'fa2',fac5:'fa2',fac6:'fa6',fac7:'fa2',fac8:'fa2',fac9:'fa6',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
 /* 神识：神游类是元神出窍 */
 const ASTRAL=['nb2','nb4','nx5','nx12'];
 /* 御兽：驯、喂、炼、对练、巡山、操演 */
@@ -286,7 +289,7 @@ const capIc=v=>v==='war'?icon('flag','#f2b632'):v==='trib'?icon('bolt','#9cc8ff'
 function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
-const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>(S.eq[sl]||'')+'q'+((eqG(sl)||{}).q||0)).join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
+const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>(S.eq[sl]||'')+'q'+((eqG(sl)||{}).q||0)).join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',v==='ti'?aidOn('ti')||'':'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
@@ -323,7 +326,7 @@ else if(v==='wood'){const col=outCol('wood');svg=`${scenery()}<g id="tgt" transf
 else if(v==='mine'){const col=outCol('mine');svg=`${BG('#0c1414','#1a2422')}<path d="M380 176l20-120 80-30 60 20 100 0v130z" fill="#3a403e"/><path d="M400 56l80-30 60 20" stroke="#fff2" stroke-width="2" fill="none"/>${ground()}${workers()}
 <g id="tgt" transform="translate(410 150)">${oreSvg(outItem('mine'),col)}</g>
 <g id="hero" transform="translate(352 176)">${hero('tool')}${toolArm(look(),`<g transform="translate(17 0) rotate(20) scale(.62)">${toolSvg('mine',TOOLC[S.tools.mine||0])}</g>`,-20)}</g><g id="fx"></g>`}
-else if(v==='ti'){const id=a&&a.sk==='ti'?a.id:'t1',K=TIK[id]||TIK.t1,kind=K[0],col=K[2];
+else if(v==='ti'){const K=tiK(a),id=a&&a.sk==='ti'?a.id:'t1',kind=K[0],col=K[2];
 if(kind==='load'){const obj=K[1]==='ding'?`<path d="M-30 -106h60l-6 28h-48z" fill="${col}"/><path d="M-38 -112h76v7h-76z" fill="#7a5a2a"/><path d="M-20 -78l-5 10M20 -78l5 10" stroke="${col}" stroke-width="5"/><circle cx="0" cy="-92" r="5" fill="#f2d36b"/>`
 :K[1]==='bag'?`<path d="M-26 -104q-14 26 0 32h52q14-6 0-32z" fill="${col}"/><path d="M-22 -112h44l-6 8h-32z" fill="#8a6a42"/><path d="M-22 -103h44" stroke="#d8483a" stroke-width="3"/><path d="M-29 -88h58v9h-58z" fill="#e08a4a"/>`
 :K[1]==='block'?`<rect x="-34" y="-104" width="68" height="30" rx="3" fill="${col}"/><path d="M-34 -96h68M-12 -104v30M14 -104v30" stroke="#0003" stroke-width="2"/>`
@@ -513,7 +516,7 @@ const q=active?Math.min(p/.85,.999):0;const ph=active&&!reduce&&p<.85?strikes(q,
 const ang=active&&p<.85?(ph<.6?-60-26*(ph/.6):-86+60*((ph-.6)/.4)):-70+Math.sin(t*1.5)*3;setHold(ang);
 setA('heat','opacity',active&&p<.85?(.35*(1-q)).toFixed(2):0);setA('hot','transform',`translate(0 ${-42-(active&&p>.9?(p-.9)/.1*20:0)})`);
 const sm=active&&p>.85?(p-.85)/.15:0;setA('steam','opacity',(sm*.7*(1-sm*.5)).toFixed(2));setA('steam','cy',(140-sm*30).toFixed(1));setA('steam','rx',(16+sm*20).toFixed(1))}
-else if(stScene==='ti'){const id=act&&act.sk==='ti'?act.id:'t1',kind=(TIK[id]||TIK.t1)[0];
+else if(stScene==='ti'){const kind=tiK(act)[0];
 if(kind==='load'){const b=active?Math.sin(p*Math.PI*6)*4:Math.sin(t*2)*2;setA('hero','transform',`translate(320 ${(176+Math.abs(b)).toFixed(1)})`)/* 重物和手一起动，不另外挪，免得脱手 */}
 else if(kind==='thunder'){const ph=active&&!reduce?strikes(p,3,()=>{setA('lb0','d',bolt(320+rnd(-10,10),20,110));burst(320,120,'#e6f0ff',8)}):0;const hit=ph>=.72?1-(ph-.72)/.28:0;setA('lb0','opacity',hit.toFixed(2));setA('flash','opacity',(hit>.8?.3:0));setA('hero','transform',`translate(${320+(hit>.5?Math.sin(now/20)*2:0)} 176)`)}
 else if(kind==='post'){const ph=active&&!reduce?strikes(p,4,()=>{burst(364,128,'#c8a070',6)}):.2;const ext=ph>.6&&ph<.85?(ph-.6)/.25:ph>=.85?1-(ph-.85)/.15:0;setA('hero','transform',`translate(${(312+ext*26).toFixed(1)} 176)`);setA('post','transform',`translate(372 176) rotate(${(ext>.8?Math.sin(now/15)*2:0).toFixed(1)})`)}

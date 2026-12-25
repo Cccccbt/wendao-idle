@@ -22,8 +22,8 @@ ck('每顶头盔发冠正侧两面都有画法，眼睛数对，不遮眼',!hd.l
 const sc=await p.evaluate(()=>{const SIDE=['herb','wood','mine','forge','combat'],FRONT=['cult','shen','fa','zhen'],o=[],n={};wearHead('xuantieguan');
  const look1=(tag,want)=>{force=true;render(true);stKey='';stageSync();const h=[...document.querySelectorAll('#stage [class^="hd-"]')];n[tag]=h.map(x=>x.getAttribute('class')).join();if(!h.length)o.push([tag,'没有人']);for(const x of h){const f=x.getAttribute('class').slice(3);if(!want.includes(f))o.push([tag,f]);const w=x.querySelector('.wr-head');if(!w||(f==='side')!==(w.innerHTML===HEADSIDE.xuantieguan.replace(/"\/>/g,'"></path>')||w.innerHTML.includes('15 -2.6')||false))o.push([tag,f,'头盔没跟着转'])}};
  for(const sk of ['herb','wood','mine','forge','cult','shen','fa','zhen','ti','yushou'])for(const a of ACT[sk]||[]){S.view=sk;S.act={sk,id:a.id};S.prog=0;
-  const pool=sk==='ti'&&['bath','pool'].includes((TIK[a.id]||TIK.t1)[0]);if(pool)continue;/* 泡在水里不戴冠，单画 */
-  look1(sk+' '+a.id,SIDE.includes(sk)?['side']:FRONT.includes(sk)?['shut']:sk==='ti'?{post:['side'],pill:['shut']}[(TIK[a.id]||TIK.t1)[0]]||['front']:[S.beasts.length?'side':'front'])}
+  const pool=sk==='ti'&&['bath','pool'].includes(tiK(a)[0]);if(pool)continue;/* 泡在水里不戴冠，单画 */
+  look1(sk+' '+a.id,SIDE.includes(sk)?['side']:FRONT.includes(sk)?['shut']:sk==='ti'?{post:['side'],pill:['shut']}[tiK(a)[0]]||['front']:[S.beasts.length?'side':'front'])}
  const y=ACT.yushou[0].id;S.beasts=[];addBeast('huoling');if(!S.beasts.length)o.push('没放上灵兽');S.view='yushou';S.act={sk:'yushou',id:y};look1('御兽 有灵兽',['side']);S.beasts=[];S.act=null;
  return{o,n:Object.keys(n).length}}).catch(e=>({o:[e.message],n:0}));
 ck(`${sc.n} 个动作的脸朝向都对，头盔跟着转`,!sc.o.length,sc);

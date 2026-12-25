@@ -21,14 +21,14 @@ let FMLV=null;
 function forgeMat(a){if(!FMLV){FMLV={};ACT.forge.forEach(x=>{const o=x.out&&Object.keys(x.out)[0];if(o&&/锭$/.test(ITEMS[o].n))FMLV[o]=x.lv})}
  const o=a.out&&Object.keys(a.out)[0];if(FMLV[o])return o;return Object.entries(a.in||{}).filter(([i])=>FMLV[i]).sort((x,y)=>y[1]-x[1]||FMLV[y[0]]-FMLV[x[0]]).map(x=>x[0])[0]||null}
 /* 同一材质里的先后：锭、兵器、护具、饰物、炼体器具、工具、磨石与其他、至宝，再按等级 */
-function forgeOrd(a){const o=a.out&&Object.keys(a.out)[0];if(FMLV&&FMLV[o])return 0;if(a.gear){const sl=GEAR[a.gear].slot;return sl==='weapon'?1:['neck','ring','off'].includes(sl)?3:2}if(a.zbao)return 7;if(a.tool)return 5;return consOf(o).some(x=>x.sk==='ti')?4:6}
+function forgeOrd(a){const o=a.out&&Object.keys(a.out)[0];if(FMLV&&FMLV[o])return 0;if(a.gear){const sl=GEAR[a.gear].slot;return sl==='weapon'?1:['neck','ring','off'].includes(sl)?3:2}if(a.zbao)return 7;if(a.tool)return 5;return consOf(o).some(x=>x.sk==='ti')||(ITEMS[o]||{}).aid?4:6}
 const forgeSort=l=>l.map(a=>[a,FMLV[forgeMat(a)]||0]).sort((x,y)=>x[1]-y[1]||forgeOrd(x[0])-forgeOrd(y[0])||x[0].lv-y[0].lv).map(x=>x[0]);
 function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao&&k!=='forge')return '至宝';if(a.stg)return '关隘';
 if(['cult','ti','fa','shen'].includes(k)){if(!ins.length)return '徒手';if(ins.some(i=>/^yy\d/.test(i)))return '妖元丹';if(ins.some(i=>/^yd\d/.test(i)))return '妖丹';const ic=(ITEMS[ins[0]]||{}).ic;if(ic==='incense')return '燃香';if(ic==='fu')return '用符';if(ACT.forge.some(x=>x.out&&x.out[ins[0]]))return '器具';if(ins.some(i=>ACT.alch.some(x=>x.out&&x.out[i])))return '服丹';return '天材地宝'}
 if(['herb','wood','mine'].includes(k))return '';
 if(k==='alch'){if(!it)return '其他';if(it.heal)return '疗伤';if(BTPILL.includes(o))return '破境';if(/^yy\d/.test(o))return '妖元丹';const c=consOf(o).find(x=>['cult','ti','fa','shen'].includes(x.sk));return c?{cult:'修炼',ti:'炼体',fa:'炼法',shen:'神识'}[c.sk]:/shoudan$/.test(o)?'兽丹':'杂丹'}
 if(k==='forge'){const m=forgeMat(a);return m?ITEMS[m].n.replace(/锭$/,''):'其他'}
-if(k==='fu'){if(!it)return '其他';if(it.fk==='atk')return '攻伐';if(it.fk==='def')return '护身';if(/^fu_y(s\d|ushou)$/.test(o))return '御兽';if(/^lf\d/.test(o))return '令符';if(consOf(o).some(x=>x.sk==='fa'))return '炼法';if(!it.use&&consOf(o).some(x=>x.sk==='fu'))return '材料';return '辅助'}
+if(k==='fu'){if(!it)return '其他';if(it.fk==='atk')return '攻伐';if(it.fk==='def')return '护身';if(/^fu_y(s\d|ushou)$/.test(o))return '御兽';if(/^lf\d/.test(o))return '令符';if(it.aid)return '加成';if(consOf(o).some(x=>x.sk==='fa'))return '炼法';if(!it.use&&consOf(o).some(x=>x.sk==='fu'))return '材料';return '辅助'}
 if(k==='zhen'){if(!it||!it.zl)return consOf(o).some(x=>x.sk==='zhen')?'材料':'破阵护法';return it.zl==='war'?'杀阵':'生息阵'}
 return ''}
 let actF={};
@@ -169,14 +169,15 @@ return {n:it.n,ic:icon(it.ic,it.c),c:'#ffffff12',st,right:`×${fmt(S.bank[k]||0)
 function slotOpts(kind){if(kind==='bs')return BASIC.filter(b=>bsHas(b.id)).map(b=>[b.id,bsCardO(b.id)]);
 if(kind==='sp')return S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone).map(id=>[id,spCardO(id)]);
 if(kind.startsWith('gf'))return GF.filter(g=>S.gf.includes(g.id)&&g.slot===kind.split(':')[1]).map(g=>[g.id,gfCardO(g.id)]);
+if(kind.startsWith('aid:'))return aidOpts(kind.slice(4));
 if(kind==='food')return Object.keys(ITEMS).filter(k=>ITEMS[k].heal&&has(k)).map(k=>[k,itCardO(k,'food')]);
 return Object.keys(ITEMS).filter(k=>ITEMS[k].fk===(kind==='fuA'?'atk':'def')&&has(k)).map(k=>[k,itCardO(k,kind)])}
 function setSlot(kind,i,v){v=v||null;
 if(kind==='sp'){S.spells=S.spells.slice(0,spellSlots());while(S.spells.length<=i)S.spells.push(null);if(v&&S.spells.includes(v))S.spells[S.spells.indexOf(v)]=null;S.spells[i]=v;S.spells=S.spells.map(x=>x||null)}
 else if(kind.startsWith('gf')){const sl=kind.split(':')[1];if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][i]=v;recalc()}
-else if(kind==='bs'){S.bs=v||'pugong';C.pt=0;C.bsSw=false}else S[kind]=v}
-function slotModal(kind,i){const cur=kind==='sp'?S.spells[i]:kind.startsWith('gf')?S.gfe[kind.split(':')[1]][i]:S[kind];const T={bs:'基础战法 · 自动循环出手',sp:`招式 ${i+1}`,food:'疗伤丹',fuA:'攻击符',fuD:'护身符'}[kind]||SLOTN[kind.split(':')[1]];
-const opts=slotOpts(kind);const lockd=kind==='bs'?BASIC.filter(b=>!bsHas(b.id)&&(!b.adv||bsHas(b.adv))&&({b_yujian:1,pojunj:1}[b.id]||0)<=S.bt):[];modal(`<h3>${T}</h3>${kind==='bs'?'<p class="tool">基础战法不占招式栏，按自己的间隔一直出手；武技和法术照旧各自冷却。灵力不够放法术时也靠它顶上，灵力连它也付不起，就换成不耗灵的普通攻击。</p>':''}<div class="sll2">${opts.map(([k,o])=>slCard({...o,cur:k===cur,attr:`data-slset="${kind}|${i}|${k===cur?'':k}"`,right:k===cur?'卸下':o.right?o.right:(kind==='sp'&&S.spells.includes(k)?'换过来':'选用')})).join('')||'<p class="empty">还没有可用的。</p>'+(SLOTHINT[kind]||(kind.startsWith('gf')?'<p class="tool">功法来自宗门藏经阁、坊市、秘境和首领掉落，某些技艺练久了也会顿悟出功法。学会后在「功法」页查看。<a href="#" data-go="gf">前往功法</a></p>':''))}</div>${lockd.length?`<p class="sk2">未领悟</p><div class="sll2 lkd">${lockd.map(b=>slCard({...bsCardO(b.id),attr:'disabled',right:'未得'})).join('')}</div>`:''}`)}
+else if(kind.startsWith('aid:'))aidSet(kind.slice(4),v);else if(kind==='bs'){S.bs=v||'pugong';C.pt=0;C.bsSw=false}else S[kind]=v}
+function slotModal(kind,i){const cur=kind==='sp'?S.spells[i]:kind.startsWith('gf')?S.gfe[kind.split(':')[1]][i]:kind.startsWith('aid:')?S.aid[kind.slice(4)]:S[kind];const T=kind.startsWith('aid:')?AIDK[kind.slice(4)].n+' · 用完自动续':{bs:'基础战法 · 自动循环出手',sp:`招式 ${i+1}`,food:'疗伤丹',fuA:'攻击符',fuD:'护身符'}[kind]||SLOTN[kind.split(':')[1]];
+const opts=slotOpts(kind);const lockd=kind==='bs'?BASIC.filter(b=>!bsHas(b.id)&&(!b.adv||bsHas(b.adv))&&({b_yujian:1,pojunj:1}[b.id]||0)<=S.bt):[];modal(`<h3>${T}</h3>${kind==='bs'?'<p class="tool">基础战法不占招式栏，按自己的间隔一直出手；武技和法术照旧各自冷却。灵力不够放法术时也靠它顶上，灵力连它也付不起，就换成不耗灵的普通攻击。</p>':''}<div class="sll2">${opts.map(([k,o])=>slCard({...o,cur:k===cur,attr:`data-slset="${kind}|${i}|${k===cur?'':k}"`,right:k===cur?'卸下':o.right?o.right:(kind==='sp'&&S.spells.includes(k)?'换过来':'选用')})).join('')||'<p class="empty">还没有可用的。</p>'+(kind.startsWith('aid:')?aidHint(kind.slice(4)):SLOTHINT[kind]||(kind.startsWith('gf')?'<p class="tool">功法来自宗门藏经阁、坊市、秘境和首领掉落，某些技艺练久了也会顿悟出功法。学会后在「功法」页查看。<a href="#" data-go="gf">前往功法</a></p>':''))}</div>${lockd.length?`<p class="sk2">未领悟</p><div class="sll2 lkd">${lockd.map(b=>slCard({...bsCardO(b.id),attr:'disabled',right:'未得'})).join('')}</div>`:''}`)}
 function battleCfg(){
 const CT=CFGT.filter(([k])=>(k!=='zc'||S.bt>1)&&(k!=='pet'||S.bt>0||S.beasts.length)),tab=CT.some(t=>t[0]===S.cfgTab)?S.cfgTab:'zs',cnt=(k)=>fmt(S.bank[k]||0);
 const sel=(attr,none,opts,v)=>`<select data-pk="1" ${attr}><option value="">${none}</option>${opts.map(([k,t])=>`<option value="${k}" ${v==k?'selected':''}>${t}</option>`).join('')}</select>`;
@@ -186,7 +187,7 @@ if(tab==='zs'){body=`<p class="sk2">基础战法 · 自动循环，不占招式�
 ${row('战意',`<select data-zyst="1">${[['now','有就放'],['full','攒满再放']].map(([k,t])=>`<option value="${k}" ${(S.zyStrat||'now')===k?'selected':''}>${t}</option>`).join('')}</select>`,(S.zyStrat||'now')==='full'?'武技先攒战意，战意满了再连着放，直到放不起再攒；满战意那一招 +30% 并多叠两层状态':'武技战意够了就放；战意满时下一招 +30% 并多叠两层状态')}
 <div class="kerow">${keRing()}<span class="vchips">${tfChip()}</span></div><p class="sk2">招式 · 各自冷却</p><div class="slg">${Array.from({length:spellSlots()},(_,i)=>{const id=S.spells[i];return slCard(id?{...spCardO(id),attr:`data-slot="sp|${i}"`}:{n:`招式 ${i+1} · 空`,attr:`data-slot="sp|${i}"`})}).join('')}</div><a class="lnk more" href="#" data-go="zs">招式页 · 熟练度与获取 ›</a>`}
 else if(tab==='eq'){body=dollHtml()+`<a class="lnk more" href="#" data-go="gear">法宝囊 · 升品与祭炼 ›</a>`}
-else if(tab==='fu'){body=`<div class="slg">${[['food','疗伤丹'],['fuA','攻击符'],['fuD','护身符']].filter(([k])=>!/^fu/.test(k)||S.bt>0||S[k]).map(([k,n])=>{const v=S[k];return slCard(v&&ITEMS[v]?{...itCardO(v,k),tag:n,attr:`data-slot="${k}|0"`,hl:gHl(k)&&!has(v)}:{n:`${n} · 不用`,attr:`data-slot="${k}|0"`,hl:gHl(k)})}).join('')}</div>${potPanel()}`}
+else if(tab==='fu'){body=`<div class="slg">${[['food','疗伤丹'],['fuA','攻击符'],['fuD','护身符']].map(([k,n])=>{const v=S[k];return slCard(v&&ITEMS[v]?{...itCardO(v,k),tag:n,attr:`data-slot="${k}|0"`,hl:gHl(k)&&!has(v)}:{n:`${n} · 不用`,attr:`data-slot="${k}|0"`,hl:gHl(k)})}).join('')}</div>${aidRow(['sp','wu','hp'])}${potPanel()}`}
 else if(tab==='pet'){const fb=S.beasts.filter(b=>b.role==='fight').length,wars=S.pups.filter(p=>p.kind==='war');
 body=`<p class="sk2">出战灵兽 ${fb}/${fightBeastCap()}</p><div class="chips">${S.beasts.map(b=>`<button class="chip ${b.role==='fight'?'on':''}" data-bfight="${b.u}" ${b.inj>S.time?'disabled':''}><span class="ci">${bSprite(b.sp,b.tier)}</span>${bName(b)}${b.inj>S.time?' · 重伤':b.role!=='fight'&&b.role!=='idle'?' · 忙':''}</button>`).join('')||'<span class="si">还没有灵兽</span>'}</div>
 ${S.bt>2||wars.length?`<p class="sk2">随行战傀</p><div class="chips">${wars.map(p=>`<button class="chip ${p.fight?'on':''}" data-pupfight="${p.u}"><span class="ci">${icon('puppet','#d9b34a')}</span>${pupName(p)}</button>`).join('')||'<span class="si">可在傀儡术造战傀</span>'}</div>`:''}`}
@@ -865,10 +866,10 @@ const GUIDE=[
 ['cult','炼化妖丹',`回「修炼」，点「${gA('x2')}」，每次耗 ${gNd('x2','yd1')} 颗妖丹，比静坐快得多。`,()=>[GA('x2'),3],'次'],
 ['cult',`修炼到 ${ALLACT.xb1.lv} 级`,`妖丹用完就「${gA('x1')}」。到 ${ALLACT.xb1.lv} 级能「${gA('xb1')}」，丹药在「炼丹」练到 ${ALLACT.b2.lv} 级就能炼。`,()=>[L('cult'),ALLACT.xb1.lv],'级'],
 ['mine',`掘${gI('chitong')}`,`「掘灵矿」掘${gI('chitong')} ${gOre} 块，炼一块${gI('tongding')}要 ${gNd('f1','chitong')} 块。`,()=>[GA('m1'),gOre],'块'],
-['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打剑用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。`,()=>[GA('f1'),gBar],'块'],
+['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打剑用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。${gI('tongshadai')}放进炼体页的加成格，练得更快。`,()=>[GA('f1'),gBar],'块'],
 ['forge',`打一把${GEAR[ALLACT.f2.gear].n}`,`用${gIn('f2')}，打造${GEAR[ALLACT.f2.gear].n}。`,()=>[ACT.forge.reduce((n,a)=>n+(a.gear?GA(a.id):0),0),1],'件'],
 ['gear','装备兵器','打开「法宝囊」，点亮着的「兵器」格，穿上打好的剑，斩妖更快。',()=>[S.eq.weapon?1:0,1],'件'],
-['ti','打熬肉身',`去「炼器」做几只${gI('tongshadai')}，到「炼体」点「${gA('tb1')}」（每只要${gIn('fb1')}），比「${gA('t1')}」快得多。炼体涨气血和减伤，渡劫全靠它。`,()=>[L('ti'),4],'级'],
+['ti','打熬肉身',`去「炼丹」炼几颗${gI('tongpidan')}（每颗要${gIn('pt1')}），到「炼体」点「${gA('tb1')}」，比「${gA('t1')}」快得多。炼体涨气血和减伤，渡劫全靠它。`,()=>[L('ti'),4],'级'],
 ['zs','看看招式','招式越用越熟，九层圆满会进阶。打开「招式」页看看。',()=>[S.view==='zs'?1:0,1],''],
 ['cult','排个挂机队列',`给「${gA('x2')}」点右上角 ⏱，设次数后加入队列；再给「${gA('x1')}」也排一项。`,()=>[Math.min(2,S.queue.length+(S.goal?1:0)),2],'项']];
 const GFREE=['gen','opt','bank','gear','shop','ach','codex','ledger','test'];
@@ -897,7 +898,7 @@ let GSHK=null;function gShakeApply(){if(!GSHK||performance.now()>GSHK.until){GSH
 function gShake(k){GSHK={k,until:performance.now()+450};dirty=force=true;render();setTimeout(()=>{if(GSHK&&performance.now()>=GSHK.until)GSHK=null},500)}
 function gSkip(){modal('<h3>跳过入门引导？</h3><p>跳过后炼气期的系统直接开放，引导不再出现。</p>',()=>{const g=HG();g.i=GUIDE.length;g.off=true;g.done=true;SGS().off=true;log('已跳过入门引导，炼气期的系统都已开放。','');force=dirty=true;save()},'跳过','取消')}
 const NEXTN=()=>S.bt<4?REALMS[S.bt+1].n:'';
-const SLOTHINT={food:'<p class="tool">去「炼丹」炼'+gI('huichun')+'。<a href="#" data-go="alch">前往炼丹</a></p>',get fuA(){return S.bt<1?'':'<p class="tool">攻击符来自「制符」。</p>'},get fuD(){return S.bt<1?'':'<p class="tool">护身符来自「制符」。</p>'},sp:'<p class="tool">法术和武技要先学会：秘籍可在坊市、宗门宝库、首领掉落中获得，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
+const SLOTHINT={food:'<p class="tool">去「炼丹」炼'+gI('huichun')+'。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」。</p>',fuD:'<p class="tool">护身符来自「制符」。</p>',sp:'<p class="tool">法术和武技要先学会：秘籍可在坊市、宗门宝库、首领掉落中获得，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
 function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
 guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.hg.i][0];sgStep();if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
@@ -938,6 +939,7 @@ const r=document.getElementById('sbr'),m=S.act&&S.act.sk==='combat'?C.mon:null;i
 const t=$('#phpt');if(t){w('php',S.hp/maxHp());t.textContent=`${Math.ceil(S.hp)} / ${maxHp()}`;w('pmp',S.mp/maxMp());$('#pmpt').textContent=`${Math.floor(S.mp)} / ${maxMp()}`;$('#pmp').parentNode.classList.toggle('mplow',C.mpLow!=null&&S.time-C.mpLow<1.5&&!!C.mon);w('pzy',(C.zy||0)/zyMax());{const dn=$('#dpsNow');if(dn&&Math.random()<.3)dn.innerHTML=dpsLine(C.fd||{},C.ft)}{const z=$('#pzyt');if(z)z.textContent=`${Math.floor(C.zy||0)} / ${zyMax()}`}const ps=$('#pst');if(ps)fxTags('p',ps)}
 if(C.mon){w('mhp',C.mhp/C.mon.hp);const m=$('#mhpt');if(m)m.textContent=`${Math.max(0,Math.round(C.mhp))} / ${C.mon.hp}${C.msh>0?' · 盾 '+Math.round(C.msh):''}`;const ms=$('#mst');if(ms)fxTags('m',ms)}
 if(typeof tipSync==='function')tipSync('fx');
+for(const k of AIDKS){const c=aidRun(k);if(c)w('aidp-'+k,c.left/ITEMS[c.id].aid.sec)}
 if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/farmT(CROPS[p.seed]))});
 qyIco();
 }

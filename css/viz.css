@@ -104,3 +104,12 @@ h4[data-tip]::after,.vch2[data-tip]>b::after{content:'';display:inline-block;wid
 .bfb.off .bfi{filter:grayscale(1);opacity:.45}.bfb.off b{color:var(--mut);font-weight:400}
 @media(max-width:760px){.bfrow{gap:6px;margin:8px 0}.bfb{flex:1 1 40%;padding:6px 8px;gap:6px}.bfb .bfi{width:22px;height:22px}.bfb b{font-size:13px}.bfb small{font-size:11px}.bfi{width:14px;height:14px}}
 .mast .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 加成格（v0.160）：图标、效果、剩余时间条 */
+.aidr{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 10px}
+.aidb{display:flex;align-items:center;gap:10px;flex:0 1 300px;min-width:200px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.aidb:hover{border-color:var(--jade)}.aidb.on{border-color:var(--hi)}.aidb.emp{border-style:dashed;background:none}
+.aidi .ic{width:30px;height:30px;display:block}.aidb.emp .aidi,.aidb.out .aidi{filter:grayscale(1);opacity:.5}
+.aidt{flex:1;min-width:0;display:block}.aidt small{display:block;font-size:12px;color:var(--mut);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aidt b{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.4}.aidb.emp b{color:var(--mut);font-weight:400}.aidb.out b{color:#ff8a7a}
+.aidp{display:block;height:4px;margin-top:4px;border-radius:2px;background:#ffffff14;overflow:hidden}.aidp u{display:block;height:100%;background:var(--hi);transition:width .3s}
+@media(max-width:760px){.aidb{flex:1 1 46%;min-width:0;padding:6px 8px;gap:6px}.aidi .ic{width:24px;height:24px}.aidt b{font-size:13px;flex-wrap:wrap}}
