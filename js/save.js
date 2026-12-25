@@ -288,6 +288,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.163.0',played,'战败会被对手夺走身上随机一个部位的法宝（空部位没事，同时最多丢一件）；斩了它就夺回。',1],
 ['0.162.0',played,'五系法术、四门武技的伤害系数重标，各路斩妖快慢拉近：你原来那路若偏快会慢一些，偏慢会快一些。学会的招和熟练度都不变。',1],
 ['0.161.0',played,'妖兽不再分轻松、苦战，一张图八只从前到后一只比一只强。原来轻松的那只变难也给得更多，挂机前先看它的最大一击和耗丹；缺丹或连败会退回上一处。身外化身打的若是这类妖兽，要你亲手再打几只重新记实测。研究统一 80 只圆满，以前斩的都算数。',1],
 ['0.160.0',played,'炼体、炼法每个境界都改服丹药，丹方在「炼丹」里；原来炼体吃的器具、炼法吃的符不作废，改成一段时间的加成，放进加成格自动续用。练法的熟练度都保留。',1],
@@ -369,6 +370,7 @@ const MIGNOTE=[
 
 /* ---------- 每次读档都做的整理（补缺省字段、修不变量），可重复执行 ---------- */
 function normalize(S){
+ if(S.lost&&!(isObj(S.lost.g)&&GEAR[S.lost.g.b]))S.lost=null;
  S.bsl=S.bsl||['pugong'];S.yf=S.yf&&typeof S.yf==='object'?S.yf:{};
  {const M=S.meta;M.jieMax=M.jieMax||{};for(const i in (S.jie||{}))if(S.jie[i]!=null)M.jieMax[i]=Math.max(M.jieMax[i]??-1,S.jie[i]);for(const i in (M.jie3||{}))M.jieMax[i]=2}
  if(S.dead&&!((S.bt||0)>=4&&S.jie&&S.jie[4]!=null))S.dead=false;
