@@ -4,7 +4,8 @@ const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 const pg=await br.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);
-await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[90];S.orders=[];recalc()});
+await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[90];S.orders=[];
+ /* v0.155.0 化神苦战妖兽两三下就能打倒没穿法宝的人，这里只查掉落，穿齐五阶 */for(const sl of SLOTS){const b=Object.keys(GEAR).find(x=>GEAR[x].slot===sl&&GEAR[x].tier===5&&!GEAR[x].yb&&!GEAR[x].arch&&!GEAR[x].nr);if(b){const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}}recalc()});
 const T=async(n,f)=>{const r=await pg.evaluate(f);ck(n,r===true,r)};
 await T('每只普通妖兽打 60 只，本阶皮血骨（或魂）都掉得出来，不掉别阶的',()=>{const all=new Set(YCAI.flat().filter(Boolean));
  for(let s=0;s<5;s++)for(const id of MAPS[s].mons){S.bank={[S.food||'huichun']:1e6};stop();S.goal=null;S.queue=[];S.pend=[];S.qBack=null;S.bossC={};S.bossFrom=S.bossLoop=null;S.retreat=0;S.zo={[s]:3};fight(id);for(let i=0;i<3000&&(S.kills[id]||0)<60;i++){S.hp=maxHp();tick(.5);FX.length=0;if(C.mon)C.mhp=Math.min(C.mhp,1);if(!S.act)fight(id)}
