@@ -113,3 +113,7 @@ h4[data-tip]::after,.vch2[data-tip]>b::after{content:'';display:inline-block;wid
 .aidt b{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.4}.aidb.emp b{color:var(--mut);font-weight:400}.aidb.out b{color:#ff8a7a}
 .aidp{display:block;height:4px;margin-top:4px;border-radius:2px;background:#ffffff14;overflow:hidden}.aidp u{display:block;height:100%;background:var(--hi);transition:width .3s}
 @media(max-width:760px){.aidb{flex:1 1 46%;min-width:0;padding:6px 8px;gap:6px}.aidi .ic{width:24px;height:24px}.aidt b{font-size:13px;flex-wrap:wrap}}
+.aidn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:3px;color:var(--ink);font-size:13px}.aidn em,.bufc em,.auc b em{font-style:normal}
+.bufc{display:inline-flex;align-items:center;gap:4px;align-self:center;padding:5px 9px;border:1px solid var(--line);border-radius:10px;background:var(--pan);font-size:13px;cursor:help}.bufc .ic{width:20px;height:20px}
+.dl .bufs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}.bufs .bufc{padding:2px 7px;font-size:12px}.bufs .bufc .ic{width:16px;height:16px}
+.aus>.aug:nth-child(4){grid-column:1/-1;display:flex;flex-wrap:wrap}.aus>.aug:nth-child(4)>i{flex:0 0 100%}

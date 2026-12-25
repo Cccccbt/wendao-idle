@@ -279,7 +279,11 @@ const MIGS=[
  const l=Object.values(S.aid).filter(Boolean).map(i=>ITEMS[i].n);if(l.length)note(`旧的符和器具改成一段时间的加成，手里最好的已替你放进加成格：${l.join('、')}。做对应的事时自动用，点格子能换。`);
  if(st)note('正在做或排队的炼体、炼法改吃新丹药，手里还没有，已换成不耗材料的练法，请重新安排。')}],
 ['0.161.0',S=>{/* 每处第一只、筑基起第一处两只的气血攻击大改（炼气第一处变动小，不动）：旧的几秒一只作不得数，删掉重测，不然身外化身会按旧速度领新奖励 */
- if(S.mrec)MAPS.forEach((mp,k)=>mp.zs.forEach((z,i)=>{if(i||k)delete S.mrec[z.mons[0]];if(k&&!i)delete S.mrec[z.mons[1]]}))}]
+ if(S.mrec)MAPS.forEach((mp,k)=>mp.zs.forEach((z,i)=>{if(i||k)delete S.mrec[z.mons[0]];if(k&&!i)delete S.mrec[z.mons[1]]}))}],
+['0.164.0',(S,note)=>{/* 限时加成改按次数：剩下的秒数每 3 秒折一次（练法最短也要 3 秒），只多不少 */
+ if(S.v164)return;S.v164=1;const c=s=>Math.ceil(s/3);let n=0;for(const k in S.buffs||{})if(S.buffs[k]>0){S.buffs[k]=c(S.buffs[k]);n=1}
+ for(const k in S.aidT||{}){const x=S.aidT[k];if(x&&x.left>0){x.left=c(x.left);n=1}}
+ if(n)note('正在起效的丹符、器具已按剩下的时间折成次数，只多不少。')}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -288,6 +292,8 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.164.0',played,'限时的丹符、器具、香都改成按次数：做完一次扣一次，斩妖打完一只扣一次，闲着不扣。',1],
+['0.164.0',o=>(o.bt||0)>=1,'神识新增魂灯，放进加成格让神识间隔更短，在「炼器」做。清心丹不再单独加速神识，只当练神识的丹；已经服下的照旧用完。',1],
 ['0.163.0',played,'战败会被对手夺走身上随机一个部位的法宝（空部位没事，同时最多丢一件）；斩了它就夺回。',1],
 ['0.162.0',played,'五系法术、四门武技的伤害系数重标，各路斩妖快慢拉近：你原来那路若偏快会慢一些，偏慢会快一些。学会的招和熟练度都不变。',1],
 ['0.161.0',played,'妖兽不再分轻松、苦战，一张图八只从前到后一只比一只强。原来轻松的那只变难也给得更多，挂机前先看它的最大一击和耗丹；缺丹或连败会退回上一处。身外化身打的若是这类妖兽，要你亲手再打几只重新记实测。研究统一 80 只圆满，以前斩的都算数。',1],

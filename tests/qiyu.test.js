@@ -25,7 +25,7 @@ const boot=`S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};S.meta
   o.y=[y([]),y(['jinghong']),y(['leiyin']),y(['leiyin','jinghong'])];
   o.vault=SECTS.every(s=>s.gf.includes('jinghong'));
   /* 兽蛋 */S.beasts=[];S.meta.codex.mons.huoling=1;useItem('tongling_egg');o.egg=document.querySelectorAll('[data-hatch]').length;document.querySelector('[data-hatch="huoling"]').click();o.bst=S.beasts.map(b=>[b.sp,b.tier]);o.eggLeft=has('tongling_egg');o.eggDex=dexList().some(x=>x.i==='tongling_egg')&&dexGot('tongling_egg');
-  /* 炉心丹 */S.bank.luxindan=1;const x0=B.xp_all||0;useItem('luxindan');recalc();o.lx=(B.xp_all||0)-x0;
+  /* 炉心丹 */S.bank.luxindan=1;const x0=B.xp_all||0;const lxA=S.act;S.act={sk:'herb',id:'h1'};useItem('luxindan');recalc();o.lx=(B.xp_all||0)-x0;S.act=lxA;
   colRec();o.col=colRows().find(r=>r[0]==='qy').slice(2,4);
   o.orph=QYC.flatMap(q=>[...Object.keys(q.items).map(i=>'i:'+i),...(ZCQY[q.id]?['g:'+ZCQY[q.id]]:[])]).filter(k=>!MAI.i[k].some(e=>e.t.startsWith('q:')));return o},boot);
  ck('弹窗奇遇和小球已删',!r.old.length&&!r.dom,[r.old,r.dom]);

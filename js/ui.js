@@ -942,7 +942,7 @@ const r=document.getElementById('sbr'),m=S.act&&S.act.sk==='combat'?C.mon:null;i
 const t=$('#phpt');if(t){w('php',S.hp/maxHp());t.textContent=`${Math.ceil(S.hp)} / ${maxHp()}`;w('pmp',S.mp/maxMp());$('#pmpt').textContent=`${Math.floor(S.mp)} / ${maxMp()}`;$('#pmp').parentNode.classList.toggle('mplow',C.mpLow!=null&&S.time-C.mpLow<1.5&&!!C.mon);w('pzy',(C.zy||0)/zyMax());{const dn=$('#dpsNow');if(dn&&Math.random()<.3)dn.innerHTML=dpsLine(C.fd||{},C.ft)}{const z=$('#pzyt');if(z)z.textContent=`${Math.floor(C.zy||0)} / ${zyMax()}`}const ps=$('#pst');if(ps)fxTags('p',ps)}
 if(C.mon){w('mhp',C.mhp/C.mon.hp);const m=$('#mhpt');if(m)m.textContent=`${Math.max(0,Math.round(C.mhp))} / ${C.mon.hp}${C.msh>0?' · 盾 '+Math.round(C.msh):''}`;const ms=$('#mst');if(ms)fxTags('m',ms)}
 if(typeof tipSync==='function')tipSync('fx');
-for(const k of AIDKS){const c=aidRun(k);if(c)w('aidp-'+k,c.left/ITEMS[c.id].aid.sec)}
+for(const k of AIDKS){const c=aidRun(k);if(c)w('aidp-'+k,c.left/ITEMS[c.id].aid.uses)}cntSync();
 if(S.view==='farm')S.farm.forEach((p,i)=>{if(p.seed)w('fp'+i,p.t/farmT(CROPS[p.seed]))});
 qyIco();
 }
@@ -1148,8 +1148,8 @@ else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else row
 /* 同一种帮手排在一起：分身、化身、劳作傀、工匠傀、战傀、弟子 */
 const KO={yy:0,avatar:1,labor:2,dan:3,qi:3.5,craft:3.8,war:4,hufa:4.5,dz:5};let lastK=null;[...S.pups].sort((a,b)=>(KO[a.kind]??9)-(KO[b.kind]??9)||(b.tier||0)-(a.tier||0)||a.u-b.u).forEach(p=>{const r=pupDoing(p);if(r){r[5]=p;r[6]=p.kind!==lastK;lastK=p.kind;rows.push(r)}});
 /* v0.106：帮手差遣都在这里（每行末尾的下拉）；进度条逐帧由 smoothBars 推进，HTML 不变就不重画，免得打断下拉 */
-const html=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id,p,g1])=>`<div class="${id?'idle':''}${p?' rdh':''}${g1?' rdg':''}">${i}<span ${p?`data-tipk="pup:${p.u}"`:''}>${t}</span><small>${w}</small>${pr!=null&&p?`<i class="rdp"><b id="rdp${p.u}" style="width:0%"></b></i>`:''}${p?pupMenu(p):''}</div>`).join('')}${klRow()}</div>`;
-if(html!==RDOH){RDOH=html;setH($('#rdo'),html)}}
+const html=`<div class="rh"><h3>同时在做</h3></div><div class="dl">${rows.map(([i,t,w,pr,id,p,g1])=>`<div class="${id?'idle':''}${p?' rdh':''}${g1?' rdg':''}">${i}<span ${p?`data-tipk="pup:${p.u}"`:''}>${t}</span><small>${w}</small>${pr!=null&&p?`<i class="rdp"><b id="rdp${p.u}" style="width:0%"></b></i>`:''}${p?pupMenu(p):''}</div>${w==='本体'?cntNow().replace(/(data-cn="[^"]*">)[^<]*/g,'$1'):''}`).join('')}${klRow()}</div>`;
+if(html!==RDOH){RDOH=html;setH($('#rdo'),html);cntSync()}}
 /* 右栏 · 奇缘提示 */
 {const L2=QYC.filter(q=>S.qy&&S.qy[q.id]&&!S.qy[q.id].done);setH($('#rqy'),L2.length?`<button class="qyl" data-qyt="1">${icon('slip','#c890ff')}<span>奇缘 · ${L2.length} 件进行中 ${QYOPEN?'▴':'▾'}</span></button>${QYOPEN?qyPanel():''}`:'')}
 const lm=$('#logMore');if(lm)lm.textContent=LOGALL?'收起':'展开全部'}
