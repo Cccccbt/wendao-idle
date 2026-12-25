@@ -102,12 +102,12 @@ return `<div class="vtiles"${tipA(`最近 ${Math.round(R.min)} 分钟的实际�
 function ledCurV(){const a=S.act&&ALLACT[S.act.id],m=S.act&&S.act.sk==='combat'&&MONM[S.act.id];
 if(m){const fs=S.fights.filter(f=>f.n===m.n),use=fs.length?fs:S.fights,t=use.length?use.reduce((s,f)=>s+f.t,0)/use.length:0;
  if(!t)return `<h4>正在斩${m.n}</h4><p class="tool">打完几只后这里会算出每小时收益。</p>`;
- const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2,dm=1+(B.drop||0);let cv=0;const rows=dropSee(m).map(([id,p,q])=>{const v=p*dm*q*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${n2(v*cultVal(id))}`:''}});
+ const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2,dm=1+(B.drop||0);let cv=0;const rows=dropSee(m).map(([id,p,q])=>{const v=p*dm*q*(1+killD(id))*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${n2(v*cultVal(id))}`:''}});
  return `<h4>正在斩${m.n}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'平均每场',v:`${t.toFixed(2)}<small> 秒</small>`,tip:`取最近 ${use.length} 场`})}${vTile({ic:'sword',c:'#ff9a7a',l:'只 / 小时',v:n2(kph)})}${vTile({ic:'coin',c:'#f2b632',l:'灵石 / 小时',v:ph(gold*kph)})}${cv?vTile({ic:'core',c:'#f2b632',l:'妖丹折修为',v:ph(cv),tip:'掉落的妖丹全部拿去炼化'}):''}</div>${vRates(rows,'掉落 · 每小时')}`}
 if(!a)return '<p class="tool">现在待命。开始任意动作后，这里会算出它每小时的收益。</p>';
 const d=dur(a),n=3600/d,f=a.sk==='alch'?burnP(a):0,rows=[];let lim=Infinity;
 if(a.in)for(const k in a.in){const q=a.in[k]*n,hv=S.bank[k]||0;lim=Math.min(lim,hv/q);rows.push({h:itH(k),n:itN(k),v:-q,tipk:'item:'+k,sub:`够 ${hrs2(hv/q)}`,bad:hv/q<1})}
-if(a.out)for(const k in a.out)rows.push({h:itH(k),n:itN(k),v:a.out[k]*n*(1-f)*(1+(B['dbl_'+a.sk]||0)),tipk:'item:'+k,sub:f?`炸炉 ${pct(f)}`:''});
+if(a.out)for(const k in a.out)rows.push({h:itH(k),n:itN(k),v:outE(a,k)*n*(1-f),tipk:'item:'+k,sub:f?`炸炉 ${pct(f)}`:''});
 return `<h4>正在${actName(a)}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'每次用时',v:`${d.toFixed(2)}<small> 秒</small>`})}${vTile({ic:'gear',c:'#9fb8b0',l:'次 / 小时',v:n2(n)})}<div class="vt"><span class="vti">${sysIcon(a.sk)}</span><span class="vtb"><small>${SK[a.sk].n}${a.sk==='cult'?'修为':'经验'} / 小时</small><b>${ph(xpGain(a)*n)}</b></span></div>${a.in?vTile({ic:'bag',c:'#c9a24a',l:'材料能撑',v:hrs2(lim),cls:lim<1?'warn':''}):''}${a.gear?vTile({ic:'robe',c:'#c890ff',l:'法宝 / 小时',v:n2(n)}):''}</div>${vRates(rows,'每小时')}${a.sk==='cult'&&a.in&&capStop()?vChips([['seal','修为已圆满，会自动停下','','y','#ffd76a']]):''}`}
 /* 几成：按现在的招式、灵力见底之后能放出多少 */
 const mpCheng=x=>x>=.995?'全部':x>=.95?'九成半':`${['不到一','一','二','三','四','五','六','七','八','九'][Math.floor(x*10+.001)]}成${x>=.1&&x*10%1>=.4&&x*10%1<.999?'半':''}`;
@@ -124,10 +124,12 @@ const BFI={
 /* 往上升的箭头叠两层 */x:'<path d="M12 2l8.5 8.6h-4.7v3.6H8.2v-3.6H3.5z" fill="#6fe0a8" stroke="#1f6a4e" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.2 16.3h7.6v2H8.2zM8.2 20h7.6v2H8.2z" fill="#6fe0a8"/>',
 /* 一圈圈的年轮，做得越久圈越多 */m:'<circle cx="12" cy="12" r="10" fill="#3a3470" stroke="#a8a0ff" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#c4bfff" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="#ffe07a"/><path d="M12 2v3.8" stroke="#ffe07a" stroke-width="2" stroke-linecap="round"/>'};
 const bfi=k=>`<svg class="bfi" viewBox="0 0 24 24" role="img" aria-label="${BFN[k]}">${BFI[k]}</svg>`;
-/* 真正起作用的双倍、收获量：没有产物的几门双倍不算；收获量现在只有灵田有 */
-const bfDbl=k=>(ACT[k]||[]).some(a=>a.out)?B['dbl_'+k]||0:0;
-const bfYld=k=>k==='farm'?B.farm||0:0;
+/* 双倍、收获量：修行四门没有产出，不算 */
+const bfDbl=k=>NOOUT.includes(k)?0:B['dbl_'+k]||0;
+const bfYld=k=>NOOUT.includes(k)?0:(k==='farm'?B.farm||0:0)+(B['yld_'+k]||0);
+/* 一组加成写成「图标 名字 数值」：说明里只属于这一门，不再重复技艺名 */
+const bfFx=o=>Object.entries(o).map(([k,v])=>{const p=k.split('_')[0];return p==='xp'?`${bfi('x')}经验 +${pct(v)}`:p==='spd'?`${bfi('t')}速度 +${pct(v)}`:p==='cut'?`${bfi('t')}间隔 -${pct(v)}`:p==='cuts'?`${bfi('t')}每次 -${n2(v)} 秒`:p==='dbl'?`${bfi('d')}双倍 +${pct(v)}`:p==='yld'?`${bfi('y')}收获量 +${pct(v)}`:p==='low'?`${bfi('y')}${k==='low_farm'?'每次多收':'低阶产物每次'} +${n2(v)} ${k==='low_farm'?'株':'件'}`:''}).join(' ');
 /* 技艺页头的一排徽章（熟练度是每个动作各自的，只写在动作卡上，C：「不用总的熟练度」）：图标、名字、数字；没有加成的灰着；悬停列来源 */
 function bfRow(k){const it=(i,v,on,tip)=>`<span class="bfb${on?'':' off'}" ${tip?`data-tipk="${tip}"`:''}>${bfi(i)}<span><small>${k==='cult'&&i==='x'?'修为':BFN[i]}</small><b>${v}</b></span></span>`;
- const r=k==='farm'?1:SX.spd(k).real,xm=xpMul(k),d=bfDbl(k),y=bfYld(k),noOut=['cult','ti','fa','shen'].includes(k);
- return `<div class="bfrow">${it('t',r>1?'-'+pct(1-1/r):r<1?'+'+pct(1/r-1):'无加成',r!==1,k==='farm'?'':'bft:'+k)}${noOut?'':it('d',d?pct(d):'无加成',d>0,'st:dbl:'+k)+it('y',y?'+'+pct(y):'无加成',y>0,'st:yld:'+k)}${it('x','×'+xm.toFixed(2),xm!==1,'st:xp:'+k)}</div>`}
+ const r=SX.spd(k).real,cs=cutS(k),lw=B['low_'+k]||0,xm=xpMul(k),d=bfDbl(k),y=bfYld(k),noOut=['cult','ti','fa','shen'].includes(k);
+ return `<div class="bfrow">${it('t',[cs?`-${n2(cs)} 秒`:'',r>1?'-'+pct(1-1/r):r<1?'+'+pct(1/r-1):''].filter(Boolean).join(' ')||'无加成',r!==1||cs>0,'bft:'+k)}${noOut?'':it('d',d?pct(d):'无加成',d>0,'st:dbl:'+k)+it('y',[lw?`+${n2(lw)} ${k==='farm'?'株':'件'}`:'',y?'+'+pct(y):''].filter(Boolean).join(' ')||'无加成',y>0||lw>0,'st:yld:'+k)}${it('x','×'+xm.toFixed(2),xm!==1,'st:xp:'+k)}</div>`}
