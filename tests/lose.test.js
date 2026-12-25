@@ -1,4 +1,4 @@
-/* 回归：v0.163.0 战败画面与法宝被夺：随机部位、空部位没事、最多丢一件、斩了夺回并穿上、赎回、离线、读档、转世前归还、哪些对手不夺
+/* 回归：v0.163.0 战败画面与法宝被夺：随机部位、空部位没事、最多丢一件、斩了夺回并穿上、离线、读档、转世前归还、哪些对手不夺
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/lose.test.js */
 const {chromium}=require('playwright');const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1600,height:1000}}),errs=[];let bad=0;const ck=(n,ok,x)=>{if(ok!==true)bad++;console.log(ok===true?'ok  ':'FAIL',n,ok===true?'':JSON.stringify(x===undefined?ok:x))};
@@ -18,11 +18,10 @@ await T('首领、秘境、妖王也夺；宗门战、论道、奇缘、夺传�
  RST();const d=DGS.find(d=>d.list.length&&!d.clue);S.dgRun={id:d.id,i:0};DIE(dgMon(d.list[0]));r.dg=!!S.lost;S.dgRun=null;
  RST();const y=YW[0];S.act={sk:'combat',id:y.id};C.mon=MONM[y.id];C.mhp=9;S.hp=1;C.sh=C.fsh=0;ywHurt(1e9,'流血');r.yw=!!S.lost;
  r.no=Object.values(MONM).filter(m=>m.war||m.jz||m.qy||m.cc||m.ccb||m.id==='zongzhu').every(m=>!loseAble(m));r.all=MAPS.every(x=>[...x.mons,x.boss].every(i=>loseAble(MONM[i])));return r.boss&&r.dg&&r.yw&&r.no&&r.all||r});
-await T('赎回：灵石不够不动，够了扣掉并穿上',()=>{RST();SL('back');DIE();const c=losePrice();S.gold=c-1;loseBuy();const a=!!S.lost&&S.gold===c-1;S.gold=c+5;loseBuy();return a&&c>0&&!S.lost&&S.gold===5&&!!S.eq.back});
 await T('存档读回来还在，坏的丢掉',()=>{RST();SL('feet');DIE();const o=JSON.parse(JSON.stringify(S));normalize(o);const a=o.lost&&o.lost.sl==='feet';o.lost={g:{b:'没有'}};normalize(o);const b=JSON.parse(JSON.stringify(S));delete b.lost;normalize(b);return a&&o.lost===null&&b.lost===null});
 await T('在线战败出战报：对手、余血、致命一下、被夺的法宝',()=>{RST();SL('weapon');S.view='combat';force=true;render();DIE();loseSync();const e=document.querySelector('#stage #defv');return !!e&&e.textContent.includes(MONM[M].n)&&e.textContent.includes('40%')&&!!e.querySelector('.dfg')&&!!e.querySelector('.dfheal')&&!/NaN|undefined/.test(e.innerHTML)||(e&&e.innerHTML.slice(0,300))});
 await T('收起战报；再开打时自己收起',()=>{document.querySelector('[data-lose=x]').click();const a=!document.getElementById('defv')&&!DEFT;RST();DIE();loseSync();C.heal=0;C.mon=MONM[M];DEFT.at-=2000;loseSync();return a&&!document.getElementById('defv')});
-await T('法宝囊写着在谁手里、赎金多少；斩妖页那只挂着标记',()=>{RST();SL('weapon');DIE();S.gold=1e7;const h=vGear();return h.includes('lsc')&&h.includes(S.lost.n)&&h.includes(fmt(losePrice()))&&h.includes('ds-weapon')&&/ds-weapon[^"]*lost/.test(h)&&monBtn(MONM[M],false,true).includes('lstag')&&!monBtn(MONM[MAPS[1].mons[1]],false,true).includes('lstag')});
+await T('法宝囊写着在谁手里；斩妖页那只挂着标记',()=>{RST();SL('weapon');DIE();const h=vGear();return h.includes('lsc')&&h.includes(S.lost.n)&&h.includes('data-lose="go"')&&!h.includes('赎回')&&h.includes('ds-weapon')&&/ds-weapon[^"]*lost/.test(h)&&monBtn(MONM[M],false,true).includes('lstag')&&!monBtn(MONM[MAPS[1].mons[1]],false,true).includes('lstag')});
 await T('离线不弹画面，出关窗口写次数与得失',()=>{SLW=null;RST();loseClear();SL('weapon');S.xp.ti=0;S.away=null;MONM[M].atk0=MONM[M].atk;MONM[M].atk=1e6;S.last=Date.now();offline(1800,true);MONM[M].atk=MONM[M].atk0;const t=$('#mbody').innerHTML;$('#modal').hidden=true;return !DEFT&&t.includes('lsoff')&&/战败 \d+ 次/.test(t)&&S.gear.length>=8&&!!S.lost||[t.slice(0,300),S.gear.length]});
 await T('转世结算前归还',()=>{SLW=null;RST();SL('weapon');DIE();const ca=S.bt,j=S.jie;S.bt=4;S.jie={4:0};lhSettle();const r=!S.lost&&S.gear.length===9;S.dead=false;S.lhSet=null;S.bt=ca;S.jie=j;return r});
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
