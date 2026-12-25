@@ -1,4 +1,4 @@
-/* v0.166.0 任选等级看还要做几次：推算和实跑一致（各技艺、各境界、含帮手），弹窗和效率框真点，练到圆满，老队列照旧
+/* v0.167.0 任选等级看还要做几次：推算和实跑一致（各技艺、各境界、含帮手），弹窗和效率框真点，练到圆满，老队列照旧
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/lvgoal.test.js */
 const {chromium,devices}=require('playwright');const URL=process.env.URL||'http://localhost:8765/index.html',SHOT=process.env.SHOT;
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok&&!process.env.V?'':JSON.stringify(x))};
