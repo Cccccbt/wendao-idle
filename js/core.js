@@ -995,7 +995,7 @@ if(m.boss)C.zy=zyMax()*.5;
 dirty=true}return}
 if(C.dodgeT>0)C.dodgeT-=dt;if(C.mon)C.ft=(C.ft||0)+dt;const mpx=maxMp();S.mp=Math.min(mpx,S.mp+dt*mpRegen(true));
 // 持续伤害
-if(C.pfz>0)C.pfz-=dt;C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;if(C.pburn>0){C.pburn--;const e=Math.round(m.atk*.4*(1-redT()));S.hp=Math.max(1,S.hp-e);C.taken+=e}const base=meleeMax()*.15;if(C.burn){const d=mDir(Math.round(base*C.burn*wk('burnK')));C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=mDir(Math.round(base*.6*C.poison*wk('poisK')*rmP(true,'木')));/* v0.113 毒伤吃木系境界系数 */C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
+if(C.pfz>0)C.pfz-=dt;C.dotT+=dt;if(C.dotT>=1){C.dotT-=1;if(C.pburn>0){C.pburn--;const e=Math.round(m.atk*(wildBig(m)?.15:.4)*(1-redT()));S.hp=Math.max(1,S.hp-e);C.taken+=e}if(S.hp<hpLine())eat();const base=meleeMax()*.15;if(C.burn){const d=mDir(Math.round(base*C.burn*wk('burnK')));C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}if(C.poison){const d=mDir(Math.round(base*.6*C.poison*wk('poisK')*rmP(true,'木')));/* v0.113 毒伤吃木系境界系数 */C.mhp-=d;C.dmgBy.fa=(C.dmgBy.fa||0)+d;C.fd['持续伤害']=(C.fd['持续伤害']||0)+d}}
 if(C.yw&&ywTick(m,dt))return;
 if(C.mhp<=0){win(m);return}
 // 基础战法
@@ -1039,24 +1039,32 @@ if(C.mhp<=0){win(m);return}
 const wp=S.pups.filter(p=>p.fight);if(wp.length){C.kt+=dt;if(C.kt>=3){C.kt=0;wp.forEach(p=>{const r=hitMon(p.tier*20*(1+L('kui')*.03)*rm()*PUPM[Math.min(4,S.bt)]*(p.corpse?1.5:1)*(1+(B.war||0)),'kui',{});if(!gains)FX.push({k:'pup',v:r,u:p.u,corpse:p.corpse})})}}
 if(C.mhp<=0){win(m);return}
 // 妖兽出手
+if(S.hp>0&&S.hp<hpLine())eat();/* 反震、自损、灼身掉到线下也先补 */
 if(C.downImm>0)C.downImm-=dt;if(C.thaw>0)C.thaw-=dt;
 /* 控制结束后有一段抗性，不能连锁控死；首领抗性更久 */if(C.down>0||C.frozen>0)C.zy=Math.min(zyMax(),(C.zy||0)+dt*8/m.spd);/* v0.113 妖兽被控时照常攒战意，控制不让武技变慢 */if(C.down>0){C.down-=dt}else if(C.frozen>0){C.frozen-=dt;if(C.frozen<=0){C.ccImm=m.boss?WUK.ccImmB:2;if(r5('水'))C.thaw=2}}else if(C.stun>0){C.stun-=dt;if(C.stun<=0)C.ccImm=m.boss?3:2}else{if(C.ccImm>0)C.ccImm-=dt;
 if(!bossTick(m,dt))C.mt+=dt*monRate(m);if(m.mech==='summon'){C.sumT+=dt;if(C.sumT>=8){C.sumT=0;monHit(m,.5,'召唤')}}
 if(C.mt>=m.spd){C.mt-=m.spd;monHit(m,1)}}
 }
 /* v0.151 同境界都有战损：野外普通妖兽每下打出攻击的六成到十成；首领、妖王、秘境与宗门的对手四成到六成半 */
-const wildMon=m=>!m.boss&&MONT[m.id]!=null&&!S.dgRun,monRoll=m=>{const r=wildMon(m)?HITR.w:HITR.b;return rnd(r[0]*m.atk,r[1]*m.atk)};
+const wildMon=m=>!m.boss&&MONT[m.id]!=null&&!S.dgRun,monRoll=m=>{if(wildBig(m))return m.atk*(Math.random()<HITR.hp?1:HITR.h[0]+(HITR.h[1]-HITR.h[0])*Math.random());const r=wildMon(m)?HITR.w:HITR.b;return rnd(r[0]*m.atk,r[1]*m.atk)};
+/* v0.156 门槛看「最大一击」（C 2026-12-24：敌人最大攻击低于吃丹线，丹够就能过，属性越高越快）。
+   野外的苦战妖兽和首领：m.atk 就是最大一击，蓄力大招必是最大一击；吃丹会一口气吃回线上（eat），所以最大一击低于吃丹线就不会死。
+   mxHit 是对你的最大一击（算上防御、减伤、法衣差阶、研究、对症），hpLine 是吃丹线 */
+const wildBig=m=>!S.dgRun&&!m.war&&!m.jz&&!m.qy&&MONT[m.id]!=null&&(m.cls===2||m.id===MAPS[MONT[m.id]].boss);
+const hpLine=()=>maxHp()*potC().hp/100;
+const mxHit=m=>{const M=BOSSM[m.id],d=Math.round(m.atk*defR(monBt(m))*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m))*(1-guiCut())*((m.kw||{}).thunder?1.3:1));return m.boss&&!(M&&M.enrage)?Math.min(d,Math.round(maxHp()*.6)):d};
 /* 防御按比例减伤：防御越高减得越多，但减不到零。基准跟着妖兽所在的境界走，不在图上的对手按自己的境界 */
 const defR=bt=>1/(1+aDef()/DEFK[bt]),monBt=m=>MONT[m.id]??m.ywMap??Math.min(4,S.bt);
 /* 护盾替气血挨打，返回挡下多少。法术、灵兽、吸血凝成的护盾（C.sh）全额挡；护身符的护盾（C.fsh）单独记，每下只挡 FUDK 成，
    v0.154 起这样改：以前全额挡、破了就补，带着它同境界打怪几乎不掉血 */
 const shTake=d=>{const a=Math.min(C.sh||0,d);C.sh-=a;const b=Math.min(C.fsh||0,(d-a)*FUDK);C.fsh-=b;return a+b};
 function monHit(m,mult,tag){
+const big=wildBig(m),cn=big&&!!tag&&!!BOSSM[m.id]&&tag===BOSSM[m.id].cn;if(cn)mult=1;
 const ch=monCh(m);
 if(C.weak)mult*=1-C.weak;/* 天魔噬元 */const tk=bTaker();
 if(tk){const b=tk;if(Math.random()<ch){const d=Math.max(1,Math.round(monRoll(m)*mult*(wildMon(m)?.5:.8)));bHurt(b,m,d);if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}else if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,miss:1})}return}
 let d=0;/* 闪没闪开只掷一次：闪开得 12 战意，挨打得 8 */if(Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12);gwAwk('木')}
-else{C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round(monRoll(m)*mult*defR(monBt(m))*ywAtkM()*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m))*(1-guiCut())*(1-aoCut())*(1-dustCut())));
+else{C.zy=Math.min(zyMax(),(C.zy||0)+8);d=Math.max(1,Math.round((cn?m.atk:monRoll(m))*mult*defR(monBt(m))*ywAtkM()*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m))*(1-guiCut())*(1-aoCut())*(1-dustCut())));
 if(C.sh<=0&&C.fsh<=0&&S.fuD&&has(S.fuD)){const it=ITEMS[S.fuD];fuUse(S.fuD);fxQ();C.fsh=Math.round(it.pw*(1+L('fu')*.02)*(1+(B.fu||0)));C.fshM=C.fsh;C.fshN=it.n;fxBy(it.n)}
 if(C.sh>0||C.fsh>0){const a=shTake(d);d=Math.round(d-a);if(a>0&&C.tuLast&&wk('tuRf')&&C.mon){HITCAT='反震';const e=hitMon(C.tuLast*wk('tuRf')*(C.sh<=0&&r5('土')?3:1),'fa',{});HITCAT='';ft((C.sh<=0&&r5('土')?'盾碎反震 ':'反震 ')+fmt(e),'#d9b07a')}}
 /* 首领单次伤害（含蓄力大招、感电追加）最多打掉气血上限 60%，狂暴阶段不限 */const bcap=m.boss&&!(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage)&&!(C.yw&&C.yw.rage)?Math.round(maxHp()*.6):Infinity;d=Math.min(d,bcap);
@@ -1064,7 +1072,7 @@ S.hp-=d;C.taken+=d;if(d>0&&C.yw)ywBite(m,d);
 /* 妖兽技艺 */const mk=m.kw||{};if(d>0){if(mk.burn&&Math.random()<.3)C.pburn=3;if(mk.thunder&&Math.random()<.3){const e=Math.min(Math.round(d*.3),bcap-d);S.hp-=e;C.taken+=e}if((mk.freeze||mk.stun)&&Math.random()<Math.min(.3,(mk.freeze||0)+(mk.stun||0))&&!(C.pfz>0)){C.pfz=1;ft('你被'+(mk.freeze?'冰封':'震魂'),'#bfe8ff')}if(mk.steal&&C.mon)C.mhp=Math.min(m.hp,C.mhp+d*mk.steal*3)}
 const rf=(B.kw_reflect||0)+aff('reflect');if(rf&&d>0)hitMon(d*rf*(C.sh>0||C.fsh>0?1.5:1)*3,'ti',{})}
 if(!gains){C.mAt=performance.now();FX.push({k:'dmg',who:'p',v:d,tag})}
-if(S.hp<maxHp()*potC().hp/100)eat();
+if(S.hp>0&&S.hp<hpLine())eat();
 if(S.hp>0&&S.retreat&&S.hp/maxHp()<S.retreat){log(`气血低于 ${Math.round(S.retreat*100)}%，自动撤离。${S.dgRun?'这趟秘境到此为止，已得的东西都在。':''}`,'warn');halt();return}
 if(S.hp<=0&&m.war){S.hp=Math.round(maxHp()*.3);log(`你被${m.n}重创`,'warn');warOut(true);stop();return}if(S.hp<=0){if(S.dgRun){/* v0.98.1 记下这一趟败在哪只、它还剩几成气血，秘境入口悬停可看 */const d=DGS.find(x=>x.id===S.dgRun.id);if(d){S.dgc.last=S.dgc.last||{};S.dgc.last[d.id]={ok:0,m:m.n,boss:!!m.boss,mhp:Math.max(0,Math.min(1,(C.mhp||0)/(m.hp||1))),i:S.dgRun.i+1,n:d.list.length+(S.dgRun.hidden?1:0),t:S.time}}}bossRec(m,0);if(typeof smpLose==='function')smpLose(m);if(defeatWild(m))return;S.hp=maxHp();log(`你被${m.n}重创，遁回洞府疗伤。${S.dgRun?'这一趟秘境到此为止，已得的东西都在。':''}`,'warn');halt()}}
 /* ---------- 妖王（规格 09A）：第四类妖兽，每图一只；一次挑战耗一份引子，打完（胜负）即停，离线不打 ---------- */
@@ -1092,7 +1100,7 @@ else{const by='by_'+mp.boss,got=[];add(by,3);got.push(`${ITEMS[by].n} ×3`);if(n
 const yc=ycOf(m.id,y.map);yc.forEach(i=>add(i,10));log(`另得 ${yc.map(i=>`${ITEMS[i].n} ×10`).join('、')}`,'good');
 S.meta.codex.mons[m.id]=1;force=true}
 function ywHurt(e,tag,c){e=Math.round(e);e-=Math.round(shTake(e));if(e<=0)return false;S.hp-=e;C.taken+=e;if(!gains)FX.push({k:'dmg',who:'p',v:e,tag});
-if(S.hp<maxHp()*potC().hp/100)eat();if(S.hp<=0){bossRec(C.mon,0);S.hp=maxHp();log(`你被${C.mon.n}${tag?'的'+tag:''}重创，遁回洞府疗伤。${C.mon.yw?'引子已经耗掉了':''}`,'warn');S.fq.on?halt():stop();return true}return false}
+if(S.hp>0&&S.hp<hpLine())eat();if(S.hp<=0){bossRec(C.mon,0);S.hp=maxHp();log(`你被${C.mon.n}${tag?'的'+tag:''}重创，遁回洞府疗伤。${C.mon.yw?'引子已经耗掉了':''}`,'warn');S.fq.on?halt():stop();return true}return false}
 /* 每帧：狂暴、流血、水盾、落雷、分魂。返回 true 表示战斗已结束 */
 function ywTick(m,dt){const Y=C.yw,y=ywOf(m.id);if(!Y||!y)return false;const M=y.mech,t=C.ft||0;
 if(!Y.rage&&t>=y.rage){Y.rage=true;ft('狂暴','#ff4a4a');if(!gains)log(`${y.n}狂暴了，攻击 ×3，此后每 10 秒再涨一倍！`,'warn')}
@@ -1192,12 +1200,13 @@ function defeatWild(m){if(m.boss||m.war||m.jz||m.qy||S.dgRun||!S.act||S.act.sk!=
 if(C.flId!==m.id){C.flId=m.id;C.fl=0}C.fl++;C.mon=null;C.fresh=1;C.heal=20;litNote('def');S.hp=1;S.mp=Math.min(S.mp,maxMp());dirty=true;force=true;
 if(C.fl>=3){const pm=easyMon(m);C.fl=0;if(pm){S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'败',t:S.time};if(!gains)log(`连败三次，退回去打${pm.n}`,'warn')}else{C.heal=0;S.hp=maxHp();if(!gains)log(`连败三次，${m.n}已是这里最轻松的妖兽，只好停手`,'warn');halt();return true}}else if(!gains)log(`你被${m.n}重创，疗伤 20 秒后再战`,'warn');return true}
 /* 疗伤丹服用规则：阈值、保留颗数 */
-const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null)p.hp=40;if(p.hk==null)p.hk=0;return p};
+const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null||p.hp>40)p.hp=40;/* v0.156 吃丹线最高四成 */if(p.hk==null)p.hk=0;return p};
 /* 实测滚动统计：最近 20 只的耗时与耗丹，只在内存里，不进存档 */
 const MSTAT={};let LASTWIN=0,PILLN=0;
 function mstatRec(m){if(gains||m.boss||!m.cls)return;const dt=S.time-LASTWIN;LASTWIN=S.time;const pn=PILLN;PILLN=0;if(dt<=0||dt>60)return;const a=MSTAT[m.id]=MSTAT[m.id]||[];a.push([dt,pn]);if(a.length>20)a.shift();if(a.length>=5){const t=mstat(m.id);(S.mrec=S.mrec||{})[m.id]={s:+t.sec.toFixed(2),ph:+t.ph.toFixed(2)}}}
 const mstat=id=>{const a=MSTAT[id];if(!a||!a.length)return null;const t=a.reduce((x,y)=>x+y[0],0),p=a.reduce((x,y)=>x+y[1],0);return{sec:t/a.length,ph:p/t*3600}};
-function eat(){const f=S.food;if(f&&(S.bank[f]||0)>potC().hk){add(f,-1);PILLN++;ywPill();S.st.pill=1;S.hp=Math.min(maxHp(),S.hp+ITEMS[f].heal*(1+(B.pillEff||0)));if(!gains)FX.push({k:'heal'})}}
+/* 一口气吃到回到吃丹线上（v0.156）：每颗照常计数 */
+function eat(){const f=S.food;if(!f)return;const ln=hpLine(),h=ITEMS[f].heal*(1+(B.pillEff||0));let n=0;while(n<60&&(S.bank[f]||0)>potC().hk&&(n===0||S.hp<ln)){add(f,-1);PILLN++;ywPill();S.st.pill=1;S.hp=Math.min(maxHp(),S.hp+h);n++}if(n&&!gains)FX.push({k:'heal'})}
 function bossRec(m,win){if(!m||!(m.boss||m.yw)||m.war||m.jz||m.qy||m.cc||m.ccb||S.dgRun)return;const R=S.meta.bossRec=S.meta.bossRec||{},r=R[m.id]=R[m.id]||{},t=Math.round(C.ft||0);r.last={w:win?1:0,t,h:Math.max(0,Math.round((win?S.hp/maxHp():C.mhp/m.hp)*100))};if(win&&(!r.best||t<r.best))r.best=t}
 /* v0.124 斗法感悟：筑基起，斩妖直接长修为和神识（规格 28，取代旧版的转化收益）。
    一只普通妖兽 = 本境界修为跨度 × KXP，首领十倍；低一个境界的妖兽减半，再低再减半；神识拿六成 */

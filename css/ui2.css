@@ -464,3 +464,6 @@ body.stcol #stage .qyi{top:3px}
 
 /* 命中条（v0.146.0） */
 .hits{display:grid;gap:5px}.hitr{display:grid;grid-template-columns:16px 6.4em minmax(0,1fr) 4.4em;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}.hitr>span:nth-of-type(1){display:flex;align-items:center;gap:4px;white-space:nowrap}.hitr .bar{height:5px;margin:0;width:auto}.hitr .bar i{background:#f2b632}.foe .hitr .bar i{background:#ff7a5a}.hitr b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+
+/* v0.156 最大一击条 */
+.mxb{display:flex;align-items:center;gap:4px;margin-top:3px}.mxb.ok{color:#7fd8a8}.mxb.no{color:#ff8a7a}.mxb svg{flex:none}.mxt{position:relative;flex:1;min-width:44px;max-width:90px;height:5px;border-radius:3px;background:#0006}.mxt u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:currentColor}.mxt s{position:absolute;left:62.5%;top:-2px;bottom:-2px;width:2px;background:#e8e2d0}
