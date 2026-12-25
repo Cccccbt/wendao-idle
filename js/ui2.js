@@ -221,38 +221,12 @@ const LOGIC=(()=>{const m={};for(const k in ITEMS)if(!m[ITEMS[k].n])m[ITEMS[k].n
 function logIc(html){return html.replace(/(<[^>]*>)|([^<]+)/g,(s,tag,txt)=>tag?tag:txt.replace(LOGRE,n=>{const k=LOGIC[n],I=k&&ITEMS[k];return I?`<span class="lgi" data-tipk="item:${k}">${icon(I.ic,I.c)}${n}</span>`:n}))}
 
 /* ===================== 规格 13：队列（v0.97.0） ===================== */
-/* 设目标：下拉选三种目标（做 N 次、练到 N 级、凑够 N 个某物），另保留「不限」和旧的「用到剩几个」 */
-function goalModal(id,f){
- if(f)return fightGoal(id);/* 斩妖走战斗队列（fightq.js） */
- const a=f?null:ALLACT[id],m=f?MONM[id]:null;if(!a&&!m)return;
- const nm=f?m.n:actName(a),ins=a&&a.in?Object.keys(a.in):[];
- const outs=f?[...new Set(dropSee(m).map(d=>d[0]))]:(a.out?Object.keys(a.out):[]);
- const ty=f?[['kill',m.boss?'斩 N 次':'斩 N 只']]:[['n','做 N 次'],['lv','练到 N 级']];
- if(outs.length)ty.push(['have','凑够 N 个某物']);
- if(ins.length&&!f)ty.push(['item','用到剩 N 个']);
- ty.push(['none',`不限，一直做（后面排了别的就只${f?'斩一只':'做一次'}）`]);
- const why=f?fightWhy(id):'';
- modal(`<h3>${nm}</h3>${why?`<p class="tool bad">${why}</p>`:''}<p class="tool">选一个目标，可以马上开始，也可以排进队列。</p>
-<div class="gm"><label>目标 <select id="gtype" data-ui="">${ty.map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></label>
-<label class="gr" data-g="n" hidden>做 <input id="gv_n" type="number" min="1" value="50" style="width:72px"> 次</label>
-<label class="gr" data-g="kill" hidden>斩 <input id="gv_k" type="number" min="1" value="${f&&m.boss?3:50}" style="width:72px"> ${f&&m.boss?'次':'只'}</label>
-${f?'':`<label class="gr" data-g="lv" hidden>练到 <input id="gv_lv" type="number" min="1" max="99" value="${Math.min(lvCap(a.sk),L(a.sk)+5)}" style="width:60px"> 级（当前 ${L(a.sk)}，上限 ${lvCap(a.sk)}）</label>`}
-<label class="gr" data-g="have" hidden>凑够 <input id="gv_hv" type="number" min="1" value="100" style="width:72px"> 个 <select id="gv_hi" data-ui="">${outs.map(i=>`<option value="${i}">${ITEMS[i].n}（现有 ${fmt(S.bank[i]||0)}）</option>`).join('')}</select></label>
-<label class="gr" data-g="item" hidden><select id="gv_it" data-ui="">${ins.map(i=>`<option value="${i}">${ITEMS[i].n}</option>`).join('')}</select> 剩 <input id="gv_iv" type="number" min="0" value="0" style="width:60px"> 个就停</label></div>
-<div class="acts"><button class="btn pri" data-qgs="${id}" data-f="${f?1:0}">马上开始</button><button class="btn" data-qgq="${id}" data-f="${f?1:0}">加入队列${qSlots()>=QMAX?'（已满）':''}</button></div>
-<p class="tool">队列最多 ${QMAX} 项（含正在做的），多的进「待排」。</p>`,null,'','关闭');
- gtShow()}
-function gtShow(){const t=$('#gtype');if(!t)return;document.querySelectorAll('#mbody .gr').forEach(e=>{e.hidden=e.dataset.g!==t.value})}
-document.addEventListener('change',e=>{if(e.target.id==='gtype')gtShow()});
-const goalLvMet=(id,g)=>{const k=ALLACT[id].sk;return L(k)>=Math.min(g.v,lvCap(k))};
-function readGoal(){const t=($('#gtype')||{}).value||'none';
- if(t==='n')return {type:'n',v:Math.max(1,+$('#gv_n').value||1)};if(t==='kill')return {type:'kill',v:Math.max(1,+$('#gv_k').value||1)};
- if(t==='lv')return {type:'lv',v:clamp(+$('#gv_lv').value||1,1,99)};if(t==='have')return {type:'have',item:$('#gv_hi').value,v:Math.max(1,+$('#gv_hv').value||1)};
- if(t==='item')return {type:'item',item:$('#gv_it').value,v:Math.max(0,+$('#gv_iv').value||0)};return {type:'none'}}
+/* 设目标弹窗 goalModal、readGoal 在 lvgoal.js */
+const goalLvMet=(id,g)=>goalMet({...g,id})||L(ALLACT[id].sk)>=Math.min(g.v,lvCap(ALLACT[id].sk))&&!g.full;
 function qSubmit(id,f,go){const g=readGoal();
  if(g.type==='have'&&(S.bank[g.item]||0)>=g.v){$('#modal').hidden=true;modal(`<h3>目标已经达成</h3><p>${ITEMS[g.item].n}现在已有 ${fmt(S.bank[g.item]||0)} 个，不用再凑了。</p>`);return}
  if(g.type==='item'&&(S.bank[g.item]||0)<=g.v){$('#modal').hidden=true;modal(`<h3>目标已经达成</h3><p>${ITEMS[g.item].n}现在只有 ${fmt(S.bank[g.item]||0)} 个，「剩 ${g.v} 个」一开始就满足了。</p>`);return}
- if(g.type==='lv'&&goalLvMet(id,g)){const k=ALLACT[id].sk;$('#modal').hidden=true;modal(`<h3>目标已经达成</h3><p>${SK[k].n}现在 ${L(k)} 级${L(k)>=lvCap(k)?'，已到本境界上限':''}，不用再练到 ${g.v} 级了。</p>`);return}
+ if(g.type==='lv'&&goalLvMet(id,g)){const k=ALLACT[id].sk;$('#modal').hidden=true;modal(`<h3>目标已经达成</h3><p>${SK[k].n}现在 ${L(k)} 级${L(k)>=lvCap(k)?'，已到本境界上限':''}，不用再${goalTxt(g)}了。</p>`);return}
  const nm=f?MONM[id].n:actName(ALLACT[id]);
  if(go){$('#modal').hidden=true;if(!startGoal(id,g,f))log(`「${nm}」现在开始不了：${f?fightWhy(id)||'打不了':canDo(ALLACT[id])||'做不了'}`,'warn');force=true;return}
  if(qAdd({id,g,...(f?{f:1}:{})})){$('#modal').hidden=true;log(`已加入队列：${nm}（${goalTxt(g)}）`,'')}else{$('#modal').hidden=true}}
@@ -276,7 +250,7 @@ document.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.c
 function qItem(q,i,cur){if(q&&q.id===FQID)return fqLinkItem(i,false);const g=cur?S.goal:{id:q.id,f:q.f,...q.g};
  const a=g.f?null:ALLACT[g.id],m=g.f?MONM[g.id]:null;if(!a&&!m)return '';
  const [p,tx,eta]=goalProg(g,cur),ic=g.f?sprite(m):sysIcon(a.sk);
- return `<div class="qi2 ${cur?'on':''}"><div class="qh2"><span class="qic2">${ic}</span><b>${goalName(g)}</b><span class="qtg">${goalTxt(g)}</span>
+ return `<div class="qi2 ${cur?'on':''}"><div class="qh2"><span class="qic2">${ic}</span><b>${goalName(g)}</b><span class="qtg">${goalTxt(g)}${!cur&&g.type==='lv'&&a?` · 还要 ${fmt(lvPlan(a,g.full?'max':Math.min(g.v,lvCap(a.sk))).n)} 次`:''}</span>
 ${cur?`<button class="x" data-qskip="1" aria-label="结束这一项，转下一项" data-tip="结束这一项，转下一项">${crossI}</button>`:`<span class="qmv"><button data-qup="${i}" ${i===0?'disabled':''} aria-label="上移">${chev('up')}</button><button data-qdn="${i}" ${i===S.queue.length-1?'disabled':''} aria-label="下移">${chev('dn')}</button></span><button class="x" data-qrm="${i}" aria-label="移出队列">${crossI}</button>`}</div>
 ${cur?`<div class="qp2"><span class="qb"><i style="width:${Math.round((p||0)*100)}%"></i></span><span class="tool">${tx}${isFinite(eta)?' · 约 '+tFmt(eta):''}</span></div>`:''}</div>`}
 function queuePanel(){const cur=S.goal&&goalAlive(S.goal),lk=S.fq.on&&S.fq.lk,n=qSlots();if(!cur&&!lk&&!S.queue.length&&!(S.pend||[]).length)return '';
@@ -318,7 +292,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 /* ---- 队列的问号 ---- */
 const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){(S.meta.help=S.meta.help||{}).queue=1;document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
-const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：做 N 次、练到 N 级、或用到只剩 N 个，再选「马上开始」或「加入队列」。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「连到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「连到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
 
 /* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索 */
 function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(k=>secOf(k));

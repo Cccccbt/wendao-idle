@@ -20,9 +20,9 @@ await T('斩妖时排采集：斩完这只就去，采完回来接着斩',()=>{R
 await T('自动撤离、首领战败：接下一项',()=>{const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));for(const k of ['撤离','战败']){R();startGoal('snake',{type:'kill',v:50},1);S.queue.push({id:h.id,g:{type:'n',v:2}});if(k==='撤离'){S.retreat=.99;for(let i=0;i<3000&&S.act&&S.act.sk==='combat';i++){S.food=null;RUN(1)}}else{halt();RUN(1)}if(!S.act||S.act.id!==h.id)return [k,S.act]}S.retreat=0;return true});
 await T('自己点停止：不会被队列又拉起来',()=>{R();const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));startGoal(h.id,{type:'n',v:9});S.queue.push({id:'x1',g:{type:'n',v:2}});S.goal=null;stop();RUN(10);return !S.act||S.act});
 await T('帮手做的同一动作不算进次数',()=>{R();const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));startGoal(h.id,{type:'n',v:9});complete(h,{kind:'pup',job:h.id,u:1});return S.goal.done===0||S.goal.done});
-await T('练到的等级已经够了：说明，不排',()=>{R();goalModal('x1',0);$('#gtype').value='lv';$('#gv_lv').value=1;qSubmit('x1',0,false);const t=$('#modal').innerText;return !S.queue.length&&!S.act&&/已经达成/.test(t)||[t,S.queue]});
+await T('练到的等级已经够了：说明，不排',()=>{R();goalModal('x1',0);const rg=readGoal;readGoal=()=>({type:'lv',v:1});qSubmit('x1',0,false);readGoal=rg;const t=$('#modal').innerText;return !S.queue.length&&!S.act&&/已经达成/.test(t)||[t,S.queue]});
 /* 真点弹窗：不动任何选项直接加入，默认是做 N 次 */
 await pg.evaluate(()=>{R();S.view='herb';force=true;render(true)});
-await pg.evaluate(()=>{const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));window._h=h;start(h.id);goalModal(h.id,0)});await pg.fill('#gv_n','4');await pg.locator('[data-qgq]').click();
-await T('弹窗默认「做 N 次」，直接加入就做满四次',()=>{const q=JSON.stringify(S.queue);RUN(dur(_h)*8*2);return q.includes('"type":"n","v":4')&&S.st.acts[_h.id]>=6&&S.act&&S.act.id===_h.id||[q,S.st.acts,S.act]});
+await pg.evaluate(()=>{const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));window._h=h;start(h.id);goalModal(h.id,0)});await pg.locator('[data-agt=n]').click();await pg.fill('#gv_n','4');await pg.locator('[data-qgq]').click();
+await T('弹窗选「做几次」，加入就做满四次',()=>{const q=JSON.stringify(S.queue);RUN(dur(_h)*8*2);return q.includes('"type":"n","v":4')&&S.st.acts[_h.id]>=6&&S.act&&S.act.id===_h.id||[q,S.st.acts,S.act]});
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
