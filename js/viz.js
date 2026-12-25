@@ -127,8 +127,7 @@ const bfi=k=>`<svg class="bfi" viewBox="0 0 24 24" role="img" aria-label="${BFN[
 /* 真正起作用的双倍、收获量：没有产物的几门双倍不算；收获量现在只有灵田有 */
 const bfDbl=k=>(ACT[k]||[]).some(a=>a.out)?B['dbl_'+k]||0:0;
 const bfYld=k=>k==='farm'?B.farm||0:0;
-/* 技艺页头的一排徽章：图标、名字、数字；没有加成的灰着；悬停列来源 */
+/* 技艺页头的一排徽章（熟练度是每个动作各自的，只写在动作卡上，C：「不用总的熟练度」）：图标、名字、数字；没有加成的灰着；悬停列来源 */
 function bfRow(k){const it=(i,v,on,tip)=>`<span class="bfb${on?'':' off'}" ${tip?`data-tipk="${tip}"`:''}>${bfi(i)}<span><small>${k==='cult'&&i==='x'?'修为':BFN[i]}</small><b>${v}</b></span></span>`;
  const r=k==='farm'?1:SX.spd(k).real,xm=xpMul(k),d=bfDbl(k),y=bfYld(k),noOut=['cult','ti','fa','shen'].includes(k);
- const ms=k==='farm'?[]:(ACT[k]||[]).filter(a=>mGain(a)),ml=ms.reduce((s,a)=>s+mlv(a.id),0);
- return `<div class="bfrow">${it('t',r>1?'-'+pct(1-1/r):r<1?'+'+pct(1/r-1):'无加成',r!==1,k==='farm'?'':'bft:'+k)}${noOut?'':it('d',d?pct(d):'无加成',d>0,'st:dbl:'+k)+it('y',y?'+'+pct(y):'无加成',y>0,'st:yld:'+k)}${it('x','×'+xm.toFixed(2),xm!==1,'st:xp:'+k)}${ms.length?it('m',`共 ${fmt(ml)} 级`,ml>0,'bfm:'+k):''}</div>`}
+ return `<div class="bfrow">${it('t',r>1?'-'+pct(1-1/r):r<1?'+'+pct(1/r-1):'无加成',r!==1,k==='farm'?'':'bft:'+k)}${noOut?'':it('d',d?pct(d):'无加成',d>0,'st:dbl:'+k)+it('y',y?'+'+pct(y):'无加成',y>0,'st:yld:'+k)}${it('x','×'+xm.toFixed(2),xm!==1,'st:xp:'+k)}</div>`}
