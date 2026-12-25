@@ -13,7 +13,7 @@ function loseWin(m){if(!S.lost||S.lost.m!==m.id)return;const g=loseBack();if(gai
 const loseOff=()=>gains.df=gains.df||{n:0,lost:[],back:[]};
 /* 战败那一刻调用，要在清掉 C.mon 之前。hit 是致命的那一下 */
 let DEFT=null;
-function loseAt(m,hit,tag){const mhp=clamp((C.mhp||0)/(m.hp||1),0,1),t=C.ft||0,g=loseGear(m);
+function loseAt(m,hit,tag){cntUse('combat',0,S.act);const mhp=clamp((C.mhp||0)/(m.hp||1),0,1),t=C.ft||0,g=loseGear(m);
  if(g)log(`${m.n}夺走了你的「${gName(g)}」`,'warn');
  if(gains){const d=loseOff();d.n++;if(g)d.lost.push({b:g.b,q:g.q,m:m.id});return}
  DEFT={m,mhp,t,hit:Math.round(hit||0),tag:tag||'',g,at:performance.now(),wild:wildMon(m)}}

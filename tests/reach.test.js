@@ -19,6 +19,9 @@ const where=x=>`${SK[x.k].n} ${x.a.lv} 级「${actN(x.a)}」`;
 /* 真正能用上的境界：等级段、系统开放境界、动作自己写的境界，取最晚 */
 const openAt=(k,a)=>Math.max(seg(a.lv),GATE[k]||0,(SK[k]||{}).req||0,a.req||0);
 
+/* 0. 动作编号不许重：重了后一条会顶掉前一条 */
+{const c={};for(const x of ALL)c[x.a.id]=(c[x.a.id]||0)+1;for(const i in c)if(c[i]>1)bad('动作编号重复',`${i} 有 ${c[i]} 条`)}
+
 /* 1. 每样东西从哪来：{s 等级段, lv 等级（掉落算 0）, r 最早能拿到的境界} */
 const SRC={};const src=(i,o)=>(SRC[i]=SRC[i]||[]).push(o);
 MAPS.forEach((mp,s)=>[...mp.mons,mp.boss].forEach(id=>{const m=MON.find(x=>x.id===id);(m.drops||[]).forEach(d=>src(d[0],{s,lv:0,r:mp.req,by:'drop',boss:!!m.boss}));if(m.uq)src(m.uq[0],{s,lv:0,r:mp.req,by:'drop',boss:!!m.boss})}));
