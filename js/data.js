@@ -1358,7 +1358,7 @@ const MON=[
 {id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:278,atk:46,bh:110,ba:13,def:5,spd:2.6,cls:1,xp:16,gold:[6,17],uq:['huhao',.3,1],drops:[['yd1',0.5,1]],kw:{burn:1}},
 {id:'zhusnake',n:'竹影蛇',sp:'snake',col:['#5a9a3a','#dff0a8','#e2483a'],el:'木',hp:1180,atk:90,def:8,spd:2.4,cls:2,xp:73,gold:[21,87],uq:['shedan',.3,1],drops:[['yd1',0.85,1]],kw:{poison:1},nt:1},
 {id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:342,atk:65,bh:220,ba:20,def:12,spd:2.4,cls:1,xp:19,gold:[6,21],uq:['langchi',.3,1],drops:[['yd1',0.5,1]],kw:{combo:.2}},
-{id:'shigui',n:'石甲龟',sp:'turtle',col:['#7a7458','#a8a080','#ffd23a'],el:'水',hp:1280,atk:120,bh:190,ba:14,def:18,spd:3,cls:2,xp:90,gold:[18,94],uq:['shiguike',.3,1],drops:[['yd1',0.85,1]],kw:{reflect:.1}},
+{id:'shigui',n:'石甲龟',sp:'turtle',col:['#7a7458','#a8a080','#ffd23a'],el:'水',hp:1280,atk:126,bh:190,ba:14,def:18,spd:3,cls:2,xp:90,gold:[18,94],uq:['shiguike',.3,1],drops:[['yd1',0.85,1]],kw:{reflect:.1}},
 {id:'leopard',n:'赤瞳豹',sp:'leopard',col:['#c8783a','#f0c890','#ff3a3a'],el:'火',hp:367,atk:71,def:14,spd:2.2,cls:1,xp:22,gold:[5,25],uq:['baojin',.3,1],drops:[['yd1',0.5,1]],kw:{combo:.15},nt:1},
 {id:'yaoqin',n:'青翼妖禽',sp:'bird',col:['#3a9a7a','#1f6a5a','#ffe07a'],el:'木',hp:1580,atk:150,bh:200,ba:19,def:16,spd:2.2,cls:2,xp:102,gold:[17,79],uq:['lingyu',.3,1],drops:[['yd1',0.85,1]],kw:{poison:1},fly:1},
 {id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:2730,atk:155,def:18,spd:2.2,cls:3,xp:519,gold:[156,259],drops:[['mu_jp',.05,1],['yd1',1,3]],kw:{burn:2}},
@@ -1367,16 +1367,16 @@ const MON=[
 {id:'skel',n:'白骨魔',sp:'skull',col:['#ece6d8','#ccc','#7ff0d0'],el:'金',hp:2930,atk:132,bh:320,ba:22,def:28,spd:2.2,cls:1,xp:161,gold:[54,121],uq:['yingu',.3,1],drops:[['yd2',0.5,1]],kw:{reflect:.1}},
 {id:'youhun',n:'游魂',sp:'wisp',col:['#8a9ab8','#d8e4f4','#7ff0d0'],el:'土',hp:8990,atk:440,def:30,spd:2.4,cls:2,xp:752,gold:[253,566],uq:['youlin',.3,1],drops:[['yd2',0.85,1]],kw:{stun:.1},nt:1},
 {id:'jiao',n:'黑水蛟',sp:'jiao',col:['#1f4a5a','#d8e4ea','#ffe07a'],el:'水',hp:3360,atk:177,bh:600,ba:30,def:38,spd:2.6,cls:1,xp:224,gold:[76,167],uq:['nilin',.3,1],drops:[['yd2',0.5,1]],kw:{freeze:.2}},
-{id:'chan',n:'寒潭蟾',sp:'toad',col:['#3a7a9a','#bfe8f0','#ffd23a'],el:'水',hp:9970,atk:680,bh:560,ba:27,def:44,spd:2.6,cls:2,xp:1030,gold:[349,767],uq:['chanzhu',.3,1],drops:[['yd2',0.85,1]],kw:{freeze:.15}},
+{id:'chan',n:'寒潭蟾',sp:'toad',col:['#3a7a9a','#bfe8f0','#ffd23a'],el:'水',hp:9970,atk:715,bh:560,ba:27,def:44,spd:2.6,cls:2,xp:1030,gold:[349,767],uq:['chanzhu',.3,1],drops:[['yd2',0.85,1]],kw:{freeze:.15}},
 {id:'leibao',n:'雷纹豹',sp:'leopard',col:['#5a5a8a','#c0c0e8','#ffe07a'],el:'金',hp:5980,atk:189,def:40,spd:2.1,cls:1,xp:340,gold:[115,255],uq:['leiwengu',.3,1],drops:[['yd2',0.5,1]],kw:{thunder:1},nt:1},
 {id:'hunya',n:'噬魂鸦',sp:'raven',col:['#2a2438','#4a3a6a','#c890ff'],el:'火',hp:17900,atk:750,bh:520,ba:29,def:42,spd:2.2,cls:2,xp:1630,gold:[555,1220],uq:['hunyu',.3,1],drops:[['yd2',0.85,1]],kw:{burn:1},fly:1},
-{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:18600,atk:810,def:52,spd:2,cls:3,xp:3250,gold:[1390,2320],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['lingjing',1,1]],kw:{reflect:.15}},
+{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:18600,atk:830,def:52,spd:2,cls:3,xp:3250,gold:[1390,2320],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['lingjing',1,1]],kw:{reflect:.15}},
 {id:'huoling',n:'火灵',sp:'wisp',col:['#ff7a3a','#ffd23a','#fff'],el:'火',hp:6530,atk:129,bh:1100,ba:55,def:60,spd:2.2,cls:1,xp:236,gold:[84,173],uq:['huojing',.26,1],drops:[['yd3',.43,1]],kw:{burn:1}},
 {id:'chijiayi',n:'赤甲蚁',sp:'ant',col:['#c0402a','#7a1f1a','#ffd23a'],el:'水',hp:9520,atk:382,def:64,spd:2.4,cls:2,xp:582,gold:[210,425],uq:['yimi',.26,1],drops:[['yd3',.75,1]],kw:{poison:1},nt:1},
 {id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:16400,atk:326,bh:1500,ba:60,def:80,spd:2.5,cls:1,xp:454,gold:[168,329],uq:['xigu',.3,1],drops:[['yd3',0.5,1]],kw:{reflect:.15}},
 {id:'huoweixie',n:'火尾蝎',sp:'scorpion',col:['#5a6a2a','#a8c04a','#ff7a2a'],el:'木',hp:55800,atk:850,bh:1400,ba:62,def:72,spd:2.3,cls:2,xp:2210,gold:[805,1610],uq:['xieweizhen',.3,1],drops:[['yd3',0.85,1]],kw:{poison:1}},
 {id:'leiying',n:'雷鹰',sp:'bird',col:['#5a6af0','#2a3a8a','#ffe07a'],el:'金',hp:19100,atk:288,bh:1300,ba:70,def:70,spd:2,cls:1,xp:553,gold:[202,405],uq:['leiling',.3,1],drops:[['yd3',0.5,1]],kw:{thunder:1},fly:1},
-{id:'rongyankui',n:'熔岩傀',sp:'golem',col:['#4a3a36','#6a544a','#ff7a2a'],el:'土',hp:61000,atk:980,def:90,spd:2.8,cls:2,xp:4750,gold:[1740,3460],uq:['rongyanhe',.3,1],drops:[['yd3',0.85,1]],kw:{reflect:.12},nt:1},
+{id:'rongyankui',n:'熔岩傀',sp:'golem',col:['#4a3a36','#6a544a','#ff7a2a'],el:'土',hp:61000,atk:1040,def:90,spd:2.8,cls:2,xp:4750,gold:[1740,3460],uq:['rongyanhe',.3,1],drops:[['yd3',0.85,1]],kw:{reflect:.12},nt:1},
 {id:'yanmo',n:'炎魔',sp:'demon',col:['#7a1f1a','#c0402a','#ffd23a'],el:'火',hp:30400,atk:277,def:76,spd:2.1,cls:1,xp:992,gold:[362,724],uq:['yanmojiao',.3,1],drops:[['yd3',0.5,1]],kw:{burn:1},nt:1},
 {id:'chiyanque',n:'赤焰雀',sp:'sparrow',col:['#e2482a','#ffb03a','#2a1410'],el:'火',hp:108000,atk:1190,bh:1200,ba:68,def:74,spd:1.9,cls:2,xp:4650,gold:[1690,3410],uq:['queling',.3,1],drops:[['yd3',0.85,1]],kw:{burn:1},fly:1},
 {id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:167000,atk:1290,def:110,spd:2.2,cls:3,xp:12600,gold:[6020,10000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
@@ -1385,7 +1385,7 @@ const MON=[
 {id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:35400,atk:705,bh:5000,ba:140,def:180,spd:2.8,cls:1,xp:918,gold:[192,381],uq:['guike',.3,1],drops:[['yd4',0.5,1]],kw:{reflect:.2}},
 {id:'yinhun',n:'阴魂',sp:'wisp',col:['#4a3a6a','#8a7aaa','#7ff0d0'],el:'土',hp:179000,atk:1650,bh:3000,ba:130,def:130,spd:2,cls:2,xp:5660,gold:[1170,2350],uq:['yinhunsi',.3,1],drops:[['yd4',0.85,1]],kw:{stun:.15}},
 {id:'hanyuanjiao',n:'寒渊蛟',sp:'jiao',col:['#3a5a9a','#e0ecff','#a8f0ff'],el:'水',hp:75800,atk:779,def:160,spd:2.4,cls:1,xp:1840,gold:[380,763],uq:['jiaojin',.3,1],drops:[['yd4',0.5,1]],kw:{freeze:.15},nt:1},
-{id:'bingjingdie',n:'冰晶蝶',sp:'moth',col:['#8fd4ff','#e0f6ff','#5a5af0'],el:'木',hp:312000,atk:2050,bh:3200,ba:126,def:140,spd:2,cls:2,xp:10500,gold:[2190,4410],uq:['diefen',.3,1],drops:[['yd4',0.85,1]],kw:{poison:1},fly:1},
+{id:'bingjingdie',n:'冰晶蝶',sp:'moth',col:['#8fd4ff','#e0f6ff','#5a5af0'],el:'木',hp:312000,atk:2140,bh:3200,ba:126,def:140,spd:2,cls:2,xp:10500,gold:[2190,4410],uq:['diefen',.3,1],drops:[['yd4',0.85,1]],kw:{poison:1},fly:1},
 {id:'bingjia',n:'冰甲巨人',sp:'golem',col:['#8ab4d0','#d8f0ff','#5af0ff'],el:'金',hp:97000,atk:837,def:200,spd:2.8,cls:1,xp:2050,gold:[427,851],uq:['hansui',.3,1],drops:[['yd4',0.5,1]],kw:{reflect:.15},nt:1},
 {id:'youquanling',n:'幽泉灵',sp:'spring',col:['#5a4ac0','#a08aff','#ff9ae0'],el:'火',hp:340000,atk:2300,def:150,spd:2.2,cls:2,xp:14300,gold:[2960,5950],uq:['youquanzhu',.3,1],drops:[['yd4',0.85,1]],kw:{burn:1},nt:1},
 {id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:217000,atk:2500,def:240,spd:2.4,cls:3,xp:17500,gold:[8770,13200],drops:[['shui_jp',.15,1],['bingsui',.05,1],['tu_jp',.1,1],['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
@@ -1394,7 +1394,7 @@ const MON=[
 {id:'xingshou',n:'星兽',sp:'star',col:['#ffd76a','#fff','#3a3a8a'],el:'土',hp:157000,atk:1050,bh:12000,ba:280,def:340,spd:2.4,cls:1,xp:3550,gold:[572,1000],uq:['xinggu',.3,1],drops:[['yd5',0.5,1]],kw:{reflect:.12}},
 {id:'yingmo',n:'影魔',sp:'shade',col:['#1c2434','#4a5a7a','#ff5a5a'],el:'水',hp:500000,atk:2700,def:280,spd:2,cls:2,xp:19700,gold:[3200,5560],uq:['yingsi',.3,1],drops:[['yd5',0.85,1]],kw:{stun:.12},nt:1},
 {id:'jinwu',n:'金乌',sp:'crow',col:['#1a1a1a','#3a2a1a','#ffd23a'],el:'火',hp:204000,atk:751,bh:10000,ba:320,def:280,spd:2,cls:1,xp:4310,gold:[697,1220],uq:['wuyu',.3,1],drops:[['yd5',0.5,1]],kw:{burn:2},fly:1},
-{id:'xukongyao',n:'虚空鳐',sp:'ray',col:['#1a3a5a','#5ad0e0','#e0a0ff'],el:'水',hp:605000,atk:3250,bh:9400,ba:310,def:300,spd:2.1,cls:2,xp:26300,gold:[4260,7450],uq:['xukonglin',.3,1],drops:[['yd5',0.85,1]],kw:{freeze:.15},fly:1},
+{id:'xukongyao',n:'虚空鳐',sp:'ray',col:['#1a3a5a','#5ad0e0','#e0a0ff'],el:'水',hp:605000,atk:3400,bh:9400,ba:310,def:300,spd:2.1,cls:2,xp:26300,gold:[4260,7450],uq:['xukonglin',.3,1],drops:[['yd5',0.85,1]],kw:{freeze:.15},fly:1},
 {id:'mojiang',n:'魔将',sp:'warlord',col:['#3a3a4a','#8a2a3a','#ffb03a'],el:'金',hp:158000,atk:1360,def:380,spd:2.4,cls:1,xp:3900,gold:[631,1110],uq:['mojiangjiao',.3,1],drops:[['yd5',0.5,1]],kw:{combo:.2},nt:1},
 {id:'mengyan',n:'魇魔',sp:'nightmare',col:['#3a1a5a','#a06ae0','#ffd0ff'],el:'木',hp:666000,atk:3800,def:290,spd:2.2,cls:2,xp:24200,gold:[3890,6830],uq:['yanjing',.3,1],drops:[['yd5',0.85,1]],kw:{stun:.15},nt:1},
 {id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:1070000,atk:4100,def:420,spd:2,cls:3,xp:45800,gold:[34400,57300],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
@@ -1403,7 +1403,7 @@ const MON=[
 {id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
 /* v0.151 同境界都有战损：每下打出攻击的几成（w 野外普通妖兽，b 首领、妖王与其余对手）；防御减伤的基准（防御等于它时减一半）；斩一只野外普通妖兽调息回多少气血 */
 /* v0.156 HITR.h 野外苦战妖兽和首领：平时打出攻击的两成半到六成，HITR.hp 的几率是重击打满；攻击数就是它的最大一击 */
-const HITR={w:[.6,1],b:[.39,.65],h:[.25,.6],hp:.25},DEFK=[40,88,160,300,520],TIAOXI=.08;
+const HITR={w:[.6,1],b:[.39,.65],h:[.25,.6],hp:.4},DEFK=[40,88,160,300,520],TIAOXI=.08;
 /* 秘境里的妖兽：气血、攻击、经验、灵石（野外调数值时不动这里） */
 const DGM={huwang:[820,25,200,[60,100]],gujiang:[4270,124,700,[300,500]],yanlong:[39100,181,2500,[1200,2000]],xuanwu:[74200,620,8000,[4000,6000]],tianmozun:[462930,816,20000,[15000,25000]],bingpo:[26000,106,675,[119,238]],fox:[158,7,10,[3,9]],haishou:[23600,121,778,[138,275]],huoling:[6020,38,211,[49,101]],jiao:[1450,40,113,[26,56]],jinwu:[96400,250,2600,[400,700]],leiying:[9660,67,358,[85,170]],shanxiao:[119,5,7,[3,6]],shixie:[5990,32,259,[62,122]],skel:[1390,23,98,[22,49]],snake:[1100,25,76,[17,38]],tianmo:[62400,175,1700,[261,457]],wolf:[198,11,12,[3,12]],xingshou:[77200,200,2080,[320,560]],yinhun:[60700,226,2520,[445,890]]};
 /* 奇缘里的专属对手：不在地图上，不进见闻录与研究 */
@@ -1631,7 +1631,7 @@ const RMK9={火:[1.285,1.651,2.204,2.909,3.16],水:[0.98,2.591,2.957,3.151,6.114
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
 const VERSION='0.156.0',VDATE='2026-12-24';
 const CHANGELOG=[
-  ['0.156.0','2026-12-24',['斩妖的门槛改看「最大一击」：野外苦战妖兽和首领的最大一击低于你的吃丹线，带够疗伤丹就能一直打；高过吃丹线，随时可能被一下打死。属性越高，打得越快、越省丹','每只妖兽的按钮上多了一条「最大一击」：绿的稳，红的险；悬停看它的最大一击和你的吃丹线各是多少','提高气血、防御、减伤都能过线：炼体、修炼、法衣、妖兽研究都有用','疗伤丹改成一口气吃到回到吃丹线以上，不再一次只吃一颗；吃丹线最高可设气血的 40%','五个境界第二处以后的苦战妖兽和首领攻击重定：平时打得轻，四次里约有一次重击打满；首领蓄力大招必是最大一击','秘境、妖王里的妖兽攻击不变','四阶妖元丹卖价 1600 降到 1230、化神丹 2580 降到 2180：元婴妖兽难打了，卖丹不能反而比斩妖赚']],
+  ['0.156.0','2026-12-24',['斩妖的门槛改看「最大一击」：野外苦战妖兽和首领的最大一击低于你的吃丹线，带够疗伤丹就能一直打；高过吃丹线，随时可能被一下打死。属性越高，打得越快、越省丹','每只妖兽的按钮上多了一条「最大一击」：绿的稳，红的险；悬停看它的最大一击和你的吃丹线各是多少','提高气血、防御、减伤都能过线：炼体、修炼、法衣、妖兽研究都有用','疗伤丹改成一口气吃到回到吃丹线以上，不再一次只吃一颗；吃丹线最高可设气血的 40%','五个境界第二处以后的苦战妖兽和首领攻击重定：平时打得轻，十次里约有四次重击打满；首领蓄力大招必是最大一击','秘境、妖王里的妖兽攻击不变','四阶妖元丹卖价 1600 降到 1230、化神丹 2580 降到 2180：元婴妖兽难打了，卖丹不能反而比斩妖赚']],
   ['0.155.0','2026-12-24',['四处地点和境界内的小阶段对齐：第一处对刚破境，第二处对中期，第三处对后期，第四处和首领对圆满。刚破境穿旧装，基本打不过第二处以后的苦战妖兽；修到那一段、换上本境界的法宝，备着疗伤丹能打过','五张图的苦战妖兽气血、攻击大幅提高（多数是原来的两倍上下），轻松妖兽小幅提高','五个首领气血提到 2.3～4.4 倍，攻击提到 3～4.4 倍，圆满时打也要吃几颗疗伤丹','变难的妖兽和首领，经验和灵石按多花的时间一起提高；妖丹和材料掉落不变','秘境里的妖兽和首领不变，仍是原来的难度']],
   ['0.154.0','2026-12-24',['护身符的护盾改成每下替你挡一半伤害，另一半照样掉气血：以前全额挡、破了就补，带着同境界最好的护身符，打耗丹妖兽几乎不掉血','一张护身符因此能多撑一倍左右的挨打，用得更省；法术、灵兽和吸血凝成的护盾、渡劫时的护身符都不变','丹鼎谷「丹火淬体」每层再加全部伤害 +1%，满层气血 +10%、全部伤害 +5%','战斗状态里护身符单独成一格，悬停能看还能挡多少']],
   ['0.153.0','2026-12-24',['宗门专属玩法全部改成战斗加成；老存档的宗门进度都保留','丹鼎谷「丹方参悟」改为「丹火淬体」：全部丹方共用一份进度，每层气血 +2%，满层 +10%；不再减炸炉、省料、多出丹','青岚宗「三峰轮修」：丹峰每层丹药效果 +4%，阵峰每层减伤 +0.50%，三峰同修每层全部伤害 +0.50%，剑峰不变；不再加炼丹、布阵和全部经验','万符门「符文研究」：制符双倍和神识经验换成法术伤害，满层共 +10%','血河宗新增「血河掌势」：用掌法斩妖积累，每层掌法伤害 +2%，满层 +10%','天剑阁剑冢、御灵山灵兽契约不变','老存档的丹方心得合成一份，层数不低于原来练得最深的那张丹方']],
