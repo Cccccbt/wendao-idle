@@ -11,6 +11,7 @@ const open=async(sd=1)=>{const pg=await br.newPage();pg.on('pageerror',e=>errs.p
 const one=async(s,sd)=>{const pg=await open(sd),x=await pg.evaluate(s=>{S.bt=s;mk().ev=0;for(const k in SK)S.xp[k]=XPT[LVCAP[s]-3];
  for(const sl of SLOTS){const b=Object.keys(GEAR).find(x=>GEAR[x].slot===sl&&GEAR[x].tier===s+1&&!GEAR[x].yb&&!GEAR[x].arch&&!GEAR[x].nr);if(b){const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}}recalc();
  const food=['huichun','huichun','huiyuan','dahuan','taiyidan'][s];let cap=0;
+ /* 口径是本阶齐装：战败被夺走法宝（v0.163）不算进来 */if(typeof loseGear==='function')loseGear=()=>null;
  for(const id of MAPS[s].mons){S.bank={[food]:1e6};S.food=food;stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[s]:3};S.gold=0;mk().sell={};S.hp=maxHp();fight(id);let t=0;for(;t<900&&S.act;t+=.25){tick(.25);FX.length=0}
   cap+=(S.gold+Object.keys(S.bank).filter(i=>i!==food&&!/^yd\d$/.test(i)&&!noTrade(i)).reduce((a,i)=>a+ITEMS[i].v*S.bank[i],0))*3600/t/MAPS[s].mons.length}stop();
  /* 一份材料要采多久；采不到的（妖兽掉落、灵田）按卖价扣；材料本身是丹的往下拆 */

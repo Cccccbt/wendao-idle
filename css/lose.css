@@ -1,0 +1,31 @@
+/* 战败画面与丢失的法宝（v0.163） */
+.lsi{width:1.1em;height:1.1em;vertical-align:-.15em;flex:none}
+#defv{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;gap:clamp(8px,2vw,26px);padding:8px 40px 8px 12px;border-radius:inherit;overflow:hidden;color:#f3e6e0;background:radial-gradient(ellipse at 35% 60%,#3a1014fa,#0b0607  72%);animation:dfin .5s both}
+@keyframes dfin{from{opacity:0}}
+#defv .dfs{height:100%;flex:0 1 440px;min-width:0}
+#defv .dfm{opacity:.92}
+#defv .dfh{transform:rotate(86deg);animation:dffall .7s .15s cubic-bezier(.5,0,.8,.6) both}
+@keyframes dffall{from{transform:rotate(0)}85%{transform:rotate(90deg)}to{transform:rotate(86deg)}}
+#defv .dfseal{flex:none;width:clamp(58px,9vw,104px);aspect-ratio:1;display:grid;place-items:center;border:4px solid #d8382c;border-radius:14px;color:#e8483a;font:400 clamp(42px,6.6vw,78px)/1 "Ma Shan Zheng","Noto Serif SC",serif;transform:rotate(-8deg);background:#d8382c1c;animation:dfstamp .45s .75s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes dfstamp{from{opacity:0;transform:rotate(-8deg) scale(2.6)}}
+#defv .dfr{flex:0 1 250px;min-width:0;display:flex;flex-direction:column;gap:7px;font-size:14px;animation:dfin .4s 1.05s both}
+#defv .dfk{display:flex;align-items:center;gap:8px}#defv .dfk>div{flex:1}#defv .dfk b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#defv .dfk em{font-style:normal;font-variant-numeric:tabular-nums}
+#defv .dfi svg{width:38px;height:38px;display:block}
+#defv .bar{background:#ffffff24}#defv .dfb i{background:#e0584a}#defv .dfheal{height:5px}#defv .dfheal i{background:#4fc58a}
+#defv ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0}#defv li{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}#defv li small{opacity:.75}
+#defv .dfg{display:flex;align-items:center;gap:7px;padding:4px 8px;border:1px solid #e0584a88;border-radius:9px;background:#e0584a1f}#defv .dfg .gic{width:30px;height:30px}#defv .dfg>span:nth-child(2){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#defv .dfx{position:absolute;right:42px;top:8px;width:26px;height:26px;border-radius:50%;border:1px solid #fff3;background:#0007;color:#fff;padding:0;display:grid;place-items:center}#defv .dfx svg{width:12px;height:12px}
+#defv.still,#defv.still *{animation:none}
+body.stcol #defv,body.stmini #defv{display:none}
+body.rm #defv,body.rm #defv *{animation:none!important}
+@media(max-width:760px){#defv{padding:6px 34px 6px 4px;gap:6px}#defv .dfs{flex-basis:120px}#defv .dfr{flex-basis:170px;font-size:12.5px;gap:5px}#defv .dfseal{position:absolute;left:74px;top:12px;width:48px;font-size:34px;border-width:3px}#defv .dfi svg{width:28px;height:28px}#defv .dfx{right:8px;top:38px}}
+.lsc{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:10px 0;padding:10px 12px;border:1px solid #e0584a99;border-radius:12px;background:color-mix(in srgb,#e0584a 9%,var(--pan))}
+.lsc .lsg{filter:grayscale(.55);opacity:.85}.lsc .lsm svg{width:36px;height:36px;display:block}.lsc .lst{flex:1 1 150px}.lsc .lst b,.lsc .lst small{display:block}.lsc .lst small{color:var(--mut)}.lsc .lsb{display:flex;flex-wrap:wrap;gap:8px}.lsc .btn{display:inline-flex;align-items:center;gap:5px}
+.lstag{display:inline-flex;align-items:center;gap:2px;margin-left:4px;vertical-align:middle}.lstag svg{width:18px;height:18px}.lstag .lsi{width:12px;height:12px}
+.ds.lost{border-color:#e0584a!important;border-style:dashed}.ds .lsd{position:absolute;right:2px;top:2px}.ds .lsd svg{width:20px;height:20px}
+.lsoff{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--pan2)}.lsoff>span{display:inline-flex;align-items:center;gap:5px}.lso svg{width:22px;height:22px}.lso.no{opacity:.6;filter:grayscale(1)}
+#defv .msi{width:1.25em;height:1.25em;flex:none}#defv .dfg .lsi{width:16px;height:16px}
+#defv .gic,.lsc .gic{position:relative;display:inline-block;flex:none}#defv .gic>svg{width:30px;height:30px;display:block}
+.lsc .gic,.lsc .gic>svg{width:40px;height:40px;display:block}#defv .gtp,.lsc .gtp{display:none}
+.lsc>.lsi{width:20px;height:20px}
+.ds.lost{position:relative}
