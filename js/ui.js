@@ -161,7 +161,7 @@ function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-L
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(gfScl(g.p,gfMult(id))).split('，'),d:'永久：九层时 '+fxText(gfScl(g.p,2))}}
 /* 丹药服用规则面板 */
 function potPanel(){const p=potC(),sel=(k,vals,u)=>`<select data-pot="${k}">${vals.map(v=>`<option value="${v}" ${p[k]===v?'selected':''}>${v}${u}</option>`).join('')}</select>`;
-return `<div class="potp"><div><b>疗伤丹</b> 气血低于 ${sel('hp',[20,30,40],'%')} 时服用，保留 ${sel('hk',[0,5,10,20,50],' 颗')}</div><p class="tool">一次吃到气血回到这条线以上。妖兽的最大一击低于这条线，丹够就死不了。</p><div><b>疗伤丹用尽时</b> <select data-potout="1">${[['easy','退去打本图轻松的妖兽'],['stop','停手静候'],['hard','继续硬打']].map(([k,t])=>`<option value="${k}" ${(p.out||'easy')===k?'selected':''}>${t}</option>`).join('')}</select></div><p class="tool">保留的那几颗不会被自动吃掉，留给首领${S.bt>1?'、秘境':''}或渡劫。</p></div>`}
+return `<div class="potp"><div><b>疗伤丹</b> 气血低于 ${sel('hp',[20,30,40],'%')} 时服用，保留 ${sel('hk',[0,5,10,20,50],' 颗')}</div><p class="tool">一次吃到气血回到这条线以上。妖兽的最大一击低于这条线，丹够就死不了。</p><div><b>疗伤丹用尽时</b> <select data-potout="1">${[['easy','退回上一处'],['stop','停手静候'],['hard','继续硬打']].map(([k,t])=>`<option value="${k}" ${(p.out||'easy')===k?'selected':''}>${t}</option>`).join('')}</select></div><p class="tool">保留的那几颗不会被自动吃掉，留给首领${S.bt>1?'、秘境':''}或渡劫。</p></div>`}
 /* 系统图标：技艺用自己的图标，其余取导航栏图标 */
 function sysIcon(k){if(SK[k])return icon(SK[k].ic,SK[k].c);const n=NAV.find(x=>x[0]===k);return icon(n&&n[2]||'codex','#e8c56a')}
 function itCardO(k,kind){const it=ITEMS[k];const st=kind==='food'?[`回复气血 ${it.heal}`]:[it.fk==='atk'?`伤害 ${it.pw}`:`护盾 ${it.pw}`].concat(it.el?[it.el+'系']:[]);
@@ -286,7 +286,9 @@ const dg=DGS.filter(d=>(!d.clue||S.clue)&&!d.theme).map(d=>{const [x,y]=DPOS[d.i
 const nodes=MAPS.map((mp,i)=>{const [x,y,c,g]=WPOS[i],lock=S.bt<mp.req,on=i===cur;return `<g class="wmn ${lock?'lk':''} ${on?'on':''}" ${lock?'':`data-cmap="${i}" role="button" tabindex="0"`}><title>${mp.n} · ${lock?'需'+REALMS[mp.req].n+'境界':mp.d}</title>${on?`<circle cx="${x}" cy="${y}" r="26" class="pulse" fill="none" stroke="${c}"/>`:''}<circle cx="${x}" cy="${y}" r="19" fill="#10181a" stroke="${lock?'#3a4a48':c}" stroke-width="2.5"/><text x="${x}" y="${y+7}" text-anchor="middle" class="g" fill="${lock?'#4f6360':c}">${lock?'锁':g}</text><text x="${x}" y="${y+36}" text-anchor="middle" class="n">${mp.n}</text><text x="${x}" y="${y+49}" text-anchor="middle" class="s">${lock?'需'+REALMS[mp.req].n:on?'斩妖中':'已斩 '+fmt([...mp.mons,mp.boss].reduce((a,id)=>a+(S.kills[id]||0),0))}</text></g>`}).join('');
 return `<div class="wmap"><svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="wmbg" cx="50%" cy="55%" r="75%"><stop offset="0" stop-color="#1d3230"/><stop offset="1" stop-color="#0c1414"/></radialGradient></defs><rect width="360" height="300" rx="14" fill="url(#wmbg)"/>${terr}<polyline points="${pts}" fill="none" stroke="#e8d9a8" stroke-width="1.5" stroke-dasharray="2 6" opacity=".45"/>${dg}${nodes}<text x="14" y="22" class="tt">山海舆图</text><text x="346" y="292" text-anchor="end" class="lg">◆ 秘境　○ 斩妖之地</text></svg></div>`}
 /* 妖兽属性图标 */
-const MSI={hp:'<path d="M8 13.5S2 10 2 6.2A3.1 3.1 0 0 1 8 4.6a3.1 3.1 0 0 1 6 1.6C14 10 8 13.5 8 13.5z" fill="#e2483a"/>',
+const MSI={clock:'<circle cx="8" cy="8.4" r="5.8" fill="none" stroke="#9cc8ff" stroke-width="1.6"/><path d="M8 5v3.6l2.4 1.4" stroke="#9cc8ff" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+pill:'<path d="M6 1.5h4v2.2H6z" fill="#c9a46a"/><path d="M6.4 3.7h3.2l.3 1.8c2 .7 3.1 2.2 3.1 4.2 0 2.900-2.200 4.800-5 4.800s-5-1.900-5-4.800c0-2 1.100-3.500 3.100-4.200z" fill="#7fcf9a"/><circle cx="8" cy="9.8" r="2" fill="#ffe07a"/>',
+hp:'<path d="M8 13.5S2 10 2 6.2A3.1 3.1 0 0 1 8 4.6a3.1 3.1 0 0 1 6 1.6C14 10 8 13.5 8 13.5z" fill="#e2483a"/>',
 atk:'<path d="M12.5 1.5l2 2-7.5 7.5-2-2z" fill="#f2c063"/><path d="M4 9.5l2.5 2.5-1 1-1-1-1.8 1.8-1-1L3.5 11l-1-1z" fill="#c9a46a"/>',
 def:'<path d="M8 1.5l5.5 2v4c0 3.4-2.4 5.9-5.5 7-3.1-1.1-5.5-3.6-5.5-7v-4z" fill="#7fb8f0"/><path d="M8 3.5v10" stroke="#10181a" stroke-opacity=".35"/>',
 spd:'<path d="M9.5 1L3 9h4l-1 6 6.5-8.5h-4z" fill="#c890ff"/>',
@@ -311,11 +313,12 @@ let cTab='mon';
 const TIERN=['','一阶','二阶','三阶','四阶','五阶','六阶'];
 function penTag(x){const t=monTier(x);if(!t)return '';const p=gearPen(x);return `<span class="pen ${p.dw||p.da?'bad':'ok'}">${x.boss?'首领罡气':'妖威'} · 需${TIERN[t]}法宝${p.dw||p.da?`：${p.dw?`兵器差 ${p.dw} 阶，伤害 ×${p.out.toFixed(2)}`:''}${p.dw&&p.da?'；':''}${p.da?`法衣差 ${p.da} 阶，受伤 ×${p.inn.toFixed(2)}`:''}`:' ✓'}</span>`}
 function resTag(x){if(RESX.has(x.id))return '';const l=resLv(x),n=resNext(x);return ` · <span class="rs r${l}" title="${l?`研究「${RESN[l]}」：${RESD.slice(0,l).join('；')}`:'尚未研究'}${n?`\n下一层「${RESN[l+1]}」（累计斩 ${n}）：${RESD[l]}`:''}">研究·${RESN[l]}${n?` ${fmt(resK(x.id))}/${fmt(n)}`:''}</span>`}
-const CLSN={1:'轻松',2:'苦战',3:'首领',4:'妖王'};
+/* 首领的王冠，字放悬停 */
+const bossI=(n='首领')=>`<span class="crn" role="img" aria-label="${n}"${tipA(n)}>${crownI}</span>`;
 /* 退怪标记：一直挂着，悬停看从哪只退回、为什么 */
-function fbkChip(){const f=fbkNow();return f?` <em class="fbk" data-tip="${fbkTip(f)}">${f.w==='丹'?'缺丹退回':'连败退回'}</em>`:''}
-function clsTag(x){return x.cls?`<em class="cls c${x.cls}">${CLSN[x.cls]}</em>`:x.boss?'<em>首领</em>':''}
-function mstatTag(x){const t=mstat(x.id);return t?`<span class="pen ok" title="最近 20 只的滚动平均，不进存档">实测 · 约 ${t.sec.toFixed(2)} 秒一只${x.cls===2||t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</span>`:''}
+function fbkChip(){const f=fbkNow();return f?` <em class="fbk" data-tip="${fbkTip(f)}">${f.w==='丹'?msi('pill'):icon('cross','#ff8a7a')}${f.w==='丹'?'缺丹退回':'连败退回'}</em>`:''}
+function clsTag(x){return x.boss?bossI():''}
+function mstatTag(x){const t=mstat(x.id);return t?`<span class="pen ok" title="最近 20 只的滚动平均，不进存档">实测 · 约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</span>`:''}
 /* 对症的手段只列本境界已有的：战阵金丹起，战傀元婴起，防御符、灵兽筑基起 */
 const DZBT={zhM:2,zhS:2,kui:3,fuD:1};
 function dzTag(x){const z=(DZK[x.id]||[]).filter(([c])=>S.bt>=(c.startsWith('el:')?1:DZBT[c]||0));if(!z.length||!S.kills[x.id])return '';const cut=dzCut(x),on=cut>0;return `<span class="pen ${on?'ok':''}" title="带着下面任意一样，受${x.n}的伤害降低，两样不叠加（取高的）：\n${z.map(([c,w])=>(DZN[c]||c.startsWith('el:')&&c.slice(3)+'系灵兽出战')+' -'+Math.round(dzW(c)*100)+'% · '+w).join('\n')}">对症 · ${z.map(([c])=>(DZN[c]||c.slice(3)+'系灵兽')+' -'+pct(dzW(c))).join(' / ')}${on?` ✓ 已带 -${pct(cut)}`:''}</span>`}
@@ -767,7 +770,7 @@ ${LF?`<h4>人界圆满 ${yuanN()} / ${yuanRows().length} <span class="tool">· �
 ${swTree()}
 ${(h=>h?`<h4>奇缘</h4><div class="rwt">${h}</div>`:'')(QYC.filter(q=>cxOk('q:'+q.id,(S.qy||{})[q.id]||(S.meta.qy||{})[q.id])).map(q=>{const o=(S.qy||{})[q.id],n=(S.meta.qy||{})[q.id]||0;return `<div class="rwb ${o&&o.done?'on':''}"><div class="rwh"><b>${o||n?q.n:'？？？'}</b><span class="tool">${o&&o.done?'✓ 本世已圆满':o?`进行中 · 第 ${o.s+1}/${q.steps.length} 步`:n?'本世尚未遇到':'尚未遇到'}${n?` · 历世圆满 ${n} 次`:''}</span></div><p class="tool">${o||n?q.rd:`${qyLvT(q)}起，${q.sk==='combat'?'斩妖':SK[q.sk].n}时可能遇到`}</p></div>`}).join(''))}
 <h4>妖王 <span class="tool">· 同阶首破 ${YW.filter(y=>(S.meta.ywT||{})[y.i]).length} 只</span></h4><div class="rwt">${YW.filter(y=>cxOk('y:'+y.id,c.mons[y.id])).map(y=>{const seen=c.mons[y.id],tm=(S.meta.ywT||{})[y.i],n=S.kills[y.id]||0;return `<div class="rwb ${tm?'on':''}"><div class="rwh"><b>${seen?y.n:'？？？'}</b><span class="tool">${MAPS[y.map].n}${tm?' · ✓ 同阶首破':''}${seen?` · 本世已胜 ${n} 次`:''}</span></div><p class="tool">${seen?`镇守${MAPS[y.map].n}`:`${MONM[MAPS[y.map].boss].n}斩满 ${YWOPEN} 次后现身`}</p></div>`}).join('')}</div>
-<h4>妖兽录 <span class="tool">· 研究圆满 ${RESMON().filter(m=>resLv(m)>=5).length} 种，点妖兽看研究</span></h4><div class="mons">${MON.filter(m=>!m.qy&&cxOk('m:'+m.id,c.mons[m.id])).map(m=>`<${c.mons[m.id]&&!RESX.has(m.id)?`button data-res="${m.id}"`:'div'} class="mon">${c.mons[m.id]?sprite(m):'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#0003"/></svg>'}<span><b>${c.mons[m.id]?m.n:'？？？'}</b><small>${c.mons[m.id]?`${m.el}${m.cls?' · '+CLSN[m.cls]:''} · 累计斩 ${fmt(resK(m.id)||S.kills[m.id]||0)}${RESX.has(m.id)?'':` · <span class="rs r${resLv(m)}">${RESN[resLv(m)]}</span>`}`:''}</small></span></${c.mons[m.id]&&!RESX.has(m.id)?'button':'div'}>`).join('')}</div>`}`}
+<h4>妖兽录 <span class="tool">· 研究圆满 ${RESMON().filter(m=>resLv(m)>=5).length} 种，点妖兽看研究</span></h4><div class="mons">${MON.filter(m=>!m.qy&&cxOk('m:'+m.id,c.mons[m.id])).map(m=>`<${c.mons[m.id]&&!RESX.has(m.id)?`button data-res="${m.id}"`:'div'} class="mon">${c.mons[m.id]?sprite(m):'<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#0003"/></svg>'}<span><b>${c.mons[m.id]?m.n:'？？？'}</b><small>${c.mons[m.id]?`${m.el}${m.boss?' '+bossI(m.yw?'妖王':'首领'):''} · 累计斩 ${fmt(resK(m.id)||S.kills[m.id]||0)}${RESX.has(m.id)?'':` · <span class="rs r${resLv(m)}">${RESN[resLv(m)]}</span>`}`:''}</small></span></${c.mons[m.id]&&!RESX.has(m.id)?'button':'div'}>`).join('')}</div>`}`}
 /* ================= 天劫：准备页 + 渡劫过程 ================= */
 const bN=k=>`<b style="color:${BOLTN[k][1]}">${BOLTN[k][0]}</b>`;
 /* v0.98.1 推演失败写明败因：气血还是道心 */
