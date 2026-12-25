@@ -15,7 +15,7 @@ function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,sv:VERSION,meta,gold:20,xp,bt:0,root:[],bank:{huichun:5},gear:[],eq:{weapon:null,armor:null},benming:null,
 mxp:{},pool:{},yf:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
-pets:{},loot:null,fights:[],retreat:0,queue:[],fq:{l:[],on:0,end:'stay',bf:1},goal:null,qEnd:'back',qBack:null,pend:[],presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
+pets:{},loot:null,fights:[],retreat:0,queue:[],fq:{l:[],on:0,end:'stay',bf:1},goal:null,qEnd:'back',qBack:null,pend:[],presets:[null,null,null,null,null],mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,aid:{},aidT:{},zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
 farm:[],beasts:[],pups:[],uid:1,tame:false,stg:{ti:0,shen:0},
 gf:[],gfe:{main:[null],aux:[null,null],move:[null]},gfm:{},dao:[],daoe:[],
 dong:{g:0,b:{jingshi:0,danfang:0,qishi:0,fushi:0,zhentai:0,tian:0,shouyuan:0,kuifang:0,lingquan:0,chuwu:0}},
@@ -163,6 +163,7 @@ SRC='道心天赋';const pk=S.meta.perks;ad({xp_all:(pk.wisdom||0)*WISP});SRC='�
 const mt=S.beasts.find(b=>b.role==='mount');if(mt)ad({mount:mtFx(mt)});
 SRC='丹药';if(S.buffs.juling>0)ad({xp_cult:.25,xp_ti:.25},1,'聚灵符');
 if(S.buffs.shenxing>0)ad({spd_herb:.25,spd_wood:.25,spd_mine:.25},1,'神行符');for(const k in BUFFB)if(S.buffs[k]>0)ad(BUFFB[k],1,(Object.values(ITEMS).find(x=>x.bf===k)||{n:''}).n);
+SRC='加成格';AIDON.forEach(id=>ad(ITEMS[id].aid.b,1,ITEMS[id].n));
 }
 const poolMax=sk=>Math.max(1,sk==='farm'?Object.keys(CROPS).length:(ACT[sk]||[]).length)*900;
 /* 灵感四档（v0.158）：有产出的十门依次给间隔固定值、间隔百分比、双倍、收获量；修行四门没有产出，给经验、速度、间隔 */
@@ -230,7 +231,7 @@ const farmT=c=>Math.max(1,c.t-cutS('farm'))*cutF('farm')/(1+(B.spd_farm||0)+(B.s
 /* 一次收获平均几株（不含施肥） */
 const farmQ=()=>(4.5+(B.low_farm||0))*farmY()*(1+(B.dbl_farm||0));
 const farmY=()=>1+(B.farm||0)+(B.yld_farm||0);
-function dur(a){const sk=a.sk;return Math.max(.1,a.t-cutS(sk))*cutF(sk)*(1-((S.tools[sk]||0)*.1))*(1-mSpd(mlv(a.id)))/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
+function dur(a){const sk=a.sk;return Math.max(.1,a.t-cutS(sk))*cutF(sk)*aidCutF(a)*(1-((S.tools[sk]||0)*.1))*(1-mSpd(mlv(a.id)))/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')));
 /* v0.129 灵力：战斗中按上限的固定比例回，不够时跳过这一招试下一招，都放不出就用基础战法，基础战法也耗不起就用普通攻击，从不停手。
    比例、耗灵系数、丹药都在 data.js 的 MPB；不斗法时每秒回 5% */
@@ -501,6 +502,7 @@ if(it.use==='mvxp'){add(id,-1);const sp=S.spells.slice(0,spellSlots()).filter(x=
 if(it.use==='tixp'){add(id,-1);const l=L('ti');gainXp('ti',Math.round((XPD[Math.min(l+1,XPD.length-1)]-XPD[l])*it.tx));log(`服下${it.n}，气血翻涌，炼体大进`,'good');return}
 if(it.use==='lgplant'){lgPlant();return}if(it.use==='beastxp'){const fb=S.beasts.filter(b=>b.role==='fight');if(!fb.length){log('没有出战的灵兽。','warn');return}add(id,-1);fb.forEach(b=>beastXp(b,300));log(`喂下${it.n}，出战灵兽各得 300 经验`,'good');return}
 if(it.use==='elaff'){add(id,-1);S.st.elKills=S.st.elKills||{};S.st.elKills[it.el]=(S.st.elKills[it.el]||0)+150;recalc();checkAch();log(`服下${it.n}，${it.el}系亲和 +150（第 ${elAffT(it.el)} 档）`,'good');return}
+if(it.use==='aid'){aidSet(it.aid.k,id);return}
 if(it.use==='buff'){add(id,-1);S.buffs[it.bf]=(S.buffs[it.bf]||0)+it.sec;recalc();log(`使用了${it.n}`,'good')}
 else if(it.use==='egg'){eggPick(id);return}
 else if(it.use==='yanshou'){if(S.yanshou>=5){log('延寿丹已服满五颗，再服无效','warn');return}add(id,-1);S.yanshou++;log(`寿元 +10 年，现为 ${lifespan()} 年`,'good')}
@@ -764,7 +766,7 @@ if(p.kind==='yy'){const ja=p.job&&ALLACT[p.job];if(p.rot){if(!ja||yyCap(ja.sk))y
 if(!p.job||p.dur<=0)return;const a0=ALLACT[p.job];if(!a0||canDo(a0,1)){p.job=null;return}
 /* 分身缺料：改做该门不耗材的基础动作，不停工 */
 const a=p.kind==='yy'&&!hasMat(a0)?yyBase(a0.sk):a0;if(!a){p.job=null;return}
-p.prog+=dt*pupEff(p);let d=dur(a);let guard=0;
+p.prog+=dt*pupEff(p);let d=dur(a)/aidCutF(a);/* 加成格只管本体 */let guard=0;
 while(p.job&&p.prog>=d&&guard++<50){p.prog-=d;const fee=['avatar','yy','dz'].includes(p.kind)?0:p.tier;if(S.gold<fee){p.job=null;log(`灵石不足，${pupName(p)}停工了`,'warn');break}S.gold-=fee;if(!complete(a,p))break;if(!['avatar','yy','dz'].includes(p.kind)){p.dur=Math.max(0,p.dur-.2);if(p.dur<=0){p.job=null;log(`${pupName(p)}磨损殆尽，需要维修`,'warn')}}
  if(p.kind==='yy'){if(p.rot){yyRot(p);break}if(yyCap(a.sk)){p.job=null;p.prog=0;log(`分身所修${SK[a.sk].n}已与本体齐平，转为待命`,'warn');break}}}})}
 
@@ -1302,7 +1304,7 @@ const dxBase=()=>Math.round((200+L('shen')*12)*(S.daoe&&S.daoe.includes('daoxin'
 const wCutAtk=()=>{const g=eqG('weapon');if(!g)return 0;if(armed())return wAtk();const st=gStat(g);if(st.atk)return wAtk();const t=Math.min(6,gT(g));return wAtk()+st.sp/WSP[t-1]*GEAR[SWB[t-1]].atk};
 const swordCut=P=>eqG('weapon')&&!(S.jz&&S.jz.in)?Math.round(Math.min(Math.round(P*.2),Math.round(wCutAtk()*3))*(1+jzB().cut)):0;
 const rootAff=k=>{const e=BOLTN[k][2];return e&&S.root.includes(e)?.15:0};
-function tribNew(sim,tier){const TB=TRIB[S.bt],usePill=has(tribPill()),useZ=has('z_hufa'),useHf=!!TB.small&&has('fu_hufa'),usePf=!!hufaPup();tier=tier==null?(S.jieSel||0):tier;
+function tribNew(sim,tier){aidMute();const TB=TRIB[S.bt],usePill=has(tribPill()),useZ=has('z_hufa'),useHf=!!TB.small&&has('fu_hufa'),usePf=!!hufaPup();tier=tier==null?(S.jieSel||0):tier;
 const T={sim,bt:S.bt,tier,useHf,usePf,cut:jieCut(useHf,usePf),i:0,t:0,hp:maxHp(),mp:maxMp(),hpMax:maxHp(),mpMax:maxMp(),usePill,useZ,war:S.pups.some(p=>p.fight),
 zd:useZ?Math.round(TB.z*(1+L('zhen')*.012)):0,zMax:0,msh:0,fsh:0,bsh:0,auto:true,cdF:0,fuUsed:[],food:0,heal:0,cuiti:0,burn:0,seal:0,
 dx:dxBase(),dxMax:dxBase(),
@@ -1696,7 +1698,7 @@ tickPups(dt);
 S.ordT-=dt;if(S.ordT<=0)genOrders();mkTick(dt);
 if(hasTown()){S.meta.town.acc+=dt;while(S.meta.town.acc>=60){S.meta.town.acc-=60;townTick()}}ccInvTick();
 if(inSect()&&S.sect.rank>=3){S.sect.passiveT+=dt;while(S.sect.passiveT>=600){S.sect.passiveT-=600;addContrib(S.sect.rank>=4?50:20)}}
-marchTick(dt);jzTick(dt);lszTick(dt);
+marchTick(dt);jzTick(dt);lszTick(dt);aidTick(dt);
 if(!S.act)return;
 if(S.act.sk==='combat'){combat(dt);return}
 const a=ALLACT[S.act.id];const why=a?canDo(a):'';if(!a||why){if(a)log(`${actName(a)}：${why}，已停止`,'warn');halt();return}

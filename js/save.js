@@ -270,7 +270,14 @@ const MIGS=[
 ['0.153.0',(S,note)=>{/* 丹方参悟（每张丹方一份心得）合成丹火淬体一份进度：心得相加，层数不低于练得最深的那张丹方 */
  const D=S.dfy;delete S.dfy;delete S.dfAll;if(!D)return;const v=Object.values(D).filter(x=>x>0);if(!v.length)return;
  const T0=[15,50,120,260,500],T=[200,800,2000,5000,12000],l=T0.filter(t=>Math.max(...v)>=t).length;S.dhz=Math.max(S.dhz||0,v.reduce((a,b)=>a+b,0),l?T[l-1]:0);
- note(`丹鼎谷「丹方参悟」改为「丹火淬体」：各丹方的心得合成一份，现在第 ${T.filter(t=>S.dhz>=t).length} 层，每层气血 +2%、全部伤害 +1%；不再减炸炉、省料、多出丹。`)}]
+ note(`丹鼎谷「丹方参悟」改为「丹火淬体」：各丹方的心得合成一份，现在第 ${T.filter(t=>S.dhz>=t).length} 层，每层气血 +2%、全部伤害 +1%；不再减炸炉、省料、多出丹。`)}],
+['0.160.0',(S,note)=>{/* 炼法、炼体改服丹：动作编号没变，熟练度照旧；正在做的手里没有新丹就换成不耗材料的那个；手里的旧符旧器具各挑最好的放进加成格 */
+ if(S.v160)return;S.v160=1;S.bank=S.bank||{};S.aid=S.aid||{};S.aidT=S.aidT||{};const old=a=>a&&a.in&&!a.stg&&['ti','fa'].includes(a.sk)&&(a.sk==='ti'||a.lv>20),lack=a=>Object.keys(a.in).some(i=>!(S.bank[i]>=a.in[i]));
+ let st=0;const A=S.act&&ALLACT[S.act.id];if(old(A)&&lack(A)){S.act={sk:A.sk,id:FREE31[A.sk]};S.prog=0;S.goal=null;st=1}
+ for(const k of ['queue','pend'])if(Array.isArray(S[k])){const n=S[k].length;S[k]=S[k].filter(q=>{const a=q&&ALLACT[q.id];return !(old(a)&&lack(a))});if(S[k].length<n)st=1}
+ for(const i in AIDT){const g=ITEMS[i].aid;if(S.bank[i]>0){const c=S.aid[g.k];if(!c||ITEMS[c].aid.t<g.t)S.aid[g.k]=i}}
+ const l=Object.values(S.aid).filter(Boolean).map(i=>ITEMS[i].n);if(l.length)note(`旧的符和器具改成一段时间的加成，手里最好的已替你放进加成格：${l.join('、')}。做对应的事时自动用，点格子能换。`);
+ if(st)note('正在做或排队的炼体、炼法改吃新丹药，手里还没有，已换成不耗材料的练法，请重新安排。')}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -279,6 +286,8 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.160.0',played,'炼体、炼法每个境界都改服丹药，丹方在「炼丹」里；原来炼体吃的器具、炼法吃的符不作废，改成一段时间的加成，放进加成格自动续用。练法的熟练度都保留。',1],
+['0.160.0',()=>true,'制符从炼气就能学。',1],
 ['0.158.0',played,'一批阵盘、功法、关隘、大道的经验加成换成了间隔更短、双倍或收获量更多；东西都在，只是效果换了。灵感的四档也跟着换，悬停灵感条能看。',1],
 ['0.154.0',o=>(o.bt||0)>=1,'护身符斩妖时每下只挡一半伤害，另一半照掉气血，一张也更耐用；渡劫时不变。丹鼎谷丹火淬体每层再加全部伤害 +1%。',1],
 ['0.153.0',o=>(o.bt||0)>=1,'宗门专属玩法都改成战斗加成：青岚宗丹峰加丹药效果、阵峰加减伤、三峰同修加全部伤害，万符门加法术伤害，血河宗新增「血河掌势」加掌法伤害；天剑阁、御灵山不变。原来的进度都保留。',1],

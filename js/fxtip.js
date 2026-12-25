@@ -59,6 +59,7 @@ const Y=C.yw,y=ywCur();if(Y&&y){const K=y.mech;
 if(Y.bl)add({k:'pbl',i:'blood',n:'流血',v:Y.bl,bar:[Y.bl,K.bleedMax],bad:1,keep:'服回复丹止血',from:y.n,rows:[['每秒掉血',n(mx*K.bleed*Y.bl)]],d:`服一颗回复丹清 ${K.pillClr} 层`});
 if(Y.zs)add({k:'pzs',i:'burn',n:'灼身',v:Y.zs,bar:[Y.zs,K.burnMax],bad:1,keep:'引爆时清空',from:y.n,rows:[['每秒掉血',n(mx*K.burnP*Y.zs)],...(K.detEvery?[['引爆倒数',fxSec(K.detEvery-(Y.zd||0))],['引爆伤害',n(mx*K.detK*Y.zs)]]:[])]})}
 for(const k in S.buffs)if(S.buffs[k]>0){const it=Object.values(ITEMS).find(x=>x.bf===k);if(it&&(BUFFB[k]&&Object.keys(BUFFB[k]).some(x=>!/^xp_/.test(x))))add({k:'b_'+k,i:'pill',n:it.n,left:S.buffs[k],dur:Math.max(it.sec,S.buffs[k]),hint:1,from:'服下的丹药',rows:[['药效：',fxText(BUFFB[k])]]})}
+for(const k of ['sp','hp','wu']){const id=aidOn(k);if(id){const c=S.aidT[k];add({k:'aid_'+k,i:{sp:'mp',hp:'pill',wu:'zy'}[k],n:ITEMS[id].n,left:c.left,dur:ITEMS[id].aid.sec,hint:1,from:'加成格',rows:[['效果：',aidFxT(id)]]})}}
 if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);if(d)for(const a of d.afx)add({k:'a_'+a,i:'env',n:AFX[a].n,hint:1,good:false,keep:'离开秘境为止',from:d.n,rows:[['秘境地气',AFX[a].d]]})}
 return o}
 STI.blood=['blood','#e2483a'];
