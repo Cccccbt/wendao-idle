@@ -1,4 +1,4 @@
-/* 回归：v0.131.0 内容重排（41～80 级）的老存档搬迁和口粮：熟稔、关隘、地界、正在做的事；读两次结果一样；口粮投得进、吃得掉、离线照吃
+/* 回归：v0.131.0 内容重排（41～80 级）的老存档搬迁和口粮：熟练度、关隘、地界、正在做的事；读两次结果一样；口粮投得进、吃得掉、离线照吃
    用法：node tests/mig31b.test.js */
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch(),p=await b.newPage(),er=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
@@ -12,7 +12,7 @@ const r=await p.evaluate(()=>{NOSAVE=true;S.root=['火'];S.tested=3;S.bt=3;recal
  delete S.v31;delete S.v31b;S.sv='0.129.11';S.stg={ti:7,shen:7};S.meta.lastVer='0.129.11';const o=readSave(JSON.stringify(S));
  return {...A1,two:A2,twice:JSON.stringify(A1)===JSON.stringify(A2),old:o.stg,max:[STG.ti.length,STG.shen.length],gone:Object.keys(ACT31B).filter(k=>ALLACT[k]),to:Object.values({...ACT31,...ACT31B}).filter(k=>!ALLACT[k])}});
 ck('读得进来',!r.fail,r.fail);if(!r.fail){
-ck('熟稔转给接替的动作',r.mast.tc2===150&&r.mast.xc7===30&&r.mast.xp3===4&&r.mast.nc4===7&&!r.mast.tx5,r.mast);
+ck('熟练度转给接替的动作',r.mast.tc2===150&&r.mast.xc7===30&&r.mast.xp3===4&&r.mast.nc4===7&&!r.mast.tx5,r.mast);
 ck('关隘按拆分后的次序',r.stg.ti===8&&r.stg.shen===6&&r.stg.fa===4,r.stg);
 ck('去过的地界四处全开',r.zo[2]===3&&r.zo[3]===3,r.zo);
 ck('正在做的换成不耗材料的，排队只留还在的',r.act.id==='n1'&&r.q.join()==='a2'&&!r.goal,[r.act,r.q,r.goal]);

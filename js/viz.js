@@ -114,3 +114,20 @@ const mpCheng=x=>x>=.995?'全部':x>=.95?'九成半':`${['不到一','一','二'
 function mpBlockV(){const b=mpBudget();if(!b.ls.length)return '<p class="tool">没有装备耗灵的法术。</p>';
 const r1=n2;
 return `<div class="vtiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${vTile({ic:'wheel',c:'#e2483a',l:'全力放，每秒要',v:r1(b.sp)})}${vTile({ic:'gem',c:'#7fd8ff',l:'每秒回',v:r1(b.rg),sub:`上限 ${fmt(b.mx)}`})}${vTile({ic:'scroll',c:'#8fe0b0',l:'能放',v:mpCheng(b.out),bar:b.out,bc:'#7fb8f0',tip:'灵力见底之后，招式能放出的比例；放不出的由基础战法顶上。\n满灵开打时能先全力放一阵。'})}</div><div class="vcard"${tipA('按当前招式配置估算，战斗中一冷却好就放。')}>${vFlow(b.rg,b.sp,'每秒净变化')}${vChips(b.ls.map(([nm,c])=>[`gem`,`${nm} ${n2(c)}`,'每次施放耗灵','','#7fd8ff']))}</div>`}
+
+/* ---------- 技艺五项数值的图标（v0.157）：动作时间、双倍、收获量、经验、熟练度；全游戏写到这五样都用这一套 ---------- */
+const BFN={t:'动作时间',d:'双倍',y:'收获量',x:'经验',m:'熟练度'};
+const BFI={
+/* 沙漏 */t:'<path d="M5 2.5h14M5 21.5h14" stroke="#c98f4a" stroke-width="2.6" stroke-linecap="round"/><path d="M7 4h10c0 4.2-3.6 5.6-3.6 8S17 15.8 17 20H7c0-4.2 3.6-5.6 3.6-8S7 8.2 7 4z" fill="#173c44" stroke="#8fd8ea" stroke-width="1.5"/><path d="M8.9 7.6h6.2c-.8 1.7-2.3 2.5-3.1 3.9-.8-1.4-2.3-2.2-3.1-3.9zM8.2 19.2c.3-2.6 2-3.7 3.8-4.7 1.8 1 3.5 2.1 3.8 4.7z" fill="#ffd97a"/>',
+/* 两颗一样的灵珠叠着 */d:'<circle cx="15.3" cy="9" r="6.3" fill="#b0407e" stroke="#ffb3d6" stroke-width="1.4"/><circle cx="8.9" cy="14.8" r="6.8" fill="#e8649f" stroke="#ffd3e6" stroke-width="1.4"/><circle cx="6.9" cy="12.5" r="1.7" fill="#fff" opacity=".8"/><path d="M19 16.5v5.500M16.250 19.250h5.5" stroke="#ffe07a" stroke-width="2.2" stroke-linecap="round"/>',
+/* 装满的竹篓 */y:'<circle cx="8" cy="8.2" r="3.2" fill="#8fdc7a"/><circle cx="15.8" cy="8" r="3.4" fill="#ff9a5a"/><circle cx="11.9" cy="5.6" r="3.3" fill="#ffd97a"/><path d="M3 10.5h18l-2.6 10.3a1.5 1.5 0 0 1-1.5 1.2H7.1a1.5 1.5 0 0 1-1.5-1.2z" fill="#a8743f"/><path d="M4.3 14.2h15.400M5.2 17.9h13.600M9 11l1 10.500M15 11l-1 10.5" stroke="#5c3a1c" stroke-width="1.2"/><path d="M2.6 10.5h18.8" stroke="#d9a868" stroke-width="2.2" stroke-linecap="round"/>',
+/* 往上升的箭头叠两层 */x:'<path d="M12 2l8.5 8.6h-4.7v3.6H8.2v-3.6H3.5z" fill="#6fe0a8" stroke="#1f6a4e" stroke-width="1.1" stroke-linejoin="round"/><path d="M8.2 16.3h7.6v2H8.2zM8.2 20h7.6v2H8.2z" fill="#6fe0a8"/>',
+/* 一圈圈的年轮，做得越久圈越多 */m:'<circle cx="12" cy="12" r="10" fill="#3a3470" stroke="#a8a0ff" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#c4bfff" stroke-width="1.6"/><circle cx="12" cy="12" r="2.6" fill="#ffe07a"/><path d="M12 2v3.8" stroke="#ffe07a" stroke-width="2" stroke-linecap="round"/>'};
+const bfi=k=>`<svg class="bfi" viewBox="0 0 24 24" role="img" aria-label="${BFN[k]}">${BFI[k]}</svg>`;
+/* 真正起作用的双倍、收获量：没有产物的几门双倍不算；收获量现在只有灵田有 */
+const bfDbl=k=>(ACT[k]||[]).some(a=>a.out)?B['dbl_'+k]||0:0;
+const bfYld=k=>k==='farm'?B.farm||0:0;
+/* 技艺页头的一排徽章（熟练度是每个动作各自的，只写在动作卡上，C：「不用总的熟练度」）：图标、名字、数字；没有加成的灰着；悬停列来源 */
+function bfRow(k){const it=(i,v,on,tip)=>`<span class="bfb${on?'':' off'}" ${tip?`data-tipk="${tip}"`:''}>${bfi(i)}<span><small>${k==='cult'&&i==='x'?'修为':BFN[i]}</small><b>${v}</b></span></span>`;
+ const r=k==='farm'?1:SX.spd(k).real,xm=xpMul(k),d=bfDbl(k),y=bfYld(k),noOut=['cult','ti','fa','shen'].includes(k);
+ return `<div class="bfrow">${it('t',r>1?'-'+pct(1-1/r):r<1?'+'+pct(1/r-1):'无加成',r!==1,k==='farm'?'':'bft:'+k)}${noOut?'':it('d',d?pct(d):'无加成',d>0,'st:dbl:'+k)+it('y',y?'+'+pct(y):'无加成',y>0,'st:yld:'+k)}${it('x','×'+xm.toFixed(2),xm!==1,'st:xp:'+k)}</div>`}

@@ -77,13 +77,13 @@ function mig28(S,note){if(S.v28)return;const M=S.meta,V=V28,got=[],was=!!S.demon
  {const L=(S.gf||[]).filter(x=>V.gf[x]);S.gf=(S.gf||[]).filter(x=>!V.gf[x]);for(const k in V.gf)if(S.gfm)delete S.gfm[k];
   for(const o of [S.gfe,...(S.presets||[]).map(P=>P&&P.gfe)])if(isObj(o))for(const k in o)if(Array.isArray(o[k]))o[k]=o[k].map(x=>V.gf[x]?null:x);
   if(L.length)dx(5*L.length,`移除功法${L.map(x=>`《${V.gf[x]}》`).join('')}`)}
- /* 招式：每招折灵石，空出来的位置补本路的招（熟稔层数带过去） */
+ /* 招式：每招折灵石，空出来的位置补本路的招（熟练度层数带过去） */
  if(rmSp.length){S.spl=S.spl.filter(x=>!V.sp[x]);S.shm=S.shm||{};S.spells=S.spells||[];const fill={};
   rmSp.forEach(id=>{const at=S.spells.indexOf(id);if(at<0)return;const left=S.spl.filter(x=>pOf(x)===path&&SPLM[x].dmg>0&&!S.spells.includes(x)).sort((a,b)=>SPLM[b].dmg-SPLM[a].dmg);let n=left[0];
    if(!n&&!S.spells.includes(V.trunk[path]))n=V.trunk[path];if(!n)n=S.spl.filter(x=>SPLM[x]&&!SPLM[x].gone&&SPLM[x].dmg>0&&!S.spells.includes(x)).sort((a,b)=>SPLM[b].dmg-SPLM[a].dmg)[0]||null;
    if(n){if(!S.spl.includes(n))S.spl.push(n);S.shm[n]=Math.max(S.shm[n]||0,S.shm[id]||0);fill[id]=n}S.spells[at]=n||null});
   (S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=P.spells.map(x=>V.sp[x]?(fill[x]&&!P.spells.includes(fill[x])?fill[x]:null):x)});
-  gold(rmSp.reduce((a,x)=>a+V.sp[x][2],0),`移除招式${rmSp.map(x=>`「${V.sp[x][0]}」`).join('')}`);const f=Object.values(fill);if(f.length)got.push(`空出的招式栏补上${f.map(x=>`「${SPLM[x].n}」`).join('')}，熟稔带过去`);rmSp.forEach(x=>delete S.shm[x])}
+  gold(rmSp.reduce((a,x)=>a+V.sp[x][2],0),`移除招式${rmSp.map(x=>`「${V.sp[x][0]}」`).join('')}`);const f=Object.values(fill);if(f.length)got.push(`空出的招式栏补上${f.map(x=>`「${SPLM[x].n}」`).join('')}，熟练度带过去`);rmSp.forEach(x=>delete S.shm[x])}
  /* 基础战法 */
  {const L=(S.bsl||[]).filter(x=>V.bs[x]);if(L.length)S.bsl=S.bsl.filter(x=>!V.bs[x]);const fix=o=>{if(o)for(const k of ['bs','bs2'])if(V.bs[o[k]])o[k]=k==='bs'?'pugong':null};fix(S);(S.presets||[]).forEach(fix);if(L.length)got.push(`${L.map(x=>`「${V.bs[x]}」`).join('')}移除，改用普通攻击`)}
  /* 法宝：血炼每重折一层祭炼，超过十层的折灵石；噬魂幡、万魂幡换成同阶极品本路兵器胚子 */
@@ -129,10 +129,10 @@ function mig28(S,note){if(S.v28)return;const M=S.meta,V=V28,got=[],was=!!S.demon
 const EVN={burnRed:'炸炉减免',trib:'天劫减伤',xp_shen:'神识经验',dmg:'伤害',steal:'吸血'};
 function mig29(S,note){if(S.v29)return;const n=Object.keys((S.ev||{}).done||{}).length,e=S.evb||{},ks=Object.keys(e).filter(k=>e[k]>0),b=ks.reduce((a,k)=>a+Math.round(e[k]*200),0),dx=n*3+b;S.v29={n,b};
  if(!dx)return;S.meta.daoxin=(S.meta.daoxin||0)+dx;note(`弹窗奇遇取消，折成道心 +${dx}：${[n?`遇过 ${n} 件，+${n*3}`:'',b?`留下的本世加成（${ks.map(k=>`${EVN[k]||k} +${pct(e[k])}`).join('、')}），+${b}`:''].filter(Boolean).join('；')}。已经拿到的功法、灵兽、法宝都保留。`)}
-/* v0.130 内容重排（规格 31A，1～40 级）：删掉的动作熟稔转给同段同类的新动作；关隘按加成对应到新的次序；已到过的地界四处地方全开；撤下的作物连地里长着的折成收成 */
+/* v0.130 内容重排（规格 31A，1～40 级）：删掉的动作熟练度转给同段同类的新动作；关隘按加成对应到新的次序；已到过的地界四处地方全开；撤下的作物连地里长着的折成收成 */
 const ACT31={xc0:'xb1',xc2:'xb2',xc3:'xb2',xp1:'xc1',t2:'tb2',tx1:'tb3',t3:'tb4',tx2:'tb5',tx3:'tb5',t4:'tb6',fx0:'fab1',fa2:'fab2',fx1:'fab3',fa3:'fab4',fx2:'fab4',fx3:'fab5',fa4:'fab6',nx0:'n2',n3:'nb2',ns1:'nb3',nx2:'nb3',ns2:'nb3',nx3:'nx1',n4:'nb4',mx3:'m4',a3:'ad3',ax2:'ad3',am2:'ad5',a8:'ax0',a12:'ax0',ap1:'ax1',ax4:'b13',u11:'u9',yx1:'yx0',yx2:'yx3',yx4:'yb3',yx5:'yb3',yx6:'yb4',yx7:'yb5'};
 const FREE31={cult:'x1',ti:'t1',fa:'fa1',shen:'n1'};
-/* 按对照表 T 把撤下的动作换掉：熟稔转给接替的，正在做、排队、目标里撤下的停掉，追踪和帮手的活接上。n=转了几门熟稔，st=有没有停掉正在做的 */
+/* 按对照表 T 把撤下的动作换掉：熟练度转给接替的，正在做、排队、目标里撤下的停掉，追踪和帮手的活接上。n=转了几门熟练度，st=有没有停掉正在做的 */
 function reAct(S,T){const M=S.mast||{},gone=id=>T[id]&&!ALLACT[id],to=id=>gone(id)?T[id]:id,A=S.act;let n=0,st=0;
  for(const o in T)if(M[o]&&gone(o)){M[T[o]]=(M[T[o]]||0)+M[o];delete M[o];n++}
  if(A&&gone(A.id)){S.act={sk:FREE31[A.sk]?A.sk:'cult',id:FREE31[A.sk]||'x1'};S.prog=0;st=1}
@@ -145,7 +145,7 @@ function mig31(S,note){if(S.v31)return;S.v31=1;const bank=S.bank,{n,st}=reAct(S,
  const g=S.stg=S.stg||{ti:0,shen:0},b0=(g.ti||0)+(g.shen||0);for(const k of ['ti','shen'])if(g[k]>0)g[k]=Math.min(STG[k].length,g[k]+1);g.fa=g.fa||0;
  zoOpen(S,[0,1],1);
  const crop=[];(S.farm||[]).forEach(p=>{if(!p||!p.seed||CROPS[p.seed])return;const o=p.seed.slice(2);if(ITEMS[o]){bank[o]=(bank[o]||0)+5;crop.push(ITEMS[o].n)}p.seed=null;p.t=0;p.fert=false});
- if(n)note(`一到四十级的动作和配方重新排过，撤下的 ${n} 个动作，熟稔次数已转给同一门技艺里接替它的动作。`);
+ if(n)note(`一到四十级的动作和配方重新排过，撤下的 ${n} 个动作，熟练度次数已转给同一门技艺里接替它的动作。`);
  if(b0)note('炼体、神识各多了一道关隘，次序重排：你已破的关隘加成都保留，中间新增的那一道直接算过。');
  if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。');
  if(crop.length)note(`灵田不再种安神草和九叶灵芝，地里长着的已按收成给你（${[...new Set(crop)].join('、')}每块 5 株），剩下的种子可以卖掉。`)}
@@ -154,7 +154,7 @@ const ACT31B={xc5:'xc4',xc6:'xy3',xc8:'xp4',xc9:'xc7',xc10:'xc7',tx4:'tc1',tx5:'
 function mig31B(S,note){if(S.v31b)return;S.v31b=1;const {n,st}=reAct(S,ACT31B),g=S.stg=S.stg||{ti:0,shen:0,fa:0};let b=0;
  for(const k of ['ti','shen']){const v={5:6,6:8,7:9}[g[k]];if(v){g[k]=v;b=1}}
  zoOpen(S,[2,3],0);
- if(n)note(`四十一到八十级的动作和配方重新排过，撤下的 ${n} 个动作，熟稔次数已转给同一门技艺里接替它的动作。`);
+ if(n)note(`四十一到八十级的动作和配方重新排过，撤下的 ${n} 个动作，熟练度次数已转给同一门技艺里接替它的动作。`);
  if(b)note('炼体、神识后面的关隘拆细了：你已破的关隘加成都保留，拆出来的也直接算过。');
  if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。')}
 /* v0.132 内容重排（规格 31C，81～99 级）：同上。金身、神念分身各拆成两道，已破的两道都算破 */
@@ -162,12 +162,12 @@ const ACT31C={xc11:'xp5',xc12:'xc13',tx11:'tc7',tx12:'tc8',tx13:'tc9',fx11:'fac7
 function mig31C(S,note){if(S.v31c)return;S.v31c=1;const {n,st}=reAct(S,ACT31C),g=S.stg=S.stg||{ti:0,shen:0,fa:0};let b=0;
  for(const k of ['ti','shen'])if(g[k]===9){g[k]=10;b=1}
  zoOpen(S,[4],0);
- if(n)note(`八十一级以上的动作和配方重新排过，撤下的 ${n} 个动作，熟稔次数已转给同一门技艺里接替它的动作。`);
+ if(n)note(`八十一级以上的动作和配方重新排过，撤下的 ${n} 个动作，熟练度次数已转给同一门技艺里接替它的动作。`);
  if(b)note('炼体的金身、神识的神念分身各拆成两道：你已破的加成都保留，拆出来的也直接算过。');
  if(st)note('正在做或排队的动作有的已撤下，换成了同一门里不耗材料的那个，请重新安排。')}
-/* v0.135 熟稔从「做了几次」改成独立经验值：旧次数 × 这个动作现在一次给的熟稔经验（至少按 10 算，旧版 l 级要 l² 次，所以等级不会降）；做过的次数留在 st.acts */
+/* v0.135 熟练度从「做了几次」改成独立经验值：旧次数 × 这个动作现在一次给的熟练度（至少按 10 算，旧版 l 级要 l² 次，所以等级不会降）；做过的次数留在 st.acts */
 function migMxp(S){const M=S.mast||{},X=S.mxp=S.mxp||{},T=(S.st=S.st||{}).acts=S.st.acts||{};for(const id in M){const a=ALLACT[id],n=M[id]||0;if(!a||n<=0)continue;T[id]=Math.max(T[id]||0,n);const g=mGain(a);if(g)X[id]=(X[id]||0)+n*Math.max(10,g)}delete S.mast}
-/* v0.143 去掉回灵丹系列：配方的熟稔转给同级的丹，正在炼、排队、差遣的接上或停掉，丹药格、坊市挂单、师门任务清干净；手里的旧丹留着能卖 */
+/* v0.143 去掉回灵丹系列：配方的熟练度转给同级的丹，正在炼、排队、差遣的接上或停掉，丹药格、坊市挂单、师门任务清干净；手里的旧丹留着能卖 */
 const ACTHL={am1:'b2',am3:'b11',am4:'ap2',am5:'ap3',cd4:'cd3'},ITHL=['huiling','yangling','xuanling','lingquanlu','taiqingye','qiongjiang'];
 function migHl(S,note){if(S.vhl)return;S.vhl=1;const X=S.mxp||{},it=id=>ITHL.includes(id),{st}=reAct(S,ACTHL);
  for(const o in ACTHL)if(X[o]){X[ACTHL[o]]=(X[ACTHL[o]]||0)+X[o];delete X[o]}
@@ -254,16 +254,16 @@ const MIGS=[
  const c=S.meta&&S.meta.codex;if(c&&c.forms){const n={},o={};for(const k in c.forms){const [a,f]=k.split(':');if(f===undefined)o[a]=1;else if(/^[1-4]$/.test(f))o[k]=1;else n[a]=(n[a]||0)+1}
   for(const a in n)for(let i=1;i<=Math.min(4,n[a]);i++)o[a+':'+i]=1;(S.beasts||[]).forEach(b=>{o[b.sp]=1;for(let i=1;i<=(b.tier||0);i++)o[b.sp+':'+i]=1});c.forms=o}}],
 ['0.126.0',mig29],
-['0.128.8',(S,note)=>{/* 炼体两个徒手动作合成一个：旧的举鼎（tx0）并进 t1，熟稔次数相加，正在做的、排队的、差遣的接上 */
+['0.128.8',(S,note)=>{/* 炼体两个徒手动作合成一个：旧的举鼎（tx0）并进 t1，熟练度次数相加，正在做的、排队的、差遣的接上 */
  const o='tx0',n='t1',M=S.mast||{},had=!!(M[o]||M[n]);if(M[o]){M[n]=(M[n]||0)+M[o];delete M[o]}
  for(const D of [S.sd,S.st&&S.st.acts])if(D&&D[o]!=null){D[n]=D===S.sd?1:(D[n]||0)+D[o];delete D[o]}
  for(const q of [S.act,S.goal,S.qBack,...(S.queue||[]),...(Array.isArray(S.pend)?S.pend:[])])if(q&&q.id===o)q.id=n;
  if(S.track)S.track=[...new Set(S.track.map(x=>x===o?n:x))];(S.pups||[]).forEach(p=>{if(p&&p.job===o)p.job=n});
- if(had)note('炼体的「负石扎马」并入「举鼎」，两边的熟稔次数已相加。')}],
+ if(had)note('炼体的「负石扎马」并入「举鼎」，两边的熟练度次数已相加。')}],
 ['0.130.0',mig31],
 ['0.131.0',mig31B],
 ['0.132.0',mig31C],
-['0.143.0',migHl],/* 要排在 0.135.0 前面：那一步会丢掉没有动作的旧熟稔 */
+['0.143.0',migHl],/* 要排在 0.135.0 前面：那一步会丢掉没有动作的旧熟练度 */
 ['0.135.0',migMxp],
 ['0.140.0',S=>{/* 妖兽研究降次数，每种圆满的全局加成 1% 改 0.4%：按旧门槛已圆满的种数留底，加成不低于从前 */
  if(S.meta.resOld!=null)return;const k=S.meta.res||S.kills||{};/* 读档时 core.js 还没加载，不能用 RESMON */S.meta.resOld=MON.filter(m=>!m.boss&&!m.qy&&(k[m.id]||0)>=1500).length}],
@@ -281,11 +281,11 @@ const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 const MIGNOTE=[
 ['0.154.0',o=>(o.bt||0)>=1,'护身符斩妖时每下只挡一半伤害，另一半照掉气血，一张也更耐用；渡劫时不变。丹鼎谷丹火淬体每层再加全部伤害 +1%。',1],
 ['0.153.0',o=>(o.bt||0)>=1,'宗门专属玩法都改成战斗加成：青岚宗丹峰加丹药效果、阵峰加减伤、三峰同修加全部伤害，万符门加法术伤害，血河宗新增「血河掌势」加掌法伤害；天剑阁、御灵山不变。原来的进度都保留。',1],
-['0.143.0',played,'回灵丹系列取消：战斗中每秒自己回灵力上限的 15%（原来 11%），不用再备丹；渡劫时回灵也快了。手里的旧丹可以卖掉，配方的熟稔已转给同级的丹。',1],
+['0.143.0',played,'回灵丹系列取消：战斗中每秒自己回灵力上限的 15%（原来 11%），不用再备丹；渡劫时回灵也快了。手里的旧丹可以卖掉，配方的熟练度已转给同级的丹。',1],
 ['0.140.0',played,'妖兽研究要的次数大减：普通妖兽斩 80～120 只圆满，首领 10 次。以前斩的都算数，层数只升不降；普通妖兽每种圆满的全局斩妖伤害改为 +0.4%，你原来已经圆满的不会变少。',1],
 ['0.138.0',()=>true,'妖皮、妖血、妖骨改成同境界的兽类都掉，灵体、骷髅、傀和魔掉妖魂。二阶以上的防具、饰物改用本阶妖皮、妖骨，旧材料还能做御兽符、阵盘，或卖掉；一阶妖皮、妖血、妖骨的售价降到 2 灵石。',1],
-['0.135.0',o=>Object.values(o.mast||{}).some(n=>n>0),'熟稔改成独立的经验值，上限 99 级：每个动作做一次加若干熟稔经验，高级的给得多。以前做过的次数已经折成熟稔经验，等级只升不降。技艺到顶后多出来的经验会转成熟稔。',1],
-['0.132.0',o=>(o.bt||0)>=4,'化神段（81～99 级）的内容整个重排，材料全在本段可得。撤下的旧动作，熟稔已转给接替它的动作；手里的旧东西照旧能用能卖。',1],
+['0.135.0',o=>Object.values(o.mast||{}).some(n=>n>0),'熟练度改成独立的经验值，上限 99 级：每个动作做一次加若干熟练度，高级的给得多。以前做过的次数已经折成熟练度，等级只升不降。技艺到顶后多出来的经验会转成熟练度。',1],
+['0.132.0',o=>(o.bt||0)>=4,'化神段（81～99 级）的内容整个重排，材料全在本段可得。撤下的旧动作，熟练度已转给接替它的动作；手里的旧东西照旧能用能卖。',1],
 ['0.132.0',o=>(o.bt||0)>=4,'天外魔域分成四处地方，斩过一处的第二种妖兽才开下一处。你去过的话已经全开。六阶法宝升品改用混元磨石。'],
 ['0.132.0',o=>(o.bt||0)>=2,'洞府升品要的核心阵纹换成聚灵阵盘，宗门「护山大阵」要的换成周天星斗阵盘；核心阵纹不再产出，剩下的可以卖。'],
 ['0.131.0',o=>(o.bt||0)>=2,'金丹、元婴两段（41～80 级）的内容整个重排：修炼、炼体、炼法、神识只用本段做得出的东西，采集物不再直接拿来修行。手里的旧丹药、旧材料还能卖。',1],
