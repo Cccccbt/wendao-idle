@@ -1243,10 +1243,10 @@ const realmSpan=()=>Math.max(1,(REALMS[S.bt].cap>=99?XPD[98]:XPD[REALMS[S.bt].ca
 const KXP=.000125,MONT={};MAPS.forEach((x,i)=>x.mons.concat(x.boss||[]).forEach(id=>{MONT[id]=x.req}));
 const killXpN=m=>S.bt<1||MONT[m.id]==null?0:cultDiv()*realmSpan()*KXP*(m.boss?10:zOfMon(m.id)?1.8:1)*.5**Math.max(0,S.bt-MONT[m.id]);
 /* 显示用：斩一只得多少修为（含当前修为加成）；修为圆满后不再长 */
-const killXpS=m=>S.xp.cult>=cultCap()?0:killXpN(m)*xpMul('cult');
+const killXpS=m=>S.xp.cult>=cultCap()?0:killXpN(m)*(1+(B.kxp||0))*xpMul('cult');
 /* 显示用：斩一只得多少神识经验 */
-const killShS=m=>killXpN(m)*.6*xpMul('shen');
-function killXp(m){const n=killXpN(m);if(!n)return;gainXp('cult',n);gainXp('shen',n*.6)}
+const killShS=m=>killXpN(m)*(1+(B.kxp||0))*.6*xpMul('shen');
+function killXp(m){const n=killXpN(m)*(1+(B.kxp||0));if(!n)return;gainXp('cult',n);gainXp('shen',n*.6)}
 function win(m){loseWin(m);GSRC='斩'+m.n;if(!S.dgRun&&!m.yw&&!m.cc&&!m.war&&!m.jz&&!m.qy){C.cycK=1;fqKill(m)}if(m.id==='huwang'&&!S.meta.mkS&&!m.war&&!m.jz&&!m.qy)mkSample();if(!m.boss&&(r5('木')||r5('掌')))C.carry={p:r5('木')?Math.floor((C.poison||0)/2):0,z:r5('掌')?Math.floor(wsOf('掌')/2):0};/* 木、掌五件：一半毒层、破甲带到下一只普通妖兽 */bossRec(m,1);const _g0=growPre(m);mstatRec(m);if(!fbkNow()||++C.fw>=10)C.fl=C.fw=0;/* 退下来的，连赢十只才算站稳，否则败满三次再退一处 */if(wildMon(m))S.hp=Math.min(maxHp(),S.hp+maxHp()*TIAOXI);/* v0.151 调息 */S.meta.st.kills++;if(m.boss&&!m.war&&!m.jz&&!m.qy)zzRoll(null,.05,20,`斩${m.n}，得其镇压之印`,[ZZM.ta]);if(MAPS[3]&&MAPS[3].mons.includes(m.id))gwAwk('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(2),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(GN())GN().gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;avBaseAdd(g);if(S.dgRun)S.dgRun.mg=(S.dgRun.mg||0)+g;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0)+resB(m).drop)){const n=q*(killD(id)?mulN(killD(id)):1);if(add(id,n)){avBaseAdd(avDropV(id,q));got.push(ITEMS[id].n+(n>1?'×'+n:''));S.loot.it[id]=(S.loot.it[id]||0)+n;if(!gains)FX.push({k:'item',id})}}});
