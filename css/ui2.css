@@ -234,7 +234,6 @@ body.rm :is(.jsp,.jfl,.jda,.jqi,.jms,.jpt){animation:none}@media(prefers-reduced
 .reso .rs .vpip{position:relative}
 .reso .rs .vpip>i:nth-child(3),.reso .rs .vpip>i:nth-child(5){box-shadow:0 0 0 1px #fff6}
 .reso .rs.r3 b,.reso .rs.r5 b{color:var(--gold)}
-.mksel{max-width:12em}
 .cfg .reso{flex-basis:100%;width:100%}
 .reso .rs .vpip{width:84px;margin-top:0}
 .reso .rs .vpip>i{max-width:none;height:7px}
@@ -467,3 +466,22 @@ body.stcol #stage .qyi{top:3px}
 
 /* v0.156 最大一击条 */
 .mxb{display:flex;align-items:center;gap:4px;margin-top:3px}.mxb.ok{color:#7fd8a8}.mxb.no{color:#ff8a7a}.mxb svg{flex:none}.mxt{position:relative;flex:1;min-width:44px;max-width:90px;height:5px;border-radius:3px;background:#0006}.mxt u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:currentColor}.mxt s{position:absolute;left:62.5%;top:-2px;bottom:-2px;width:2px;background:#e8e2d0}
+
+/* v0.156.1 法宝卡操作格：宽时一行排开，中等两行三列，窄时落到名字下面；格子等宽等高 */
+.glist{container-type:inline-size}
+.gacts{display:grid;grid-template-columns:repeat(3,104px);grid-auto-rows:44px;gap:5px}
+.gacts.n5>:nth-child(4){grid-column:span 2}
+.gab,.gacts .sel{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:44px;min-height:0;padding:2px 4px;border:1px solid var(--line);border-radius:9px;background:var(--pan2);color:var(--ink);line-height:1.25;font-size:13px}
+.gab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;white-space:nowrap}
+.gab b,.gacts .sel b{font-size:13px;font-weight:500}
+.gab small,.gacts .sel small{display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.gab small svg,.gab small .sic{width:15px;height:15px;flex:none}
+.gab b i,.gacts .sel small i{font-style:normal;font-size:11px;color:var(--mut)}.gab b i{margin-left:4px;color:var(--gold)}
+.gab.on{background:var(--sel);border-color:var(--hi);color:var(--hi)}
+.gab:disabled{opacity:.45;cursor:default}.gab.off{background:none;border-style:dashed;opacity:.45;cursor:default}
+button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
+.gmkc{position:relative;min-width:0}.gacts .sel{position:relative;justify-content:center}.gacts .sel>span{display:flex;flex-direction:column;align-items:center;gap:1px}.gacts .sel>svg{position:absolute;right:7px;top:8px;width:10px;height:10px}
+@container (min-width:900px){.gacts{grid-template-columns:repeat(6,96px)}.gacts.n5{grid-template-columns:repeat(5,96px)}.gacts.n5>:nth-child(4){grid-column:auto}}
+@container (max-width:660px){.gi{grid-template-columns:36px minmax(0,1fr)}.gacts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gacts .sel .sigi{margin:0;flex:none}
+.gab[data-jx]{padding:2px}.gab[data-jx] small{gap:2px;font-size:11px}.gab[data-jx] small svg{width:13px;height:13px}
