@@ -1,6 +1,6 @@
 /* ===================== 加成格（v0.160.0，v0.164.0 起按次数） =====================
    炼法的符、炼体的器具、神识的魂灯不直接拿来修行，改成管若干次的加成（data.js 的 AIDT / ITEMS[x].aid）：做一次有几率不耗丹。
-   每一类一格：炼法符、炼体器具、魂灯、聚灵符、法术符、打熬器具、武技器具。选好一样，做对应的事时自动用一件，
+   每一类一格：炼法符、炼体器具、魂灯、聚灵符、感悟符、寻材器具、猎妖器具。选好一样，做对应的事时自动用一件，
    做完一次扣一次（斩妖打完一只扣一次，输赢都算；一次超过十秒的每十秒算一次），闲着不扣，用完自动续下一件，闭关也一样；同一格同时只起一件。
    S.aid {格: 物品}，S.aidT {格: {id, left 还剩几次}}；AIDON 是此刻起效的物品，recalc 照它加成。 */
 let AIDON=[];
@@ -8,6 +8,7 @@ const AIDKS=Object.keys(AIDK);
 /* 眼下做的事用不用得上：做的事对得上；不耗丹的只管自己那段及以下、要耗丹的练法；渡劫时不算 */
 function aidFit(id,A=S.act){const g=(ITEMS[id]||{}).aid;if(!g||!A||TRB||!g.sk.includes(A.sk))return false;
  if(g.k==='xp'&&S.buffs.juling>0)return false;/* 旧版用掉的聚灵符还没过去，先不叠 */
+ if(g.k==='sp'&&(S.bt<1||S.xp.cult>=cultCap()&&L('shen')>=lvCap('shen')))return false;/* 修为神识都到顶，或炼气斩妖不长修为：用不上 */
  return !g.sv||aidLvOk(g,ALLACT[A.id])}
 const aidLvOk=(g,a)=>!!a&&!!a.in&&!a.stg&&a.lv<=LVCAP[g.t];/* 关隘和不耗材料的练法用不上，也不白扣 */
 const aidRun=k=>{const c=S.aidT[k];return c&&c.left>0&&ITEMS[c.id]?c:null};
@@ -42,8 +43,8 @@ const aidFxT=id=>{const g=ITEMS[id].aid;return g.sv?`${pct(g.sv)} 几率不耗${
 const aidUse=id=>{const g=ITEMS[id].aid;return `放进加成格，${aidWhen(id)}自动用上：${aidFxT(id)}，一件管 ${aidCnt(id)}，用完自动续。${g.sv&&S.bt>g.t?`只对 ${LVCAP[g.t]} 级及以下的练法有用。`:''}`};
 /* 不耗丹的小图标：丹丸外一圈回转的箭头 */
 const SVI='<svg class="bfi" viewBox="0 0 24 24" role="img" aria-label="不耗丹的几率"><circle cx="12" cy="12" r="4.6" fill="#f28aa0"/><circle cx="10.4" cy="10.4" r="1.3" fill="#fff0f3"/><path d="M20.5 10.500A8.800 8.800 0 0 0 5 6.600M3.500 13.500A8.800 8.800 0 0 0 19 17.400" fill="none" stroke="#8fe0b0" stroke-width="2.200" stroke-linecap="round"/><path d="M4.400 2.600v4.600H9M19.600 21.400v-4.600H15" fill="none" stroke="#8fe0b0" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-/* 三种斩妖加成的小图标：法术、伤害、武技；其余用五项数值的图标 */
-const AIDIC={sp:()=>asi('mp'),hp:()=>asi('dmg'),wu:()=>asi('zy')};
+/* 三种斩妖加成的小图标：修为神识、掉落、双倍 */
+const AIDIC={sp:()=>bfi('x'),hp:()=>asi('drop'),wu:()=>bfi('d')};
 const aidFxH=id=>{const g=ITEMS[id].aid;return g.sv?`${SVI}不耗${aidDan(g.k)} ${pct(g.sv)}`:g.k==='xp'?`${bfi('x')}经验 +${pct(Object.values(g.b)[0])}`:AIDIC[g.k]()+fxText(g.b)};
 const aidItems=k=>Object.keys(ITEMS).filter(i=>ITEMS[i].aid&&ITEMS[i].aid.k===k);
 /* 这一格本境界有没有东西可放 */
