@@ -12,7 +12,7 @@ function effXpEach(a,w){const k=a.sk,W=w?.5:1,mul=xpMul(k)*effChong(k);
  const base=axp(a)*W*mul;if(k!=='alch'||!a.out)return base;const s=1-burnP(a);return s*base+(1-s)*1*mul}
 function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Math.max(.01,spd),nH=3600/d;
  const succ=k==='alch'&&a.out?1-burnP(a):1,xpE=effXpEach(a,w);
- const sv=a.in?Math.min(.5,B['sv_'+k]||0):0,inp={},out={};
+ const sv=a.in?Math.min(.5,(B['sv_'+k]||0)+(w?0:aidSv(a))):0,inp={},out={};
  for(const i in a.in||{})inp[i]=a.in[i]*(1-sv);
  for(const o in a.out||{})out[o]=outE(a,o)*succ;
  if(k==='alch'&&a.out&&ITEMS.yaozha)out.yaozha=(out.yaozha||0)+.25*succ;

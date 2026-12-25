@@ -1,20 +1,20 @@
 /* ===================== 加成格（v0.160.0，v0.164.0 起按次数） =====================
-   炼法的符、炼体的器具不再直接拿来修行，改成管若干次的加成（data.js 的 AIDT / ITEMS[x].aid）；神识用魂灯。
-   每一类一格：炼法符、炼体器具、魂灯、聚灵符、法术符、气血器具、武技器具。选好一样，做对应的事时自动用一件，
+   炼法的符、炼体的器具、神识的魂灯不直接拿来修行，改成管若干次的加成（data.js 的 AIDT / ITEMS[x].aid）：做一次有几率不耗丹。
+   每一类一格：炼法符、炼体器具、魂灯、聚灵符、法术符、打熬器具、武技器具。选好一样，做对应的事时自动用一件，
    做完一次扣一次（斩妖打完一只扣一次，输赢都算；一次超过十秒的每十秒算一次），闲着不扣，用完自动续下一件，闭关也一样；同一格同时只起一件。
    S.aid {格: 物品}，S.aidT {格: {id, left 还剩几次}}；AIDON 是此刻起效的物品，recalc 照它加成。 */
 let AIDON=[];
 const AIDKS=Object.keys(AIDK);
-/* 眼下做的事用不用得上：做的事对得上；间隔类只管自己那段及以下的练法；渡劫时不算 */
+/* 眼下做的事用不用得上：做的事对得上；不耗丹的只管自己那段及以下、要耗丹的练法；渡劫时不算 */
 function aidFit(id,A=S.act){const g=(ITEMS[id]||{}).aid;if(!g||!A||TRB||!g.sk.includes(A.sk))return false;
  if(g.k==='xp'&&S.buffs.juling>0)return false;/* 旧版用掉的聚灵符还没过去，先不叠 */
- return !g.cut||aidLvOk(g,ALLACT[A.id])}
-const aidLvOk=(g,a)=>!!a&&a.lv<=LVCAP[g.t];
+ return !g.sv||aidLvOk(g,ALLACT[A.id])}
+const aidLvOk=(g,a)=>!!a&&!!a.in&&!a.stg&&a.lv<=LVCAP[g.t];/* 关隘和不耗材料的练法用不上，也不白扣 */
 const aidRun=k=>{const c=S.aidT[k];return c&&c.left>0&&ITEMS[c.id]?c:null};
 const aidOn=k=>{const c=aidRun(k);return c&&aidFit(c.id)?c.id:null};
-/* 这个动作的间隔打几折（只算本体正在做的那门） */
-const aidCutId=a=>{const id=(a.sk==='fa'||a.sk==='ti'||a.sk==='shen')&&S.act&&S.act.sk===a.sk?aidOn(a.sk):null;return id&&ITEMS[id].aid.cut&&aidLvOk(ITEMS[id].aid,a)?id:null};
-const aidCutF=a=>{const id=aidCutId(a);return id?1-ITEMS[id].aid.cut:1};
+/* 这个动作有几成几率不耗丹（只算本体正在做的那门，分身不沾光） */
+const aidSvId=a=>{const id=(a.sk==='fa'||a.sk==='ti'||a.sk==='shen')&&S.act&&S.act.sk===a.sk?aidOn(a.sk):null;return id&&ITEMS[id].aid.sv&&aidLvOk(ITEMS[id].aid,a)?id:null};
+const aidSv=a=>{const id=aidSvId(a);return id?ITEMS[id].aid.sv:0};
 /* 直接服用的丹符（S.buffs，记还剩几次）也只在做对应的事时起效；渡劫不算 */
 let BUFSIG='',BUFMUTE=false;
 const buffFit=(k,sk)=>k in BUFSK&&(!BUFSK[k]||BUFSK[k].includes(sk)),buffOn=k=>S.buffs[k]>0&&!BUFMUTE&&!TRB&&!!S.act&&buffFit(k,S.act.sk);
@@ -37,11 +37,14 @@ function aidSet(k,id){S.aid[k]=id||null;if(id)log(`${ITEMS[id].n}已放进加成
 /* ---------- 说明 ---------- */
 const aidWhen=id=>{const g=ITEMS[id].aid;return g.k==='xp'?g.sk.map(s=>SK[s].n).join('、')+'时':AIDK[g.k].w};
 const aidU=g=>g.sk[0]==='combat'?'只':'次',aidCnt=id=>`${ITEMS[id].aid.uses} ${aidU(ITEMS[id].aid)}`;
-const aidFxT=id=>{const g=ITEMS[id].aid;return g.cut?`${SK[g.k].n}间隔 -${pct(g.cut)}`:g.k==='xp'?`${g.sk.map(s=>SK[s].n).join('、')}经验 +${pct(Object.values(g.b)[0])}`:fxText(g.b)};
-const aidUse=id=>{const g=ITEMS[id].aid;return `放进加成格，${aidWhen(id)}自动用上：${aidFxT(id)}，一件管 ${aidCnt(id)}，用完自动续。${g.cut&&S.bt>g.t?`只对 ${LVCAP[g.t]} 级及以下的练法有用。`:''}`};
-/* 三种斩妖加成的小图标：法术、气血、武技；其余用五项数值的图标 */
-const AIDIC={sp:()=>asi('mp'),hp:()=>asi('hp'),wu:()=>asi('zy')};
-const aidFxH=id=>{const g=ITEMS[id].aid;return g.cut?`${bfi('t')}间隔 -${pct(g.cut)}`:g.k==='xp'?`${bfi('x')}经验 +${pct(Object.values(g.b)[0])}`:AIDIC[g.k]()+fxText(g.b)};
+const aidDan=k=>k==='shen'?'丹香':'丹';
+const aidFxT=id=>{const g=ITEMS[id].aid;return g.sv?`${pct(g.sv)} 几率不耗${aidDan(g.k)}`:g.k==='xp'?`${g.sk.map(s=>SK[s].n).join('、')}经验 +${pct(Object.values(g.b)[0])}`:fxText(g.b)};
+const aidUse=id=>{const g=ITEMS[id].aid;return `放进加成格，${aidWhen(id)}自动用上：${aidFxT(id)}，一件管 ${aidCnt(id)}，用完自动续。${g.sv&&S.bt>g.t?`只对 ${LVCAP[g.t]} 级及以下的练法有用。`:''}`};
+/* 不耗丹的小图标：丹丸外一圈回转的箭头 */
+const SVI='<svg class="bfi" viewBox="0 0 24 24" role="img" aria-label="不耗丹的几率"><circle cx="12" cy="12" r="4.6" fill="#f28aa0"/><circle cx="10.4" cy="10.4" r="1.3" fill="#fff0f3"/><path d="M20.5 10.500A8.800 8.800 0 0 0 5 6.600M3.500 13.500A8.800 8.800 0 0 0 19 17.400" fill="none" stroke="#8fe0b0" stroke-width="2.200" stroke-linecap="round"/><path d="M4.400 2.600v4.600H9M19.600 21.400v-4.600H15" fill="none" stroke="#8fe0b0" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/* 三种斩妖加成的小图标：法术、伤害、武技；其余用五项数值的图标 */
+const AIDIC={sp:()=>asi('mp'),hp:()=>asi('dmg'),wu:()=>asi('zy')};
+const aidFxH=id=>{const g=ITEMS[id].aid;return g.sv?`${SVI}不耗${aidDan(g.k)} ${pct(g.sv)}`:g.k==='xp'?`${bfi('x')}经验 +${pct(Object.values(g.b)[0])}`:AIDIC[g.k]()+fxText(g.b)};
 const aidItems=k=>Object.keys(ITEMS).filter(i=>ITEMS[i].aid&&ITEMS[i].aid.k===k);
 /* 这一格本境界有没有东西可放 */
 const aidSee=k=>aidItems(k).some(i=>rOk('i:'+i));
@@ -65,7 +68,7 @@ function aidRow(ks,sk){const l=ks.filter(aidSee),bf=bufKs(sk);if(!l.length&&!bf.
  return `<div class="aidr">${l.map(k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id],n=I?S.bank[S.aid[k]]||0:0,on=!!aidOn(k),out=I&&!c&&!has(id);
   return `<button class="aidb${I?on?' on':out?' out':'':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}"><span class="aidi">${I?icon(I.ic,I.c):icon(k==='shen'?'hundeng':k==='ti'||k==='hp'||k==='wu'?'post':'fu','#6f7f78')}</span><span class="aidt"><small>${I?I.n:AIDK[k].n}${I&&S.aid[k]?` ×${fmt(n)}`:''}</small><b>${I?aidFxH(id):'＋ 放一样'}${c?`<span class="aidn">${cntH('aid:'+k)}</span>`:''}</b><i class="aidp"><u id="aidp-${k}" style="width:${c?Math.min(100,c.left/ITEMS[c.id].aid.uses*100).toFixed(1):0}%"></u></i></span></button>`}).join('')}${bf.map(bufChip).join('')}</div>`}
 /* 选用弹窗里的一张卡 */
-const aidCardO=id=>{const I=ITEMS[id];return {n:I.n,ic:icon(I.ic,I.c),c:'#ffffff12',st:[aidFxH(id),`${CNTI}管 ${aidCnt(id)}`],right:`×${fmt(S.bank[id]||0)}`,d:ITEMS[id].aid.cut&&S.bt>ITEMS[id].aid.t?`只对 ${LVCAP[ITEMS[id].aid.t]} 级及以下的练法有用`:''}};
+const aidCardO=id=>{const I=ITEMS[id];return {n:I.n,ic:icon(I.ic,I.c),c:'#ffffff12',st:[aidFxH(id),`${CNTI}管 ${aidCnt(id)}`],right:`×${fmt(S.bank[id]||0)}`,d:ITEMS[id].aid.sv&&S.bt>ITEMS[id].aid.t?`只对 ${LVCAP[ITEMS[id].aid.t]} 级及以下的练法有用`:''}};
 const aidOpts=k=>aidItems(k).filter(i=>has(i)||S.aid[k]===i).sort((a,b)=>ITEMS[b].aid.t-ITEMS[a].aid.t).map(i=>[i,aidCardO(i)]);
 /* 没得放时说去哪做 */
 const aidHint=k=>{const l=aidItems(k).filter(i=>rOk('i:'+i)),s=[...new Set(l.map(i=>ACT.fu.some(a=>a.out&&a.out[i])?'fu':'forge'))];return `<p class="tool">${l.map(i=>ITEMS[i].n).join('、')}都能放，${s.map(x=>`<a href="#" data-go="${x}">在「${SK[x].n}」做</a>`).join('，')}。</p>`};
