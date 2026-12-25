@@ -467,10 +467,10 @@ body.stcol #stage .qyi{top:3px}
 /* v0.156 最大一击条 */
 .mxb{display:flex;align-items:center;gap:4px;margin-top:3px}.mxb.ok{color:#7fd8a8}.mxb.no{color:#ff8a7a}.mxb svg{flex:none}.mxt{position:relative;flex:1;min-width:44px;max-width:90px;height:5px;border-radius:3px;background:#0006}.mxt u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:currentColor}.mxt s{position:absolute;left:62.5%;top:-2px;bottom:-2px;width:2px;background:#e8e2d0}
 
-/* v0.156.1 法宝卡操作格：宽时一行排开，中等两行三列，窄时落到名字下面；格子等宽等高 */
+/* v0.156.1 法宝卡操作格：装备/卸下单独一行，其余在下面；宽时一行排开，窄时三格加两格（没有祭炼时两格加两格）并落到名字下面 */
 .glist{container-type:inline-size}
-.gacts{display:grid;grid-template-columns:repeat(3,104px);grid-auto-rows:44px;gap:5px}
-.gacts.n5>:nth-child(4){grid-column:span 2}
+.gacts{display:grid;grid-template-columns:repeat(6,50px);grid-template-rows:32px;grid-auto-rows:44px;gap:5px}
+.gacts>*{grid-column:span 2}.gacts>:first-child{grid-column:1/-1;height:32px}.gacts>:nth-child(n+5),.gacts.n5>:nth-child(n+2){grid-column:span 3}
 .gab,.gacts .sel{box-sizing:border-box;width:100%;min-width:0;max-width:none;height:44px;min-height:0;padding:2px 4px;border:1px solid var(--line);border-radius:9px;background:var(--pan2);color:var(--ink);line-height:1.25;font-size:13px}
 .gab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;white-space:nowrap}
 .gab b,.gacts .sel b{font-size:13px;font-weight:500}
@@ -481,7 +481,7 @@ body.stcol #stage .qyi{top:3px}
 .gab:disabled{opacity:.45;cursor:default}.gab.off{background:none;border-style:dashed;opacity:.45;cursor:default}
 button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 .gmkc{position:relative;min-width:0}.gacts .sel{position:relative;justify-content:center}.gacts .sel>span{display:flex;flex-direction:column;align-items:center;gap:1px}.gacts .sel>svg{position:absolute;right:7px;top:8px;width:10px;height:10px}
-@container (min-width:900px){.gacts{grid-template-columns:repeat(6,96px)}.gacts.n5{grid-template-columns:repeat(5,96px)}.gacts.n5>:nth-child(4){grid-column:auto}}
-@container (max-width:660px){.gi{grid-template-columns:36px minmax(0,1fr)}.gacts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container (min-width:760px){.gacts{grid-template-columns:repeat(5,92px)}.gacts.n5{grid-template-columns:repeat(4,92px)}.gacts>:nth-child(n+2),.gacts.n5>:nth-child(n+2){grid-column:auto}}
+@container (max-width:660px){.gi{grid-template-columns:36px minmax(0,1fr)}.gacts{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}}
 .gacts .sel .sigi{width:12px;height:12px;margin:0;flex:none}
 .gab[data-jx]{padding:2px}.gab[data-jx] small{gap:2px;font-size:11px}.gab[data-jx] small svg{width:13px;height:13px}
