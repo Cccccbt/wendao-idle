@@ -2,7 +2,7 @@
    一个统一的效率函数：动作 + 执行者（本体或某个帮手），按「现在的状态」和实际结算同一套公式算。
    只摆数字，不做对比、不标「最优」。放在：动作卡片悬停、卡片正面一行、场景画状态框、右栏帮手悬停、
    技艺页头等级条悬停、储物袋物品悬停；队列预计时间也改用它。 */
-const effT=t=>{if(!isFinite(t)||t<0)return '—';if(t<60)return Math.ceil(t)+' 秒';if(t<3600)return Math.ceil(t/60)+' 分';const h=Math.floor(t/3600),m=Math.round((t-h*3600)/60);return m>=60?`${h+1} 时`:m?`${h} 时 ${m} 分`:`${h} 时`};
+const effT=t=>{if(!isFinite(t)||t<0)return '—';if(t<60)return Math.ceil(t)+' 秒';if(t<3600){const m=Math.ceil(t/60);return m<60?m+' 分':'1 时'}const h=Math.floor(t/3600),m=Math.round((t-h*3600)/60);return m>=60?`${h+1} 时`:m?`${h} 时 ${m} 分`:`${h} 时`};
 const effN=n2;
 const EFFU={cult:'修为'};
 /* 重修旧路（轮回天赋）的经验加成：和 gainXp 里一致 */
@@ -36,7 +36,7 @@ function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.
 const effR=(k,v,ic)=>`<span>${ic||''}${k}</span><b>${v}</b>`;
 /* 效率表每行前的小图标：次数用所属技艺的图标，经验和熟练度几行用 viz.js 的 bfi，物品用物品图标 */
 const EFI={hr:k=>icon(SK[k].ic,SK[k].c),ok:()=>icon('ding','#f2b632'),gem:()=>icon('gem','#7fe0c0'),bag:()=>icon('bag','#c9a26a'),up:()=>icon('star','#f2b632'),it:i=>icon(ITEMS[i].ic,ITEMS[i].c),sw:()=>icon('sword','#e0584a'),pill:()=>icon('pill','#f28aa0')};
-function effTable(E,full){if(!E)return '';const k=E.a.sk,H=EFI.hr(k),r=[effR('每小时',`${effN(E.nH)} 次`,H)];
+function effTable(E,full){if(!E)return '';if(!E.w&&!E.atCap)lvFill(E);const k=E.a.sk,H=EFI.hr(k),r=[effR('每小时',`${effN(E.nH)} 次`,H)];
  if(E.xpE>0)r.push(effR(`每次${E.unit}`,effN(E.xpE),bfi('x')),effR(`每小时${E.unit}`,effN(E.xpH)+(E.succ<1?'<small>（已计成功率）</small>':''),bfi('x')));
  if(!E.a.tool&&!E.a.pup&&!E.a.stg){r.push(effR('每次熟练度',effN(E.mE)+(E.mO?`<small>（含多出经验折的 ${effN(E.mO)}）</small>`:''),bfi('m')),effR('每小时熟练度',effN(E.mH),bfi('m')));if(E.ml<MLMAX)r.push(effR(`熟练度到 ${E.ml+1} 级`,`${effT(Math.ceil(E.mNext/E.mE)*E.d)} · ${fmt(Math.ceil(E.mNext/E.mE))} 次`,bfi('m')))}
  if(E.succ<1)r.push(effR('成功率',pct(E.succ),EFI.ok()));
@@ -59,7 +59,7 @@ function effRunTick(){const a=S.act&&S.act.sk!=='combat'&&ALLACT[S.act.id];if(!a
 function effHud(){const a=S.act&&S.act.sk!=='combat'&&ALLACT[S.act.id];if(!a)return '';effRunTick();const E=effA(a),open=!!S.meta.effOpen;
  let h=`<button class="effh" data-effh="1" aria-expanded="${open}">${open?'▾':'▸'} ${EFI.hr(a.sk)}每小时 ${effN(E.nH)} 次 · ${E.unit} ${effN(E.xpH)}</button>`;
  if(open){const R=EFFRUN,g=S.goal&&S.goal.id===a.id?goalProg(S.goal,true):null;
-  h+=`<div class="effx">${effTable(E)}<div class="eff">${effR('已连续',`${effT(S.time-R.t0)} · ${fmt((S.st.acts[a.id]||0)-R.m0)} 次`,EFI.hr(a.sk))}${g&&isFinite(g[2])?effR('距目标',effT(g[2]),EFI.up()):''}</div></div>`}
+  h+=`<div class="effx">${effTable(E).replace('<div class="eff">','<div class="eff">'+lvRow(a))}<div class="eff">${effR('已连续',`${effT(S.time-R.t0)} · ${fmt((S.st.acts[a.id]||0)-R.m0)} 次`,EFI.hr(a.sk))}${g&&isFinite(g[2])?effR('距目标',effT(g[2]),EFI.up()):''}</div></div>`}
  return h}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-effh]');if(!b)return;e.stopPropagation();S.meta.effOpen=!S.meta.effOpen;const x=document.getElementById('sbpe');if(x){x.innerHTML=effHud();x.dataset.h='';effFit(x,0)}});
 /* 展开的效率表：框往上长到场景画顶边，放不下再内部滚动；高度取整行，不出现半截行 */
@@ -81,5 +81,5 @@ function effItemTip(id){const r=effItemRate(id);if(!r)return '';const have=S.ban
 /* ---------- 技艺页头的等级条悬停 ---------- */
 TIPS.lvl=k=>{const cur=S.act&&ALLACT[S.act.id]&&ALLACT[S.act.id].sk===k?ALLACT[S.act.id]:null,id=cur?cur.id:EFFLAST[k],a=id&&ALLACT[id];
  let h=tpH(`${SK[k].n} ${L(k)} 级`,k==='cult'?'':`本境上限 ${lvCap(k)}`);if(!a)return h+tpP(`还没在这里做过事，做起来后这里会算到下一级要多久`,'hint');
- const E=effA(a);h+=tpP(`${cur?'按正在做的':'按上一次在本页做的'}「${actName(a)}」估算`,'hint');
+ const E=effA(a);if(!E.atCap)lvFill(E);h+=tpP(`${cur?'按正在做的':'按上一次在本页做的'}「${actName(a)}」估算`,'hint');
  if(E.atCap)return h+`<div class="eff e2">${effR('等级','已到本境上限',EFI.up())}</div>`+tpP(`多出来的经验会转成正在做的动作的熟练度`,'dim');return h+`<div class="eff e2">${effR('到下一级',`${effT(E.toNx.t)} · ${fmt(E.toNx.n)} 次`,EFI.up())}${effR(k==='cult'?'到大圆满':'到本境上限',`${effT(E.toCap.t)} · ${fmt(E.toCap.n)} 次`,EFI.up())}</div>`};

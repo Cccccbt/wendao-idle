@@ -1894,8 +1894,8 @@ S.fuA=P.fuA;S.fuD=P.fuD;S.food=P.food;
 S.beasts.forEach(b=>{if(b.role==='fight'&&!P.beasts.includes(b.u))b.role='idle'});P.beasts.forEach(u=>{const b=S.beasts.find(x=>x.u===u);if(b&&b.role!=='fight'&&S.beasts.filter(x=>x.role==='fight').length<fightBeastCap())b.role='fight'});
 S.pups.forEach(p=>{if(p.kind==='war')p.fight=P.pups.includes(p.u)});recalc();log(`已切换到「${P.n}」`,'good');force=true}
 /* ================= 挂机目标与队列 ================= */
-const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='fq'?'战斗队列':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?`练到 ${g.v} 级`:g.type==='kill'?(g.f&&MONM[g.id]&&MONM[g.id].boss?`斩 ${g.v} 次`:`斩 ${g.v} 只`):g.type==='have'?`凑够 ${g.v} 个${ITEMS[g.item]?ITEMS[g.item].n:''}`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
-function goalMet(g){if(!g||g.type==='none')return false;if(g.type==='have')return (S.bank[g.item]||0)>=g.v;if(g.f){if(!MONM[g.id])return true;return g.type==='kill'&&(S.kills[g.id]||0)-(g.k0||0)>=g.v}const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
+const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='fq'?'战斗队列':g.type==='n'?`做 ${g.v} 次`:g.type==='lv'?(g.full?'练到圆满':`练到 ${g.v} 级`):g.type==='kill'?(g.f&&MONM[g.id]&&MONM[g.id].boss?`斩 ${g.v} 次`:`斩 ${g.v} 只`):g.type==='have'?`凑够 ${g.v} 个${ITEMS[g.item]?ITEMS[g.item].n:''}`:`${ITEMS[g.item]?ITEMS[g.item].n:''}剩 ${g.v} 个`;
+function goalMet(g){if(!g||g.type==='none')return false;if(g.type==='have')return (S.bank[g.item]||0)>=g.v;if(g.f){if(!MONM[g.id])return true;return g.type==='kill'&&(S.kills[g.id]||0)-(g.k0||0)>=g.v}const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return g.full?atCap(a.sk)||L(a.sk)>g.v:L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
 /* 目标追踪：最多 3 个方子，显示缺料与来源，可一键排产；做成一次后自动结束追踪 */
 function trackOn(id){S.track=S.track||[];const i=S.track.indexOf(id);if(i>=0)S.track.splice(i,1);else{if(S.track.length>=3)S.track.shift();S.track.push(id)}force=true}
 function trackInfo(a){const ins=Object.entries(a.in||{}).map(([id,n])=>({id,need:n,have:Math.min(S.bank[id]||0,n)})),gin=(a.gin||[]).map(b=>({b,ok:!!rwFree(b)}));
@@ -1934,11 +1934,11 @@ function goalProg(g,cur){if(g&&g.f){const m=MONM[g.id];if(!m)return [0,'',0];con
  if(g.type==='kill'){const dn=cur?Math.max(0,(S.kills[g.id]||0)-(g.k0||0)):0,mp=m.boss&&MAPS[mapOfMon(g.id)];if(mp&&cur&&!bossOk(mp)){const bc=bossC(mp);return [dn/g.v,`引首领 ${bc} / ${BOSSN} · 斩首领 ${dn} / ${g.v}`,(BOSSN-bc)*6+(g.v-dn)*(40+BOSSN*6)]}return [dn/g.v,`${m.boss?'斩首领 ':''}${dn} / ${g.v} ${m.boss?'次':'只'}`,(g.v-dn)*sec]}
  if(g.type==='have'){const have=S.bank[g.item]||0,dr=(m.drops||[]).find(x=>x[0]===g.item),per=dr?dr[1]*dr[2]*(1+(B.drop||0))*(1+killD(dr[0])):0;return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,per>0?Math.max(0,g.v-have)/per*sec:Infinity]}
  return [null,'不限',Infinity]}
-const a=ALLACT[g.id];if(!a)return [0,'',0];const E=typeof effA==='function'?effA(a):null,d=E?E.d:dur(a),xpa=Math.max(1,E?E.xpE:xpGain(a));
+const a=ALLACT[g.id];if(!a)return [0,'',0];const E=typeof effA==='function'?effA(a):null,d=E?E.d:dur(a);
 if(!g||g.type==='none')return [null,'不限次数',Infinity];
 if(g.type==='have'){const have=S.bank[g.item]||0,q=E?(E.out[g.item]||0):((a.out&&a.out[g.item])||0);return [Math.min(1,have/g.v),`${ITEMS[g.item]?ITEMS[g.item].n:''} ${fmt(have)} / ${g.v}`,q>0?Math.max(0,g.v-have)/q*d:Infinity]}
 if(g.type==='n'){const dn=cur?(g.done||0):0;return [dn/g.v,`${dn} / ${g.v} 次`,(g.v-dn)*d]}
-if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=xpT(a.sk)[cap-1]||0,xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${cap} 级`,Math.max(0,tx-xp)/xpa*d]}
+if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=g.full?lvFull(a.sk):xpT(a.sk)[cap-1]||0,P=lvPlan(a,g.full?'max':cap),xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${g.full?lvEnd(a.sk):cap+' 级'} · 还要 ${fmt(P.n)} 次`,P.t]}
 if(g.type==='item'){const have=S.bank[g.item]||0,per=(a.in&&a.in[g.item])||1,b0=cur&&g.b0?g.b0:have;const p=b0<=g.v?1:(b0-have)/(b0-g.v);return [Math.max(0,Math.min(1,p)),`${ITEMS[g.item]?ITEMS[g.item].n:''} 剩 ${fmt(have)} → ${g.v}`,Math.max(0,have-g.v)/per*d]}
 return [0,'',0]}
 function nextInQueue(){qFill();while(S.queue.length){const q=S.queue.shift();if(q.id===FQID){if(fqLink()){qFill();return true}qFill();continue}if(startGoal(q.id,q.g,q.f)){log(`队列：开始「${goalName(S.goal)}」（${goalTxt(q.g)}）`,'');qFill();return true}const nm=goalName(q);if(nm)log(`队列：跳过「${nm}」，${q.f?fightWhy(q.id)||'现在打不了':canDo(ALLACT[q.id])||'现在做不了'}`,'warn');qFill()}
