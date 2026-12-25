@@ -60,7 +60,7 @@ TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')+(SPLM[id]&&SPLM[id].dmg?`<div class="tts srh"><span>单次伤害</span><b>约 ${fmt(splDmg(SPLM[id]))}</b></div>`+stHtml(SX.mv(id)).replace(/^<div class="tth">.*?<\/div>/,''):'')};
 
 /* 页头动作时间徽章：先写缩短多少，再列速度的来源 */
-TIPS.bft=k=>{const r=SX.spd(k).real;return tpH(`${bfi('t')}${SK[k].n}动作时间`,r===1?'无加成':(r>1?'-'+pct(1-1/r):'+'+pct(1/r-1)))+tpP('用时 = 原本用时 ÷（1 + 速度）','dim')+stHtml('spd:'+k)};
+TIPS.bft=k=>{const r=SX.spd(k).real;return tpH(`${bfi('t')}${SK[k].n}动作时间`,r===1?'无加成':(r>1?'-'+pct(1-1/r):'+'+pct(1/r-1)))+tpP('用时 = 原本用时 ÷（1 + 速度）','dim')+TIPS.st('spd:'+k)};
 /* 页头熟练度徽章：列出这一门各动作的熟练度等级，高的在前 */
 TIPS.bfm=k=>{const L0=(ACT[k]||[]).filter(a=>mGain(a)&&mlv(a.id)).map(a=>[actName(a),mlv(a.id)]).sort((a,b)=>b[1]-a[1]);
  return tpH(`${bfi('m')}${SK[k].n}熟练度`,`共 ${fmt(L0.reduce((s,x)=>s+x[1],0))} 级`)+(L0.length?L0.slice(0,8).map(x=>tpR(x[0],x[1]+' 级')).join('')+(L0.length>8?tpP(`另有 ${L0.length-8} 个动作`,'dim'):''):tpP('还没练过','dim'))+tpP(`每个动作各练各的：熟练度越高，这个动作用时越短${k==='alch'?'，也越不容易炸炉':''}。`,'hint')};
