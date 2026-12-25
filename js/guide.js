@@ -16,7 +16,7 @@ const SG=[
 {k:'farm',n:'灵田',nav:'farm',pg:['farm'],open:()=>S.bt>=1,snap:()=>[S.st.harvest||0],st:[
  ['farm','种下一颗灵种','寻灵草时偶尔得灵种。在「灵田」选一块地种下，等它长大。',b=>[S.farm.some(p=>p.seed)||(S.st.harvest||0)>b[0]?1:0,1],'颗'],
  ['farm','等它成熟','成熟自动收获，闭关也照收；库里还有同种灵种就再耗 1 颗补种。',b=>[(S.st.harvest||0)-b[0],1],'次']]},
-{k:'fu',n:'制符',nav:'fu',pg:['fu'],open:()=>S.bt>=1,snap:()=>[fuMade()],st:[
+{k:'fu',n:'制符',nav:'fu',pg:['fu'],open:()=>S.bt>=1||!gOn(),snap:()=>[fuMade()],st:[
  ['fu',`画一张${gI('fu_huo')}`,`${gLv('u2')}用 ${gIn('u2')} 画${gI('fu_huo')}。护身的${gI('fu_jin')}要 ${ALLACT.u4.lv} 级，用 ${gIn('u4')}。`,b=>[fuMade()-b[0],1],'张'],
  ['combat','带上它','在斩妖页「招式配置 → 丹符」把它放进攻击符栏，战斗中自动打出。',()=>[(S.fuA&&has(S.fuA))||(S.fuD&&has(S.fuD))?1:0,1],'张','fu']]},
 {k:'yushou',n:'御兽',nav:'yushou',pg:['yushou'],open:()=>S.bt>=1,snap:()=>[0],st:[

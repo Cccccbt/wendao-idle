@@ -27,6 +27,7 @@ function itemUse(id){const I=ITEMS[id];if(!I)return '';const k=useKind(id),tr=us
  if(CROPS[id]){const o=CROPS[id].out;return `灵种，种在「灵田」，长成收${ITEMS[o].n}。`}
  if(I.heal)return `疗伤丹药，斩妖时气血低了自动服用，回复气血 ${fmt(I.heal)}。${useEnd(d)}`+useMake(id);
  if(I.fk)return `${I.fk==='atk'?'攻击符':'护身符'}，放进「招式配置」的丹符栏，斩妖时自动用出，${I.fk==='atk'?'伤害':'护盾'} ${fmt(I.pw)}${I.fk==='atk'?'':'，每下挡一半伤害'}。${useEnd(d)}`+tr+useMake(id);
+ if(I.aid)return `${useKind(id)==='符箓'?'符箓':'练功器具'}，${d?useEnd(d):''}${aidUse(id)}`+tr+useMake(id);
  if(I.zl&&I.zb)return `${d?useEnd(d):`${I.zl==='war'?'战斗阵':'生活阵'}：${fxText(I.zb)}。`}在「布阵」页布下生效。`;
  /* 修行用品：d 里有意思的留下（可直接服用的药效、器具长什么样），只说「修炼时服用」的不重复 */
  if(tr)return (d&&(I.use||!/时用|消耗|服用|点燃|用品|也用|温养/.test(d))?useEnd(d):`${k}，`)+tr+(d?'':useMake(id));

@@ -97,7 +97,8 @@ function maiBuild(){
   if(I.heal)maiE(me,mFx('heal:'+id,{sys:'combat',lab:()=>`战斗中回复气血 ${I.heal}`}));
   if(I.fk)maiE(me,mFx('fu:'+id,{sys:'combat',lab:()=>`${I.fk==='atk'?'符伤':'护盾'} ${I.pw}`}));
   if(I.zb)maiE(me,mFx('zb:'+id,{sys:'zhen',lab:()=>`布阵：${fxText(I.zb)}`}));
-  if(I.use)maiE(me,mFx('use:'+id,{sys:'bank',lab:()=>String(I.d||'直接使用').split(/[；。]/)[0]}));
+  if(I.aid)maiE(me,mFx('aid:'+id,{sys:I.aid.sk[0],lab:()=>`${aidFxT(id)}，管 ${aidMin(id)}`}));
+  else if(I.use)maiE(me,mFx('use:'+id,{sys:'bank',lab:()=>String(I.d||'直接使用').split(/[；。]/)[0]}));
   if(BTPILL.includes(id))maiE(me,mFx('bt:'+id,{sys:'cult',lab:()=>'渡劫雷伤 -15%'}));
   if(I.zbao)maiE(me,mFx('zbao:'+id,{sys:I.zbao.isk,lab:()=>`留在储物袋：${fxText(I.zb||I.zbao.b||{})||'加持'+SK[I.zbao.isk].n}`}))}
  for(const b in GEAR){const g=mG(b);maiE(g,mFx('eq:'+b,{sys:'gear',lab:()=>{try{return '穿戴：'+gStatTxt({b,q:0,af:[]})}catch(e){return '穿戴'}}}))}

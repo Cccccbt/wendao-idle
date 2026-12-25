@@ -182,6 +182,7 @@ div.card.lk .cta{color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.gdhl{animation:none}}
 em.cls.c3{display:inline;margin-bottom:0}
 /* v0.108.1 自动退怪标记 */
+em.fbk svg{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
 em.fbk{font-style:normal;font-size:11px;padding:0 6px;margin-left:6px;border-radius:6px;background:#e2483a26;color:#ff8a7a;white-space:nowrap;cursor:help}
 @media(max-width:640px){.evcard{padding:8px 10px;margin-bottom:8px}.evcard p{margin:2px 0 6px;font-size:13px;line-height:1.45}}
 /* v0.109.0 品阶外显：印记、顶条颜色、角色灵光、渡劫结果 */
@@ -343,7 +344,7 @@ body #stage .sbat .sbj{position:absolute;right:0;bottom:calc(100% + 4px)}}
 #tip.touch{max-width:min(420px,calc(100vw - 16px));overflow:hidden}#tip.c1 .mm2,#tip.c1 .tts:has(+.mm2),#tip.c1 .mm2~*,#tip.c2 .eff,#tip.c2 .tts:has(+.eff){display:none}
 .qmv button{padding:0}.qmv .ichev{width:12px;height:12px}
 /* v0.123.1 斩妖「你」栏：自动使用的丹药和符 */
-.aus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.aug{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}.aug>i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--mut);line-height:1}
+.aus{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.aug{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}.aug>i{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--mut);line-height:1}.aus>.aug:nth-child(3){grid-column:1/-1;grid-template-columns:repeat(3,1fr)}
 .auc{position:relative;display:grid;justify-items:center;gap:1px;min-width:0;padding:6px 2px 5px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);font:inherit;cursor:pointer}.auc:hover{border-color:var(--jade)}.auc .ic{width:26px;height:26px}.auc b{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis}.auc small{font-size:11px;color:var(--mut);line-height:1.2}
 .auc.emp{border-style:dashed;background:none;color:var(--mut)}.auc.out .ic{filter:grayscale(1);opacity:.5}.auc.out b{color:#ff8a7a}
 /* v0.125.0 物品图鉴 */
