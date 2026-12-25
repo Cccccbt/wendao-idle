@@ -11,7 +11,7 @@ const LFS=['lf1','lf2','lf3','lf4','lf5'];
 const fuMade=()=>Object.values(ALLACT).reduce((a,x)=>x.sk==='fu'&&x.out&&Object.keys(x.out).some(o=>ITEMS[o]&&ITEMS[o].fk)?a+(S.st.acts[x.id]||0):a,0);
 /* k 系统；nav 左栏哪一行亮光点；pg 打开哪些页时开始（cond 则条件一到就开始）；open 是否已开放；snap 起点计数；st 步骤 [页, 标题, 说明(≤40 字), f(b)→[已做,要做], 单位] */
 const SG=[
-{k:'shen',n:'神识',nav:'shen',pg:['shen'],open:()=>S.bt>=1,snap:()=>[S.st.acts.shen||0],st:[
+{k:'shen',n:'神识',nav:'shen',pg:['shen'],open:()=>S.bt>=1||!gOn(),snap:()=>[S.st.acts.shen||0],st:[
  ['shen','观想一次','在「神识」页观想一次。神识越高，炼丹越容易一炉出双份，也关系心魔劫的道心。',b=>[(S.st.acts.shen||0)-b[0],1],'次']]},
 {k:'farm',n:'灵田',nav:'farm',pg:['farm'],open:()=>S.bt>=1,snap:()=>[S.st.harvest||0],st:[
  ['farm','种下一颗灵种','寻灵草时偶尔得灵种。在「灵田」选一块地种下，等它长大。',b=>[S.farm.some(p=>p.seed)||(S.st.harvest||0)>b[0]?1:0,1],'颗'],

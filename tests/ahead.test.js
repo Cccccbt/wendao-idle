@@ -20,7 +20,7 @@ const run=bt=>p.evaluate(bt=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cle
  MAPS.forEach(m=>{put(m.n,m.req);(m.zs||[]).forEach(z=>put(z.n,m.req))});SPL.forEach(x=>{if(!x.gone)put(x.n,rSpl(x.id))});GF.forEach(g=>put('《'+g.n+'》',rGf(g)));
  for(const k in STG)STG[k].forEach(g=>put(g.n,Math.max(rSeg(g.lv),GATE[k]||0)));LAWS.forEach(l=>put(l.n,GATE.dao));JIE.forEach((J,i)=>J.names.forEach(n=>put(n,i)));TRIB.forEach((t,i)=>put(t.n,i));
  for(const k in SK)put(SK[k].n,Math.max(GATE[k]||0,SK[k].req||0));for(const k in TOOLN)TOOLN[k].forEach((n,i)=>{const a=Object.values(ALLACT).find(a=>a.tool&&a.tool.sk===k&&a.tool.t===i);if(a)put(n,rOf('a:'+a.id))});
- RANKS.forEach((r,i)=>put(r.n,Math.max(GATE.sect,r.bt||(i===5?2:0))));put('混沌灵根',4);put('先天道体',4);put('灵根圆满',2);put('根骨圆满',2);put('易筋',2);put('秘境',2);put('道果',2);put('大道',2);put('洞府',1);put('宗门',1);put('轮回',4);put('转世',4);put('元婴分身',3);put('化身',4);put('战傀',3);put('傀儡',3);put('战阵',2);put('阵盘',2);put('灵兽',1);put('神识',1);put('自立门户',2);put('诸宗传承',2);put('圆满劫',4);
+ RANKS.forEach((r,i)=>put(r.n,Math.max(GATE.sect,r.bt||(i===5?2:0))));put('混沌灵根',4);put('先天道体',4);put('灵根圆满',2);put('根骨圆满',2);put('易筋',2);put('秘境',2);put('道果',2);put('大道',2);put('洞府',1);put('宗门',1);put('轮回',4);put('转世',4);put('元婴分身',3);put('化身',4);put('战傀',3);put('傀儡',3);put('战阵',2);put('阵盘',2);put('灵兽',1);put('自立门户',2);put('诸宗传承',2);put('圆满劫',4);
  /* 境界名：当前境界加上正要渡的那一劫（下一境界），再往上不许出现 */
  /* 重名：淬骨既是筑基起的根骨培养，也是后面的炼体关隘；长老、执事多是别人的称呼（传功长老、药圃长老），不算职位剧透 */T['淬骨']=1;delete T['长老'];delete T['执事'];
  REALMS.forEach((r,i)=>T[r.n]=Math.max(0,i-1));T['灵界']=9;T['飞升']=9;

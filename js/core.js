@@ -1619,7 +1619,7 @@ function mkBase(){const t=mkTier(),t0=S.bt,H=['ningl','chiyan','xuanbing','lingz
 const l=[];for(let i=0;i<=t;i++)l.push(H[i],W[i],O[i]);if(t>=1)l.push(I[0]);if(t>=2)l.push(I[1]);
 /* v0.99 破境丹用料常驻：筑基丹的百年灵芝（炼气期）、金元丹的月华草（筑基期）、凝婴丹的朱果（金丹期）、化神丹的玄冥芝（元婴期） */l.push('bainian');if(t>=1)l.push('yuehua');if(t>=2)l.push('zhuguo','lingjing');if(t>=3)l.push('xuanmingzhi');
 l.push('huichun','juqi','fuzhi');if(t>=1)l.push('s_ningl','s_linggu','s_jingxinlan','s_youtan','s_yulumi','qingxin','lingmo','zhusha','huiyuan');if(t>=2)l.push('s_ningxiang','s_chidao');if(t>=3)l.push('dahuan','s_chenhunlan','s_yusuimi');if(t>=4)l.push('s_wangyoulan','s_xianlingdao');
-/* 灵种、清心丹筑基起才卖（灵田、神识那时才开），本境界还参悟不了的玉简不摆 */SHOP.forEach(x=>{if(t0||!/^s_|^qingxin$/.test(x[0]))l.push(x[0])});return [...new Set(l)].filter(id=>ITEMS[id]&&ITEMS[id].v>0&&!(/^mj_/.test(id)&&SPLM[id.slice(3)]&&rSeg(SPLM[id.slice(3)].need||1)>t0))}
+/* 灵种筑基起才卖（灵田那时才开），本境界还参悟不了的玉简不摆 */SHOP.forEach(x=>{if(t0||!/^s_/.test(x[0]))l.push(x[0])});return [...new Set(l)].filter(id=>ITEMS[id]&&ITEMS[id].v>0&&!(/^mj_/.test(id)&&SPLM[id.slice(3)]&&rSeg(SPLM[id.slice(3)].need||1)>t0))}
 /* bv：突破丹的买价另按它算，卖价下调时买价不跟着便宜 */
 const mkPrice=(id,m=2.5)=>Math.max(1,Math.ceil((ITEMS[id].bv||ITEMS[id].v)*m*mkMul(id)*(1-mkDisc())));
 /* 限量货：突破丹、阵盘、灵晶等，每 6 小时补货 */

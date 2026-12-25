@@ -13,7 +13,7 @@ const prep=(a,c)=>Object.entries(a.in||{}).reduce((t,[i,n])=>t+(c[i]==null?1e9:c
 const mins=(k,s)=>{const R=Math.max(s,GATE[k]||0),c=C[R],l=ACT[k].filter(a=>(a.req||0)<=R&&!a.stg&&!a.pu&&!a.cc&&!a.tool&&!a.lf&&!a.zbao&&!a.dong&&!a.zc&&(!a.gear||!GEAR[a.gear].arch)&&prep(a,c)<1e8);let t=0;
  for(let L=s?LVCAP[s-1]:1;L<LVCAP[s];L++)t+=(XPT[L]-XPT[L-1])/Math.max(...l.filter(a=>a.lv<=L).map(a=>(a.xps?a.xps[s]:a.xp)/(a.t+prep(a,c))));return t/60};
 let n=0;const ck=(ok,t)=>{if(!ok){n++;console.log('✗ '+t)}else if(process.argv.includes('-v'))console.log('✓ '+t)};
-for(const k of ['alch','forge','ti','fa','fu']){const m=mins(k,0);ck(m>=40&&m<=60,`${SK[k].n} 1～20 级连备料 ${m.toFixed(0)} 分钟，应在 40～60`)}
-for(const k of ['shen','zhen','yushou','kui']){const m=mins(k,0);ck(m>=25&&m<=45,`${SK[k].n} 补 1～20 级 ${m.toFixed(0)} 分钟，应在 25～45`)}
+for(const k of ['alch','forge','ti','fa','fu','shen']){const m=mins(k,0);ck(m>=40&&m<=60,`${SK[k].n} 1～20 级连备料 ${m.toFixed(0)} 分钟，应在 40～60`)}
+for(const k of ['zhen','yushou','kui']){const m=mins(k,0);ck(m>=25&&m<=45,`${SK[k].n} 补 1～20 级 ${m.toFixed(0)} 分钟，应在 25～45`)}
 for(let s=1;s<5;s++){const b=(mins('alch',s)+mins('forge',s))/2;for(const k of ['ti','fa','shen','fu','zhen','kui','yushou']){const m=mins(k,s);ck(m>b*.6&&m<b*1.5,`${SK[k].n} 第 ${s+1} 段 ${(m/60).toFixed(1)} 小时，炼丹炼器平均 ${(b/60).toFixed(1)}`)}}
 if(n){console.log(`${n} 处不合`);process.exit(1)}console.log('全部通过');
