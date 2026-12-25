@@ -2,11 +2,11 @@
    出处：C 2026-12-24 选的方案甲（炼气期每门 1～20 级连备料 40～60 分钟，并统筹全部技艺）。它有意取代规格 31 里「1～20 级用时和重排前一样」 */
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const ctx={console,Math,Date,JSON,localStorage:{getItem(){},setItem(){}},document:{},navigator:{}};ctx.window=ctx;vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/data.js'),'utf8')+';this.X={ACT,MAPS,MON,CROPS,XPT,GATE,GEAR,LVCAP,SK,KTIME,KTYD}',ctx);
-const {ACT,MAPS,MON,CROPS,XPT,GATE,GEAR,LVCAP,SK,KTIME,KTYD}=ctx.X;
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../js/data.js'),'utf8')+';this.X={ACT,MAPS,MON,CROPS,XPT,GATE,GEAR,LVCAP,SK,KTIME}',ctx);
+const {ACT,MAPS,MON,CROPS,XPT,GATE,GEAR,LVCAP,SK,KTIME}=ctx.X;
 /* 每种材料折成秒：斩妖按 KTIME（一只 6～10 秒），灵田按生长时间除以 60，其余现采现做 */
 const costs=R=>{const c={},set=(i,t)=>{if(!(c[i]<=t)){c[i]=t;return 1}};
- MAPS.forEach(m=>m.req<=R&&m.mons.forEach(id=>MON.find(x=>x.id===id).drops.forEach(d=>set(d[0],(KTIME[id]||6)*(KTIME[id]>6&&/^yd\d$/.test(d[0])?KTYD:1)/(d[1]*(d[2]||1))))));
+ MAPS.forEach(m=>m.req<=R&&m.mons.forEach(id=>MON.find(x=>x.id===id).drops.forEach(d=>set(d[0],(KTIME[id]||6)/(d[1]*(d[2]||1))))));
  if(R>=(GATE.farm||0))Object.values(CROPS).forEach(x=>x.lv<=LVCAP[R]&&set(x.out,x.t/60));
  for(let ch=1;ch;){ch=0;for(const k in ACT)if((GATE[k]||0)<=R)for(const a of ACT[k]){if(a.lv>LVCAP[R]||!a.out||a.pu||a.cc||(a.req||0)>R)continue;const t=a.t+prep(a,c);if(t<1e8)for(const o in a.out)if(set(o,t/a.out[o]))ch=1}}return c};
 const prep=(a,c)=>Object.entries(a.in||{}).reduce((t,[i,n])=>t+(c[i]==null?1e9:c[i]*n),0),C=LVCAP.map((_,R)=>costs(R));

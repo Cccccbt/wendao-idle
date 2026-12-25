@@ -1430,9 +1430,10 @@ const YCAI=[['yaopi','yaoxue','yaogu',null],['yaopi2','yaoxue2','yaogu2','yaohun
 const YCHUN=new Set(['skel','youhun','gujiang','huoling','rongyankui','yanmo','bingpo','yinhun','bingjia','youquanling','tianmo','yingmo','mojiang','mengyan','tianmozun','yw_hun']);
 const ycOf=(id,s)=>YCHUN.has(id)?[YCAI[s][3]]:YCAI[s].slice(0,3);
 MAPS.forEach((mp,s)=>[...mp.mons,mp.boss].forEach(id=>{const b=id===mp.boss;MONM[id].drops.push(...ycOf(id,s).map(i=>[i,b?1:mp.zs[0].mons.includes(id)?.3:.5,b?3:1]))}));
-/* 备料耗时的折算：一只算几秒（tests/reach.test.js、pace.test.js）。原来一律 6 秒；v0.159.0 第二处起打得慢、掉得多，按同样的倍数加。
-   妖丹另乘 KTYD：旧口径把难打的那只也算 6 秒、掉率 85%，一颗合 7 秒，配方快慢都按这个价定；实际每小时到手的妖丹没变，折价也不变 */
-const KTIME={};MAPS.forEach(mp=>mp.zs.forEach((z,i)=>z.mons.forEach(id=>KTIME[id]=i?6*5/3:6)));const KTYD=.7;
+/* 妖丹：每张图第二处起七成几率、一次两颗，每只合 1.4 颗。这些地方一只约 10 秒，合 7 秒一颗，和拉平以前一样快（v0.159.0） */
+MAPS.forEach(mp=>mp.zs.forEach((z,i)=>{if(i)z.mons.forEach(id=>{const d=MONM[id].drops.find(x=>/^yd\d$/.test(x[0]));d[1]=.7;d[2]=2})}));
+/* 备料耗时的折算：一只算几秒（tests/reach.test.js、pace.test.js）：第一处 6 秒，第二处起 10 秒 */
+const KTIME={};MAPS.forEach(mp=>mp.zs.forEach((z,i)=>z.mons.forEach(id=>KTIME[id]=i?10:6)));
 
 /* ---- 秘境 ---- */
 const AFX={huomai:{n:'火脉之地',d:'火系 +30%，水系 -20%'},luan:{n:'灵气紊乱',d:'法术冷却 +50%'},hantan:{n:'寒潭',d:'冰封几率 +10%'},leiyu:{n:'雷域',d:'雷击伤害 ×1.50'}};
