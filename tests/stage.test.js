@@ -16,6 +16,6 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  const win=(bt,id)=>{let w=0;for(let i=0;i<10;i++){grow(bt);stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[bt]:3};S.food=FOOD[bt];S.bank={[FOOD[bt]]:20};S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id};resetC();const k=S.st.kills;for(let t=0;t<200&&S.act&&S.st.kills===k;t+=.1){S.time+=.1;combat(.1);FX.length=0;if(C.heal>0)break/* 被打倒，养伤后再打不算赢 */}if(S.st.kills>k)w++}return w};
  return {tab:MAPS.slice(0,5).map((m,bt)=>{FULL=0;setup(bt,0);const a=[m.zs[1].mons[1],m.zs[2].mons[1],m.zs[3].mons[1],m.boss].map(i=>win(bt,i));setup(bt,1);FULL=1;return {n:m.n,a,b:win(bt,m.zs[3].mons[1]),c:win(bt,m.boss),mx:[(grow(bt),mxHit(MONM[m.zs[3].mons[1]])),mxHit(MONM[m.boss]),Math.round(hpLine())]}}),
   dg:DGS.flatMap(d=>d.list).filter(i=>MONM[i]&&!MONM[i].qy&&MAPS.some(m=>m.boss===i||m.mons.includes(i))).map(i=>[i,dgMon(i).hp,MONM[i].hp,!!DGM[i]])}});
-r.tab.forEach(x=>{ck(`${x.n}：刚破境不能一路打通（四处要依次过），首领打不过`,Math.min(...x.a.slice(0,3))<=3&&x.a[3]<=3,x);ck(`${x.n}：圆满认真养，第四处苦战打得赢`,x.b>=4,x)});console.log('     ',JSON.stringify(r.tab));
+r.tab.forEach(x=>{ck(`${x.n}：刚破境不能一路打通（四处要依次过），首领打不过`,Math.min(...x.a.slice(0,3))<=3&&x.a[3]<=3,x);ck(`${x.n}：圆满认真养，第四处打得赢`,x.b>=4,x)});console.log('     ',JSON.stringify(r.tab));
 ck('秘境里的妖兽和首领都单独一套数，不随野外变强',r.dg.every(x=>x[3]),r.dg.filter(x=>!x[3]));
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

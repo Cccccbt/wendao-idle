@@ -31,8 +31,8 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  await go('combat');const c0=await pg.evaluate(()=>({tabs:[...document.querySelectorAll('#view .ctabs button')].map(b=>b.textContent),gd:document.querySelectorAll('#view .gdt').length,ic:[...document.querySelectorAll('#view .gdt')].every(e=>e.firstElementChild.matches('svg,.el')),uniq:new Set([...document.querySelectorAll('#view .gdt>svg.asi')].map(e=>e.innerHTML)).size===document.querySelectorAll('#view .gdt>svg.asi').length,foe:!!document.querySelector('#view .foe .fsts'),det:document.querySelectorAll('#view .gd details').length,ov:document.documentElement.scrollWidth>innerWidth}));
  ck(nm+' 战况含根底与敌人',c0.tabs.join()==='战况,招式配置'&&c0.gd>=30&&c0.ic&&c0.uniq&&c0.foe&&!c0.det&&!c0.ov,c0);await shot('战况');if(mob&&SHOT){await pg.locator('.gd').scrollIntoViewIfNeeded();await pg.waitForTimeout(300);await shot('根底')}
 
- /* 地点是卡片，轻松的排最前；秘境卡同排各行对齐、按钮贴底 */
- ck(nm+' 每处轻松的排最前',await pg.evaluate(()=>MAPS.every(m=>m.zs?m.zs.every(z=>MONM[z.mons[0]].cls===1&&MONM[z.mons[1]].cls===2):MONM[m.mons[0]].cls===1&&m.mons.slice(1).every(i=>MONM[i].cls===2))));
+ /* 地点是卡片，弱的排前面；秘境卡同排各行对齐、按钮贴底 */
+ ck(nm+' 每处弱的排前面',await pg.evaluate(()=>MAPS.every(m=>m.zs.every(z=>MONM[z.mons[0]].hp<=MONM[z.mons[1]].hp&&MONM[z.mons[0]].atk<=MONM[z.mons[1]].atk))));
  await pg.locator('#view [data-mapk="1"]').click();await pg.waitForTimeout(250);ck(nm+' 点地点卡换妖兽',await pg.evaluate(()=>S.cmap===1&&document.querySelectorAll('#view .mpk.on').length===1&&!!document.querySelector('#view [data-fight="snake"]')));
  await go('dg');const al=await pg.evaluate(()=>{const R={};document.querySelectorAll('.dgk').forEach(c=>{const y=Math.round(c.getBoundingClientRect().top);(R[y]=R[y]||[]).push([...c.children].map(e=>Math.round(e.getBoundingClientRect().top-y)).join()+(c.scrollWidth>c.clientWidth?'溢出':''))});return Object.values(R).map(a=>[...new Set(a)])});ck(nm+' 秘境卡对齐',al.length&&al.every(a=>a.length===1&&!/溢出/.test(a[0])),al);
 

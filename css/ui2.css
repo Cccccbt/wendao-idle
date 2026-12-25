@@ -44,7 +44,6 @@ div.card.lk .cta{color:var(--mut)}
 .mbtn .spr,.mbtn>svg{width:40px;height:40px;flex:none;border-radius:8px;background:light-dark(#e6f0ec,#0b1719);overflow:hidden}
 .mbtn span b{display:block;font-size:14px;line-height:1.25}.mbtn span small{display:block;font-size:11.5px;color:var(--mut)}
 .mbtn em{font-style:normal;font-size:11px;margin-right:6px;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
-.mbtn em.mc2{color:#ffd76a;border-color:#7a6a2a}.mbtn em.mc3{color:#ff9a7a;border-color:#8a4a2a}.mbtn em.mc1{color:#8fe0b0;border-color:#2f6b4f}
 #view .ctabs{display:flex;gap:4px;position:static;margin:2px 0 10px;padding:0;border:0}
 #view .ctabs button{flex:0 0 auto;padding:7px 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:13.5px;cursor:pointer}
 #view .ctabs button.on{background:var(--sel);border-color:var(--jade);color:var(--ink)}
@@ -485,3 +484,8 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 @container (max-width:660px){.gi{grid-template-columns:36px minmax(0,1fr)}.gacts{grid-column:1/-1;grid-template-columns:repeat(6,minmax(0,1fr))}}
 .gacts .sel .sigi{width:12px;height:12px;margin:0;flex:none}
 .gab[data-jx]{padding:2px}.gab[data-jx] small{gap:2px;font-size:11px}.gab[data-jx] small svg{width:13px;height:13px}
+
+/* v0.158 首领王冠、最近实测小图标、地点四格刻度 */
+.crn{color:#ffb84a;display:inline-flex;vertical-align:-3px;margin-right:4px}.mbtn .crn svg{width:16px;height:16px}
+.mst2{display:flex;gap:8px;margin-top:3px;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}.mst2>span{display:inline-flex;align-items:center;gap:3px}.mst2 .msi{width:13px;height:13px;margin:0}
+.znp{position:absolute;right:8px;bottom:9px;display:flex;gap:3px;padding:3px}.znp u{width:9px;height:6px;border-radius:2px;background:#fff3;box-shadow:0 0 0 1px #0006}.znp u.on{background:#ffd76a}

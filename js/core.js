@@ -656,7 +656,7 @@ const bypF=b=>.1+.9*clamp(((b.lv-1)/49+ylqLv(b.sp)/5)/2,0,1);
 const bypRate=b=>BYP[b.sp]?BYP[b.sp][1]*bypF(b)*(1+(B.byp||0)):0;
 function bypTick(dt){S.beasts.forEach(b=>{const r=bypRate(b);if(r>0)b.byp=Math.min(r*BYPCAP,(b.byp||0)+r*dt/3600);else b.byp=0})}
 function bypTake(u){let n=0;S.beasts.forEach(b=>{if(u!=null&&b.u!==u)return;const q=Math.floor(b.byp||0);if(q<1||!BYP[b.sp])return;if(add(BYP[b.sp][0],q)){b.byp-=q;n++;if(gains){}}});if(n)force=true;return n}
-/* ---------- 二类妖兽对症 ---------- */
+/* ---------- 妖兽对症 ---------- */
 const WARM=['z_mi','z_liangyi','z_hunyuan'],WARS=['z_sha','z_wanjian','z_dutian','z_zhuxian'];
 function dzOn(code){
 if(code==='fuD')return !!(S.fuD&&has(S.fuD));
@@ -743,7 +743,7 @@ while(p.job&&p.prog>=d&&guard++<50){p.prog-=d;const fee=['avatar','yy','dz'].inc
  if(p.kind==='yy'){if(p.rot){yyRot(p);break}if(yyCap(a.sk)){p.job=null;p.prog=0;log(`分身所修${SK[a.sk].n}已与本体齐平，转为待命`,'warn');break}}}})}
 
 /* ---------- 身外化身历练（规格 19）：不打实时战斗，按本体最近实测战绩半速折算 ----------
-   斩妖：本体斩满 20 只且有实测（S.mrec）的一二类妖兽；每只用时 = 本体实测 ÷ 0.5，只给灵石和掉落。
+   斩妖：本体斩满 20 只且有实测（S.mrec）的普通妖兽；每只用时 = 本体实测 ÷ 0.5，只给灵石和掉落。
    秘境：本体首破后又完整通关过（S.dgc.rec）；每趟耗一张令符，用时 = 本体最近通关 ÷ 0.5。
    收益上限：全部化身合计每小时（灵石 + 掉落价值）≤ 本体斩妖实测每小时收入（S.avb）。 */
 const AVSPD=.5,AVMIN=20,AVAGG=600;
@@ -779,7 +779,7 @@ function avPay(p,gold,items,what){const b=avbS(),A=S.avAgg=S.avAgg||{t0:S.time,g
 /* 化身所得占本体上限的比例（最近一小时，衰减口径）；有未发的部分算作已到顶 */
 function avUse(){const b=avbS(),r=avRate();if(!r||!(b.pt>0))return 0;return (b.wv||0)>1?1:Math.min(1,(b.pv||0)/b.pt/r)}
 function avFlush(){const A=S.avAgg;if(!A)return;if(A.k||A.d){const it=Object.entries(A.it).slice(0,6).map(([id,n])=>`${ITEMS[id].n}×${fmt(n)}`).join('、');log(`化身历练（近 ${Math.round((S.time-A.t0)/60)} 分钟）：${A.k?`斩妖 ${A.k} 只`:''}${A.k&&A.d?'、':''}${A.d?`秘境 ${A.d} 趟`:''}，得灵石 ${fmt(A.g)}${it?'、'+it:''}${A.w>0?`；超出本体收益上限未发约 ${fmt(Math.round(A.w))}`:''}`)}S.avAgg={t0:S.time,g:0,it:{},k:0,d:0,w:0}}
-function avAlt(m,p){const mp=MAPS[mapOfMon(m.id)];if(!mp)return null;return [...mp.mons].reverse().map(id=>MONM[id]).find(x=>x&&x.cls===1&&!avMonWhy(x,p))||null}
+function avAlt(m,p){const mp=MAPS[mapOfMon(m.id)];if(!mp)return null;return [...mp.mons].reverse().map(id=>MONM[id]).find(x=>x&&!mrec(x.id)?.ph&&!avMonWhy(x,p))||null}
 function avKill(m,p){const g=rnd(m.gold[0],m.gold[1]),it=[];(m.drops||[]).forEach(([id,pp,q])=>{if(Math.random()<pp*(1+(B.drop||0)))it.push([id,q])});avPay(p,g,it,'k')}
 function avChest(d,r,p){const g=rnd(d.gold[0],d.gold[1])+Math.floor((r.mg||0)/2),it=[];d.loot.forEach(([id,pp,q])=>{if(Math.random()<pp*(1+(B.drop||0)*.5))it.push([id,q])});avPay(p,g,it,'d')}
 function avTick(p,dt){const v=p.av;if(!v)return;let guard=0;
@@ -787,7 +787,7 @@ function avTick(p,dt){const v=p.av;if(!v)return;let guard=0;
   if(S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===m.id)return;/* 本体正在打同一只：化身暂停 */
   v.p+=dt;const T=r.s/AVSPD;
   while(v.p>=T&&guard++<50){v.p-=T;
-   if(m.cls===2){v.pf=(v.pf||0)+r.ph*r.s/3600;const k=Math.floor(v.pf),f=S.food;
+   if(r.ph>0){v.pf=(v.pf||0)+r.ph*r.s/3600;const k=Math.floor(v.pf),f=S.food;
     if(k>0){if(!f||(S.bank[f]||0)-potC().hk<k){const alt=avAlt(m,p);log(`回复丹不够了，身外化身${alt?`改打同图的${alt.n}`:'从'+m.n+'处回来，转为待命'}`,'warn');if(alt)p.av={t:'m',id:alt.id,p:0,pf:0,n:0};else p.av=null;force=true;return}
      add(f,-k);v.pf-=k}}
    avKill(m,p);v.n++}
@@ -819,8 +819,8 @@ const zKey=(mp,zi)=>{const l=mp.zs[zi-1].mons;return l[l.length-1]};
 const zOpen=(mi,zi)=>{const mp=MAPS[mi];if(!mp||!mp.zs||!zi)return true;return ((S.zo||{})[mi]||0)>=zi||(S.kills[zKey(mp,zi)]||0)>0};
 const mOpen=id=>{const i=mapOfMon(id);return i<0||zOpen(i,zOfMon(id))};
 const mLockTxt=id=>{const mp=MAPS[mapOfMon(id)];return `打赢${MONM[zKey(mp,zOfMon(id))].n}后打开${mp.zs[zOfMon(id)].n}`};
-/* 等首领时刷哪只：分处的地图取已开放地方里最靠后的轻松妖兽 */
-const loopMon=mp=>{if(!mp.zs)return mp.mons[mp.mons.length-1];const l=mp.mons.filter(id=>MONM[id].cls===1&&mOpen(id));return l[l.length-1]||mp.mons[0]};
+/* 等首领时刷哪只：已开放的里头，最大一击不到吃丹线一半的最靠后一只；都太凶就刷第一只 */
+const loopMon=mp=>{if(!mp.zs)return mp.mons[mp.mons.length-1];const l=mp.mons.filter(id=>mOpen(id)&&mxHit(MONM[id])<hpLine()*.5);return l[l.length-1]||mp.mons[0]};
 /* 现在正在这张图上刷的寻常妖兽；没在刷、在秘境里、在打首领或在别的图，都是 null */
 const farmMon=mp=>S.act&&S.act.sk==='combat'&&!S.dgRun&&mp.mons.includes(S.act.id)?S.act.id:null;
 /* 斩了首领回去刷哪只：打首领之前正在刷的那只（S.bossFrom），没有或已打不了就用默认的 loopMon */
@@ -1045,12 +1045,12 @@ if(C.downImm>0)C.downImm-=dt;if(C.thaw>0)C.thaw-=dt;
 if(!bossTick(m,dt))C.mt+=dt*monRate(m);if(m.mech==='summon'){C.sumT+=dt;if(C.sumT>=8){C.sumT=0;monHit(m,.5,'召唤')}}
 if(C.mt>=m.spd){C.mt-=m.spd;monHit(m,1)}}
 }
-/* v0.151 同境界都有战损：野外普通妖兽每下打出攻击的六成到十成；首领、妖王、秘境与宗门的对手四成到六成半 */
-const wildMon=m=>!m.boss&&MONT[m.id]!=null&&!S.dgRun,monRoll=m=>{if(wildBig(m))return m.atk*(Math.random()<HITR.hp?1:HITR.h[0]+(HITR.h[1]-HITR.h[0])*Math.random());const r=wildMon(m)?HITR.w:HITR.b;return rnd(r[0]*m.atk,r[1]*m.atk)};
+/* 野外妖兽和首领按 HITR.h、HITR.hp 掷；秘境、妖王、宗门的对手打出攻击的四成到六成半 */
+const wildMon=m=>!m.boss&&MONT[m.id]!=null&&!S.dgRun,monRoll=m=>{if(wildBig(m))return m.atk*(Math.random()<HITR.hp?1:HITR.h[0]+(HITR.h[1]-HITR.h[0])*Math.random());return rnd(HITR.b[0]*m.atk,HITR.b[1]*m.atk)};
 /* v0.156 门槛看「最大一击」（C 2026-12-24：敌人最大攻击低于吃丹线，丹够就能过，属性越高越快）。
-   野外的苦战妖兽和首领：m.atk 就是最大一击，蓄力大招必是最大一击；吃丹会一口气吃回线上（eat），所以最大一击低于吃丹线就不会死。
+   野外的妖兽和首领：m.atk 就是最大一击，蓄力大招必是最大一击；吃丹会一口气吃回线上（eat），所以最大一击低于吃丹线就不会死。
    mxHit 是对你的最大一击（算上防御、减伤、法衣差阶、研究、对症），hpLine 是吃丹线 */
-const wildBig=m=>!S.dgRun&&!m.war&&!m.jz&&!m.qy&&MONT[m.id]!=null&&(m.cls===2||m.id===MAPS[MONT[m.id]].boss);
+const wildBig=m=>!S.dgRun&&!m.war&&!m.jz&&!m.qy&&MONT[m.id]!=null;
 const hpLine=()=>maxHp()*potC().hp/100;
 const mxHit=m=>{const M=BOSSM[m.id],d=Math.round(m.atk*defR(monBt(m))*gearPen(m).inn*(1-redT())*(1-resB(m).red)*(1-dzCut(m))*(1-guiCut())*((m.kw||{}).thunder?1.3:1));return m.boss&&!(M&&M.enrage)?Math.min(d,Math.round(maxHp()*.6)):d};
 /* 防御按比例减伤：防御越高减得越多，但减不到零。基准跟着妖兽所在的境界走，不在图上的对手按自己的境界 */
@@ -1189,16 +1189,17 @@ function ccInvGo(won){const I=S.ccInv,t=S.meta.town;if(!I||!t)return;const v=I.v
  force=true}
 /* 在线时亲自迎战：对手是来犯宗的传功长老；胜则击退，败或离阵就交给防守值结算 */
 function ccDefFight(){const I=S.ccInv;if(!I||S.ccDef)return;if(selfMarch()){log('宗主亲征在外，回不来','warn');return}stop();const mid=`cc_${I.v}_z`;S.ccDef={v:I.v};S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id:mid};S.dgRun=null;resetC();S.hp=maxHp();S.mp=maxMp();log(`你亲自迎战${SECTM[I.v].n}来犯之敌！`,'warn');force=true}
-/* 同一处（不分处的地图则是同图）的一类（轻松）妖兽；本身就是一类或找不到则返回 null */
-function easyMon(m){if(m.cls!==2)return null;const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp)return null;const z=mp.zs&&mp.zs.find(z=>z.mons.includes(m.id));return (z||mp).mons.map(id=>MONM[id]).find(x=>x.cls===1)||null}
-/* 打二类妖兽时设置了自动服的回复丹却已用尽：退回本图一类（丹补上不自动切回） */
-function pillOutRetreat(m){if(m.cls!==2||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const out=potC().out||'easy';if(out==='hard')return false;
+/* 打不过时退到哪：上一处的第一只；第一处就退到上一张图里已打开的最后一处；青岚山脚退到山魈。没处退返回 null */
+function backMob(m){const mi=mapOfMon(m.id);if(m.boss||mi<0)return null;const zi=zOfMon(m.id);if(zi)return MONM[MAPS[mi].zs[zi-1].mons[0]];
+ if(mi){const zs=MAPS[mi-1].zs;let k=zs.length-1;while(k&&!zOpen(mi-1,k))k--;return MONM[zs[k].mons[0]]}const f=MAPS[0].mons[0];return m.id===f?null:MONM[f]}
+/* 设置了自动服的疗伤丹已用尽，气血掉到吃丹线下或刚败过一场：退回上一处（丹补上不自动切回）。已经退下来的不再因缺丹接着退，打不过才再退 */
+function pillOutRetreat(m){if(!wildMon(m)||S.hp>=hpLine()&&!C.fl||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const out=potC().out||'easy';if(out==='hard'||out==='easy'&&fbkNow())return false;
  if(out==='stop'){log(`${ITEMS[S.food].n}用尽，从${m.n}处停手静候`,'warn');if(S.fq.on){halt();return true}stop();S.fbk=null;if(S.goal&&S.goal.f)S.goal=null;if(!S.goal&&S.queue.length)nextInQueue();return true}
- const pm=easyMon(m);if(!pm)return false;S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'丹',it:S.food,t:S.time};if(!gains)log(`${ITEMS[S.food].n}用尽，退回去打${pm.n}`,'warn');return true}
-/* 野外普通妖兽战败：疗伤 20 秒后继续；同一目标连败 3 次，退回本图的一类妖兽（连败计数在 C 上，不进存档） */
+ const pm=backMob(m);if(!pm)return false;S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'丹',it:S.food,t:S.time};if(!gains)log(`${ITEMS[S.food].n}用尽，退回去打${pm.n}`,'warn');return true}
+/* 野外普通妖兽战败：疗伤 20 秒后继续；同一目标连败 3 次，退回上一处（连败计数在 C 上，不进存档） */
 function defeatWild(m){if(m.boss||m.war||m.jz||m.qy||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id)return false;
 if(C.flId!==m.id){C.flId=m.id;C.fl=0}C.fl++;C.mon=null;C.fresh=1;C.heal=20;litNote('def');S.hp=1;S.mp=Math.min(S.mp,maxMp());dirty=true;force=true;
-if(C.fl>=3){const pm=easyMon(m);C.fl=0;if(pm){S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'败',t:S.time};if(!gains)log(`连败三次，退回去打${pm.n}`,'warn')}else{C.heal=0;S.hp=maxHp();if(!gains)log(`连败三次，${m.n}已是这里最轻松的妖兽，只好停手`,'warn');halt();return true}}else if(!gains)log(`你被${m.n}重创，疗伤 20 秒后再战`,'warn');return true}
+if(C.fl>=3){const pm=backMob(m);C.fl=0;if(pm){S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'败',t:S.time};if(!gains)log(`连败三次，退回去打${pm.n}`,'warn')}else{C.heal=0;S.hp=maxHp();if(!gains)log(`连败三次，再没有更弱的可打，只好停手`,'warn');halt();return true}}else if(!gains)log(`你被${m.n}重创，疗伤 20 秒后再战`,'warn');return true}
 /* 疗伤丹服用规则：阈值、保留颗数 */
 const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null||p.hp>40)p.hp=40;/* v0.156 吃丹线最高四成 */if(p.hk==null)p.hk=0;return p};
 /* 实测滚动统计：最近 20 只的耗时与耗丹，只在内存里，不进存档 */
@@ -1209,10 +1210,10 @@ const mstat=id=>{const a=MSTAT[id];if(!a||!a.length)return null;const t=a.reduce
 function eat(){const f=S.food;if(!f)return;const ln=hpLine(),h=ITEMS[f].heal*(1+(B.pillEff||0));let n=0;while(n<60&&(S.bank[f]||0)>potC().hk&&(n===0||S.hp<ln)){add(f,-1);PILLN++;ywPill();S.st.pill=1;S.hp=Math.min(maxHp(),S.hp+h);n++}if(n&&!gains)FX.push({k:'heal'})}
 function bossRec(m,win){if(!m||!(m.boss||m.yw)||m.war||m.jz||m.qy||m.cc||m.ccb||S.dgRun)return;const R=S.meta.bossRec=S.meta.bossRec||{},r=R[m.id]=R[m.id]||{},t=Math.round(C.ft||0);r.last={w:win?1:0,t,h:Math.max(0,Math.round((win?S.hp/maxHp():C.mhp/m.hp)*100))};if(win&&(!r.best||t<r.best))r.best=t}
 /* v0.124 斗法感悟：筑基起，斩妖直接长修为和神识（规格 28，取代旧版的转化收益）。
-   一只普通妖兽 = 本境界修为跨度 × KXP，首领十倍；低一个境界的妖兽减半，再低再减半；神识拿六成 */
+   一只普通妖兽 = 本境界修为跨度 × KXP（第二处起打得慢，×1.8），首领十倍；低一个境界的妖兽减半，再低再减半；神识拿六成 */
 const realmSpan=()=>Math.max(1,(REALMS[S.bt].cap>=99?XPD[98]:XPD[REALMS[S.bt].cap]-1)-(S.bt?XPD[REALMS[S.bt-1].cap]:0));/* 按原始曲线算，乘 cultDiv 就是现在的修为 */
 const KXP=.000125,MONT={};MAPS.forEach((x,i)=>x.mons.concat(x.boss||[]).forEach(id=>{MONT[id]=x.req}));
-const killXpN=m=>S.bt<1||MONT[m.id]==null?0:cultDiv()*realmSpan()*KXP*(m.boss?10:1)*.5**Math.max(0,S.bt-MONT[m.id]);
+const killXpN=m=>S.bt<1||MONT[m.id]==null?0:cultDiv()*realmSpan()*KXP*(m.boss?10:zOfMon(m.id)?1.8:1)*.5**Math.max(0,S.bt-MONT[m.id]);
 /* 显示用：斩一只得多少修为（含当前修为加成）；修为圆满后不再长 */
 const killXpS=m=>S.xp.cult>=cultCap()?0:killXpN(m)*xpMul('cult');
 /* 显示用：斩一只得多少神识经验 */

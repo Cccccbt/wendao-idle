@@ -80,7 +80,7 @@ function maiBuild(){
   const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
   const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});
   const tw=mSys('town',{sys:'sect',n:'宗门建造',ic:['flag','#2f8f7a']});DONGMAT.forEach(([a])=>maiE(mI(a),tw,0));
-  const dz=mSys('dz',{sys:'combat',n:'对症二类妖兽',ic:['cross','#e2786a']});for(const id in ITEMS){const I=ITEMS[id];if(I.fk==='def')maiE('i:'+id,dz,0)}
+  const dz=mSys('dz',{sys:'combat',n:'对症妖兽',ic:['cross','#e2786a']});for(const id in ITEMS){const I=ITEMS[id];if(I.fk==='def')maiE('i:'+id,dz,0)}
   ZBAO.forEach(z=>{if(!ALLACT[z.id]&&!MAI.n['a:'+z.id]){const Z=mSys('zb:'+z.id,{sys:z.sk||'forge',n:z.n,ic:[z.ic,z.c]});for(const i in z.in||{})maiE(mI(i),Z,z.in[i])}})}
  /* 9b. 偶得：做某门技艺时偶有所得（丹方、图谱、剑谱、灵种） */
  {const luck=(sk,n)=>mSys('luck:'+sk,{sys:sk,n,ic:[SK[sk]?SK[sk].ic:'slip',SK[sk]?SK[sk].c:'#c890ff']});

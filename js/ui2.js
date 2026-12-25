@@ -64,12 +64,12 @@ TIPS.bft=k=>{const r=SX.spd(k).real;return tpH(`${bfi('t')}${SK[k].n}动作时�
 
 /* 对手按钮：类别、掉落、最近实测的几秒一只和每小时耗丹、对症（打过才显示） */
 TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
- let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':x.cls===2?' · 苦战':x.cls===1?' · 轻松':''}`);
+ let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':''}`);
  h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('间隔',n2(x.spd)+' 秒');
  if(MONT[x.id]!=null)h+=mxTip(x);
  const dc=dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
- if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${x.cls===2||t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
+ if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
  const dz=dzTag(x);if(dz)h+=dz;const pn=penTag(x);if(pn)h+=pn;
  const R=(S.meta.bossRec||{})[x.id];if(x.boss||x.yw){if(R&&R.last)h+=tpR('上次',`${R.last.w?'胜':'败'} · ${R.last.t} 秒 · ${R.last.w?'你剩':'它剩'}气血 ${R.last.h}%`)+(R.best?tpR('最好纪录',R.best+' 秒'):'');else h+=tpP('还没打过','')}
  h+=tpP(`已斩 ${fmt(S.kills[x.id]||0)}`);h+=tpP('五行相克：金克木、木克土、土克水、水克火、火克金。出手五行克制对方，伤害 +30%、法术更易命中；被对方克制则伤害 -20%。','hint');return h};
@@ -121,8 +121,10 @@ document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.c
 const mxOk=x=>mxHit(x)<hpLine();
 function mxBar(x){const ok=mxOk(x),r=Math.min(1,mxHit(x)/hpLine()/1.6);return `<span class="mxb ${ok?'ok':'no'}" role="img" aria-label="最大一击${ok?'低于':'高过'}吃丹线"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">${ok?'<path d="M6 1l4.5 1.6v3C10.5 8.5 8.5 10.3 6 11.2 3.5 10.3 1.5 8.5 1.5 5.6v-3z" fill="currentColor"/>':'<path d="M6 1l5.5 10H.5z" fill="currentColor"/>'}</svg><i class="mxt"><u style="width:${(r*100).toFixed(1)}%"></u><s></s></i></span>`}
 const mxTip=x=>tpR('最大一击',fmt(mxHit(x)))+tpR('你的吃丹线',`${fmt(hpLine())}（气血 ${potC().hp}%）`)+tpP(mxOk(x)?'最大一击低于吃丹线，疗伤丹够就能一直打。':'最大一击高过吃丹线，丹再多也可能被一下打死。提高气血、防御、减伤能过线。');
-function monBtn(x,lock,inC){const t=x.boss?'首领':x.cls===2?'苦战':x.cls===1?'轻松':'';
- return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${t?`<em class="mc${x.boss?3:x.cls}">${t}</em>`:''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small>${MONT[x.id]!=null?mxBar(x):''}</span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}</button>`}</div>`}
+/* 最近实测：时钟是几秒一只，丹瓶是每小时耗丹（打过几只才有） */
+const mSt=x=>{const t=!x.boss&&(mstat(x.id)||((r=>r&&{sec:r.s,ph:r.ph})(mrec(x.id))));return t?`<span class="mst2"><span${tipA('最近实测，平均几秒一只')} aria-label="约 ${n2(t.sec)} 秒一只">${msi('clock')}${n2(t.sec)}</span>${t.ph>0?`<span${tipA('最近实测，每小时服多少颗疗伤丹')} aria-label="每小时耗丹约 ${n2(t.ph)} 颗">${msi('pill')}${fmt(Math.round(t.ph))}</span>`:''}</span>`:''};
+function monBtn(x,lock,inC){
+ return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${x.boss?bossI():''}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small>${MONT[x.id]!=null?mxBar(x):''}${mSt(x)}</span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}</button>`}</div>`}
 /* 地图里的四处地方：一处一张小景，两只妖兽；没打开的蒙着，悬停说怎么打开 */
 const ZNART={
 焦土原:'<circle cx="74" cy="13" r="7" fill="#ffb03a"/><path d="M0 34l16-8 14 6 18-10 20 9 28-7v32H0z" fill="#6a3226"/><path d="M0 44q24-8 48-2t48-3v17H0z" fill="#3a1f1c"/><path d="M10 50l10-6 8 5 12-7 9 6 13-5 10 5 14-6" stroke="#ff7a2a" stroke-width="2.2" fill="none"/><path d="M22 34V20M22 26l-6-5M22 24l5-6M66 36V24M66 29l6-5" stroke="#2a1614" stroke-width="2.4"/>',
@@ -145,9 +147,11 @@ const ZNART={
 乱葬岗:'<path d="M0 44q24-12 48-4t48-2v18H0z" fill="#4a4438"/><path d="M14 44V26q6-8 12 0v18zM44 42V20q7-9 14 0v22zM74 44V30q5-7 10 0v14z" fill="#8a8a84"/><path d="M17 32h6M48 28h6M77 35h4" stroke="#3a3a36" stroke-width="2"/><path d="M34 16q4-6 8 0-1 7-4 9-3-2-4-9z" fill="#7ff0d0"/>',
 黑水潭:'<path d="M0 26q30-16 48-10t48-2v42H0z" fill="#26404a"/><ellipse cx="48" cy="42" rx="42" ry="12" fill="#0e2a38"/><path d="M18 40q12-5 24 0t26 0M30 47q10-4 20 0t18-1" stroke="#5aa8c0" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M14 30V10M20 32V16M80 30V8" stroke="#5a7a5a" stroke-width="2.4"/>',
 魔将陵:'<path d="M0 50h96v6H0z" fill="#241c2c"/><path d="M12 50V22l36-16 36 16v28z" fill="#4a3f56"/><path d="M8 24L48 4l40 20" stroke="#a88ab8" stroke-width="3" fill="none"/><path d="M38 50V34q10-10 20 0v16z" fill="#140e1a"/><circle cx="44" cy="40" r="1.8" fill="#ff5a4a"/><circle cx="52" cy="40" r="1.8" fill="#ff5a4a"/><path d="M22 50V30M30 50V28M66 50V28M74 50V30" stroke="#7a6a88" stroke-width="3"/>'};
+/* 四格刻度：亮几格就是适合这个境界的第几个小阶段 */
+const ZST=['初入','中期','后期','圆满'],znPip=(mp,i)=>{const r=REALMS[mp.req].n,t=i?r+ZST[i]:ZST[0]+r;return `<i class="znp" role="img" aria-label="适合${t}"${tipA('适合'+t)}>${ZST.map((_,k)=>`<u${k<=i?' class="on"':''}></u>`).join('')}</i>`};
 function znCard(mp,mi,z,i,inC,boss){const op=zOpen(mi,i),here=inC&&!S.dgRun&&(z.mons.includes(S.act.id)||boss&&S.act.id===mp.boss);
  const why=op?'':`打赢${MONM[zKey(mp,i)].n}后打开`;
- return `<div class="zn${here?' on':''}${op?'':' lk'}"${op?'':tipA(why)}><div class="znh"><svg viewBox="0 0 96 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="56" fill="#16262a"/>${ZNART[z.n]||''}</svg><b>${z.n}</b>${op?'':'<i class="znl"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/></svg></i>'}</div>${op?z.mons.map(id=>monBtn(MONM[id],false,inC)).join('')+(boss?`<div class="znb">${boss}</div>`:''):`<div class="znw">${z.mons.map(id=>sprite(MONM[id])).join('')}<small>${why}</small></div>`}</div>`}
+ return `<div class="zn${here?' on':''}${op?'':' lk'}"${op?'':tipA(why)}><div class="znh"><svg viewBox="0 0 96 56" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="96" height="56" fill="#16262a"/>${ZNART[z.n]||''}</svg><b>${z.n}</b>${znPip(mp,i)}${op?'':'<i class="znl"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/><rect x="3" y="7" width="10" height="7" rx="1.6" fill="currentColor"/></svg></i>'}</div>${op?z.mons.map(id=>monBtn(MONM[id],false,inC)).join('')+(boss?`<div class="znb">${boss}</div>`:''):`<div class="znw">${z.mons.map(id=>sprite(MONM[id])).join('')}<small>${why}</small></div>`}</div>`}
 /* 地点卡：和秘境卡同一套排法，点一下就选中，下面换成那里的妖兽 */
 function mapCard(x,i,on,run){const bn=Math.min(BOSSN,bossC(x)),ok=bossOk(x),kn=mapKills(x)+(S.kills[x.boss]||0);
  return `<button class="mpk ${on?'on':''}" data-mapk="${i}" aria-pressed="${!!on}"${tipA(x.d)}><span class="mph"><b>${x.n}</b>${run?'<em>斩妖中</em>':''}</span><small>${REALMS[x.req].n} · 已斩 ${fmt(kn)}</small><span class="waves">${[...(x.zs?x.zs.map(z=>z.mons[0]):x.mons),x.boss].map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</span><span class="mpb"><i>${ok?'首领已现身':`首领 ${bn} / ${BOSSN}`}</i><span class="bar"><i style="width:${ok?100:bn/BOSSN*100}%"></i></span></span></button>`}
@@ -194,7 +198,7 @@ ${MONM[x.id]?`<div class="hits">${hitRow('打中你',monCh(x),'foehit:'+x.id)}</
 <div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
 ${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
-<p class="tool">${monInfo(x)}</p>${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · ${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</p>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${x.cls===2||t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
+<p class="tool">${monInfo(x)}</p>${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · ${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</p>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
 function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
  const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${n2(n)} 只，灵石约 ${n2(g)}${killXpS(cm)?`，修为约 ${n2(killXpS(cm)*n)}`:''}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}
@@ -444,15 +448,15 @@ function avState(p){const v=p.av;if(!v)return null;
  const d=DGS.find(x=>x.id===v.id),r=dgRec(v.id);if(!d||!r)return null;const T=r.t/AVSPD;return {txt:`${d.n} 第 ${fmt(v.n+1)} 趟`,pr:v.p/T,T,ic:icon('cross','#c890ff'),sub:''}}
 function avSelect(p){const js=avJobs(p);const cur=p.av?p.av.t+':'+p.av.id:'';
  const mpOf=id=>{const mp=MAPS.find(x=>x.mons.includes(id));return mp?mp.n:''};
- const og=(t,lab,gic)=>{const l=js.filter(j=>j.t===t);return l.length?`<optgroup label="${lab}" data-ic="${gic}">${l.map(j=>{const m=t==='m'?MONM[j.id.slice(2)]:null,off=j.why&&cur!==j.id;return `<option value="${j.id}" data-ic="${m?'cross|'+(m.cls===2?'#ff8a5a':'#9fe0c8'):'portal|#c890ff'}" data-cat="${m?mpOf(m.id):''}" data-sub="${off?j.why:[j.sub,m&&m.cls===2?'耗疗伤丹，不影响不服丹':''].filter(Boolean).join(' · ')}" ${cur===j.id?'selected':''} ${off?'disabled':''}>${j.n}</option>`}).join('')}</optgroup>`:''};
+ const og=(t,lab,gic)=>{const l=js.filter(j=>j.t===t);return l.length?`<optgroup label="${lab}" data-ic="${gic}">${l.map(j=>{const m=t==='m'?MONM[j.id.slice(2)]:null,off=j.why&&cur!==j.id;return `<option value="${j.id}" data-ic="${m?'cross|'+((mrec(m.id)||{}).ph>0?'#ff8a5a':'#9fe0c8'):'portal|#c890ff'}" data-cat="${m?mpOf(m.id):''}" data-sub="${off?j.why:[j.sub,m&&(mrec(m.id)||{}).ph>0?'耗疗伤丹，不影响不服丹':''].filter(Boolean).join(' · ')}" ${cur===j.id?'selected':''} ${off?'disabled':''}>${j.n}</option>`}).join('')}</optgroup>`:''};
  const u=avUse(),uc=u>=.995?'avcap hot':'avcap';
  return `<select data-pjob="${p.u}" data-cls="rdsel" data-tabs="1" aria-label="身外化身历练"><option value="__keep" disabled data-cls="${uc}">化身所得以本体为限，当前已用 ${pct(u)}</option><option value="" data-ic="wheel|#8fb8a8" ${p.av?'':'selected'}>待命</option>${og('m','斩妖','cross|#f2b632')}${og('d','秘境','portal|#c890ff')}</select>`}
 function avCard(p,head){const st=avState(p);
  return `<div class="pupc ${st?'on':''}">${head}</div><div class="pst">${st?`<span class="pjob">${st.ic}<span>${st.txt}</span></span>${bar(clamp(st.pr,0,1)*100,'pj'+p.u)}`:'<span class="pidle">待命</span>'}</div></div>`}
-function avTip(p){let h=tpR('速度','本体最近实测的一半')+tpR('丹药','打「苦战」的妖兽会消耗你的疗伤丹；只算化身用，不影响「不服丹」挑战')+tpR('所得','灵石与普通掉落，不得经验和稀有之物（妖宝、玉简等），不计斩妖数');
+function avTip(p){let h=tpR('速度','本体最近实测的一半')+tpR('丹药','本体打它要吃丹的，化身也耗你的疗伤丹；只算化身用，不影响「不服丹」挑战')+tpR('所得','灵石与普通掉落，不得经验和稀有之物（妖宝、玉简等），不计斩妖数');
  const r=avRate();h+=tpR('收益上限',`全部化身合计每小时约 ${n2(r*3600)}（本体斩妖实测）`)+tpR('已用',`${pct(avUse())}`)+tpP('超出上限的部分不发；到顶后仍可再派。',avUse()>=.995?'bad':'hint');
  const st=avState(p);if(st)h+='<div class="tts">正在做</div>'+tpR(st.txt,p.av.t==='m'?`${st.T.toFixed(2)} 秒一只`:`${tFmt(st.T)}一趟`);
- if(p.av&&p.av.t==='m'&&MONM[p.av.id]&&MONM[p.av.id].cls===2)h+=tpP('二类妖兽按本体实测耗你配置的回复丹，丹不够就改打同图一类妖兽。','hint');
+ if(p.av&&p.av.t==='m'&&(mrec(p.av.id)||{}).ph>0)h+=tpP('按本体实测耗你配置的疗伤丹；丹不够就改打同图不耗丹的妖兽，没有就待命。','hint');
  if(p.av&&p.av.t==='d')h+=tpP('每趟耗一张令符；不含首破和隐藏宝藏，沿途小怪灵石按本体最近一次的一半。','hint');
  return h}
 /* 口粮：右栏帮手下面一行，图标、储量条、投料下拉（按投多少分三页） */

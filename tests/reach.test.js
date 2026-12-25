@@ -5,8 +5,8 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const ROOT=process.env.REACH_ROOT||path.join(__dirname,'..'),DONE=+(process.env.REACH_DONE||5);
 const ctx={console,localStorage:{getItem(){},setItem(){}},document:{},navigator:{}};ctx.window=ctx;vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,SHOP,QYC,REALMS,YCAI,KTIME:typeof KTIME=="undefined"?null:KTIME};',ctx);
-const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,YCAI,KTIME}=ctx.D,MON=ctx.D.MON;
+vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,SHOP,QYC,REALMS,YCAI,KTIME,KTYD};',ctx);
+const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,YCAI,KTIME,KTYD}=ctx.D,MON=ctx.D.MON;
 const TIER=[[1,5,10,15,20],[21,25,30,35,40],[41,45,50,55,60],[61,65,70,75,80],[81,85,90,95,99]];
 /* 五把古剑合铸、人王剑、五件至宝工具按规矩 14 不动，不参加材料与用处数的检查 */
 const KEEP=new Set('fw0 fw1 fw2 fw3 fw4 fw5 zb0 zb1 zb2 zb3 zb4'.split(' '));
@@ -70,7 +70,7 @@ QYC.forEach(q=>{const s=seg(q.lv);if(s<DONE)q.steps.forEach(st=>{for(const i in 
 
 /* 7. 快慢：摊入备料后的每秒经验，长链 10：进阶 7：初阶 6：基础 5：不耗 1.5，差不过一成 */
 function unit(s){const c={};const set=(i,t)=>{if(!(c[i]<=t)){c[i]=t;return true}return false};
- MAPS[s].mons.forEach(id=>{const m=MON.find(x=>x.id===id),t=(KTIME||{})[id]||6;[...(m.drops||[]),...(m.uq?[m.uq]:[])].forEach(d=>set(d[0],t/(d[1]*(d[2]||1))))});
+ MAPS[s].mons.forEach(id=>{const m=MON.find(x=>x.id===id),t=KTIME[id]||6;[...(m.drops||[]),...(m.uq?[m.uq]:[])].forEach(d=>set(d[0],t*(KTIME[id]>6&&/^yd\d$/.test(d[0])?KTYD:1)/(d[1]*(d[2]||1))))});
  Object.values(CROPS).forEach(x=>{if(seg(x.lv)===s)set(x.out,x.t/60)});
  for(let ch=true;ch;){ch=false;for(const x of ALL){const a=x.a;if(x.s!==s||!a.out||KEEP.has(a.id)||a.pu||a.cc)continue;let t=a.t,ok=true;for(const i in a.in||{}){if(c[i]==null){ok=false;break}t+=c[i]*a.in[i]}if(ok)for(const o in a.out)if(set(o,t/a.out[o]))ch=true}}return c}
 const speed=[];for(let s=0;s<DONE;s++){const c=unit(s);for(const k of PRAC){const R={};ACT[k].forEach(a=>{if(!a.role||a.role==='gate'||(a.role!=='free'&&seg(a.lv)!==s))return;let t=a.t;for(const i in a.in||{})t+=(c[i]==null?1e9:c[i])*a.in[i];R[a.role]=(typeof a.xps==='object'?a.xps[s]:a.xp)/t});
