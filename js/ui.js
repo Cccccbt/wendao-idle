@@ -23,21 +23,16 @@ function forgeMat(a){if(!FMLV){FMLV={};ACT.forge.forEach(x=>{const o=x.out&&Obje
 /* 同一材质里的先后：锭、兵器、护具、饰物、炼体器具、工具、磨石与其他、至宝，再按等级 */
 function forgeOrd(a){const o=a.out&&Object.keys(a.out)[0];if(FMLV&&FMLV[o])return 0;if(a.gear){const sl=GEAR[a.gear].slot;return sl==='weapon'?1:['neck','ring','off'].includes(sl)?3:2}if(a.zbao)return 7;if(a.tool)return 5;return consOf(o).some(x=>x.sk==='ti')||(ITEMS[o]||{}).aid?4:6}
 const forgeSort=l=>l.map(a=>[a,FMLV[forgeMat(a)]||0]).sort((x,y)=>x[1]-y[1]||forgeOrd(x[0])-forgeOrd(y[0])||x[0].lv-y[0].lv).map(x=>x[0]);
-function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao&&k!=='forge')return '至宝';if(a.stg)return '关隘';
-if(['cult','ti','fa','shen'].includes(k)){if(!ins.length)return '徒手';if(ins.some(i=>/^yy\d/.test(i)))return '妖元丹';if(ins.some(i=>/^yd\d/.test(i)))return '妖丹';const ic=(ITEMS[ins[0]]||{}).ic;if(ic==='incense')return '燃香';if(ic==='fu')return '用符';if(ACT.forge.some(x=>x.out&&x.out[ins[0]]))return '器具';if(ins.some(i=>ACT.alch.some(x=>x.out&&x.out[i])))return '服丹';return '天材地宝'}
+function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao&&k!=='forge')return '至宝';if(a.stg)return '关隘';if(k==='kui')return kuiCat(a);if(k==='yushou')return ysCat(a);
+if(['cult','ti','fa','shen'].includes(k)){if(!ins.length)return '徒手';if(ins.some(i=>/^yy\d/.test(i)))return '妖元丹';if(ins.some(i=>/^yd\d/.test(i)))return '妖丹';const ic=(ITEMS[ins[0]]||{}).ic;if(ic==='incense'||/香$/.test((ITEMS[ins[0]]||{}).n))return '燃香';if(ic==='fu')return '用符';if(ACT.forge.some(x=>x.out&&x.out[ins[0]]))return '器具';if(ins.some(i=>ACT.alch.some(x=>x.out&&x.out[i])))return '服丹';return '天材地宝'}
 if(['herb','wood','mine'].includes(k))return '';
 if(k==='alch')return danCat(o);
 if(k==='forge'){const m=forgeMat(a);return m?ITEMS[m].n.replace(/锭$/,''):'其他'}
-if(k==='fu'){if(!it)return '其他';if(it.fk==='atk')return '攻伐';if(it.fk==='def')return '护身';if(/^fu_y(s\d|ushou)$/.test(o))return '御兽';if(/^lf\d/.test(o))return '令符';if(it.aid)return '加成';if(consOf(o).some(x=>x.sk==='fa'))return '炼法';if(!it.use&&consOf(o).some(x=>x.sk==='fu'))return '材料';return '辅助'}
-if(k==='zhen'){if(!it||!it.zl)return consOf(o).some(x=>x.sk==='zhen')?'材料':'破阵护法';return it.zl==='war'?'杀阵':'生息阵'}
+if(k==='fu'){if(!it)return '至宝';if(it.fk==='atk')return '攻伐';if(it.fk==='def'||o==='fu_hufa')return '护身';if(/^fu_y(s\d|ushou)$/.test(o))return '御兽';if(/^lf\d/.test(o)||o==='fu_pojin')return '令符';if(it.aid)return '加成';if(consOf(o).some(x=>x.sk==='fa'))return '炼法';if(it.use)return '采集';return '纸墨'}
+if(k==='zhen')return zhenCat(a,it);
 return ''}
 let actF={};
-function actList(k,acts){if((k==='alch'||k==='forge')&&acts.length)return catActs(k,acts);/* 两排筛选在 cats.js */
-const cats=[];
-acts.forEach(a=>{const c=catOf(a);if(c&&!cats.includes(c))cats.push(c)});if(cats.length<2)return `<div class="grid">${acts.map(actCard).join('')}</div>`;
-const f=cats.includes(actF[k])?actF[k]:'all',cnt=c=>{const l=acts.filter(a=>catOf(a)===c);return `${l.filter(a=>L(a.sk)>=a.lv).length}/${l.length}`};
-let h=`<div class="catbar"><button class="zchip ${f==='all'?'on':''}" data-actf="${k}:all">全部</button>${cats.map(c=>`<button class="zchip ${f===c?'on':''}" data-actf="${k}:${c}">${c} <small>${cnt(c)}</small></button>`).join('')}</div>`;
-for(const c of cats){if(f!=='all'&&f!==c)continue;h+=`${f==='all'?`<h4 class="cath">${c}</h4>`:''}<div class="grid">${acts.filter(a=>catOf(a)===c).map(actCard).join('')}</div>`}return h}
+function actList(k,acts){return acts.length&&(k==='forge'||ACTC[k])?catActs(k,acts):`<div class="grid">${acts.map(actCard).join('')}</div>`}/* 筛选条在 cats.js */
 function actCard(a){
 if(a.pu&&!has(a.pu)){const P=ITEMS[a.pu];return `<div class="fig pulock"><h3>${icon('slip',P.c)} ${actName(a)} <span class="rwtag">未得器谱</span></h3><p class="tool">需要「${P.n}」。${P.d.split('来源：')[1]?'来源：'+P.d.split('来源：')[1]:''}</p><p class="tool">合铸：${a.gin.map(b=>GEAR[b].n).join('、')}</p></div>`}
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0];
@@ -222,7 +217,7 @@ const c=CROPS[p.seed],f=clamp(p.t/farmT(c),0,1);return `<div class="fig plt"><di
 const ysNeed=()=>REALMS.slice(0,S.bt+1).map((r,i)=>`${r.n}的妖兽用${'一二三四五'[i]}阶`).join('，');
 function vBeast(){
 return `${skillHead('yushou')}<div class="ctrl"><span>灵兽 ${S.beasts.length}/${beastCap()} · 出战 ${S.beasts.filter(b=>b.role==='fight').length}/${fightBeastCap()}${mtOpen()?` · 坐骑 ${S.beasts.filter(b=>b.role==='mount').length}/1`:''}</span><span class="tool">斩妖时开启「收服」并带御兽符，击败能收服的妖兽时有几率收服：${ysNeed()}。</span></div>
-<div class="grid">${ACT.yushou.filter(rAct).map(actCard).join('')}</div>
+${actList('yushou',ACT.yushou.filter(rAct))}
 <div class="ctrl"><button class="btn gold" data-bypall="1" ${S.beasts.some(b=>(b.byp||0)>=1)?'':'disabled'}>全部收取副产物</button><span class="tool">每种灵兽养着就按小时产出一种副产物，出战与否都产，离线也产，每只最多攒 24 小时。</span></div>
 <div class="shop bsg">${S.beasts.map(bstCard).join('')||'<p class="empty">还没有灵兽。</p>'}</div>`}
 /* 灵兽卡：每一行固定占位（名号、等级、攻血、副产物、特技、职责、喂养、进化），同排各卡行行对齐，不留空缺 */
@@ -655,14 +650,14 @@ const mk=mkSel(g),p=gMk(g);o.push(mk?`<div class="gmkc"${tipA(`${p?`现在：铭
 const v=Math.round((GEARV[g.b]||gT(g)*40)*(1+.3*g.q));o.push(gCell('<b>卖</b>',icon('coin')+gNum(v),`data-gsell="${g.u}" ${on?'disabled title="穿着的不能卖"':`title="卖得 ${fmt(v)} 灵石"`}`));
 o.push(gCell(`<b>${on?'卸下':'装备'}</b>`,'',`data-eqg="${g.u}"`,`${on?'':' on'}${g.u===hw?' gdhl':''}`));
 return `<div class="gacts n${o.length}">${o.join('')}</div>`}
-function vGear(){const f=S.gearF||'all';
-const list=S.gear.filter(g=>f==='all'||GEAR[g.b].slot===f).sort((a,b)=>SLOTS.indexOf(GEAR[a.b].slot)-SLOTS.indexOf(GEAR[b.b].slot)||gT(b)-gT(a)||b.q-a.q);
+function vGear(){const P=gearPick();
+const list=[...P.L].sort((a,b)=>SLOTS.indexOf(GEAR[a.b].slot)-SLOTS.indexOf(GEAR[b.b].slot)||gT(b)-gT(a)||b.q-a.q);
 return `<div class="sh"><span class="big">${icon('gear','#7fd0b8')}</span><div><h2>法宝囊 <span class="tool">${S.gear.length} 件</span></h2><ul class="tl"><li>点人形上的格子换装</li><li><b>升品</b>融一件同名法宝 + 磨石，必定升一品；没有同名法宝就多耗磨石</li><li><b>铭刻</b>每件法宝可铭一路，自带的也能改，同一路穿满三件、五件有共鸣</li></ul></div></div>
 <div class="ctrl gsellc"><span>新得法宝自动卖出：<select data-gsellq="1">${[[-1,'不卖'],[1,'凡品'],[2,'良品及以下']].map(([v,n])=>`<option value="${v}" ${(S.meta.gsell==null?-1:S.meta.gsell)===v?'selected':''}>${n}</option>`).join('')}</select><small>妖宝和穿着的永远不卖</small></span><span><button class="btn sm" data-gsellall="1">卖出闲置凡品</button><button class="btn sm" data-gsellall="2">卖出闲置良品及以下</button></span></div>
 ${loseCard()}<div class="cfg">${dollHtml()}</div>
-<div class="tabs gtabs">${[['all','全部'],...SLOTS.map(sl=>[sl,GSLOTN[sl]])].map(([k,n])=>`<button class="${f===k?'on':''}" data-gearf="${k}">${n}${k==='all'?'':` ${S.gear.filter(g=>GEAR[g.b].slot===k).length||''}`}</button>`).join('')}</div>
+${P.bar}
 ${(()=>{const hw=gHl('weapon')&&(list.find(g=>GEAR[g.b].slot==='weapon')||{}).u,zl=list.filter(g=>isZC(g.b)),nl=list.filter(g=>!isZC(g.b)),ROW=g=>{const G=GEAR[g.b],on=S.eq[G.slot]===g.u;return `<div class="gi ${on?'on':''}${isZC(g.b)?' zc':''}">${gIc(g,G.slot)}<div class="gt"><b style="color:${QC[g.q]}">${isZC(g.b)?`<span class="zcn">${gName(g)}</span>`:gName(g)}${G.old?' <span class="oldt">旧</span>':''}${g.t?` <span class="tut">升${g.t}阶</span>`:''}${g.jl?` · 劫淬${g.jl}次`:''}${g.jx?` · 祭炼${g.jx}层`:''}${gMk(g)?` · 铭${gMk(g)}`:''}${on?' <i>已装备</i>':''}</b><small data-tipk="st:g:${g.u}"><span class="stv">${GSLOTN[G.slot]} · ${gStatTxt(g)}</span></small>${G.fx?`<small class="fxx"><b class="arch">特效</b> ${fxText(Object.fromEntries(Object.entries(G.fx).map(([k,v])=>[k,k==='kw_poison'||k==='jxK'?v:v*(1+.1*g.q)])))}</small>`:''}${g.af.length||G.kw?`<small class="af">${g.af.length?'旧词条 · ':''}${g.af.map(affText).join('，')}${G.kw?' 吞噬':''}</small>`:''}${G.yb?`<small class="ybx">妖宝 · ${fxText(G.yb)}</small>`:''}</div>
-${gActs(g,on,hw)}</div>`};return (zl.length?`<h3 class="zch">珍藏 <small>${zl.length} 件 · 自动卖出与一键卖出不碰这一组</small></h3><div class="glist zcg">${zl.map(ROW).join('')}</div>`:'')+`<div class="glist">${nl.map(ROW).join('')||'<p class="empty">这一栏还没有法宝，去炼器里打造。</p>'}</div>`})()}`}
+${gActs(g,on,hw)}</div>`};return (zl.length?`<h3 class="zch">珍藏 <small>${zl.length} 件 · 自动卖出与一键卖出不碰这一组</small></h3><div class="glist zcg">${zl.map(ROW).join('')}</div>`:'')+(nl.length||!zl.length?`<div class="glist">${nl.map(ROW).join('')||'<p class="empty">这一栏还没有法宝，去炼器里打造。</p>'}</div>`:'')})()}`}
 /* 开宗立派表单 */
 const ZF={suf:'宗',site:null,idea:null};
 function zilModal(){const was=curSect(),lack=S.meta.town?[]:foundLack(),c=FOUNDC();if(S.meta.town){modal(`<h3>回到本宗</h3><p>${was?`叛出${was.n}，`:''}回到你的「${S.meta.town.name}」，仍为宗主。</p>`,()=>{selfFound();render()},'回去','再想想');return}
