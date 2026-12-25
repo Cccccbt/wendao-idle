@@ -1,7 +1,7 @@
-/* 回归：v0.162.0 九路刷怪拉平：五法四武各拿本路兵器、本阶良品全套、只用本路在这个境界学得到的招式，在四处地点真打，同境界最快一路与最慢一路的出手快慢不超过三成
+/* 回归：v0.162.0 九路刷怪拉平：五法四武各拿本路兵器、本阶良品全套、只用本路在这个境界学得到的招式，在四处地点真打，同境界最快一路与最慢一路的出手快慢不超过三成（筑基、金丹四成）
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/routes.test.js */
 const {chromium}=require('playwright');
-const URL=process.env.URL||'http://localhost:8765/index.html',LIM=1.3;
+const URL=process.env.URL||'http://localhost:8765/index.html',LIM=[1.3,1.4,1.4,1.3,1.3];/* 筑基、金丹放宽：木、金法再慢就打不过同阶首领 */
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))},errs=[];
 const run=async bt=>{const pg=await br.newPage();pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);
 const r=await pg.evaluate(bt=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;let a=7919+bt;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -19,5 +19,5 @@ const r=await pg.evaluate(bt=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
   /* 每刻补满气血：只比打得快慢，不比谁扛得住 */
   for(let t=0;t<400;t+=.1){S.hp=maxHp();S.time+=.1;combat(.1);FX.length=0;if(C.mon)f+=.1;if(!S.act||S.act.id!==id)S.act={sk:'combat',id}}s+=Math.log(f/Math.max(.5,S.st.kills-k0));n++}));o[p]=+Math.exp(s/n).toFixed(1)}return o},bt);await pg.close();return r};
 const R=await Promise.all([0,1,2,3,4].map(run));
-R.forEach((o,bt)=>{const v=Object.values(o),x=Math.max(...v)/Math.min(...v);ck(`${['炼气','筑基','金丹','元婴','化神'][bt]}：九路斩一只的用时，最慢不超过最快的 ${LIM} 倍（现在 ${x.toFixed(2)}）`,x<=LIM,o);console.log('     ',JSON.stringify(o))});
+R.forEach((o,bt)=>{const v=Object.values(o),x=Math.max(...v)/Math.min(...v);ck(`${['炼气','筑基','金丹','元婴','化神'][bt]}：九路斩一只的用时，最慢不超过最快的 ${LIM[bt]} 倍（现在 ${x.toFixed(2)}）`,x<=LIM[bt],o);console.log('     ',JSON.stringify(o))});
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
