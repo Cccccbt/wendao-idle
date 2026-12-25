@@ -21,6 +21,8 @@ function sRows(ks,f=sp1){const T={},D={};[].concat(ks).forEach(k=>{const o=BS[k]
 /* 身上每件法宝给的基础属性、旧词条 */
 const sGear=(k,m=1)=>SLOTS.map(sl=>{const g=eqG(sl),v=g?(gStat(g)[k]||0)*m:0;return v?{n:GSLOTN[sl],v,s:gName(g)}:null}).filter(Boolean);
 const sAff=k=>{const o={};SLOTS.forEach(sl=>{const g=eqG(sl);if(g)g.af.forEach(a=>{if(a.k===k)o[gNm(g)]=(o[gNm(g)]||0)+a.v/100})});const v=Object.values(o).reduce((a,b)=>a+b,0);return v?[{n:'法宝旧词条',v,s:sNames(o,sp1)}]:[]};
+/* 间隔百分比：每个来源各乘一次 */
+const sCut=k=>(BCL['cut_'+k]||[]).map(([g,n,v])=>({n:'间隔 -'+pct(v),v:1-v,s:n&&n!==g?`${g} · ${n}`:g}));
 const sR=(n,v,s)=>v?[{n,v,s}]:[];
 const sSum=L=>(L||[]).reduce((a,x)=>a+x.v,0);
 const sCalc=o=>{let x=(o.base?sSum(o.base):1)*(o.sumOnly?1:1+sSum(o.add));if(o.sumOnly&&!o.base)x=sSum(o.add);if(o.min!=null)x=Math.max(o.min,x);(o.mul||[]).forEach(m=>x*=m.v);if(o.cap!=null)x=Math.min(o.cap,x);return o.round?Math.round(x):x};
@@ -65,15 +67,20 @@ men:m=>sPct(`${m}门伤害`,[...sRows('men_'+m),...sRows('wuElDmg')],{real:(B['m
 kw:k=>sPct(KWN[k]||k,[...sRows('kw_'+k),...(k==='crit'||k==='steal'?[]:sAff(k))],{real:(B['kw_'+k]||0)+(k==='crit'||k==='steal'?0:aff(k))}),
 /* 技艺：经验倍率、速度、双倍、灵感 */
 xp:k=>{const rb=rootB(k),W=S.buffs.wudao>0;return {n:`${SK[k].n}${k==='cult'?'修为':'经验'}倍率`,v:'×'+xpMul(k).toFixed(2),add:[...sR('灵根同系',rb,isHundun()?'混沌灵根':(S.root.find(e=>ELEMSK[e].includes(k))||'')+'灵根'),...sRows(['xp_'+k,'xp_all'])].sort((a,b)=>b.v-a.v),min:.1,mul:W?[{n:'悟道茶',v:1.5}]:[],real:xpMul(k)}},
-spd:k=>{const t=S.tools[k]||0,pp=(B['spd_'+k]||0)+(B.spd_all||0);return {n:`${SK[k].n}速度`,v:sp1(1/((1-t*.1)/(1+pp))-1),add:sRows(['spd_'+k,'spd_all']),mul:t?[{n:'工具',v:1/(1-t*.1),s:`${TOOLN[k][t]}，用时 -${t*10}%`}]:[],real:(1+pp)/(1-t*.1),note:'每个动作的熟练度还会再缩短它自己的用时。'}},
+spd:k=>{const t=S.tools[k]||0,pp=(B['spd_'+k]||0)+(B.spd_all||0),R=(1+pp)/(1-t*.1)/cutF(k);return {n:`${SK[k].n}速度`,v:sp1(R-1),add:sRows(['spd_'+k,'spd_all']),mul:[...(t?[{n:'工具',v:1/(1-t*.1),s:`${TOOLN[k][t]}，用时 -${t*10}%`}]:[]),...sCut(k).map(r=>({...r,v:1/r.v}))],real:R,note:'每个动作的熟练度还会再缩短它自己的用时。'}},
 dbl:k=>sPct(`${SK[k].n}双倍产出`,sRows('dbl_'+k),{real:B['dbl_'+k]||0}),
-yld:k=>sPct(`${SK[k].n}收获量`,k==='farm'?sRows('farm'):[],{real:bfYld(k)}),
+yld:k=>{const l=B['low_'+k]||0,lr=sRows('low_'+k,n2);return sPct(`${SK[k].n}收获量`,sRows(k==='farm'?['farm','yld_farm']:'yld_'+k),{real:bfYld(k),note:`${l?`${k==='farm'?'每次收获':'低于当前境界的产物每次'}先加 ${n2(l)} ${k==='farm'?'株':'件'}（${lr.map(r=>`${r.n}${r.s?' '+r.s:''} +${n2(r.v)}`).join('、')}），再乘百分比。`:''}不满一件的零头攒着，攒够一件一起给。`})},
+dblk:()=>sPct('斩妖双倍',sRows('dbl_kill'),{real:B.dbl_kill||0,note:'妖丹、妖材掉落时多给一份的几率；精魄、本源、灵髓不算。'}),
+/* 某个动作每次的件数；灵田成熟时间、每次株数 */
+yn:id=>{const a=ALLACT[id],k=a.sk,o=a.out&&Object.keys(a.out)[0],l=o&&lowAct(a)?B['low_'+k]||0:0,q=o?outN(a,o):1+bfYld(k);return {n:'每次收获',v:n2(q)+' 件',base:[{n:'动作本身',v:o?a.out[o]:1},...(l?sRows('low_'+k,n2):[])],unit:' 件',add:sRows('yld_'+k),real:q,note:'双倍另算；不满一件的零头攒着，攒够一件一起给。'}},
+ft:s=>{const c=CROPS[s],pp=(B.spd_farm||0)+(B.spd_all||0);return {n:'成熟时间',v:tFmt(farmT(c)),base:[{n:'作物本身',v:c.t},...sRows('cuts_farm',v=>`-${n2(v)} 秒`).map(r=>({...r,v:-r.v}))],unit:' 秒',mul:[...sCut('farm'),...(pp?[{n:'速度 '+sp1(pp),v:1/(1+pp),s:''}]:[])],det:['速度来自',sRows(['spd_farm','spd_all'])],real:farmT(c)}},
+fy:()=>({n:'每次收获',v:n2(farmQ())+' 株',base:[{n:'平均株数',v:4.5,s:'3 到 6 株'},...sRows('low_farm',n2)],unit:' 株',add:sRows(['farm','yld_farm']),mul:B.dbl_farm?[{n:'双倍',v:1+B.dbl_farm,s:pct(B.dbl_farm)+' 几率'}]:[],real:farmQ(),note:'施药渣另加五成。'}),
 /* 某个动作 */
 ax:id=>{const a=ALLACT[id],k=a.sk,u=k==='cult'?'修为':'经验',X=SX.xp(k),c=effChong(k),mul=[...X.mul];if(c>1)mul.push({n:'重修旧路',v:c,s:'前世练到过的等级'});
  const b=axp(a);const o={n:`每次${u}`,base:[{n:'动作本身',v:b}],bn:'底数',add:X.add,min:0,mul,real:b*xpMul(k)*c};
  const e=effXpEach(a);o.v=effN(e);if(k==='alch'&&a.out&&burnP(a)>0)o.note=`炸炉时几乎没有经验，按成功率 ${pct(1-burnP(a))} 折算后平均 ${effN(e)}。`;return o},
-at:id=>{const a=ALLACT[id],k=a.sk,t=S.tools[k]||0,m=mlv(id),pp=(B['spd_'+k]||0)+(B.spd_all||0),mul=[];if(t)mul.push({n:'工具',v:1-t*.1,s:TOOLN[k]&&TOOLN[k][t]});if(m)mul.push({n:'熟练度',v:1-mSpd(m),s:`${m} 级，用时 -${pct(mSpd(m))}`});if(pp)mul.push({n:'速度 '+sp1(pp),v:1/(1+pp),s:''});
- return {n:'每次用时',v:dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒',base:[{n:'动作本身',v:a.t}],unit:' 秒',mul,det:['速度来自',sRows(['spd_'+k,'spd_all'])],real:dur(a)}},
+at:id=>{const a=ALLACT[id],k=a.sk,t=S.tools[k]||0,m=mlv(id),pp=(B['spd_'+k]||0)+(B.spd_all||0),mul=[];if(t)mul.push({n:'工具',v:1-t*.1,s:TOOLN[k]&&TOOLN[k][t]});if(m)mul.push({n:'熟练度',v:1-mSpd(m),s:`${m} 级，用时 -${pct(mSpd(m))}`});mul.push(...sCut(k));if(pp)mul.push({n:'速度 '+sp1(pp),v:1/(1+pp),s:''});
+ return {n:'每次用时',v:dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒',base:[{n:'动作本身',v:a.t},...sRows('cuts_'+k,v=>`-${n2(v)} 秒`).map(r=>({...r,v:-r.v}))],unit:' 秒',mul,det:['速度来自',sRows(['spd_'+k,'spd_all'])],real:dur(a)}},
 ab:id=>{const a=ALLACT[id],d=Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02)),r=Math.min(.9,B.burnRed||0),mul=[];if(mlv(id))mul.push({n:'熟练度',v:mBurn(a),s:`${mlv(id)} 级，炸炉 -${pct(1-mBurn(a))}`});if(r)mul.push({n:'炸炉减免',v:1-r});
  return {n:'炸炉率',v:sp1(burnP(a)).slice(1),base:[{n:'丹方难度',v:d,s:`炼丹 ${L('alch')} 级，丹方 ${a.lv} 级，高一级少 2%`}],pctBase:1,mul,det:['减免来自',sRows('burnRed')],real:burnP(a)}},
 /* 灵兽、傀儡、法宝 */
@@ -111,7 +118,7 @@ function stHtml(o){const pb=o.pctBase?v=>sp1(v).replace('+',''):v=>sn1(v)+(o.uni
 const stGet=k=>{const i=k.indexOf(':'),f=SX[i<0?k:k.slice(0,i)];return f?f(i<0?'':k.slice(i+1)):null};
 TIPS.st=k=>{const o=stGet(k);return o?stHtml(o):''};
 /* 左栏悬停里附一段：经验与速度分别来自哪里（只列大类） */
-const stBrief=k=>{const line=(t,L)=>L.length?tpP(`${t}：${L.map(r=>`${r.n} ${sp1(r.v)}`).join('、')}`,'dim'):'';return line('经验来自',SX.xp(k).add)+line('速度来自',sRows(['spd_'+k,'spd_all']))+line('双倍来自',sRows('dbl_'+k))};
+const stBrief=k=>{const line=(t,L)=>L.length?tpP(`${t}：${L.map(r=>`${r.n} ${sp1(r.v)}`).join('、')}`,'dim'):'';return line('经验来自',SX.xp(k).add)+line('速度来自',sRows(['spd_'+k,'spd_all']))+(NOOUT.includes(k)?'':line('双倍来自',sRows('dbl_'+k))+line('收获量来自',sRows(k==='farm'?['farm','yld_farm']:'yld_'+k)))};
 
 /* ---------- 战斗属性图标（16×16，每个属性一个轮廓） ---------- */
 const ASI={hp:MSI.hp,def:MSI.def,atk:MSI.atk,spd:MSI.spd,
@@ -147,7 +154,7 @@ function statsPanel(){const T=(k,ic,n,v,z)=>`<div class="gdt${z?' z':''}" data-t
  return `<div class="cfg gd"><div class="cfgh"><b>根底</b>${stv('power','战力 '+power())}</div>
 ${G('护身',[A('hp'),A('red'),A('def'),A('eva'),A('dodge'),A('steal')])}
 ${G('出手',[A('dmg'),A('tf'),A('melee'),A('wu'),A('spell'),A('crit'),A('critDmg'),A('bossDmg'),A('mobDmg','斩妖增伤')])}
-${G('运转',[A('mp'),A('flow'),A('mpSave'),A('zy'),A('cdr'),...(gateOk('shen')?[A('shen')]:[]),A('trib'),A('drop')])}
+${G('运转',[A('mp'),A('flow'),A('mpSave'),A('zy'),A('cdr'),...(gateOk('shen')?[A('shen')]:[]),A('trib'),A('drop'),...(B.dbl_kill?[T('dblk',bfi('d'),'斩妖双倍',pct(B.dbl_kill))]:[])])}
 ${G('五行与武门',[...els,...men])}${kws.length?G('附带效果',kws):''}</div>`}
 const KWG={burn:['ball','#ff8a3a'],freeze:['shard','#bfe6ff'],thunder:['bolt','#ffe07a'],poison:['vine','#7fcf7a'],reflect:['ring','#7fb8f0'],combo:['thread','#f2d36b'],stun:['soul','#c890ff'],devour:['blood','#e2483a'],pierce:['palm','#d9b07a']};
 const mvi=(k,c)=>`<svg viewBox="0 0 32 32" class="msi" aria-hidden="true">${MVG[k](c)}</svg>`;

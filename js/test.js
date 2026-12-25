@@ -120,7 +120,7 @@ function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  else if(k==='setroot'){const g=(id,d)=>String(TV[id]??d),cur=e=>!S.root.includes(e)?'0':S.mut[e]?'m':'1',hd=g('tr_hd',S.hd?1:0)==='1',root=hd?[...ELS]:ELS.filter(e=>g('tr_'+e,cur(e))!=='0'),mut={};ELS.forEach(e=>{if(g('tr_'+e,cur(e))==='m'&&root.includes(e))mut[e]=1});if(!root.length){log('至少选一系灵根','warn');return}
   const b2=g('tr_body2',S.body2||'');S.tested|=3;applyRoot({root,mut,hd,rootP:S.rootP,body:g('tr_body',S.body||'')||null,gu:MENS.filter(m=>g('tr_gu_'+m,guHas(m)?1:0)==='1')});S.bodies=S.bodies||[];if(b2&&!S.bodies.includes(b2))S.bodies.push(b2);S.body2=b2||null;recalc();checkSpells();log(`已设为：${rootName()}${S.body?' · '+TIZHIM[S.body].n:''}${S.body2?' · 后天 '+TIZHIM[S.body2].n:''}`,'good')}
  else if(k==='off')offline(num,true);else if(k==='offh')offline(tNum('toh',2,1,240)*3600,true);
- else if(k==='ripe')S.farm.forEach(p=>{if(p.seed&&CROPS[p.seed])p.t=CROPS[p.seed].t});
+ else if(k==='ripe')S.farm.forEach(p=>{if(p.seed&&CROPS[p.seed])p.t=farmT(CROPS[p.seed])});
  else if(k==='heal')S.beasts.forEach(b=>{b.inj=0;b.hp=bMaxHp(b)});
  else if(k==='orders'){S.orders=[];genOrders()}
  else if(k==='gold')S.gold+=num;else if(k==='dao')S.meta.daoxin=(S.meta.daoxin||0)+num;

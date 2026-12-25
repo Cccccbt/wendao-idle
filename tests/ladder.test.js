@@ -1,4 +1,4 @@
-/* 回归：v0.158.0 妖兽取消轻松、苦战：一张图八只一只比一只强，同处两只在同一档；都按最大一击算；退回上一处；每只都有对症；界面不再写轻松苦战；化身的旧实测作废
+/* 回归：v0.159.0 妖兽取消轻松、苦战：一张图八只一只比一只强，同处两只在同一档；都按最大一击算；退回上一处；每只都有对症；界面不再写轻松苦战；化身的旧实测作废
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/ladder.test.js */
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
@@ -16,7 +16,7 @@ await T('缺丹：气血还足就接着打；掉到吃丹线下或败过一场�
  if(go('yingmo',maxHp(),0))return '气血足也退了';if(!go('yingmo',1,0)||S.act.id!=='tianmo')return S.act;if(pillOutRetreat(MONM[S.act.id]))return '又退了一处';if(!go('yingmo',maxHp(),1)||S.act.id!=='tianmo')return S.act;stop();return true});
 await T('连败三次退回上一处',()=>{stop();S.fbk=null;S.food=null;fight('xukongyao');for(let i=0;i<3;i++)defeatWild(MONM.xukongyao);const r=S.act&&S.act.id==='xingshou'&&S.fbk.w==='败'||S.act;stop();return r});
 await T('化身缺丹：改打不耗丹的，没有就待命',()=>{S.mrec={jinwu:{s:20,ph:300},xukongyao:{s:25,ph:380},tianmo:{s:5,ph:0}};S.kills={jinwu:99,xukongyao:99,tianmo:99};const p={kind:'avatar'};const a=avAlt(MONM.xukongyao,p);S.mrec.tianmo.ph=5;return a&&a.id==='tianmo'&&avAlt(MONM.xukongyao,p)===null});
-await T('旧存档：化身的旧实测删掉（第一处和每处第二只留着）',()=>{const o={mrec:{jinwu:{s:5,ph:0},xukongyao:{s:25,ph:9},tianmo:{s:5,ph:0}},meta:{}};MIGS.filter(x=>x[0]==='0.158.0').forEach(x=>x[1](o,()=>{}));return Object.keys(o.mrec).join()==='xukongyao,tianmo'||o});
+await T('旧存档：化身的旧实测删掉（第一处和每处第二只留着）',()=>{const o={mrec:{jinwu:{s:5,ph:0},xukongyao:{s:25,ph:9},tianmo:{s:5,ph:0}},meta:{}};MIGS.filter(x=>x[0]==='0.159.0').forEach(x=>x[1](o,()=>{}));return Object.keys(o.mrec).join()==='xukongyao,tianmo'||o});
 await T('斩妖页：没有轻松苦战字样；首领有王冠；地点亮一到四格；打过的有时钟和丹瓶',()=>{S.mrec={mojiang:{s:19.4,ph:300}};S.view='combat';S.cmap=4;force=dirty=true;render(true);const v=document.querySelector('.zns').closest('main,#main,body'),t=v.innerText,z=[...document.querySelectorAll('.zn')].map(e=>e.querySelectorAll('.znp u.on').length).join();const b=document.querySelector('[data-fight="mojiang"]');
  return !/轻松|苦战/.test(t+TIPS.mon('mojiang')+TIPS.mon('mengyan'))&&!!document.querySelector('[data-fight="tianmozun"] .crn')&&z==='1,2,3,4'&&b.querySelectorAll('.mst2 .msi').length===2||[z,b.innerText]});
 await T('小图标放得下，不撑破按钮',()=>{const l=[...document.querySelectorAll('.mbtn')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.innerText);return !l.length||l});

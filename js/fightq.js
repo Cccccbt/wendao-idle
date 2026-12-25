@@ -14,7 +14,7 @@ const fqAlive=q=>!!(S.act&&S.act.sk==='combat'&&!S.dgRun&&(S.act.id===q.id||MONM
 /* [比例, 文字, 预计还要几秒] */
 function fqProg(q){const m=MONM[q.id],t=mstat(q.id),sec=t?t.sec:m.boss?40:6,mp=MAPS[mapOfMon(q.id)],lead=m.boss?BOSSN*6:0,now=m.boss&&bossOk(mp)?lead:0;
  if(q.g.type==='res'){const T=resT(m)[q.g.v-1],k=Math.min(T,resK(q.id));return [k/T,`${fmt(k)} / ${fmt(T)}`,Math.max(0,(T-k)*(sec+lead)-now)]}
- if(q.g.type==='have'){const h=S.bank[q.g.item]||0,d=(m.drops||[]).find(x=>x[0]===q.g.item),per=d?d[1]*d[2]*(1+(B.drop||0)):0;return [Math.min(1,h/q.g.v),`${fmt(h)} / ${fmt(q.g.v)}`,per>0?Math.max(0,(q.g.v-h)/per*(sec+lead)-now):Infinity]}
+ if(q.g.type==='have'){const h=S.bank[q.g.item]||0,d=(m.drops||[]).find(x=>x[0]===q.g.item),per=d?d[1]*d[2]*(1+(B.drop||0))*(1+killD(d[0])):0;return [Math.min(1,h/q.g.v),`${fmt(h)} / ${fmt(q.g.v)}`,per>0?Math.max(0,(q.g.v-h)/per*(sec+lead)-now):Infinity]}
  const n=Math.min(q.dn||0,q.g.v);return [n/q.g.v,`${fmt(n)} / ${fmt(q.g.v)}`,Math.max(0,(q.g.v-n)*(sec+lead)-now)]}
 /* 插进来打的首领，队列里正好也排着它就一并算上 */
 function fqKill(m){const Q=S.fq,q=Q.on&&(Q.bo===m.id?Q.l.find(x=>x.id===m.id&&!x.x):Q.l[0]);if(q&&q.id===m.id)q.dn=(q.dn||0)+1}
