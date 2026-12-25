@@ -231,7 +231,7 @@ const farmT=c=>Math.max(1,c.t-cutS('farm'))*cutF('farm')/(1+(B.spd_farm||0)+(B.s
 /* 一次收获平均几株（不含施肥） */
 const farmQ=()=>(4.5+(B.low_farm||0))*farmY()*(1+(B.dbl_farm||0));
 const farmY=()=>1+(B.farm||0)+(B.yld_farm||0);
-function dur(a){const sk=a.sk;return Math.max(.1,a.t-cutS(sk))*cutF(sk)*aidCutF(a)*(1-((S.tools[sk]||0)*.1))*(1-mSpd(mlv(a.id)))/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
+function dur(a){const sk=a.sk;return Math.max(.1,a.t-cutS(sk))*cutF(sk)*(1-((S.tools[sk]||0)*.1))*(1-mSpd(mlv(a.id)))/(1+(B['spd_'+sk]||0)+(B.spd_all||0))}
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')));
 /* v0.129 灵力：战斗中按上限的固定比例回，不够时跳过这一招试下一招，都放不出就用基础战法，基础战法也耗不起就用普通攻击，从不停手。
    比例、耗灵系数、丹药都在 data.js 的 MPB；不斗法时每秒回 5% */
@@ -465,7 +465,7 @@ function complete(a,w){GSRC=actName(a);if(a.in&&['cult','ti','shen','fa'].includ
 const W=!!w;
 if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');halt()}else w.job=null;return false}
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
-if(Math.random()<Math.min(.5,B['sv_'+a.sk]||0)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
+const ad=W?0:aidSv(a);if(Math.random()<Math.min(.5,(B['sv_'+a.sk]||0)+ad)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:ad?`不耗${aidDan(a.sk)}`:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
 if(a.gin){for(const b of a.gin)if(!rwFree(b)){if(!W){log(`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`,'warn');halt()}else w.job=null;return false}a.gin.forEach(b=>{const g=rwFree(b);S.gear=S.gear.filter(x=>x!==g)})}
 if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
@@ -766,7 +766,7 @@ if(p.kind==='yy'){const ja=p.job&&ALLACT[p.job];if(p.rot){if(!ja||yyCap(ja.sk))y
 if(!p.job||p.dur<=0)return;const a0=ALLACT[p.job];if(!a0||canDo(a0,1)){p.job=null;return}
 /* 分身缺料：改做该门不耗材的基础动作，不停工 */
 const a=p.kind==='yy'&&!hasMat(a0)?yyBase(a0.sk):a0;if(!a){p.job=null;return}
-p.prog+=dt*pupEff(p);let d=dur(a)/aidCutF(a);/* 加成格只管本体 */let guard=0;
+p.prog+=dt*pupEff(p);let d=dur(a);let guard=0;
 while(p.job&&p.prog>=d&&guard++<50){p.prog-=d;const fee=['avatar','yy','dz'].includes(p.kind)?0:p.tier;if(S.gold<fee){p.job=null;log(`灵石不足，${pupName(p)}停工了`,'warn');break}S.gold-=fee;if(!complete(a,p))break;if(!['avatar','yy','dz'].includes(p.kind)){p.dur=Math.max(0,p.dur-.2);if(p.dur<=0){p.job=null;log(`${pupName(p)}磨损殆尽，需要维修`,'warn')}}
  if(p.kind==='yy'){if(p.rot){yyRot(p);break}if(yyCap(a.sk)){p.job=null;p.prog=0;log(`分身所修${SK[a.sk].n}已与本体齐平，转为待命`,'warn');break}}}})}
 

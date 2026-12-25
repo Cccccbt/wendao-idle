@@ -67,7 +67,7 @@ men:m=>sPct(`${m}门伤害`,[...sRows('men_'+m),...sRows('wuElDmg')],{real:(B['m
 kw:k=>sPct(KWN[k]||k,[...sRows('kw_'+k),...(k==='crit'||k==='steal'?[]:sAff(k))],{real:(B['kw_'+k]||0)+(k==='crit'||k==='steal'?0:aff(k))}),
 /* 技艺：经验倍率、速度、双倍、灵感 */
 xp:k=>{const rb=rootB(k),W=buffOn('wudao');return {n:`${SK[k].n}${k==='cult'?'修为':'经验'}倍率`,v:'×'+xpMul(k).toFixed(2),add:[...sR('灵根同系',rb,isHundun()?'混沌灵根':(S.root.find(e=>ELEMSK[e].includes(k))||'')+'灵根'),...sRows(['xp_'+k,'xp_all'])].sort((a,b)=>b.v-a.v),min:.1,mul:W?[{n:'悟道茶',v:1.5}]:[],real:xpMul(k)}},
-spd:k=>{const t=S.tools[k]||0,pp=(B['spd_'+k]||0)+(B.spd_all||0),ai=S.act&&S.act.sk===k&&ALLACT[S.act.id]?aidCutId(ALLACT[S.act.id]):null,af=ai?1-ITEMS[ai].aid.cut:1,R=(1+pp)/(1-t*.1)/cutF(k)/af;return {n:`${SK[k].n}速度`,v:sp1(R-1),add:sRows(['spd_'+k,'spd_all']),mul:[...(t?[{n:'工具',v:1/(1-t*.1),s:`${TOOLN[k][t]}，用时 -${t*10}%`}]:[]),...sCut(k).map(r=>({...r,v:1/r.v})),...(ai?[{n:'加成格',v:1/af,s:ITEMS[ai].n}]:[])],real:R,note:'每个动作的熟练度还会再缩短它自己的用时。'}},
+spd:k=>{const t=S.tools[k]||0,pp=(B['spd_'+k]||0)+(B.spd_all||0),R=(1+pp)/(1-t*.1)/cutF(k);return {n:`${SK[k].n}速度`,v:sp1(R-1),add:sRows(['spd_'+k,'spd_all']),mul:[...(t?[{n:'工具',v:1/(1-t*.1),s:`${TOOLN[k][t]}，用时 -${t*10}%`}]:[]),...sCut(k).map(r=>({...r,v:1/r.v}))],real:R,note:'每个动作的熟练度还会再缩短它自己的用时。'}},
 dbl:k=>sPct(`${SK[k].n}双倍产出`,sRows('dbl_'+k),{real:B['dbl_'+k]||0}),
 yld:k=>{const l=B['low_'+k]||0,lr=sRows('low_'+k,n2);return sPct(`${SK[k].n}收获量`,sRows(k==='farm'?['farm','yld_farm']:'yld_'+k),{real:bfYld(k),note:`${l?`${k==='farm'?'每次收获':'低于当前境界的产物每次'}先加 ${n2(l)} ${k==='farm'?'株':'件'}（${lr.map(r=>`${r.n}${r.s?' '+r.s:''} +${n2(r.v)}`).join('、')}），再乘百分比。`:''}不满一件的零头攒着，攒够一件一起给。`})},
 dblk:()=>sPct('斩妖双倍',sRows('dbl_kill'),{real:B.dbl_kill||0,note:'妖丹、妖材掉落时多给一份的几率；精魄、本源、灵髓不算。'}),
@@ -79,7 +79,7 @@ fy:()=>({n:'每次收获',v:n2(farmQ())+' 株',base:[{n:'平均株数',v:4.5,s:'
 ax:id=>{const a=ALLACT[id],k=a.sk,u=k==='cult'?'修为':'经验',X=SX.xp(k),c=effChong(k),mul=[...X.mul];if(c>1)mul.push({n:'重修旧路',v:c,s:'前世练到过的等级'});
  const b=axp(a);const o={n:`每次${u}`,base:[{n:'动作本身',v:b}],bn:'底数',add:X.add,min:0,mul,real:b*xpMul(k)*c};
  const e=effXpEach(a);o.v=effN(e);if(k==='alch'&&a.out&&burnP(a)>0)o.note=`炸炉时几乎没有经验，按成功率 ${pct(1-burnP(a))} 折算后平均 ${effN(e)}。`;return o},
-at:id=>{const a=ALLACT[id],k=a.sk,t=S.tools[k]||0,m=mlv(id),pp=(B['spd_'+k]||0)+(B.spd_all||0),mul=[];if(t)mul.push({n:'工具',v:1-t*.1,s:TOOLN[k]&&TOOLN[k][t]});if(m)mul.push({n:'熟练度',v:1-mSpd(m),s:`${m} 级，用时 -${pct(mSpd(m))}`});mul.push(...sCut(k));{const ai=aidCutId(a);if(ai)mul.push({n:'加成格',v:1-ITEMS[ai].aid.cut,s:ITEMS[ai].n})}if(pp)mul.push({n:'速度 '+sp1(pp),v:1/(1+pp),s:''});
+at:id=>{const a=ALLACT[id],k=a.sk,t=S.tools[k]||0,m=mlv(id),pp=(B['spd_'+k]||0)+(B.spd_all||0),mul=[];if(t)mul.push({n:'工具',v:1-t*.1,s:TOOLN[k]&&TOOLN[k][t]});if(m)mul.push({n:'熟练度',v:1-mSpd(m),s:`${m} 级，用时 -${pct(mSpd(m))}`});mul.push(...sCut(k));if(pp)mul.push({n:'速度 '+sp1(pp),v:1/(1+pp),s:''});
  return {n:'每次用时',v:dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒',base:[{n:'动作本身',v:a.t},...sRows('cuts_'+k,v=>`-${n2(v)} 秒`).map(r=>({...r,v:-r.v}))],unit:' 秒',mul,det:['速度来自',sRows(['spd_'+k,'spd_all'])],real:dur(a)}},
 ab:id=>{const a=ALLACT[id],d=Math.min(.3,Math.max(0,.3-(L('alch')-a.lv)*.02)),r=Math.min(.9,B.burnRed||0),mul=[];if(mlv(id))mul.push({n:'熟练度',v:mBurn(a),s:`${mlv(id)} 级，炸炉 -${pct(1-mBurn(a))}`});if(r)mul.push({n:'炸炉减免',v:1-r});
  return {n:'炸炉率',v:sp1(burnP(a)).slice(1),base:[{n:'丹方难度',v:d,s:`炼丹 ${L('alch')} 级，丹方 ${a.lv} 级，高一级少 2%`}],pctBase:1,mul,det:['减免来自',sRows('burnRed')],real:burnP(a)}},
