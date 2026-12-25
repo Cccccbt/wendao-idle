@@ -10,7 +10,7 @@ const r=await p.evaluate(()=>{NOSAVE=true;S.root=['火'];S.tested=3;S.bt=4;recal
  S.stg={ti:8,shen:8,fa:0};S.bt=3;S.kills={};S.zo={0:3,1:3,2:3,3:3};delete S.v31c;const o=readSave(JSON.stringify(S));
  return {...A1,twice:JSON.stringify(A1)===JSON.stringify(A2),low:o.stg,lz:o.zo[4],gone:Object.keys(ACT31C).filter(k=>ALLACT[k]),to:Object.values({...ACT31,...ACT31B,...ACT31C}).filter(k=>!ALLACT[k])}});
 ck('读得进来',!r.fail,r.fail);if(!r.fail){
-ck('熟稔转给接替的动作',r.mast.tc8===100&&r.mast.xc13===30&&r.mast.nc7===7&&r.mast.yd2x===3&&!r.mast.tx12,r.mast);
+ck('熟练度转给接替的动作',r.mast.tc8===100&&r.mast.xc13===30&&r.mast.nc7===7&&r.mast.yd2x===3&&!r.mast.tx12,r.mast);
 ck('金身、神念分身拆开后都算破',r.stg.ti===10&&r.stg.shen===10&&r.stg.fa===8,r.stg);ck('没破的不多算，没到的不开',r.low.ti===8&&r.low.shen===8&&r.lz==null,[r.low,r.lz]);
 ck('天外魔域四处全开',r.zo[4]===3,r.zo);ck('正在做的、排队的换好',r.act.id==='fa1'&&r.q.join()==='ax16'&&!r.goal&&r.track.join()==='tc9,h1',[r.act,r.q,r.goal,r.track]);
 ck('旧物、化身都在',r.bank.zhenwen===9&&r.bank.z_tiandi===2&&r.av[0]==='avatar',[r.bank,r.av]);ck('读两次结果一样',r.twice);ck('对照表两头都对',!r.gone.length&&!r.to.length,[r.gone,r.to])}

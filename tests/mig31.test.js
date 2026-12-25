@@ -1,4 +1,4 @@
-/* 回归：v0.130.0 内容重排的老存档搬迁：熟稔、关隘、地界、灵田、正在做的事；读两次结果一样
+/* 回归：v0.130.0 内容重排的老存档搬迁：熟练度、关隘、地界、灵田、正在做的事；读两次结果一样
    用法：node tests/mig31.test.js */
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch(),p=await b.newPage(),er=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
@@ -10,7 +10,7 @@ const r=await p.evaluate(()=>{NOSAVE=true;S.root=['火'];S.tested=3;S.bt=1;recal
  const notes=(m.meta.migNote||{rows:[]}).rows.filter(x=>x[0]==='0.130.0'||/四十级|关隘|灵田|1～40/.test(JSON.stringify(x))).length;
  return {mast:Object.fromEntries(Object.entries(m.mxp).map(([k,v])=>[k,v/Math.max(10,mGain(ALLACT[k]))])),stg:m.stg,zo:m.zo,act:m.act,q:m.queue.map(x=>x.id),goal:m.goal,track:m.track,farm:m.farm.slice(0,2),bank:m.bank,job:m.pups[0].job,twice:JSON.stringify(m2.mxp)===JSON.stringify(m.mxp)&&!m.mast&&JSON.stringify(m2.stg)===JSON.stringify(m.stg)&&m2.bank.anshen===m.bank.anshen,notes,gone:Object.keys(ACT31).filter(k=>ALLACT[k]),to:Object.values(ACT31).filter(k=>!ALLACT[k])}});
 ck('读得进来',!r.fail,r.fail);if(!r.fail){
-ck('熟稔转给接替的动作',r.mast.tb2===100&&r.mast.tb5===80&&r.mast.t1===9&&r.mast.a2===7&&!r.mast.t2,r.mast);
+ck('熟练度转给接替的动作',r.mast.tb2===100&&r.mast.tb5===80&&r.mast.t1===9&&r.mast.a2===7&&!r.mast.t2,r.mast);
 ck('关隘加成不少，炼法从头破',r.stg.ti===3&&r.stg.shen===2&&r.stg.fa===0,r.stg);
 ck('去过的地界四处全开',r.zo&&r.zo[0]===3,r.zo);
 ck('正在做的换成不耗材料的，排队只留还在的',r.act&&r.act.id==='t1'&&r.q.join()==='a2'&&!r.goal,[r.act,r.q,r.goal]);

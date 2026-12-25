@@ -1,4 +1,4 @@
-// 灵力限制：取消聚气后人不停手，放不起的招跳过改用基础战法；没有回灵丹（v0.143），旧档的清干净、熟稔转走；元婴双修水拳不再卡住；界面与文字不再提聚气
+// 灵力限制：取消聚气后人不停手，放不起的招跳过改用基础战法；没有回灵丹（v0.143），旧档的清干净、熟练度转走；元婴双修水拳不再卡住；界面与文字不再提聚气
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 // 文字：除历史更新记录（CHANGELOG 数组所在行）外，代码里不再有「聚气」（聚气丹、聚气符这些名字除外）
@@ -15,7 +15,7 @@ set(3,['火'],[],top('fa','火',5),bs('火'));o.mage=run('bingpo',600);
 o.dual={};for(const [e,m] of [['水','拳'],['水','剑'],['水','掌'],['水','腿']]){set(3,[e],[m],[...fa(e),...wu(m)],bs(e));o.dual[e+m]=run('bingpo',1500).kph}
 // 基础战法付不起时换普通攻击
 set(3,['火'],[],[null],bs('火'));resetC();S.mp=0;o.poor=curBs().id;o.poorSw=!!C.bsSw;S.mp=maxMp();o.rich=curBs().id;o.bs=bs('火');
-// 没有回灵丹：不产出、不进坊市，每秒回上限的 15%；旧档的丹格、排队、熟稔、挂单都清掉或转走，旧丹还在
+// 没有回灵丹：不产出、不进坊市，每秒回上限的 15%；旧档的丹格、排队、熟练度、挂单都清掉或转走，旧丹还在
 o.rg=mpRegen(true)/maxMp()/(1+(B.mpRegen||0));const HL=['huiling','yangling','xuanling','lingquanlu','taiqingye','qiongjiang'];
 o.left=[HL.some(i=>ITEMS[i].mp||!ITEMS[i].old),Object.values(ALLACT).some(a=>HL.some(i=>a.out&&a.out[i])),mkBase().some(i=>HL.includes(i)),Object.values(DZK).some(z=>z.some(x=>!DZN[x[0]]&&!/^el:/.test(x[0])))];
 {const q={mxp:{am1:500,b2:100},bank:{huiling:7},mpFood:'huiling',presets:[{mpFood:'huiling'},null],pot:{hp:40,mp:30,mk:0,mb:true},act:{sk:'alch',id:'am3'},queue:[{id:'am4'},{id:'x1'}],goal:{id:'am1'},pups:[{job:'am5'}],track:['cd4'],mk:{buy:{huiling:[1,2,3]},stock:{},ord:[{items:[['xuanling',5]]},{items:[['zhu',5]]}]},sect:{q:[{t:'item',id:'huiling'}]}};migHl(q,()=>{});const j=JSON.stringify(q);migHl(q,()=>{});o.mig={x:q.mxp,b:q.bank.huiling,mp:/mpFood|"mb"|"mk":0/.test(j),act:q.act,ql:q.queue.length,goal:q.goal,job:q.pups[0].job,tr:q.track,buy:Object.keys(q.mk.buy).length,ord:q.mk.ord.length,sq:q.sect.q[0].id,same:j===JSON.stringify(q)};
@@ -31,7 +31,7 @@ ck('灵力见底也一直出手（两次出手最多隔 6 秒）',r.mage.mxi<6&&
 const d=r.dual,ot=(d.水剑+d.水掌+d.水腿)/3;ck('元婴水拳不低于其余双修的 85%',d.水拳>=ot*.85,d);
 ck('基础战法付不起就用普通攻击，付得起用回来',r.poor==='pugong'&&r.poorSw&&r.rich===r.bs,r);
 ck('回灵丹不再产出、不卖、不当对症',r.left.every(x=>!x),r.left);ck('每秒自回上限 15%',Math.abs(r.rg-.15)<1e-9,r.rg);
-{const m=r.mig;ck('旧档：熟稔转走、丹格与挂单清掉、旧丹还在、只跑一次',m.x.b2===600&&!m.x.am1&&m.b===7&&!m.mp&&m.act.id==='x1'&&m.ql===1&&!m.goal&&m.job==='ap3'&&m.tr[0]==='cd3'&&!m.buy&&m.ord===1&&m.sq==='huichun'&&m.same,m);ck('更老的档按次数记的熟稔也转走',r.oldMast>=200,r.oldMast)}
+{const m=r.mig;ck('旧档：熟练度转走、丹格与挂单清掉、旧丹还在、只跑一次',m.x.b2===600&&!m.x.am1&&m.b===7&&!m.mp&&m.act.id==='x1'&&m.ql===1&&!m.goal&&m.job==='ap3'&&m.tr[0]==='cd3'&&!m.buy&&m.ord===1&&m.sq==='huichun'&&m.same,m);ck('更老的档按次数记的熟练度也转走',r.oldMast>=200,r.oldMast)}
 ck('灵力仍有限制：不配省灵放不满',r.out>.3&&r.out<.98,r.out);ck('招式卡写的耗灵等于实付',Math.abs(r.card-r.pay)<=.5&&Math.abs(r.paid-r.pay)<1&&r.pay>r.solo*1.3,r);ck('几成的说法',JSON.stringify(r.c)===JSON.stringify(['不到一成','不到一成','三成半','五成','九成半','全部']),r.c);ck('配装方案不再存灵力策略',!r.preset);
 const u=await p.evaluate(()=>{const c=[...document.querySelectorAll('.cdi.nomp')];return{n:c.length,t:c.map(e=>getComputedStyle(e.querySelector('em small'),'::after').content),bar:document.querySelector('#pmp').parentNode.className,txt:document.body.innerText.includes('聚气中')}}).catch(e=>({err:e.message}));
 ck('付不起的招标「灵力不足」，灵力条变暗',u.n>0&&u.t.every(x=>x.includes('灵力不足'))&&/mplow/.test(u.bar)&&!u.txt,u);
