@@ -55,8 +55,8 @@ ok(R.dp.every(Boolean),'每秒伤害推算不动存档和战斗，同样的种�
 ok(R.sort==='金水木火土@bs','按相生排',R.sort);
 {const p=pg,Q=await p.evaluate(()=>{const o={},st=()=>{S.dgRun=null;S.act=null;resetC();recalc()};S.bt=4;['fa','ti','cult'].forEach(k=>S.xp[k]=XPT[98]);S.root=['火'];S.gu=['拳'];S.spl=SPL.filter(x=>!x.gone).map(x=>x.id);S.bsl=BASIC.map(b=>b.id);S.bs='pugong';st();
  /* 战法：可以放好几招不同的 */
- ordSet(['@bs','@bs:huodan','huoqiu','@bs:hanshan','@bs:nope']);o.bs=[ordOn().map(e=>e.k==='bs'?curBs(e.id).id:e.id).join(),bsSlots(),ordFree().bs,ordCan('@bs:huodan')];
- ordSet(Array(8).fill('@bs:huodan'));o.cap=[ordOn().length,ordCan('@bs')];
+ ordSet(['@bs','@bs:huodan','huoqiu','@bs:hanshan','@bs:nope']);o.bs=[ordOn().map(e=>e.k==='bs'?curBs(e.id).id:e.id).join(),ordCan('@bs:huodan')];
+ ordSet(['huoqiu',...Array(30).fill('@bs:huodan')]);o.cap=[ordOn().length,ordCan('@bs'),ordFree().fa,ordSim().o.length>20];{const b=S.bt;S.bt=0;o.cap0=ordOn().length;S.bt=b}
  ordSet(['@bs:huodan','huoqiu','@bs']);ordSel=0;ordAct('dup');ordSel=3;ordAct('dup');o.dup=S.spells.join();ORPK={k:'bs',at:0};ordPicked('hanshan');ORPK={k:'bs',at:null};ordPicked('guiyuan');o.pick=[S.spells.join(),S.bs];
  S.bsl=S.bsl.filter(x=>x!=='yanbao');S.bsm={huodan:BSXP[9]-1};ordSet(['@bs:huodan','@bs']);bsGain(BSM.huodan);o.evo=S.spells.join();
  {const s=JSON.parse(JSON.stringify(S));presetSave(0);ordSet(['huoqiu']);presetLoad(0);o.pre=S.spells.join()}
@@ -69,8 +69,8 @@ ok(R.sort==='金水木火土@bs','按相生排',R.sort);
  /* 破绽：记着哪几门、各剩几秒 */
  S.root=[];S.gu=MENS;ordSet(['bengquan','kaishan','saotang','@bs']);S.act={sk:'combat',id:MAPS[4].mons[0]};for(let i=0;i<50&&!C.mon;i++)combat(.05);C.ft=100;C.wm={拳:99,掌:94,腿:80};const z=fxList('m').find(x=>x.k==='poz');o.poz=[z&&z.dr.map(([m,l])=>m+l).join(),(TIPS.fx('m.poz').match(/class="pzd"/g)||[]).length,(fxChip('m',z).match(/class="pzd"/g)||[]).length];st();
  S.root=ELS;S.gu=['拳'];ordSet(['huoqiu','aux_jin','bengquan','@bs']);o.aux=[(TIPS.oaux(1).match(/接下来 3 招/g)||[]).length,(TIPS.oaux(1).match(/<svg/g)||[]).length];S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true;return o});
- ok(Q.bs[0]==='pugong,huodan,huoqiu,pugong'.replace(/pugong$/,'hanshan')&&Q.bs[1]===6&&Q.bs[2]===3&&Q.bs[3]==='','战法可以放好几招不同的',Q.bs);
- ok(Q.cap[0]===6&&Q.cap[1]!=='','化神战法位六个，满了排不下',Q.cap);ok(Q.dup==='@bs:huodan,@bs:huodan,huoqiu,@bs,@bs:pugong','战法也能再排一次',Q.dup);
+ ok(Q.bs[0]==='pugong,huodan,huoqiu,pugong'.replace(/pugong$/,'hanshan')&&Q.bs[1]==='','战法可以放好几招不同的',Q.bs);
+ ok(Q.cap[0]===31&&Q.cap[1]===''&&Q.cap[2]===5&&Q.cap[3]&&Q.cap0===31,'战法数量不限、不占法位，炼气也一样',[Q.cap,Q.cap0]);ok(Q.dup==='@bs:huodan,@bs:huodan,huoqiu,@bs,@bs:pugong','战法也能再排一次',Q.dup);
  ok(Q.pick[0]==='@bs:hanshan,@bs:huodan,huoqiu,@bs,@bs:pugong,@bs:guiyuan'&&Q.pick[1]==='pugong','换一格战法只动那一格',Q.pick);
  ok(Q.evo==='@bs:yanbao,@bs'&&Q.pre===Q.evo,'战法进阶、方案存取都跟着',[Q.evo,Q.pre]);ok(Q.go==='hanshan,huodan','轮到哪招战法就打哪招',Q.go);
  ok(Q.plk[0]===2&&Q.plk[1]==='水掌','方案里没有灵根根骨的招标未通不出手，补上自己的开局招',Q.plk);ok(Q.put.join()==='false,true,false','新学的招不自动变兼修、不自动加一系',Q.put);
