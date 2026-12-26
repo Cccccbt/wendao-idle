@@ -6,8 +6,9 @@
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/routes.test.js */
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html',BN=['炼气','筑基','金丹','元婴','化神'];
-/* 最快÷最慢的上限，首领、刷怪各五个境界。筑基、金丹放宽：火法再抬，破境后伤害会倒退；掌法首领快、刷怪慢，一个系数两头顾不上 */
-const LIMD=[1.4,1.8,1.55,1.4,1.4],LIMK=[1.35,1.55,1.4,1.4,1.35];
+/* 最快÷最慢的上限，首领、刷怪各五个境界。刷怪是硬线；首领不设硬线，筑基、金丹按现值留着防退化：掌法首领快、刷怪慢，要守住刷怪就得让首领更快 */
+const LIMD=[1.4,1.95,1.55,1.4,1.4],LIMK=[1.35,1.4,1.4,1.35,1.3];
+const WFX=[1.13,1.25,1.13,1.13,1.13];/* 首领最强纯体 ÷ 最强纯法的上限，筑基因掌法放宽 */
 const DUT=[0,1.05,1.1,1.15,1.2];/* 最强兼修 ÷ 最强纯修的目标 */
 const SETS=[{weapon:'qingfeng',armor:'qingyun',head:'qingyuguan',neck:'wenyupei',back:'zhupifeng',off:'tongling',hand:'tonghuwan',ring:'tongjie',feet:'buxue'},{weapon:'xuanjian',armor:'xuangui',head:'xuantieguan',neck:'lingwenpei',back:'shoupichang',off:'xuanhulu',hand:'tiehuwan',ring:'tiejie',feet:'jifengxue'},{weapon:'hanshuang',armor:'bingcan',head:'bingpoguan',neck:'hanyupei',back:'bingcanpifeng',off:'hanbingjing',hand:'hanjinghuwan',ring:'hanjingjie',feet:'taxuexue'},{weapon:'xingyun',armor:'xingyi',head:'xingchenguan',neck:'xinghunpei',back:'xinghepifeng',off:'xingdoupan',hand:'xingwenhuwan',ring:'xingchenjie',feet:'xingbuxue'},{weapon:'zxweapon',armor:'zxarmor',head:'zxhead',neck:'zxneck',back:'zxback',off:'zxoff',hand:'zxhand',ring:'zxring',feet:'zxfeet'}];
 /* 每行十个：炼气首领、炼气刷怪、筑基首领……；fa 五系纯法、wu 四门纯体、du 兼修，第一个字是手里的兵器 */
@@ -53,6 +54,6 @@ for(let bt=0;bt<5;bt++)for(const m of [0,1]){const o=R[bt+'|'+m],n=BN[bt]+(m?'�
  console.log('     ',n,JSON.stringify(o));
  ck(`${n}：九路最快÷最慢不超过 ${lm}（现在 ${x.toFixed(2)}）`,x<=lm,o);
  const r=av(o,FA)/av(o,WU);ck(`${n}：法修五系平均不比武修四门平均高出 8%（现在 ${r.toFixed(3)}）`,r<=1.08,o);
- const fa=Math.max(o.fa,...FA.map(k=>o[k])),wu=Math.max(o.wu,...WU.map(k=>o[k])),p=wu/fa;ck(`${n}：最强纯体和最强纯法相差不过 13%（现在 ${p.toFixed(3)}）`,p>=.87&&p<=1.13,o);
+ const fa=Math.max(o.fa,...FA.map(k=>o[k])),wu=Math.max(o.wu,...WU.map(k=>o[k])),p=wu/fa;ck(`${n}：最强纯体和最强纯法相差不过 13%${!m&&bt===1?'（筑基首领放宽到高 25%）':''}（现在 ${p.toFixed(3)}）`,p>=.87&&p<=(m?1.13:WFX[bt]),o);
  if(bt){const d=o.du/Math.max(fa,wu);ck(`${n}：最强兼修是最强纯修的 ${DUT[bt]} 倍上下（现在 ${d.toFixed(3)}）`,Math.abs(d-DUT[bt])<=.07,o)}}
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
