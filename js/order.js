@@ -52,9 +52,9 @@ function ordSum(){const l=ordOn();if(!l.length)return `<p class="orh warn">${ori
  return `<div class="orss">${ordDpsChip()}${c(ori('loop'),'一轮用时',`${n2(o.t)} 秒`,`${l.length} 招从左到右放完一遍要这么久，再从头来`)}${o.mp.length?c(asi('mp'),'每秒耗灵',n2(b.sp),`每一轮耗灵：\n${b.ls.map(([n,c])=>`${n} ${n2(c)}`).join('\n')}\n战斗中每秒回 ${n2(b.rg)}`)+c(asi('flow'),'放得出',mpCheng(b.out),'灵力见底以后，法术能放出的比例\n不够的时候打一次普通攻击垫着，顺序停在原处，攒够了再放',b.out<.995?'warn':''):''}${o.zy?c(asi('zy'),'一轮战意',n2(o.zy),'这一轮的武技总共要的战意\n战意靠基础战法打中、挨打和闪避积累；不够时也用普通攻击垫'):''}${off?c(ori('off'),'没出手',`${off} 招`,`标灰的招留在顺序里但不出手${off>lkn?`\n招位不够：${off-lkn} 招`:''}${lkn?`\n未通，缺灵根或根骨：${lkn} 招`:''}`,'warn'):''}${ordStyle(c)}</div>`}
 /* 这一套走的是哪条路：法术看元素链或专精，武技看破绽或专精 */
 function ordStyle(c){let h='';const f=lianEls(),w=wuMens(),A=lianAvg();
- if(A)h+=c(ori('ring'),'元素链',`+${pct(A.m)}`,`${f.length} 系法术，最多接 ${f.length} 环，链转起来后法术平均 +${pct(A.m)}\n换一系接一环 +${pct(LIAN.ring)}，顺着相生接的一环 +${pct(LIAN.sheng)}\n相克相接的那一招必定暴击${A.ke?`，一轮 ${n2(A.ke)} 次`:''}${f.length===5?`\n五环都顺相生时补一击「五行圆转」${A.fin?`，一轮 ${n2(A.fin)} 次`:'，现在的顺序接不满'}`:''}`);
+ if(A)h+=c(ori('ring'),'元素链',`+${pct(A.m)}`,`${f.length} 系法术，最多接 ${lianMax()} 环，链转起来后法术平均 +${pct(A.m)}\n换一系接一环 +${pct(LIAN.ring+resoF().ring)}，顺着相生接的一环 +${pct(LIAN.sheng+resoF().ring)}${resoF().ring?'（已算五行共鸣）':''}\n相克相接的那一招必定暴击${A.ke?`，一轮 ${n2(A.ke)} 次`:''}${f.length===5?`\n五环都顺相生时补一击「五行圆转」${A.fin?`，一轮 ${n2(A.fin)} 次`:'，现在的顺序接不满'}`:''}`);
  else if(f.length===1)h+=c(ori('deep'),f[0]+'系专精',`上限 +${LIAN.deepC}`,`只排${f[0]}系法术：${SIGN[f[0]][0]}每次多叠 ${LIAN.deepN} 层，层数上限高 ${LIAN.deepC} 层\n再排一系别的就换成元素链`);
- if(w.length>1)h+=c(ori('poz'),'破绽',`${w.length} 种 +${pct(pozM(w.length))}`,`${w.map(m=>m+'（'+(WUST[m]||{}).n+'）').join('、')}\n妖兽 ${LIAN.pozT} 秒里挨过你排的几门武技，武技就多痛几分：两种 +${pct(LIAN.poz[2])}、三种 +${pct(LIAN.poz[3])}、四种 +${pct(LIAN.poz[4])}，与先后无关`);
+ if(w.length>1)h+=c(ori('poz'),'破绽',`${w.length} 种 +${pct(pozM(w.length))}`,`${w.map(m=>m+'（'+(WUST[m]||{}).n+'）').join('、')}\n妖兽 ${n2(pozT())} 秒里挨过你排的几门武技，武技就多痛几分：${[2,3,4].filter(i=>i<=w.length).map(i=>`${i} 种 +${pct(pozM(i))}`).join('、')}，与先后无关`);
  else if(w.length===1)h+=c(ori('deep'),w[0]+'门专精',`上限 +${LIAN.deepC}`,`只排${w[0]}门武技：${WUST[w[0]].n}每次多叠 ${LIAN.deepN} 层，层数上限高 ${LIAN.deepC} 层\n再排一门别的就换成破绽`);return h}
 /* ---------- 蓝量图、战意图 ----------
    照当前顺序推算 T 秒：满灵开打；放不起就垫普通攻击、顺序停住，和 ordGo 同一套规则。
@@ -63,15 +63,16 @@ function ordStyle(c){let h='';const f=lianEls(),w=wuMens(),A=lianAvg();
    返回每一次出手 {t 时刻,d 用时,a/b 灵力前后,za/zb 战意前后,n 名字,w 本该放的招,p 垫手原因,fl 满战意放的} */
 const MPT=60;
 const ordFoe=()=>{const l=(S.meta||{}).lastFoe;return keTgt()||(MONT[l]<=S.bt?MONM[l]:null)};/* 没在打就按上次打的那只；转世后境界还没到的不提 */
-function ordSim(T=MPT){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),m=ordFoe(),ch=m?monCh(m):0,zr=m?(ch*8+(1-ch)*12)/m.spd:0,o=[],pb=padBs(),full=(S.zyStrat||'now')==='full';
- const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)};
+function ordSim(T=MPT){/* 特殊装备要看链和交替，借战斗里那几样状态来推，算完放回去 */const sv=[C.ts,C.ln,C.lastFa,S.hp];C.ts=tsNew();C.ts.first=1;C.ln=lianNew();C.lastFa=null;try{return ordSim0(T)}finally{[C.ts,C.ln,C.lastFa,S.hp]=sv}}
+function ordSim0(T){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),m=ordFoe(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],pb=padBs(),full=(S.zyStrat||'now')==='full';
+ const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)*tsZy()};
  const zMax=stCap('腿'),slo=Math.max(.25,1-wk('shiheng')*zMax);let q=0,qv=0,t=0,mp=mx,zy=m&&m.boss?zx*.5:0,i=0,bur=false,dn=0,di=0,tf=0,sl=false;const bk=m&&m.boss?WUK.ccBoss:1,kd=(wk('down')+(B.downT||0)+mkv('腿','cap'))*bk,ki=WUK.downImm*(1-mkv('腿','rate'))+kd,fast=r5('腿')?1.3:1;
  while(t<T&&l.length&&o.length<400){const e=l[i%l.length],bs=e.k==='bs',b=bs?curBs(e.id):null,sp=bs?null:SPLM[e.id];
   if(sp&&sp.cc&&ccSealed(sp.cc,2)){if(l.every(x=>x.k!=='bs'&&SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
-  const c=bs?bsCost(b):e.k==='fa'?spPay(sp)*(q>0?1-qv:1):0,z=e.k==='wu'?zyPay(sp):0;let p='';
+  const c=bs?bsCost(b):e.k==='fa'?spPay(sp)*(q>0?1-qv:1)*tsCost('fa',sp):0,z=e.k==='wu'?zyPay(sp)*tsCost('wu',sp):0;let p='';
   if(mp<c)p='mp';else if(e.k==='wu'){if(full&&!bur){if(zy>=zx)bur=true;else p='zy'}if(!p&&zy<z){bur=false;p='zy'}}
-  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d;if(p){d=bsIv(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;if(bs)zy=Math.min(zx,zy+zg(b));d=bs?bsIv(b):spT(e.id);if(!bs&&q>0){q--;d*=1-qv}if(sp&&sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp&&sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&!bs&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
-  if(t<dn)d/=fast;const r=t<dn?8/m.spd:zr*(sl?slo:1);
+  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d;if(p){if(p==='mp')C.ts.pad=1;d=bsIv(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;if(bs)zy=Math.min(zx,zy+zg(b));d=bs?bsIv(b)*tsTime('bs',b):spT(e.id)*tsTime(e.k,sp);if(bs)C.ts.first=0;else{if(e.k==='fa'&&lianStep(C.ln,sp.el).fin&&B.ts_hunyuan)mp=Math.min(mx,mp+mx*tv('ts_hunyuan'));tsAfter(e.k,sp)}if(!bs&&q>0){q--;d*=1-qv}if(sp&&sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp&&sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&!bs&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
+  if(t<dn)d/=fast;const r=t<dn?8/m.spd*tsZy():zr*(sl?slo:1);
   o.push({i:e.i,t,d,r,a,b:mp,za,zb:zy,n:p?pb.n:bs?b.n:sp.n,w:p?(bs?b.n:sp.n):'',p,fl});t+=d;mp=Math.min(mx,mp+rg*d);zy=Math.min(zx,zy+r*d);if(t>=di)sl=false}
  return {o,T,mx,rg,zx,zr,m}}
 /* 一张图：k 是 mp（灵力）或 zy（战意） */

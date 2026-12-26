@@ -69,7 +69,7 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':''}`);
  h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('间隔',n2(x.spd)+' 秒');
  if(MONT[x.id]!=null)h+=mxTip(x);
- const dc=dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
+ const dc=(TSBO[x.id]||[]).map((b,i)=>tsDch(b,i?'再胜，最迟第五次':'首胜')).join('')+dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
  if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
  const dz=dzTag(x);if(dz)h+=dz;const pn=penTag(x);if(pn)h+=pn;

@@ -4,7 +4,7 @@ const {chromium,devices}=require('playwright');const URL=process.env.URL||'http:
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok&&!process.env.V?'':JSON.stringify(x))};
 const setup=()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.gold=1e9;S.orders=[];
  window.SET=(bt,lv)=>{stop();S.bt=bt;for(const k in SK)S.xp[k]=xpT(k)[lv-1]+3;S.mxp={};S.pups=[];S.queue=[];S.pend=[];S.goal=null;S.qBack=null;S.qEnd='stop';S.st.acts={};S.meta.lvt={};recalc()};
- window.ACTOF=(sk,last)=>{const l=Object.values(ALLACT).filter(x=>x.sk===sk&&!x.stg&&!x.tool&&!x.pup&&!x.gin&&!x.self&&!x.zbao&&rAct(x)&&dur(x)<300&&effA(x).xpE>0&&!canDo(x,1));const a=l[last?l.length-1:l.length>>1];for(const i in a&&a.in||{})S.bank[i]=1e8;return a};
+ window.ACTOF=(sk,last)=>{const l=Object.values(ALLACT).filter(x=>x.sk===sk&&!x.stg&&!x.tool&&!x.pup&&!x.gin&&!x.self&&!x.zbao&&!(x.gear&&GEAR[x.gear].zc)/* 只能有一件的法宝不能连着炼 */&&rAct(x)&&dur(x)<300&&effA(x).xpE>0&&!canDo(x,1));const a=l[last?l.length-1:l.length>>1];for(const i in a&&a.in||{})S.bank[i]=1e8;return a};
  window.GO=(a,g)=>{startGoal(a.id,g);let t=0;while(S.act&&S.goal&&t<4e6){tick(.5);goalTick();t+=.5}return {n:S.st.acts[a.id]||0,t}}};
 const errs=[],open=async o=>{const p=await (await br.newContext(o)).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForTimeout(800);await p.evaluate(setup);return p};
 const pg=await open({viewport:{width:1440,height:900},deviceScaleFactor:SHOT?2:1});

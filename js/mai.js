@@ -123,6 +123,8 @@ function maiExtra(){const X=(key,n,sys,ic)=>mSys('x:'+key,{sys,n,ic:ic||['slip',
  /* 宗门器谱：法宝带 sect 的，从该宗宝库来（与上面同一个节点） */
  for(const b in GEAR){const sc=GEAR[b].sect;if(sc&&!(MAI.i['g:'+b]||[]).length)maiE(X('sv:'+sc,`${(SECTM[sc]||{}).n||'宗门'}宝库`,'sect',['flag','#2f8f7a']),mG(b),0)}
  /* 太古剑谱：秘境宝箱底层 */
+ /* 特殊装备：首领、妖王、秘境首通（炼器、奇缘、宝库走各自的表） */
+ for(const b in TSBO)TSBO[b].forEach(g=>maiE('m:'+b,mG(g),1));for(const y in TSYW)maiE('y:'+y,mG(TSYW[y]),1);for(const d in TSDGS)TSDGS[d].forEach(g=>maiE('d:'+d,mG(g),1));
  if(typeof PUDG!=='undefined')for(const d in PUDG)if(MAI.n['d:'+d])maiE('d:'+d,mI('pu_taigu'),1);if(typeof ZCDG!=='undefined')for(const d in ZCDG)if(MAI.n['d:'+d])maiE('d:'+d,mI('pu_'+ZCDG[d]),1);
  /* 镇宗之宝信物：各自的偶得来源 → 信物 → 自建宗门建造镇宗之宝 */
  if(typeof ZZB!=='undefined'){const bd=X('zzb','建造镇宗之宝','sect',['flag','#2f8f7a']);ZZB.forEach(z=>{if(!ITEMS[z.k])return;maiE(X('zz:'+z.id,z.src,'sect',[z.kic,z.c]),mI(z.k),1);maiE(mI(z.k),bd,1);for(const i in (z.cost||{}).items||{})maiE(mI(i),bd,z.cost.items[i])})}

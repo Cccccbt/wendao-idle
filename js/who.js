@@ -31,7 +31,7 @@ function whoAll(){const p=whoP('cult'),lp=mainPath(),sc=inSect()?curSect():null,
 ${whoH('身上法宝','',resoTxt())}<button class="whg" data-who="gear" aria-label="看装备">${SLOTS.map(sl=>`<span class="${eqG(sl)?'':'emp'}">${gIc(eqG(sl),sl)}</span>`).join('')}</button>
 ${whoH('要紧属性')}${whoTs([['dmg'],['spell'],['wu'],['crit'],['red'],['def'],['dodge'],['bossDmg']])}
 ${whoH('历次突破')}${jieMarks()}`}
-const resoTxt=()=>P9.filter(p=>MKC[p]>=3).map(p=>`${p} ${MKC[p]>=5?'五':'三'}件共鸣`).join(' · ');
+const resoTxt=()=>[resoCalc().f.on==='mix'&&'五行共鸣',resoCalc().w.on==='mix'&&'四门共鸣',...P9.filter(p=>MKC[p]>=3&&resoSame(p)).map(p=>`${p} ${MKC[p]>=5?'五':'三'}件共鸣`)].filter(Boolean).join(' · ');
 
 /* 装备 */
 function whoGear(){return `<div class="cfg">${dollHtml()}</div>${whoH('逐件','gear')}<div class="whl">${SLOTS.map(sl=>{const g=eqG(sl);return g?`<div class="whi" data-tipk="st:g:${g.u}">${gIc(g,sl)}<div><b style="color:${QC[g.q]}">${gName(g)}</b><small>${gStatTxt(g)}</small></div><span>${g.jx?`<span class="vch"${tipA('祭炼层数')}>${icon('ding','#f2b632')}${g.jx}</span>`:''}${gMk(g)?`<span class="vch"${tipA('铭刻')}>${sigIc(gMk(g))}${gMk(g)}</span>`:''}</span></div>`:`<button class="whi emp" data-eqslot="${sl}">${gIc(null,sl)}<div><b>${GSLOTN[sl]}</b><small>空</small></div></button>`}).join('')}</div>`}

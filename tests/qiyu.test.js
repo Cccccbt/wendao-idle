@@ -9,7 +9,8 @@ const boot=`S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};S.meta
  const r=await pg.evaluate(b=>{NOSAVE=true;eval(b);const o={old:['EVENTS','evTick','evOrb','evPick'].filter(n=>{try{return eval('typeof '+n)!=='undefined'}catch(e){return false}}),dom:!!document.querySelector('#qyb,#qyp'),q:{}};
   const R=Math.random;
   for(const q of QYC){const w=o.q[q.id]={};const k='qy_'+q.id,act={sk:q.sk,gear:q.gear};
-   /* 等级不够不攒 */const sk=qySk(q),x0=S.xp[sk];S.xp[sk]=0;qyRoll(act);w.lock=!S.qy[q.id]&&!(S.pity||{})[k];S.xp[sk]=Math.max(x0,xpT(sk)[q.lv]);S.bt=Math.max(S.bt,LVCAP.findIndex(c=>q.lv<=c));
+   if(S.qy)delete S.qy[q.id];if(S.pity)delete S.pity[k];/* 同一门技艺的奇缘会一起攒，前一条滚的时候可能顺带滚出这条 */
+   /* 等级不够不攒 */const sk=qySk(q),x0=S.xp[sk];S.xp[sk]=0;qyRoll(act);w.lock=!(S.qy||{})[q.id]&&!(S.pity||{})[k];S.xp[sk]=Math.max(x0,xpT(sk)[q.lv]);S.bt=Math.max(S.bt,LVCAP.findIndex(c=>q.lv<=c));
    Math.random=()=>.999999;let n=0;while(!S.qy[q.id]&&n<2000){qyRoll(act);n++}w.n=n;Math.random=R;w.popOpen=!$('#modal').hidden;w.star=/^★ 奇缘/.test(LOG[0].m);
    const b0={...B};let g=0;
    while(!S.qy[q.id].done&&g++<9){const st=qyStep(q.id);if(g===2){const c=JSON.parse(JSON.stringify(S.qy[q.id]));w.keep=JSON.stringify(c)===JSON.stringify(S.qy[q.id])}
@@ -26,14 +27,14 @@ const boot=`S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};S.meta
   o.vault=SECTS.every(s=>s.gf.includes('jinghong'));
   /* 兽蛋 */S.beasts=[];S.meta.codex.mons.huoling=1;['fu_ys1','fu_ys2','fu_ys3','fu_ys4','fu_ys5','fu_yushou'].forEach(k=>S.bank[k]=0);S.bank.fu_ys3=1;useItem('tongling_egg');o.egg=document.querySelectorAll('[data-hatch]').length;document.querySelector('[data-hatch="huoling"]').click();o.bst=S.beasts.map(b=>[b.sp,b.tier]);o.eggLeft=has('tongling_egg');o.eggDex=dexList().some(x=>x.i==='tongling_egg')&&dexGot('tongling_egg');
   /* 炉心丹 */S.bank.luxindan=1;const x0=B.xp_all||0;const lxA=S.act;S.act={sk:'herb',id:'h1'};useItem('luxindan');recalc();o.lx=(B.xp_all||0)-x0;S.act=lxA;
-  colRec();o.col=colRows().find(r=>r[0]==='qy').slice(2,4);
+  colRec();o.col=[...colRows().find(r=>r[0]==='qy').slice(2,4),QYC.length];
   o.orph=QYC.flatMap(q=>[...Object.keys(q.items).map(i=>'i:'+i),...(ZCQY[q.id]?['g:'+ZCQY[q.id]]:[])]).filter(k=>!MAI.i[k].some(e=>e.t.startsWith('q:')));return o},boot);
  ck('弹窗奇遇和小球已删',!r.old.length&&!r.dom,[r.old,r.dom]);
  for(const id in r.q){const w=r.q[id];ck(`${id}：等级不够不触发、保底 600、不弹窗、走到终点、加成和物品到账`,w.lock&&w.n===600&&!w.popOpen&&w.star&&w.done&&!w.pop&&!w.stuck&&!w.cost&&!w.b.length&&!w.items.length,w)}
  ck('专属对手各是各的',r.q.dongfu.mon==='qy_guard'&&r.q.qianshi.mon==='qy_xinmo'&&r.q.yihai.mon==='qy_dongyao');ck('珍藏照给',r.zc.every(Boolean)&&r.gf,r.zc);
  ck('遗骸给还没有的那部，都有改给灵晶',JSON.stringify(r.y)==='[[true,false,0],[true,true,0],[true,true,0],[true,true,20]]',r.y);ck('惊鸿步各宗藏经阁可换',r.vault);
  ck('兽蛋选种孵化成灵兽阶，图鉴有一格',r.egg>0&&JSON.stringify(r.bst)==='[["huoling",1]]'&&!r.eggLeft&&r.eggDex,r);ck('炉心丹全部经验 +5%',Math.abs(r.lx-.05)<1e-6,r.lx);
- ck('见闻录奇缘 7/7',r.col[0]===7&&r.col[1]===7,r.col);ck('终点物品都在脉络里',!r.orph.length,r.orph);ck('规则部分无报错',!errs.length,errs);await pg.close()}
+ ck('见闻录奇缘全收齐',r.col[0]===r.col[2]&&r.col[1]===r.col[2],r.col);ck('终点物品都在脉络里',!r.orph.length,r.orph);ck('规则部分无报错',!errs.length,errs);await pg.close()}
 /* 2. 老存档：每件 3 点，小加成每 1% 折 2 点，读两次不重发 */
 {const pg=await br.newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(600);
  const r=await pg.evaluate(b=>{eval(b);S.sv='0.124.0';delete S.v29;S.gf.push('leiyin');S.st.kills=9;S.meta.daoxin=100;S.ev={done:{qiren:1,yihai:1,danfang:1},next:9,pend:'xinmo'};S.evb={burnRed:.05,xp_shen:.03};NOSAVE=true;const a=readSave(JSON.stringify(S)),c=readSave(JSON.stringify(a));return {dx:a.meta.daoxin,dx2:c.meta.daoxin,evb:a.evb,gf:a.gf.includes('leiyin'),txt:JSON.stringify(a)}},boot);
