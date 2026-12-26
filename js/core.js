@@ -89,20 +89,20 @@ const fightBeastCap=()=>1+Math.floor(L('yushou')/25);
 const pupCap=()=>S.dong.b.kuifang+Math.floor(L('kui')/20);
 /* ---------- 出招顺序（v0.169.0，规格 32A） ----------
    S.spells 就是这条顺序：招式编号可以重复，'@bs' 是基础战法（用哪一招看 S.bs），'@bs:编号' 是指定的某一招战法。
-   招位分三种：法位跟炼法走、武位跟炼体走，各 2 个起每破一境加 1 个，最多 6 个；战法位同样 2 到 6 个，炼法炼体哪样高跟哪样。
+   招位分两种：法位跟炼法走、武位跟炼体走，各 2 个起每破一境加 1 个，最多 6 个。基础战法不占招位，排几招都行（v0.174）。
    错位：本类招位用完了，拿两个空着的对立招位合放一招。排不下的留在顺序里但不出手。 */
-const BSID='@bs',isBs=id=>String(id).startsWith(BSID),bsTok=id=>id===BSID?S.bs:String(id).slice(4),ordHas=id=>isBs(id)?id===BSID||!!BSM[bsTok(id)]:!!SPLM[id],slotSeg=k=>Math.min(S.bt,rSeg(L(k))),faSlots=()=>2+slotSeg('fa'),wuSlots=()=>2+slotSeg('ti'),bsSlots=()=>Math.max(faSlots(),wuSlots());
+const BSID='@bs',isBs=id=>String(id).startsWith(BSID),bsTok=id=>id===BSID?S.bs:String(id).slice(4),ordHas=id=>isBs(id)?id===BSID||!!BSM[bsTok(id)]:!!SPLM[id],slotSeg=k=>Math.min(S.bt,rSeg(L(k))),faSlots=()=>2+slotSeg('fa'),wuSlots=()=>2+slotSeg('ti');
 let ORDC={k:'',v:[]};
 function ordPlan(list=S.spells){const nF=faSlots(),nW=wuSlots(),k=nF+'|'+nW+'|'+S.spl.length+'|'+(S.hd?'h':S.root)+'|'+S.gu+'|'+(list||[]).join();if(ORDC.k===k)return ORDC.v;
  const o=(list||[]).map((id,i)=>{const sp=SPLM[id];return isBs(id)?ordHas(id)?{i,id,k:'bs'}:null:sp&&!sp.gone&&S.spl.includes(id)?{i,id,k:sp.k==='wu'?'wu':'fa',lk:!mvOpen(sp)}:null}).filter(Boolean);{const u={};o.forEach(x=>{if(x.k==='fa'&&SPLM[x.id].aux){if(u[x.id])x.du=1;u[x.id]=1}})}/* 每种辅助招一轮只排一次 */
  const F=o.filter(x=>x.k==='fa'&&!x.lk&&!x.du),W=o.filter(x=>x.k==='wu'&&!x.lk),fit=(A,n,B2,m)=>{let sp=B2.length<=m?Math.floor((m-B2.length)/2):0;A.forEach((x,j)=>{x.on=j<n;if(!x.on&&sp>0){sp--;x.on=x.x=true}})};
- fit(F,nF,W,nW);fit(W,nW,F,nF);let b=0;o.forEach(x=>{if(x.k==='bs')x.on=b++<bsSlots()});ORDC={k,v:o};return o}
+ fit(F,nF,W,nW);fit(W,nW,F,nF);o.forEach(x=>{if(x.k==='bs')x.on=true});ORDC={k,v:o};return o}
 const ordOn=()=>ordPlan().filter(x=>x.on);
 /* 正在出手的招式（不含基础战法、不含排不下的）；算专精时同一招排几次只算一次 */
 const spOn=()=>ordOn().filter(x=>x.k!=='bs').map(x=>x.id),spSet=()=>[...new Set(spOn())];
-const ordFree=k=>{const l=ordOn(),f=l.filter(x=>x.k==='fa'),w=l.filter(x=>x.k==='wu'),uF=f.filter(x=>!x.x).length+w.filter(x=>x.x).length*2,uW=w.filter(x=>!x.x).length+f.filter(x=>x.x).length*2;return {fa:faSlots()-uF,wu:wuSlots()-uW,bs:bsSlots()-l.filter(x=>x.k==='bs').length}};
+const ordFree=k=>{const l=ordOn(),f=l.filter(x=>x.k==='fa'),w=l.filter(x=>x.k==='wu'),uF=f.filter(x=>!x.x).length+w.filter(x=>x.x).length*2,uW=w.filter(x=>!x.x).length+f.filter(x=>x.x).length*2;return {fa:faSlots()-uF,wu:wuSlots()-uW}};
 /* 还能不能再排一招：'' 能，'x' 要错位，其余是原因 */
-const ordCan=id=>{const f=ordFree();if(isBs(id))return f.bs>0?'':'战法位已满';if(!mvOpen(SPLM[id]))return lockWhy(SPLM[id]);if(SPLM[id].aux&&(S.spells||[]).includes(id))return '每种辅助招一轮只能排一次';const k=SPLM[id].k==='wu'?'wu':'fa',o=k==='fa'?'wu':'fa';if(f[k]>0)return '';if(f[o]>1)return 'x';return `${k==='fa'?'法位':'武位'}已满，也没有两个空着的${k==='fa'?'武位':'法位'}可以错位`};
+const ordCan=id=>{if(isBs(id))return '';const f=ordFree();if(!mvOpen(SPLM[id]))return lockWhy(SPLM[id]);if(SPLM[id].aux&&(S.spells||[]).includes(id))return '每种辅助招一轮只能排一次';const k=SPLM[id].k==='wu'?'wu':'fa',o=k==='fa'?'wu':'fa';if(f[k]>0)return '';if(f[o]>1)return 'x';return `${k==='fa'?'法位':'武位'}已满，也没有两个空着的${k==='fa'?'武位':'法位'}可以错位`};
 function ordSet(l){if(typeof dpMark==='function'&&!gains&&S.view==='combat')dpMark();S.spells=l.filter(ordHas);C.oi=0;C.ln=lianNew();C.zhu=C.fast=null;C.pad='';if(!C.mon)C.ow=0;recalc();force=dirty=true}
 /* 新学会的招：有本类空位就排进去，基础战法排在最后的话插到它前面 */
 function ordPut(id){if(S.spells.includes(id)||ordCan(id)!=='')return false;const l=S.spells.filter(Boolean),e=isBs(l[l.length-1])?l.length-1:l.length;l.splice(e,0,id);S.spells=l;return true}

@@ -26,22 +26,22 @@ out:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.600" s
 /* 每秒伤害：剑过留数 */dps:'<path d="M4 20L16 8" stroke="#ffb27a" stroke-width="3" stroke-linecap="round"/><path d="M14 4l6 0 0 6-3 2-5-5z" fill="#ffe0b8"/><path d="M13 20h2.500v-3H13zM17 20h2.500v-7H17z" fill="#ff8a5a"/>',
 plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>'};
 const ori=k=>`<svg class="ori" viewBox="0 0 24 24" aria-hidden="true">${ORI[k]}</svg>`;
-const ORN={fa:'法位',wu:'武位',bs:'战法位'},ORK={fa:'法术',wu:'武技',bs:'基础战法'};
+const ORN={fa:'法位',wu:'武位',bs:'战法'},ORK={fa:'法术',wu:'武技',bs:'基础战法'};
 /* 出手用时统一写法：钟面加秒数 */
 const spTm=s=>`${ori('clk')}${n2(s)} 秒`;
 const ordName=id=>isBs(id)?BSM[curBsId(id)].n:SPLM[id].n,ordTime=id=>isBs(id)?bsIv(BSM[curBsId(id)]):spT(id),ordIc=id=>moveIcon(isBs(id)?BSM[curBsId(id)]:SPLM[id]);
 let ordSel=-1,ORPK=null;
 
 const ordX=e=>e.k==='fa'?'错位：法位用完了，占两个武位放一招法术':'错位：武位用完了，占两个法位放一招武技';
-const ordOffWhy=e=>e.lk?lockWhy(SPLM[e.id])+'\n留在顺序里先跳过':e.du?'每种辅助招一轮只能排一次，多出来的跳过':e.k==='bs'?'战法位用完了，这一招不出手\n拿掉前面一招战法，它就补上':`${ORN[e.k]}用完了，也没有两个空着的${ORN[e.k==='fa'?'wu':'fa']}可以错位，这一招不出手\n拿掉前面一招${ORK[e.k]}，它就补上`;
+const ordOffWhy=e=>e.lk?lockWhy(SPLM[e.id])+'\n留在顺序里先跳过':e.du?'每种辅助招一轮只能排一次，多出来的跳过':`${ORN[e.k]}用完了，也没有两个空着的${ORN[e.k==='fa'?'wu':'fa']}可以错位，这一招不出手\n拿掉前面一招${ORK[e.k]}，它就补上`;
 const ordTip=(e,n,lk,sh)=>{const id=e.id,b=isBs(id)?BSM[curBsId(id)]:SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b))}`:e.k==='wu'?`战意 ${n2(zyPay(b))}`:bsCost(b)?`灵力 ${n2(bsCost(b))}`:'不耗灵力';return b.aux?`data-tipk="oaux:${e.i}"`:tipA(`${e.on?`第 ${n} 招 · `:''}${b.n}（${ORK[e.k]}）\n出手用时 ${n2(ordTime(id))} 秒 · ${c}${lk?`\n${LREL[lk][0]}：${LREL[lk][1]}`:''}${sh!=null?`\n占全部伤害 ${pct(sh)}`:''}${e.x?'\n'+ordX(e):''}${e.on?'':'\n'+ordOffWhy(e)}`)};
-/* 三种招位各用了几个 */
-function ordMeters(){const f=ordFree(),row=(k,cap,sk)=>{const u=cap-f[k],seg=sk&&cap<Math.min(6,2+S.bt)?LVCAP[cap-2]+1:0;return `<span class="orm o-${k}"${tipA(`${ORN[k]} ${u} / ${cap}\n${k==='bs'?`放基础战法，可以放好几招不同的，也可以重复\n攒战意靠它，不排就不打；炼法、炼体哪样高就跟哪样长${seg?`：到 ${seg} 级再多一个`:''}`:`放${ORK[k]}，跟着${SK[sk].n}长${seg?`：${SK[sk].n}到 ${seg} 级再多一个`:''}\n一类用完了，会拿另一类两个空位错位放一招`}`)}>${ori(k)}<b>${ORN[k]}</b>${vPips(u,cap)}<em>${u} / ${cap}</em></span>`};
- return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}${row('bs',bsSlots(),faSlots()>=wuSlots()?'fa':'ti')}</div>`}
+/* 法位、武位各用了几个；战法不限，只记排了几招 */
+function ordMeters(){const f=ordFree(),nb=ordOn().filter(e=>e.k==='bs').length,row=(k,cap,sk)=>{const u=cap-f[k],seg=cap<Math.min(6,2+S.bt)?LVCAP[cap-2]+1:0;return `<span class="orm o-${k}"${tipA(`${ORN[k]} ${u} / ${cap}\n放${ORK[k]}，跟着${SK[sk].n}长${seg?`：${SK[sk].n}到 ${seg} 级再多一个`:''}\n一类用完了，会拿另一类两个空位错位放一招`)}>${ori(k)}<b>${ORN[k]}</b>${vPips(u,cap)}<em>${u} / ${cap}</em></span>`};
+ return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}<span class="orm o-bs"${tipA(`已排 ${nb} 招基础战法，数量不限\n不占法位和武位，可以放好几招不同的，也可以重复\n攒战意靠它，不排就不打；排得越多，轮到法术武技就越慢`)}>${ori('bs')}<b>战法</b><em>${nb} 招 · 不限</em></span></div>`}
 function ordTiles(){let n=0;const pl=ordPlan().filter(e=>!e.lk||S.bt>0),f=ordFree(),LK=lianLinks(),D=ordDpsNow(),
  t=pl.map(e=>{if(e.on)n++;const lk=LK[e.i],sh=D&&e.on?(D.by[e.i]||0)/D.d:null;return `<button class="ot o-${e.k}${e.x?' ox':''}${e.on?'':' off'}${e.lk?' lk':''}${ordSel===e.i?' osel':''}" data-oi="${e.i}" aria-label="${e.on?`第 ${n} 招 `:'没出手 '}${ordName(e.id)}" ${ordTip(e,n,lk,sh)}><i class="on">${e.on?n:ori(e.lk?'lock':'off')}</i>${lk?`<i class="olk k-${lk}">${ori(lk)}</i>`:''}${e.x?`<i class="oxi">${ori('x')}</i>`:''}<span class="oic">${ordIc(e.id)}</span><b>${ordName(e.id)}</b><small>${e.lk?`${ori('lock')}未通`:spTm(ordTime(e.id))}</small>${sh!=null?`<i class="osh"><i style="width:${(sh*100).toFixed(1)}%"></i></i>`:''}</button>`}).join('');
- const emp=k=>Array.from({length:k==='bs'?Math.min(1,f[k]):f[k]},()=>`<button class="ot emp o-${k}" data-onew="${k}" aria-label="空${ORN[k]}"${tipA(`空${ORN[k]}：点一下选一招${ORK[k]}\n空着不占时间，直接轮到下一招`)}><span class="oic">${ori('plus')}</span><b>${ORN[k]}</b><small>${ori(k)}空</small></button>`).join('');
- return `<div class="ots" id="ots">${t}${emp('fa')}${emp('wu')}${emp('bs')}</div>`}
+ const emp=(k,n=f[k])=>Array.from({length:n},()=>`<button class="ot emp o-${k}" data-onew="${k}" aria-label="空${ORN[k]}"${tipA(`空${ORN[k]}：点一下选一招${ORK[k]}\n空着不占时间，直接轮到下一招`)}><span class="oic">${ori('plus')}</span><b>${ORN[k]}</b><small>${ori(k)}空</small></button>`).join('');
+ return `<div class="ots" id="ots">${t}${emp('fa')}${emp('wu')}<button class="ot emp o-bs" data-onew="bs" aria-label="加一招战法"${tipA('加一招基础战法，数量不限\n排得越多，轮到法术武技就越慢')}><span class="oic">${ori('plus')}</span><b>战法</b><small>${ori('bs')}不限</small></button></div>`}
 /* 选中一招之后能做的事 */
 function ordActs(){const e=ordPlan().find(x=>x.i===ordSel);if(!e){const q=lianSorted();return `<div class="ora"><p class="orh">${ori('swap')}拖动换先后，点一下可再排一次、换招或拿掉</p>${q&&q.join()!==S.spells.join()?`<button class="chip" data-oact="sheng"${tipA('把法术按金→水→木→火→土排好，相邻的都是相生，环环加倍；武技和战法不动')}>${ori('sheng')}按相生排</button>`:''}</div>`}
  const L=S.spells.length,w=ordCan(e.id),B=(a,ic,n,dis,tip)=>`<button class="chip" data-oact="${a}" ${dis?'disabled':''}${tipA(tip)}>${ori(ic)}${n}</button>`;
