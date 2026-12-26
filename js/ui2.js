@@ -289,9 +289,44 @@ function litApply(){
 document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.cardw');if(!w||e.target.closest('.qbtn,.ins>[data-tipk],.ins>[data-mai]'))return;const c=w.querySelector('.card.lk,button.card[aria-disabled]');if(!c)return;c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')});
 
 /* ---- 队列的问号 ---- */
-const qHelpBtn=()=>`<button type="button" class="shq ${(S.meta.help||{}).queue?'':'lit'}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
-function qHelp(){(S.meta.help=S.meta.help||{}).queue=1;document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
+/* 问号看过没有：存的是看过的那一版。某页说明大改时把 HELPV 加一，看过旧版的人问号会再亮一次 */
+const HELPV={zs:2,gear:2},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
+const qHelpBtn=()=>`<button type="button" class="shq ${helpLit('queue')?'lit':''}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
+function qHelp(){helpSee('queue');document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
 const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「连到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+
+/* ---- 战斗与装备的规则（v0.173）：招式页问号、招式配置问号、法宝囊问号、修行指南都从这里取，改规则只改这一处 ----
+   每条 [图标, 名, 说明]；本境界碰不到的不写 */
+const rlHtml=L=>`<ul class="tl rlz">${L.filter(Boolean).map(([ic,n,t])=>`<li><i>${ic}</i><b>${n}</b><span>${t}</span></li>`).join('')}</ul>`;
+const rlOrd=()=>[
+[ori('loop'),'出招顺序','从左到右一招一招放，放完一轮从头来。拖动换先后，点空格排招，同一招可以排几次'],
+[ori('fa'),'招位','法位跟炼法长，武位跟炼体长。一类满了，会拿另一类两个空位错位放一招'],
+[ori('bs'),'战法','打中攒战意，多数不耗灵力；数量不限，不占法位武位。不排就不打，排多了法术武技轮得慢'],
+[ori('pad'),'垫手','灵力或战意不够放这一招时，先打一次普通攻击，攒够了再放'],
+S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻。学会后要自己排进顺序，每种一轮一次'],
+S.bt>0&&[ori('lock'),'未通','有哪系灵根、哪门根骨才能用哪一路的招；缺的到「根骨灵根」补上']];
+const rlLu=()=>[
+[ori('ring'),'元素链',`排两系以上法术，换一系出手接一环，法术 +${pct(LIAN.ring)}；顺着相生接的一环 +${pct(LIAN.sheng)}`],
+[ori('ke'),'链里相克','相克的两系挨着放，后一招必定暴击。这和打妖兽的五行克制是两回事，可以同时有'],
+S.bt>0&&[ori('sheng'),'五行圆转','五系顺着金水木火土接满一圈，补一击，再从头接'],
+[ori('poz'),'破绽',`排两门以上武技，妖兽 ${LIAN.pozT} 秒里挨过的门数越多，武技越痛，与先后无关`],
+[ori('deep'),'专精',`法术只排一系，或武技只排一门：招牌状态每次多叠 ${LIAN.deepN} 层，上限高 ${LIAN.deepC} 层`]];
+const rlGear=()=>[
+[icon('gear','#7fd0b8'),'铭刻','每件法宝可铭一路自己会的招，自带的也能改；铭过的路切回不花钱'],
+[ori('deep'),'同路共鸣','同一路穿满三件、五件，那一路变强'],
+[tsi('wx'),'五行、四门共鸣','铭满三种不同的系或门也有共鸣，和同路共鸣取强的一种；法术、武技两边各算各的'],
+S.bt>2&&[tsi('fw'),'法武齐鸣','九件各铭一路，九路齐全，而且都排进了顺序，全部伤害再加'],
+[tsi('all'),'特殊装备','珍藏里带流派小签的，每件一条固定效果；出招顺序对上那个流派，小签亮了才起效']];
+const rlLose=()=>[
+[icon('cross','#ff8a7a'),'战败','疗伤 20 秒后接着打；同一只连败三次，退回前面的妖兽'],
+[LSICO('#e0584a'),'夺宝','对手会夺走身上随机一个部位的法宝，空部位没事，同时最多丢一件。斩了它就夺回，祭炼、铭刻都在']];
+const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
+[icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],
+[icon('slip','#7fd0b8'),'熟练度','三层出手用时 -10%，六层消耗 -25%，九层伤害 ×1.30；基础招式九层圆满自动进化']]);
+const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','融一件同名法宝加磨石，必定升一品；没有同名法宝就多耗磨石'],...rlGear()]);
+/* 招式配置旁的问号：和招式页同一份说明，看过一处两处都算看过 */
+const cfgHelpBtn=()=>`<button type="button" class="shq ${helpLit('zs')?'lit':''}" data-zshelp="1" aria-label="排招怎么用" title="说明"></button>`;
+function cfgHelp(){helpSee('zs');document.querySelectorAll('.shq.lit[data-zshelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>排招</h3>${zsHelp()}`,null,'','关闭')}
 
 /* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索 */
 function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(k=>secOf(k));
@@ -314,7 +349,7 @@ function guideSec(){const shown=k=>k==='opt'||k==='bank'||k==='gear'||k==='shop'
   if(!shown(k))continue;const nm=n||(SK[k]&&SK[k].n)||k;rows+=`<div class="gsr"><span class="gsn">${sysIcon(k)}${nm}</span><span class="gsw">${guideWhen(k)}</span><span class="gsd">${sysLine(k)}<br><small>${sysLink(k)}</small></span></div>`}
  if(rows)g+=`<div class="gsg"><h5>${gh}</h5>${rows}</div>`;
  const lh=!navVis('life')?'':`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及熟练度层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
- const open=S.meta.gsOpen;return `<details class="fig gsec" data-gs="1" ${open?'open':''}><summary><b>修行指南</b><span class="tool"> · 想查才看；每个系统一句话、何时出现、和谁联动（上游 → 下游）</span></summary>${g}<h4>五行克制</h4><p>金克木、木克土、土克水、水克火、火克金。出手五行克制对方：伤害 +30%、法术更容易命中；被对方克制：伤害 -20%。妖兽卡片上的「弱点」就是克它的五行。</p><h4>队列</h4>${QHELP}${lh}${tjLu()}</details>`}
+ const open=S.meta.gsOpen;return `<details class="fig gsec" data-gs="1" ${open?'open':''}><summary><b>修行指南</b><span class="tool"> · 想查才看；每个系统一句话、何时出现、和谁联动（上游 → 下游）</span></summary>${g}<h4>五行克制</h4><p>金克木、木克土、土克水、水克火、火克金。出手五行克制对方：伤害 +30%、法术更容易命中；被对方克制：伤害 -20%。妖兽卡片上的「弱点」就是克它的五行。</p><h4>出招</h4>${rlHtml(rlOrd())}<h4>流派</h4>${rlHtml(rlLu())}<h4>铭刻与共鸣</h4>${rlHtml(rlGear())}<h4>战败</h4>${rlHtml(rlLose())}<h4>队列</h4>${QHELP}${lh}${tjLu()}</details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gs)S.meta.gsOpen=d.open},true);
 
 /* ---------- 傀儡术页：傀儡名册（v0.103.0） ----------

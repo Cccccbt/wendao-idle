@@ -40,7 +40,7 @@ function ordMeters(){const f=ordFree(),nb=ordOn().filter(e=>e.k==='bs').length,r
  return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}<span class="orm o-bs"${tipA(`已排 ${nb} 招基础战法，数量不限\n不占法位和武位，可以放好几招不同的，也可以重复\n攒战意靠它，不排就不打；排得越多，轮到法术武技就越慢`)}>${ori('bs')}<b>战法</b><em>${nb} 招 · 不限</em></span></div>`}
 function ordTiles(){let n=0;const pl=ordPlan().filter(e=>!e.lk||S.bt>0),f=ordFree(),LK=lianLinks(),D=ordDpsNow(),
  t=pl.map(e=>{if(e.on)n++;const lk=LK[e.i],sh=D&&e.on?(D.by[e.i]||0)/D.d:null;return `<button class="ot o-${e.k}${e.x?' ox':''}${e.on?'':' off'}${e.lk?' lk':''}${ordSel===e.i?' osel':''}" data-oi="${e.i}" aria-label="${e.on?`第 ${n} 招 `:'没出手 '}${ordName(e.id)}" ${ordTip(e,n,lk,sh)}><i class="on">${e.on?n:ori(e.lk?'lock':'off')}</i>${lk?`<i class="olk k-${lk}">${ori(lk)}</i>`:''}${e.x?`<i class="oxi">${ori('x')}</i>`:''}<span class="oic">${ordIc(e.id)}</span><b>${ordName(e.id)}</b><small>${e.lk?`${ori('lock')}未通`:spTm(ordTime(e.id))}</small>${sh!=null?`<i class="osh"><i style="width:${(sh*100).toFixed(1)}%"></i></i>`:''}</button>`}).join('');
- const emp=(k,n=f[k])=>Array.from({length:n},()=>`<button class="ot emp o-${k}" data-onew="${k}" aria-label="空${ORN[k]}"${tipA(`空${ORN[k]}：点一下选一招${ORK[k]}\n空着不占时间，直接轮到下一招`)}><span class="oic">${ori('plus')}</span><b>${ORN[k]}</b><small>${ori(k)}空</small></button>`).join('');
+ const hl=gHl('ord')?ordHl(f):'',emp=(k,n=f[k])=>Array.from({length:n},(_,i)=>`<button class="ot emp o-${k}${hl===k&&!i?' gdhl':''}" data-onew="${k}" aria-label="空${ORN[k]}"${tipA(`空${ORN[k]}：点一下选一招${ORK[k]}\n空着不占时间，直接轮到下一招`)}><span class="oic">${ori('plus')}</span><b>${ORN[k]}</b><small>${ori(k)}空</small></button>`).join('');
  return `<div class="ots" id="ots">${t}${emp('fa')}${emp('wu')}<button class="ot emp o-bs" data-onew="bs" aria-label="加一招战法"${tipA('加一招基础战法，数量不限\n排得越多，轮到法术武技就越慢')}><span class="oic">${ori('plus')}</span><b>战法</b><small>${ori('bs')}不限</small></button></div>`}
 /* 选中一招之后能做的事 */
 function ordActs(){const e=ordPlan().find(x=>x.i===ordSel);if(!e){const q=lianSorted();return `<div class="ora"><p class="orh">${ori('swap')}拖动换先后，点一下可再排一次、换招或拿掉</p>${q&&q.join()!==S.spells.join()?`<button class="chip" data-oact="sheng"${tipA('把法术按金→水→木→火→土排好，相邻的都是相生，环环加倍；武技和战法不动')}>${ori('sheng')}按相生排</button>`:''}</div>`}
@@ -87,15 +87,19 @@ function ordCurve(k,R,last,old){const {o,T,m}=R,mp=k==='mp',mx=mp?R.mx:R.zx,A=mp
 function ordMp(){const l=ordOn(),f=l.some(e=>e.k==='fa'||e.k==='bs'&&bsCost(curBs(e.id))),w=l.some(e=>e.k==='wu');const R=ordSim();if(!R.o.length)return '';const q=dpOld(),old=q&&q.sim&&q.sim.o.length?q.sim:null,f0=old&&old.o.some(c=>c.a!==c.b),w0=old&&old.o.some(c=>c.za>c.zb);return `<div class="omps">${ordDmg(R,!f&&!w)+(f?ordCurve('mp',R,!w,f0?old:null):'')+(w?ordCurve('zy',R,1,w0?old:null):'')}</div>`}
 const ordPanel=()=>`<div class="ord">${ordMeters()}<div class="otr">${lianEls().length?lianRing():''}${ordTiles()}</div>${ordActs()}${ordSum()}${ordMp()}</div>`;
 
+/* 玩家亲手排进过一招（入门引导第 14 步看这个）；战法不限数量，所以总能再排一招，换先后、换招不算 */
+const ordUsed=()=>gc0('ord')>0,ordMine=()=>{if(!ordUsed())gflag('ord')};
+/* 引导亮哪一种空格：先找学了还没排的招，没有就挑能再排一次的，法位武位都满了就亮战法 */
+function ordHl(f){const l=k=>S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone&&mvOpen(SPLM[id])&&(SPLM[id].k==='wu'?'wu':'fa')===k),K=['fa','wu'].filter(k=>f[k]>0&&l(k).length);return K.find(k=>l(k).some(id=>!S.spells.includes(id)))||K[0]||'bs'}
 /* ---------- 改顺序 ---------- */
 function ordMove(i,j){const l=[...S.spells],[x]=l.splice(i,1);if(j>i)j--;l.splice(j,0,x);ordSet(l);return j}
 function ordAct(a){if(a==='sheng'){const q=lianSorted();if(q)ordSet(q);return}const i=ordSel,id=S.spells[i];if(id===undefined)return;
  if(a==='l'&&i>0)ordSel=ordMove(i,i-1);else if(a==='r'&&i<S.spells.length-1)ordSel=ordMove(i,i+2);
- else if(a==='dup'){const l=[...S.spells];l.splice(i+1,0,isBs(id)?BSID+':'+bsTok(id):id);ordSet(l);ordSel=i+1}
+ else if(a==='dup'){ordMine();const l=[...S.spells];l.splice(i+1,0,isBs(id)?BSID+':'+bsTok(id):id);ordSet(l);ordSel=i+1}
  else if(a==='out'){ordSet(S.spells.filter((_,k)=>k!==i));ordSel=-1}
  else if(a==='swap')ordPick(SPLM[id]?SPLM[id].k==='wu'?'wu':'fa':'bs',i)}
 /* 从招式页直接排进来：放在末尾，基础战法排在最后就放它前面 */
-function ordAdd(id){const w=ordCan(id);if(w&&w!=='x')return;const l=[...S.spells],e=!isBs(id)&&isBs(l[l.length-1])?l.length-1:l.length;l.splice(e,0,id);ordSet(l)}
+function ordAdd(id){const w=ordCan(id);if(w&&w!=='x')return;const l=[...S.spells],e=!isBs(id)&&isBs(l[l.length-1])?l.length-1:l.length;l.splice(e,0,id);ordSet(l);ordMine()}
 /* 选招窗口：at 不为空是把那一格换掉，否则补一个空招位 */
 function ordPick(k,at){ORPK={k,at};
  if(k==='bs'){const lk=BASIC.filter(b=>!bsHas(b.id)&&(!b.adv||bsHas(b.adv))&&({b_yujian:1,pojunj:1}[b.id]||0)<=S.bt),cur=at==null?'':curBsId(S.spells[at]),nB=id=>S.spells.filter(z=>isBs(z)&&curBsId(z)===id).length;
@@ -105,7 +109,7 @@ function ordPick(k,at){ORPK={k,at};
  const card=([id,x])=>{const n=nIn(id),o=spCardO(id);return slCard({...o,cur:id===cur,attr:`data-opk="${id}"`,right:id===cur?'在用':x==='x'?'错位放':n?`已排 ${n} 次`:'选用'})};
  const A=L.filter(e=>e[2]===k&&e[1]!=null),X=L.filter(e=>e[2]!==k&&e[1]!=null),K=S.bt>0&&at==null?S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone&&!mvOpen(SPLM[id])&&(SPLM[id].k==='wu'?'wu':'fa')===k):[];
  modal(`<h3>${ori(k)} ${at==null?`选一招${ORK[k]}`:`换掉「${ordName(cur)}」`}</h3><div class="sll2">${A.map(card).join('')||`<p class="empty">还没有${ORK[k]}可用。</p>${SLOTHINT.sp||''}`}${X.length?`<p class="sk2">${at==null&&X[0][1]==='x'?`${ori('x')} 错位：占两个${ORN[k]}放一招${ORK[k==='fa'?'wu':'fa']}`:`${ori(k==='fa'?'wu':'fa')} ${ORK[k==='fa'?'wu':'fa']}`}</p>${X.map(card).join('')}`:''}${K.length?`<p class="sk2">${ori('lock')} 未通：缺灵根或根骨</p>${K.map(id=>slCard({...spCardO(id),attr:'disabled',right:ori('lock')})).join('')}`:''}</div>`)}
-function ordPicked(id){const {k,at}=ORPK||{};$('#modal').hidden=true;if(k==='bs'){const def=at==null?!S.spells.includes(BSID):S.spells[at]===BSID,t=def?BSID:BSID+':'+id;if(def)S.bs=id;if(at==null)ordAdd(t);else ordSet(S.spells.map((x,j)=>j===at?t:x));return}
+function ordPicked(id){const {k,at}=ORPK||{};if(at==null)ordMine();$('#modal').hidden=true;if(k==='bs'){const def=at==null?!S.spells.includes(BSID):S.spells[at]===BSID,t=def?BSID:BSID+':'+id;if(def)S.bs=id;if(at==null)ordAdd(t);else ordSet(S.spells.map((x,j)=>j===at?t:x));return}
  if(at==null)ordAdd(id);else ordSet(S.spells.map((x,j)=>j===at?id:x))}
 /* 点战斗里的一招：看说明，再去改顺序 */
 function ordInfo(i){const id=S.spells[i];if(!id)return;modal(`<h3>${ordName(id)}</h3><div class="sll2">${slCard({...(isBs(id)?bsCardO(curBsId(id)):spCardO(id)),attr:'data-ocfg="1"',right:'去排顺序'})}</div>${isBs(id)?'':lkText(SPLM[id])}`)}
