@@ -103,7 +103,7 @@ const spOn=()=>ordOn().filter(x=>x.k!=='bs').map(x=>x.id),spSet=()=>[...new Set(
 const ordFree=k=>{const l=ordOn(),f=l.filter(x=>x.k==='fa'),w=l.filter(x=>x.k==='wu'),uF=f.filter(x=>!x.x).length+w.filter(x=>x.x).length*2,uW=w.filter(x=>!x.x).length+f.filter(x=>x.x).length*2;return {fa:faSlots()-uF,wu:wuSlots()-uW}};
 /* 还能不能再排一招：'' 能，'x' 要错位，其余是原因 */
 const ordCan=id=>{if(isBs(id))return '';const f=ordFree();if(!mvOpen(SPLM[id]))return lockWhy(SPLM[id]);if(SPLM[id].aux&&(S.spells||[]).includes(id))return '每种辅助招一轮只能排一次';const k=SPLM[id].k==='wu'?'wu':'fa',o=k==='fa'?'wu':'fa';if(f[k]>0)return '';if(f[o]>1)return 'x';return `${k==='fa'?'法位':'武位'}已满，也没有两个空着的${k==='fa'?'武位':'法位'}可以错位`};
-function ordSet(l){if(typeof dpMark==='function'&&!gains&&S.view==='combat')dpMark();S.spells=l.filter(ordHas);C.oi=0;C.ln=lianNew();C.zhu=C.fast=null;C.pad='';if(!C.mon)C.ow=0;recalc();force=dirty=true}
+function ordSet(l){if(typeof dpMark==='function'&&!gains&&(S.view==='combat'||S.view==='zs')){dpMark();if(l.join()!==S.spells.join())sgDo('chg')}S.spells=l.filter(ordHas);C.oi=0;C.ln=lianNew();C.zhu=C.fast=null;C.pad='';if(!C.mon)C.ow=0;recalc();force=dirty=true}
 /* 新学会的招：有本类空位就排进去，基础战法排在最后的话插到它前面 */
 function ordPut(id){if(S.spells.includes(id)||ordCan(id)!=='')return false;const l=S.spells.filter(Boolean),e=isBs(l[l.length-1])?l.length-1:l.length;l.splice(e,0,id);S.spells=l;return true}
 /* 保底：排着的招全用不了（换了灵根根骨、转世、老存档），就把自己灵根根骨的开局招排进去。开局那两招还没动过就直接换掉 */
@@ -1057,8 +1057,8 @@ function mpLow(){C.mpLow=S.time;if(!S.meta.tipMp&&!gains){S.meta.tipMp=1;log('�
 function spCast(sid,sp,wu,cost,m){const lv=splLv(sid),mpr=S.mp/maxMp(),zyF=wu&&(C.zy||0)>=zyMax();if(wu)C.zy-=cost;else{S.mp-=cost;S.st.faUse=1}
 S.shm[sid]=(S.shm[sid]||0)+mstM();if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){fxQ();C.dodgeT=sp.dodge+(lv>=9?1:0);fxBy(sp.n);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
-if(sp.aux){if(lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp);if(ts('ts_zhouliu'))tsC().zl=2;fxBy(sp.n);C.lastEl=sp.el;if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:sp.el,id:sid,wu:0,aux:1});return}
-const ln=wu?null:lianStep(C.ln,sp.el),zu=zhuUse();let d,wxb=zu;
+if(sp.aux){sgDo('aux');if(lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp);if(ts('ts_zhouliu'))tsC().zl=2;fxBy(sp.n);C.lastEl=sp.el;if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:sp.el,id:sid,wu:0,aux:1});return}
+const ln=wu?null:lianStep(C.ln,sp.el),zu=zhuUse();if(ln&&ln.m>0)sgDo('ring');if(wu&&pozN()>1)sgDo('poz');let d,wxb=zu;
 if(wu){if(zyF&&sp.dmg){wxb*=1+WUK.zyFull;WUEXTRA=2}if(!C.ks&&ts('ts_kaishan')){WUEXTRA+=2;wxb*=1+tv('ts_kaishan')}C.ks=1}
 if(wu)d=(spBase(sp)+(sp.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!sp.wq&&!armed()?1.25:1)*(1+L('ti')*.03)*(1+lv*.15)*(lv>=9?1.3*(1+(L9B[menOf(sp)]||0)):1)*rmP(false,menOf(sp))*wuP()*guMul(sp);
 else d=spRaw(sp)*elMult(sp.el,m);

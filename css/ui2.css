@@ -509,3 +509,9 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 /* 规则条目：图标、名、说明三列 */
 .tl.rlz{list-style:none;padding:0;margin:4px 0 8px}.tl.rlz li{display:grid;grid-template-columns:22px 108px 1fr;gap:8px;align-items:start;padding:5px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.55}.tl.rlz li:first-child{border-top:0}.tl.rlz li::before{content:none}.rlz i{display:grid;place-items:center;height:20px}.rlz i svg{width:18px;height:18px}
 @media(max-width:640px){.tl.rlz li{grid-template-columns:22px 1fr}.rlz li span{grid-column:2}}
+
+/* v0.180 战斗上手：贴在图和格子旁边的说明 */
+.sgn{display:flex;align-items:center;gap:10px;max-width:860px;padding:9px 12px;border:1px solid #c58a00;border-radius:12px;background:linear-gradient(135deg,#2c2a18,#16282a);color:#e6efe9;font-size:14px;line-height:1.55;box-sizing:border-box}
+.sgn .sgi{width:26px;height:26px;flex:none}.sgn>span{flex:1;min-width:0}.sgn b{display:block;color:#ffd97a;font-size:15px}.sgn .chip{flex:none;white-space:nowrap}
+.sgh .omc{box-shadow:0 0 0 2px #f2c14e,0 0 10px #f2c14e55;border-radius:6px}
+@media(max-width:640px){.sgn{flex-wrap:wrap;gap:6px 10px}.sgn .chip{margin-left:auto}}

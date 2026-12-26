@@ -9,6 +9,28 @@ const pupsX=()=>S.pups.filter(p=>!['dz','yy','avatar'].includes(p.kind));
 const LFS=['lf1','lf2','lf3','lf4','lf5'];
 /* 画成的战斗符（攻击符、护身符）张数，只做符纸、灵墨不算 */
 const fuMade=()=>Object.values(ALLACT).reduce((a,x)=>x.sk==='fu'&&x.out&&Object.keys(x.out).some(o=>ITEMS[o]&&ITEMS[o].fk)?a+(S.st.acts[x.id]||0):a,0);
+/* ---- 战斗上手用的几样 ---- */
+const pzs=()=>S.view==='zs'?'zs':'combat';/* 出招顺序两页都有，在哪页就在哪页教 */
+const sgGo=()=>S.act&&S.act.sk==='combat'?'':'挑一只妖兽开打。';
+const sgOk=(b,p)=>[p&&p.ok?1:0,1];
+const sgUse=k=>S.spl.map(id=>SPLM[id]).filter(x=>x&&!x.gone&&x.k===k&&mvOpen(x));
+const sgFaN=()=>new Set(sgUse('fa').filter(x=>x.dmg&&FA5.includes(x.el)).map(x=>x.el)).size,sgWuN=()=>new Set(sgUse('wu').filter(x=>x.dmg&&MENS.includes(x.men)).map(x=>x.men)).size,sgAux=()=>sgUse('fa').filter(x=>x.aux).map(x=>x.id);
+/* 教蓝量图还是战意图：哪样垫手多教哪张（战意从零攒起，开头总要垫一下，所以看次数不看先后） */
+const sgBlue=()=>{const l=ordOn(),f=l.some(e=>e.k==='fa'||e.k==='bs'&&bsCost(curBs(e.id))),w=l.some(e=>e.k==='wu');if(f&&w){const o=ordSim().o,n=k=>o.filter(c=>c.p===k).length;return n('zy')>n('mp')?'zy':'mp'}return f?'mp':w?'zy':''};
+/* 拿得出材料能铭的第一件，穿着的优先 */
+const sgMk=()=>{const w=Object.values(S.eq);return S.gear.filter(g=>GEAR[g.b].rw!==2&&!g.mk&&mkPaths(g).some(p=>p!==mkOwn(g)&&knowPath(p))).filter(g=>{const c=mkCost(g);return has(c.k,c.n)&&S.gold>=c.gold}).sort((a,b)=>w.includes(b.u)-w.includes(a.u))[0]};
+const sgV=(x,p)=>typeof x==='function'?x((p||{}).b||[],p||{}):x;
+/* 现在教到的那一步：{g,p,f 步骤,x 附加} */
+function sgNow(){if(typeof SGM==='undefined'||!sgOn())return null;const s=SGS(),g=SGM[s.cur],p=g&&s.p[s.cur],f=p&&g.st[p.i];return f&&f[6]?{g,p,f,x:f[6]}:null}
+/* 做到了那件事：带按钮的步骤只记下来，等玩家点「看懂了」 */
+function sgDo(k){if(gains)return;const n=sgNow();if(!n||n.x.do!==k||n.p.m)return;if(n.x.ok)n.p.m=1;else n.p.ok=1;dirty=true}
+const SGIC='<svg class="sgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a6.500 6.500 0 0 1 3.800 11.800c-.8.6-1 1.200-1 2.200H9.200c0-1-.2-1.600-1-2.200A6.500 6.500 0 0 1 12 2.500z" fill="#ffd97a" stroke="#c58a00" stroke-width="1.300"/><path d="M9.500 18.500h5M10.500 21h3" stroke="#e8c56a" stroke-width="1.800" stroke-linecap="round"/></svg>';
+function sgNote(at){const n=sgNow();if(!n||sgV(n.x.at)!==at)return '';const ok=typeof n.x.ok==='function'?n.x.ok(n.p):n.x.ok;return `<div class="sgn">${SGIC}<span><b>${sgV(n.f[1],n.p)}</b>${sgV(n.f[2],n.p)}</span>${ok?'<button class="chip on" data-sgok="1">看懂了 ›</button>':''}</div>`}
+const sgAt=at=>{const n=sgNow();return !!n&&sgV(n.x.at)===at};
+/* 点「看懂了」：进下一步，下一步还在这一页就滚过去 */
+function sgSee(){const e=document.querySelector('#view .sgn');if(!e)return;const top=e.getBoundingClientRect().top,y=Math.max(150,innerHeight*.22);window.scrollTo({top:Math.max(0,scrollY+top-y),behavior:S.meta.rm?'auto':'smooth'})}
+function sgClick(d){if(d.sgok){const n=sgNow();if(n)n.p.ok=1;force=dirty=true;render();setTimeout(sgSee,60);return true}
+ if(d.sgsee){const n=sgNow();if(!n)return true;const pg=sgV(n.f[0]);S.view=pg;if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else if(pg==='combat')cSec=null;force=dirty=true;render();setTimeout(sgSee,60);return true}return false}
 /* k 系统；nav 左栏哪一行亮光点；pg 打开哪些页时开始（cond 则条件一到就开始）；open 是否已开放；snap 起点计数；st 步骤 [页, 标题, 说明(≤40 字), f(b)→[已做,要做], 单位] */
 const SG=[
 {k:'shen',n:'神识',nav:'shen',pg:['shen'],open:()=>S.bt>=1||!gOn(),snap:()=>[S.st.acts.shen||0],st:[
@@ -55,20 +77,40 @@ const SG=[
  ['yw','挑战一次妖王','妖王要用引子召出，引子从哪来，悬停妖王卡看。挑战一次，输赢都算。',b=>[gc0('yw')-b[0],1],'次']]},
 {k:'life',n:'轮回',nav:'life',cond:1,open:()=>canAsc(),snap:()=>[0],st:[
  ['life','看看轮回结算','「轮回」页列着带走与清掉的东西：道心、功法、见闻录带走，境界物品清掉。不用立刻转世。',()=>[gc0('v_life')?1:0,1],'']]},
+/* v0.180 战斗上手：最后一项 {at 说明贴在哪, ok 有「看懂了」按钮, do 要做的那件事}。说明就贴在要看的图、要点的格子旁边（sgNote），一段学完才出下一段 */
+{k:'tu',n:'战斗图',nav:'combat',pg:['combat','zs'],open:()=>S.meta.st.kills>0&&S.spells.length>0,snap:()=>[0],st:[
+ [pzs,'看懂伤害图','每根柱是一次出手：越高打得越痛，越宽出手越慢，颜色分法术、武技、战法。从左到右就是你排的顺序。',sgOk,'','zs',{at:'dm',ok:1}],
+ [pzs,()=>`看懂${sgBlue()==='zy'?'战意图':'蓝量图'}`,()=>{const k=sgBlue(),N=k==='zy'?'战意':'灵力',o=ordSim().o,f=o.find(c=>c.p===k);return `${k==='zy'?'放武技往下掉，打中、挨打、闪避往上涨':'放法术往下掉，平时慢慢回'}。${N}不够时先打普通攻击垫着，图底标红。${f?`你这一套第 ${n2(f.t)} 秒开始不够，卡在「${f.w}」。`:`你这一套${N}一直够用。`}`},(b,p)=>ordOn().length&&!sgBlue()?[1,1]:sgOk(b,p),'','zs',{at:()=>sgBlue(),ok:1}],
+ [pzs,'换一招试试',(b,p)=>p.m?'看「每秒伤害」旁边的箭头：绿的变强，红的变弱。图上的虚线是换之前的样子，不满意就换回来。':'拖动一招换先后，或点一下再点「换招」「再排一次」，看伤害和图怎么变。',sgOk,'','zs',{at:'chg',ok:p=>p.m,do:'chg'}]]},
+{k:'hpt',n:'气血图',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&S.spells.length>0,snap:()=>[0],st:[
+ [pzs,'看懂气血图','照现在这一套打一分钟，气血怎么掉。虚线是吃丹线，圆点是服丹，线掉到底就是会倒下。挑妖兽、备丹之前看它。',sgOk,'','zs',{at:'hp',ok:1}]]},
+{k:'lian',n:'元素链',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.hpt&&sgFaN()>1,snap:()=>[0],st:[
+ [pzs,'排进第二系法术',()=>`你会 ${sgFaN()} 系法术。排两系以上，换一系出手就接一环，法术更痛；只排一系是专精，状态叠得更高。法位满了就点一招「换招」。`,()=>[lianEls().length,2],'系','zs',{at:'top'}],
+ [pzs,'看懂五行环','亮着的是你排的几系。顺着外圈箭头接是相生，这一环加倍；沿里面的线接是相克，后一招必定暴击。拖动换先后就能改。',sgOk,'','zs',{at:'top',ok:1}],
+ ['combat','打出一环',()=>sgGo()+'换了一系出手，五行环就亮起一环，中间的数字是现在几环。',sgOk,'','',{at:'ring',do:'ring'}]]},
+{k:'poz',n:'破绽',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.hpt&&(!!SGS().d.lian||sgFaN()<2)&&sgWuN()>1,snap:()=>[0],st:[
+ [pzs,'排进第二门武技',()=>`你会 ${sgWuN()} 门武技。排两门以上，妖兽身上就有破绽，武技更痛；只排一门是专精，状态叠得更高。武位满了就点一招「换招」。`,()=>[wuMens().length,2],'门','zs',{at:'top'}],
+ ['combat','打出破绽',()=>`${sgGo()}${n2(pozT())} 秒里用两门武技都打中它，它身上就出现「破绽」，门数越多越痛，先后不要紧。`,sgOk,'','',{at:'ring',do:'poz'}]]},
+{k:'aux',n:'辅助法术',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&sgAux().length>0,snap:()=>[0],st:[
+ [pzs,'把它排进顺序',()=>`${sgAux().map(id=>`「${SPLM[id].n}」${auxTxt(SPLM[id])}`).join('；')}。辅助法术不打伤害，学会后要自己排，每种一轮一次。`,()=>[ordOn().some(e=>e.k==='fa'&&SPLM[e.id].aux)?1:0,1],'招','zs',{at:'top'}],
+ ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},
+{k:'mk',n:'铭刻',nav:'gear',pg:['gear'],cond:0,open:()=>!!sgMk()||S.gear.some(g=>g.mk),snap:()=>[0],st:[
+ ['gear','给法宝铭一路',()=>{const g=sgMk();return `铭上你常用的那一路，这件法宝就帮那一路的招。点亮着的「铭刻」挑一路${g?`，${gName(g)}要${ITEMS[mkCost(g).k].n} ×${mkCost(g).n}、${fmt(mkCost(g).gold)} 灵石`:''}。铭过的路切回不花钱。`},()=>[S.gear.some(g=>g.mk)?1:0,1],'件','',{at:'mk'}],
+ ['gear','看懂共鸣','每一路一条，数的是穿着的件数。同一路满三件亮起一档，满五件再亮一档，那一路就变强。光标停在上面（手机长按）看加多少。',(b,p)=>Object.keys(MKC).length?sgOk(b,p):[0,1],'','',{at:'reso',ok:1}]]},
 ];
 const SGM={};SG.forEach(g=>SGM[g.k]=g);
 const SGS=()=>{const m=S.meta;return m.sg||(m.sg={d:{},p:{},cur:null,off:false})};
 function sgOn(){const g=S.meta.sg;return !!g&&!g.off&&!TESTMODE&&!S.dead&&S.root.length&&!gOn()}
-const sgDone=(g,p)=>{const f=g.st[p.i];if(!f)return true;const [c,n]=f[3](p.b||[]);return c>=n};
+const sgDone=(g,p)=>{const f=g.st[p.i];if(!f)return true;const [c,n]=f[3](p.b||[],p);return c>=n};
 function sgFinish(k,quiet){const s=SGS();s.d[k]=1;delete s.p[k];if(s.cur===k)s.cur=null;if(!quiet)log(`已掌握${SGM[k].n}。`,'good');const nx=Object.keys(s.p)[0];if(nx&&!s.cur)s.cur=nx;dirty=force=true}
 function sgStep(){if(!sgOn())return;const s=SGS(),v=S.view;(S.meta.gc=S.meta.gc||{})['v_'+v]||gflag('v_'+v);
- for(const k of Object.keys(s.p)){const g=SGM[k],p=s.p[k];if(!g){delete s.p[k];continue}if(k==='fu'&&!p.v2){p.v2=1;if(!p.i)p.b=g.snap()}/* v0.108.1 制符第一步改按画成的战斗符计，旧起点作废 */const was=p.i;while(p.i<g.st.length&&sgDone(g,p))p.i++;if(p.i>=g.st.length){sgFinish(k);}else if(p.i!==was)dirty=force=true}
+ for(const k of Object.keys(s.p)){const g=SGM[k],p=s.p[k];if(!g){delete s.p[k];continue}if(k==='fu'&&!p.v2){p.v2=1;if(!p.i)p.b=g.snap()}/* v0.108.1 制符第一步改按画成的战斗符计，旧起点作废 */const was=p.i;while(p.i<g.st.length&&sgDone(g,p)){p.i++;delete p.ok;delete p.m}if(p.i>=g.st.length){sgFinish(k);}else if(p.i!==was)dirty=force=true}
  if(s.cur&&!s.p[s.cur])s.cur=Object.keys(s.p)[0]||null;
  for(const g of SG){if(s.d[g.k]||s.p[g.k]||!g.open())continue;if(!g.cond&&!g.pg.includes(v))continue;
   if(g.st.every(()=>false))continue;s.p[g.k]={i:0,b:g.snap()};s.cur=g.k;dirty=force=true;break}}
 function sgBar(gh){if(gh||!sgOn())return '';const s=SGS(),k=s.cur,g=k&&SGM[k],p=g&&s.p[k];if(!p)return '';
- const [pg0,t,d,f,u,ct]=g.st[p.i],pg=typeof pg0==='function'?pg0():pg0,[c,n]=f(p.b||[]),open=GDOPEN===100+p.i;
+ const [pg0,t0,d0,f,u,ct,x]=g.st[p.i],pg=typeof pg0==='function'?pg0():pg0,t=sgV(t0,p),d=sgV(d0,p),[c,n]=f(p.b||[],p),open=GDOPEN===100+p.i;
  const chips=Object.keys(s.p).filter(x=>x!==k).map(x=>`<button class="chip sgp" data-sgp="${x}" data-tip="${SGM[x].n}的上手引导还没做完，点这里回去">${SGM[x].n} ›</button>`).join('');
- return `<div class="gdb sgb${open?' gdo':''}"><div class="gdt"><span class="gdn">上手 · ${g.n}${g.st.length>1?` ${p.i+1}/${g.st.length}`:''}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}${chips}<button class="gdsk" data-sgskip="${k}">不用教</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${gGoBtn(pg,ct)}<button class="chip gdx" data-gdx="${100+p.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
+ return `<div class="gdb sgb${open?' gdo':''}"><div class="gdt"><span class="gdn">上手 · ${g.n}${g.st.length>1?` ${p.i+1}/${g.st.length}`:''}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}${chips}<button class="gdsk" data-sgskip="${k}">不用教</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${x?`<button class="chip on" data-sgsee="1">${gAt(pg,ct)?'看这里':'前往'} ›</button>`:gGoBtn(pg,ct)}<button class="chip gdx" data-gdx="${100+p.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
 /* 左栏光点：开放了、还没教完的系统保持亮着 */
 function sgLit(k){if(!sgOn())return false;const s=SGS();return SG.some(g=>g.nav===k&&!s.d[g.k]&&g.open())}
