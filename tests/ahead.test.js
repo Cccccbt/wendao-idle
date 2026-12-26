@@ -50,7 +50,7 @@ const run=bt=>p.evaluate(bt=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cle
  for(const id in ALLACT)if(rOf('a:'+id)<=S.bt){pop('设目标',()=>goalModal(id));const h=tipOf('act:'+id);D.innerHTML=h;txt(D,'动作悬浮窗');pop('脉络',()=>maiOpen('a:'+id,true))}
  for(const id in ITEMS)if(!ITEMS[id].old&&rOf('i:'+id)<=S.bt){D.innerHTML=tipOf('item:'+id);txt(D,'物品悬浮窗');pop('脉络',()=>maiOpen('i:'+id,true))}
  for(const m in MONM)if((MAI.n['m:'+m])&&rOf('m:'+m)<=S.bt){D.innerHTML=tipOf('mon:'+m);txt(D,'妖兽悬浮窗')}
- for(const s of SG)if(s.open())s.st.forEach(x=>see(x[1]+'|'+x[2],'上手引导·'+s.n));if(typeof guideSec==='function'){D.innerHTML=guideSec();txt(D,'修行指南')}
+ for(const s of SG)if(s.open())s.st.forEach(x=>see(sgV(x[1])+'|'+sgV(x[2]),'上手引导·'+s.n));if(typeof guideSec==='function'){D.innerHTML=guideSec();txt(D,'修行指南')}
  return Object.entries(hit).map(([n,h])=>[n,h.r,h.at]).sort((a,b)=>a[1]-b[1])},bt);
 const RN=['炼气','筑基','金丹','元婴','化神'];
 for(let bt=0;bt<5;bt++){const h=await run(bt);const by={};h.forEach(([n,r,at])=>{for(const k in at){const g=k.replace(/ 悬浮窗 .*/,' 悬浮窗');(by[g]=by[g]||[]).push([n,at[k]])}});

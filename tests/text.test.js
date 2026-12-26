@@ -15,7 +15,7 @@ for(const [n,s] of [['入门引导',cut('const GUIDE=[','const GFREE=')],['装�
 /* 2. 撤下的名字不再出现在给人看的文字里（更新记录、搬迁说明除外） */
 const GONE='炼化青叶灵气 吞吐灵晶 服紫霞丹 雪莲吐纳 药浴淬体 铁木桩功 寒潭锻骨 青叶凝神 寒竹听风 紫云观想 服凝元丹 七彩观想 妖兽肉喂养 核心阵纹 傀儡躯干 傀儡关节 狼王牙 灵芝孢子 安神草种'.split(' ');
 const shown=await p.evaluate(()=>{const o=[];for(const i in ITEMS)if(!ITEMS[i].old&&ITEMS[i].d)o.push(ITEMS[i].n+'：'+ITEMS[i].d);DAO.forEach(x=>o.push(x.n+'：'+x.d));ACH.forEach(x=>o.push(x[3]));GF.forEach(x=>o.push(x.n+'：'+x.d));for(const k in SYSLINE)o.push(SYSLINE[k]);for(const k in SK)if(k!=='combat')o.push(sysFlow(k));QYC.forEach(q=>q.steps.forEach(s=>o.push(s.t+(s.btn||''))));
- for(const k in GATEDESC)o.push(GATEDESC[k]);GUIDE.forEach(g=>o.push(g[1]+g[2]));SG.forEach(g=>g.st.forEach(s=>o.push(s[1]+s[2])));for(const k in SLOTHINT)o.push(SLOTHINT[k]);o.push(guideSec());return o});
+ for(const k in GATEDESC)o.push(GATEDESC[k]);GUIDE.forEach(g=>o.push(g[1]+g[2]));SG.forEach(g=>g.st.forEach(s=>o.push(sgV(s[1])+sgV(s[2]))));for(const k in SLOTHINT)o.push(SLOTHINT[k]);o.push(guideSec());return o});
 {const h=shown.filter(t=>GONE.some(g=>t.includes(g)));ck('没有提到撤下的东西',!h.length,h.slice(0,5));const u=shown.filter(t=>/undefined|NaN|\[object/.test(t));ck('没有空值',!u.length,u.slice(0,5))}
 for(const f of ['ui.js','ui2.js','guide.js','core.js','mai.js','eff.js','use.js']){const t=rd(f).replace(/\/\*[\s\S]*?\*\//g,''),h=GONE.filter(g=>t.includes(g));ck(f+' 没有提到撤下的东西',!h.length,h)}
 
