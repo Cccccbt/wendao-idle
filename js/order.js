@@ -42,24 +42,33 @@ function ordActs(){const e=ordPlan().find(x=>x.i===ordSel);if(!e)return `<p clas
 function ordSum(){const l=ordOn();if(!l.length)return `<p class="orh warn">${ori('pad')}一招都没排，战斗里只会普通攻击</p>`;
  const o=ordStat(),b=mpBudget(),off=ordPlan().length-l.length,c=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
  return `<div class="orss">${c(ori('loop'),'一轮用时',`${n2(o.t)} 秒`,`${l.length} 招从左到右放完一遍要这么久，再从头来`)}${o.mp.length?c(asi('mp'),'每秒耗灵',n2(b.sp),`每一轮耗灵：\n${b.ls.map(([n,c])=>`${n} ${n2(c)}`).join('\n')}\n战斗中每秒回 ${n2(b.rg)}`)+c(asi('flow'),'放得出',mpCheng(b.out),'灵力见底以后，法术能放出的比例\n不够的时候打一次普通攻击垫着，顺序停在原处，攒够了再放',b.out<.995?'warn':''):''}${o.zy?c(asi('zy'),'一轮战意',n2(o.zy),'这一轮的武技总共要的战意\n战意靠基础战法打中、挨打和闪避积累；不够时也用普通攻击垫'):''}${off?c(ori('off'),'没出手',`${off} 招`,'招位不够，标灰的招留在顺序里但不出手','warn'):''}</div>`}
-/* ---------- 蓝量图 ----------
-   照当前顺序从满灵推算 T 秒：回灵按战斗中的每秒数，放不起就垫普通攻击、顺序停住，和 ordGo 同一套规则。
-   战意只算普通攻击和基础战法攒的（挨打、闪避看对手，算不准），开场从零攒。返回每一次出手 {t 时刻,d 用时,a 出手前,b 出手后,n 名字,p 垫手原因} */
+/* ---------- 蓝量图、战意图 ----------
+   照当前顺序推算 T 秒：满灵开打；放不起就垫普通攻击、顺序停住，和 ordGo 同一套规则。
+   战意从零攒（首领开场半满）：普通攻击和基础战法打中得一份，挨打 8、闪避 12。挨打、闪避和命中都按对着的那只妖兽取平均；没对着谁就只算自己出手的。
+   腿法会改攒战意的快慢：倒地时按挨打算、五件腿铭还出手快三成；倒地后的抗性里失衡叠着，妖兽出手慢（同 wuStack、monRate）。
+   返回每一次出手 {t 时刻,d 用时,a/b 灵力前后,za/zb 战意前后,n 名字,w 本该放的招,p 垫手原因,fl 满战意放的} */
 const MPT=60;
-function ordSim(T=MPT){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),o=[],pb=padBs(),zg=b=>b.ty==='fa'?0:(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1),full=(S.zyStrat||'now')==='full';let t=0,mp=mx,zy=0,i=0,bur=false;
- while(t<T&&l.length&&o.length<400){const e=l[i%l.length],bs=e.k==='bs',b=bs?curBs():null,c=bs?bsCost(b):e.k==='fa'?spPay(SPLM[e.id]):0,z=e.k==='wu'?zyPay(SPLM[e.id]):0;let p='';
-  if(!bs&&SPLM[e.id].cc&&ccSealed(SPLM[e.id].cc,2)){if(l.every(x=>x.k!=='bs'&&SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
-  if(mp<c)p='mp';else if(e.k==='wu'){if(full&&!bur){if(zy>=zyMax())bur=true;else p='zy'}if(!p&&zy<z){bur=false;p='zy'}}
-  const a=mp;let d;if(p){d=bsIv(pb);zy=Math.min(zyMax(),zy+zg(pb))}else{mp-=c;zy-=z;if(bs)zy=Math.min(zyMax(),zy+zg(b));d=bs?bsIv(b):spT(e.id);i++}
-  o.push({t,d,a,b:mp,n:p?pb.n:bs?b.n:SPLM[e.id].n,w:p?(bs?b.n:SPLM[e.id].n):'',p});t+=d;mp=Math.min(mx,mp+rg*d)}
- return {o,mx,T}}
-function ordMp(){if(!ordOn().some(e=>e.k==='fa'||e.k==='bs'&&bsCost(curBs())))return '';
- const {o,mx,T}=ordSim();if(!o.length)return '';const X=t=>(Math.min(T,t)/T*100).toFixed(2),Y=v=>((1-v/mx)*100).toFixed(2),rg=mpRegen(true);
- let pt=[];o.forEach(c=>{pt.push([c.t,c.a],[c.t,c.b]);const full=(mx-c.b)/rg;if(full<c.d)pt.push([c.t+full,mx]);const e=Math.min(c.d,T-c.t);pt.push([c.t+e,Math.min(mx,c.b+rg*e)])});
- const L=pt.map(([t,v])=>X(t)+','+Y(v)).join(' '),low=o.filter(c=>c.p==='mp'),f=low[0],n=o.filter(c=>c.t<T).length,mn=Math.min(...o.map(c=>c.b));
+const ordFoe=()=>{const l=(S.meta||{}).lastFoe;return keTgt()||(MONT[l]<=S.bt?MONM[l]:null)};/* 没在打就按上次打的那只；转世后境界还没到的不提 */
+function ordSim(T=MPT){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),m=ordFoe(),ch=m?monCh(m):0,zr=m?(ch*8+(1-ch)*12)/m.spd:0,o=[],pb=padBs(),full=(S.zyStrat||'now')==='full';
+ const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)};
+ let t=0,mp=mx,zy=m&&m.boss?zx*.5:0,i=0,bur=false,dn=0,di=0,tf=0,sl=false;const bk=m&&m.boss?WUK.ccBoss:1,kd=(wk('down')+(B.downT||0)+mkv('腿','cap'))*bk,ki=WUK.downImm*(1-mkv('腿','rate'))+kd,fast=r5('腿')?1.3:1;
+ while(t<T&&l.length&&o.length<400){const e=l[i%l.length],bs=e.k==='bs',b=bs?curBs():null,sp=bs?null:SPLM[e.id];
+  if(sp&&sp.cc&&ccSealed(sp.cc,2)){if(l.every(x=>x.k!=='bs'&&SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
+  const c=bs?bsCost(b):e.k==='fa'?spPay(sp):0,z=e.k==='wu'?zyPay(sp):0;let p='';
+  if(mp<c)p='mp';else if(e.k==='wu'){if(full&&!bur){if(zy>=zx)bur=true;else p='zy'}if(!p&&zy<z){bur=false;p='zy'}}
+  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d;if(p){d=bsIv(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;if(bs)zy=Math.min(zx,zy+zg(b));d=bs?bsIv(b):spT(e.id);i++;if(m&&!bs&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
+  if(t<dn)d/=fast;const r=t<dn?8/m.spd:zr*(sl?1-wk('shiheng')*5:1);
+  o.push({t,d,r,a,b:mp,za,zb:zy,n:p?pb.n:bs?b.n:sp.n,w:p?(bs?b.n:sp.n):'',p,fl});t+=d;mp=Math.min(mx,mp+rg*d);zy=Math.min(zx,zy+r*d);if(t>=di)sl=false}
+ return {o,T,mx,rg,zx,zr,m}}
+/* 一张图：k 是 mp（灵力）或 zy（战意） */
+function ordCurve(k,R){const {o,T,m}=R,mp=k==='mp',mx=mp?R.mx:R.zx,A=mp?'a':'za',B=mp?'b':'zb',N=mp?'灵力':'战意',X=t=>(Math.min(T,t)/T*100).toFixed(2),Y=v=>((1-v/mx)*100).toFixed(2);
+ const pt=[];o.forEach(c=>{const rg=mp?R.rg:c.r;pt.push([c.t,c[A]],[c.t,c[B]]);const e=Math.min(c.d,T-c.t);if(rg>0&&(mx-c[B])/rg<e)pt.push([c.t+(mx-c[B])/rg,mx]);pt.push([c.t+e,Math.min(mx,c[B]+rg*e)])});
+ const L=pt.map(([t,v])=>X(t)+','+Y(v)).join(' '),low=o.filter(c=>c.p===k),f=low[0],n=o.length,mn=Math.min(...o.map(c=>c[B])),fl=o.filter(c=>c.fl).length;
  const K=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
- return `<div class="omp"><div class="orss"><b class="omt"${tipA(`照现在的顺序推算：满灵开打，${T} 秒里灵力怎么变\n每秒回 ${n2(rg)}；挨打、闪避多攒的战意没算进来`)}>${asi('mp')}蓝量图</b>${f?K(ori('pad'),'第一次不够',`${n2(f.t)} 秒`,`轮到「${f.w}」时灵力不够，先用普通攻击垫着\n图上橙色的小段就是垫手的时候`,'warn')+K(ori('bs'),'垫手',`${low.length} / ${n} 次`,`${T} 秒里出手 ${n} 次，有 ${low.length} 次是灵力不够垫的`,'warn'):K(asi('mp'),'最低剩',fmt(Math.round(mn)),`${T} 秒里灵力一直够用，最低剩 ${fmt(Math.round(mn))}`)}</div>
-<div class="omg"><i class="omy">${fmt(mx)}</i><i class="omy z">0</i><div class="omc" role="img" aria-label="${T} 秒蓝量曲线，${f?`第 ${n2(f.t)} 秒第一次不够`:'一直够用'}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="omr" d="M0 50H100M25 0V100M50 0V100M75 0V100"/><polygon points="0,100 ${L} ${X(pt[pt.length-1][0])},100"/><polyline points="${L}"/></svg>${o.filter(c=>c.t<T).map(c=>`<i class="omb${c.p==='mp'?' lo':''}" style="left:${X(c.t)}%;width:${(X(c.t+c.d)-X(c.t)).toFixed(2)}%"${tipA(`第 ${n2(c.t)} 秒 · ${c.p?`${c.n}（垫手，${c.p==='mp'?'灵力':'战意'}不够放「${c.w}」）`:c.n}\n灵力 ${fmt(Math.round(c.a))}${c.a!==c.b?` → ${fmt(Math.round(c.b))}`:''}`)}></i>`).join('')}</div><div class="omx">${[0,15,30,45,60].map(t=>`<i style="left:${t/T*100}%">${t}${t===60?' 秒':''}</i>`).join('')}</div></div></div>`}
+ const how=mp?`照现在的顺序推算：满灵开打，${T} 秒里灵力怎么变\n每秒回 ${n2(R.rg)}`:`照现在的顺序推算：${T} 秒里战意怎么攒、怎么花，${m&&m.boss?'打首领开场就有一半':'从零攒起'}\n普通攻击和不耗灵的基础战法打中会攒${m?`；对着${m.n}，挨打和闪避平均每秒再攒 ${n2(o.reduce((a,c)=>a+c.r*c.d,0)/o.reduce((a,c)=>a+c.d,0))}`:'；挨打、闪避也会攒，选了妖兽才算得进来'}`;
+ return `<div class="omp k-${k}"><div class="orss"><b class="omt"${tipA(how)}>${asi(k)}${mp?'蓝量图':'战意图'}</b>${f?K(ori('pad'),'第一次不够',`${n2(f.t)} 秒`,`轮到「${f.w}」时${!mp&&(S.zyStrat||'now')==='full'?'战意还没攒满':N+'不够'}，先用普通攻击垫着\n图底红色的小段就是垫手的时候`,'warn')+K(ori('bs'),'垫手',`${low.length} / ${n} 次`,`${T} 秒里出手 ${n} 次，有 ${low.length} 次是等${N}垫的`,'warn'):K(asi(k),'最低剩',fmt(Math.round(mn)),`${T} 秒里${N}一直够用，最低剩 ${fmt(Math.round(mn))}`)}${!mp&&fl?K(asi('zy'),'满战意放',`${fl} 次`,'战意满的时候放出的武技：伤害 +'+pct(WUK.zyFull)+'，状态多叠两层'):''}</div>
+<div class="omg"><i class="omy">${fmt(mx)}</i><i class="omy z">0</i><div class="omc" role="img" aria-label="${T} 秒${N}曲线，${f?`第 ${n2(f.t)} 秒第一次不够`:'一直够用'}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="omr" d="M0 50H100M25 0V100M50 0V100M75 0V100"/><polygon points="0,100 ${L} ${X(pt[pt.length-1][0])},100"/><polyline points="${L}"/></svg>${o.map(c=>`<i class="omb${c.p===k?' lo':''}" style="left:${X(c.t)}%;width:${(X(c.t+c.d)-X(c.t)).toFixed(2)}%"${tipA(`第 ${n2(c.t)} 秒 · ${c.p?`${c.n}（垫手，${c.p==='mp'?'灵力':'战意'}不够放「${c.w}」）`:c.n}${!mp&&c.fl?'（满战意）':''}\n${N} ${fmt(Math.round(c[A]))}${Math.round(c[A])!==Math.round(c[B])?` → ${fmt(Math.round(c[B]))}`:''}`)}></i>`).join('')}</div><div class="omx">${[0,15,30,45,60].map(t=>`<i style="left:${t/T*100}%">${t}${t===60?' 秒':''}</i>`).join('')}</div></div></div>`}
+function ordMp(){const l=ordOn(),f=l.some(e=>e.k==='fa'||e.k==='bs'&&bsCost(curBs())),w=l.some(e=>e.k==='wu');if(!f&&!w)return '';const R=ordSim();return R.o.length?(f?ordCurve('mp',R):'')+(w?ordCurve('zy',R):''):''}
 const ordPanel=()=>`<div class="ord">${ordMeters()}${ordTiles()}${ordActs()}${ordSum()}${ordMp()}</div>`;
 
 /* ---------- 改顺序 ---------- */

@@ -33,9 +33,9 @@
 .skb .cdi{min-width:46px;width:46px;padding:0 2px;justify-content:center}.skb .cdi.ox{min-width:80px;width:80px}.skb .cdi em{display:none}.skb .cdi b{position:absolute;inset:auto 2px 0 auto;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}}
 .orm .vpip{display:inline-flex;gap:3px;width:auto}.orm .vpip i{width:8px;height:8px;border-radius:50%;flex:none;background:#8884}.orm .vpip>i.on{background:var(--o)}
 .ordg #tip{display:none!important}
-/* 蓝量图 */
-.omp{display:flex;flex-direction:column;gap:8px;max-width:860px;--mp:light-dark(#2a78d6,#5aa8ee)}.omt{display:inline-flex;align-items:center;gap:6px;margin-right:4px;cursor:help}.omt svg{width:20px;height:20px}.omp .orss{align-items:center}
+/* 蓝量图、战意图 */
+.omp{display:flex;flex-direction:column;gap:8px;max-width:860px;--mp:light-dark(#2a78d6,#5aa8ee)}.omp.k-zy{--mp:light-dark(#b8561a,#f0a05a)}.omt{display:inline-flex;align-items:center;gap:6px;margin-right:4px;cursor:help}.omt svg{width:20px;height:20px}.omp .orss{align-items:center}
 .omg{position:relative;padding:0 20px 20px 48px}.omg i{font-style:normal}.omy{position:absolute;left:0;top:-5px;width:42px;text-align:right;font-size:11.5px;line-height:1;color:var(--mut);font-variant-numeric:tabular-nums}.omy.z{top:auto;bottom:16px}
 .omc{position:relative;height:120px;border-bottom:1px solid var(--line)}.omc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.omc polygon{fill:var(--mp);opacity:.16}.omc polyline{fill:none;stroke:var(--mp);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.omr{fill:none;stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
-.omb{position:absolute;top:0;bottom:0;cursor:help}.omb:hover{background:#8883}.omb.lo::after{content:"";position:absolute;left:1px;right:1px;bottom:-1px;height:5px;border-radius:2px;background:#e08a2e}
+.omb{position:absolute;top:0;bottom:0;cursor:help}.omb:hover{background:#8883}.omb.lo::after{content:"";position:absolute;left:1px;right:1px;bottom:-1px;height:5px;border-radius:2px;background:#e5484d}
 .omx{position:relative;height:0}.omx i{position:absolute;top:6px;transform:translateX(-50%);font-size:11.5px;line-height:1;color:var(--mut);white-space:nowrap}
