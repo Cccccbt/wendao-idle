@@ -42,7 +42,25 @@ function ordActs(){const e=ordPlan().find(x=>x.i===ordSel);if(!e)return `<p clas
 function ordSum(){const l=ordOn();if(!l.length)return `<p class="orh warn">${ori('pad')}一招都没排，战斗里只会普通攻击</p>`;
  const o=ordStat(),b=mpBudget(),off=ordPlan().length-l.length,c=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
  return `<div class="orss">${c(ori('loop'),'一轮用时',`${n2(o.t)} 秒`,`${l.length} 招从左到右放完一遍要这么久，再从头来`)}${o.mp.length?c(asi('mp'),'每秒耗灵',n2(b.sp),`每一轮耗灵：\n${b.ls.map(([n,c])=>`${n} ${n2(c)}`).join('\n')}\n战斗中每秒回 ${n2(b.rg)}`)+c(asi('flow'),'放得出',mpCheng(b.out),'灵力见底以后，法术能放出的比例\n不够的时候打一次普通攻击垫着，顺序停在原处，攒够了再放',b.out<.995?'warn':''):''}${o.zy?c(asi('zy'),'一轮战意',n2(o.zy),'这一轮的武技总共要的战意\n战意靠基础战法打中、挨打和闪避积累；不够时也用普通攻击垫'):''}${off?c(ori('off'),'没出手',`${off} 招`,'招位不够，标灰的招留在顺序里但不出手','warn'):''}</div>`}
-const ordPanel=()=>`<div class="ord">${ordMeters()}${ordTiles()}${ordActs()}${ordSum()}</div>`;
+/* ---------- 蓝量图 ----------
+   照当前顺序从满灵推算 T 秒：回灵按战斗中的每秒数，放不起就垫普通攻击、顺序停住，和 ordGo 同一套规则。
+   战意只算普通攻击和基础战法攒的（挨打、闪避看对手，算不准），开场从零攒。返回每一次出手 {t 时刻,d 用时,a 出手前,b 出手后,n 名字,p 垫手原因} */
+const MPT=60;
+function ordSim(T=MPT){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),o=[],pb=padBs(),zg=b=>b.ty==='fa'?0:(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1),full=(S.zyStrat||'now')==='full';let t=0,mp=mx,zy=0,i=0,bur=false;
+ while(t<T&&l.length&&o.length<400){const e=l[i%l.length],bs=e.k==='bs',b=bs?curBs():null,c=bs?bsCost(b):e.k==='fa'?spPay(SPLM[e.id]):0,z=e.k==='wu'?zyPay(SPLM[e.id]):0;let p='';
+  if(!bs&&SPLM[e.id].cc&&ccSealed(SPLM[e.id].cc,2)){if(l.every(x=>x.k!=='bs'&&SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
+  if(mp<c)p='mp';else if(e.k==='wu'){if(full&&!bur){if(zy>=zyMax())bur=true;else p='zy'}if(!p&&zy<z){bur=false;p='zy'}}
+  const a=mp;let d;if(p){d=bsIv(pb);zy=Math.min(zyMax(),zy+zg(pb))}else{mp-=c;zy-=z;if(bs)zy=Math.min(zyMax(),zy+zg(b));d=bs?bsIv(b):spT(e.id);i++}
+  o.push({t,d,a,b:mp,n:p?pb.n:bs?b.n:SPLM[e.id].n,w:p?(bs?b.n:SPLM[e.id].n):'',p});t+=d;mp=Math.min(mx,mp+rg*d)}
+ return {o,mx,T}}
+function ordMp(){if(!ordOn().some(e=>e.k==='fa'||e.k==='bs'&&bsCost(curBs())))return '';
+ const {o,mx,T}=ordSim();if(!o.length)return '';const X=t=>(Math.min(T,t)/T*100).toFixed(2),Y=v=>((1-v/mx)*100).toFixed(2),rg=mpRegen(true);
+ let pt=[];o.forEach(c=>{pt.push([c.t,c.a],[c.t,c.b]);const full=(mx-c.b)/rg;if(full<c.d)pt.push([c.t+full,mx]);const e=Math.min(c.d,T-c.t);pt.push([c.t+e,Math.min(mx,c.b+rg*e)])});
+ const L=pt.map(([t,v])=>X(t)+','+Y(v)).join(' '),low=o.filter(c=>c.p==='mp'),f=low[0],n=o.filter(c=>c.t<T).length,mn=Math.min(...o.map(c=>c.b));
+ const K=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
+ return `<div class="omp"><div class="orss"><b class="omt"${tipA(`照现在的顺序推算：满灵开打，${T} 秒里灵力怎么变\n每秒回 ${n2(rg)}；挨打、闪避多攒的战意没算进来`)}>${asi('mp')}蓝量图</b>${f?K(ori('pad'),'第一次不够',`${n2(f.t)} 秒`,`轮到「${f.w}」时灵力不够，先用普通攻击垫着\n图上橙色的小段就是垫手的时候`,'warn')+K(ori('bs'),'垫手',`${low.length} / ${n} 次`,`${T} 秒里出手 ${n} 次，有 ${low.length} 次是灵力不够垫的`,'warn'):K(asi('mp'),'最低剩',fmt(Math.round(mn)),`${T} 秒里灵力一直够用，最低剩 ${fmt(Math.round(mn))}`)}</div>
+<div class="omg"><i class="omy">${fmt(mx)}</i><i class="omy z">0</i><div class="omc" role="img" aria-label="${T} 秒蓝量曲线，${f?`第 ${n2(f.t)} 秒第一次不够`:'一直够用'}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="omr" d="M0 50H100M25 0V100M50 0V100M75 0V100"/><polygon points="0,100 ${L} ${X(pt[pt.length-1][0])},100"/><polyline points="${L}"/></svg>${o.filter(c=>c.t<T).map(c=>`<i class="omb${c.p==='mp'?' lo':''}" style="left:${X(c.t)}%;width:${(X(c.t+c.d)-X(c.t)).toFixed(2)}%"${tipA(`第 ${n2(c.t)} 秒 · ${c.p?`${c.n}（垫手，${c.p==='mp'?'灵力':'战意'}不够放「${c.w}」）`:c.n}\n灵力 ${fmt(Math.round(c.a))}${c.a!==c.b?` → ${fmt(Math.round(c.b))}`:''}`)}></i>`).join('')}</div><div class="omx">${[0,15,30,45,60].map(t=>`<i style="left:${t/T*100}%">${t}${t===60?' 秒':''}</i>`).join('')}</div></div></div>`}
+const ordPanel=()=>`<div class="ord">${ordMeters()}${ordTiles()}${ordActs()}${ordSum()}${ordMp()}</div>`;
 
 /* ---------- 改顺序 ---------- */
 function ordMove(i,j){const l=[...S.spells],[x]=l.splice(i,1);if(j>i)j--;l.splice(j,0,x);ordSet(l);return j}
