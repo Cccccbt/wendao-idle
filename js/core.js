@@ -486,7 +486,7 @@ if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大�
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
 const ad=W?0:aidSv(a);if(Math.random()<Math.min(.5,(B['sv_'+a.sk]||0)+ad)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:ad?`不耗${aidDan(a.sk)}`:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
 if(a.gin){for(const b of a.gin)if(!rwFree(b)){if(!W){log(`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`,'warn');halt()}else w.job=null;return false}a.gin.forEach(b=>{const g=rwFree(b);S.gear=S.gear.filter(x=>x!==g)})}
-if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;petRoll(a.sk);{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
+if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W){const q=LAYERXP[9]/(GFHOUR*3600)*a.t*mstM();if(a.sk==='cult')gfGrow('cult',q);gfGrow(a.sk,q)}
 checkInsight(a.sk);
@@ -679,10 +679,10 @@ const dustCut=()=>{const c=C.dust||0;C.dust=0;return c};
 function bTaker(){const fb=S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time);if(!fb.length)return null;const r=Math.random(),sx=fb.filter(b=>b.sp==='shixie');
 if(r<.3)return pick(fb);return sx.length&&r<BSK.shixie.p?pick(sx):null}
 function addBeast(sp){if(S.beasts.length>=beastCap()){log('灵兽园已满','warn');return null}const b={u:S.uid++,sp,lv:1,xp:0,tier:0,hp:0,inj:0,role:'idle'};b.hp=bMaxHp(b);S.beasts.push(b);gotIt('b',sp);S.st.tamed++;S.meta.codex.forms[sp]=1;return b}
-/* 通灵兽蛋：从斩过、可收服的妖兽里选一种，破壳即灵兽阶 */
+/* 通灵兽蛋：从斩过、可收服的妖兽里选一种，耗一张对应的御兽符认主，破壳即灵兽阶 */
 function eggPick(id){if(S.beasts.length>=beastCap()){log('灵兽园已满，先腾出位置再孵化','warn');return}const L1=TAMEM().filter(m=>S.meta.codex.mons[m.id]);if(!L1.length){log('还没有斩过可收服的妖兽。','warn');return}
-modal(`<h3>孵化${ITEMS[id].n}</h3><p>选一种妖兽，破壳就是灵兽阶。</p><div class="acts egg">${L1.map(m=>`<button class="btn" data-hatch="${m.id}">${sprite(m)}${m.n}</button>`).join('')}</div>`)}
-function eggHatch(sp){if(!has('tongling_egg')||!TAMEM().some(m=>m.id===sp))return;const b=addBeast(sp);if(!b)return;add('tongling_egg',-1);b.tier=1;b.hp=bMaxHp(b);formSeen(b);log(`通灵兽蛋破壳，得灵兽「${bName(b)}」！`,'good');if(!gains)FX.push({k:'insight',t:`孵化 ${bName(b)}`});recalc();force=true}
+modal(`<h3>孵化${ITEMS[id].n}</h3><p>选一种妖兽，用一张御兽符让它认主，破壳就是灵兽阶。</p><div class="acts egg">${L1.map(m=>{const f=tameFu(m),i=f||tameNeed(m);return `<button class="btn" data-hatch="${m.id}" ${f?'':'disabled'} title="${ITEMS[i].n}：${f?'耗 1 张，现有 '+fmt(S.bank[i]):'没有'}">${sprite(m)}${m.n}${icon(ITEMS[i].ic,ITEMS[i].c)}${fmt(S.bank[i]||0)}</button>`}).join('')}</div>`)}
+function eggHatch(sp){if(!has('tongling_egg')||!TAMEM().some(m=>m.id===sp))return;if(!tameFu(MONM[sp])){log(`孵化${MONM[sp].n}要一张${ITEMS[tameNeed(MONM[sp])].n}`,'warn');return}const b=addBeast(sp);if(!b)return;fuTake(MONM[sp]);add('tongling_egg',-1);b.tier=1;b.hp=bMaxHp(b);formSeen(b);log(`通灵兽蛋破壳，得灵兽「${bName(b)}」！`,'good');if(!gains)FX.push({k:'insight',t:`孵化 ${bName(b)}`});recalc();force=true}
 function beastXp(b,n){if(b.lv>=bLvCap(b))return;n*=1+(S.dong.b.yanghun||0)*.05;b.xp+=n;while(b.lv<bLvCap(b)&&b.xp>=b.lv*50){b.xp-=b.lv*50;b.lv++;if(!gains)log(`${bName(b)}成长到 ${b.lv} 级`)}b.hp=Math.min(b.hp,bMaxHp(b))}
 function feed(u,item){const b=S.beasts.find(x=>x.u===u);if(!b||!has(item))return;const v={linggu:10,yaorou:25,yulumi:40,chidao:70,yusuimi:120,shoudan:150,lingshoudan:400,yulingdan:700,huaxingdan:1200,xianlingdao:200,wanshoudan5:2000}[item];if(!v)return;
 add(item,-1);beastXp(b,v);ylqPt(b.sp,5);gainXp('yushou',v/5);force=true}
@@ -848,7 +848,7 @@ function avTick(p,dt){const v=p.av;if(!v)return;let guard=0;
 function syncPlots(){while(S.farm.length<plotN())S.farm.push({seed:null,t:0,fert:false})}
 function plant(i,seed){syncPlots();const p=S.farm[i];if(!p||p.seed||!has(seed)||L('farm')<CROPS[seed].lv)return;add(seed,-1);p.seed=seed;p.t=0;p.fert=false;force=true}
 function fert(i){const p=S.farm[i];if(!p||!p.seed||p.fert||!has('yaozha'))return;add('yaozha',-1);p.fert=true;force=true}
-function harvest(i){const p=S.farm[i];if(!p||!p.seed)return false;const c=CROPS[p.seed];if(p.t<farmT(c))return false;petRoll('farm');
+function harvest(i){const p=S.farm[i];if(!p||!p.seed)return false;const c=CROPS[p.seed];if(p.t<farmT(c))return false;
 const q=Math.round((rnd(3,6)+(B.low_farm||0))*(farmY()+(p.fert?.5:0)))*mulN(B.dbl_farm||0);add(c.out,q);if(Math.random()<.35)add(p.seed,1);gainXp('farm',c.xp);S.st.harvest++;S.pool.farm=Math.min(poolMax('farm'),(S.pool.farm||0)+1);
 if(!gains)FX.push({k:'harvest',id:c.out});p.seed=null;p.t=0;p.fert=false;force=true;return true}
 function harvestAll(){syncPlots();S.farm.forEach((p,i)=>{const s=p.seed;if(harvest(i)&&has(s))plant(i,s)})}
@@ -1286,7 +1286,7 @@ gfGrow('war',mstM());
 useWar();cntUse('combat',0,S.act);
 // 收服
 const tfu=S.tame&&!m.boss&&!m.nt&&S.beasts.length<beastCap()?tameFu(m):null;
-if(tfu){add(tfu,-1);S.st.fuUsed++;const ch=Math.min(.8,.25+L('yushou')*.01+resB(m).tame);if(Math.random()<ch){const b=addBeast(m.id);if(b){gainXp('yushou',m.xp);log(`收服了一只${m.n}！`,'good');force=true}}else if(!gains)log(`${m.n}挣脱了御兽符`)}
+if(tfu){fuTake(m);const ch=Math.min(.8,.25+L('yushou')*.01+resB(m).tame);if(Math.random()<ch){const b=addBeast(m.id);if(b){gainXp('yushou',m.xp);log(`收服了一只${m.n}！`,'good');force=true}}else if(!gains)log(`${m.n}挣脱了御兽符`)}
 // 宗门差事
 // 顿悟
 if((m.boss&&first)||S.hp<maxHp()*.15){if(Math.random()<.1){if(S.xp.cult>=cultCap()){S.dun=Math.min(.2,S.dun+.05);log(`生死之间，你忽有所悟，瓶颈松动（渡劫雷威 -${pct(S.dun)}）`,'good')}else{gainXp('cult',m.xp*2);log('战中顿悟，修为大涨！','good')}}}
@@ -1303,7 +1303,7 @@ log(`隐藏关卡的宝藏：${got.length?got.join('、'):'空空如也'}`,'good
 function dgChest(d){GSRC=d.n+' · 宝箱';
 const g=rnd(d.gold[0],d.gold[1]);S.gold+=g;if(GN())GN().gold+=g;avBaseAdd(g);
 const got=[];SPL.filter(x=>x.dg===d.id).forEach(x=>{if(!S.dgc.firsts[d.id]||Math.random()<x.p)bookDrop(x,'宝箱里有一枚玉简')});d.loot.forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0)*.5)){if(add(id,q)){got.push(ITEMS[id].n);avBaseAdd(avDropV(id,q))}}});
-if(d.beast&&Math.random()<.05&&S.beasts.length<beastCap()){const b=addBeast(d.beast);if(b)got.push(MONM[d.beast].n+'幼崽')}
+if(d.beast&&Math.random()<.05&&S.beasts.length<beastCap()){const m=MONM[d.beast];if(!tameFu(m))log(`宝箱后窜出一只${m.n}幼崽，你身上没有${ITEMS[tameNeed(m)].n}，被它跑了`,'warn');else if(addBeast(m.id)){fuTake(m);got.push(m.n+'幼崽（用了一张御兽符）')}}
 if(PUDG[d.id])puRoll('pu_taigu',PUDG[d.id],`${d.n}宝箱底层压着一卷太古剑谱`);if(ZCDG[d.id]&&!S.gear.some(x=>x.b===ZCDG[d.id]))puRoll('pu_'+ZCDG[d.id],.1,`${d.n}宝箱夹层里藏着一卷${GEAR[ZCDG[d.id]].n}器谱`);if(DGRELIC[d.id]){const id=DGRELIC[d.id];S.pity=S.pity||{};S.pity[id]=(S.pity[id]||0)+1;if(Math.random()<.25||S.pity[id]>=4){S.pity[id]=0;add(id,1);got.push(ITEMS[id].n);if(!gains)log(`宝箱深处埋着一截${ITEMS[id].n}，可在炼器里修复`,'good')}}
 S.dgc.clears[d.id]=(S.dgc.clears[d.id]||0)+1;S.dgc.last=S.dgc.last||{};S.dgc.last[d.id]={ok:1,t:S.time};
 /* 规格 19：记下本体这一趟完整通关的用时和沿途小怪灵石，供身外化身折算 */
@@ -1753,7 +1753,7 @@ const IDENT=[
 {id:'wx',n:'五行道胚',c:'五行亲和全部圆满',p:()=>ELS.reduce((a,e)=>a+elAffT(e),0)/(ELS.length*ELAFF.length),b:{el_金:.07,el_木:.07,el_水:.07,el_火:.07,el_土:.07},st:'—',go:()=>{}},
 {id:'rw',n:'人皇遗脉',c:'铸成人王剑',p:()=>S.meta.codex.items.g_rw_renwang?1:rwN()/25*.9,b:{xp_all:.05},st:'—',go:()=>{}},
 {id:'li',n:'天生神力',c:'炼体关隘全过',p:()=>((S.stg||{}).ti||0)/STG.ti.length,b:{hpp:.1,melee:.05},st:'炼体开局 20 级',go:()=>{lvTo('ti',20)}},
-{id:'shou',n:'万兽亲和',c:'御兽练到 99 级',p:()=>L('yushou')/99,b:{beast:.1,xp_yushou:.1},st:'御兽开局 20 级；带一只黑风妖狼',go:()=>{lvTo('yushou',20);addBeast('wolf')}}];
+{id:'shou',n:'万兽亲和',c:'御兽练到 99 级',p:()=>L('yushou')/99,b:{beast:.1,xp_yushou:.1},st:'御兽开局 20 级；带一阶御兽符 ×3',go:()=>{lvTo('yushou',20);add('fu_ys1',3)}}];
 const IDM=Object.fromEntries(IDENT.map(x=>[x.id,x]));
 const lvTo=(k,l)=>{if(S.xp[k]!=null)S.xp[k]=Math.max(S.xp[k],xpT(k)[l-1]||0)};
 /* 本世达成、转世时解锁 */
@@ -1791,6 +1791,9 @@ hz:{dx:40,b:{hpp:.03}},rw:{dx:40,b:{melee:.03}},ach:{dx:60,b:{xp_all:.02}},qy:{d
 const TAMEM=()=>MON.filter(m=>!m.boss&&!m.qy&&!m.nt);
 /* 收服用哪张符：炼气境的妖兽先用一阶御兽符，再往上用二阶；旧制御兽符哪只都行 */
 const tameFu=m=>{const i=mapOfMon(m.id),l=i<=0?['fu_ys1','fu_yushou','fu_ys2']:[['fu_ys2','fu_ys3','fu_ys4','fu_ys5'][Math.min(i,4)-1],'fu_yushou'];return l.find(k=>has(k))||null};
+/* 该备哪张符；用掉一张（所有得到灵兽的来路都走这里：斩妖、秘境幼崽、孵蛋） */
+const tameNeed=m=>['fu_ys1','fu_ys2','fu_ys3','fu_ys4','fu_ys5'][Math.max(0,Math.min(4,mapOfMon(m.id)))];
+function fuTake(m){const f=tameFu(m);if(!f)return false;add(f,-1);S.st.fuUsed++;return true}
 const tameN=()=>['fu_ys1','fu_ys2','fu_ys3','fu_ys4','fu_ys5','fu_yushou'].reduce((a,k)=>a+(S.bank[k]||0),0);
 function formN(){const sp=new Set(TAMEM().map(m=>m.id));return Object.keys(S.meta.codex.forms).filter(k=>{const [a,b]=k.split(':');return sp.has(a)&&(b===undefined||/^[1-4]$/.test(b))}).length}
 /* [id,名称,历世,总数,圆满所需比例,本世] */
@@ -1973,10 +1976,3 @@ function goalTick(){if(fqTick())return;if(C.qgo){C.qgo=0;C.cyc=0;if(!S.act){S.go
 /* 没设目标地斩着妖：斩完手上这只就切到队列 */if(C.cycK){C.cycK=0;if(S.queue.length&&S.act&&S.act.sk==='combat'&&!S.dgRun&&(!S.goal||S.goal.type==='none'||!goalAlive(S.goal))){nextInQueue();force=true;return}}
 if(C.cyc){C.cyc=0;/* 当前在做不限次数的事（或没设目标）：这一次做完就切到队列 */if(S.queue.length&&S.act&&S.act.sk!=='combat'&&(!S.goal||S.goal.type==='none')){nextInQueue();force=true;return}}if(!S.goal)return;if(!goalAlive(S.goal)){S.goal=null;return}if(goalMet(S.goal)){log(`「${goalName(S.goal)}」已达目标（${goalTxt(S.goal)}）`,'good');nextInQueue();force=true}}
 
-/* ================= 生活技艺偶遇灵兽（每门技艺每世一只） ================= */
-const PETSK={herb:'snake',wood:'shanxiao',mine:'shixie',farm:'fox',alch:'huoling',forge:'leiying',fu:'yinhun',zhen:'bingpo'};
-const PETTXT={herb:'草丛里窜出一条碧鳞小蟒，绕着你的药篓不肯走',wood:'一只小山魈从倒下的树冠里跳出来，跟在你身后',mine:'矿壁裂开，一只石蜥爬了出来，亲昵地蹭你',farm:'一只赤焰狐偷吃灵田，被你逮个正着，竟就此留下',alch:'炉火里蹦出一团小火灵，围着丹炉打转',forge:'锤声引来一只雷鹰，落在铁砧上不肯飞走',fu:'符纸上的灵光凝成一缕阴魂，向你俯首',zhen:'阵眼里冻出一枚冰魄，化作小兽依附于你'};
-const petChance=sk=>1/2500*(1+L(sk)/40);
-function petRoll(sk){const sp=PETSK[sk];if(!sp||(S.pets||{})[sk])return;if(Math.random()>=petChance(sk))return;
-S.pets=S.pets||{};if(S.beasts.length>=beastCap()){log(`${PETTXT[sk]}……可惜灵兽园已满，它跑了。`,'warn');return}
-S.pets[sk]=1;addBeast(sp);log(`${PETTXT[sk]}。获得灵兽「${MONM[sp].n}」！`,'good');force=true;if(!gains)FX.push({k:'insight',t:insT()})}
