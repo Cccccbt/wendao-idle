@@ -12,7 +12,7 @@ const BTPILL=['zhuji','jinyuan','ningying','huashen'];let CONS=null;
 function consOf(id){if(!CONS){CONS={};for(const k in ACT)ACT[k].forEach(a=>Object.keys(a.in||{}).forEach(i=>{(CONS[i]=CONS[i]||[]).push(a)}))}return CONS[id]||[]}
 /* 物品本身有什么效果；卡片上只写效果；悬浮窗的用途简介在 use.js */
 const useOnly=d=>/^[^，。；：]*(材料|核心部件)$/.test(d||'');
-function itemFx(o){const it=ITEMS[o],r=[];if(it.heal)r.push(`回复气血 ${it.heal}`);if(it.pw)r.push(`${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`);if(it.zb)r.push(fxText(it.zb));if(BTPILL.includes(o))r.push('渡劫时自动服用，雷伤 -15%');
+function itemFx(o){const it=ITEMS[o],r=[];if(it.aid)return aidFxH(o);if(it.heal)r.push(`回复气血 ${it.heal}`);if(it.pw)r.push(`${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`);if(it.zb)r.push(fxText(it.zb));if(BTPILL.includes(o))r.push('渡劫时自动服用，雷伤 -15%');
 if(!r.length&&it.d&&!useOnly(it.d)&&!consOf(o).some(a=>['cult','ti','fa','shen'].includes(a.sk)))r.push(it.d);return r.join(' · ')}
 function actFx(a,o){if(a.gear){const G=GEAR[a.gear];return `${GSLOTN[G.slot]} · ${gStatTxt({b:a.gear,q:0,af:[]})}${G.fx?` · <b class="arch">特效</b> ${fxText(G.fx)}`:''}${GEAR[a.gear].rw===2?' · 万剑归宗：每 2 秒，得到过的每种飞剑化作剑影追击（随境界解封）；人道之力：按见闻录人界总收集加伤害，最多 +30%':''}`}if(a.tool)return `${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`;if(o&&a.sk!=='cult'&&!['herb','wood','mine'].includes(a.sk))return itemFx(o);return ''}
 const upMats=['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi'];
@@ -855,7 +855,7 @@ const GUIDE=[
 ['cult','炼化妖丹',`回「修炼」，点「${gA('x2')}」，每次耗 ${gNd('x2','yd1')} 颗妖丹，比静坐快得多。`,()=>[GA('x2'),3],'次'],
 ['cult',`修炼到 ${ALLACT.xb1.lv} 级`,`妖丹用完就「${gA('x1')}」。到 ${ALLACT.xb1.lv} 级能「${gA('xb1')}」，丹药在「炼丹」练到 ${ALLACT.b2.lv} 级就能炼。`,()=>[L('cult'),ALLACT.xb1.lv],'级'],
 ['mine',`掘${gI('chitong')}`,`「掘灵矿」掘${gI('chitong')} ${gOre} 块，炼一块${gI('tongding')}要 ${gNd('f1','chitong')} 块。`,()=>[GA('m1'),gOre],'块'],
-['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打剑用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。${gI('tongshadai')}放进炼体页的加成格，练得更快。`,()=>[GA('f1'),gBar],'块'],
+['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打剑用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。${gI('tongshadai')}放进炼体页的加成格，炼体经验更多。`,()=>[GA('f1'),gBar],'块'],
 ['forge',`打一把${GEAR[ALLACT.f2.gear].n}`,`用${gIn('f2')}，打造${GEAR[ALLACT.f2.gear].n}。`,()=>[ACT.forge.reduce((n,a)=>n+(a.gear?GA(a.id):0),0),1],'件'],
 ['gear','装备兵器','打开「法宝囊」，点亮着的「兵器」格，穿上打好的剑，斩妖更快。',()=>[S.eq.weapon?1:0,1],'件'],
 ['ti','打熬肉身',`去「炼丹」炼几颗${gI('tongpidan')}（每颗要${gIn('pt1')}），到「炼体」点「${gA('tb1')}」，比「${gA('t1')}」快得多。炼体涨气血和减伤，渡劫全靠它。`,()=>[L('ti'),4],'级'],
