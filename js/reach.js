@@ -45,7 +45,7 @@ function rchBuild(){if(!MAI.ok)maiBuild();
  return RCH=R}
 const rOf=id=>(RCH||rchBuild())[id]??0;
 /* 招式、功法、关隘不在图上，各按来源算 */
-function rSpl(id){const x=SPLM[id];if(!x)return 0;if(x.src==='book')return rOf('i:mj_'+id);if(x.src==='skill')return Math.max(rSeg(x.lv),GATE[x.sk]||0);if(x.src==='evo'){const p=SPL.find(y=>y.evo===id);return p?rSpl(p.id):0}return 0}
+function rSpl(id){const x=SPLM[id];if(!x)return 0;if(x.src==='book')return rOf('i:mj_'+id);if(x.src==='skill')return Math.max(rSeg(x.lv),GATE[x.sk]||0);if(x.src==='stg')return Math.max(rSeg(STG.fa[AUXG[0]-1].lv),GATE.fa||0);if(x.src==='evo'){const p=SPL.find(y=>y.evo===id);return p?rSpl(p.id):0}return 0}
 function rGf(g){switch(g.src){case 'vault':return Math.max(GATE.sect,g.req||0);case 'master':return GATE.sect;case 'dungeon':return rOf('d:'+g.dg);case 'boss':return rOf('m:'+g.boss);case 'yw':return rOf('y:'+YW[g.yw].id);
  case 'insight':return Math.max(GATE[g.isk]||0,(SK[g.isk]||{}).req||0);case 'qy':return rOf('q:'+g.qy);case 'jie':return g.jt;case 'book':return g.mv?rSpl(g.mv):0;case 'gfevo':return rGf(GFM[g.from]);default:return 0}}
 /* 眼下能不能显示：本境界够得着，或手上正有。前世得到过的只在见闻录里显示（那边自己判断） */

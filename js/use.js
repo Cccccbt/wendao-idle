@@ -16,7 +16,7 @@ function useKind(id){if(!USEK){USEK={};const N={herb:'灵草',wood:'灵木',mine
 const USEU={丹药:'颗',妖丹:'颗',香:'支',符箓:'张'};
 /* 修行类动作拿它做什么：每份涨多少，或破哪道关。破关写在后面；第二门起不再解释那门有什么好处 */
 function useTrain(id){const k=useKind(id),u=USEU[k]||'份',l=consR(id).filter(a=>USEP.includes(a.sk)&&!a.gear).slice(0,2);
- return l.map((a,i)=>{if(a.stg){const g=STG[a.stg.sk][a.stg.i];return `破${SK[a.sk].n}关隘「${g.n}」时用，过关后 ${fxText(g.b)}。`}
+ return l.map((a,i)=>{if(a.stg){const g=STG[a.stg.sk][a.stg.i];return `破${SK[a.sk].n}关隘「${g.n}」时用，过关后 ${fxText(g.b)}${a.stg.sk==='fa'&&AUXG.includes(a.stg.i+1)?`，悟出${auxGate(a.stg.i+1)}`:''}。`}
   return `${USET[a.sk]}时用，「${actName(a)}」每${u} +${n2(xpGain(a)/a.in[id])} ${a.sk==='cult'?'修为':SK[a.sk].n+'经验'}${i?'':'，'+usew(a.sk)}。`}).join('')}
 /* 做别的东西用：按技艺归类，报两样见过的成品 */
 function useMake(id){const g={};for(const a of consR(id))if(!USEP.includes(a.sk)||a.gear)(g[a.sk]=g[a.sk]||[]).push(a);
@@ -39,6 +39,6 @@ function actUse(a){const o=a.out&&Object.keys(a.out)[0];if(o)return itemUse(o);
  if(a.gear)return `${GSLOTN[GEAR[a.gear].slot]}，炼成后在「法宝囊」穿上生效。`;
  if(a.tool)return `${SK[a.tool.sk].n}的工具，造好就一直生效。`;
  if(a.pup)return a.pup.kind==='war'?'战傀，占神识，随你一起斩妖。':a.pup.kind==='hufa'?`护法傀，${pupDuty(a.pup)}。`:a.pup.kind==='avatar'?'身外化身，替你去斩妖、重复打秘境。':`干活的傀儡，${pupDuty(a.pup)}。`;
- if(a.stg)return `${useEnd(a.d)}过关后 ${fxText(STG[a.stg.sk][a.stg.i].b)}，永久生效。`;
+ if(a.stg)return `${useEnd(a.d)}过关后 ${fxText(STG[a.stg.sk][a.stg.i].b)}，永久生效${a.stg.sk==='fa'&&AUXG.includes(a.stg.i+1)?`；悟出${auxGate(a.stg.i+1)}`:''}。`;
  if(!USEP.includes(a.sk))return useEnd(a.d);
  const i=Object.keys(a.in||{});return `${i.length?`用${i.map(x=>ITEMS[x].n).join('、')}${a.sk==='yushou'?'养灵兽':'修行'}`:'不耗材料的修行'}，涨${a.sk==='cult'?'修为':SK[a.sk].n+'经验'}；${usew(a.sk)}。`}

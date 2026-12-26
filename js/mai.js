@@ -30,6 +30,7 @@ function maiBuild(){
   if(a.pu)maiE(mI(a.pu),A.id,0);
   if(a.seed)maiE(A.id,mI(a.seed),0);
   if(a.sk==='alch'&&a.out&&ITEMS.yaozha)maiE(A.id,'i:yaozha',0);
+  if(a.stg&&a.stg.sk==='fa'&&AUXG.includes(a.stg.i+1))SPL.filter(x=>x.aux).forEach(x=>maiE(A.id,mFx('sp:'+x.id,{sys:'zs',lab:()=>`悟出辅助法术「${x.n}」`}),1));
   if(!a.out&&!a.gear&&!a.tool&&!a.pup&&MAIU[a.sk])maiE(A.id,mFx('a:'+a.id,{sys:a.sk,act:a.id,lab:()=>`${fmt(Math.round(xpGain(a)))} ${MAIU[a.sk]}`}));
  });
  /* 2. 妖兽、首领：掉落表、特殊材料、精魄、秘境钥匙、器谱、丹方、妖宝、玉简 */

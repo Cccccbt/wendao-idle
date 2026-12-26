@@ -145,6 +145,10 @@ const sprite=m=>`<svg viewBox="0 0 64 64" aria-hidden="true">${sprBody(m)}</svg>
 
 /* 小图形：状态、特技等小图标用。法术和武技的图标在 moves.js 的 MVI */
 const MVG={
+lian:c=>`<circle cx="16" cy="16.500" r="9.500" fill="none" stroke="${c}" stroke-width="2"/>`+[[16,5,'#f2d36b'],[26.500,13,'#6fb8f5'],[22.500,26,'#7fd46a'],[9.500,26,'#ff7a4a'],[5.500,13,'#d9b07a']].map(([x,y,k])=>`<circle cx="${x}" cy="${y}" r="4.200" fill="${k}"/>`).join(''),
+poz:c=>`<path d="M16 3l11 4v9q0 9-11 13Q5 25 5 16V7z" fill="${c}" opacity=".55"/><path d="M18 3l-6 10 7 3-6 13" stroke="#ffcf6a" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
+fan:c=>`<path d="M16 4q9 7 7 14a7 7 0 0 1-14 0q0-4 3-7 1 3 2 3 3-4 2-10z" fill="${c}"/><path d="M6 29h20M8 25l16 3" stroke="#a8703a" stroke-width="2.600" stroke-linecap="round"/>`,
+haste:c=>`<path d="M28 4L15 17l3 3L30 8z" fill="${c}"/><path d="M12 15l8 8M13 22l-5 6" stroke="#c9973a" stroke-width="3" stroke-linecap="round"/><path d="M2 8h12M4 13h7M2 18h6" stroke="${c}" stroke-width="2.200" stroke-linecap="round"/>`,
 sting:c=>`<path d="M5 27q-2-12 9-13" stroke="${c}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M12 9Q20 3 29 9q-8 0-12 10z" fill="${c}"/><path d="M25 16l2 6M20 20l1 7" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`,
 ember:c=>`<path d="M3 20Q9 5 28 4q-3 5-8 6 3 1 5 0-3 6-9 6 3 2 5 1-5 6-13 5z" fill="${c}"/><path d="M8 29q-4-4 0-8 0 3 2 3 0-2 1-3 4 5 0 8z" fill="#ffe07a"/>`,
 guard:c=>`<path d="M16 3l11 4v9q0 9-11 13Q5 25 5 16V7z" fill="${c}"/><ellipse cx="16" cy="19" rx="4.6" ry="3.8" fill="#22405a"/><circle cx="10.6" cy="14.6" r="1.8" fill="#22405a"/><circle cx="14.2" cy="11.6" r="1.8" fill="#22405a"/><circle cx="17.8" cy="11.6" r="1.8" fill="#22405a"/><circle cx="21.4" cy="14.6" r="1.8" fill="#22405a"/>`,

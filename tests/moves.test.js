@@ -3,12 +3,12 @@
 const {chromium,devices}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
-const SET=()=>{NOSAVE=true;$('#modal').hidden=true;S.root=['金'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;Object.keys(SK).forEach(k=>S.xp[k]=xpT(k)[79]);SPL.forEach(x=>{if(!S.spl.includes(x.id))S.spl.push(x.id)});recalc();S.hp=maxHp();S.mp=maxMp()};
+const SET=()=>{NOSAVE=true;$('#modal').hidden=true;S.root=[...ELS];S.gu=[...MENS];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;Object.keys(SK).forEach(k=>S.xp[k]=xpT(k)[79]);SPL.forEach(x=>{if(!S.spl.includes(x.id))S.spl.push(x.id)});recalc();S.hp=maxHp();S.mp=maxMp()};
 await Promise.all([['1600',{viewport:{width:1600,height:1000}}],['390',devices['iPhone 13']]].map(async([nm,o])=>{
  const pg=await (await br.newContext({...o,defaultBrowserType:undefined})).newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto(URL);await pg.waitForTimeout(1000);await pg.evaluate(SET);
  const r=await pg.evaluate(()=>{const all=[...SPL,...Object.values(BSM)],ic={},dup=[],nv=[];for(const x of all){if(!MVI[x.id]||!MVA[x.id]){nv.push(x.id);continue}const h=MVI[x.id]('a','b','w','d'),k=MVA[x.id].pre+''+MVA[x.id].on;for(const q of [h,k]){if(ic[q])dup.push([ic[q],x.id]);ic[q]=x.id}if(!HMO[MVA[x.id].h])nv.push(x.id+':动作')}
-  const stale=[...Object.keys(MVI),...Object.keys(MVA)].filter(k=>!SPLM[k]&&!BSM[k]),undef=all.filter(x=>/undefined|NaN/.test(moveIcon(x))).map(x=>x.id);return {n:all.length,nv,dup,stale,undef}});
+  const stale=[...Object.keys(MVI),...Object.keys(MVA)].filter(k=>!SPLM[k]&&!BSM[k]&&!k===LIANMV.id),undef=all.filter(x=>/undefined|NaN/.test(moveIcon(x))).map(x=>x.id);return {n:all.length,nv,dup,stale,undef}});
  ck(`${nm} ${r.n} 招都有图标、动作、画面`,!r.nv.length&&!r.stale.length&&!r.undef.length,r);ck(nm+' 图标和画面没有两招相同',!r.dup.length,r.dup);
  /* 真打一场，再逐招放 */
  const go=await pg.evaluate(()=>{S.view='combat';S.cmap=4;fight('tianmo');force=dirty=true;return !!S.act}).catch(e=>e.message);

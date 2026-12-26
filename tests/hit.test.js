@@ -5,7 +5,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 for(const [nm,o] of [['1600',{viewport:{width:1600,height:1000}}],['390',devices['iPhone 13']]]){
  const pg=await (await br.newContext({...o,defaultBrowserType:undefined})).newPage(),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(1000);
- await pg.evaluate(()=>{NOSAVE=true;modal=()=>{};$('#modal').hidden=true;S.root=['土'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=3;for(const k in SK)S.xp[k]=xpT(k)[79];S.gear=[];for(const s in S.eq)S.eq[s]=null;
+ await pg.evaluate(()=>{NOSAVE=true;modal=()=>{};$('#modal').hidden=true;S.root=['土','火'];S.gu=[...MENS];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=3;for(const k in SK)S.xp[k]=xpT(k)[79];S.gear=[];for(const s in S.eq)S.eq[s]=null;
   const pk=f=>SPL.find(x=>!x.gone&&x.dmg&&f(x)).id;S.spells=[pk(x=>x.k==='fa'&&x.el==='土'),pk(x=>x.k==='fa'&&x.el==='火'),pk(x=>x.k==='wu')];S.spells.forEach(i=>{if(!S.spl.includes(i))S.spl.push(i)});recalc();S.hp=maxHp();S.mp=maxMp()});
  if(nm==='1600'){
   /* 公式照旧：独立再写一遍，逐只妖兽对 */

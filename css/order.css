@@ -39,3 +39,32 @@
 .omc{position:relative;height:120px;border-bottom:1px solid var(--line)}.omc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.omc polygon{fill:var(--mp);opacity:.16}.omc polyline{fill:none;stroke:var(--mp);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.omr{fill:none;stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
 .omb{position:absolute;top:0;bottom:0;cursor:help}.omb:hover{background:#8883}.omb.lo::after{content:"";position:absolute;left:1px;right:1px;bottom:-1px;height:5px;border-radius:2px;background:#e5484d}
 .omx{position:relative;height:0}.omx i{position:absolute;top:6px;transform:translateX(-50%);font-size:11.5px;line-height:1;color:var(--mut);white-space:nowrap}
+/* v0.171 五行环、环的类型、专精破绽、未通、每招占比 */
+.otr{display:flex;gap:14px;align-items:flex-start}.otr .ots{flex:1;min-width:0}
+.lring{flex:none;width:132px;cursor:help}.lring svg{display:block;width:100%;overflow:visible}.lring line{stroke:light-dark(#b9c6c2,#3c4f4b);stroke-width:1.5}.lring line.ke{stroke-width:1.1;stroke-dasharray:3 3}
+.lring line.sheng.on{stroke:light-dark(#3f9a4a,#8fe08a);stroke-width:3.4}.lring line.ke.on{stroke:light-dark(#c8492a,#ff8a6a);stroke-width:2.8;stroke-dasharray:none}
+.lrn circle{fill:var(--pan2);stroke:var(--e);stroke-width:1.8;opacity:.6}.lrn text{font-size:13px;text-anchor:middle;fill:var(--mut)}.lrn.on circle{fill:var(--e);opacity:1}.lrn.on text{fill:#10181a;font-weight:700}
+.lrn.cur circle{stroke:#fff;stroke-width:3.2;filter:drop-shadow(0 0 4px var(--e))}.lrc{font-size:26px;font-weight:700;text-anchor:middle;dominant-baseline:middle;fill:var(--ink);paint-order:stroke;stroke:var(--pan2);stroke-width:5px}
+.cdw{display:flex;align-items:center;gap:10px;width:100%;min-width:0}.cdw .cdr{flex:1;min-width:0}.lring.live{width:84px}.lring.live line{transition:stroke .2s}
+.olk{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--pan);display:grid;place-items:center;box-shadow:0 0 0 1px var(--line)}.olk .ori{width:15px;height:15px;vertical-align:0}.ot.ox .olk{right:28px}
+.ot.lk{border-top-color:#8b929a}.ot.lk small .ori{width:13px;height:13px}
+.osh{display:block;width:70%;height:4px;border-radius:2px;background:#8883;overflow:hidden;margin-top:1px}.osh i{display:block;height:100%;border-radius:2px;background:var(--o)}
+.odl{font-style:normal;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.odl.up{color:light-dark(#1f7a3a,#8fe0a0)}.odl.dn{color:light-dark(#b0372a,#ff9a8a)}
+.omps{display:flex;flex-direction:column;gap:10px;max-width:860px}.omps .omc{height:92px}.omp.nx .omg{padding-bottom:4px}.omp.nx .omy.z{bottom:0}
+.omc polyline.old{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4;opacity:.75}
+.fig.ulkd .hi svg,.fig.ulkd .mvi{filter:grayscale(.9);opacity:.65}.chip.ulk{display:inline-flex;align-items:center;gap:5px}.slc .chev .ori,.slc em .ori{width:18px;height:18px}
+@media(max-width:760px){.otr{flex-direction:column;align-items:center}.otr .ots{width:100%}.lring{width:116px}.lring.live{width:66px}.cdw{gap:6px}}
+
+/* 破绽：每门一个图标，外圈是还剩的秒数 */
+.pzd{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;margin:0 1px 0 3px;vertical-align:middle;background:conic-gradient(var(--c) var(--p),#ffffff1c 0)}
+.pzd::before{content:'';position:absolute;inset:2.5px;border-radius:50%;background:#152022}
+.fxc .pzd svg.msi,.pzd svg.msi{position:relative;width:14px;height:14px;margin:0}
+#tip .pzl{display:flex;gap:12px;flex-wrap:wrap;margin:5px 0 3px}#tip .pzl span{display:inline-flex;align-items:center;gap:4px;font-size:12px}#tip .pzl em{font-style:normal;font-variant-numeric:tabular-nums;color:#ffd76a;min-width:42px}
+#tip .pzl .pzd{width:26px;height:26px;margin:0}#tip .pzl .pzd svg.msi{width:17px;height:17px}
+#tip .ttr .ori,#tip .ttr svg.msi,#tip .ttr .asi{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
+
+/* 伤害图：每次出手一根柱 */
+.omp{--m-fa:light-dark(#2a78d6,#5aa8ee);--m-wu:light-dark(#b8561a,#f0a05a);--m-bs:light-dark(#8a7a4a,#c9bb8a);--m-pad:light-dark(#8d9298,#7d868c);--m-fin:light-dark(#c79200,#ffd34d);--m-dot:light-dark(#b8323a,#ff6b5a)}
+.m-fa{--m:var(--m-fa)}.m-wu{--m:var(--m-wu)}.m-bs{--m:var(--m-bs)}.m-pad{--m:var(--m-pad)}.m-fin{--m:var(--m-fin)}.m-dot{--m:var(--m-dot)}
+.dmb{display:flex;flex-direction:column;justify-content:flex-end;padding:0 1px}.dmb u{display:block;background:var(--m);text-decoration:none;min-height:1px}.dmb u:first-child{border-radius:3px 3px 0 0}.dmb u.m-fin+u{margin-top:1px}.dmb:hover u{filter:brightness(1.2)}
+.dmk .dsw{display:inline-grid;place-items:center;border-bottom:3px solid var(--m);border-radius:1px;padding-bottom:1px;margin-right:2px}.dmk .dsw svg{width:17px;height:17px;margin:0}

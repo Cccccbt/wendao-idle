@@ -3,7 +3,7 @@
    每条：k 键、i 图标、n 名称、v 标签上的数、bar [现在, 最多]、left 还剩几秒（没有则写 keep 说明怎么消失）、
    rows [名, 值] 效果数字、d 一句规则、hint 只在汇总里列出的（不占标签位）、from 固定来源、good 对你有利。
    来源由 core.js 的 fxQ / fxBy 在出招前后比对层数记下，只留在内存里。 */
-Object.assign(STI,{step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],rift:['rift','#5ad0e0'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
+Object.assign(STI,{lian:['lian','#9fd8c8'],poz:['poz','#e0a890'],zhu:['fan','#ff7a3a'],fast:['haste','#ffe68a'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],rift:['rift','#5ad0e0'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
 const fxIc=k=>{const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
 const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(2)} 秒`;
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
@@ -11,15 +11,16 @@ const fxFight=()=>!!(S.act&&S.act.sk==='combat'&&C.mon);
 
 function fxMon(){const m=C.mon,W=C.ws||{},o=[],M=BOSSM[m.id]||{},b=C.bm||{},base=meleeMax(),wx='不会自己消退，打倒它为止';
 const add=x=>o.push(x),n=v=>fmt(Math.round(v));
-if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,5],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 5 层踢倒 ${n2(wk('down')*(m.boss?WUK.ccBoss:1))} 秒`});
-if(W.拳){const mx=C.bjN?5:WUK.beng0;add({k:'zhen',n:'震伤',v:W.拳,bar:[W.拳,mx],keep:wx,rows:[['受武技伤害','+'+pct(wk('zhen')*W.拳)]],d:`满 ${mx} 层崩解，补一击当次伤害的 ${pct((wk('beng')+(B.bengUp||0))*(1+mkv('拳','cap')))}`})}
-if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,5+(B.pojiaCap||0)+mkv('掌','cap')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});
-if(W.剑)add({k:'jianhen',n:'剑痕',v:W.剑,bar:[W.剑,5+(B.jhCap||0)],keep:'斩出剑意斩时消耗',rows:[['下一次剑意斩','+'+pct(wk('jianhen')*W.剑)]]});
+{const k=pozN();if(k)add({k:'poz',n:'破绽',v:'+'+pct(pozM(k)),dr:pozL().map(m=>[m,LIAN.pozT-(C.ft-C.wm[m])]),keep:'',rows:[['受武技伤害','+'+pct(pozM(k))]],d:`每门武技打中后记 ${LIAN.pozT} 秒，再打中重新计时；记着两门起武技才加伤，门数越多越痛`})}
+if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,stCap('腿')],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 ${stCap('腿')} 层踢倒 ${n2(wk('down')*(m.boss?WUK.ccBoss:1))} 秒`});
+if(W.拳){const mx=stFull('拳',WUK.beng0,C.bjN);add({k:'zhen',n:'震伤',v:W.拳,bar:[W.拳,mx],keep:wx,rows:[['受武技伤害','+'+pct(wk('zhen')*W.拳)]],d:`满 ${mx} 层崩解，补一击当次伤害的 ${pct((wk('beng')+(B.bengUp||0))*(1+mkv('拳','cap')))}`})}
+if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,stCap('掌')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});
+if(W.剑)add({k:'jianhen',n:'剑痕',v:W.剑,bar:[W.剑,stCap('剑')],keep:'斩出剑意斩时消耗',rows:[['下一次剑意斩','+'+pct(wk('jianhen')*W.剑)]]});
 if(C.down>0)add({k:'down',n:'倒地',left:C.down,rows:[['出手','停住']],d:'倒地时你照常攒战意'});
-if(C.burn){const c=5+(B.burnCap||0),q=1+mkv('火','cap');add({k:'burn',n:'灼烧',v:C.burn,bar:[C.burn,c],keep:wx,rows:[['每秒烧掉',n(base*.15*C.burn*wk('burnK'))]],d:`满 ${c} 层灼爆，一次烧掉约 ${n(base*.3*c*4*wk('burnK')*q)}`})}
-if(C.poison)add({k:'poison',n:'中毒',v:C.poison,bar:[C.poison,WUK.poisCap+(B.poisonCap||0)+mkv('木','cap')],keep:wx,rows:[['每秒毒伤',n(base*.09*C.poison*wk('poisK')*rmP(true,'木'))],['受木法伤害','+'+pct(wk('dushi')*C.poison)]],d:M.shell?'5 层以上时，它缩进玄甲回血减半':''});
+if(C.burn){const c=stCap('火'),q=1+mkv('火','cap');add({k:'burn',n:'灼烧',v:C.burn,bar:[C.burn,c],keep:wx,rows:[['每秒烧掉',n(base*.15*C.burn*wk('burnK'))]],d:`满 ${c} 层灼爆，一次烧掉约 ${n(base*.3*c*4*wk('burnK')*q)}`})}
+if(C.poison)add({k:'poison',n:'中毒',v:C.poison,bar:[C.poison,stCap('木')],keep:wx,rows:[['每秒毒伤',n(base*.09*C.poison*wk('poisK')*rmP(true,'木'))],['受木法伤害','+'+pct(wk('dushi')*C.poison)]],d:M.shell?'5 层以上时，它缩进玄甲回血减半':''});
 if(C.shock)add({k:'shock',n:'感电',v:C.shock,bar:[C.shock,5+(B.shockCap||0)],keep:wx,rows:[['你的暴击几率','+'+pct(.04*C.shock)]]});
-if(C.chill){const c=C.frN?5:WUK.chill0;add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,5),5],keep:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
+if(C.chill){const x=stCap('水'),c=stFull('水',WUK.chill0,C.frN);add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,x),x],keep:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
 if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:C.sui?'这次冰封已经碎过冰':`下一次水系法术打中会碎冰，伤害 ×${WUK.sui.toFixed(2)}`});
 if(C.stun>0)add({k:'stun',n:'震魂',left:C.stun,rows:[['出手','停住']]});
 if(C.thaw>0)add({k:'thaw',n:'解冻迟缓',left:C.thaw,from:'水系五件共鸣',rows:[['出手变慢','40%']]});
@@ -47,6 +48,9 @@ const st=K.rageStep||10;add(Y.rage?{k:'yrage',i:'rage',n:'狂暴',v:'×'+ywRageM
 return o}
 
 function fxMe(){const m=C.mon,o=[],add=x=>o.push({good:!x.bad,...x}),n=v=>fmt(Math.round(v)),mx=maxHp();
+{const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:M===5?'五环都顺相生时补一击「五行圆转」，再从头接':'武技和战法夹在中间不断链'})}
+if(C.zhu&&C.zhu.n)add({k:'zhu',n:'助燃',v:C.zhu.n+' 招',keep:'接下来几招用掉',from:'助燃诀',rows:[['每招伤害','+'+pct(C.zhu.v)]]});
+if(C.fast&&C.fast.n)add({k:'fast',n:'锐金',v:C.fast.n+' 招',keep:'接下来几招用掉',from:'锐金诀',rows:[[ori('clk')+'出手用时','-'+pct(C.fast.v)],[asi('mp')+'法术灵耗','-'+pct(C.fast.v)]]});
 if(S.zyStrat==='full'&&C.zyBurst)add({k:'burst',i:'zy',n:'连放',keep:'战意不够放下一招为止',from:'战意攒满',rows:[['武技','轮到武技就接着放，直到放不起']]});
 if(C.zy>=zyMax())add({k:'zy',n:'战意满',keep:'放出一招武技为止',from:'打中与挨打攒出',rows:[['满战意放的武技','伤害 +'+pct(WUK.zyFull)],['附带状态','多叠两层']]});
 if(armed())add({k:'jy',n:'剑意',v:Math.min(20,Math.floor(C.jy||0))+'/20',bar:[Math.min(20,C.jy||0),20],keep:'攒着不散，满了自动斩出',from:'持剑打中妖兽',d:'满 20 自动斩出剑意斩'});
@@ -68,15 +72,20 @@ const fxVal=x=>x.v!=null?x.v:x.left!=null?(x.left>=60?Math.ceil(x.left/60)+'分'
 const fxBar=x=>{const b=x.left!=null?[x.left,x.dur]:x.bar;if(!b||!b[1])return '';const c=(STI[x.i]||STI.tx)[1],p=clamp(b[0]/b[1]*100,0,100);
  return x.left==null&&b[1]<=12&&Number.isInteger(b[1])?`<span class="fxp">${Array.from({length:b[1]},(_,i)=>`<i style="${i<b[0]?`background:${c}`:''}"></i>`).join('')}</span>`:`<span class="fxb"><i style="width:${p.toFixed(1)}%;background:${c}"></i></span>`};
 
+/* 破绽：记着的每一门一个图标，外圈是还剩的秒数，走完一圈就忘了 */
+const pzRing=(m,l)=>`<i class="pzd" style="--c:${PCOL[m]};--p:${(clamp(l/LIAN.pozT,0,1)*100).toFixed(1)}%">${mvi(MENIC[m],PCOL[m])}</i>`;
+const pzRows=x=>x.dr?`<div class="pzl">${x.dr.map(([m,l])=>`<span>${pzRing(m,l)}<b>${m}</b><em>${l.toFixed(1)} 秒</em></span>`).join('')}</div>`:'';
 /* 标签：同一批状态只改数字，不换节点，悬停才不会断 */
-const fxChip=(sd,x)=>`<span class="stc fxc${x.bad?(sd==='p'?' neg':' arm'):''}" data-tipk="fx:${sd}.${x.k}">${fxIc(x.i)}${x.n}<b>${fxVal(x)}</b></span>`;
-function fxTags(sd,el){const L=fxList(sd).filter(x=>!x.hint),ks=L.map(x=>x.k+x.n).join('|');
+const fxChip=(sd,x)=>`<span class="stc fxc${x.bad?(sd==='p'?' neg':' arm'):''}" data-tipk="fx:${sd}.${x.k}">${fxIc(x.i)}${x.n}${x.dr?x.dr.map(d=>pzRing(...d)).join(''):''}<b>${fxVal(x)}</b></span>`;
+function fxTags(sd,el){const L=fxList(sd).filter(x=>!x.hint),ks=L.map(x=>x.k+x.n+(x.dr?x.dr.map(d=>d[0]).join(''):'')).join('|');
  if(el.dataset.ks!==ks||el.childElementCount!==L.length){el.dataset.ks=ks;setH(el,L.map(x=>fxChip(sd,x)).join(''),{force:true});return}
- L.forEach((x,i)=>{const b=el.children[i].querySelector('b'),v=String(fxVal(x));if(b.textContent!==v)b.textContent=v})}
+ L.forEach((x,i)=>{const b=el.children[i].querySelector('b'),v=String(fxVal(x));if(b.textContent!==v)b.textContent=v;if(x.dr)el.children[i].querySelectorAll('.pzd').forEach((r,j)=>r.style.setProperty('--p',(x.dr[j][1]/LIAN.pozT*100).toFixed(1)+'%'))})}
 
 /* 单个状态 */
 TIPS.fx=a=>{const i=a.indexOf('.'),x=fxList(a.slice(0,i)).find(q=>q.k===a.slice(i+1));if(!x)return '';
- return `<div class="tth"><b>${fxIc(x.i)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bar[1]<=20&&x.k!=='weak'?'层数':'剩余',x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
+ return `<div class="tth"><b>${fxIc(x.i)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bar[1]<=20&&x.k!=='weak'&&x.k!=='lian'?'层数':'剩余',x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${x.dr?pzRows(x):tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
 /* 一整边 */
 TIPS.fxs=sd=>{if(!fxFight())return sd==='p'?tipOf('st:hp'):'';const L=fxList(sd),nm=sd==='p'?'你':C.mon.n,cur=sd==='p'?S.hp:C.mhp,mx=sd==='p'?maxHp():C.mon.hp;
- return `<div class="tth"><b>${asi('hp')}${nm}</b><span>气血 ${pct(clamp(cur/mx,0,1))}</span></div>${L.length?`<div class="fxg${L.length>6?' two':''}">${L.map(x=>`<div class="fxr${x.hint?' hn':''}">${fxIc(x.i)}<div><div class="fxh"><b>${x.n}</b><em>${x.left!=null?fxSec(x.left)+(x.when?'后':''):x.bar&&x.bar[1]<=20&&x.k!=='jy'&&x.k!=='weak'?`${Math.floor(x.bar[0])} / ${x.bar[1]} 层`:fxVal(x)}</em></div>${fxBar(x)}<p>${(x.rows||[]).slice(0,2).map(r=>r[0]+(/^[^\x00-\xff×]/.test(r[1])?'':' ')+r[1]).join('，')||x.d||''}</p>${x.from?`<small>来自 ${x.from}</small>`:''}</div></div>`).join('')}</div>`:tpP('身上没有状态','dim')}`};
+ return `<div class="tth"><b>${asi('hp')}${nm}</b><span>气血 ${pct(clamp(cur/mx,0,1))}</span></div>${L.length?`<div class="fxg${L.length>6?' two':''}">${L.map(x=>`<div class="fxr${x.hint?' hn':''}">${fxIc(x.i)}<div><div class="fxh"><b>${x.n}</b><em>${x.left!=null?fxSec(x.left)+(x.when?'后':''):x.bar&&x.bar[1]<=20&&x.k!=='jy'&&x.k!=='weak'&&x.k!=='lian'?`${Math.floor(x.bar[0])} / ${x.bar[1]} 层`:fxVal(x)}</em></div>${fxBar(x)}${pzRows(x)}<p>${(x.rows||[]).slice(0,2).map(r=>r[0]+(/^[^\x00-\xff×]/.test(r[1])?'':' ')+r[1]).join('，')||x.d||''}</p>${x.from?`<small>来自 ${x.from}</small>`:''}</div></div>`).join('')}</div>`:tpP('身上没有状态','dim')}`};
+/* 顺序里的辅助招：每个效果一个图标 */
+TIPS.oaux=a=>{const o=ordPlan(),e=o.find(x=>x.i===+a),x=e&&SPLM[e.id];if(!x||!x.aux)return '';const lk=lianLinks()[e.i];return `<div class="tth"><b>${moveIcon(x)}${x.n}</b><span>${e.on?`第 ${o.filter(q=>q.on&&q.i<=e.i).length} 招 · `:''}辅助招</span></div>${tpR(ori('clk')+'出手用时',n2(spT(x.id))+' 秒')}${tpR(asi('mp')+'灵力',spPay(x)?n2(spPay(x)):'不耗')}<div class="fxl"></div>${auxRows(x).map(r=>tpR(r[0]+r[1],r[2],'fxe')).join('')}${tpP((lk?LREL[lk][0]+'：'+LREL[lk][1]+'；':'')+'不打伤害，照常接环'+(e.x?'；'+ordX(e):'')+(e.on?'':'；'+ordOffWhy(e).replace(/\n/g,'；')),'hint')}`};

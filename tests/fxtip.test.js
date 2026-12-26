@@ -2,7 +2,7 @@
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/fxtip.test.js   截图：SHOT=目录 */
 const {chromium,devices}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html',SHOT=process.env.SHOT;
-const setup=()=>{NOSAVE=true;modal=()=>{};/* 实打时可能掉妖宝弹窗，挡住悬停 */$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[50];recalc();S.hp=maxHp();S.view='combat';fight('huoling');force=true;render(true)};
+const setup=()=>{NOSAVE=true;modal=()=>{};/* 实打时可能掉妖宝弹窗，挡住悬停 */$('#modal').hidden=true;S.root=['火','水','木','土'];S.gu=['拳'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[50];recalc();S.hp=maxHp();S.view='combat';fight('huoling');force=true;render(true)};
 /* 停住战斗，摆一组状态 */
 const full=()=>{window.combat=()=>{};combat=()=>{};S.bt=4;const m=MONM.huoling;C.mon=m;C.mhp=m.hp*.7;Object.assign(C,{burn:3,poison:4,shock:2,chill:3,frozen:2.4,stun:0,down:0,ccImm:0,downImm:2,thaw:0,weak:.12,sh:900,tuLast:300,dodgeT:1.5,pburn:2,pfz:.6,zy:zyMax(),jy:12,ws:{拳:2,掌:4,腿:3,剑:2}});
  C.src={mburn:{n:['炎弹','九尾狐 · 狐火'],d:3},mfrozen:{n:['冰封千里'],d:4},psh:{n:['厚土诀'],d:1200}};S.buffs.lieyang=300;force=true;render(true);fast()};

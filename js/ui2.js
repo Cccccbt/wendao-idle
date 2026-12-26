@@ -15,7 +15,7 @@ const tpI=(id,n,have)=>{const I=ITEMS[id];return `<span class="tii ${have===fals
 const tpH=(t,sub)=>`<div class="tth"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>`;
 const tpR=(k,v,cls)=>`<div class="ttr ${cls||''}"><span>${k}</span><span>${v}</span></div>`;
 const tpP=(t,cls)=>t?`<p class="ttp ${cls||''}">${t}</p>`:'';
-const NAVD={gen:'灵根管法术，根骨管武技，都在这里养。',combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'献上引子才会应战，每次只打一场。',get sect(){return S.bt<2?'本宗的职司、宝库与宗门任务。':'本宗、诸宗传承与自建宗门。'},dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',get bank(){return S.bt<1?'所有材料与丹药。':'所有材料、丹药与符箓。'},gear:'法宝与装备。',shop:'坊市买卖。'};
+const NAVD={gen:'灵根管法术，根骨管武技，都在这里养；有哪一系、哪一门，才能用那一路的招。',combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'献上引子才会应战，每次只打一场。',get sect(){return S.bt<2?'本宗的职司、宝库与宗门任务。':'本宗、诸宗传承与自建宗门。'},dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',get bank(){return S.bt<1?'所有材料与丹药。':'所有材料、丹药与符箓。'},gear:'法宝与装备。',shop:'坊市买卖。'};
 
 /* 左栏一行：等级与上限、上限何时提高、离下一级多远、现在给的加成、下一个解锁 */
 TIPS.qy=v=>{const q=qyOf(v);if(!q)return tpH('奇缘','')+tpP('这门技艺没有奇缘。');const o=(S.qy||{})[q.id];if(!o){const h=qyHint(q);return tpH('奇缘',h.t)+(h.s?tpP(h.s):'')}
@@ -176,7 +176,7 @@ return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`�
 const aidCell=k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id];return `<button class="auc${I?c||has(id)?'':' out':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}">${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${c?cntH('aid:'+k):I?fmt(S.bank[id]||0):'—'}</b><small>${{sp:'感悟',wu:'双倍',hp:'掉落'}[k]}</small></button>`};
 /* 命中条：你手上的招式按法术、武技分开，克制它的单列一条；悬停看由什么组成 */
 const hitRow=(n,p,k)=>`<div class="hitr" data-tipk="st:${k}">${asi('hit')}<span>${n}</span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
-function hitRows(m){if(!m||!MONM[m.id])return '';const b=BSM[curBsId()],R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};put(b.ty==='fa',b.el);
+function hitRows(m){if(!m||!MONM[m.id])return '';const R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};ordOn().filter(x=>x.k==='bs').concat(ordOn().length?[]:[{id:BSID}]).forEach(x=>{const b=BSM[curBsId(x.id)];put(b.ty==='fa',b.el)});
 spOn().forEach(id=>{const x=SPLM[id];put(x.k!=='wu',x.el)});
 return `<div class="hits">${Object.keys(R).sort().map(k=>{const [fa,el]=R[k];return hitRow((fa?'法术':'武技')+'命中'+(el?elDot(el):''),hitCh(m,fa,el),`hit:${fa?'fa':'wu'}:${m.id}:${el}`)}).join('')}</div>`}
 function meCol(m){
@@ -264,7 +264,7 @@ ${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} �
    不给下一步：只有左栏光点、悬停说明、页头问号、玉简里的修行指南。
    存档字段（都在 S.meta，随世保留）：seen 已看过的系统、help 已点开过问号的页、lit 已点亮过的规则 */
 /* 每个系统一句话（不超过 20 字） */
-const SYSLINE={gen:'养灵根强法术，养根骨强武技',cult:'静坐炼化，积累修为，冲击突破',ti:'锻炼肉身，涨气血与减伤',fa:'修习法力，涨灵力与法术威力',shen:'识海修炼，驱使战傀战阵法宝',combat:'山海各处斩妖，收妖丹与材料',dg:'一次一闯的关卡，尽头有宝箱',yw:'镇守一方的妖王，各有独门本事',get herb(){return S.bt<1?'寻灵草，炼丹的原料':'寻灵草，丹药符箓的原料'},wood:'取灵木，炼器造物都要用',mine:'掘灵矿，炼锭打器的原料',farm:'种灵种，定时收灵草',alch:'炼丹药，回血、修炼、破境',forge:'炼锭打法宝，装备从这里来',fu:'画符箓，战斗渡劫的助力',zhen:'炼阵盘，生活阵与战阵',kui:'造傀儡，替你干活或出战',yushou:'收服灵兽，陪战并产副产物',sect:'拜入宗门，接差事换宝物',dong:'开辟洞府，建丹房静室灵泉',gf:'参悟功法，学会即永久加成',zs:'配置法术武技，越用越熟',dao:'凝结道果，装配后永久加成',life:'圆满之后转世，带走传承',get bank(){return S.bt<1?'所有材料丹药都在这里':'所有材料丹药符箓都在这里'},gear:'穿戴与管理法宝',shop:'坊市买卖',ledger:'灵石进出的去向',ach:'成就与名号',codex:'见闻录与收集',opt:'存档、设置与修行指南'};
+const SYSLINE={gen:'有哪系灵根哪门根骨，才能用哪路招',cult:'静坐炼化，积累修为，冲击突破',ti:'锻炼肉身，涨气血与减伤',fa:'修习法力，涨灵力与法术威力',shen:'识海修炼，驱使战傀战阵法宝',combat:'山海各处斩妖，收妖丹与材料',dg:'一次一闯的关卡，尽头有宝箱',yw:'镇守一方的妖王，各有独门本事',get herb(){return S.bt<1?'寻灵草，炼丹的原料':'寻灵草，丹药符箓的原料'},wood:'取灵木，炼器造物都要用',mine:'掘灵矿，炼锭打器的原料',farm:'种灵种，定时收灵草',alch:'炼丹药，回血、修炼、破境',forge:'炼锭打法宝，装备从这里来',fu:'画符箓，战斗渡劫的助力',zhen:'炼阵盘，生活阵与战阵',kui:'造傀儡，替你干活或出战',yushou:'收服灵兽，陪战并产副产物',sect:'拜入宗门，接差事换宝物',dong:'开辟洞府，建丹房静室灵泉',gf:'参悟功法，学会即永久加成',zs:'配置法术武技，越用越熟',dao:'凝结道果，装配后永久加成',life:'圆满之后转世，带走传承',get bank(){return S.bt<1?'所有材料丹药都在这里':'所有材料丹药符箓都在这里'},gear:'穿戴与管理法宝',shop:'坊市买卖',ledger:'灵石进出的去向',ach:'成就与名号',codex:'见闻录与收集',opt:'存档、设置与修行指南'};
 /* 说明里提到的东西也跟着境界走：没开放的系统不提 */
 const sysLine=k=>k==='shen'&&S.bt<3?(S.bt<2?'识海修炼，涨神识、暴击与躲闪':'识海修炼，驱使战阵与法宝'):SYSLINE[k]||'';
 const SYSLINK0={gf:[2,'藏经阁、感悟、首领掉落 → 功法 → 永久小幅加成'],sect:[2,'差事、贡献 → 宗门 → 宝库、弟子代劳'],dong:[2,'灵石、材料 → 洞府 → 静室、丹房']};
