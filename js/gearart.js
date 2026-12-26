@@ -156,7 +156,7 @@ const GF9={
 const RWC=['#f2c23a','#8a1f1a','#fff0b0','#e8402a'],rwEm=()=>gaC(0,0,5.6,'#8a1f1a')+gaL('M0-3.8Q0 1-4 3.8M-.2-1Q1 2 4 3.8','#ffe9a0',2)+gaP('M-3.6-5l1.6 1L0-7.4 2-4l1.6-1v2.2h-7.2z','#ffe27a');
 const rwSw=()=>gaP('M16-6l4.4 6-1 3V22h-6.8V3l-1-3z','#fff0b0')+gaP('M16-6l4.4 6-1 3V22H16z','#f2b62a',NS)+gaP('M16 1l1.6 3v15h-3.2V4z','#c0301a')+gaL('M16 5v13','#ffe27a',.9)+gaP('M16 26q-3-3-8-1.4Q4 24 4.4 18.6q2 2.4 4 2.2-.6-1.6 0-3 2.6 3.6 7.6 3.8 5-.2 7.6-3.8.6 1.4 0 3 2 .2 4-2.2Q28 24 24 24.6 19 23 16 26z','#f2c23a')+gaC(16,22.8,1.8,'#e8402a')+gaP('M14.4 25.4h3.2v6h-3.2z','#8a1f1a')+gaC(16,33,2.1,'#f2c23a');
 /* 某件高级法宝的图形（p 是兵器成形的那一路）；没画过的返回空，由调用处退回部位轮廓 */
-const F=(b,p)=>{if(GA[b])return GA[b]();if(baseGear.art[b])return baseGear.art[b]();if(baseGear.sword[b])return gaSw(baseGear.sword[b]());const bk=/^wp_/.test(b)&&GF9[GEAR[b].wt]&&baseGear.kitOf(GEAR[b].wt,GEAR[b].tier);if(bk)return GF9[GEAR[b].wt](bk.c,bk.em());if(b==='rw_renwang')return p&&GF9[p]?GF9[p](RWC,rwEm()):gaSw(rwSw());const w=GB[b];if(!w)return '';return p&&GF9[p]?GF9[p](w.c,w.em()):gaSw(w.sw())};
+const F=(b,p)=>{if(GA[b])return GA[b]();if(tsArt.art[b])return tsArt.art[b]();if(baseGear.art[b])return baseGear.art[b]();if(baseGear.sword[b])return gaSw(baseGear.sword[b]());const bk=/^wp_/.test(b)&&GF9[GEAR[b].wt]&&baseGear.kitOf(GEAR[b].wt,GEAR[b].tier);if(bk)return GF9[GEAR[b].wt](bk.c,bk.em());if(b==='rw_renwang')return p&&GF9[p]?GF9[p](RWC,rwEm()):gaSw(rwSw());const w=GB[b];if(!w)return '';return p&&GF9[p]?GF9[p](w.c,w.em()):gaSw(w.sw())};
 /* 场景里手持的兵器（stage.js heldArt）：upright 是竖着的剑身 */
 F.upright=b=>b==='rw_renwang'?rwSw():b==='sw_tj'?tjSw():GB[b]?GB[b].sw():baseGear.sword[b]?baseGear.sword[b]():'';
 return F;

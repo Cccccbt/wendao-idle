@@ -4,14 +4,14 @@
    rows [名, 值] 效果数字、d 一句规则、hint 只在汇总里列出的（不占标签位）、from 固定来源、good 对你有利。
    来源由 core.js 的 fxQ / fxBy 在出招前后比对层数记下，只留在内存里。 */
 Object.assign(STI,{lian:['lian','#9fd8c8'],poz:['poz','#e0a890'],zhu:['fan','#ff7a3a'],fast:['haste','#ffe68a'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],rift:['rift','#5ad0e0'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
-const fxIc=k=>{const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
+const fxIc=(k,g)=>{if(g)return gArtIc(g);const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
 const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(2)} 秒`;
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
 const fxFight=()=>!!(S.act&&S.act.sk==='combat'&&C.mon);
 
 function fxMon(){const m=C.mon,W=C.ws||{},o=[],M=BOSSM[m.id]||{},b=C.bm||{},base=meleeMax(),wx='不会自己消退，打倒它为止';
 const add=x=>o.push(x),n=v=>fmt(Math.round(v));
-{const k=pozN();if(k)add({k:'poz',n:'破绽',v:'+'+pct(pozM(k)),dr:pozL().map(m=>[m,LIAN.pozT-(C.ft-C.wm[m])]),keep:'',rows:[['受武技伤害','+'+pct(pozM(k))]],d:`每门武技打中后记 ${LIAN.pozT} 秒，再打中重新计时；记着两门起武技才加伤，门数越多越痛`})}
+{const k=pozN();if(k)add({k:'poz',n:'破绽',v:'+'+pct(pozM(k)),dr:pozL().map(m=>[m,pozT()-(C.ft-C.wm[m])]),keep:'',rows:[['受武技伤害','+'+pct(pozM(k))]],d:`每门武技打中后记 ${n2(pozT())} 秒，再打中重新计时；记着两门起武技才加伤，门数越多越痛`})}
 if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,stCap('腿')],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 ${stCap('腿')} 层踢倒 ${n2(wk('down')*(m.boss?WUK.ccBoss:1))} 秒`});
 if(W.拳){const mx=stFull('拳',WUK.beng0,C.bjN);add({k:'zhen',n:'震伤',v:W.拳,bar:[W.拳,mx],keep:wx,rows:[['受武技伤害','+'+pct(wk('zhen')*W.拳)]],d:`满 ${mx} 层崩解，补一击当次伤害的 ${pct((wk('beng')+(B.bengUp||0))*(1+mkv('拳','cap')))}`})}
 if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,stCap('掌')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});
@@ -48,7 +48,7 @@ const st=K.rageStep||10;add(Y.rage?{k:'yrage',i:'rage',n:'狂暴',v:'×'+ywRageM
 return o}
 
 function fxMe(){const m=C.mon,o=[],add=x=>o.push({good:!x.bad,...x}),n=v=>fmt(Math.round(v)),mx=maxHp();
-{const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:M===5?'五环都顺相生时补一击「五行圆转」，再从头接':'武技和战法夹在中间不断链'})}
+{const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:lianEls().length===5?'五环都顺相生时补一击「五行圆转」，再从头接':'武技和战法夹在中间不断链'})}
 if(C.zhu&&C.zhu.n)add({k:'zhu',n:'助燃',v:C.zhu.n+' 招',keep:'接下来几招用掉',from:'助燃诀',rows:[['每招伤害','+'+pct(C.zhu.v)]]});
 if(C.fast&&C.fast.n)add({k:'fast',n:'锐金',v:C.fast.n+' 招',keep:'接下来几招用掉',from:'锐金诀',rows:[[ori('clk')+'出手用时','-'+pct(C.fast.v)],[asi('mp')+'法术灵耗','-'+pct(C.fast.v)]]});
 if(S.zyStrat==='full'&&C.zyBurst)add({k:'burst',i:'zy',n:'连放',keep:'战意不够放下一招为止',from:'战意攒满',rows:[['武技','轮到武技就接着放，直到放不起']]});
@@ -65,6 +65,7 @@ if(Y.zs)add({k:'pzs',i:'burn',n:'灼身',v:Y.zs,bar:[Y.zs,K.burnMax],bad:1,keep:
 for(const k in S.buffs)if(S.buffs[k]>0&&buffFit(k,'combat')){const it=bufIt(k);if(it.uses&&(BUFFB[k]&&Object.keys(BUFFB[k]).some(x=>!/^xp_/.test(x))))add({k:'b_'+k,i:'pill',n:it.n,v:fmt(S.buffs[k])+'只',bar:[S.buffs[k],Math.max(it.uses,S.buffs[k])],keep:'打完一只扣一次',hint:1,from:'服下的丹药',rows:[['药效：',fxText(BUFFB[k])]]})}
 for(const k of ['sp','hp','wu']){const id=aidOn(k);if(id){const c=S.aidT[k];add({k:'aid_'+k,i:{sp:'mp',hp:'pill',wu:'zy'}[k],n:ITEMS[id].n,v:fmt(c.left)+'只',bar:[c.left,Math.max(c.left,ITEMS[id].aid.uses)],keep:'打完一只扣一次',hint:1,from:'加成格',rows:[['效果：',aidFxT(id)]]})}}
 if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);if(d)for(const a of d.afx)add({k:'a_'+a,i:'env',n:AFX[a].n,hint:1,good:false,keep:'离开秘境为止',from:d.n,rows:[['秘境地气',AFX[a].d]]})}
+o.push(...tsFx());
 return o}
 STI.blood=['blood','#e2483a'];
 const fxList=sd=>fxFight()?(sd==='p'?fxMe():fxMon()).map(x=>{const s=fxSrc(sd,x.k);return {i:x.k,...x,dur:x.dur||Math.max(s.d||0,x.left||0),from:s.n?s.n.join('、'):x.from}}):[];
@@ -73,19 +74,19 @@ const fxBar=x=>{const b=x.left!=null?[x.left,x.dur]:x.bar;if(!b||!b[1])return ''
  return x.left==null&&b[1]<=12&&Number.isInteger(b[1])?`<span class="fxp">${Array.from({length:b[1]},(_,i)=>`<i style="${i<b[0]?`background:${c}`:''}"></i>`).join('')}</span>`:`<span class="fxb"><i style="width:${p.toFixed(1)}%;background:${c}"></i></span>`};
 
 /* 破绽：记着的每一门一个图标，外圈是还剩的秒数，走完一圈就忘了 */
-const pzRing=(m,l)=>`<i class="pzd" style="--c:${PCOL[m]};--p:${(clamp(l/LIAN.pozT,0,1)*100).toFixed(1)}%">${mvi(MENIC[m],PCOL[m])}</i>`;
+const pzRing=(m,l)=>`<i class="pzd" style="--c:${PCOL[m]};--p:${(clamp(l/pozT(),0,1)*100).toFixed(1)}%">${mvi(MENIC[m],PCOL[m])}</i>`;
 const pzRows=x=>x.dr?`<div class="pzl">${x.dr.map(([m,l])=>`<span>${pzRing(m,l)}<b>${m}</b><em>${l.toFixed(1)} 秒</em></span>`).join('')}</div>`:'';
 /* 标签：同一批状态只改数字，不换节点，悬停才不会断 */
-const fxChip=(sd,x)=>`<span class="stc fxc${x.bad?(sd==='p'?' neg':' arm'):''}" data-tipk="fx:${sd}.${x.k}">${fxIc(x.i)}${x.n}${x.dr?x.dr.map(d=>pzRing(...d)).join(''):''}<b>${fxVal(x)}</b></span>`;
+const fxChip=(sd,x)=>`<span class="stc fxc${x.bad?(sd==='p'?' neg':' arm'):''}" data-tipk="fx:${sd}.${x.k}">${fxIc(x.i,x.g)}${x.n}${x.dr?x.dr.map(d=>pzRing(...d)).join(''):''}<b>${fxVal(x)}</b></span>`;
 function fxTags(sd,el){const L=fxList(sd).filter(x=>!x.hint),ks=L.map(x=>x.k+x.n+(x.dr?x.dr.map(d=>d[0]).join(''):'')).join('|');
  if(el.dataset.ks!==ks||el.childElementCount!==L.length){el.dataset.ks=ks;setH(el,L.map(x=>fxChip(sd,x)).join(''),{force:true});return}
  L.forEach((x,i)=>{const b=el.children[i].querySelector('b'),v=String(fxVal(x));if(b.textContent!==v)b.textContent=v;if(x.dr)el.children[i].querySelectorAll('.pzd').forEach((r,j)=>r.style.setProperty('--p',(x.dr[j][1]/LIAN.pozT*100).toFixed(1)+'%'))})}
 
 /* 单个状态 */
 TIPS.fx=a=>{const i=a.indexOf('.'),x=fxList(a.slice(0,i)).find(q=>q.k===a.slice(i+1));if(!x)return '';
- return `<div class="tth"><b>${fxIc(x.i)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bar[1]<=20&&x.k!=='weak'&&x.k!=='lian'?'层数':'剩余',x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${x.dr?pzRows(x):tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
+ return `<div class="tth"><b>${fxIc(x.i,x.g)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bar[1]<=20&&x.k!=='weak'&&x.k!=='lian'?'层数':'剩余',x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${x.dr?pzRows(x):tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
 /* 一整边 */
 TIPS.fxs=sd=>{if(!fxFight())return sd==='p'?tipOf('st:hp'):'';const L=fxList(sd),nm=sd==='p'?'你':C.mon.n,cur=sd==='p'?S.hp:C.mhp,mx=sd==='p'?maxHp():C.mon.hp;
- return `<div class="tth"><b>${asi('hp')}${nm}</b><span>气血 ${pct(clamp(cur/mx,0,1))}</span></div>${L.length?`<div class="fxg${L.length>6?' two':''}">${L.map(x=>`<div class="fxr${x.hint?' hn':''}">${fxIc(x.i)}<div><div class="fxh"><b>${x.n}</b><em>${x.left!=null?fxSec(x.left)+(x.when?'后':''):x.bar&&x.bar[1]<=20&&x.k!=='jy'&&x.k!=='weak'&&x.k!=='lian'?`${Math.floor(x.bar[0])} / ${x.bar[1]} 层`:fxVal(x)}</em></div>${fxBar(x)}${pzRows(x)}<p>${(x.rows||[]).slice(0,2).map(r=>r[0]+(/^[^\x00-\xff×]/.test(r[1])?'':' ')+r[1]).join('，')||x.d||''}</p>${x.from?`<small>来自 ${x.from}</small>`:''}</div></div>`).join('')}</div>`:tpP('身上没有状态','dim')}`};
+ return `<div class="tth"><b>${asi('hp')}${nm}</b><span>气血 ${pct(clamp(cur/mx,0,1))}</span></div>${L.length?`<div class="fxg${L.length>6?' two':''}">${L.map(x=>`<div class="fxr${x.hint?' hn':''}">${fxIc(x.i,x.g)}<div><div class="fxh"><b>${x.n}</b><em>${x.left!=null?fxSec(x.left)+(x.when?'后':''):x.bar&&x.bar[1]<=20&&x.k!=='jy'&&x.k!=='weak'&&x.k!=='lian'?`${Math.floor(x.bar[0])} / ${x.bar[1]} 层`:fxVal(x)}</em></div>${fxBar(x)}${pzRows(x)}<p>${(x.rows||[]).slice(0,2).map(r=>r[0]+(/^[^\x00-\xff×]/.test(r[1])?'':' ')+r[1]).join('，')||x.d||''}</p>${x.from?`<small>来自 ${x.from}</small>`:''}</div></div>`).join('')}</div>`:tpP('身上没有状态','dim')}`};
 /* 顺序里的辅助招：每个效果一个图标 */
 TIPS.oaux=a=>{const o=ordPlan(),e=o.find(x=>x.i===+a),x=e&&SPLM[e.id];if(!x||!x.aux)return '';const lk=lianLinks()[e.i];return `<div class="tth"><b>${moveIcon(x)}${x.n}</b><span>${e.on?`第 ${o.filter(q=>q.on&&q.i<=e.i).length} 招 · `:''}辅助招</span></div>${tpR(ori('clk')+'出手用时',n2(spT(x.id))+' 秒')}${tpR(asi('mp')+'灵力',spPay(x)?n2(spPay(x)):'不耗')}<div class="fxl"></div>${auxRows(x).map(r=>tpR(r[0]+r[1],r[2],'fxe')).join('')}${tpP((lk?LREL[lk][0]+'：'+LREL[lk][1]+'；':'')+'不打伤害，照常接环'+(e.x?'；'+ordX(e):'')+(e.on?'':'；'+ordOffWhy(e).replace(/\n/g,'；')),'hint')}`};

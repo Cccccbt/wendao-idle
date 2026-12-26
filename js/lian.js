@@ -16,18 +16,18 @@ const stCap=p=>({火:5+(B.burnCap||0),水:5,木:WUK.poisCap+(B.poisonCap||0)+mkv
 const stFull=(p,n0,used)=>used?stCap(p):Math.min(stCap(p),n0);
 const lianRel=(a,b)=>SHENG[a]===b?'sheng':KE[a]===b||KE[b]===a?'ke':'plain';
 /* 链的状态 C.ln：el 上一招是哪一系，r 已接的环 [{el,k}]，最多留环数上限那么多 */
-const lianNew=()=>({el:'',r:[],fin:0}),lianMax=()=>{const n=lianEls().length;return n>1?n:0};
-const lianSum=r=>r.reduce((a,x)=>a+(x.k==='sheng'?LIAN.sheng:LIAN.ring),0);
+const lianNew=()=>({el:'',r:[],fin:0}),lianMax=()=>{const n=lianEls().length;return n>1?n+(B.ts_liuhen?1:0):0};
+const lianSum=r=>r.reduce((a,x)=>a+tsRing(x,r.length),0);
 /* 一招法术接上链：改链的状态，返回这一招的加成、是否必暴击、是否接满一圈 */
 function lianStep(ln,el){const mx=lianMax();if(!mx||!FA5.includes(el))return {m:0,ke:false,fin:false};
- let ke=false;if(ln.el&&ln.el!==el){const k=lianRel(ln.el,el);ke=k==='ke';ln.r.push({el,k});while(ln.r.length>mx)ln.r.shift()}ln.el=el;
- const m=lianSum(ln.r),fin=mx===5&&ln.r.length===5&&ln.r.every(x=>x.k==='sheng');if(fin){ln.r=[];ln.fin++}return {m,ke,fin}}
+ let ke=false;ln.nw=0;if(ln.el&&ln.el!==el){ln.nw=1;ln.c=(ln.c||0)+1;const k=lianRel(ln.el,el);ke=k==='ke';ln.r.push({el,k});if(ln===C.ln&&B.ts_liangyi)tsC().ly=(tsC().ly||0)+1;while(ln.r.length>mx)ln.r.shift()}ln.el=el;
+ const sh=ln.r.length&&ln.nw&&ln.r[ln.r.length-1].k==='sheng',m=lianSum(ln.r),fin=lianEls().length===5&&(ln.c||0)>=5&&ln.r.slice(-5).every(x=>x.k==='sheng');if(fin){ln.c=0;const q=tsLeft();ln.r=q?ln.r.slice(-q):[];ln.fin++}return {m,ke,fin,sh}}
 /* 多系、多门同修时每一招的底子：练得越杂越薄，境界越高差得越少（强度表见 BALANCE.md） */
 const lianBt=()=>Math.min(4,Math.max(0,S.bt));
 const lianF=()=>{const l=lianEls(),n=l.length;if(n<2)return 1;return (n===2&&lianRel(l[0],l[1])==='ke'?LIAN.ke2:LIAN.f[n-2])[lianBt()]};
 const wuF=()=>{const n=wuMens().length;return n<2?1:LIAN.w[n-2][lianBt()]};
 /* 破绽：这几秒里挨过几门武技（只数排进顺序的那几门；崩解、倒地、剑意斩把层数用掉了也还算着） */
-const pozL=()=>{const W=C.wm||{},l=wuMens();return l.length>1?l.filter(m=>W[m]!=null&&(C.ft||0)-W[m]<LIAN.pozT):[]},pozN=()=>pozL().length,pozM=n=>LIAN.poz[Math.min(4,n)]||0;
+const pozL=()=>{const W=C.wm||{},l=wuMens();return l.length>1?l.filter(m=>W[m]!=null&&(C.ft||0)-W[m]<pozT()):[]},pozT=()=>LIAN.pozT*(1+resoW().t)*(B.ts_chansi?1+tv('ts_chansi'):1),pozN=()=>pozL().length,pozM=n=>(LIAN.poz[Math.min(4,n)]||0)+(n>1?resoW().m*(n-1):0)+(n>1&&B.ts_chansi?tv('ts_chansi2')*(n-1):0)+(n>=4&&B.ts_wanxia?tv('ts_wanxia'):0);
 /* 辅助招的效果：筑基、金丹、元婴、化神各一个数 */
 const auxV=x=>x.v[Math.min(3,Math.max(0,S.bt-1))];
 function auxDo(x){const v=auxV(x);
@@ -42,7 +42,7 @@ const zhuUse=()=>{const z=C.zhu;if(!z||!z.n)return 1;z.n--;return 1+z.v},fastUse
 const fastMp=()=>C.fast&&C.fast.n?1-C.fast.v:1;
 /* 收尾一击：约等于顺序里最重的那一招法术，不耗灵力，必中 */
 function lianFin(m){let d=0;spSet().forEach(id=>{const x=SPLM[id];if(x.k==='fa'&&x.dmg&&FA5.includes(x.el))d=Math.max(d,spRaw(x))});if(!d||!C.mon||C.mhp<=0)return;
- HITCAT='五行圆转';const r=hitMon(d*LIAN.fin*lianF(),'fa',{});HITCAT='';S.st.lianFin=(S.st.lianFin||0)+1;if(!gains)FX.push({k:'spell',v:r,n:'五行圆转',el:'',id:'lian_fin',wu:0,crit:C.wc})}
+ HITCAT='五行圆转';let r=hitMon(d*LIAN.fin*(1+resoF().fin)*lianF(),'fa',{});if(B.ts_wuxinglun&&C.mhp>0)r+=hitMon(d*LIAN.fin*(1+resoF().fin)*lianF()*tv('ts_wuxinglun'),'fa',{});HITCAT='';if(B.ts_hunyuan)S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'));S.st.lianFin=(S.st.lianFin||0)+1;if(!gains)FX.push({k:'spell',v:r,n:'五行圆转',el:'',id:'lian_fin',wu:0,crit:C.wc})}
 
 /* ===================== 界面 ===================== */
 const LIANMV={id:'lian_fin',n:'五行圆转',k:'fa',el:''},SHO=['金','水','木','火','土'];/* 顺相生走一圈 */
@@ -72,4 +72,4 @@ function lianRing(live){const els=lianEls(),P=SHO.map((e,i)=>{const a=-Math.PI/2
 function lianLive(){const e=document.getElementById('lring');if(!e)return;const ln=C.ln||{r:[],el:''},mx=lianMax(),k=ln.r.map(x=>x.el+x.k[0]).join('')+'|'+ln.el+'|'+mx+'|'+ln.fin;if(e.dataset.k===k)return;e.dataset.k=k;
  const on=ln.r.map(x=>x.el);e.querySelectorAll('.lrn').forEach(g=>{const q=g.dataset.n;g.setAttribute('class','lrn'+(on.includes(q)?' on':'')+(ln.el===q?' cur':''))});
  const L=ln.r,a=[];L.forEach((x,i)=>{if(i)a.push(L[i-1].el+x.el)});e.querySelectorAll('line').forEach(l=>{const d=l.dataset.e,u=a.includes(d)||l.classList.contains('ke')&&a.includes(d[1]+d[0]),t=l.classList.contains('ke')?'ke':'sheng';l.setAttribute('class',t+(u?' on':''));l.setAttribute('marker-end',`url(#lr${t}${u?1:0})`)});
- const t=e.querySelector('.lrc');if(t)t.textContent=mx?L.length:'';e.dataset.tip=!mx?'只排了一系，没有元素链':`元素链 ${L.length} / ${mx} 环：法术伤害 +${pct(lianSum(L))}\n${L.map(x=>`${x.el}（${LREL[x.k][0]}）`).join(' → ')||'换一系出手就接上第一环'}${mx===5?`\n五环都顺着相生时补一击「五行圆转」${ln.fin?`，这一场已经 ${ln.fin} 次`:''}`:''}`}
+ const t=e.querySelector('.lrc');if(t)t.textContent=mx?L.length:'';e.dataset.tip=!mx?'只排了一系，没有元素链':`元素链 ${L.length} / ${mx} 环：法术伤害 +${pct(lianSum(L))}\n${L.map(x=>`${x.el}（${LREL[x.k][0]}）`).join(' → ')||'换一系出手就接上第一环'}${lianEls().length===5?`\n五环都顺着相生时补一击「五行圆转」${ln.fin?`，这一场已经 ${ln.fin} 次`:''}`:''}`}

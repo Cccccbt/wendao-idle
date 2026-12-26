@@ -431,6 +431,15 @@ const QYC=[
  {t:'玉简指向一座被禁制封住的洞府，要以紫晶锭和灵墨破开禁制',cost:{ziding:10,lingmo:10},btn:'破开禁制'},
  {t:'洞府深处，一具守府傀儡睁开了眼',fight:'qy_guard',btn:'挑战守府傀儡'}],
  b:{quality:.5,dbl_forge:.05},items:{k_qizong:1,lingjing:20},rd:'得到古修的炼器手札（炼器品质 +50%、炼器双倍 +5%）和「器宗残图」'},
+{id:'caiyao',n:'崖上采药人',sk:'herb',lv:10,p:.006,start:'采药时听见崖上有人呼救，是个采药人失足挂在半山腰的老松上',steps:[
+ {t:'崖壁湿滑，要先扎一架竹梯',cost:{zhu:10},btn:'扎竹梯'},
+ {t:'采药人摔断了腿，先用丹药止血',cost:{huichun:3},btn:'喂下回春丹'},
+ {t:'背他下山，走走停停要一刻钟',wait:900}],
+ b:{},items:{ningl:10},rd:'采药人把祖传的「游身靴」送给了你'},
+{id:'liehu',n:'山中老猎户',sk:'combat',lv:10,p:.006,start:'山道上遇见一位老猎户，他盯着你的步子看了半天，说你出手总慢半拍',steps:[
+ {t:'老猎户要看看你的本事，带他去斩妖',cnt:()=>S.meta.st.kills,n:30,u:'只妖兽'},
+ {t:'老猎户想要几张妖皮补屋顶',cost:{yaopi:8},btn:'送上妖皮'}],
+ b:{},items:{langya:3},rd:'老猎户教你抢先一步，把脚上的「先手靴」脱给了你'},
 {id:'yaoyuan',n:'隐藏药园',sk:'herb',lv:40,p:.003,start:'采药时，一阵雾气后隐约露出一片无人照看的药园',steps:[
  {t:'药园被迷雾护着，要以神识看破',need:()=>L('shen')>=30?'':'需要神识 30 级',btn:'看破迷雾'},
  {t:'一条守园灵蛇盘在园门，饿得眼睛发红',cost:{yaorou:20},btn:'喂饱灵蛇'},
@@ -1409,8 +1418,8 @@ const LVCAP=[20,40,60,80,99];
 /* v0.171 元素链、专精、破绽（规格 32B）。ring 每环、sheng 相生的一环；keCr 相克必暴击时，没碰上寻常暴击的那一下按这么多加伤；fin 收尾一击 = 最重一招 × 它；
    deepN/deepC 专精每次多叠几层、上限高几层；poz 身上带 0～4 种武道伤时武技加多少；
    f[系数-2][境界]、ke2 两系相克、w[门数-2][境界]：多系多门同修的底子，按强度表标定；pozT 每门打中后算几秒；du 五系四门全排时兼修再乘多少（两样时是 1，中间按样数匀着变）；shMax 厚土诀护盾上限 */
-const LIAN={ring:.04,sheng:.08,keCr:.25,fin:1.2,deepN:1,deepC:2,poz:[0,0,.08,.16,.25],pozT:12,shMax:.3,du:[1,1,1,.98,.97],
-f:[[.8,.84,.9,.85,.9],[1,.68,.79,.75,.87],[1,.65,.71,.72,.82],[1,1,.58,.525,.68]],ke2:[.55,.65,.75,.7,.77],
+const LIAN={ring:.04,sheng:.08,keCr:.25,fin:1.2,deepN:1,deepC:2,poz:[0,0,.08,.16,.25],pozT:12,shMax:.3,du:[1,1,1,1.16,1.09],
+f:[[.8,.84,.9,.85,.9],[1,.68,.79,.75,.87],[1,.65,.71,.685,.805],[1,1,.58,.525,.677]],ke2:[.55,.65,.75,.7,.77],
 w:[[.88,.95,.98,1,1.02],[1,.82,.8,.92,.98],[1,1,.7,.88,.97]]};
 /* 规格 09B 宗门传承：六宗各一招（胜长老得，本宗真传宝库换）。cc 所属宗；数值参照同阶同类中位数 */
 SPL.push(
@@ -1800,11 +1809,12 @@ const L9B={火:3.954,水:4.973,木:2.083,土:6.187,金:2.17,拳:1.459,掌:.1,腿
 /* 兼修系数（v0.171 起法术、武技两边都乘，按系与按门各一行，五个境界）：金丹以前任何一系一门不高于较强单修一成，化神五系四门齐比单修高三成半到四成 */
 const RMKE={火:[.71,.93,.76,.88,.92],水:[1.13,1.01,.91,.83,.96],木:[.97,.97,.90,.81,.92],土:[1.20,1.03,.86,.87,.93],金:[.96,.99,.97,.84,1.02]};
 const RMKD={拳:[.96,.94,.97,1.05,.98],掌:[1.01,1.05,.92,1.04,1.11],腿:[1.05,1.01,.98,1.04,1.05],剑:[.99,.95,.899,.92,.87]};
-const RMK9={火:[.817,2.75,2.39,3.48,7.26],水:[.9,2.26,3.65,3.93,6.99],木:[1.39,3,5.09,6.74,10],土:[.98,2.87,3.62,4.9,8.75],金:[.755,2.55,4.24,5.28,8.02],拳:[.324,.695,.88,.782,.949],掌:[.593,.9,1.19,.92,1.16],腿:[1.01,1.35,1.24,1.23,1.73],剑:[.229,.644,1.23,1.65,2.4]};/* v0.113 九路境界系数（炼气到化神）；v0.162.0 按野外刷怪重标：各拿本路兵器、只用本境界学得到的招，九路每小时斩杀最快÷最慢 1.1～1.4（原先约两倍），破境前后同装同招伤害不倒退，圆满打同阶首领胜率都在六成五以上；拳掌腿共用的普攻与撼山拳按拳那一行算。量法见 BALANCE.md */
+const RMK9={火:[.817,2.75,2.39,3.48,7.26],水:[.9,2.26,3.83,3.93,6.99],木:[1.39,3,5.09,6.74,10],土:[.98,2.87,3.62,4.6,8.75],金:[.755,2.55,4.24,5.28,8.02],拳:[.324,.695,.88,.782,.949],掌:[.593,.9,1.19,.92,1.16],腿:[1.01,1.35,1.24,1.23,1.73],剑:[.229,.644,1.23,1.65,2.4]};/* v0.113 九路境界系数（炼气到化神）；v0.162.0 按野外刷怪重标：各拿本路兵器、只用本境界学得到的招，九路每小时斩杀最快÷最慢 1.1～1.4（原先约两倍），破境前后同装同招伤害不倒退，圆满打同阶首领胜率都在六成五以上；拳掌腿共用的普攻与撼山拳按拳那一行算。量法见 BALANCE.md */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.171.0',VDATE='2026-12-26';
+const VERSION='0.172.0',VDATE='2026-12-26';
 const CHANGELOG=[
+  ['0.172.0','2026-12-26',['新增五十件特殊装备，每个大境界十件，每件一条固定效果，按流派分：单系、元素链、单门、破绽、兼修。出招顺序对上那个流派才起效，法宝囊里那件的流派小签会亮','来路都写在明处：炼器、击败首领（第一次必得一件，另一件最迟第五次）、首次击败妖王、首次通关秘境、宗门宝库、奇缘。灵石买不到；早就做到过的，读档时补给你','九个部位都能铭你会的任意一路，不再按部位分法武；每个部位加的那一样好处不变','共鸣分成法术、武技两边，各算各的，可以同时有：同一路三件、五件，或者铭三种以上不同的系（门）换成五行共鸣、四门共鸣，自动取强的','九路的三件、五件共鸣重新拉平：以前最强的掌和最弱的水差一倍，现在五件都在三成上下','炼气多了两段奇缘：「崖上采药人」「山中老猎户」','九件各铭一路、九路齐全时「法武齐鸣」，全部伤害 +15%','法术灵耗上调：炼法关隘全过的人以前几乎不缺灵力，纯法刷怪比武修快两三成，现在拉回一样快。过完关隘的纯法会觉得慢一些，化神慢约三成','卖珍藏会先问一句']],
   ['0.171.0','2026-12-26',['有哪系灵根、哪门根骨，才能用哪一路的招：没有的标「未通」、留着不出手，用通脉或引灵补上就通了；不入系不入门的通用招照常','元素链：排两系以上的法术，换一系出手就接一环，每环后面的法术更痛 4%，顺着相生（金水木火土）接的一环加倍；相克的两系相接，那一招必定暴击','五系顺着相生接满一圈，补一击「五行圆转」，然后从头再接','破绽：排两门以上的武技，妖兽 12 秒里挨过的门数越多，武技越痛：两门 +8%、三门 +16%、四门 +25%，和先后无关','只练一系或一门的有「专精」：招牌状态每次多叠一层，层数上限高两层','五招辅助法术，不耗灵力，照样接环，一轮只能各排一次：回灵诀回灵力、锐金诀让后几招更快更省、回春诀回气血、厚土诀凝护盾、助燃诀让后几招更痛。过炼法「通脉」关悟出自己灵根的那几招，过「筑脉」关补齐其余','战法可以在顺序里放好几招，每招可以不同：战法位两个起，到化神六个。法术类战法的威力调低一些，不再比正经法术还痛','新学的通用招、别系别门的招不会再自动插进你的顺序，要自己排','排招的地方多一张「伤害图」：每次出手一根柱，越高越痛，和蓝量图、战意图上下对齐','排招的地方多了五行环、破绽图标、每秒伤害推算和每招占比，换了顺序会写出比原来增减多少，两张图上留着原来的曲线；「按相生排」一键把法术排顺','补齐灵根根骨用的通脉、引灵材料，每份从 40 减到 16']],
   ['0.170.0','2026-12-26',['收服灵兽只能靠御兽符：采集、炼丹、炼器、制符、布阵、灵田时不再有灵兽自己跟来','秘境宝箱后偶尔窜出的幼崽要用一张对应境界的御兽符收下，身上没有符它就跑了','通灵兽蛋孵化时也要用一张对应境界的御兽符，选妖兽的窗口写明用哪张、还有几张','来世身份「万兽亲和」开局改为带一阶御兽符 ×3，不再直接带一只黑风妖狼','已有的灵兽都保留']],
   ['0.169.0','2026-12-26',['战斗改成按你排的顺序出招：招式没有冷却了，从左到右一招一招放，放完一招等它的「出手用时」走完，就轮到下一招，一轮放完从头再来','招位分三种：法位跟着炼法长，武位跟着炼体长，都是两个起，每过一个境界的等级段多一个，到化神各六个；另有一个基础战法位','基础战法也是顺序里的一招，自己决定放哪儿，不排就不打；同一招可以排好几次','错位：法位用完了，可以拿两个空的武位放一招法术，反过来也行；还排不下的招标灰，留着不出手','灵力或战意不够放这一招时，用普通攻击垫一下，顺序停在原处，攒够了再放','「招式配置」和「招式」页的招式换成一排带图标和用时的格子，拖动换先后（手机按住再拖），点一下可左右移、再排一次、换招、拿掉；下面写着一轮用时、每秒耗灵、放得出多少','招式配置下面有蓝量图和战意图：照现在的顺序开打，一分钟里灵力、战意怎么变，什么时候不够，哪几次要垫手，悬停看每一招','斩妖页下面那排招式，亮起的是下一招，填满就出手','原来缩短冷却的功法、铭刻，按同样的数值改成缩短出手用时；法术耗灵跟着炼法慢慢涨，五系伤害、兼修系数和武技战意消耗都按新打法重新量过','老存档：原来的招照原来的次序排好，基础战法排在最后，配装方案也一样']],
@@ -2254,18 +2264,18 @@ for(const p of P9){if(p==='剑')continue;const w=WT[p];for(let t=1;t<=6;t++){con
 /* 人王九种形态：法修形态法强 .79（= 125 ÷ 106 × .67），仍乘突破成长 */
 const RWN={剑:'人王剑',火:'人王扇',水:'人王珠',木:'人王杖',土:'人王印',金:'人王轮',拳:'人王拳套',掌:'人王掌套',腿:'人王胫甲'},RWSP=.79;
 /* 铭刻：每格能铭哪些路、给哪一类好处 */
-const MKSL={weapon:P9,off:FA5,hand:WU4,neck:FA5,ring:WU4,head:P9,back:P9,armor:P9,feet:P9};
+const MKSL={weapon:P9,off:P9,hand:P9,neck:P9,ring:P9,head:P9,back:P9,armor:P9,feet:P9};
 const MKCAT={weapon:'dmg',off:'rate',hand:'rate',neck:'cost',ring:'cost',head:'cap',back:'cd',armor:'heal',feet:'pre'};
 const MKCATN={dmg:'本路伤害',rate:'招牌上得更快',cost:'本路招更省',cap:'招牌上限更高',cd:'本路招出手更快',heal:'招牌触发时回血',pre:'出场自带招牌'};
 /* v0.129 灵力（规格 30）：rg 战斗中每秒回上限的比例；u 各境界一招法术的价、c0 该境界常用招的面板耗灵（折价基准）、du 双修系数、cap 一招最多占上限几成；bs 各境界基础战法耗灵系数；trib 渡劫时每秒回上限的比例 */
-const MPB={rg:.15,u:[65,245,490,1000,1270],c0:[6,12,22,26,22],du:[1.85,1.8,2.1,2.05,2.05],el:{火:{3:1.04},水:{2:1.2},木:{2:1.2,3:1.32,4:1.05},土:{0:1.2,1:1.2,2:1.2,3:1.32,4:1.2},金:{2:1.05,3:1.12,4:1.05}},cap:.6,bs:[2,1,1,1.3,1.3],trib:.03};
+const MPB={rg:.15,u:[65,258,585,1357,1875],c0:[6,12,22,26,22],du:[1.85,1.8,2.1,2.05,2.05],el:{火:{3:1.04},水:{2:1.1},木:{2:1.2,3:1.32,4:1.05},土:{0:1.2,1:1.2,2:1.2,3:1.62,4:1.36},金:{1:.94,2:1,3:1.02,4:1.05}},cap:[.6,.6,.6,.63,.6],bs:[2,1,1,1.3,1.3],trib:.03};
 const MKV={dmg:.07,cost:[.1,.03],cd:.05,
 rate:{火:.2,水:.4,木:.45,土:.3,金:.15,拳:.1,掌:.8,腿:.1,剑:.09},
 cap:{火:.1,水:.5,木:2,土:.05,金:.1,拳:.08,掌:3,腿:.2,剑:.12},
 heal:{火: [0.0075, 0.0041, 0.003, 0.0025, 0.0015], 水: [0.0101, 0.0076, 0.0121, 0.0087, 0.0089], 木: [0.0084, 0.0199, 0.0073, 0.0034, 0.0033], 土: [0.0038, 0.0025, 0.0024, 0.0023, 0.0022], 金: [0.0044, 0.0034, 0.0022, 0.0023, 0.0011], 拳: [0.0072, 0.0047, 0.0048, 0.0052, 0.0039], 掌: [0.0147, 0.0047, 0.0048, 0.0037, 0.003], 腿: [0.0123, 0.0108, 0.011, 0.0126, 0.0131], 剑: [0.0212, 0.0103, 0.0125, 0.0127, 0.0097]},
 pre:{火:2,水:2,木:3,土:.05,金:1,拳:1,掌:2,腿:.4,剑:2}};
 /* 共鸣：同一路满三件招牌 +RES3（与圆满同一口子），满五件触发本路机制并再加本路伤害 RES5D */
-let RES3={火:.5,水:.5,木:.8,土:.5,金:.35,拳:.35,掌:.5,腿:.5,剑:.5},RES5D={火:.18,水:.26,木:.29,土:.24,金:.22,拳:0,掌:1.1,腿:.1,剑:.53};
+let RES3={火:.3,水:.2,木:.35,土:.25,金:.08,拳:.3,掌:.3,腿:.2,剑:.18},RES3D={火:.02,水:.2,木:.02,土:.08,金:0,拳:0,掌:0,腿:.12,剑:.04},RES5D={火:.05,水:.1,木:.19,土:0,金:.08,拳:0,掌:.17,腿:.04,剑:.18};
 const MKMAT=[['shiguike','weimao'],['baojin','weimao'],['leiwengu','gusui'],['leiling','longxin'],['guike','wuxue'],['wuyu','mogu']];
 /* ---- v0.115 规格 25B：高级法宝固定铭刻、成形、老 19 件 ---- */
 /* 宗门镇派兵器：固定形制与路 */
@@ -2318,5 +2328,86 @@ Object.assign(ALLACT.mk_luoxia,{lv:10,xp:102,in:{yinding:3,shiguike:2}});Object.
 /* 规格 31B：秘方、妖王器谱、自造法宝换成本段材料 */
 Object.entries({ccdd:{lv:55,t:6.2,xp:270,in:{longxian:2,huolingguo:1,xueputi:2}},ccyl:{lv:55,t:6,xp:693,in:{yulingdan:1,huolingguo:1}},ccql:{lv:70,t:7,xp:1143,in:{tianxindan:1,youming:1}},mk_shennong:{lv:70,t:8,xp:3583,in:{tianxindan:4,youming:4}},mk_fentian:{lv:55,t:6,xp:784,in:{gengding:3,huojing:3}},fyw3:{lv:60,t:7,xp:1187,in:{cyding:3,longxin:2,leiling:5}},mk_hanyuan:{lv:70,t:6,xp:3316,in:{hunding:3,bingjing:3}},mk_qihun:{lv:70,t:8,xp:4107,in:{hunding:4,yxding:4}},cctj:{lv:70,t:6,xp:1236,in:{hunding:1,yxding:1}},fyw4:{lv:80,t:7.5,xp:5575,in:{xsding:3,wuxue:2,guike:5}},mk_fushen:{lv:70,t:8,xp:3244,in:{fuszhi:6,xingmo:6}},ccwf:{lv:75,t:6.6,xp:1680,in:{fuszhi:2,wuse:1,qinglong:1}},mk_zhenwen:{lv:70,t:8,xp:3278,in:{hunding:4,xingmo:6}},mk_qianji:{lv:70,t:8,xp:324,in:{hunding:4,jiaojin:3}},mk_yushou:{lv:70,t:8,xp:19646,in:{huaxingdan:4,xueaosui:4}},mk_yunjie:{lv:81},fyw5:{lv:85}}).forEach(([i,o])=>Object.assign(ALLACT[i],o));/* 规格 31C */Object.entries({ccxh:{lv:85,t:7,xp:4471,in:{daocao:3,xianling:2}},mk_yunjie:{lv:90,t:7,xp:14334,in:{jjding:3,xukonglin:3}},fyw5:{lv:99,t:8.5,xp:29701,in:{hyding:3,mogu:2,wuyu:5}}}).forEach(([i,o])=>Object.assign(ALLACT[i],o));for(const k in ACT)ACT[k].sort((a,b)=>a.lv-b.lv);
 const ZCDG={};ZCNEW.forEach(z=>{if(z[8].startsWith('dg:'))ZCDG[z[8].slice(3)]=z[0]});const ZCQY={};ZCNEW.forEach(z=>{if(z[8].startsWith('qy:'))ZCQY[z[8].slice(3)]=z[0]});
+/* ---- v0.172.0 规格 32C：特殊装备五十件（js/tsgear.js）。[键,名,部位,阶,流派,主色,来路]
+   来路：f 炼器 b1 首领首杀必给 b2 首领第五次前必给 y 妖王首通 v 宗门宝库 q:奇缘 d 秘境首通；每十件一个境界，按次序 0～4 */
+const TSL=[
+['shouyi','守一佩','neck',1,'dan','#9fd8e8','f'],
+['ninghua','凝华珠','off',1,'dan','#bfe0ff','b1'],
+['liangyi','两仪戒','ring',1,'lian','#d8dde4','f'],
+['shengsheng','生生佩','neck',1,'lian','#7fcf7a','y'],
+['kaishan','开山护腕','hand',1,'men','#c89a6a','f'],
+['liefeng','猎风披风','back',1,'men','#8fc0a8','b2'],
+['guanxi','观隙冠','head',1,'poz','#c8b070','f'],
+['youshen','游身靴','feet',1,'poz','#7fc8b8','q:caiyao'],
+['wenwu','文武袍','armor',2,'jian','#a08ac8','f'],
+['xianshou','先手靴','feet',1,'all','#e0a050','q:liehu'],
+['yiqi','一气冠','head',3,'dan','#8fd0e8','f'],
+['guiyuan','归元衣','armor',3,'dan','#a8c8b0','b1'],
+['sancai','三才环','ring',3,'lian','#d8b070','f'],
+['nike','逆克珠','off',3,'lian','#e26a5a','y'],
+['liuhen','留痕披风','back',3,'lian','#9aa0d8','v'],
+['chenjin','沉劲护腕','hand',3,'men','#8a7a6a','f'],
+['qianchui','千锤戒','ring',3,'men','#b8a898','b2'],
+['xunxia','寻瑕冠','head',3,'poz','#c0c8a0','f'],
+['lianhuan','连环靴','feet',3,'poz','#e08a6a','q:dongfu'],
+['bingdi','并蒂佩','neck',3,'jian','#e8a0c0','f'],
+['chunyang','纯阳珠','off',4,'dan','#ffc060','f'],
+['buer','不二冠','head',4,'dan','#e8d088','b1'],
+['sixiang','四象戒','ring',4,'lian','#88b8d8','f'],
+['xuduan','续断披风','back',4,'lian','#c890a8','d'],
+['zhouliu','周流佩','neck',4,'lian','#7fd0c8','y'],
+['zhenyue','震岳护腕','hand',4,'men','#b08a58','f'],
+['cangfeng','藏锋衣','armor',4,'men','#8898a8','b2'],
+['bailie','百裂冠','head',4,'poz','#d88868','f'],
+['luanpi','乱披风靴','feet',4,'poz','#90a8e0','d'],
+['liangyip','两仪袍','armor',4,'jian','#d0d0d8','f'],
+['taiyi','太一冠','head',5,'dan','#ffe08a','f'],
+['shouzhong','守中佩','neck',5,'dan','#88c8f0','b1'],
+['huihuan','回环戒','ring',5,'lian','#a8e0b0','f'],
+['shengke','生克盘','off',5,'lian','#d89868','d'],
+['wuqi','五气披风','back',5,'lian','#c8a8e8','y'],
+['bengshan','崩山护腕','hand',5,'men','#a87048','f'],
+['wuhui','无回戒','ring',5,'men','#d05848','b2'],
+['wanxia','万瑕冠','head',5,'poz','#b8c0e0','f'],
+['chansi','缠丝靴','feet',5,'poz','#e8e0c8','d'],
+['yinyang','阴阳护腕','hand',5,'jian','#989898','f'],
+['guiyi','归一珠','off',6,'dan','#f0e8ff','f'],
+['dayan','大衍冠','head',6,'dan','#c0a8ff','b1'],
+['wuxinglun','五行轮','off',6,'lian','#ffd76a','f'],
+['hunyuan','太虚佩','neck',6,'lian','#a0b8c8','d'],
+['zhoutian','周天披风','back',6,'lian','#6a88d0','y'],
+['pojun','破军护腕','hand',6,'men','#c04838','f'],
+['budong','不动衣','armor',6,'men','#c8a860','b2'],
+['qianchuang','千疮戒','ring',6,'poz','#b85868','f'],
+['wuding','无定靴','feet',6,'poz','#78c8d8','d'],
+['taiji','太极袍','armor',6,'jian','#e8e8e8','f']];
+/* 数值：一件一条。cd 间隔几秒最多一次，n 攒几招（几环）一次，hot 招牌触发后多久算热着 */
+const TSV={cd:{nh:6,ty:6,lf:8,zy:12,lh:30,pj:6},n:{ly:6,bu:5,dy:8},hot:6,
+ts_shouyi:.12,ts_ninghua:.35,ts_liangyi:.45,ts_shengsheng:.18,ts_kaishan:.55,ts_liefeng:22,ts_guanxi:.085,ts_youshen:.03,ts_wenwu:.06,ts_xianshou:.5,
+ts_yiqi:.06,ts_guiyuan:.01,ts_sancai:.05,ts_nike:.2,ts_liuhen:1,ts_chenjin:.09,ts_qianchui:.07,ts_xunxia:.03,ts_lianhuan:1,ts_bingdi:.1,
+ts_chunyang:.06,ts_buer:.22,ts_sixiang:.02,ts_xuduan:.12,ts_zhouliu:.08,ts_zhenyue:1,ts_cangfeng:.22,ts_bailie:.18,ts_luanpi:.05,ts_liangyip:.4,
+ts_taiyi:.15,ts_shouzhong:.055,ts_huihuan:1,ts_shengke:.02,ts_wuqi:.01,ts_bengshan:.14,ts_wuhui:.26,ts_wanxia:.2,ts_chansi:1,ts_chansi2:.005,ts_yinyang:.045,
+ts_guiyi:.08,ts_dayan:.2,ts_wuxinglun:.2,ts_hunyuan:.06,ts_zhoutian:.028,ts_pojun:.35,ts_budong:.12,ts_qianchuang:.03,ts_wuding:1,ts_taiji:.06};
+const TSM={};TSL.forEach(([k,n,sl,t,sc,c,src],i)=>{const id='ts_'+k,B0=GEAR[BLKID(sl,t)],g={n,slot:sl,tier:t,c,nr:1,zc:1,ts:1,fx:{[id]:1}};['atk','def','hp','mp','sp','wsp','crit','dodge'].forEach(x=>{if(B0[x])g[x]=B0[x]});GEAR[id]=g;TSM[id]={id,n,sl,t,sc,src,bt:Math.floor(i/10)}});
+/* 特殊装备的来路（TSL 末列）：f 炼器（本段锭 ×4 加本段妖兽独有材料 ×3），b1 首领首次击败必得，b2 首领另一件（第二次起两成五，最迟第五次），
+   y 妖王首次击败，v 宗门宝库，d 秘境首次通关，q: 奇缘终点。每件每世得一次，转世后重新拿 */
+const TSF={shouyi:[10,'tieding','shedan'],liangyi:[15,'jinding','huhao'],kaishan:[10,'tieding','shoujin'],guanxi:[15,'jinding','baojin'],wenwu:[20,'wuding','lingyu'],
+yiqi:[30,'ziding','mangpi'],sancai:[25,'handing','leiwengu'],chenjin:[35,'xingding','yingu'],xunxia:[30,'ziding','hunyu'],bingdi:[40,'bingding','chanzhu'],
+chunyang:[55,'gengding','huojing'],sixiang:[50,'ljding','leiling'],zhenyue:[45,'xhding','rongyanhe'],bailie:[60,'cyding','xieweizhen'],liangyip:[60,'cyding','queling'],
+taiyi:[70,'hunding','youquanzhu'],huihuan:[65,'yxding','jiaojin'],bengshan:[75,'wsding','hansui'],wanxia:[75,'wsding','diefen'],yinyang:[80,'xsding','yinhunsi'],
+guiyi:[90,'jjding','xinggu'],wuxinglun:[95,'hmding','xukonglin'],pojun:[90,'jjding','mojiangjiao'],qianchuang:[85,'xrding','yingsi'],taiji:[95,'hmding','yanjing']};
+const TSDG={shengke:'hanyuan',chansi:'hanyuan',xuduan:'fentian',luanpi:'fentian',hunyuan:'tianwai',wuding:'tianwai'},TSVC=900,TSB2=[.25,5];
+/* 来路 → 件：首领 TSBO[首领]=[首次,另一件]，妖王 TSYW[妖王]，秘境 TSDGS[秘境]=[…] */
+const TSBO={},TSYW={},TSDGS={};
+TSL.forEach(([k,n,sl,t,sc,c,src],i)=>{const id='ts_'+k,G=GEAR[id],bt=Math.floor(i/10),mp=MAPS[bt],bn=MONM[mp.boss].n;
+ if(src==='f'){const [lv,a,b]=TSF[k],nb=ACT.forge.filter(x=>x.gear&&!x.ts&&!x.pu&&!GEAR[x.gear].zc&&x.lv<=lv).pop(),f={id:'fts_'+k,lv,t:nb.t,xp:nb.xp,n:'炼'+n,in:{[a]:4,[b]:3},gear:id,sk:'forge',ts:1};G.src='炼器';ACT.forge.push(f);ALLACT[f.id]=f;GEARV[id]=Math.round((ITEMS[a].v*4+ITEMS[b].v*3)*1.2)}
+ else if(src==='b1'||src==='b2'){(TSBO[mp.boss]=TSBO[mp.boss]||[])[src==='b1'?0:1]=id;G.src=src==='b1'?`首次击败${bn}`:`再次击败${bn}（最迟第五次）`}
+ else if(src==='y'){const y=YW.find(y=>y.map===bt);TSYW[y.id]=id;G.src=`首次击败${y.n}`}
+ else if(src==='d'){const d=TSDG[k];(TSDGS[d]=TSDGS[d]||[]).push(id);G.src=`首次通关${DGS.find(x=>x.id===d).n}`}
+ else if(src==='v'){SECTS.forEach(x=>{x.v=x.v||[];x.v.push([id,TSVC])});G.src='宗门宝库'}
+ else{const q=src.slice(2);ZCQY[q]=id;G.src=`奇缘「${QYCM[q].n}」`}});
+ACT.forge.sort((a,b)=>a.lv-b.lv);
+/* 共鸣两侧：五行共鸣（铭了几种系）、四门共鸣（铭了几种门）。ring 每环再加，fin 收尾再加；t 破绽时间加长，m 每多一门再加 */
+const RESG=[.12,.3],RES5E={g:{3:.13,4:.2,5:.3},v:{3:{ring:.05,fin:0},4:{ring:.07,fin:0},5:{ring:.11,fin:.6}}},RES4M={g:{3:.13,4:.3},v:{3:{t:.25,m:.07},4:{t:.5,m:.13}}},RESFW=.15;/* 法武齐鸣：九件各铭一路、九路齐全（五行五种加四门四种），全部伤害 +RESFW */
 /* 珍藏：来源独一份的法宝；老 19 件和普通妖兽妖宝不算 */
 const isZC=b=>{const G=GEAR[b];return !!G&&!G.old&&(G.zc||G.rw||G.sect||b.startsWith('gj_')||G.yw!=null||(G.from&&G.p>=.05))};

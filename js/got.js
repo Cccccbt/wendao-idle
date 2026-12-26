@@ -10,7 +10,7 @@ const GOTIK=[[/^mj_/,'玉简'],[/^pu_/,'器谱'],[/^zt_/,'至宝图谱'],[/^df_/
 function gotKind(e){if(e.k==='sp')return SPLM[e.x]?kindN(SPLM[e.x]):'招式';if(e.k==='g'){const G=GEAR[e.x];return G&&isZC(e.x)?'珍藏':G&&G.yb?'妖宝':'法宝'}
  if(e.k==='i'){if(Object.values(SPMAT).some(x=>x[0]===e.x))return '首领材料';const f=GOTIK.find(([r])=>r.test(e.x)&&(r.source!=='sui$'||ITEMS[e.x].use==='mutate'));return f?f[1]:'珍宝'}return GOTK[e.k]||''}
 /* 图标、名字、几枚效果标签（或进度条）、点了去哪页。认不出的（旧存档里撤下的东西）返回 null，不显示 */
-const gotFx=o=>{const t=o&&Object.keys(o).length?fxText(o):'';return t?t.split('，'):[]};
+const gotFx=o=>{const t=o&&Object.keys(o).length?fxText(o):'';return t?t.split(fxCut):[]};
 const gotMemo={};
 function gotInfo(e){const x=e.x;try{switch(e.k){
  case 'gf':{const g=GFM[x];return g&&{ic:gfIcon(g),n:`《${g.n}》`,tag:SLOTN[g.slot],fx:gotFx(gfScl(g.p,gfMult(x))),go:'gf'}}

@@ -12,7 +12,7 @@ if(S.time%30<.11)checkDao();
 }
 const NEWSAVE=!S.root.length;
 if(NEWSAVE){applyRoot(rollFull());GOTM=false}
-else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60);if(!document.hidden)awayShow()}
+else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60);if(!document.hidden)awayShow();if(!S.dead)tsBackfill()}
 /* 测灵、验骨仪式：对应位没置上就重新弹出（刷新或关页不会丢）；老档只有刚开局时才补，免得误改已成型的灵根 */
 {const fresh=NEWSAVE||(S.bt===0&&S.time<3600&&!S.dead);if(!(S.tested&1)){if(fresh)rootModal(true)}else if(!(S.tested&2)&&fresh)bodyModal()}
 /* 按住鼠标或手指时先不重绘，免得按钮在按下和松开之间被换掉、点击丢失 */
