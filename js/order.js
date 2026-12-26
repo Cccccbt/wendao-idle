@@ -1,5 +1,5 @@
 /* 出招顺序界面（v0.169.0，规格 32A）
-   ordPanel()：招式配置和招式页共用的一排招位。拖动换序；点一下选中，下面出左移、右移、再排一次、换招、拿掉。
+   ordPanel()：招式配置和招式页共用的一排招位。拖动换序；点一下弹出招式详情（mvinfo.js），左移、右移、再排一次、换招、拿掉都在里面。
    ordBar()：战斗里的一排招位，亮起的是下一招，填满就出手（smoothBars 逐帧推进）。
    规则（招位数、错位、轮到谁）都在 core.js「出招顺序」那一段，这里只管画和改 S.spells。 */
 const ORI={
@@ -24,6 +24,7 @@ out:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.600" s
 /* 破绽：护甲裂开一道 */poz:'<path d="M12 2.500l8 3v6q0 7-8 10-8-3-8-10v-6z" fill="#4a3a34" stroke="#e0a890" stroke-width="1.700"/><path d="M13.500 3l-4 7 5 2.500-4.500 9" fill="none" stroke="#ffcf6a" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/>',
 /* 未通：锁 */lock:'<rect x="5" y="10.500" width="14" height="10" rx="2.200" fill="#8a8f98" stroke="#d3d8de" stroke-width="1.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" fill="none" stroke="#d3d8de" stroke-width="2.200"/><path d="M12 14v3" stroke="#22282c" stroke-width="2.200" stroke-linecap="round"/>',
 /* 每秒伤害：剑过留数 */dps:'<path d="M4 20L16 8" stroke="#ffb27a" stroke-width="3" stroke-linecap="round"/><path d="M14 4l6 0 0 6-3 2-5-5z" fill="#ffe0b8"/><path d="M13 20h2.500v-3H13zM17 20h2.500v-7H17z" fill="#ff8a5a"/>',
+/* 占比：一块扇形 */pie:'<circle cx="12" cy="12" r="8.800" fill="#24423e" stroke="#8fd0c0" stroke-width="1.700"/><path d="M12 12V3.200a8.800 8.800 0 0 1 8 12.400z" fill="#ffb27a"/>',
 plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>'};
 const ori=k=>`<svg class="ori" viewBox="0 0 24 24" aria-hidden="true">${ORI[k]}</svg>`;
 const ORN={fa:'法位',wu:'武位',bs:'战法'},ORK={fa:'法术',wu:'武技',bs:'基础战法'};
@@ -34,18 +35,17 @@ let ordSel=-1,ORPK=null;
 
 const ordX=e=>e.k==='fa'?'错位：法位用完了，占两个武位放一招法术':'错位：武位用完了，占两个法位放一招武技';
 const ordOffWhy=e=>e.lk?lockWhy(SPLM[e.id])+'\n留在顺序里先跳过':e.du?'每种辅助招一轮只能排一次，多出来的跳过':`${ORN[e.k]}用完了，也没有两个空着的${ORN[e.k==='fa'?'wu':'fa']}可以错位，这一招不出手\n拿掉前面一招${ORK[e.k]}，它就补上`;
-const ordTip=(e,n,lk,sh)=>{const id=e.id,b=isBs(id)?BSM[curBsId(id)]:SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b))}`:e.k==='wu'?`战意 ${n2(zyPay(b))}`:bsCost(b)?`灵力 ${n2(bsCost(b))}`:'不耗灵力';return b.aux?`data-tipk="oaux:${e.i}"`:tipA(`${e.on?`第 ${n} 招 · `:''}${b.n}（${ORK[e.k]}）\n出手用时 ${n2(ordTime(id))} 秒 · ${c}${lk?`\n${LREL[lk][0]}：${LREL[lk][1]}`:''}${sh!=null?`\n占全部伤害 ${pct(sh)}`:''}${e.x?'\n'+ordX(e):''}${e.on?'':'\n'+ordOffWhy(e)}`)};
+/* 战斗里那一排的悬停；招式配置里点开看详情，不再悬停 */
+const ordTip=(e,n)=>{const id=e.id,b=isBs(id)?BSM[curBsId(id)]:SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b))}`:e.k==='wu'?`战意 ${n2(zyPay(b))}`:bsCost(b)?`灵力 ${n2(bsCost(b))}`:'不耗灵力';return b.aux?`data-tipk="oaux:${e.i}"`:tipA(`${e.on?`第 ${n} 招 · `:''}${b.n}（${ORK[e.k]}）\n出手用时 ${n2(ordTime(id))} 秒 · ${c}${e.x?'\n'+ordX(e):''}${e.on?'':'\n'+ordOffWhy(e)}`)};
 /* 法位、武位各用了几个；战法不限，只记排了几招 */
 function ordMeters(){const f=ordFree(),nb=ordOn().filter(e=>e.k==='bs').length,row=(k,cap,sk)=>{const u=cap-f[k],seg=cap<Math.min(6,2+S.bt)?LVCAP[cap-2]+1:0;return `<span class="orm o-${k}"${tipA(`${ORN[k]} ${u} / ${cap}\n放${ORK[k]}，跟着${SK[sk].n}长${seg?`：${SK[sk].n}到 ${seg} 级再多一个`:''}\n一类用完了，会拿另一类两个空位错位放一招`)}>${ori(k)}<b>${ORN[k]}</b>${vPips(u,cap)}<em>${u} / ${cap}</em></span>`};
  return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}<span class="orm o-bs"${tipA(`已排 ${nb} 招基础战法，数量不限\n不占法位和武位，可以放好几招不同的，也可以重复\n攒战意靠它，不排就不打；排得越多，轮到法术武技就越慢`)}>${ori('bs')}<b>战法</b><em>${nb} 招 · 不限</em></span></div>`}
 function ordTiles(){let n=0;const pl=ordPlan().filter(e=>!e.lk||S.bt>0),f=ordFree(),LK=lianLinks(),D=ordDpsNow(),
- t=pl.map(e=>{if(e.on)n++;const lk=LK[e.i],sh=D&&e.on?(D.by[e.i]||0)/D.d:null;return `<button class="ot o-${e.k}${e.x?' ox':''}${e.on?'':' off'}${e.lk?' lk':''}${ordSel===e.i?' osel':''}" data-oi="${e.i}" aria-label="${e.on?`第 ${n} 招 `:'没出手 '}${ordName(e.id)}" ${ordTip(e,n,lk,sh)}><i class="on">${e.on?n:ori(e.lk?'lock':'off')}</i>${lk?`<i class="olk k-${lk}">${ori(lk)}</i>`:''}${e.x?`<i class="oxi">${ori('x')}</i>`:''}<span class="oic">${ordIc(e.id)}</span><b>${ordName(e.id)}</b><small>${e.lk?`${ori('lock')}未通`:spTm(ordTime(e.id))}</small>${sh!=null?`<i class="osh"><i style="width:${(sh*100).toFixed(1)}%"></i></i>`:''}</button>`}).join('');
+ t=pl.map(e=>{if(e.on)n++;const lk=LK[e.i],sh=D&&e.on?(D.by[e.i]||0)/D.d:null;return `<button class="ot o-${e.k}${e.x?' ox':''}${e.on?'':' off'}${e.lk?' lk':''}${ordSel===e.i?' osel':''}" data-oi="${e.i}" aria-haspopup="dialog" aria-label="${e.on?`第 ${n} 招 `:'没出手 '}${ordName(e.id)}"><i class="on">${e.on?n:ori(e.lk?'lock':'off')}</i>${lk?`<i class="olk k-${lk}">${ori(lk)}</i>`:''}${e.x?`<i class="oxi">${ori('x')}</i>`:''}<span class="oic">${ordIc(e.id)}</span><b>${ordName(e.id)}</b><small>${e.lk?`${ori('lock')}未通`:spTm(ordTime(e.id))}</small>${sh!=null?`<i class="osh"><i style="width:${(sh*100).toFixed(1)}%"></i></i>`:''}</button>`}).join('');
  const hl=gHl('ord')?sgKind(f)||ordHl(f):'',emp=(k,n=f[k])=>Array.from({length:n},(_,i)=>`<button class="ot emp o-${k}${hl===k&&!i?' gdhl':''}" data-onew="${k}" aria-label="空${ORN[k]}"${tipA(`空${ORN[k]}：点一下选一招${ORK[k]}\n空着不占时间，直接轮到下一招`)}><span class="oic">${ori('plus')}</span><b>${ORN[k]}</b><small>${ori(k)}空</small></button>`).join('');
  return `<div class="ots" id="ots">${t}${emp('fa')}${emp('wu')}<button class="ot emp o-bs" data-onew="bs" aria-label="加一招战法"${tipA('加一招基础战法，数量不限\n排得越多，轮到法术武技就越慢')}><span class="oic">${ori('plus')}</span><b>战法</b><small>${ori('bs')}不限</small></button></div>`}
-/* 选中一招之后能做的事 */
-function ordActs(){const e=ordPlan().find(x=>x.i===ordSel);if(!e){const q=lianSorted();return `<div class="ora"><p class="orh">${ori('swap')}拖动换先后，点一下可再排一次、换招或拿掉</p>${q&&q.join()!==S.spells.join()?`<button class="chip" data-oact="sheng"${tipA('把法术按金→水→木→火→土排好，相邻的都是相生，环环加倍；武技和战法不动')}>${ori('sheng')}按相生排</button>`:''}</div>`}
- const L=S.spells.length,w=ordCan(e.id),B=(a,ic,n,dis,tip)=>`<button class="chip" data-oact="${a}" ${dis?'disabled':''}${tipA(tip)}>${ori(ic)}${n}</button>`;
- return `<div class="ora"><b>${ordIc(e.id)}${ordName(e.id)}</b>${B('l','left','左移',ordSel<1)}${B('r','right','右移',ordSel>=L-1)}${B('dup','copy','再排一次',w&&w!=='x',w==='x'?ordX(e):w||'同一招可以排好几次')}${B('swap','swap','换招')}${B('out','out','拿掉')}</div>`}
+/* 招位下面一行：怎么操作，能按相生排时给一键排好 */
+function ordActs(){const q=lianSorted();return `<div class="ora"><p class="orh">${ori('swap')}拖动换先后，点一下看详情、再排一次、换招或拿掉</p>${q&&q.join()!==S.spells.join()?`<button class="chip" data-oact="sheng"${tipA('把法术按金→水→木→火→土排好，相邻的都是相生，环环加倍；武技和战法不动')}>${ori('sheng')}按相生排</button>`:''}</div>`}
 /* 一轮下来：用时、耗灵、战意 */
 function ordSum(){const l=ordOn();if(!l.length)return `<p class="orh warn">${ori('pad')}一招都没排，战斗里只会普通攻击</p>`;
  const o=ordStat(),b=mpBudget(),of=ordPlan().filter(e=>!e.on&&(!e.lk||S.bt>0)),off=of.length,lkn=of.filter(e=>e.lk).length,c=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
@@ -113,11 +113,9 @@ function ordPick(k,at){ORPK={k,at};
  modal(`<h3>${ori(k)} ${at==null?`选一招${ORK[k]}`:`换掉「${ordName(cur)}」`}</h3><div class="sll2">${A.map(card).join('')||`<p class="empty">还没有${ORK[k]}可用。</p>${SLOTHINT.sp||''}`}${X.length?`<p class="sk2">${at==null&&X[0][1]==='x'?`${ori('x')} 错位：占两个${ORN[k]}放一招${ORK[k==='fa'?'wu':'fa']}`:`${ori(k==='fa'?'wu':'fa')} ${ORK[k==='fa'?'wu':'fa']}`}</p>${X.map(card).join('')}`:''}${K.length?`<p class="sk2">${ori('lock')} 未通：缺灵根或根骨</p>${K.map(id=>slCard({...spCardO(id),attr:'disabled',right:ori('lock')})).join('')}`:''}</div>`)}
 function ordPicked(id){const {k,at}=ORPK||{};if(at==null)ordMine();$('#modal').hidden=true;if(k==='bs'){const def=at==null?!S.spells.includes(BSID):S.spells[at]===BSID,t=def?BSID:BSID+':'+id;if(def)S.bs=id;if(at==null)ordAdd(t);else ordSet(S.spells.map((x,j)=>j===at?t:x));return}
  if(at==null)ordAdd(id);else ordSet(S.spells.map((x,j)=>j===at?id:x))}
-/* 点战斗里的一招：看说明，再去改顺序 */
-function ordInfo(i){const id=S.spells[i];if(!id)return;modal(`<h3>${ordName(id)}</h3><div class="sll2">${slCard({...(isBs(id)?bsCardO(curBsId(id)):spCardO(id)),attr:'data-ocfg="1"',right:'去排顺序'})}</div>${isBs(id)?'':lkText(SPLM[id])}`)}
 /* 点击统一入口，ui.js 的点击分派先问这里 */
-function ordClick(d){if(d.oi!==undefined){ordSel=ordSel===+d.oi?-1:+d.oi;force=true}else if(d.onew)ordPick(d.onew,null);else if(d.oact){ordAct(d.oact);force=true}else if(d.opk){ordPicked(d.opk);force=true}else if(d.oadd){ordAdd(d.oadd);force=true}
- else if(d.ocfg){$('#modal').hidden=true;S.view='combat';cSec='cfg';S.cfgTab='zs';force=true}else if(d.cdi!==undefined)ordInfo(+d.cdi);else return false;return true}
+function ordClick(d){if(d.oi!==undefined)mvdOpen(+d.oi);else if(d.omv!==undefined)mvdOpen(+d.omv,MVD&&MVD.f);else if(d.onew)ordPick(d.onew,null);else if(d.oact){const k=d.oact;ordAct(k);if(MVD&&k!=='sheng'&&k!=='swap'){if(k==='out')$('#modal').hidden=true;else MVD.i=ordSel;mvdSync()}force=true}else if(d.opk){ordPicked(d.opk);force=true}else if(d.oadd){ordAdd(d.oadd);force=true}
+ else if(d.ocfg){$('#modal').hidden=true;S.view='combat';cSec='cfg';S.cfgTab='zs';force=true}else if(d.cdi!==undefined)mvdOpen(+d.cdi,1);else return false;return true}
 
 /* ---------- 拖动：鼠标一移就拖，手指按住三分之一秒再拖，免得挡住上下滑 ---------- */
 {let D=null,skip=0,tm=0;const tiles=()=>[...document.querySelectorAll('#ots .ot[data-oi]')];

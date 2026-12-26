@@ -1,0 +1,23 @@
+/* 招式详情弹窗（v0.181.0） */
+#modal:has(#mvd) .box{max-width:680px;padding-bottom:0}#modal:has(#mvd) #mbtn{display:none}
+#mvd{display:flex;flex-direction:column;gap:12px}#modal #mvd p{margin:0}#mvd svg{flex:none}
+.mvh{display:flex;gap:14px;align-items:center;padding-right:36px}#modal .mvh h3{margin:0 0 6px;font-size:24px;line-height:1.2}
+.mvi0{flex:none;line-height:0}.mvi0 svg{width:68px;height:68px;border-radius:14px;box-shadow:0 0 0 2px var(--o)}
+#mvd .vch svg{width:16px;height:16px;vertical-align:0;margin:0}#mvd .vch b{font-weight:600}#mvd .vch small{color:var(--mut)}#mvd .vch .ori{width:15px;height:15px}
+.mvno{font-variant-numeric:tabular-nums}
+/* 整套顺序的小图标，点一个就换成看那一招 */
+.mvo{display:flex;flex-wrap:wrap;gap:6px}.mvo button{padding:2px;line-height:0;border:1px solid var(--line);border-bottom:3px solid var(--o);border-radius:9px;background:var(--pan2);cursor:pointer}.mvo svg{width:32px;height:32px;border-radius:6px;display:block}
+.mvo button:hover{border-color:var(--o)}.mvo .cur{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}.mvo .off svg{filter:grayscale(1);opacity:.45}.mvo button:focus-visible{outline:2px solid var(--o);outline-offset:3px}
+#mvd .mvt{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:0}.mvt .vti svg{width:22px;height:22px}
+.mvs{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}#mbody .mvs h4{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;color:var(--ink)}.mvs h4 svg{width:18px;height:18px}.mvs>p{font-size:13.5px;line-height:1.6;color:var(--mut)}
+/* 前一招 → 这一招 → 后一招 */
+.mvl{display:flex;align-items:center;justify-content:center;gap:10px}.mvn{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:84px}.mvn>svg{width:40px;height:40px;border-radius:9px;opacity:.85}.mvn.me>svg{width:52px;height:52px;opacity:1;box-shadow:0 0 0 2px var(--e)}
+.mvn small{font-size:12px;white-space:nowrap}.mvn small i{font-style:normal;display:inline-block;width:17px;line-height:17px;margin-right:4px;border-radius:50%;text-align:center;font-size:11px;font-weight:700;background:var(--e);color:#10181a}
+.mva{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;max-width:120px;min-width:0;padding-bottom:20px;font-size:13px;color:var(--mut)}.mva b{display:inline-flex;align-items:center;gap:3px;color:var(--ink);font-weight:600;white-space:nowrap}.mva b .ori{width:17px;height:17px}.mva small{font-size:12px;font-weight:600;white-space:nowrap}.mvaw{width:100%;max-width:92px;height:12px}
+.mva.k-sheng{color:light-dark(#1f7a3a,#8fe0a0)}.mva.k-ke{color:light-dark(#b0472a,#ff9a7a)}.mva.k-plain{color:light-dark(#3f6a80,#9fc4d8)}
+.mvx{display:flex;align-items:center;gap:10px;font-size:13px}.mvx .vbar{flex:1;height:6px;margin:0}.mvx em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
+#mvd .mvoff{color:var(--mut)}#mvd .mvoff svg{filter:grayscale(1);opacity:.6}
+/* 伤害来源：底数 ＋加成 ×倍率 三行 */
+.mvr{display:grid;grid-template-columns:128px 1fr;gap:10px;align-items:start}.mvq{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);line-height:26px;white-space:nowrap}.mvq i{font-style:normal;width:14px;text-align:center}.mvq b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+.mvb{position:sticky;bottom:0;margin:0 -20px;padding:12px 20px;background:var(--pan);border-top:1px solid var(--line);z-index:2;display:flex;flex-wrap:wrap;gap:6px}.mvb .chip{display:inline-flex;align-items:center;gap:5px;margin:0}.mvb .chip:disabled{opacity:.4}
+@media(max-width:760px){#mvd .mvt{grid-template-columns:1fr 1fr}.mvi0 svg{width:56px;height:56px}#modal .mvh h3{font-size:21px}.mvr{grid-template-columns:1fr;gap:4px}.mvq b{margin-left:6px}.mvl{gap:2px}.mvn{width:72px}#mvd .mvb{flex-wrap:nowrap}.mvb .chip{flex:1 1 0;flex-direction:column;gap:2px;padding:6px 2px;border-radius:12px;font-size:12px;white-space:nowrap}}

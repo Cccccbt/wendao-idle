@@ -46,7 +46,9 @@ function lianFin(m){let d=0;spSet().forEach(id=>{const x=SPLM[id];if(x.k==='fa'&
 
 /* ===================== 界面 ===================== */
 const LIANMV={id:'lian_fin',n:'五行圆转',k:'fa',el:''},SHO=['金','水','木','火','土'];/* 顺相生走一圈 */
-const LREL={sheng:['相生','这一环加倍'],ke:['相克','这一招必定暴击'],plain:['换系','接一环']};
+/* 相克送的暴击乘多少（自己打出的暴击另算，不叠加），和 core.js hitMon 同一套 */
+const keX=()=>1+LIAN.keCr+(ts('ts_nike')?tv('ts_nike'):0);
+const LREL={sheng:['相生','这一环加倍'],ke:['相克','这一招打中必定暴击 ×'+(1+LIAN.keCr).toFixed(2)],plain:['换系','接一环']};
 /* 辅助招做什么：说明、战斗里飘的字 */
 /* 辅助招的效果逐条列出，每条一个图标：[图标, 名, 值] */
 const auxRows=x=>{const p=pct(auxV(x)),n=x.n2?`接下来 ${x.n2} 招`:'';return {mp:[[asi('mp'),'立刻回灵力','上限的 '+p]],cd:[[ori('clk'),n+'出手用时','-'+p],[asi('mp'),n+'法术灵耗','-'+p]],hp:[[asi('hp'),'立刻回气血','上限的 '+p]],sh:[[fxIc('sh'),'凝护盾','气血上限的 '+p],[fxIc('msh'),'最多叠到',pct(LIAN.shMax)]],dm:[[fxIc('zhu'),n+'伤害','+'+p]]}[x.aux]||[]};
