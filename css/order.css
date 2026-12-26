@@ -68,3 +68,9 @@
 .m-fa{--m:var(--m-fa)}.m-wu{--m:var(--m-wu)}.m-bs{--m:var(--m-bs)}.m-pad{--m:var(--m-pad)}.m-fin{--m:var(--m-fin)}.m-dot{--m:var(--m-dot)}
 .dmb{display:flex;flex-direction:column;justify-content:flex-end;padding:0 1px}.dmb u{display:block;background:var(--m);text-decoration:none;min-height:1px}.dmb u:first-child{border-radius:3px 3px 0 0}.dmb u.m-fin+u{margin-top:1px}.dmb:hover u{filter:brightness(1.2)}
 .dmk .dsw{display:inline-grid;place-items:center;border-bottom:3px solid var(--m);border-radius:1px;padding-bottom:1px;margin-right:2px}.dmk .dsw svg{width:17px;height:17px;margin:0}
+
+/* 气血图：实线居中一场，淡带是几场的范围，虚线是吃丹线，圆点是服丹 */
+.omp.k-hp{--mp:light-dark(#c2303c,#f2707a)}.omc polygon.hpb{opacity:.2}.hpl{fill:none;stroke:light-dark(#2f8a4a,#7fd49a);stroke-width:1.3;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.hpd{position:absolute;bottom:3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:light-dark(#2f8a4a,#7fd49a);pointer-events:none}
+.hpx{position:absolute;bottom:4px;width:18px;height:18px;margin-left:-9px;pointer-events:none}.hpx svg{position:static;width:18px;height:18px}
+.hpf{display:inline-flex;width:22px;height:22px}.ors .hpf svg{width:22px;height:22px}
