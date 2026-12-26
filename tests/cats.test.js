@@ -10,7 +10,9 @@ for(const bt of [0,1,4]){await p.evaluate(bt=>{for(let i=0,h=setInterval(()=>{},
    o.dup=o.all-new Set(CT.ids(v)).size;o.want=ACT[v]?ACT[v].filter(a=>(!a.pu||has(a.pu))&&rAct(a)).length:v==='gear'?S.gear.length:v==='bank'?Object.keys(ITEMS).filter(k=>S.bank[k]).length:v==='gf'?GF.filter(g=>S.gf.includes(g.id)||rGf(g)<=S.bt).length:SPL.filter(x=>!x.gone&&(S.bt>0||mvOpen(x))&&(S.spl.includes(x.id)||(rSpl(x.id)<=S.bt||has('mj_'+x.id))&&x.src!=='evo')).length;
    o.other=[...document.querySelectorAll('#view .cbars .zchip,#view .cath')].map(e=>e.textContent.trim()).filter(t=>/其他|杂丹|辅助|undefined/.test(t));
    document.querySelectorAll('#view .cbars .zchip,#view .cath').forEach(e=>{if(!e.querySelector('svg'))o.noic.push(e.textContent)});
-   if(ACT[v]&&v!=='forge')document.querySelectorAll('#view .grid').forEach(g=>{const l=[...g.querySelectorAll('.cardw')].map(e=>ALLACT[e.dataset.aid].lv);if(l.some((x,i)=>i&&x<l[i-1]))o.lv.push(l)});
+   if(ACT[v]&&v!=='forge')document.querySelectorAll('#view .grid').forEach(g=>{const l=[...g.querySelectorAll('.cardw')].map(e=>ALLACT[e.dataset.aid].lv);/* 炼丹页神识组：同境界里过关的香排在最后（v0.182.1） */
+    const c=[...g.querySelectorAll('.cardw')].map(e=>ALLACT[e.dataset.aid]),want=actSort(c);if(v==='alch'&&c.some(gateXiang)?c.some((a,i)=>a!==want[i]):l.some((x,i)=>i&&x<l[i-1]))o.lv.push(l)});
+   if(v==='alch'){const n=[...document.querySelectorAll('#view .cardw')].map(e=>Object.keys(ALLACT[e.dataset.aid].out||{})[0]).filter(i=>['anxiang','rudingxiang','qingxin','dingshendan','shouyixiang'].includes(i)).join();if(n!=='anxiang,qingxin,dingshendan,rudingxiang,shouyixiang')o.lv.push(n)}
    o.ov=document.documentElement.scrollWidth-innerWidth;
    /* 逐格点：显示的件数等于格子上写的；第一排各格加起来等于全部 */
    const rows=[...document.querySelectorAll('#view .cbars>*')].map(r=>[...r.children].map(e=>[e.dataset.cf||(e.dataset.actf?'A'+e.dataset.actf:e.dataset.gearf?'G'+e.dataset.gearf:'B'+e.dataset.bankf),+e.querySelector('small').textContent,e.disabled]));o.rows=rows.length;

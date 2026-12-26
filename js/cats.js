@@ -52,8 +52,11 @@ function danCat(o){const it=ITEMS[o];if(!it)return '奇丹';if(it.heal)return '�
  if(it.use==='beastxp'||o==='tonglingdan'||consOf(o).some(x=>x.sk==='yushou'))return '灵兽';
  if(it.use==='elaff'||it.use==='buff'&&/只妖兽/.test(it.d||''))return '战斗';return '奇丹'}
 const forgePart=a=>{forgeMat(a);return {0:'锭石',1:'兵器',2:'防具',3:'饰物',4:'器具',5:'工具',6:'锭石',7:'至宝'}[forgeOrd(a)]};
+/* 炼丹页「神识」那组：过关隘才点的香排在同境界天天服的丹后面，和神识页关隘排最后一致 */
+const gateXiang=a=>{const o=Object.keys(a.out||{})[0];return a.sk==='alch'&&danCat(o)==='神识'&&consOf(o).every(x=>x.stg)?1:0};
+const actSort=l=>[...l].sort((a,b)=>rSeg(a.lv)-rSeg(b.lv)||gateXiang(a)-gateXiang(b)||a.lv-b.lv);
 /* 两排都选过之后的动作页；k 是技艺，炼器第二排按部位，其余按境界 */
-function catActs(k,acts){const forge=k==='forge';if(forge){forgeMat(acts[0]);acts=forgeSort(acts)}else acts=[...acts].sort((a,b)=>a.lv-b.lv);
+function catActs(k,acts){const forge=k==='forge';if(forge){forgeMat(acts[0]);acts=forgeSort(acts)}else acts=actSort(acts);
  const has1=[...new Set(acts.map(catOf))],T=ACTC[k],cats=forge?has1:Object.keys(T).filter(c=>has1.includes(c)),f=cats.includes(actF[k])?actF[k]:'all';
  const matI=c=>Object.keys(FMLV).find(i=>ITEMS[i].n===c+'锭'),cic=c=>forge?(m=>m?icon(ITEMS[m].ic,ITEMS[m].c):'')(matI(c)):T[c][0]();
  const k2=k+'2',parts=forge?Object.keys(FPART).filter(p=>acts.some(a=>forgePart(a)===p)):[],s=forge?cfGet(k2,parts):rlmCur(k2),of2=forge?forgePart:a=>Math.min(S.bt,rSeg(a.lv)),v2=forge?s:+s;
