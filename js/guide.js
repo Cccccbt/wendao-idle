@@ -20,7 +20,7 @@ const SG=[
  ['fu',`画一张${gI('fu_huo')}`,`${gLv('u2')}用 ${gIn('u2')} 画${gI('fu_huo')}。护身的${gI('fu_jin')}要 ${ALLACT.u4.lv} 级，用 ${gIn('u4')}。`,b=>[fuMade()-b[0],1],'张'],
  ['combat','带上它','在斩妖页「招式配置 → 丹符」把它放进攻击符栏，战斗中自动打出。',()=>[(S.fuA&&has(S.fuA))||(S.fuD&&has(S.fuD))?1:0,1],'张','fu']]},
 {k:'yushou',n:'御兽',nav:'yushou',pg:['yushou'],open:()=>S.bt>=1,snap:()=>[0],st:[
- ['combat','收服第一只灵兽',`制符里画${gI('fu_ys1')}，斩妖页勾上「收服」，打能收服的妖兽就有几率得到；灵兽蛋也能孵出。`,()=>[S.beasts.length,1],'只'],
+ ['combat','收服第一只灵兽',`制符里画${gI('fu_ys1')}，斩妖页勾上「收服」，打能收服的妖兽就有几率得到。没有符收不了灵兽。`,()=>[S.beasts.length,1],'只'],
  ['yushou','设为出战','在「御兽」页把它设为出战：分担伤害，平时还自己产出副产物。',()=>[S.beasts.some(x=>x.role==='fight')?1:0,1],'只']]},
 {k:'sect',n:'宗门',nav:'sect',pg:['sect'],open:()=>S.bt>=1,snap:()=>[0],st:[
  ['sect','拜入一个宗门','在「宗门」选一家拜入，之后接差事、换宝物。',()=>[inSect()?1:0,1],'家'],
