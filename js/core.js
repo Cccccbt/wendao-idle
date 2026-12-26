@@ -262,9 +262,9 @@ function dur(a){const sk=a.sk;return Math.max(.1,a.t-cutS(sk))*cutF(sk)*(1-((S.t
 const maxHp=()=>Math.round((80+L('ti')*8+L('cult')*3+S.bt*100+aHp()+bodyIdx()*30+(B.hp||0))*(1+(B.hpp||0)+aff('hpp')+tsHpK()));
 /* v0.129 灵力：战斗中按上限的固定比例回，不够时跳过这一招试下一招，都放不出就用基础战法，基础战法也耗不起就用普通攻击，从不停手。
    比例、耗灵系数、丹药都在 data.js 的 MPB；不斗法时每秒回 5% */
-/* 法术耗灵按境界定价：MPB.u 是本境界一招的价，贵重的招略贵；法武双修 ×MPB.du；单修另按 MPB.el 补（金丹水系只有三招可用，不加价就几乎不受限）；一招最多占上限的 MPB.cap */
+/* 法术耗灵按境界定价：MPB.u 是本境界一招的价，贵重的招略贵；各系另按 MPB.el 补（金丹水系只有三招可用，不加价就几乎不受限）；一招最多占上限的 MPB.cap */
 /* 基准灵耗随炼法等级在本境界里慢慢涨到顶，刚破境只涨三成半，免得一破境就放不起招 */const mpU=b=>{const u=MPB.u;if(!b)return u[0];const t=Math.min(1,Math.max(0,(L('fa')-LVCAP[b-1])/(LVCAP[b]-LVCAP[b-1])));return u[b-1]+(u[b]-u[b-1])*(.35+.65*t)};
-const spCost=sp=>{const b=Math.min(4,S.bt);return Math.round(Math.min(mpU(b)*Math.pow(sp.cost/MPB.c0[b],.3)*(isDual()?MPB.du[b]:(MPB.el[sp.el]||{})[b]||1),maxMp()*MPB.cap[b])*(1-Math.min(.5,B.mpSave||0)))};/* 放一次实际付的灵力：再算招式六层的七五折和本路省灵铭刻；招式卡、悬停、收支、出招都用它 */
+const spCost=sp=>{const b=Math.min(4,S.bt);return Math.round(Math.min(mpU(b)*Math.pow(sp.cost/MPB.c0[b],.3)*((MPB.el[sp.el]||{})[b]||1),maxMp()*MPB.cap[b])*(1-Math.min(.5,B.mpSave||0)))};/* 放一次实际付的灵力：再算招式六层的七五折和本路省灵铭刻；招式卡、悬停、收支、出招都用它 */
 const spPay=x=>spCost(x)*(splLv(x.id)>=6?.75:1)*(1-mkv(x.el,'cost'));
 const mpRegen=inFight=>inFight?maxMp()*MPB.rg*(1+(B.mpRegen||0)+(ts('ts_shouzhong')?tv('ts_shouzhong'):0)):maxMp()*.05;
 const maxMp=()=>Math.round((50+L('cult')*2+S.bt*60+L('fa')*5+gSum('mp'))*(1+faIdx()*.12)*(1+(B.mpp||0)+tsMpK()));
@@ -946,9 +946,11 @@ const padBs=()=>bsHas('guiyuan')?BSM.guiyuan:BSM.pugong;
 const bsBon=b=>{const w=eqG('weapon');return 1+wBsb(w)[b.id]||0};
 /* 三路境界系数：法术 / 空手武技 / 持兵器武技各自的底数（取代通用 rm） */
 const rmP=(fa,key)=>{const i=Math.min(4,Math.max(0,S.bt));const r=key&&RMK9[key];const v=r?r[i]:RMK[fa?'fa':armed()?'jian':'quan'][i];return v*duF()};
-/* 兼修系数：法术、武技两边都乘；排了几系几门就取平均（只影响兼修，单修不受影响） */
-const duF=()=>{if(!isDual())return 1;const i=lianBt(),av=(l,T)=>l.length?l.reduce((a,k)=>a+T[k][i],0)/l.length:1;return av(lianEls(),RMKE)*av(wuMens(),RMKD)*(1-(1-LIAN.du[i])*(lianEls().length+wuMens().length-2)/7)};
-/* v0.113 双修：炼体炼法相差不到十级、招式里法术武技都有，再乘一次兼修系数 duF */const isDual=()=>L('ti')>=20&&Math.abs(L('ti')-L('fa'))<=10&&ordOn().some(x=>x.k==='fa')&&ordOn().some(x=>x.k==='wu');/* v0.113 九路境界系数：法术按系、武技按门；不入系的走通用行 */
+/* 体法同修的底子（v0.176，规格 33）：没有「算不算兼修」的判定，也不看两门差几级。顺序里另一路占的出手时间越多，系数越往标定值靠：
+   只排一路时是 1，两路时间对半时取满（RMKE 按系 × RMKD 按门 × LIAN.duF、duW 按排了几系几门）。标定目标见 BALANCE.md */
+const duMix=()=>{const l=lianOf();return Math.min(1,2*Math.min(l.tf,l.tw)/((l.tf+l.tw)||1))};
+const duF=()=>{const m=duMix();if(!m)return 1;const i=lianBt(),E=lianEls(),W=wuMens(),av=(l,T)=>l.length?l.reduce((a,k)=>a+T[k][i],0)/l.length:1;return 1+(av(E,RMKE)*av(W,RMKD)*(E.length>1?LIAN.duF[E.length-2][i]:1)*(W.length>1?LIAN.duW[W.length-2][i]:1)-1)*m};
+/* v0.113 九路境界系数：法术按系、武技按门；不入系的走通用行 */
 /* 根骨：武技的门在根骨里，伤害 +15% */
 const guHas=m=>(S.gu||[]).includes(m);
 const menOf=x=>!x||!x.men?'':x.men==='auto'?(armed()?'剑':'拳'):x.men;

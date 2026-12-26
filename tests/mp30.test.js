@@ -32,8 +32,8 @@ o.left=[HL.some(i=>ITEMS[i].mp||!ITEMS[i].old),Object.values(ALLACT).some(a=>HL.
 const w2=Object.assign(JSON.parse(JSON.stringify(S)),{vhl:0,mxp:{},st:{acts:{}},mast:{am1:20}});runMigs(w2,'0.134.0',()=>{});o.oldMast=w2.mxp.b2||0}
 // 收支
 set(3,['火'],[],top('fa','火',5),bs('火'));o.out=mpBudget().out;o.c=[0,.05,.35,.5,.97,1].map(mpCheng);
-/* 招式卡、悬停写的耗灵就是出招实付（双修加价、六层七五折都算上） */
-{/* 金丹：元婴起单修兼修都顶到「一招最多占上限六成」，看不出兼修更费 */set(2,['火'],['剑'],[...fa('火'),...wu('剑')],bs('火'));wear(2,'剑');const x=SPLM[S.spells[0]],num=h=>{const m=h.replace(/<[^>]*>/g,' ').match(/灵力 ?(\d+)/);return m?+m[1]:null};S.shm[x.id]=MOVEXP[7];const du=spPay(x);o.card=num(spCardO(x.id).st.join(' '));resetC();S.act={sk:'combat',id:'xuanwu'};S.time+=.1;combat(.1);S.mp=maxMp();S.spells=[x.id,...wu('剑')];const pr=doBasic;doBasic=()=>{};const b0=S.mp=maxMp();C.oi=0;ordGo(C.mon||curMon());doBasic=pr;o.paid=b0-S.mp;o.pay=du;S.spells=[x.id,BSID];recalc();o.solo=spPay(x);FX.length=0}
+/* 招式卡、悬停写的耗灵就是出招实付（六层七五折算上）；兼修和纯法同价（v0.176） */
+{set(2,['火'],['剑'],[...fa('火'),...wu('剑')],bs('火'));wear(2,'剑');const x=SPLM[S.spells[0]],num=h=>{const m=h.replace(/<[^>]*>/g,' ').match(/灵力 ?(\d+)/);return m?+m[1]:null};S.shm[x.id]=MOVEXP[7];const du=spPay(x);o.card=num(spCardO(x.id).st.join(' '));resetC();S.act={sk:'combat',id:'xuanwu'};S.time+=.1;combat(.1);S.mp=maxMp();S.spells=[x.id,...wu('剑')];const pr=doBasic;doBasic=()=>{};const b0=S.mp=maxMp();C.oi=0;ordGo(C.mon||curMon());doBasic=pr;o.paid=b0-S.mp;o.pay=du;S.spells=[x.id,BSID];recalc();o.solo=spPay(x);FX.length=0}
 S.presets=[];presetSave(0);o.preset='mpStrat' in S.presets[0]||'bs2' in S.presets[0];
 S.view='combat';S.act={sk:'combat',id:'xuanwu'};resetC();S.time+=5;for(let i=0;i<30;i++){S.time+=.1;combat(.1);S.hp=maxHp()}C.pfz=0;S.mp=0;C.oi=0;C.ow=.5;C.ol=1;C.pad='mp';C.mpLow=S.time;cSec='fight';FX.length=0;force=true;render(true);fast();return o},SETS);
 await p.waitForTimeout(400);
@@ -43,7 +43,7 @@ ck('基础战法付不起就用普通攻击，付得起用回来',['pugong','gui
 ck('回灵丹不再产出、不卖、不当对症',r.left.every(x=>!x),r.left);ck('每秒自回上限 15%',Math.abs(r.rg-.15)<1e-9,r.rg);
 {const m=r.mig;ck('旧档：熟练度转走、丹格与挂单清掉、旧丹还在、只跑一次',m.x.b2===600&&!m.x.am1&&m.b===7&&!m.mp&&m.act.id==='x1'&&m.ql===1&&!m.goal&&m.job==='ap3'&&m.tr[0]==='cd3'&&!m.buy&&m.ord===1&&m.sq==='huichun'&&m.same,m);ck('更老的档按次数记的熟练度也转走',r.oldMast>=200,r.oldMast)}
 ck('灵力仍有限制：不配省灵放不满',r.out>.3&&r.out<.98,r.out);{const v=Object.values(r.boss);console.log('     首领战里放得出的法术',JSON.stringify(r.boss));const av=[1,2,3,4].map(b=>+(['火','水','木','土','金'].reduce((a,e)=>a+r.boss[e+b][0],0)/5).toFixed(2));/* 单场有控制、随机打断，按境界取五系平均 */ck('规格 30：纯法修打首领，放得出的法术五成半到七成（五系平均 '+av+'）',av.every(x=>x>=.55&&x<=.7)&&v.every(x=>x[0]>=.5&&x[0]<=.8),r.boss)}
-ck('招式卡写的耗灵等于实付',Math.abs(r.card-r.pay)<=.5&&Math.abs(r.paid-r.pay)<1&&r.pay>r.solo*1.05,r);ck('几成的说法',JSON.stringify(r.c)===JSON.stringify(['不到一成','不到一成','三成半','五成','九成半','全部']),r.c);ck('配装方案不再存灵力策略',!r.preset);
+ck('招式卡写的耗灵等于实付，兼修不加价',Math.abs(r.card-r.pay)<1&&Math.abs(r.paid-r.pay)<1&&r.pay===r.solo,r);ck('几成的说法',JSON.stringify(r.c)===JSON.stringify(['不到一成','不到一成','三成半','五成','九成半','全部']),r.c);ck('配装方案不再存灵力策略',!r.preset);
 const u=await p.evaluate(()=>{const c=[...document.querySelectorAll('.cdi.nomp')];return{n:c.length,t:c.map(e=>getComputedStyle(e.querySelector('em small'),'::after').content),bar:document.querySelector('#pmp').parentNode.className,txt:document.body.innerText.includes('聚气中')}}).catch(e=>({err:e.message}));
 ck('付不起的招标「灵力不足」，灵力条变暗',u.n>0&&u.t.every(x=>x.includes('灵力不足'))&&/mplow/.test(u.bar)&&!u.txt,u);
 ck('无报错',!er.length,er);await b.close();console.log(bad?'有失败':'全部通过');process.exit(bad?1:0)})();
