@@ -330,13 +330,14 @@ return true}
 const has=(id,n=1)=>(S.bank[id]||0)>=n;
 /* 一次动作的底数：不耗材料的练法随这一门的等级段涨（data.js 的 XPS），其余是定值 */
 const axp=a=>a.xps?a.xps[Math.max(0,LVCAP.findIndex(c=>L(a.sk)<=c))]:a.xp;
-const xpGain=a=>axp(a)*xpMul(a.sk);
+const xpGain=a=>axp(a)*xpMul(a.sk)*aidX(a);
 /* 经验修正明细（悬停说明用） */
 function xpBreak(a){const k=a.sk,u=k==='cult'?'修为':'经验',pc=v=>(v>=0?'+':'')+pct(v),L1=[`基础 ${n2(axp(a))} ${u}`],add=[];
 const src=key=>{const o=BS[key]||{};for(const n in o)if(Math.abs(o[n])>1e-4)add.push(`${n}（${key==='xp_all'?'全部经验':SK[k].n}）${pc(o[n])}`)};src('xp_'+k);src('xp_all');
 const rb=rootB(k);if(rb)add.push(`灵根亲和 ${pc(rb)}`);
 const sum=(B['xp_'+k]||0)+(B.xp_all||0)+rb;L1.push(...(add.length?add:['（暂无百分比加成）']),`加成合计 ${pc(sum)} → ×${Math.max(.1,1+sum).toFixed(2)}`);
 if(buffOn('wudao'))L1.push('悟道丹药效 ×1.50');
+aidXR(a).forEach(r=>L1.push(`${r.n} ×${r.v.toFixed(2)}`));
 L1.push(`每次实得 ${n2(xpGain(a))} ${u}`);return L1.join('\n')}
 /* 返回超出上限没记进技艺的经验 */
 function gainXp(k,n){let n0=0;
@@ -493,7 +494,7 @@ function complete(a,w){GSRC=actName(a);if(a.in&&['cult','ti','shen','fa'].includ
 const W=!!w;
 if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');halt()}else w.job=null;return false}
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
-const ad=W?0:aidSv(a);if(Math.random()<Math.min(.5,(B['sv_'+a.sk]||0)+ad)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:ad?`不耗${aidDan(a.sk)}`:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
+if(Math.random()<Math.min(.5,B['sv_'+a.sk]||0)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
 if(a.gin){for(const b of a.gin)if(!rwFree(b)){if(!W){log(`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`,'warn');halt()}else w.job=null;return false}a.gin.forEach(b=>{const g=rwFree(b);S.gear=S.gear.filter(x=>x!==g)})}
 if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
@@ -513,7 +514,7 @@ if(a.sk==='wood'&&Math.random()<.025){const sd=Object.keys(CROPS).filter(s=>L('f
 if(a.sk==='mine'){if(Math.random()<.06)add('zhusha',1);if(Math.random()<.012*(1+a.lv*.18)*(1+(B.lingjing||0))){add('lingjing',1);if(!W&&!gains){log('挖到了一枚灵晶！','good');FX.push({k:'item',id:'lingjing'})}}}
 if(a.sk==='shen'&&L('shen')>=30&&!a.stg){if(Math.random()<.01)add('lingmai',1);if(!S.clue&&Math.random()<.03){S.clue=true;add('xuehe_clue',1);log('神识远游，你瞥见一座血色的秘境……隐藏秘境「血河秘境」已出现在秘境列表。','good');force=true}}
 
-mastAdd(a,mOver(a,gainXp(a.sk,axp(a)*(W?.5:1))),W||gains);
+{const x=W?1:aidX(a);mastAdd(a,mOver(a,gainXp(a.sk,axp(a)*(W?.5:1)*x)/x),W||gains)}
 if(!W){useLife();if(!gains)FX.push({k:'done',id:got,sk:a.sk})}
 dirty=true;return true}
 function checkInsight(sk){GF.filter(g=>g.src==='insight'&&g.isk===sk&&!S.gf.includes(g.id)).forEach(g=>{if((S.st.acts[sk]||0)>=g.need)learnGf(g.id,`你在${SK[sk].n}中豁然开朗，悟出了《${g.n}》！`)})}
@@ -763,7 +764,7 @@ const pupDuty=p=>({dz:'只做 40 级以下、你亲手做过的采集和令符',
 const yyOk=a=>!canDo(a,1)&&!a.tool&&!a.self&&!a.stg;
 function yyBase(k){return ACT[k].filter(a=>!a.in&&yyOk(a)).sort((x,y)=>y.lv-x.lv)[0]||null}
 /* 三门轮修时选的动作：仓库里有料的、每秒经验最高的；都没料就做基础动作 */
-function yyPick(k){return ACT[k].filter(a=>yyOk(a)&&hasMat(a)).sort((x,y)=>xpGain(y)/dur(y)-xpGain(x)/dur(x))[0]||yyBase(k)}
+function yyPick(k){return ACT[k].filter(a=>yyOk(a)&&hasMat(a)).sort((x,y)=>axp(y)/dur(y)-axp(x)/dur(x))[0]||yyBase(k)}
 function yyRot(p){const ks=YYSK.filter(k=>!yyCap(k)&&ACT[k].some(yyOk)).sort((a,b)=>L(a)-L(b));
  if(!ks.length){if(p.job){p.job=null;p.prog=0;log('三门都已与本体修炼齐平，分身先歇着，本体修炼升级后自动继续','warn')}return}
  const a=yyPick(ks[0]);const id=a?a.id:null;if(id!==p.job){p.job=id;p.prog=0}}
