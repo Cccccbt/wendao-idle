@@ -5,8 +5,8 @@
    武技讲同时：妖兽身上带着几种武道的伤，武技就痛几分，与先后无关。
    两边互不打断：武技、战法、通用招夹在中间，既不加环也不断链。数值都在 data.js 的 LIAN。 */
 /* 顺序里真会出手的法术有哪几系、武技有哪几门（按出手先后，不重复） */
-let LNC={o:null,f:[],w:[]};
-function lianOf(){const o=ordPlan();if(LNC.o===o)return LNC;const f=[],w=[];o.forEach(x=>{if(!x.on||x.k==='bs')return;const sp=SPLM[x.id],p=x.k==='fa'?sp.el:sp.men;if(!(x.k==='fa'?FA5:MENS).includes(p))return;const L=x.k==='fa'?f:w;if(!L.includes(p))L.push(p)});return LNC={o,f,w}}
+/* tf、tw：顺序里法术、武技各占多少出手用时（只看比例） */let LNC={o:null,f:[],w:[],tf:0,tw:0};
+function lianOf(){const o=ordPlan();if(LNC.o===o)return LNC;const f=[],w=[];let tf=0,tw=0;o.forEach(x=>{if(!x.on||x.k==='bs')return;const sp=SPLM[x.id],p=x.k==='fa'?sp.el:sp.men;if(x.k==='fa')tf+=sp.cd;else tw+=sp.cd;if(!(x.k==='fa'?FA5:MENS).includes(p))return;const L=x.k==='fa'?f:w;if(!L.includes(p))L.push(p)});return LNC={o,f,w,tf,tw}}
 const lianEls=()=>lianOf().f,wuMens=()=>lianOf().w;
 /* 专精：法术全是这一系，或武技全是这一门 */
 const deepOn=p=>{const l=FA5.includes(p)?lianEls():wuMens();return l.length===1&&l[0]===p},deepN=p=>deepOn(p)?LIAN.deepN:0,deepC=p=>deepOn(p)?LIAN.deepC:0;

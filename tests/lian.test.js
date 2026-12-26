@@ -34,6 +34,12 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  o.know=[knowPath('水'),knowPath('火')];
  /* 每秒伤害推算不动存档、不动战斗 */
  set(3,ELS.slice(0,3),['拳'],['huoqiu','bingzhui','bengquan','@bs']);S.act={sk:'combat',id:MAPS[3].mons[0]};while(!C.mon)combat(.05);combat(1);const a=JSON.stringify([S,C]),fx=FX.length,rr=Math.random,m0=JSON.stringify(MONM[MAPS[3].mons[0]]);const d=dpFight(17,20),d2=dpFight(17,20);o.dp=[!!d&&d.d>0,JSON.stringify([S,C])===a,FX.length===fx,Math.random===rr,JSON.stringify(MONM[MAPS[3].mons[0]])===m0,d&&d2&&d.d===d2.d];
+ /* 体法兼修（v0.176）：没有十级门槛，按另一路占的出手时间平滑生效，不加灵耗 */
+ {const lv=(k,n)=>S.xp[k]=xpT(k)[n-1],one=(bt,l,r=['火'],g=['剑'])=>{set(bt,r,g,l);return [duMix(),duF()]};
+ o.du1=[one(4,['huoqiu','@bs']),one(4,['liuyun','@bs'])];o.duQ=[one(2,['huoqiu','liuyun','@bs'])];const cap=RMKE.火[2]*RMKD.剑[2];o.duQ.push(cap);
+ const c0=spCost(SPLM.huoqiu);S.spells=['huoqiu','@bs'];recalc();o.duC=[c0,spCost(SPLM.huoqiu)];
+ set(2,['火'],['剑'],['huoqiu','liuyun','@bs']);o.duG=[0,5,9,10,11,12,20,40].map(d=>{lv('ti',60-d);lv('fa',60);recalc();return duF()});
+ const sh=[1,2,3,4].map(n=>one(2,['liuyun',...Array(n).fill('huoqiu')])[0]);o.duS=sh;o.duOld=[typeof isDual,typeof MPB.du,typeof LIAN.du]}
  /* 按相生排 */
  set(4,ELS,[],[T.火,T.金,T.土,T.木,T.水,'@bs']);o.sort=lianSorted().map(i=>i==='@bs'?i:SPLM[i].el).join('');
  return o});
@@ -50,6 +56,8 @@ ok(R.auxAll.length===5&&R.auxAll.every(x=>x[1]===4&&x[2]===0&&x[3]),'五系各�
 ok(R.du[0]==='1101'&&/只能排一次/.test(R.du[1]),'同一种辅助招一轮只排一次',R.du);ok(R.sim,'灵力推算带辅助招不坏',R.sim);
 ok(R.lk[0]==='01010'&&R.lk[1]==='huoqiu,bengquan,@bs'&&R.lk[2]&&R.lk[3]==='','没有灵根根骨的招标未通、不出手',R.lk);
 ok(R.lk2==='bingzhui,kaishan,@bs','补了别的灵根根骨立刻通，原来的关上',R.lk2);ok(R.fix==='水剑','开局两招不对路就换成自己的',R.fix);
+ok(R.du1.every(x=>x[0]===0&&x[1]===1),'只排一路不乘兼修系数',R.du1);ok(R.duQ[0][0]>.5&&Math.abs(R.duQ[0][1]-(1+(R.duQ[1]-1)*R.duQ[0][0]))<1e-9,'兼修系数按另一路的出手时间生效',R.duQ);
+ok(new Set(R.duG).size===1,'炼体炼法差几级都一样，没有十级门槛',R.duG);ok(R.duC[0]===R.duC[1],'兼修法术不加灵耗',R.duC);ok(R.duS.every((x,i)=>!i||x<=R.duS[i-1]||R.duS[i-1]<1&&x>R.duS[i-1])&&R.duS.every(x=>x>0&&x<=1)&&R.duOld.join()==='undefined,undefined,undefined','另一路占得越少，系数越靠近 1',[R.duS,R.duOld]);
 ok(R.know[0]&&!R.know[1],'铭刻只能铭自己有的路',R.know);
 ok(R.dp.every(Boolean),'每秒伤害推算不动存档和战斗，同样的种子同样的数',R.dp);
 ok(R.sort==='金水木火土@bs','按相生排',R.sort);
