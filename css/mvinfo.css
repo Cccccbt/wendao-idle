@@ -13,8 +13,8 @@
 /* 前一招 → 这一招 → 后一招 */
 .mvl{display:flex;align-items:center;justify-content:center;gap:10px}.mvn{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;width:84px}.mvn>svg{width:40px;height:40px;border-radius:9px;opacity:.85}.mvn.me>svg{width:52px;height:52px;opacity:1;box-shadow:0 0 0 2px var(--e)}
 .mvn small{font-size:12px;white-space:nowrap}.mvn small i{font-style:normal;display:inline-block;width:17px;line-height:17px;margin-right:4px;border-radius:50%;text-align:center;font-size:11px;font-weight:700;background:var(--e);color:#10181a}
-.mva{display:flex;flex-direction:column;align-items:center;gap:1px;flex:1;max-width:110px;min-width:44px;position:relative;font-size:13px;color:var(--mut)}.mva .ori{width:22px;height:22px}.mva b{color:var(--ink);font-weight:600;white-space:nowrap}.mva small{font-size:12px;white-space:nowrap}
-.mva.k-sheng small{color:light-dark(#1f7a3a,#8fe0a0)}.mva.k-ke small{color:light-dark(#b0472a,#ff9a7a)}
+.mva{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;max-width:120px;min-width:0;padding-bottom:20px;font-size:13px;color:var(--mut)}.mva b{display:inline-flex;align-items:center;gap:3px;color:var(--ink);font-weight:600;white-space:nowrap}.mva b .ori{width:17px;height:17px}.mva small{font-size:12px;font-weight:600;white-space:nowrap}.mvaw{width:100%;max-width:92px;height:12px}
+.mva.k-sheng{color:light-dark(#1f7a3a,#8fe0a0)}.mva.k-ke{color:light-dark(#b0472a,#ff9a7a)}.mva.k-plain{color:light-dark(#3f6a80,#9fc4d8)}
 .mvx{display:flex;align-items:center;gap:10px;font-size:13px}.mvx .vbar{flex:1;height:6px;margin:0}.mvx em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}
 #mvd .mvoff{color:var(--mut)}#mvd .mvoff svg{filter:grayscale(1);opacity:.6}
 /* 伤害来源：底数 ＋加成 ×倍率 三行 */

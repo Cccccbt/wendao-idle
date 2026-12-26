@@ -23,8 +23,9 @@ function mvLink(e,x){if(e.k!=='fa'||!FA5.includes(x.el))return '';if(!e.on)retur
  if(!lianMax())return deepOn(x.el)?mvDeep(x.el):'';
  const F=ordOn().filter(q=>q.k==='fa'&&FA5.includes(SPLM[q.id].el)),j=F.findIndex(q=>q.i===e.i),n=F.length,a=F[(j+n-1)%n],b=F[(j+1)%n],LK=lianLinks(),rg=resoF().ring;
  const nd=(q,me)=>`<span class="mvn${me?' me':''}"${tipA(`${SPLM[q.id].n}（${SPLM[q.id].el}系）`)} style="--e:${ELC[SPLM[q.id].el]}">${ordIc(q.id)}<small><i>${SPLM[q.id].el}</i>${SPLM[q.id].n}</small></span>`;
- const ar=(k,who)=>k?`<span class="mva k-${k}"${tipA(`${LREL[k][0]}：${k==='ke'?`${who}必定暴击`:`接一环 +${pct((k==='sheng'?LIAN.sheng:LIAN.ring)+rg)}`}`)}>${ori(k)}<b>${LREL[k][0]}</b><small>${k==='ke'?'必暴击':'+'+pct((k==='sheng'?LIAN.sheng:LIAN.ring)+rg)}</small></span>`:`<span class="mva"${tipA('同一系相接，不加环也不断链')}>${ori('right')}<b>同系</b><small>不接环</small></span>`;
- return `<div class="mvl">${nd(a)}${ar(LK[e.i],'这一招')}${nd(e,1)}${ar(LK[b.i],'后一招')}${nd(b)}</div>`}
+ const kx='×'+keX().toFixed(2),V=k=>k==='ke'?'暴击 '+kx:'+'+pct((k==='sheng'?LIAN.sheng:LIAN.ring)+rg),aw='<svg class="mvaw" viewBox="0 0 80 12" aria-hidden="true"><path d="M2 6h64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M64 .8L78 6l-14 5.200z" fill="currentColor"/></svg>';
+ const ar=(k,p,q)=>{const x=SPLM[p.id],y=SPLM[q.id],kk=KE[x.el]===y.el?`${x.el}克${y.el}`:`${y.el}克${x.el}`;return `<span class="mva${k?' k-'+k:''}"${tipA(!k?'同一系相接，不加环也不断链':k==='ke'?`先放${x.n}（${x.el}），下一招法术轮到${y.n}（${y.el}）：${kk}，${y.n}打中必定暴击，伤害 ${kx}\n自己也打出暴击时按寻常暴击算，两个不叠加`:`${LREL[k][0]}：先放${x.n}（${x.el}），再放${y.n}（${y.el}），接一环 ${V(k)}`)}><b>${k?ori(k)+LREL[k][0]:'同系'}</b>${aw}<small>${k?V(k):'不接环'}</small></span>`};
+ return `<div class="mvl">${nd(a)}${ar(LK[e.i],a,e)}${nd(e,1)}${ar(LK[b.i],e,b)}${nd(b)}</div>`}
 const mvDeep=p=>`<span class="vchips"><span class="vch g"${tipA(`只排${p}${FA5.includes(p)?'系法术':'门武技'}：招牌状态每次多叠 ${LIAN.deepN} 层，层数上限高 ${LIAN.deepC} 层`)}>${ori('deep')}专精<b>每次 +${LIAN.deepN} 层</b><b>上限 +${LIAN.deepC} 层</b></span></span>`;
 /* 破绽：排了几门武技，每一档加多少，现在到哪一档 */
 function mvPoz(e,x){if(e.k!=='wu'||!e.on||!MENS.includes(x.men))return '';const w=wuMens();if(w.length<2)return deepOn(x.men)?mvDeep(x.men):'';
