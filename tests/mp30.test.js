@@ -15,7 +15,7 @@ const wear=(bt,e)=>{for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon
 const o={};const fa=n=>top('fa',n,3),wu=n=>top('wu',n,2),EL={火:'huodan',水:'bingzhen',金:'leiji',木:'qingmu',土:'yanqiang'};const bs=e=>(BASIC.find(x=>x.el===e)||{}).id;
 set(3,['火'],[],top('fa','火',5),bs('火'));o.mage=run('bingpo',600);
 // 元婴三种双修，水拳不低于其余平均的 85%
-o.dual={};for(const [e,m] of [['水','拳'],['水','剑'],['水','掌'],['水','腿']]){set(3,[e],[m],[...fa(e),...wu(m)],bs(e));o.dual[e+m]=run('bingpo',1500).kph}
+o.dual={};for(const [e,m] of [['水','拳'],['水','剑'],['水','掌'],['水','腿']]){set(3,[e],[m],[...fa(e),...wu(m)],bs(e));o.dual[e+m]=run('bingpo',6000).kph}/* 1500 秒只斩一百来只，单次浮动四五个百分点，量长些 */
 // 基础战法付不起时换普通攻击
 set(3,['火'],[],[],bs('火'));{const one=mp=>{resetC();S.act={sk:'combat',id:'xuanwu'};while(!C.mon)combat(.1);S.mp=mp;C.oi=0;ordGo(C.mon);return [C.bsCur,C.pad]};[o.poor,o.poorSw]=one(0);[o.rich]=one(maxMp())}
 // 规格 30 口径：纯法修不带回灵手段，打本境界首领时放得出的法术占五成半到七成，其余用普通攻击垫
