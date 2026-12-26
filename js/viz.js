@@ -113,7 +113,7 @@ return `<h4>正在${actName(a)}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#
 const mpCheng=x=>x>=.995?'全部':x>=.95?'九成半':`${['不到一','一','二','三','四','五','六','七','八','九'][Math.floor(x*10+.001)]}成${x>=.1&&x*10%1>=.4&&x*10%1<.999?'半':''}`;
 function mpBlockV(){const b=mpBudget();if(!b.ls.length)return '<p class="tool">没有装备耗灵的法术。</p>';
 const r1=n2;
-return `<div class="vtiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${vTile({ic:'wheel',c:'#e2483a',l:'全力放，每秒要',v:r1(b.sp)})}${vTile({ic:'gem',c:'#7fd8ff',l:'每秒回',v:r1(b.rg),sub:`上限 ${fmt(b.mx)}`})}${vTile({ic:'scroll',c:'#8fe0b0',l:'能放',v:mpCheng(b.out),bar:b.out,bc:'#7fb8f0',tip:'灵力见底之后，招式能放出的比例；放不出的由基础战法顶上。\n满灵开打时能先全力放一阵。'})}</div><div class="vcard"${tipA('按当前招式配置估算，战斗中一冷却好就放。')}>${vFlow(b.rg,b.sp,'每秒净变化')}${vChips(b.ls.map(([nm,c])=>[`gem`,`${nm} ${n2(c)}`,'每次施放耗灵','','#7fd8ff']))}</div>`}
+return `<div class="vtiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${vTile({ic:'wheel',c:'#e2483a',l:'全力放，每秒要',v:r1(b.sp)})}${vTile({ic:'gem',c:'#7fd8ff',l:'每秒回',v:r1(b.rg),sub:`上限 ${fmt(b.mx)}`})}${vTile({ic:'scroll',c:'#8fe0b0',l:'能放',v:mpCheng(b.out),bar:b.out,bc:'#7fb8f0',tip:'灵力见底之后，招式能放出的比例；放不出时用普通攻击垫着，顺序停在原处。\n满灵开打时能先全力放一阵。'})}</div><div class="vcard"${tipA('按当前招式配置估算，按出招顺序一轮一轮放。')}>${vFlow(b.rg,b.sp,'每秒净变化')}${vChips(b.ls.map(([nm,c])=>[`gem`,`${nm} ${n2(c)}`,'每次施放耗灵','','#7fd8ff']))}</div>`}
 
 /* ---------- 技艺五项数值的图标（v0.157）：动作时间、双倍、收获量、经验、熟练度；全游戏写到这五样都用这一套 ---------- */
 const BFN={t:'动作时间',d:'双倍',y:'收获量',x:'经验',m:'熟练度'};

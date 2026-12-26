@@ -9,10 +9,12 @@ const open=async(sd=1)=>{const pg=await br.newPage();pg.on('pageerror',e=>errs.p
  await pg.evaluate(sd=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;let a=sd*7919;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.orders=[]},sd);return pg};
 /* 单次十五分钟有百分之几的运气起伏，每段换四个随机种子各打一遍取平均 */
 const one=async(s,sd)=>{const pg=await open(sd),x=await pg.evaluate(s=>{S.bt=s;mk().ev=0;for(const k in SK)S.xp[k]=XPT[LVCAP[s]-3];
- for(const sl of SLOTS){const b=Object.keys(GEAR).find(x=>GEAR[x].slot===sl&&GEAR[x].tier===s+1&&!GEAR[x].yb&&!GEAR[x].arch&&!GEAR[x].nr);if(b){const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}}recalc();
+ for(const sl of SLOTS){const b=Object.keys(GEAR).find(x=>GEAR[x].slot===sl&&GEAR[x].tier===s+1&&!GEAR[x].yb&&!GEAR[x].arch&&!GEAR[x].nr);if(b){const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}}
+ /* 出招顺序（v0.169）：排本境界学得到的火系招，末尾放火系基础战法；熟练度按本境界常见的层数 */
+ {const dep=x=>{let d=0,y=x;while(y=SPL.find(z=>z.evo===y.id))d++;return d},ok=SPL.filter(x=>!x.gone&&!x.tong&&!x.dodge&&x.dmg>0&&x.k==='fa'&&x.el==='火'&&(x.src==='start'||(x.src==='evo'?dep(x)<=[0,1,1,2,2][s]:x.src==='skill'?x.lv<=LVCAP[s]:rSpl(x.id)<=s))),t=ok.filter(x=>!(x.evo&&ok.some(y=>y.id===x.evo))).sort((x,y)=>y.dmg-x.dmg).slice(0,s+2).map(x=>x.id);t.forEach(i=>{if(!S.spl.includes(i))S.spl.push(i);S.shm[i]=MOVEXP[[2,3,5,6,7][s]]});const b=BASIC.find(x=>x.el==='火');S.bsl=[...new Set([...(S.bsl||[]),b.id])];S.bs=b.id;S.act=null;window.SEQ=[...t,'@bs']}recalc();
  const food=['huichun','huichun','huiyuan','dahuan','taiyidan'][s];let cap=0;
  /* 口径是本阶齐装：战败被夺走法宝（v0.163）不算进来 */if(typeof loseGear==='function')loseGear=()=>null;
- for(const id of MAPS[s].mons){S.bank={[food]:1e6};S.food=food;stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[s]:3};S.gold=0;mk().sell={};S.hp=maxHp();fight(id);let t=0;for(;t<900&&S.act;t+=.25){tick(.25);FX.length=0}
+ for(const id of MAPS[s].mons){S.bank={[food]:1e6};S.food=food;stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[s]:3};S.gold=0;mk().sell={};S.hp=maxHp();ordSet(SEQ);fight(id);let t=0;for(;t<900&&S.act;t+=.25){tick(.25);FX.length=0}
   cap+=(S.gold+Object.keys(S.bank).filter(i=>i!==food&&!/^yd\d$/.test(i)&&!noTrade(i)).reduce((a,i)=>a+ITEMS[i].v*S.bank[i],0))*3600/t/MAPS[s].mons.length}stop();
  /* 一份材料要采多久；采不到的（妖兽掉落、灵田）按卖价扣；材料本身是丹的往下拆 */
  const cost=(i,lv,dep)=>{const t=Math.min(...['herb','wood','mine'].flatMap(k=>ACT[k]).filter(x=>x.out&&x.out[i]&&x.lv<=lv).map(x=>dur(x)/x.out[i]));if(isFinite(t))return [t,0];

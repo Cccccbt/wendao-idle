@@ -38,9 +38,9 @@ function whoGear(){return `<div class="cfg">${dollHtml()}</div>${whoH('逐件','
 
 /* 招式与功法：带着的在前，其余按系与门 */
 const whoMv=(id,on)=>{const o=SPLM[id]?spCardO(id):bsCardO(id),n=SPLM[id]?splLv(id):bsLv(id);return `<div class="whv${on?' on':''}" data-tipk="mv:${id}">${o.ic}<b>${o.n}</b>${vPips(n,9,n>=9?'#f2b632':'')}</div>`};
-function whoArt(){const eq=S.spells.slice(0,spellSlots()).filter(id=>SPLM[id]),rest=S.spl.filter(id=>SPLM[id]&&!eq.includes(id)),G={};rest.forEach(id=>{const x=SPLM[id],k=x.k==='wu'?(x.men?x.men+'门':'武技'):x.el?x.el+'系':'通用';(G[k]=G[k]||[]).push(id)});
+function whoArt(){const eq=spSet(),rest=S.spl.filter(id=>SPLM[id]&&!eq.includes(id)),G={};rest.forEach(id=>{const x=SPLM[id],k=x.k==='wu'?(x.men?x.men+'门':'武技'):x.el?x.el+'系':'通用';(G[k]=G[k]||[]).push(id)});
  const gf=S.gf.filter(id=>GFM[id]);
- return `${whoH('正在用','zs',`${eq.length} / ${spellSlots()}`)}<div class="whvs">${whoMv(curBsId(),1)}${eq.map(id=>whoMv(id,1)).join('')}</div>
+ return `${whoH('正在用','zs',`一轮 ${n2(ordStat().t)} 秒`)}<div class="whvs">${ordOn().map(e=>whoMv(e.k==='bs'?curBsId():e.id,1)).join('')}</div>
 ${rest.length?whoH('还学过','',`${S.spl.length} 门`)+Object.keys(G).map(k=>`<div class="whvg"><span>${k}</span><div class="whvs">${G[k].map(id=>whoMv(id)).join('')}</div></div>`).join(''):''}
 ${whoH('功法','gf',gfCnt())}<div class="whvs">${gf.sort((a,b)=>gfMl(b)-gfMl(a)).map(id=>{const g=GFM[id],n=gfMl(id);return `<div class="whv"${tipA(`《${g.n}》 ${SLOTN[g.slot]}\n${LAYERN[n]}：${fxText(gfScl(g.p,gfMult(id)))}`)}>${gfIcon(g)}<b>${g.n}</b>${vPips(n,9,n>=9?'#f2b632':'')}</div>`}).join('')||'<p class="empty">还没有功法。</p>'}</div>`}
 

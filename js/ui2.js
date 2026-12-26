@@ -56,7 +56,7 @@ return h};
 /* 物品：用途简介、持有数；完整的来处去处看脉络 */
 TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemUse(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+(fx?tpP(fx):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
 
-/* 招式：层数、伤害、冷却、联动 */
+/* 招式：层数、伤害、出手用时、联动 */
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')+(SPLM[id]&&SPLM[id].dmg?`<div class="tts srh"><span>单次伤害</span><b>约 ${fmt(splDmg(SPLM[id]))}</b></div>`+stHtml(SX.mv(id)).replace(/^<div class="tth">.*?<\/div>/,''):'')};
 
 /* 页头动作时间徽章：先写缩短多少，再列速度的来源 */
@@ -177,7 +177,7 @@ const aidCell=k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id];return `<
 /* 命中条：你手上的招式按法术、武技分开，克制它的单列一条；悬停看由什么组成 */
 const hitRow=(n,p,k)=>`<div class="hitr" data-tipk="st:${k}">${asi('hit')}<span>${n}</span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
 function hitRows(m){if(!m||!MONM[m.id])return '';const b=BSM[curBsId()],R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};put(b.ty==='fa',b.el);
-S.spells.slice(0,spellSlots()).forEach(id=>{const x=SPLM[id];if(x&&!x.gone&&S.spl.includes(id))put(x.k!=='wu',x.el)});
+spOn().forEach(id=>{const x=SPLM[id];put(x.k!=='wu',x.el)});
 return `<div class="hits">${Object.keys(R).sort().map(k=>{const [fa,el]=R[k];return hitRow((fa?'法术':'武技')+'命中'+(el?elDot(el):''),hitCh(m,fa,el),`hit:${fa?'fa':'wu'}:${m.id}:${el}`)}).join('')}</div>`}
 function meCol(m){
 return `<div class="fig me"><h3 data-tipk="fxs:p">你</h3><p class="tool">${realmName()} · ${stv('power','战力 '+power())}</p>
@@ -205,8 +205,7 @@ ${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"
 function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
  const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${n2(n)} 只，灵石约 ${n2(g)}${killXpS(cm)?`，修为约 ${n2(killXpS(cm)*n)}`:''}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}
-function skillBar(){const n=spellSlots();
- return `<div class="skb"><b>招式</b><button class="btn sm skcfg" data-cs="cfg">招式配置 ›</button><div class="cdr">${Array.from({length:n},(_,i)=>{const id=S.spells[i],x=id&&SPLM[id];return x&&S.spl.includes(id)?`<button class="cdi" data-cdi="${i}" id="cdi${i}" data-tipk="mv:${id}" aria-label="${x.n}">${moveIcon(x)}<i class="cdm" id="cdm${i}"></i><b id="cds${i}"></b><em>${x.n}<small>${LAYERN[splLv(id)]}</small></em></button>`:`<span class="cdi emp"></span>`}).join('')}</div></div>`}
+function skillBar(){return `<div class="skb"><b>出招顺序</b><button class="btn sm skcfg" data-cs="cfg">招式配置 ›</button>${ordBar()}</div>`}
 function dropsRow(mp){const ids=[...mp.mons,mp.boss],seen=new Set(),chips=[];ids.forEach(id=>{dropSee(MONM[id]).forEach(d=>{if(seen.has(d[0]))return;seen.add(d[0]);chips.push(`<span class="cell" data-tipk="item:${d[0]}">${icon(ITEMS[d[0]].ic,ITEMS[d[0]].c)}<i>${ITEMS[d[0]].n}</i></span>`)})});
  return `<div class="cfg dr"><b>${mp.n}掉落一览</b><div class="lootl">${chips.join('')||'<span class="tool">暂无</span>'}</div></div>`}
 VIEWS.combat=vCombat;

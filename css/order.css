@@ -1,0 +1,34 @@
+/* 出招顺序（v0.169.0） */
+.o-fa{--o:#6fb0f0}.o-wu{--o:#f0925a}.o-bs{--o:#e8c56a}
+.ori{width:16px;height:16px;flex:none;vertical-align:-3px}
+.ord{display:flex;flex-direction:column;gap:10px;margin:4px 0 10px}
+.orms,.orss{display:flex;flex-wrap:wrap;gap:8px}
+.orm,.ors{display:inline-flex;align-items:center;gap:6px;padding:5px 11px 5px 8px;border-radius:10px;background:var(--pan2);border:1px solid var(--line);font-size:13px}
+.orm .ori,.ors .ori,.ors svg{width:20px;height:20px;flex:none}.orm b{font-weight:500}.orm em{font-style:normal;color:var(--mut);font-variant-numeric:tabular-nums}.orm .vpip i.on{background:var(--o)}
+.ors small{color:var(--mut);font-size:12px}.ors b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.ors.warn{border-color:#d98a3a88}.ors.warn b{color:light-dark(#a85c10,#ffc27a)}
+.ots{display:flex;flex-wrap:wrap;gap:8px}
+.ot{position:relative;width:88px;min-height:104px;padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-top:3px solid var(--o);border-radius:12px;cursor:grab;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ot:hover{border-color:var(--o)}.ot .oic{width:46px;height:46px;display:grid;place-items:center;pointer-events:none}.ot .oic svg{width:46px;height:46px;border-radius:10px}
+.ot b{font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.ot small{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ot .on{position:absolute;left:5px;top:4px;min-width:17px;height:17px;border-radius:9px;background:var(--o);color:#10181a;font:600 11px/17px inherit;font-size:11px;font-weight:700;font-style:normal;line-height:17px;text-align:center}
+.ot.ox{width:184px;border-top-style:double;border-top-width:5px;background:linear-gradient(#c9a8ff88,#c9a8ff88) 50% 0/2px 9px no-repeat,linear-gradient(#c9a8ff88,#c9a8ff88) 50% 100%/2px 7px no-repeat,var(--pan2)}.oxi{position:absolute;right:5px;top:4px;line-height:0}.oxi .ori{width:20px;height:20px}
+.ot.off{border-top-color:#8886;border-style:dashed}.ot.off .oic{filter:grayscale(1);opacity:.45}.ot.off b,.ot.off small{opacity:.55}.ot.off .on{background:none}.ot.off .on .ori{width:18px;height:18px}
+.ot.emp{cursor:pointer;border-style:dashed;border-top:3px dashed var(--o);background:none;color:var(--mut)}.ot.emp .oic svg{width:24px;height:24px}.ot.emp b{font-weight:500}
+.ot.osel{border-color:var(--o);box-shadow:0 0 0 2px var(--o)}.ot:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+.ot.drag{z-index:5;cursor:grabbing;opacity:.9;box-shadow:0 8px 22px #0007;pointer-events:none}.ordg,.ordg *{cursor:grabbing!important}
+.ot.ib::before,.ot.ia::before{content:"";position:absolute;top:2px;bottom:2px;width:4px;border-radius:2px;background:#ffd76a}.ot.ib::before{left:-7px}.ot.ia::before{right:-7px}
+.ora{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ora>b{display:inline-flex;align-items:center;gap:6px;margin-right:4px}.ora>b svg{width:26px;height:26px;border-radius:6px}.ora .chip{display:inline-flex;align-items:center;gap:5px}.ora .chip:disabled{opacity:.4}
+.orh{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--mut)}.orh.warn{color:light-dark(#a85c10,#ffc27a)}
+#agb h3 .ori{width:22px;height:22px;vertical-align:-4px}
+.sls .ori{width:14px;height:14px;vertical-align:-2px}
+/* 战斗里的一排 */
+.skb .cdi{min-width:104px;height:48px;border-top:3px solid var(--o)}.skb .cdi.ox{min-width:150px}.skb .cdi em small{display:flex;align-items:center;gap:3px}.skb .cdi em .ori{width:12px;height:12px}.skb .cdi .oxi{position:static;z-index:2}
+.skb .cdi .cdm{background:#000a}.skb .cdi.cur{border-color:#ffe27a;box-shadow:0 0 0 2px #ffe27a,0 0 12px #ffe27a77}
+.skb .cdi.cur::after{content:"";position:absolute;left:50%;top:-1px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#ffe27a;z-index:3}
+.skb .cdi b{position:relative;inset:auto;z-index:2;color:var(--ink);text-shadow:none}
+.skb .cdi.nomp,.skb .cdi.nozy{border-color:#ff9a3a;box-shadow:0 0 0 2px #ff9a3a}.skb .cdi.nomp::after,.skb .cdi.nozy::after{border-top-color:#ff9a3a}.skb .cdi.nomp .mvi,.skb .cdi.nozy .mvi{filter:grayscale(.8)}
+.skb .cdi.nozy em small{font-size:0}.skb .cdi.nozy em small .ori,.skb .cdi.nomp em small .ori{display:none}.skb .cdi.nozy em small::after{content:'战意不足';font-size:11px;color:#ffcf9a}
+.skb .cdr.cp .cdi{min-width:46px;width:46px;padding:0 2px;justify-content:center}.skb .cdr.cp .cdi.ox{min-width:80px;width:80px}.skb .cdr.cp .cdi em{display:none}.skb .cdr.cp .cdi b{position:absolute;inset:auto 2px 0 auto;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+@media(max-width:760px){.ots{gap:7px}.ot{width:calc((100% - 21px)/4);min-height:96px}.ot.ox{width:calc((100% - 21px)/2 + 7px)}.ot .oic,.ot .oic svg{width:40px;height:40px}.ot b{font-size:12px}
+.skb .cdi{min-width:46px;width:46px;padding:0 2px;justify-content:center}.skb .cdi.ox{min-width:80px;width:80px}.skb .cdi em{display:none}.skb .cdi b{position:absolute;inset:auto 2px 0 auto;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}}
+.orm .vpip{display:inline-flex;gap:3px;width:auto}.orm .vpip i{width:8px;height:8px;border-radius:50%;flex:none;background:#8884}.orm .vpip>i.on{background:var(--o)}
