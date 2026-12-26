@@ -283,7 +283,10 @@ const MIGS=[
 ['0.164.0',(S,note)=>{/* 限时加成改按次数：剩下的秒数每 3 秒折一次（练法最短也要 3 秒），只多不少 */
  if(S.v164)return;S.v164=1;const c=s=>Math.ceil(s/3);let n=0;for(const k in S.buffs||{})if(S.buffs[k]>0){S.buffs[k]=c(S.buffs[k]);n=1}
  for(const k in S.aidT||{}){const x=S.aidT[k];if(x&&x.left>0){x.left=c(x.left);n=1}}
- if(n)note('正在起效的丹符、器具已按剩下的时间折成次数，只多不少。')}]
+ if(n)note('正在起效的丹符、器具已按剩下的时间折成次数，只多不少。')}],
+['0.169.0',(S,note)=>{/* 四到六个招位各走各的冷却 → 一条出招顺序：原来的招位照原样排在前面，基础战法补在最后（'@bs'）；配装方案同样处理 */
+ if(S.v169)return;S.v169=1;const n=2+(S.bt||0),f=l=>{l=(Array.isArray(l)?l:[]).filter(x=>x!=='@bs').slice(0,n).filter(x=>x&&SPLM[x]&&!SPLM[x].gone);l.push('@bs');return l};
+ S.spells=f(S.spells);(S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=f(P.spells)})}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -292,6 +295,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.169.0',played,'斗法改成按你排的顺序一招一招出：招式没有冷却了，放完一招等它的出手用时走完就轮下一招。你原来的招已照原来的次序排好，基础战法排在最后；到「招式配置」可以换先后、把同一招排几次。',1],
 ['0.165.0',played,'炼法符、炼体器具、魂灯从缩短间隔改成有几率不耗丹；斩妖用的符和器具不再加伤害、气血，改成多得修为神识、掉落、双倍，打得吃力的妖兽先换弱一处。存货和加成格里的照旧用。',1],
 ['0.164.0',played,'限时的丹符、器具、香都改成按次数：做完一次扣一次，斩妖打完一只扣一次，闲着不扣。',1],
 ['0.164.0',o=>(o.bt||0)<1,'神识从炼气就能练了，安神香、清心丹、定神丹也从炼气开始炼。',1],
@@ -389,7 +393,7 @@ function normalize(S){
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
  {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
- if(!S.spl)S.spl=['huoqiu'];S.spells=(S.spells||[]).map(x=>SPLM[x]?x:null);if(!S.spells.some(x=>x))S.spells=['huoqiu'];
+ if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:[]).filter(x=>x==='@bs'||SPLM[x]);if(!S.spells.length)S.spells=['huoqiu','@bs'];
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}

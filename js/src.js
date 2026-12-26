@@ -52,7 +52,7 @@ dodge:()=>sPct('闪避',[...sRows('dodge'),...sGear('dodge')],{real:(B.dodge||0)
 crit:()=>sPct('暴击',[...sRows('crit'),...sAff('crit'),...sGear('crit')],{real:(B.crit||0)+aff('crit')+gSum('crit'),note:'招式自带的暴击另加。'}),
 critDmg:()=>({n:'暴击伤害',v:'×'+(1.8+(B.critDmg||0)).toFixed(2),base:[{n:'本底',v:1.8},...sRows('critDmg')],pctBase:1,real:1.8+(B.critDmg||0)}),
 steal:()=>sPct('吸血',[...sRows('steal'),...sAff('steal')],{real:(B.steal||0)+aff('steal')}),
-cdr:()=>sPct('冷却缩减',sRows('cdr'),{real:B.cdr||0}),
+cdr:()=>sPct('出手用时缩短',sRows('cdr'),{real:B.cdr||0}),
 bossDmg:()=>sPct('首领增伤',sRows('bossDmg'),{real:B.bossDmg||0}),
 mobDmg:()=>sPct('斩妖增伤（非首领）',sRows('mobDmg'),{real:B.mobDmg||0}),
 drop:()=>sPct('掉落加成',sRows('drop'),{real:B.drop||0,note:'掉落几率按这个比例放大；妖兽研究另按每种妖兽算。'}),
@@ -95,7 +95,7 @@ gs:k=>{const N={atk:'攻击',def:'防御',hp:'气血',mp:'灵力',sp:'法术威�
 /* 一招的单次伤害（和招式页显示的估算同一套） */
 mv:id=>{const x=SPLM[id],lv=splLv(id),wu=x.k==='wu',lm=(1+lv*.15)*(lv>=9?1.3:1),mul=[{n:'熟练度',v:lm,s:LAYERN[lv]},{n:'境界',v:rmP(!wu,wu?menOf(x):x.el),s:realmName()}];let base,add;
  if(wu){base=[{n:'招式本身',v:spBase(x)},...(x.wq||!armed()?sR('兵器攻击',wAtk()*2,'取两倍'):[]),...(x.wq?[]:sR('肉身',fistAtk()*(armed()?1:2),`炼体 ${L('ti')} 级 · 肉身 ${bodyIdx()} 重`))];if(!x.wq&&!armed())mul.push({n:'空手',v:1.25});mul.push({n:'炼体',v:1+L('ti')*.03,s:`${L('ti')} 级`});const gm=guMen(menOf(x)),el=(B.wuElDmg||0)+(B['men_'+menOf(x)]||0);if(gm>1)mul.push({n:'根骨同门',v:gm,s:menOf(x)});if(el)mul.push({n:`${menOf(x)}门伤害`,v:1+el,s:sNames(Object.fromEntries(sRows(['men_'+menOf(x),'wuElDmg']).map(r=>[r.n,r.v])),sp1)});add=[...sRows('melee'),...sAff('atkp'),...sGear('wsp')]}
- else{base=[{n:'法术本身',v:spBase(x)}];mul.push({n:'炼法',v:1+L('fa')*.03,s:`${L('fa')} 级`});if(id==='wuxingmie')mul.push({n:'五行齐备',v:wxmMul()});const re=S.spells.includes(id)?spReso(x):1;if(re>1)mul.push({n:'同系专精',v:re,s:`带着多门${x.el}系法术`});add=[...sRows('spell'),...sGear('sp'),...(x.soul?sRows('soul'):[])]}
+ else{base=[{n:'法术本身',v:spBase(x)}];mul.push({n:'炼法',v:1+L('fa')*.03,s:`${L('fa')} 级`});if(id==='wuxingmie')mul.push({n:'五行齐备',v:wxmMul()});const re=spSet().includes(id)?spReso(x):1;if(re>1)mul.push({n:'同系专精',v:re,s:`带着多门${x.el}系法术`});add=[...sRows('spell'),...sGear('sp'),...(x.soul?sRows('soul'):[])]}
  return {n:x.n,v:'约 '+fmt(splDmg(x)),round:1,real:splDmg(x),base,add,mul:mul.filter(m=>m.v!==1),note:'打中时再乘全伤害、体法合一、五行加成与克制。'}},
 };
 

@@ -47,7 +47,7 @@ const st=K.rageStep||10;add(Y.rage?{k:'yrage',i:'rage',n:'狂暴',v:'×'+ywRageM
 return o}
 
 function fxMe(){const m=C.mon,o=[],add=x=>o.push({good:!x.bad,...x}),n=v=>fmt(Math.round(v)),mx=maxHp();
-if(S.zyStrat==='full'&&C.zyBurst)add({k:'burst',i:'zy',n:'连放',keep:'战意不够放下一招为止',from:'战意攒满',rows:[['武技','冷却好了就接着放']]});
+if(S.zyStrat==='full'&&C.zyBurst)add({k:'burst',i:'zy',n:'连放',keep:'战意不够放下一招为止',from:'战意攒满',rows:[['武技','轮到武技就接着放，直到放不起']]});
 if(C.zy>=zyMax())add({k:'zy',n:'战意满',keep:'放出一招武技为止',from:'打中与挨打攒出',rows:[['满战意放的武技','伤害 +'+pct(WUK.zyFull)],['附带状态','多叠两层']]});
 if(armed())add({k:'jy',n:'剑意',v:Math.min(20,Math.floor(C.jy||0))+'/20',bar:[Math.min(20,C.jy||0),20],keep:'攒着不散，满了自动斩出',from:'持剑打中妖兽',d:'满 20 自动斩出剑意斩'});
 if(C.sh>0){const s=fxSrc('p','sh'),rf=C.tuLast&&wk('tuRf');add({k:'sh',n:'护盾',v:n(C.sh),bar:[C.sh,Math.max(C.sh,s.d||0,mx*wk('shMax'))],keep:'挡完为止',rows:[['还能挡',n(C.sh)],['合气血上限',pct(C.sh/mx)],...(rf?[['挡下时反震',n(C.tuLast*wk('tuRf'))]]:[])]})}

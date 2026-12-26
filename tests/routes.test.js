@@ -13,7 +13,7 @@ const r=await pg.evaluate(bt=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
   for(const sl of SLOTS){let b=Object.keys(GEAR).find(x=>GEAR[x].slot===sl&&GEAR[x].tier===gt&&!GEAR[x].yb&&!GEAR[x].arch&&!GEAR[x].nr);if(b&&sl==='weapon'&&p!=='剑')b=BLKID('weapon',gt,p);if(b){const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}}
   /* 进阶招式：筑基、金丹算进阶过一次，元婴起两次；学到更高一阶就不再装低一阶的 */
   const dep=x=>{let d=0,y=x;while(y=SPL.find(z=>z.evo===y.id))d++;return d},ok=SPL.filter(x=>!x.gone&&!x.tong&&!x.dodge&&x.dmg>0&&(fa?x.k==='fa'&&x.el===p:MENOF[x.id]===p)&&(x.src==='start'||(x.src==='evo'?dep(x)<=[0,1,1,2,2][bt]:x.src==='skill'?x.lv<=LVCAP[bt]:(x.need||0)<=lv&&rSpl(x.id)<=bt)));
-  const cs=ok.filter(x=>!(x.evo&&ok.some(y=>y.id===x.evo))).sort((x,y)=>y.dmg-x.dmg).slice(0,bt+2).map(x=>x.id);S.spl=cs;S.spells=cs;S.shm={};cs.forEach(i=>S.shm[i]=MOVEXP[LY[bt]]);
+  const cs=ok.filter(x=>!(x.evo&&ok.some(y=>y.id===x.evo))).sort((x,y)=>y.dmg-x.dmg).slice(0,bt+2).map(x=>x.id);S.spl=cs;S.spells=[...cs,'@bs'];S.shm={};cs.forEach(i=>S.shm[i]=MOVEXP[LY[bt]]);
   S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[LY[bt]]);S.bs=fa?BASIC.find(x=>x.el===p).id:p==='剑'?(bt?'pojunj':'jifeng'):(bt?'hanshan':'pugong');recalc()};
  const o={};for(const p of P9){let s=0,n=0;MAPS[bt].zs.forEach((z,i)=>z.mons.forEach(id=>{setup(p,i/3);S.queue=[];S.goal=null;S.retreat=0;S.zo={[bt]:3};S.food=FOOD[bt];S.bank={[FOOD[bt]]:1e6};S.mp=maxMp();S.act={sk:'combat',id};resetC();const k0=S.st.kills;let f=0;
   /* 每刻补满气血：只比打得快慢，不比谁扛得住 */
