@@ -76,11 +76,11 @@ document.addEventListener('mouseover',e=>{const el=find(e.target);if(el===cur){c
 document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const el=find(e.target);el?show(el):hide()});
 addEventListener('keydown',hide,true);
 /* 滚动时收起；刚停到新目标上、说明还没弹就碰上滚动的尾巴，重新计时，不丢掉这一次。
-   在页面最底下时，卡片少一行也会带出一次滚动：鼠标还停在原处就再弹出来 */
-addEventListener('scroll',()=>{const w=want||(touchY==null&&cur&&cur.isConnected&&cur.matches(':hover')?cur:null);hide();if(w)ask(w)},true);
+   在页面最底下时，卡片少一行也会带出一次滚动：鼠标还停在原处就再弹出来；手机长按出来的，只挪几十像素就不收 */
+addEventListener('scroll',()=>{if(touchY!=null&&cur&&cur.isConnected&&Math.abs(scrollY-tsY)<40)return;const w=want||(touchY==null&&cur&&cur.isConnected&&cur.matches(':hover')?cur:null);hide();if(w)ask(w)},true);
 addEventListener('mousedown',hide,true);
 /* 长按期间页面可能已重画，原来的元素不在了：记下手指位置，按位置重新找 */
-let lh=0;document.addEventListener('touchstart',e=>{clearTimeout(lp);const t=e.touches&&e.touches[0];if(t){mxy.x=t.clientX;mxy.y=t.clientY}if(find(e.target))lp=setTimeout(()=>{let el=find(e.target);if(el&&!el.isConnected){const n=document.elementFromPoint(mxy.x,mxy.y);el=n&&find(n)}if(!el)return;touchY=mxy.y;show(el);clearTimeout(lh);lh=setTimeout(hide,4000)},450)},{passive:true});
+let lh=0,tsY=0;document.addEventListener('touchstart',e=>{clearTimeout(lp);const t=e.touches&&e.touches[0];if(t){mxy.x=t.clientX;mxy.y=t.clientY}if(find(e.target))lp=setTimeout(()=>{let el=find(e.target);if(el&&!el.isConnected){const n=document.elementFromPoint(mxy.x,mxy.y);el=n&&find(n)}if(!el)return;touchY=mxy.y;tsY=scrollY;show(el);clearTimeout(lh);lh=setTimeout(hide,4000)},450)},{passive:true});
 ['touchend','touchmove'].forEach(k=>document.addEventListener(k,()=>clearTimeout(lp),{passive:true}));
 setInterval(()=>{if(cur&&!cur.isConnected){const e=document.elementFromPoint(mxy.x,mxy.y),el=e&&find(e);el?show(el,true):hide()}},120)})();
 

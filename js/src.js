@@ -95,12 +95,12 @@ gs:k=>{const N={atk:'攻击',def:'防御',hp:'气血',mp:'灵力',sp:'法术威�
 /* 一招的单次伤害（和招式页显示的估算同一套） */
 mv:id=>{const x=SPLM[id],lv=splLv(id),wu=x.k==='wu',lm=(1+lv*.15)*(lv>=9?1.3:1),mul=[{n:'熟练度',v:lm,s:LAYERN[lv]},{n:'境界',v:rmP(!wu,wu?menOf(x):x.el),s:realmName()}];let base,add;
  if(wu){base=[{n:'招式本身',v:spBase(x)},...(x.wq||!armed()?sR('兵器攻击',wAtk()*2,'取两倍'):[]),...(x.wq?[]:sR('肉身',fistAtk()*(armed()?1:2),`炼体 ${L('ti')} 级 · 肉身 ${bodyIdx()} 重`))];if(!x.wq&&!armed())mul.push({n:'空手',v:1.25});mul.push({n:'炼体',v:1+L('ti')*.03,s:`${L('ti')} 级`});const gm=guMen(menOf(x)),el=(B.wuElDmg||0)+(B['men_'+menOf(x)]||0);if(gm>1)mul.push({n:'根骨同门',v:gm,s:menOf(x)});if(el)mul.push({n:`${menOf(x)}门伤害`,v:1+el,s:sNames(Object.fromEntries(sRows(['men_'+menOf(x),'wuElDmg']).map(r=>[r.n,r.v])),sp1)});add=[...sRows('melee'),...sAff('atkp'),...sGear('wsp')]}
- else{base=[{n:'法术本身',v:spBase(x)}];mul.push({n:'炼法',v:1+L('fa')*.03,s:`${L('fa')} 级`});if(id==='wuxingmie')mul.push({n:'五行齐备',v:wxmMul()});const re=spSet().includes(id)?spReso(x):1;if(re>1)mul.push({n:'同系专精',v:re,s:`带着多门${x.el}系法术`});add=[...sRows('spell'),...sGear('sp'),...(x.soul?sRows('soul'):[])]}
+ else{base=[{n:'法术本身',v:spBase(x)}];mul.push({n:'炼法',v:1+L('fa')*.03,s:`${L('fa')} 级`});if(id==='wuxingmie')mul.push({n:'五行齐备',v:wxmMul()});const re=spSet().includes(id)&&FA5.includes(x.el)?lianF():1;if(re!==1)mul.push({n:'多系同修',v:re,s:`${lianEls().join('')} ${lianEls().length} 系，环上的加成另算`});add=[...sRows('spell'),...sGear('sp'),...(x.soul?sRows('soul'):[])]}
  return {n:x.n,v:'约 '+fmt(splDmg(x)),round:1,real:splDmg(x),base,add,mul:mul.filter(m=>m.v!==1),note:'打中时再乘全伤害、体法合一、五行加成与克制。'}},
 };
 
 /* 铭刻两行：高级法宝自带的那一路，和现在铭的那一路；改铭后自带的不丢 */
-const gMkRows=g=>{const sl=GEAR[g.b].slot,own=mkOwn(g),now=gMk(g),d=p=>`${sigIc(p)} ${p} · ${mkDesc(MKCAT[sl],p,mkVal(MKCAT[sl],p))}${knowPath(p)?'':'（还不会这一路的招，没生效）'}`;return [...(own&&now!==own?[['自带',`${sigIc(own)} ${own}，随时切回`]]:[]),...(now?[[now===own?'自带':'现铭',d(now)]]:[])]};
+const gMkRows=g=>{const sl=GEAR[g.b].slot,own=mkOwn(g),now=gMk(g),d=p=>`${sigIc(p)} ${p} · ${mkDesc(MKCAT[sl],p,mkVal(MKCAT[sl],p))}${knowPath(p)?'':`（${ownPath(p)?'还不会这一路的招':'没有这一路的灵根根骨'}，没生效）`}`;return [...(own&&now!==own?[['自带',`${sigIc(own)} ${own}，随时切回`]]:[]),...(now?[[now===own?'自带':'现铭',d(now)]]:[])]};
 /* 画出来：每行右边是数值，底下一条细线是占比 */
 function stRow(r,f,mx,cls){const w=mx?Math.max(3,Math.abs(r.v)/mx*100):0;return `<div class="srr ${cls||''}${r.v<0?' neg':''}"><span>${r.n}${r.s?`<small>${r.s}</small>`:''}</span><b>${f(r.v)}</b>${mx?`<i style="width:${w.toFixed(0)}%"></i>`:''}</div>`}
 function stSec(t,rows,f,right,max=12){if(!rows.length)return '';let L=rows;if(rows.length>max){const c=[...rows].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)),k=new Set(c.slice(0,max-1)),rest=c.slice(max-1);L=rows.filter(r=>k.has(r)).concat({n:`其余 ${rest.length} 项`,v:sSum(rest),s:rest.map(r=>r.n).join('、')})}

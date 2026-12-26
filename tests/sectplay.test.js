@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch(),p=await br.newPage({viewport:{width:1600,height:1000}}),errs=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForTimeout(700);
-const r=await p.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=2;for(const k in SK)S.xp[k]=XPT[49];S.xp.fu=S.xp.zhen=XPT[49];
+const r=await p.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.gu=['掌'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=2;for(const k in SK)S.xp[k]=XPT[49];S.xp.fu=S.xp.zhen=XPT[49];
  const o={},ids=['ql','dd','wf','yl','tj','xh'],full=()=>{S.dhz=S.xhz=S.wfr=1e6;S.qlf={dan:1e6,jian:1e6,zhen:1e6};S.ylq={fox:1e6};S.jz={L:9,jy:5000,in:false,best:8}};
  const clr=()=>{S.dhz=S.xhz=S.wfr=0;S.qlf=S.ylq=S.jz=null};
  o.g={};for(const id of ids){S.sect.id=id;S.sect.rank=1;clr();recalc();const a={...B};full();if(id!=='tj')S.jz=null;recalc();const d={};for(const k in B){const v=+((B[k]||0)-(a[k]||0)).toFixed(4);if(v)d[k]=v}o.g[id]=d}

@@ -295,6 +295,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.171.0',played,'有对应的灵根、根骨才能用那一路的招。你顺序里没有灵根根骨的招还留着，只是标成「未通」、不出手，到「根骨灵根」补上就能用；要是一招都用不了，会替你排上自己那一路的开局招。灵根根骨补得比以前便宜，每份材料 40 减到 16。',1],
 ['0.170.0',played,'收服灵兽只能靠御兽符：做技艺时不再有灵兽自己跟来，秘境里的幼崽和通灵兽蛋也要用一张对应境界的御兽符。你已有的灵兽都保留。',1],
 ['0.169.0',played,'斗法改成按你排的顺序一招一招出：招式没有冷却了，放完一招等它的出手用时走完就轮下一招。你原来的招已照原来的次序排好，基础战法排在最后；到「招式配置」可以换先后、把同一招排几次。',1],
 ['0.165.0',played,'炼法符、炼体器具、魂灯从缩短间隔改成有几率不耗丹；斩妖用的符和器具不再加伤害、气血，改成多得修为神识、掉落、双倍，打得吃力的妖兽先换弱一处。存货和加成格里的照旧用。',1],
@@ -394,7 +395,7 @@ function normalize(S){
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
  {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
- if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:[]).filter(x=>x==='@bs'||SPLM[x]);if(!S.spells.length)S.spells=['huoqiu','@bs'];
+ if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:[]).filter(x=>x==='@bs'||SPLM[x]||String(x).startsWith('@bs:')&&BSM[x.slice(4)]);if(!S.spells.length)S.spells=['huoqiu','@bs'];
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
