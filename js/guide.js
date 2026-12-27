@@ -12,7 +12,7 @@ const fuMade=()=>Object.values(ALLACT).reduce((a,x)=>x.sk==='fu'&&x.out&&Object.
 /* ---- 战斗上手用的几样 ---- */
 const pzs=()=>S.view==='zs'?'zs':'combat';/* 出招顺序两页都有，在哪页就在哪页教 */
 const sgGo=()=>S.act&&S.act.sk==='combat'?'':'挑一只妖兽开打。';
-/* 有空位、又能多占的那一招 */const sgHb=()=>{const f=ordFree();return ordOn().find(e=>!e.x&&f[e.k]>0&&hbOk(e.id))};
+/* 有空位、又能多占的那一招：先找本侧有空的，再找能拿对面空位的 */const sgHb=()=>{const f=ordFree(),l=hbCan();return l.find(e=>f[e.k]>0)||l[0]};
 const sgOk=(b,p)=>[p&&p.ok?1:0,1];
 const sgUse=k=>S.spl.map(id=>SPLM[id]).filter(x=>x&&!x.gone&&x.k===k&&mvOpen(x));
 const sgFaN=()=>new Set(sgUse('fa').filter(x=>x.dmg&&FA5.includes(x.el)).map(x=>x.el)).size,sgWuN=()=>new Set(sgUse('wu').filter(x=>x.dmg&&MENS.includes(x.men)).map(x=>x.men)).size,sgAux=()=>sgUse('fa').filter(x=>x.aux).map(x=>x.id);
@@ -94,14 +94,18 @@ const SG=[
  [pzs,'排进第二门武技',()=>`你会 ${sgWuN()} 门武技。排两门以上，妖兽身上就有破绽，武技更痛；只排一门是专精，状态叠得更高。武位满了就点一招「换招」。`,()=>[wuMens().length,2],'门','zs',{at:'top'}],
  ['combat','打出破绽',()=>`${sgGo()}${n2(pozT())} 秒里用两门武技都打中它，它身上就出现「破绽」，门数越多越痛，先后不要紧。`,sgOk,'','',{at:'ring',do:'poz'}]]},
 {k:'hb',n:'合并招位',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.hpt&&(!!SGS().d.lian||sgFaN()<2)&&(!!SGS().d.poz||sgWuN()<2)&&!!sgHb(),snap:()=>[0],st:[
- [pzs,'把空招位并给一招',()=>{const e=sgHb();return `${e?`还有空着的${ORN[e.k]}。点开「${ordName(e.id)}」，在「占位」里选 2 位以上`:'点开一招，在「占位」里选 2 位以上'}，每多一位伤害 +${pct(ORD.hb)}，用时和消耗不变。以后学了新招，再把它调小腾出位子。`},()=>[ordOn().some(e=>e.n>1)?1:0,1],'招','zs',{at:'top'}]]},
+ [pzs,'把空招位并给一招',()=>{const e=sgHb(),o=e&&ordFree()[e.k]<1;return `${e?`还有空着的${ORN[o?opK(e.k):e.k]}。${o?`先点两个空${ORN[opK(e.k)]}中间的转化按钮，变成一个${ORN[e.k]}，再`:''}点「${ordName(e.id)}」右边的合并按钮`:'点一招右边的合并按钮'}，每并一位伤害 +${pct(ORD.hb)}，用时和消耗不变。以后学了新招，点拆开就能腾出位子。`},()=>[ordOn().some(e=>e.n>1)?1:0,1],'招','zs',{at:'top'}]]},
 {k:'aux',n:'辅助法术',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&sgAux().length>0,snap:()=>[0],st:[
  [pzs,'把它排进顺序',()=>`${sgAux().map(id=>`「${SPLM[id].n}」${auxTxt(SPLM[id])}`).join('；')}。辅助法术不打伤害，学会后要自己排，每种一轮一次。`,()=>[ordOn().some(e=>e.k==='fa'&&SPLM[e.id].aux)?1:0,1],'招','zs',{at:'top'}],
  ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},
+{k:'zsb',n:'专属妖宝',nav:'forge',cond:1,open:()=>!S.gear.some(g=>ZSB[g.b])&&!!zspFull(),snap:()=>[0],st:[
+ ['forge','用碎片合一件妖宝',()=>{const t=zspFull()-1;return `${t>=0?ITEMS['zsp'+(t+1)].n+`攒够 ${ZSNEED} 片了。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就更痛${t>=0?` ${pct(ZSPC[t])}`:''}。挑你常用的那一路。`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
 {k:'mk',n:'铭刻',nav:'gear',pg:['gear'],cond:0,open:()=>!!sgMk()||S.gear.some(g=>g.mk),snap:()=>[0],st:[
  ['gear','给法宝铭一路',()=>{const g=sgMk();return `铭上你常用的那一路，这件法宝就帮那一路的招。点亮着的「铭刻」挑一路${g?`，${gName(g)}要${ITEMS[mkCost(g).k].n} ×${mkCost(g).n}、${fmt(mkCost(g).gold)} 灵石`:''}。铭过的路切回不花钱。`},()=>[S.gear.some(g=>g.mk)?1:0,1],'件','',{at:'mk'}],
  ['gear','看懂共鸣','每一路一条，数的是穿着的件数。同一路满三件亮起一档，满五件再亮一档，那一路就变强。光标停在上面（手机长按）看加多少。',(b,p)=>Object.keys(MKC).length?sgOk(b,p):[0,1],'','',{at:'reso',ok:1}]]},
 ];
+/* 攒够一件的那阶碎片（1～5，本境界炼得了的最高一阶），没有是 0 */
+function zspFull(){for(let t=Math.min(5,S.bt+1);t>0;t--)if((S.bank['zsp'+t]||0)>=ZSNEED)return t;return 0}
 const SGM={};SG.forEach(g=>SGM[g.k]=g);
 const SGS=()=>{const m=S.meta;return m.sg||(m.sg={d:{},p:{},cur:null,off:false})};
 function sgOn(){const g=S.meta.sg;return !!g&&!g.off&&!TESTMODE&&!S.dead&&S.root.length&&!gOn()}

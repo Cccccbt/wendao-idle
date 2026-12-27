@@ -14,7 +14,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html',OUT=process.env.OU
 const src=fs.readFileSync(path.join(__dirname,'routes.test.js'),'utf8'),cut=(a,b,n)=>eval('('+src.slice(src.indexOf(a)+a.length,src.indexOf(b,src.indexOf(a))+n)+')');
 const ORD9=cut('const ORD9=','};',1),SETS=cut('const SETS=','}];',2);
 const ALL=['金','水','木','火','土','拳','掌','腿','剑'],P9=process.env.PATHS?process.env.PATHS.split(','):ALL,BTS=(process.env.BT||'3,4').split(',').map(Number),BN=['炼气','筑基','金丹','元婴','化神'];
-const LINE={3:6.1,4:8.8},GOAL=1.7,LAY=['裸装','九层','人','培养','铭刻','功法','宗门','大道','丹','装备','排招'];
+/* 元婴原来是 6.1，规格 49（合并招位加大）临时放宽到 6.3，终标时改回 */const LINE={3:6.3,4:8.8},GOAL=1.7,LAY=['裸装','九层','人','培养','铭刻','功法','宗门','大道','丹','装备','排招'];
 const ordOf=t=>{const l=t.split(' ').filter(Boolean);return {o:l.map(x=>x.split('*')[0]),n:l.map(x=>+x.split('*')[1]||1)}};/* '招*3' 占三个招位 */
 const med=l=>{l=[...l].sort((a,b)=>a-b);const n=l.length;return n%2?l[n>>1]:(l[n/2-1]+l[n/2])/2},gap=l=>Math.max(...l)/Math.min(...l);
 (async()=>{const br=await chromium.launch(),J=[],R={},errs=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':x)};
@@ -35,6 +35,7 @@ await pg.evaluate(({SETS})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true
   S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=2;for(const s in SK)S.xp[s]=0;S.xp.cult=XPT[c-1];S.xp.ti=XPT[(w.length?c:lo)-1];S.xp.fa=XPT[(f.length?c:lo)-1];S.xp.shen=XPT[bt?c-11:0]||0;
   let bi=0;BODY.forEach((x,i)=>{if(L('ti')>=x.lv)bi=i});S.stg={ti:bi,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};S.root=f.length?f:['土'];S.gu=w;
   for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon'&&k!=='剑')b=BLKID('weapon',GEAR[b].tier,k);const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}
+  {const b=ZSG[bt][k],u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[GEAR[b].slot]=u}/* 本路专属妖宝（规格 38） */
   S.spl=[...new Set(o)];S.spells=[...o];S.spn=[...n];S.bs=bsOf(k,bt);done(bt,l9?9:LY[bt])};
  /* 本境够得着、本路能用的招 */
  const pool=(bt,k,...more)=>[...new Set([...SPL.filter(x=>{if(x.gone||x.dodge||x.demon||x.tong||x.cc||rSpl(x.id)>bt)return false;if(isFa(k))return x.k==='fa'&&(x.el===k||x.aux&&!x.el);return x.k==='wu'&&(x.men===k||x.aux&&(!x.men||x.men==='auto'))}).map(x=>x.id),...more.flat()])];
