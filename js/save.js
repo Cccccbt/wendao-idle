@@ -295,7 +295,19 @@ const MIGS=[
 ['0.184.2',(S,note)=>{let n=0;for(const i in PILLFOLD)if((S.bank||{})[i]>0){S.bank[i]=Math.ceil(S.bank[i]*PILLFOLD[i]);n++}if(n)note(`${n} 种修行丹按新经验折成更多颗，总经验不变。`)}],
 /* 二阶及以下的祭炼灵晶减半：以前按全价祭的，把差的那一半退回来，正被妖兽夺去的、随传承封存的也算。
    读档时 core.js 后半段还没定义，这里不能用 jxLjs，l 层要退的颗数直接写死 */
-['0.191.0',(S,note)=>{if(S.v191)return;S.v191=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}]
+['0.191.0',(S,note)=>{if(S.v191)return;S.v191=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}],
+/* 规格 52：疗伤丹一炉多颗，凡按颗数记的都乘上去，只乘一次；坊市不再卖货，拍卖冻结的灵石退回，自动补货清掉 */
+['0.196.0',(S,note)=>{if(S.v196)return;S.v196=1;const K=PILLK,B=S.bank=S.bank||{},got=[];
+ for(const i in K)if(B[i]>0){B[i]=Math.round(B[i]*K[i]);got.push(`${ITEMS[i].n} ×${B[i].toLocaleString('en-US')}`)}
+ /* 保留几颗：按正带着的那种丹乘，取不小于它的一档 */
+ const p=S.pot,o=[0,20,50,100,200,500,1000];if(p&&p.hk>0){const n=p.hk*(K[S.food]||1);p.hk=o.find(x=>x>=n)||1000}
+ /* 「凑够 N 个」「剩 N 个」的目标 */const g=x=>{if(x&&K[x.item]&&(x.type==='have'||x.type==='item')){x.v*=K[x.item];if(x.b0)x.b0*=K[x.item]}};g(S.goal);for(const k of ['queue','pend'])(S[k]||[]).forEach(q=>q&&g(q.g));
+ if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&K[q.id])q.n*=K[q.id]});
+ const m=S.mk;let back=0;if(isObj(m)){for(const i in m.sell||{})if(K[i])m.sell[i]*=K[i];(m.ord||[]).forEach(o=>(o.items||[]).forEach(x=>{if(K[x[0]])x[1]*=K[x[0]]}));
+  ((m.auc||{}).lots||[]).forEach(L=>{if(L&&!L.done&&L.my>0)back+=L.my});if(back>0)S.gold=(S.gold||0)+back;m.rp=m.rep||0;for(const k of ['auc','buy','stock','tre','minG','rsAt','trAt'])delete m[k]}
+ S.orders=[];delete S.ordT;
+ if(got.length)note(`疗伤丹一炉改出多颗，手里的按同样倍数折算：${got.join('、')}。保留颗数、差事和目标也一起折了。`);
+ if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -304,6 +316,9 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.196.0',played,'坊市换成一条夜市街：什么都不卖了，六家势力收你采的、做的东西，给灵石和声望，声望换护法阵盘、秘籍、灵晶等几样，不限量。以前买过、学会的都留着；攒下的声望直接能用。',1],
+['0.196.0',o=>Object.keys((o.mk||{}).buy||{}).length>0,'坊市不再卖货，你设的自动补货已清掉。',1],
+['0.196.0',played,'斩妖页「疗伤」旁边多了「备药」：选挂几小时，按最近吃丹的快慢把采药和炼丹排进队列。'],
 ['0.192.0',played,'野外斩妖输一次就停手：不再疗伤后接着打，也不再连败三次退回上一处。挂机前挑一只打得稳的妖兽。',1],
 ['0.191.0',o=>(o.gear||[]).length>0,'法宝强化换了规则：炼出来都是凡品，品质只靠升品；升品磨石降到四分之一，还能融同件减半；升阶要补品质和铭刻的差价。你手上法宝的品质、铭刻、阶位和强化都没动，也不追补。',1],
 ['0.191.0',o=>(o.gear||[]).some(g=>g.jx>0),'祭炼过的法宝可以把祭炼转给同部位的另一件（灵石折八成、灵晶全数），卖掉或融掉时自动取回。',1],
