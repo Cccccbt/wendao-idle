@@ -33,7 +33,7 @@ await pg.evaluate(({SETS,T,HP1})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAV
   /* 刷怪 */window.HPADD=0;setup(j,j.f);grow(j);S.time=T0;const zs=MAPS[bt].zs,l=[...zs[2].mons,...zs[3].mons];r.mob=l.map((id,z)=>{seed(z*131+bt*7+3);resetC();C.heal=0;C.fl=0;S.act={sk:'combat',id};S.hp=maxHp();S.mp=maxMp();S.food=FOOD[bt];S.bank={[FOOD[bt]]:99999};
    let k0=S.st.kills,kills=0,gross=0,down=0,held=0,tt=0;
    for(let t=0;t<T;t+=.1){const hb=S.hp;st();if(S.hp<hb)gross+=hb-S.hp;if(C.mon){tt++;if(C.down>0||C.frozen>0||C.stun>0)held++}
-    if(C.heal>0||!S.act){down++;C.heal=0;C.fl=0;resetC();S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id};k0=S.st.kills;continue}
+    if(C.heal>0||!S.act){down++;C.heal=0;C.fl=0;S.quit=null;resetC();S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id};k0=S.st.kills;continue}
     if(S.act.id!==id)S.act={sk:'combat',id};
     if(S.st.kills>k0){kills+=S.st.kills-k0;k0=S.st.kills}}
    const pl=99999-(S.bank[FOOD[bt]]||0);return {id,el:MONM[id].el||'',kills,dm:gross/maxHp()/Math.max(1,kills),pl:pl/Math.max(1,kills),down,held:held/Math.max(1,tt)}});
