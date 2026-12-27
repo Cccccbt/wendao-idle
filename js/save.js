@@ -405,7 +405,7 @@ function normalize(S){
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
  {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
- if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:['huoqiu']).filter(x=>SPLM[x]);
+ if(!S.spl)S.spl=['huoqiu'];{const l=Array.isArray(S.spells)?S.spells:['huoqiu'],n=Array.isArray(S.spn)&&S.spn.length===l.length?S.spn:[];S.spn=l.map((_,i)=>clamp(Math.floor(+n[i])||1,1,6)).filter((_,i)=>SPLM[l[i]]);S.spells=l.filter(x=>SPLM[x])}
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
