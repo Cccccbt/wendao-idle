@@ -48,6 +48,7 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
   ins.forEach(([i,n])=>{const have=S.bank[i]||0;h+=tpR(tpI(i,n,have>=n),fmt(have),have>=n?'':'bad')})}
  const f=a.sk==='alch'?burnP(a):0;if(f>0)h+=tpR('炸炉率',pct(f));
  h+=tpR('每次',`${bfi('t')}${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} ${bfi('x')}${n2(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}${mGain(a)&&mEach(a)?` ${bfi('m')}${n2(mEach(a))} 熟练度`:''}`);
+ if(a.gear){const q=qlOf(a.id),x=qlNext(a);h+=tpR('现在炼出',`<b style="color:${QC[q]}">${qIc(q)} ${QN[q]}</b>`)+(x?tpR('下一档',`再炼 ${fmt(x.n)} 件出${QN[x.q]}`):'')}
  if(!a.tool&&!a.pup){const M=mastP(a.id);h+=tpR(bfi('m')+'熟练度',`等级 ${M.lv} / ${MLMAX} · ${M.full?'已满级':`${n2(M.cur)} / ${fmt(M.need)} 经验`}`)+`<div class="msb">${bar(M.p,'','ms')}</div>`+tpP(`共做 ${fmt(S.st.acts[a.id]||0)} 次${M.lv?`，用时 -${pct(mSpd(M.lv))}${a.sk==='alch'?`，炸炉 -${pct(1-mBurn(a))}`:''}`:''}`,'dim')}
  const sh=why&&!lack&&/缺少|不足/.test(why);if(!lack&&(!why||sh))h+=tpP(sh?'材料齐了再点开始；右键或长按可先加入队列':'点击开始，右键或长按加入队列','hint');
 if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+effTable(effA(a));if(typeof maiTip==='function')h+=maiTip('a:'+id,1);
@@ -91,7 +92,7 @@ const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor(
 const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':a.lv>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${it.h||icon(it.ic,it.c)}${o?aidMark(o,1):''}</span><b>${it.n}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
 ${req}<span class="meta">${stv('at:'+a.id,bfi('t')+(dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'))} ${stv('ax:'+a.id,`${bfi('x')}${n2(effXpEach(a))} ${unit}`)}${mGain(a)&&!lvLk&&mEach(a)?` <span class="mpl">${bfi('m')}${n2(mEach(a))} 熟练度</span>`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&bfDbl(k)?` ${stv('dbl:'+k,`${bfi('d')}双倍 ${pct(bfDbl(k))}`)}`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&(bfYld(k)||a.out&&lowAct(a)&&B['low_'+k])?` ${stv('yn:'+a.id,`${bfi('y')}${n2(a.out?outN(a,Object.keys(a.out)[0]):1+bfYld(k))} 件`)}`:''}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
-${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
+${a.gear&&!lvLk&&!hardLk?qlChip(a):''}${fxl?`<span class="afx">${fxl}</span>`:''}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?'继续修炼':hardLk?(got?(/已圆满/.test(why)?'已圆满':/此关/.test(why)?'已过':'已有'):'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`${goalTxt(S.goal)}（${fmt(S.goal.done||0)} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
@@ -322,11 +323,11 @@ S.bt>2&&[tsi('fw'),'法武齐鸣','九件各铭一路，九路齐全，而且都
 [tsi('all'),'特殊装备','珍藏里带流派小签的，每件一条固定效果；出招顺序对上那个流派，小签亮了才起效']];
 const rlLose=()=>[
 [icon('cross','#ff8a7a'),'战败','疗伤 20 秒后接着打；同一只连败三次，退回前面的妖兽'],
-[LSICO('#e0584a'),'夺宝','对手会夺走身上随机一个部位的法宝，空部位没事，同时最多丢一件。斩了它就夺回，祭炼、铭刻都在']];
+[LSICO('#e0584a'),'夺宝','对手会夺走身上随机一个部位的法宝，空部位没事，同时最多丢一件。斩了它就夺回，铭刻强化都在']];
 const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
 [icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],
 [icon('slip','#7fd0b8'),'熟练度','三层出手用时 -10%，六层消耗 -25%，九层伤害 ×1.30；基础招式九层圆满自动进化']]);
-const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','融一件同名法宝加磨石，必定升一品；没有同名法宝就多耗磨石'],...rlGear()]);
+const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','用磨石必定升一品；有闲置的同一件，融掉它磨石减半'],[tuI,'升阶','吃一件高一阶的白板，再补磨石、铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，每层全属性再加；能转到同部位的另一件，卖掉融掉自动取回'],]:[]),...rlGear()]);
 /* 招式配置旁的问号：和招式页同一份说明，看过一处两处都算看过 */
 const cfgHelpBtn=()=>`<button type="button" class="shq ${helpLit('zs')?'lit':''}" data-zshelp="1" aria-label="排招怎么用" title="说明"></button>`;
 function cfgHelp(){helpSee('zs');document.querySelectorAll('.shq.lit[data-zshelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>排招</h3>${zsHelp()}`,null,'','关闭')}
@@ -339,7 +340,7 @@ return `<h4>天机录</h4><p class="tool">这个存档历世用过的天机道�
 /* ---- 玉简「修行指南」：按左栏分组，每个系统一行；默认收起 ---- */
 const SYSLINK={combat:'兵器、丹药、招式 → 斩妖 → 妖丹、材料、灵石、器谱',dg:'秘境令符 ← 制符 ← 寻灵草、掘灵矿；→ 首破宝藏、宝箱灵石',yw:'同阶配装与对症准备 → 妖王 → 首破道心、见闻录',sect:'差事、贡献 → 宗门 → 传承、宝库、弟子代劳',dong:'灵石、材料 → 洞府 → 静室、丹房、聚灵阵',gf:'秘境首破、藏经阁、感悟 → 功法 → 永久小幅加成',zs:'秘籍 → 招式 → 斩妖输出、法武联动',dao:'特定经历 → 道果 → 永久加成',life:'化神圆满劫 → 轮回 → 道心天赋、传承、来世身份',bank:'各系统的产出汇到这里，各系统的用料从这里取',gear:'炼器与掉落 → 法宝囊 → 穿戴',shop:'灵石 ↔ 材料、秘籍、常驻货',ledger:'记录灵石的收入与去向',ach:'达成条件 → 成就 → 名号与奖励',codex:'见过、得过的一切都记在这里',opt:'存档、设置、本指南'};
 /* 各门技艺的上下游从配方现算：上游＝这门配方的材料从哪来，下游＝做出的东西给谁用，只列用得多的；FLOWEND 是配方之外的去处 */
-const FLOWEND={cult:'修为、突破',ti:'气血与减伤（斩妖、渡劫）',fa:'灵力与法术威力（斩妖、渡劫）',get shen(){return ['渡劫心魔','渡劫心魔','渡劫心魔、战阵的驱使'][S.bt]||'道心（渡劫心魔）、战傀战阵的驱使'},mine:'祭炼',farm:'灵兽饲料',alch:'疗伤、破境',forge:'法宝（斩妖、渡劫）',get fu(){return S.bt<2?'护身符、攻击符':'护身符、攻击符、秘境令符'},zhen:'护法阵盘（渡劫）、生活阵',kui:'战傀出战、劳作傀代劳',yushou:'出战、副产物'};
+const FLOWEND={cult:'修为、突破',ti:'气血与减伤（斩妖、渡劫）',fa:'灵力与法术威力（斩妖、渡劫）',get shen(){return ['渡劫心魔','渡劫心魔','渡劫心魔、战阵的驱使'][S.bt]||'道心（渡劫心魔）、战傀战阵的驱使'},get mine(){return S.bt>0?'祭炼':'炼器'},farm:'灵兽饲料',alch:'疗伤、破境',forge:'法宝（斩妖、渡劫）',get fu(){return S.bt<2?'护身符、攻击符':'护身符、攻击符、秘境令符'},zhen:'护法阵盘（渡劫）、生活阵',kui:'战傀出战、劳作傀代劳',yushou:'出战、副产物'};
 let FLOWC=null;
 function sysFlow(k){if(!FLOWC||FLOWC.bt!==S.bt){const src={},put=(i,x)=>{(src[i]=src[i]||new Set()).add(x)};FLOWC={up:{},dn:{},bt:S.bt};const AL=Object.values(ALLACT).filter(rAct);
   for(const a of AL)for(const o in a.out||{})put(o,a.sk);if(gateOk('farm'))for(const c of Object.values(CROPS))put(c.out,'farm');for(const m of MON)if(rOf('m:'+m.id)<=S.bt)for(const d of m.drops||[])put(d[0],'combat');

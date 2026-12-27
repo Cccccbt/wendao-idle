@@ -73,7 +73,7 @@ function maiBuild(){
   P('mut','灵根圆满',Object.values(SUIOF).map(j=>[j,1]),'本系招牌加强一档');P('tz','根骨圆满',MENS.map(m=>['by_'+TZREQ[GYTZ[m]][1],GROW.tzBy]).filter(x=>ITEMS[x[0]]),'本门招牌加强一档');
   P('hd','混沌灵根',[[GROW.hd.m,GROW.hd.n]]);P('dt','先天道体',[[GROW.dt.m,GROW.dt.n],[GROW.dt.by,GROW.dt.byn]])}
  /* 9. 祭炼、渡劫、洞府与宗门建造、对症、至宝 */
- {const up=mSys('up',{sys:'gear',n:'法宝升品',ic:['whet','#ffd76a']});['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi'].forEach(i=>maiE(mI(i),up,1));maiE(up,mFx('up',{sys:'gear',lab:()=>'品质升一档'}),0);
+ {const up=mSys('up',{sys:'gear',n:'法宝升品、升阶',ic:['whet','#ffd76a']});['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi'].forEach(i=>maiE(mI(i),up,1));maiE(up,mFx('up',{sys:'gear',lab:()=>'品质升一档'}),0);
   const tm=mSys('tame',{sys:'combat',n:'收服妖兽',ic:['paw','#7fcf7a']});['fu_ys1','fu_ys2','fu_ys3','fu_ys4','fu_ys5','fu_yushou'].forEach(i=>maiE(mI(i),tm,1));
   const kl=mSys('kl',{sys:'kui',n:'帮手的口粮',ic:['grain','#f2d36b']});GATHER.forEach(k=>ACT[k].forEach(a=>{if(a.lv<=80)maiE(mI(Object.keys(a.out)[0]),kl,1)}));maiE(kl,mFx('kl',{sys:'kui',lab:()=>'弟子和干活的傀儡出活 +25%'}),0);
   const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.50%'}),0);
@@ -293,7 +293,7 @@ const SMP={
  jp:{n:'精魄（首斩必掉，已覆盖）'},
  kui:{n:'旧木傀'},
  dz:{n:'太乙护身符 ×5',it:{fu_taiyi:5}}};
-/* 祭炼样品：金丹阶的下品兵刃，炼器能做的里等级最低的一件 */
+/* 祭炼样品（筑基首领首破送）：三阶下品兵刃，炼器能做的里等级最低的一件 */
 const SMPJX=(()=>{const a=ACT.forge.filter(x=>x.gear&&GEAR[x.gear]&&GEAR[x.gear].slot==='weapon'&&GEAR[x.gear].tier===3&&!x.gin&&!GEAR[x.gear].rw).sort((x,y)=>x.lv-y.lv)[0];return a?a.gear:null})();
 const smpOn=()=>(S.meta.lives||1)<=1;
 function smpGive(k,why){const M=S.meta.smp=S.meta.smp||{};if(M[k])return '';M[k]=1;if(!smpOn())return '';const x=SMP[k];let got='';
@@ -302,7 +302,7 @@ function smpGive(k,why){const M=S.meta.smp=S.meta.smp||{};if(M[k])return '';M[k]
  else if(k==='kui'){const p={u:S.uid++,kind:'labor',tier:1,corpse:0,dur:30,nr:1,job:null,prog:0,fight:false};S.pups.push(p);got='一具旧木傀（磨损，修不好）'}
  if(!got)return '';log(`${why}，得${got}`,'good');force=dirty=true;return got}
 /* 斩杀：青岚山、落霞谷、焚天原首领第一次 */
-function smpKill(m,first){if(!first||!smpOn())return;if(m.id==='huwang')smpGive('yy1','斩九尾狐王');if(m.id==='gujiang'){smpGive('yy2','斩白骨魔将');(S.meta.smp=S.meta.smp||{}).jp=1}if(m.id==='yanlong')smpGive('jx','斩炎龙');
+function smpKill(m,first){if(!first||!smpOn())return;if(m.id==='huwang')smpGive('yy1','斩九尾狐王');if(m.id==='gujiang'){smpGive('yy2','斩白骨魔将');smpGive('jx','斩白骨魔将');(S.meta.smp=S.meta.smp||{}).jp=1}if(m.id==='yanlong')smpGive('jx','斩炎龙');/* 白骨魔将早就斩过、还没领过的老存档在这里补 */
  if(S.bt>=1&&!(S.sect&&S.sect.id)&&MAPS[1].mons.includes(m.id))smpGive('fu','妖兽身上掉下一叠符箓')}
 /* 第一次被寒渊阴魂击败 */
 function smpLose(m){if(m&&m.id==='yinhun'&&!S.dgRun&&smpOn())smpGive('dz','败退时在寒渊边捡到一叠护身符')}
