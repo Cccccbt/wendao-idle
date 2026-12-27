@@ -11,18 +11,21 @@ const r=await p.evaluate(()=>{NOSAVE=true;S.meta.hg={i:99,off:true,done:true};SG
   if(sl!=='ring'){if(seen[f[0]])out.same.push(k+' 和 '+seen[f[0]]+' 一样');seen[f[0]]=k}}}
  return out});
 ck(`${r.n} 件法宝穿上后身上都有变化，互不相同`,!r.same.length&&!r.nan.length,r);
-/* 高级法宝用自己的颜色，配哪件法衣都不变；普通装备跟法衣走：三到六阶成套用原图，其余换到法衣的色相（规格 42） */
+/* 默认每件都用自己的颜色。打开「衣饰同色」后，高级法宝仍不变，普通装备跟法衣走：三到六阶成套用原图，其余换到法衣的色相（规格 42） */
 const st=await p.evaluate(()=>{const o=[],bad=(...x)=>o.push(x.join(' ')),SL=['head','armor','back','off','hand','feet','neck','ring'],put=L=>{S.gear=[];S.eq={};for(const b of L){const g={u:S.uid++,b,q:2,af:[]};S.gear.push(g);S.eq[GEAR[b].slot]=g.u}},of=(sl,f)=>Object.keys(GEAR).filter(k=>GEAR[k].slot===sl&&f(k));
 const AR=of('armor',()=>1),cols=h=>[...new Set((h.match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||[]).map(c=>hex3(c).toLowerCase()))],far=(h,to)=>cols(h).filter(c=>{const [q,z,l]=hsl(c),d=Math.abs((q-hsl(to)[0]+540)%360-180);return z>.12&&l>.15&&l<.9&&d>12});
 /* 每个部位在站、坐、侧身三种画法里画出来的样子 */
 const parts=(L,sl)=>({head:()=>[hatSvg(L,0,0,false),hatSvg(L,0,0,true)],back:()=>[capeSvg(L),capeSvg(L,1),capeSide(L)],feet:()=>[shoeSvg(L),shoeSide(L)],ring:()=>[ringDot(L,0,0)]}[sl]||(()=>[wearSvg(L,sl,0,0,1)]))();
-let n=0;for(const k of Object.keys(GEAR)){const sl=GEAR[k].slot;if(!SL.includes(sl))continue;const adv=isAdv(k);if(adv&&!(WEAR[k]||[]).length)bad(k,'没有穿戴配色');if(sl==='armor')continue;
+let n=0;for(const hue of [false,true]){S.meta.wearHue=hue;for(const k of Object.keys(GEAR)){const sl=GEAR[k].slot;if(!SL.includes(sl))continue;const adv=isAdv(k);if(adv&&!(WEAR[k]||[]).length)bad(k,'没有穿戴配色');if(sl==='armor')continue;
  put([k]);const own=parts(look(),sl).join('\n');for(const a of AR){n++;put([a,k]);const L=look(),now=parts(L,sl).join('\n'),same=GEAR[a].tier===GEAR[k].tier&&GEAR[k].tier>=3&&!isAdv(a);
-  if(adv||same){if(now!==own)bad(k,'配',a,'变色了')}else if(sl!=='ring'){const f=far(now,L.robe);if(f.length)bad(k,'配',a,'没跟法衣走',f)}}}
+  if(!hue||adv||same){if(now!==own)bad(hue?'开':'关',k,'配',a,'变色了')}else if(sl!=='ring'){const f=far(now,L.robe);if(f.length)bad(k,'配',a,'没跟法衣走',f)}}}}S.meta.wearHue=false;
 /* 整个人：全身高级法宝，各页的站、坐、侧身都用原色 */
 put(SL.map(sl=>of(sl,isAdv)[1]));{const L=look(),all=[hero(false,false,true),hero('arm',false,true),SITTER('#2f8f7a')];for(const sl of ['head','back','feet']){const w=parts(L,sl).map(h=>cols(h));all.forEach((h,i)=>{if(sl==='feet'&&i===2)return;/* 打坐看不到靴子 */if(!w.some(c=>c.every(x=>cols(h).includes(x))))bad(sl,'第',i,'种姿势不是原色')})}}
 return {n,bad:o.length,o:o.slice(0,8)}});
-ck(`高级法宝保持本色，普通装备跟法衣走（${st.n} 种搭配）`,!st.bad&&st.n>1000,st);
+ck(`默认都是本色，开「衣饰同色」后普通装备跟法衣走（${st.n} 种搭配）`,!st.bad&&st.n>1000,st);
+const sw=await p.evaluate(()=>{const o=[],put=L=>{S.gear=[];S.eq={};for(const b of L){const g={u:S.uid++,b,q:2,af:[]};S.gear.push(g);S.eq[GEAR[b].slot]=g.u}};const N=(sl,t)=>Object.keys(GEAR).find(k=>GEAR[k].slot===sl&&GEAR[k].tier===t&&!isAdv(k));put([N('armor',3),N('head',5),N('feet',4)]);recalc();const old=S.view;S.view='opt';
+const see=()=>{force=true;render(true);stageSync();return{t:document.querySelector('[data-hue]').textContent,h:document.querySelector('#stage .wr-head').innerHTML}};const a=see();document.querySelector('[data-hue]').click();const b=see();document.querySelector('[data-hue]').click();const c=see();S.view=old;return{t:[a.t,b.t,c.t],ch:a.h!==b.h,bk:a.h===c.h}}).catch(e=>e.message);
+ck('玉简里的开关点了就生效，再点变回来',sw.t&&sw.t.join()==='已关闭,已开启,已关闭'&&sw.ch&&sw.bk,sw);
 /* 长袍：法衣一直垂到脚面，和没穿时一样长 */
 const lg=await p.evaluate(()=>{const o=[];for(const k of Object.keys(GEAR).filter(k=>GEAR[k].slot==='armor')){const g={u:S.uid++,b:k,q:1,af:[]};S.gear=[g];S.eq={armor:g.u};if(!/class="wr-skirt"><path d="[^"]*0H17/.test(hero(false,false,true)))o.push(k)}return o});
 ck('法衣都是垂到脚的长袍',!lg.length,lg);
