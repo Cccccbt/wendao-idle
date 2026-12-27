@@ -1090,11 +1090,11 @@ function closePicker(){if(picker){picker.remove();picker=null}}
 function openPicker(sel,btn){closePicker();const mob=innerWidth<760;
 const w=document.createElement('div');w.className='pick'+(mob?' mob':'');
 const lab=sel.closest('label'),sr=sel.closest('.sr');const title=sr?sr.querySelector('.sk').textContent:lab?[...lab.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim():'';
-/* 选项可带 data-ic="图标|颜色"、data-sub（右侧小字）、data-cat（小分类标题）；optgroup 可带 data-ic；select 带 data-tabs 时每个 optgroup 是一个标签页 */
-const opts=[...sel.options],ico=x=>{const v=x.dataset&&x.dataset.ic;if(!v)return '';const [a,b]=v.split('|');return icon(a,b)};
+/* 选项可带 data-ic="图标|颜色"、data-sub（右侧小字）、data-cat（小分类标题）；optgroup 可带 data-ic；select 带 data-tabs 时每个 optgroup 是一个标签页，data-on 的那页先打开；data-mon="妖兽" 用它的头像当图标 */
+const opts=[...sel.options],ico=x=>{if(x.dataset&&x.dataset.mon)return sprite(MONM[x.dataset.mon]);const v=x.dataset&&x.dataset.ic;if(!v)return '';const [a,b]=v.split('|');return icon(a,b)};
 const ob=(o,i)=>{const pv=opts[i-1],hd=o.dataset.cat&&(!pv||pv.dataset.cat!==o.dataset.cat||pv.parentElement!==o.parentElement);return `${hd?`<div class="pk-c">${o.dataset.cat}</div>`:''}<button type="button" class="pk-o${i===sel.selectedIndex?' on':''}${o.dataset.cls?' '+o.dataset.cls:''}" data-i="${i}" ${o.disabled?'disabled':''}><span class="pk-l">${ico(o)}<span>${o.textContent}</span></span>${o.dataset.sub?`<small>${o.dataset.sub}</small>`:''}${i===sel.selectedIndex?'<b>✓</b>':''}</button>`};
 const grps=[...sel.querySelectorAll('optgroup')],tabbed=!!sel.dataset.tabs&&grps.length>1;
-let body;if(tabbed){const so=opts[sel.selectedIndex],act=Math.max(0,grps.findIndex(g=>so&&so.parentElement===g));
+let body;if(tabbed){const so=opts[sel.selectedIndex],act=Math.max(0,grps.findIndex(g=>so&&so.parentElement===g),grps.findIndex(g=>g.dataset.on));
  body=`<div class="pk-tabs">${grps.map((g,gi)=>`<button type="button" class="pk-tab${gi===act?' on':''}" data-g="${gi}">${ico(g)}<span>${g.label}</span></button>`).join('')}</div>${opts.map((o,i)=>o.parentElement.tagName==='OPTGROUP'?'':ob(o,i)).join('')}${grps.map((g,gi)=>`<div class="pk-sec" data-g="${gi}" ${gi===act?'':'hidden'}>${opts.map((o,i)=>o.parentElement===g?ob(o,i):'').join('')}</div>`).join('')}`}
 else body=opts.map((o,i)=>`${o.parentElement&&o.parentElement.tagName==='OPTGROUP'&&o===o.parentElement.firstElementChild?`<div class="pk-g">${ico(o.parentElement)}${o.parentElement.label}</div>`:''}${ob(o,i)}`).join('');
 w.innerHTML=`<div class="pk-bg"></div><div class="pk-box${tabbed?' tabbed':''}" role="listbox">${mob&&title?`<div class="pk-t">${title}</div>`:''}${body}</div>`;
