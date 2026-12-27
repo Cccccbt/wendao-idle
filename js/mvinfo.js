@@ -19,11 +19,11 @@ const mvIc=n=>{const r=MVIC.find(x=>x[0].test(n));if(r)return r[1]();const sl=SL
 const mvSrc=o=>{const chip=(r,f)=>`<span class="vch"${tipA(r.s?`${r.n}\n${r.s}`:r.n)}>${mvIc(r.n)}${r.n}<b>${f(r.v)}</b></span>`,row=(sg,t,L,f,sum,tip)=>L&&L.length?`<div class="mvr"><span class="mvq"${tipA(tip)}><i>${sg}</i>${t}<b>${sum}</b></span><span class="vchips">${L.map(r=>chip(r,f)).join('')}</span></div>`:'';
  return row('','底数',o.base,sn1,sn1(sSum(o.base)),'这几项先加起来')+row('＋','加成',o.add,sp1,sp1(sSum(o.add)),'百分比先加在一起，再乘底数')+row('×','倍率',o.mul,sx1,sx1(o.mul.reduce((a,r)=>a*r.v,1)),'每一项各乘一次')};
 /* 前一招法术 → 这一招 → 后一招法术；转一圈首尾相接 */
-function mvLink(e,x){if(e.k!=='fa'||!FA5.includes(x.el))return '';if(!e.on)return '';
+function mvLink(e,x){if(e.k!=='fa'||!lianSp(e.id))return '';if(!e.on)return '';
  if(!lianMax())return deepOn(x.el)?mvDeep(x.el):'';
- const F=ordOn().filter(q=>q.k==='fa'&&FA5.includes(SPLM[q.id].el)),j=F.findIndex(q=>q.i===e.i),n=F.length,a=F[(j+n-1)%n],b=F[(j+1)%n],LK=lianLinks(),rg=resoF().ring;
+ const F=ordOn().filter(q=>lianSp(q.id)),j=F.findIndex(q=>q.i===e.i),n=F.length,a=F[(j+n-1)%n],b=F[(j+1)%n],LK=lianLinks(),rg=resoF().ring;
  const nd=(q,me)=>`<span class="mvn${me?' me':''}"${tipA(`${SPLM[q.id].n}（${SPLM[q.id].el}系）`)} style="--e:${ELC[SPLM[q.id].el]}">${ordIc(q.id)}<small><i>${SPLM[q.id].el}</i>${SPLM[q.id].n}</small></span>`;
- const kx='×'+keX().toFixed(2),V=k=>k==='ke'?'暴击 '+kx:'+'+pct((k==='sheng'?LIAN.sheng:LIAN.ring)+rg),aw='<svg class="mvaw" viewBox="0 0 80 12" aria-hidden="true"><path d="M2 6h64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M64 .8L78 6l-14 5.200z" fill="currentColor"/></svg>';
+ const kx='×'+keX().toFixed(2),V=k=>k==='ke'?'暴击 '+kx:'+'+pct(lianV(k)+rg),aw='<svg class="mvaw" viewBox="0 0 80 12" aria-hidden="true"><path d="M2 6h64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M64 .8L78 6l-14 5.200z" fill="currentColor"/></svg>';
  const ar=(k,p,q)=>{const x=SPLM[p.id],y=SPLM[q.id],kk=KE[x.el]===y.el?`${x.el}克${y.el}`:`${y.el}克${x.el}`;return `<span class="mva${k?' k-'+k:''}"${tipA(!k?'同一系相接，不加环也不断链':k==='ke'?`先放${x.n}（${x.el}），下一招法术轮到${y.n}（${y.el}）：${kk}，${y.n}打中必定暴击，伤害 ${kx}\n自己也打出暴击时按寻常暴击算，两个不叠加`:`${LREL[k][0]}：先放${x.n}（${x.el}），再放${y.n}（${y.el}），接一环 ${V(k)}`)}><b>${k?ori(k)+LREL[k][0]:'同系'}</b>${aw}<small>${k?V(k):'不接环'}</small></span>`};
  return `<div class="mvl">${nd(a)}${ar(LK[e.i],a,e)}${nd(e,1)}${ar(LK[b.i],e,b)}${nd(b)}</div>`}
 const mvDeep=p=>`<span class="vchips"><span class="vch g"${tipA(`只排${p}${FA5.includes(p)?'系法术':'门武技'}：招牌状态每次多叠 ${LIAN.deepN} 层，层数上限高 ${LIAN.deepC} 层`)}>${ori('deep')}专精<b>每次 +${LIAN.deepN} 层</b><b>上限 +${LIAN.deepC} 层</b></span></span>`;
@@ -33,7 +33,7 @@ function mvPoz(e,x){if(e.k!=='wu'||!e.on||!MENS.includes(x.men))return '';const 
 /* 熟练度三个关口 */
 function mvLv(b,bs,xp,lv){const T=bs?BSXP:MOVEXP,G=[[3,ori('clk'),`用时 -${bs?5:10}%`]];
  if(!bs&&(b.k!=='wu'&&spPay(b)||zyPay(b)))G.push([6,asi(b.k!=='wu'?'mp':'zy'),`${b.k!=='wu'?'灵耗':'战意'} -25%`]);if(bs&&b.ty==='wu')G.push([6,asi('zy'),'攒战意 +25%']);
- if(b.evo)G.push([9,ordIc(b.evo),`进阶${(bs?BSM:SPLM)[b.evo].n}`]);else if(!bs&&!b.aux&&!b.dodge)G.push([9,asi('dmg'),'伤害 ×1.30']);
+ if(!bs&&!b.aux&&!b.dodge)G.push([9,asi('dmg'),'伤害 '+sx1(l9K(9,b.k==='wu'?menOf(b):b.el))]);if(b.evo)G.push([9,ordIc(b.evo),`进阶${(bs?BSM:SPLM)[b.evo].n}`]);
  return `<div class="mvx"${tipA(lv<9?`熟练度 ${fmt(xp)} / ${fmt(T[lv+1])}\n每放一次就涨${b.aux||b.dodge?'':`，每层伤害 +${bs?3:15}%`}`:'九层圆满')}><b>${LAYERN[lv]}</b><i class="vbar"><i style="width:${(lv>=9?100:(xp-T[lv])/(T[lv+1]-T[lv])*100).toFixed(1)}%"></i></i><em>${lv<9?`${fmt(xp)} / ${fmt(T[lv+1])}`:'圆满'}</em></div><span class="vchips">${G.map(([n,ic,t])=>`<span class="vch${lv>=n?' g':' mvoff'}"${tipA(`${LAYERN[n]}${lv>=n?'，已生效':'后生效'}`)}>${ic}<small>${n} 层</small>${t}</span>`).join('')}</span>`}
 /* 占几位的下拉：只有打伤害、辅助招、身法以外的招能多占，最多占到本侧招位全满，再加对面空位的一半 */
 function mvSpan(e){if(!hbOk(e.id)||!e.on)return '';const mx=spanMax(e),own=spanOwn(e),n=e.n||1,k2=opK(e.k),o=Array.from({length:mx},(_,i)=>i+1);
@@ -41,7 +41,7 @@ function mvSpan(e){if(!hbOk(e.id)||!e.on)return '';const mx=spanMax(e),own=spanO
 function mvdBody(){const pl=ordPlan(),e=MVD.i==='bs'?{i:'bs',id:curBsId(),k:'bs',on:true}:pl.find(x=>x.i===MVD.i);if(!e)return '';
  const id=e.id,bs=e.k==='bs',b=bs?BSM[id]:SPLM[id],wu=bs?b.ty==='wu':e.k==='wu',p=bs&&wu?menOf(b):sigPath(b),lv=bs?bsLv(b.id):splLv(b.id),xp=(bs?S.bsm:S.shm)?.[b.id]||0,no=b.aux||b.dodge,D=ordDpsNow(),m=dpFoe(),nth=e.on&&!bs?pl.filter(x=>x.on&&x.i<=e.i).length:0;
  /* 数值卡 */const T=[],hn=!bs&&e.on&&e.n>1?e.n:1,hm=hbM(hn);
- if(b.aux)auxRows(b).forEach(r=>T.push(mvT(r[0],r[1],r[2],'辅助招：不打伤害，照常接环')));
+ if(b.aux)auxRows(b).forEach(r=>T.push(mvT(r[0],r[1],r[2],'辅助招：不打伤害，不算系，不接环也不断链')));
  else if(b.dodge)T.push(mvT(asi('dodge'),'闪避',`${n2(b.dodge+(lv>=9?1:0))} 秒`,'这段时间里妖兽更难打中你'));
  else{T.push(mvT(asi('dmg'),b.hits>1?`单次伤害 ×${b.hits}`:'单次伤害',fmt(bs?Math.round(bsAvg(b)):Math.round(splDmg(b)*hm)),'打一下的底子，由下面「伤害来源」那几项算出\n元素链、破绽、暴击、克制打中时再乘'+(hn>1?`\n${hbTip(hn,e.c)}，已经算在里面`:''),{sub:hn>1?`占 ${hn} 位 +${pct(hm-1)}`:''}));
   const dk=bs?'pad':e.i,q=D&&e.on?(D.cs[dk]||[]).filter(Boolean):[],s=q.reduce((a,x)=>[a[0]+x[0],a[1]+x[2]],[0,0]);
@@ -59,7 +59,7 @@ function mvdBody(){const pl=ordPlan(),e=MVD.i==='bs'?{i:'bs',id:curBsId(),k:'bs'
 ${e.on?'':`<p class="orh warn">${ori(e.lk?'lock':'off')}<span>${ordOffWhy(e).replace(/\n/g,'；')}</span></p>`}
 <div class="mvo" role="group" aria-label="出招顺序">${pl.map(x=>`<button class="o-${x.k}${x.i===e.i?' cur':''}${x.on?'':' off'}" data-omv="${x.i}" aria-label="看${ordName(x.id)}"${tipA(ordName(x.id))}>${ordIc(x.id)}</button>`).join('')}<button class="o-bs${bs?' cur':''}" data-omv="bs" aria-label="看${curBs().n}"${tipA(`基础战法 ${curBs().n}`)}>${ordIc(curBsId())}</button></div>
 <div class="vtiles mvt o-${e.k}">${T.join('')}</div>
-${mvSec(ori('ring'),lianMax()?'元素链':'专精',mvLink(e,b),lianMax()?'法术首尾相接成一圈：前一招法术 → 这一招 → 后一招法术，中间隔着武技、战法不要紧':'')}${mvSec(ori('poz'),wuMens().length>1?'破绽':'专精',mvPoz(e,b))}
+${mvSec(ori('ring'),lianMax()?'元素链':'专精',mvLink(e,b),lianMax()?'法术首尾相接成一圈：前一招法术 → 这一招 → 后一招法术，中间隔着武技、战法、辅助法术不要紧':'')}${mvSec(ori('poz'),wuMens().length>1?'破绽':'专精',mvPoz(e,b))}
 ${mvSec(p&&SIGN[p]&&!bs?sigIc(p):asi('spell'),p&&SIGN[p]&&!bs?`招牌 · ${SIGN[p][0]}`:'特性',(kws&&!(p&&SIGN[p])?`<p>附带${kws}</p>`:'')+txt)}
 ${mvSec(bfi('m'),'熟练度',mvLv(b,bs,xp,lv))}
 ${no?'':mvSec(asi('dmg'),'伤害来源',mvSrc(src))}

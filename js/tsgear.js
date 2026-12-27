@@ -48,7 +48,7 @@ function tsMore(k,sp,d,hit){const c=tsC();if(!C.mon||C.mhp<=0)return;
 /* 顺序里相生、相克的环都有（生克盘） */
 const tsBoth=()=>{const o=lianOf();if(o.bo==null){const v=Object.values(lianLinks());o.bo=v.includes('sheng')&&v.includes('ke')}return o.bo};
 /* 每环多加多少：五行共鸣、四象戒、生克盘、周天披风 */
-function tsRing(x,n){let v=x.k==='sheng'?LIAN.sheng:LIAN.ring;v+=resoF().ring;
+function tsRing(x,n){let v=lianV(x.k)+resoF().ring;
  if(n>=4&&B.ts_sixiang)v+=tv('ts_sixiang');if(x.k!=='plain'&&B.ts_shengke&&tsBoth())v+=tv('ts_shengke');if(B.ts_zhoutian&&lianEls().length===5)v+=tv('ts_zhoutian');return v}
 /* 圈满以后留几环：回环戒、留痕披风 */
 const tsLeft=()=>(B.ts_huihuan?tv('ts_huihuan'):0)+(B.ts_liuhen?1:0);

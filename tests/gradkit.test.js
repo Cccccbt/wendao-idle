@@ -6,15 +6,15 @@
      铭刻 九件铭满本路   功法 够得着的全学到九层   宗门 六宗各师承挑最高的，专属玩法练满   大道 三条挑最高的   丹 本路的斗法丹
      装备 每个部位在够得着的高级法宝、妖宝、特殊装备里挑最高的，升到本阶，挑两轮   排招 自动排招
    没算：灵兽、战傀、攻击符（游戏自己的每秒伤害也不算）；阵盘、洞府、妖兽研究、成就、道果（九路一样加）；自立宗门、夺来的传承、跨世的东西。
-   挑配装和报数用的是同一批随机数，报出来偏高，最多约 5%；终标把线压到 1.7 时，最后一层要换一批随机数量。
-   线（LINE）：现在的九路系数还没终标，先守住「不比现在更散」；终标那一版改成目标 1.7。
+   最后一层换一批随机数量，不和挑配装的同一批（同一批会偏高，最多约 5%）。
+   线（LINE）：九路最高÷最低不超 1.7（v0.199 终标时 元婴 1.60、化神 1.49）。
    用法：先在仓库根目录 python3 -m http.server 8765，再 node tests/gradkit.test.js（元婴、化神，两到五分钟）；BT=0,1,2,3,4 换境界，PATHS=金,火 只量几路，FARM=1 连每小时斩妖一起量，OUT=x.json 存下每层的数和挑中的配装 */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const URL=process.env.URL||'http://localhost:8765/index.html',OUT=process.env.OUT,FARM=process.env.FARM==='1';
 const src=fs.readFileSync(path.join(__dirname,'routes.test.js'),'utf8'),cut=(a,b,n)=>eval('('+src.slice(src.indexOf(a)+a.length,src.indexOf(b,src.indexOf(a))+n)+')');
 const ORD9=cut('const ORD9=','};',1),SETS=cut('const SETS=','}];',2);
 const ALL=['金','水','木','火','土','拳','掌','腿','剑'],P9=process.env.PATHS?process.env.PATHS.split(','):ALL,BTS=(process.env.BT||'3,4').split(',').map(Number),BN=['炼气','筑基','金丹','元婴','化神'];
-/* 元婴原来是 6.1，规格 49（合并招位加大）临时放宽到 6.3，终标时改回 */const LINE={3:6.3,4:8.8},GOAL=1.7,LAY=['裸装','九层','人','培养','铭刻','功法','宗门','大道','丹','装备','排招'];
+const LINE={3:1.7,4:1.7},GOAL=1.6,LAY=['裸装','九层','人','培养','铭刻','功法','宗门','大道','丹','装备','排招'];
 const ordOf=t=>{const l=t.split(' ').filter(Boolean);return {o:l.map(x=>x.split('*')[0]),n:l.map(x=>+x.split('*')[1]||1)}};/* '招*3' 占三个招位 */
 const med=l=>{l=[...l].sort((a,b)=>a-b);const n=l.length;return n%2?l[n>>1]:(l[n/2-1]+l[n/2])/2},gap=l=>Math.max(...l)/Math.min(...l);
 (async()=>{const br=await chromium.launch(),J=[],R={},errs=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':x)};
@@ -48,7 +48,7 @@ await pg.evaluate(({SETS})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true
   SLOTS.forEach(sl=>{const b=P.gear[sl]||BLKID(sl,bt+1,k);if(!b)return;tMkGear(b,{q:3,jx:bt>=2?10:0,mk:on.mk?k:null,eq:0});const x=S.gear[S.gear.length-1];if(GEAR[b].tier<bt+1)x.t=bt+1;S.eq[sl]=x.u});
   if(P.sect){S.sect=Object.assign({},S.sect,{id:P.sect[0],rank:3,master:P.sect[1],left:false,own:false});S.qlf={dan:1e6,jian:1e6,zhen:1e6};S.wfr=S.dhz=S.xhz=1e6}
   if(P.law)S.law=P.law;S.buffs=S.buffs||{};if(P.pill)S.buffs[P.pill]=1e9;done(bt,9)};
- const pile=(N,dt)=>{let s=0,n=0;for(let i=0;i<N;i++){const r=dpFight(i*7919+17,60,null,dt);if(r){s+=r.d;n++}}return n?s/n:0};
+ const pile=(N,dt,sd=0)=>{let s=0,n=0;for(let i=0;i<N;i++){const r=dpFight(sd+i*7919+17,60,null,dt);if(r){s+=r.d;n++}}return n?s/n:0};
  const farm=bt=>{const zs=MAPS[bt].zs,l=[...zs[2].mons,...zs[3].mons];let s=0;l.forEach((id,z)=>{seed(z*131+bt*7+3);resetC();S.act={sk:'combat',id};S.mp=maxMp();const k0=S.st.kills;
    for(let t=0;t<300;t+=.1){S.time+=.1;Object.assign(S.shm,F.s);Object.assign(S.bsm,F.b);S.st.elKills={...E};S.hp=maxHp();combat(.1);FX.length=0;if(!S.act||S.act.id!==id)S.act={sk:'combat',id}}
    s+=Math.log((S.st.kills-k0+(C.mon?Math.max(0,1-C.mhp/MONM[id].hp):0))*12)});return Math.exp(s/l.length)};
@@ -63,7 +63,7 @@ await pg.evaluate(({SETS})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true
   /* 高级法宝：别的宗门专属的、别的兵器不算 */
   const sp=G=>G.fx||G.yb||G.ts||G.arch||G.rw||G.from||G.zc||G.sect||G.nr,cand=sl=>Object.keys(GEAR).filter(b=>{const G=GEAR[b];return G.slot===sl&&!G.old&&sp(G)&&G.tier<=bt+1&&rOf('g:'+b)<=bt&&!(G.sect&&G.sect!==true&&P.sect&&G.sect!==P.sect[0])&&!(sl==='weapon'&&G.wt&&G.wt!==k)});
   for(let q=0;q<2;q++)for(const sl of SLOTS){grad(j,on,P);const keep=P.gear[sl];let m=pile(3,.2),w=keep;for(const b of cand(sl)){if(b===keep)continue;P.gear[sl]=b;grad(j,on,P);const d=pile(3,.2);if(d>m*1.003){m=d;w=b}}if(w)P.gear[sl]=w;else delete P.gear[sl]}put();
-  const x=aoRun(1);if(x&&x.l&&!x.same){P.ord={o:x.l,n:x.s};P.bs=x.b}put(12);
+  const x=aoRun(1);if(x&&x.l&&!x.same){P.ord={o:x.l,n:x.s};P.bs=x.b}put(12);r.s[r.s.length-1]=pile(16,.1,800000);/* 报数换一批随机数，不和挑配装的同一批 */
   if(j.farm){r.f=farm(bt);const P2={...P,ord:mob,bs:null};grad(j,on,P2);r.f=Math.max(r.f,farm(bt))}
   const O=P.ord||dps;r.P=P;r.pick={sect:P.sect?SECTM[P.sect[0]].n+'·'+MASTERS.find(y=>y.id===P.sect[1]).n:'',law:P.law?LAWM[P.law].n:'',pill:P.pill?ITEMS[bufId(P.pill)].n:'',gear:SLOTS.map(sl=>P.gear[sl]?GEAR[P.gear[sl]].n:'白板').join('、'),ord:O.o.map((i,q)=>SPLM[i].n+(O.n[q]>1?'*'+O.n[q]:'')).join(' ')+' / '+BSM[P.bs||bsOf(k,bt)].n};return r}},{SETS});
 while(J.length){const j=J.shift(),r=await pg.evaluate(j=>meas(j),j);R[j.bt+j.k]=r}await pg.close()}));await br.close();

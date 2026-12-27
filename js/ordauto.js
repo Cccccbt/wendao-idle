@@ -43,7 +43,7 @@ function* aoSearch(seed0=1){
  p=.18;for(const b of bsl){put([],b);for(const q of ps.slice(0,3))put([one(q)],b)}
  for(let i=0;i<ps.length;i++){for(const x of aux)put([x,one(ps[i])]);for(const x of G[ps[i]].slice(1,3))put([one(ps[i]),x[0]]);for(let j=i+1;j<ps.length;j++)put([one(ps[i]),one(ps[j])])}
  {const f=SHO.filter(x=>G[x]).map(one),w=MENS.filter(x=>G[x]).map(one);if(f.length>2)for(let k=0;k<f.length;k++)put([...f.slice(k),...f.slice(0,k)]);if(w.length>2)put(w);if(f.length>1)for(const x of w)put([...f,x])}
- /* 五行里只留一两系打伤害，其余的系用辅助招接环，空位都并给打伤害的 */if(aux.length){const e=SHO.filter(x=>G[x]||aux.some(i=>SPLM[i].el===x)),h=e.filter(x=>G[x]);for(const x of h)for(const y of h){if(h.indexOf(y)<h.indexOf(x))continue;const l=e.map(z=>z===x||z===y?one(z):aux.find(i=>SPLM[i].el===z)).filter(Boolean);if(l.length>2)put(l)}}
+ /* 只留一两系打伤害，带上别系的辅助招，空位都并给打伤害的 */if(aux.length){const e=SHO.filter(x=>G[x]||aux.some(i=>SPLM[i].el===x)),h=e.filter(x=>G[x]);for(const x of h)for(const y of h){if(h.indexOf(y)<h.indexOf(x))continue;const l=e.map(z=>z===x||z===y?one(z):aux.find(i=>SPLM[i].el===z)).filter(Boolean);if(l.length>2)put(l)}}
  let T=yield* race(L,AO.beam);
  /* 3 就近改 */
  for(let r=0,dry=0;r<AO.rounds&&dry<AO.dry;r++){p=.3+.55*(1-Math.pow(.75,r));const N=[];for(let g=0;g<AO.near*12&&N.length<AO.near;g++){const c=T[Math.floor(rnd()*rnd()*T.length)],l=[...c.l],s=[...c.s],m=l.length,q=rnd(),i=Math.floor(rnd()*m);let b=c.b;

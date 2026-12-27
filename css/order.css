@@ -96,3 +96,5 @@
 /* 老存档升级时替他排一次：变更说明顶上那一块 */
 .aou{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;margin:0 0 10px;border:1px solid #c9a14a;border-radius:10px;background:#ffd76a1c}.aou .ori{width:22px;height:22px;flex:none}.aou small{color:var(--mut)}.aoun{display:inline-flex;align-items:center;gap:6px}.aoun b{font-size:16px;font-variant-numeric:tabular-nums}.aoup{flex:1 1 100%}.aoup svg{width:20px;height:20px;flex:none}.aoub{display:inline-flex;gap:8px;margin-left:auto}
 .aouh{flex:1 1 100%;display:flex;align-items:center;gap:8px}.aoub .btn .ori{width:16px;height:16px;margin-right:4px}
+/* 升阶重算提示里的法宝格子 */
+.tjl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.tjg{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border:1px solid #c9a14a66;border-radius:9px;cursor:help}.tjg .gic>svg{width:28px;height:28px}.tjg small{color:inherit}.tjn .qic{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:4px}
