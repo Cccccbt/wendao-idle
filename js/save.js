@@ -296,7 +296,7 @@ const MIGS=[
 /* 二阶及以下的祭炼灵晶减半：以前按全价祭的，把差的那一半退回来，正被妖兽夺去的、随传承封存的也算。
    读档时 core.js 后半段还没定义，这里不能用 jxLjs，l 层要退的颗数直接写死 */
 ['0.191.0',(S,note)=>{if(S.v191)return;S.v191=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}],
-/* 合并招位加大（规格 49）：以前一招都没合并过的，替他把空位合并一次。读档时还排不了招，先记下来，main.js 启动时由 hbUp 去做；aoq 是同一次里还要比一比现在的排法和自动排招（ordauto.js aoUp） */
+/* 合并招位加大（规格 49）：以前一招都没合并过的，替他把空位合并一次。读档时还排不了招，先记下来，main.js 启动时由 hbUp 去做；aoq 是同一次里还要拿现在的排法和自动排招比，弱得多就替他换上（ordauto.js aoUp） */
 ['0.193.0',S=>{if(S.v193)return;S.v193=1;S.aoq=1;if(!(Array.isArray(S.spn)&&S.spn.some(n=>n>1)))S.hbq=1}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}

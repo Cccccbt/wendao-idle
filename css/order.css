@@ -93,6 +93,6 @@
 /* 招位上的小按钮：合并、拆开、转化、转回。夹在两格中间的（转化）压着缝，其余贴在自己那一格的右边里面；--g 是招位间距 */
 .ots{--g:8px}.osm{position:relative;z-index:3;flex:none;align-self:center;width:28px;height:28px;margin:0 calc(-14px - var(--g)/2);padding:0;border-radius:50%;border:1px solid #c9a8ff;background:var(--pan);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 5px #0006}.osm::after{content:"";position:absolute;inset:-8px -4px}.osm .ori{width:18px;height:18px;vertical-align:0}.osm:hover{background:#c9a8ff44}.osm.in{align-self:flex-start;border-color:#c9a14a;width:26px;height:26px;margin:28px 3px 0 calc(-29px - var(--g))}.osm.in:hover{background:#ffd76a44}.osm.i2{margin:28px 35px 0 calc(-61px - var(--g))}.otp{display:flex;gap:var(--g)}.ordg .osm{visibility:hidden}
 @media(max-width:760px){.ots{--g:7px}.otp{width:calc((100% - 21px)/2 + 7px)}.otp .ot{width:calc((100% - 7px)/2)}.ot.cm{width:calc((100% - 21px)/2 + 7px)}.ohc .ori{width:15px;height:15px}}
-/* 老存档升级时比一次自动排招：变更说明里的那一行，和按钮上的标记 */
+/* 老存档升级时替他排一次：变更说明顶上那一块 */
 .aou{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;margin:0 0 10px;border:1px solid #c9a14a;border-radius:10px;background:#ffd76a1c}.aou .ori{width:22px;height:22px;flex:none}.aou small{color:var(--mut)}.aoun{display:inline-flex;align-items:center;gap:6px}.aoun b{font-size:16px;font-variant-numeric:tabular-nums}.aoup{flex:1 1 100%}.aoup svg{width:20px;height:20px;flex:none}.aoub{display:inline-flex;gap:8px;margin-left:auto}
-.aom{font-style:normal;font-size:12px;font-weight:600;padding:1px 6px;border-radius:9px;background:#e8c56a;color:#2a2010}
+.aouh{flex:1 1 100%;display:flex;align-items:center;gap:8px}.aoub .btn .ori{width:16px;height:16px;margin-right:4px}

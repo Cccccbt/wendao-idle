@@ -124,7 +124,7 @@ const spanNow=e=>{if(!e.on||!hbOk(e.id))return 1;const v=ocvN();return (e.n||1)+
 const spanOwn=e=>(e.n||1)-(e.c||0)+Math.max(0,ordFree()[e.k]);
 /* 老存档升到 v0.193：一招都没合并过、又有空位的，替他把空位并给直接伤害占比最大的那一招，只做一次，写进变更说明 */
 function hbUp(){if(!S.hbq)return;delete S.hbq;const l=hbCan();if(!l.length||ordOn().some(e=>e.n>1))return;const by={};for(let i=0;i<4;i++){const r=dpFight(i*7919+17);if(r)for(const k in r.by)by[k]=(by[k]||0)+r.by[k]}
- const e=l.reduce((a,x)=>(by[x.i]||0)>(by[a.i]||0)?x:a,l[0]),n=[...spnL()],m=spanMax(e);n[e.i]=m;S.spn=n;recalc();const c=(ordPlan().find(x=>x.i===e.i)||{}).c||0,t=`你的空招位已经替你并给「${ordName(e.id)}」：占 ${m} 位，伤害 +${pct(hbM(m)-1)}${c?`，其中 ${c} 位是用 ${c*2} 个空${ORN[opK(e.k)]}转化来的`:''}。只替你并这一次，想改就到「招式配置」点这一招上的拆开按钮，转化的位也能转回去。`,N=S.meta.migNote;if(N&&!N.shown)N.rows.push(['0.193.0',t,1]);else log(t,'good')}
+ const e=l.reduce((a,x)=>(by[x.i]||0)>(by[a.i]||0)?x:a,l[0]),n=[...spnL()],m=spanMax(e);n[e.i]=m;S.spn=n;recalc();const c=(ordPlan().find(x=>x.i===e.i)||{}).c||0,t=`你的空招位已经替你并给「${ordName(e.id)}」：占 ${m} 位，伤害 +${pct(hbM(m)-1)}${c?`，其中 ${c} 位是用 ${c*2} 个空${ORN[opK(e.k)]}转化来的`:''}。只替你并这一次，想改就到「招式配置」点这一招上的拆开按钮，转化的位也能转回去。`,N=S.meta.migNote;if(N&&!N.shown)N.rows.push(['0.193.0',t,1,'hb']);else log(t,'good')}
 /* 占几位变小时，拆出来的转化位先空着，不马上变回去 */
 function ordSpan(i,v){const n=[...spnL()],e=ordPlan().find(x=>x.i===i),k=opK(e&&e.k),c=e&&e.c||0;n[i]=Math.max(1,v|0);ordSet([...S.spells],0,n);const e2=ordPlan().find(x=>x.i===i),d=c-(e2&&e2.c||0),z=ocvN();if(d>0&&(!z.n||z.k===k))ocvSet(k,z.n+d);if(v>1)ordMine()}
 /* 转化：两个空着的 k 变成一个对面的位；ordBack 转回去 */
