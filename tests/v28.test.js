@@ -16,7 +16,7 @@ await pg.evaluate(r=>{localStorage.clear();localStorage.setItem(KEY,r)},raw);awa
 const t=await pg.evaluate(()=>{const seen=[];offline(3600,false);const c0=S.xp.cult;S.bt=2;S.xp.cult=XPC[45];recalc();const c1=S.xp.cult;killXp(MONM.huoling);const hi=S.xp.cult-c1;const c2=S.xp.cult;killXp(MONM.fox);const lo=S.xp.cult-c2;return{hi,lo,note:JSON.stringify(S.meta.migNote||'').includes('重归正道')}});
 ok(t.note,'变更说明列出折算');ok(t.hi>0&&t.lo>0&&t.lo<t.hi,`斩妖长修为，低境界妖兽更少（${t.hi.toFixed(1)}、${t.lo.toFixed(1)}）`);ok(!errs.length,'无报错 '+errs.slice(0,2));
 const d=await pg.evaluate(()=>{NOSAVE=true;S.bt=3;S.dao=S.dao.filter(x=>x!=='daoxin'&&x!=='shanyuan');S.st.sxl=0;S.st.xmDx=0;S.xp.shen=XPT[79];S.xp.cult=cultCap();recalc();const T=tribNew(true);T.simR=1;T.hp=T.hpMax=1e9;while(!T.done)tribStep(T,.25);
- const m=mk(),K=()=>{const it=m.ord[0].items;it.forEach(([id,n])=>S.bank[id]=(S.bank[id]||0)+n);mkDeliver(0)};m.ord[0]={...m.ord[0],f:'丹鼎谷'};K();const a=S.st.sxl;for(let i=0;i<30;i++){m.ord[0]={...m.ord[0],f:'散修联盟'};K()}
+ const m=mk();mkOrdersFill();const T0=m.ord[0],K=()=>{const it=m.ord[0].items;it.forEach(([id,n])=>S.bank[id]=(S.bank[id]||0)+n);mkDeliver(0)};m.ord[0]={...T0,f:'丹鼎谷'};K();const a=S.st.sxl;for(let i=0;i<30;i++){m.ord[0]={...T0,f:'散修联盟'};K()}
  const r={xm:T.xmDx,a,n:S.st.sxl,sy:S.dao.includes('shanyuan')};S.st.xmDx=1;checkDao();r.dx=S.dao.includes('daoxin');r.mai=!!MAI.n['e:kx:huoling'];S.view='combat';S.act={sk:'combat',id:'huoling'};resetC();force=true;render();r.ui=!!document.querySelector('#view .kxp');return r});
 ok(d.xm>0&&d.xm<1,`记下心魔一段过后剩下的道心 ${(d.xm*100).toFixed(0)}%`);ok(d.a===0&&d.n===30&&d.sy,'广结善缘只数散修联盟的收购单');ok(d.dx,'道心坚定');ok(d.mai&&d.ui,'脉络图和斩妖页都列出修为');
 ok(!errs.length,'仍无报错 '+errs.slice(0,2));

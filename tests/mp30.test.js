@@ -27,7 +27,7 @@ for(const e of ['火','水','木','土','金'])for(const bt of [1,2,3,4]){const 
 set(3,['火'],[],[],bs('火'));o.bs=bs('火');
 // 没有回灵丹：不产出、不进坊市，每秒回上限的 15%；旧档的丹格、排队、熟练度、挂单都清掉或转走，旧丹还在
 o.rg=mpRegen(true)/maxMp()/(1+(B.mpRegen||0));const HL=['huiling','yangling','xuanling','lingquanlu','taiqingye','qiongjiang'];
-o.left=[HL.some(i=>ITEMS[i].mp||!ITEMS[i].old),Object.values(ALLACT).some(a=>HL.some(i=>a.out&&a.out[i])),mkBase().some(i=>HL.includes(i)),Object.values(DZK).some(z=>z.some(x=>!DZN[x[0]]&&!/^el:/.test(x[0])))];
+o.left=[HL.some(i=>ITEMS[i].mp||!ITEMS[i].old),Object.values(ALLACT).some(a=>HL.some(i=>a.out&&a.out[i])),[...XCH.map(x=>x.id),...FACS.flatMap(f=>mkPool(f))].some(i=>HL.includes(i)),Object.values(DZK).some(z=>z.some(x=>!DZN[x[0]]&&!/^el:/.test(x[0])))];
 {const q={mxp:{am1:500,b2:100},bank:{huiling:7},mpFood:'huiling',presets:[{mpFood:'huiling'},null],pot:{hp:40,mp:30,mk:0,mb:true},act:{sk:'alch',id:'am3'},queue:[{id:'am4'},{id:'x1'}],goal:{id:'am1'},pups:[{job:'am5'}],track:['cd4'],mk:{buy:{huiling:[1,2,3]},stock:{},ord:[{items:[['xuanling',5]]},{items:[['zhu',5]]}]},sect:{q:[{t:'item',id:'huiling'}]}};migHl(q,()=>{});const j=JSON.stringify(q);migHl(q,()=>{});o.mig={x:q.mxp,b:q.bank.huiling,mp:/mpFood|"mb"|"mk":0/.test(j),act:q.act,ql:q.queue.length,goal:q.goal,job:q.pups[0].job,tr:q.track,buy:Object.keys(q.mk.buy).length,ord:q.mk.ord.length,sq:q.sect.q[0].id,same:j===JSON.stringify(q)};
 const w2=Object.assign(JSON.parse(JSON.stringify(S)),{vhl:0,mxp:{},st:{acts:{}},mast:{am1:20}});runMigs(w2,'0.134.0',()=>{});o.oldMast=w2.mxp.b2||0}
 // 收支

@@ -22,7 +22,7 @@ function maiBuild(){
  for(const k in ACT)ACT[k].forEach(a=>{
   const A=maiN('a:'+a.id,{k:'a',x:a.id});
   for(const i in a.in||{})maiE(mI(i),A.id,a.in[i]);
-  (a.gin||[]).forEach(b=>maiE(mG(b),A.id,1));
+  (a.gin||[]).forEach(b=>{maiE(mG(b),A.id,1);if(RWALT[b])maiE(mG(RWALT[b]),A.id,1)});
   for(const i in a.out||{})maiE(A.id,mI(i),a.out[i]);
   if(a.gear)maiE(A.id,mG(a.gear),1);
   if(a.tool)maiE(A.id,mFx('tool:'+a.id,{nd:1,sys:a.sk,lab:()=>`${SK[a.tool.sk].n}速度 +${a.tool.t*10}%`}));
@@ -56,9 +56,8 @@ function maiBuild(){
  /* 5. 灵田 */
  for(const s in CROPS){const C=maiN('c:'+s,{k:'c',x:s});maiE(mI(s),C.id,1);maiE(C.id,mI(CROPS[s].out),1)}
  if(ITEMS.yaozha)for(const s in CROPS)maiE('i:yaozha','c:'+s,0);
- /* 6. 坊市（常驻货按最高境界取全集）、宗门宝库 */
- {const sh=mSys('shop',{sys:'shop',n:'坊市可买',ic:['coin','#f2b632']});let L0=[];try{const f=window.mkTier;window.mkTier=()=>4;L0=mkBase();window.mkTier=f}catch(e){L0=SHOP.map(x=>x[0])}
-  L0.forEach(i=>maiE(sh,mI(i),0));
+ /* 6. 坊市声望换、宗门宝库 */
+ {const sh=mSys('shop',{sys:'shop',n:'坊市声望可换',ic:['coin','#f2b632']});XCH.forEach(x=>maiE(sh,mI(x.id),x.n));XCHG.forEach(x=>maiE(sh,mG(x.id),1));
   const v=mSys('vault',{sys:'sect',n:'宗门宝库',ic:['flag','#2f8f7a']});VAULT.forEach(x=>maiE(v,mI(x[0]),0))}
  /* 7. 奇缘：耗材 → 奇缘 → 奖励 */
  QYC.forEach(q=>{const Q=maiN('q:'+q.id,{k:'q',x:q.id});(q.steps||[]).forEach(st=>{for(const i in st.cost||{})maiE(mI(i),Q.id,st.cost[i])});for(const i in q.items||{})maiE(Q.id,mI(i),q.items[i]);if(ZCQY[q.id])maiE(Q.id,mG(ZCQY[q.id]),1);(q.gf||[]).forEach(g=>maiE(Q.id,mFx('gf:'+g,{sys:'gf',lab:()=>`学会《${GFM[g].n}》`}),1))});

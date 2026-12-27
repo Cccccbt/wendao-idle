@@ -15,7 +15,7 @@ const tpI=(id,n,have)=>{const I=ITEMS[id];return `<span class="tii ${have===fals
 const tpH=(t,sub)=>`<div class="tth"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</div>`;
 const tpR=(k,v,cls)=>`<div class="ttr ${cls||''}"><span>${k}</span><span>${v}</span></div>`;
 const tpP=(t,cls)=>t?`<p class="ttp ${cls||''}">${t}</p>`:'';
-const NAVD={gen:'灵根管法术，根骨管武技，都在这里养；有哪一系、哪一门，才能用那一路的招。',combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'献上引子才会应战，每次只打一场。',get sect(){return S.bt<2?'本宗的职司、宝库与宗门任务。':'本宗、诸宗传承与自建宗门。'},dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',get bank(){return S.bt<1?'所有材料与丹药。':'所有材料、丹药与符箓。'},gear:'法宝与装备。',shop:'坊市买卖。'};
+const NAVD={gen:'灵根管法术，根骨管武技，都在这里养；有哪一系、哪一门，才能用那一路的招。',combat:'在山海舆图各处斩妖，收妖丹、材料和灵石。',dg:'一次一闯的秘境，要带令符进去。',yw:'献上引子才会应战，每次只打一场。',get sect(){return S.bt<2?'本宗的职司、宝库与宗门任务。':'本宗、诸宗传承与自建宗门。'},dong:'洞府的设施与灵脉。',gf:'学会即永久生效的功法。',zs:'法术与武技的配置与修习。',dao:'道果与大道。',life:'渡过圆满劫之后，在这里轮回转世。',get bank(){return S.bt<1?'所有材料与丹药。':'所有材料、丹药与符箓。'},gear:'法宝与装备。',shop:'交收购单得灵石和声望，声望换东西。'};
 
 /* 左栏一行：等级与上限、上限何时提高、离下一级多远、现在给的加成、下一个解锁 */
 TIPS.qy=v=>{const q=qyOf(v);if(!q)return tpH('奇缘','')+tpP('这门技艺没有奇缘。');const o=(S.qy||{})[q.id];if(!o){const h=qyHint(q);return tpH('奇缘',h.t)+(h.s?tpP(h.s):'')}
@@ -44,7 +44,7 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
  h+=tpP(actUse(a))+(o&&ITEMS[o].aid?tpP(aidTag(o)):'');if(fx&&(a.gear||a.tool))h+=tpP(fx);
  if(lack)h+=tpP(`还差 ${lack} 级`,'bad')+tpP(`多做「${SK[a.sk].n}」里低级的动作，积累经验升级`,'hint');else if(why&&!/缺少|不足/.test(why))h+=tpP(why,'bad');
  const ins=Object.entries(a.in||{});if(ins.length||(a.gin||[]).length){h+='<div class="tts">材料</div>';
-  (a.gin||[]).forEach(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;h+=tpR(GEAR[b].n,n?`闲置 ${n}`:'未有',n?'':'bad')});
+  (a.gin||[]).forEach(b=>{const n=rwHave(b).length;h+=tpR(GEAR[b].n,n?`闲置 ${n}`:'未有',n?'':'bad')});
   ins.forEach(([i,n])=>{const have=S.bank[i]||0;h+=tpR(tpI(i,n,have>=n),fmt(have),have>=n?'':'bad')})}
  const f=a.sk==='alch'?burnP(a):0;if(f>0)h+=tpR('炸炉率',pct(f));
  h+=tpR('每次',`${bfi('t')}${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} ${bfi('x')}${n2(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}${mGain(a)&&mEach(a)?` ${bfi('m')}${n2(mEach(a))} 熟练度`:''}`);
@@ -85,7 +85,7 @@ const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.too
 const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
-const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=S.gear.filter(g=>g.b===b&&gearFree(g)).length;return `<span class="${n?'':'no'}" data-mai="g:${b}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).filter(([i])=>!(a.zs&&isZsp(i))).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
+const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=rwHave(b).length;return `<span class="${n?'':'no'}" data-mai="g:${b}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).filter(([i])=>!(a.zs&&isZsp(i))).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
 /* 专属妖宝：碎片攒了几片画成一条 */
 const zsb=a.zs?(()=>{const i=Object.keys(a.in)[0],n=S.bank[i]||0;return `<span class="zsb${n>=ZSNEED?' ok':''}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)}<i><u style="width:${Math.min(100,n/ZSNEED*100)}%"></u></i><em>碎片 ${fmt(n)}/${ZSNEED}</em></span>`})():'';
 /* 剩余可做次数写进熟练度那一行（不另起一行，卡片高度不跳） */
@@ -175,7 +175,7 @@ ${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(
 /* 斩妖时自动用的三样：疗伤丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
 function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS[id],q=I?S.bank[id]||0:0;
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
-return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张，每下替你挡一半伤害',I=>`护盾 ${fmt(I.pw||0)}`)}</div>${(l=>l.length?`<div class="aug"><i>加成</i>${l.map(aidCell).join('')}</div>`:'')(['sp','wu','hp'].filter(aidSee))}${(l=>l.length?`<div class="aug"><i>药效</i>${l.map(bufChip).join('')}</div>`:'')(bufKs('combat'))}</div>`}
+return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}${prepBtn()}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张，每下替你挡一半伤害',I=>`护盾 ${fmt(I.pw||0)}`)}</div>${(l=>l.length?`<div class="aug"><i>加成</i>${l.map(aidCell).join('')}</div>`:'')(['sp','wu','hp'].filter(aidSee))}${(l=>l.length?`<div class="aug"><i>药效</i>${l.map(bufChip).join('')}</div>`:'')(bufKs('combat'))}</div>`}
 const aidCell=k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id];return `<button class="auc${I?c||has(id)?'':' out':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}">${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${c?cntH('aid:'+k):I?fmt(S.bank[id]||0):'—'}</b><small>${{sp:'感悟',wu:'双倍',hp:'掉落'}[k]}</small></button>`};
 /* 妖兽准头、身法的来处 */
 const FACT=m=>[`准头 ${hN(foeAcc(m))}\n${m.acc==null?`由攻击折算：攻击 ${fmt(m.atk)} 加 10`:'这只妖兽自己的准头'}。准头越高越容易打中你`,`身法 ${hN(foeEva(m))}\n${m.eva==null?`由防御折算：防御 ${fmt(m.def)} 的七成`:'这只妖兽自己的身法'}。身法越高你越难打中它`];
@@ -269,7 +269,7 @@ ${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} �
    不给下一步：只有左栏光点、悬停说明、页头问号、玉简里的修行指南。
    存档字段（都在 S.meta，随世保留）：seen 已看过的系统、help 已点开过问号的页、lit 已点亮过的规则 */
 /* 每个系统一句话（不超过 20 字） */
-const SYSLINE={gen:'有哪系灵根哪门根骨，才能用哪路招',cult:'静坐炼化，积累修为，冲击突破',ti:'锻炼肉身，涨气血与减伤',fa:'修习法力，涨灵力与法术威力',shen:'识海修炼，驱使战傀战阵法宝',combat:'山海各处斩妖，收妖丹与材料',dg:'一次一闯的关卡，尽头有宝箱',yw:'镇守一方的妖王，各有独门本事',get herb(){return S.bt<1?'寻灵草，炼丹的原料':'寻灵草，丹药符箓的原料'},wood:'取灵木，炼器造物都要用',mine:'掘灵矿，炼锭打器的原料',farm:'种灵种，定时收灵草',alch:'炼丹药，回血、修炼、破境',forge:'炼锭打法宝，装备从这里来',fu:'画符箓，战斗渡劫的助力',zhen:'炼阵盘，生活阵与战阵',kui:'造傀儡，替你干活或出战',yushou:'收服灵兽，陪战并产副产物',sect:'拜入宗门，接差事换宝物',dong:'开辟洞府，建丹房静室灵泉',gf:'参悟功法，学会即永久加成',zs:'配置法术武技，越用越熟',dao:'凝结道果，装配后永久加成',life:'圆满之后转世，带走传承',get bank(){return S.bt<1?'所有材料丹药都在这里':'所有材料丹药符箓都在这里'},gear:'穿戴与管理法宝',shop:'坊市买卖',ledger:'灵石进出的去向',ach:'成就与名号',codex:'见闻录与收集',opt:'存档、设置与修行指南'};
+const SYSLINE={gen:'有哪系灵根哪门根骨，才能用哪路招',cult:'静坐炼化，积累修为，冲击突破',ti:'锻炼肉身，涨气血与减伤',fa:'修习法力，涨灵力与法术威力',shen:'识海修炼，驱使战傀战阵法宝',combat:'山海各处斩妖，收妖丹与材料',dg:'一次一闯的关卡，尽头有宝箱',yw:'镇守一方的妖王，各有独门本事',get herb(){return S.bt<1?'寻灵草，炼丹的原料':'寻灵草，丹药符箓的原料'},wood:'取灵木，炼器造物都要用',mine:'掘灵矿，炼锭打器的原料',farm:'种灵种，定时收灵草',alch:'炼丹药，回血、修炼、破境',forge:'炼锭打法宝，装备从这里来',fu:'画符箓，战斗渡劫的助力',zhen:'炼阵盘，生活阵与战阵',kui:'造傀儡，替你干活或出战',yushou:'收服灵兽，陪战并产副产物',sect:'拜入宗门，接差事换宝物',dong:'开辟洞府，建丹房静室灵泉',gf:'参悟功法，学会即永久加成',zs:'配置法术武技，越用越熟',dao:'凝结道果，装配后永久加成',life:'圆满之后转世，带走传承',get bank(){return S.bt<1?'所有材料丹药都在这里':'所有材料丹药符箓都在这里'},gear:'穿戴与管理法宝',shop:'交收购单，声望换东西',ledger:'灵石进出的去向',ach:'成就与名号',codex:'见闻录与收集',opt:'存档、设置与修行指南'};
 /* 说明里提到的东西也跟着境界走：没开放的系统不提 */
 const sysLine=k=>k==='shen'&&S.bt<3?(S.bt<2?'识海修炼，涨神识、暴击与躲闪':'识海修炼，驱使战阵与法宝'):SYSLINE[k]||'';
 const SYSLINK0={gf:[2,'藏经阁、感悟、首领掉落 → 功法 → 永久小幅加成'],sect:[2,'差事、贡献 → 宗门 → 宝库、弟子代劳'],dong:[2,'灵石、材料 → 洞府 → 静室、丹房']};
@@ -342,7 +342,7 @@ if(!ks.length)return '<h4>天机录</h4><p>道号有时会泄露天机。</p>';
 const desc=c=>{const o=[];if(c.root)o.push('灵根 '+c.root.join(''));if(c.gu)o.push('根骨 '+c.gu.join('、'));if(c.g1)o.push('根骨只通一门（随机）');if(c.ni==='身无长物')o.push('灵石归零，不带前世遗泽与传承');if(c.ni)o.push(((S.meta.chal||{})[c.ni==='天弃之人'?'ni1':'ni2'])?'逆命已渡，奖励已领':'逆命奖励待渡过圆满劫');return o.join('；')};
 return `<h4>天机录</h4><p class="tool">这个存档历世用过的天机道号。</p><ul class="tl">${ks.map(k=>`<li><b>「${esc(k)}」</b>：${desc(secOf(k))}<small class="tool">（第 ${T[k].l} 世起用过 ${T[k].n} 次）</small></li>`).join('')}</ul>`}
 /* ---- 玉简「修行指南」：按左栏分组，每个系统一行；默认收起 ---- */
-const SYSLINK={combat:'兵器、丹药、招式 → 斩妖 → 妖丹、材料、灵石、器谱',dg:'秘境令符 ← 制符 ← 寻灵草、掘灵矿；→ 首破宝藏、宝箱灵石',yw:'同阶配装与对症准备 → 妖王 → 首破道心、见闻录',sect:'差事、贡献 → 宗门 → 传承、宝库、弟子代劳',dong:'灵石、材料 → 洞府 → 静室、丹房、聚灵阵',gf:'秘境首破、藏经阁、感悟 → 功法 → 永久小幅加成',zs:'秘籍 → 招式 → 斩妖输出、法武联动',dao:'特定经历 → 道果 → 永久加成',life:'化神圆满劫 → 轮回 → 道心天赋、传承、来世身份',bank:'各系统的产出汇到这里，各系统的用料从这里取',gear:'炼器与掉落 → 法宝囊 → 穿戴',shop:'灵石 ↔ 材料、秘籍、常驻货',ledger:'记录灵石的收入与去向',ach:'达成条件 → 成就 → 名号与奖励',codex:'见过、得过的一切都记在这里',opt:'存档、设置、本指南'};
+const SYSLINK={combat:'兵器、丹药、招式 → 斩妖 → 妖丹、材料、灵石、器谱',dg:'秘境令符 ← 制符 ← 寻灵草、掘灵矿；→ 首破宝藏、宝箱灵石',yw:'同阶配装与对症准备 → 妖王 → 首破道心、见闻录',sect:'差事、贡献 → 宗门 → 传承、宝库、弟子代劳',dong:'灵石、材料 → 洞府 → 静室、丹房、聚灵阵',gf:'秘境首破、藏经阁、感悟 → 功法 → 永久小幅加成',zs:'秘籍 → 招式 → 斩妖输出、法武联动',dao:'特定经历 → 道果 → 永久加成',life:'化神圆满劫 → 轮回 → 道心天赋、传承、来世身份',bank:'各系统的产出汇到这里，各系统的用料从这里取',gear:'炼器与掉落 → 法宝囊 → 穿戴',shop:'采的、做的 → 收购单 → 灵石、声望 → 换独有的货',ledger:'记录灵石的收入与去向',ach:'达成条件 → 成就 → 名号与奖励',codex:'见过、得过的一切都记在这里',opt:'存档、设置、本指南'};
 /* 各门技艺的上下游从配方现算：上游＝这门配方的材料从哪来，下游＝做出的东西给谁用，只列用得多的；FLOWEND 是配方之外的去处 */
 const FLOWEND={cult:'修为、突破',ti:'气血与减伤（斩妖、渡劫）',fa:'灵力与法术威力（斩妖、渡劫）',get shen(){return ['渡劫心魔','渡劫心魔','渡劫心魔、战阵的驱使'][S.bt]||'道心（渡劫心魔）、战傀战阵的驱使'},get mine(){return S.bt>0?'祭炼':'炼器'},farm:'灵兽饲料',alch:'疗伤、破境',forge:'法宝（斩妖、渡劫）',get fu(){return S.bt<2?'护身符、攻击符':'护身符、攻击符、秘境令符'},zhen:'护法阵盘（渡劫）、生活阵',kui:'战傀出战、劳作傀代劳',yushou:'出战、副产物'};
 let FLOWC=null;
