@@ -1515,15 +1515,15 @@ const REALMS=[{n:'炼气',cap:20,life:100},{n:'筑基',cap:40,life:220},{n:'金�
 /* ---- 妖兽 ---- */
 const MON=[
 /* uq：独有掉落 [材料, 几率, 数量]，载入时并进 drops；nt：不能收服 */
-{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:100,atk:11,bh:45,ba:8,def:0,spd:2.8,cls:1,xp:8,gold:[2,8],uq:['xiaomao',.3,1],drops:[['yd1',0.5,1]]},
-{id:'boar',n:'铁背野猪',sp:'boar',col:['#5a4a42','#b89a80','#d8d0c0'],el:'金',hp:125,atk:14,def:2,spd:2.8,cls:1,xp:10,gold:[2,10],uq:['shoujin',.21,1],drops:[['yd1',.59,1]],kw:{reflect:.08},nt:1},
-{id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:944,atk:72,bh:110,ba:13,def:5,spd:2.6,cls:1,xp:45,gold:[14,51],uq:['huhao',.5,1],drops:[['yd1',0.89,1]],kw:{burn:1}},
-{id:'zhusnake',n:'竹影蛇',sp:'snake',col:['#5a9a3a','#dff0a8','#e2483a'],el:'木',hp:1180,atk:90,def:8,spd:2.4,cls:1,xp:64,gold:[20,73],uq:['shedan',.5,1],drops:[['yd1',0.95,1]],kw:{poison:1},nt:1},
-{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:1200,atk:101,bh:220,ba:20,def:12,spd:2.4,cls:1,xp:54,gold:[13,57],uq:['langchi',.5,1],drops:[['yd1',0.88,1]],kw:{combo:.2}},
-{id:'shigui',n:'石甲龟',sp:'turtle',col:['#7a7458','#a8a080','#ffd23a'],el:'水',hp:1280,atk:126,bh:190,ba:14,def:18,spd:3,cls:1,xp:82,gold:[20,88],uq:['shiguike',.5,1],drops:[['yd1',0.95,1]],kw:{reflect:.1}},
-{id:'leopard',n:'赤瞳豹',sp:'leopard',col:['#c8783a','#f0c890','#ff3a3a'],el:'火',hp:1310,atk:129,def:14,spd:2.2,cls:1,xp:65,gold:[12,59],uq:['baojin',.5,1],drops:[['yd1',0.92,1]],kw:{combo:.15},nt:1},
-{id:'yaoqin',n:'青翼妖禽',sp:'bird',col:['#3a9a7a','#1f6a5a','#ffe07a'],el:'木',hp:1580,atk:150,bh:200,ba:19,def:16,spd:2.2,cls:1,xp:91,gold:[17,84],uq:['lingyu',.5,1],drops:[['yd1',0.95,1]],kw:{poison:1},fly:1},
-{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:2730,atk:155,def:18,spd:2.2,cls:3,xp:519,gold:[156,259],drops:[['mu_jp',.05,1],['yd1',1,3]],kw:{burn:2}},
+{id:'shanxiao',n:'山魈',sp:'ape',col:['#6b4a32','#d9a07a','#c0303a'],el:'土',hp:100,atk:9,bh:45,ba:8,def:0,acc:36,eva:1,spd:2.8,cls:1,xp:8,gold:[2,8],uq:['xiaomao',.3,1],drops:[['yd1',0.5,1]]},
+{id:'boar',n:'铁背野猪',sp:'boar',col:['#5a4a42','#b89a80','#d8d0c0'],el:'金',hp:125,atk:12,ba:14,def:2,acc:40,eva:1,spd:2.8,cls:1,xp:10,gold:[2,10],uq:['shoujin',.21,1],drops:[['yd1',.59,1]],kw:{reflect:.08},nt:1},
+{id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:880,atk:72,bh:110,ba:13,def:5,acc:82,eva:5,spd:2.6,cls:1,xp:45,gold:[14,51],uq:['huhao',.5,1],drops:[['yd1',0.89,1]],kw:{burn:1}},
+{id:'zhusnake',n:'竹影蛇',sp:'snake',col:['#5a9a3a','#dff0a8','#e2483a'],el:'木',hp:1120,atk:90,bh:1180,def:8,acc:100,eva:6,spd:2.4,cls:1,xp:64,gold:[20,73],uq:['shedan',.5,1],drops:[['yd1',0.95,1]],kw:{poison:1},nt:1},
+{id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:1200,atk:101,bh:220,ba:20,def:12,acc:111,eva:8,spd:2.4,cls:1,xp:54,gold:[13,57],uq:['langchi',.5,1],drops:[['yd1',0.88,1]],kw:{combo:.2}},
+{id:'shigui',n:'石甲龟',sp:'turtle',col:['#7a7458','#a8a080','#ffd23a'],el:'水',hp:1300,atk:124,bh:190,ba:14,def:18,acc:136,eva:11,spd:3,cls:1,xp:82,gold:[20,88],uq:['shiguike',.5,1],drops:[['yd1',0.95,1]],kw:{reflect:.1}},
+{id:'leopard',n:'赤瞳豹',sp:'leopard',col:['#c8783a','#f0c890','#ff3a3a'],el:'火',hp:1270,atk:124,ba:129,bh:1310,def:14,acc:139,eva:12,spd:2.2,cls:1,xp:65,gold:[12,59],uq:['baojin',.5,1],drops:[['yd1',0.92,1]],kw:{combo:.15},nt:1},
+{id:'yaoqin',n:'青翼妖禽',sp:'bird',col:['#3a9a7a','#1f6a5a','#ffe07a'],el:'木',hp:1470,atk:145,bh:200,ba:19,def:16,acc:160,eva:15,spd:2.2,cls:1,xp:91,gold:[17,84],uq:['lingyu',.5,1],drops:[['yd1',0.95,1]],kw:{poison:1},fly:1},
+{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:2700,atk:155,def:18,acc:165,eva:14,spd:2.2,cls:3,xp:519,gold:[156,259],drops:[['mu_jp',.05,1],['yd1',1,3]],kw:{burn:2}},
 {id:'snake',n:'碧鳞蟒',sp:'snake',col:['#3f8a4a','#bfe8a0','#ffd23a'],el:'木',hp:950,atk:25,bh:420,ba:26,def:24,spd:2.4,cls:1,xp:54,gold:[18,41],uq:['mangpi',.18,1],drops:[['yd2',.29,1]],kw:{poison:1}},
 {id:'shanzhu',n:'灰鬃山猪',sp:'boar',col:['#6a6a6e','#c8b8a8','#f2ead8'],el:'土',hp:960,atk:112,def:28,spd:2.6,cls:1,xp:98,gold:[36,81],uq:['yaorou',.18,1],drops:[['yd2',.51,1]],kw:{stun:.1},nt:1},
 {id:'skel',n:'白骨魔',sp:'skull',col:['#ece6d8','#ccc','#7ff0d0'],el:'金',hp:7190,atk:352,bh:320,ba:22,def:28,spd:2.2,cls:1,xp:393,gold:[165,370],uq:['yingu',.5,1],drops:[['yd2',0.74,1]],kw:{reflect:.1}},
@@ -1815,8 +1815,9 @@ const RMKD={拳:[.92,.97,1.06,.985,.995],掌:[1.07,1.04,.96,1.03,1.13],腿:[1.02
 const RMK9={火:[.875,3.32,2.6,3.77,6.9],水:[1.26,3.6,5.98,5.8,9.5],木:[1.44,3.41,6.87,7.52,10],土:[1.2,4,4.08,5.85,9.36],金:[.755,2.55,4.24,5.28,8.02],拳:[.426,1.05,1.2,1.23,1.45],掌:[1.12,1.29,1.27,1.8,2.11],腿:[1.79,1.96,1.89,2.5,3.1],剑:[.284,1.02,1.96,3.7,5.07]};/* 九路境界系数（炼气到化神）。v0.185 控制改弱（规格 37），水、腿抬高补回。v0.184 战法不耗灵力、不上状态后重标，九路强弱守在改前。v0.177 重标（规格 34），只抬不收：圆满、关隘全过、五行亲和按第一世斩妖数、辅助招可排、每路取最好的排法，首领与刷怪分开看；各境界最强的一路不动，其余抬上来。拳掌腿共用的普攻与撼山拳按拳那一行算。量法与已知偏差见 BALANCE.md，守线的测试是 tests/routes.test.js */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.187.0',VDATE='2026-12-27';
+const VERSION='0.188.0',VDATE='2026-12-27';
 const CHANGELOG=[
+  ['0.188.0','2026-12-27',['炼气的八只妖兽和九尾狐王有了自己的准头和身法：和你同一段的妖兽打中你约八成，回头打低处的也不低于五成；狐、蛇、妖禽更难打中，龟、野猪更好打中','青岚山脚的山魈、铁背野猪打得准了，每下也轻了些，打它们掉的血和以前差不多；身法变了的几只气血、攻击跟着微调，斩妖快慢基本不变']],
   ['0.187.0','2026-12-27',['命中不再只给百分比：你和妖兽都亮出「准头」和「身法」，命中率就是准头 ÷（准头 + 对方身法）。斩妖战况、角色面板、妖兽说明、招式详情、法宝悬停里都有，悬停看由哪几项加起来','命中率一点没变，只是看得见了；法宝、阵盘上原来写「闪避 +25」的那种点数改叫「身法」，写成折好的数（25 写作 20），效果不变']],
   ['0.186.0','2026-12-27',['斩妖排队好找了：妖兽右上角的小钟表换成写着「排队」的按钮，战斗队列那一条多了「排妖兽」下拉，不用往下翻','战斗队列能随时「加到挂机队列」，正在斩的时候也行：斩完这一轮自动接着做挂机队列的下一项；右栏挂机队列末尾也有「＋ 斩妖」，点一下就加']],
   ['0.185.2','2026-12-27',['普通法宝穿在身上也用自己的颜色，换法衣不再全身变色。喜欢整身一个色调的，在玉简里打开「衣饰同色」']],

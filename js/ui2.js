@@ -67,7 +67,7 @@ TIPS.bft=k=>{const r=SX.spd(k).real,s=cutS(k);return tpH(`${bfi('t')}${SK[k].n}�
 /* 对手按钮：类别、掉落、最近实测的几秒一只和每小时耗丹、对症（打过才显示） */
 TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':''}`);
- h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('防御',fmt(x.def))+tpR(asi('hit')+'准头',`${hN(foeAcc(x))}<small>攻击 + 10</small>`,'acr')+tpR(asi('eva')+'身法',`${hN(foeEva(x))}<small>防御的七成</small>`,'acr')+tpR('间隔',n2(x.spd)+' 秒');
+ h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('防御',fmt(x.def))+tpR(asi('hit')+'准头',`${hN(foeAcc(x))}${x.acc==null?'<small>攻击 + 10</small>':''}`,'acr')+tpR(asi('eva')+'身法',`${hN(foeEva(x))}${x.eva==null?'<small>防御的七成</small>':''}`,'acr')+tpR('间隔',n2(x.spd)+' 秒');
  if(MONT[x.id]!=null)h+=mxTip(x);
  const dc=(TSBO[x.id]||[]).map((b,i)=>tsDch(b,i?'再胜，最迟第五次':'首胜')).join('')+dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
@@ -175,7 +175,7 @@ return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label
 return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张，每下替你挡一半伤害',I=>`护盾 ${fmt(I.pw||0)}`)}</div>${(l=>l.length?`<div class="aug"><i>加成</i>${l.map(aidCell).join('')}</div>`:'')(['sp','wu','hp'].filter(aidSee))}${(l=>l.length?`<div class="aug"><i>药效</i>${l.map(bufChip).join('')}</div>`:'')(bufKs('combat'))}</div>`}
 const aidCell=k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id];return `<button class="auc${I?c||has(id)?'':' out':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}">${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${c?cntH('aid:'+k):I?fmt(S.bank[id]||0):'—'}</b><small>${{sp:'感悟',wu:'双倍',hp:'掉落'}[k]}</small></button>`};
 /* 妖兽准头、身法的来处 */
-const FACT=m=>[`准头 ${hN(foeAcc(m))}\n由攻击折算：攻击 ${fmt(m.atk)} 加 10。准头越高越容易打中你`,`身法 ${hN(foeEva(m))}\n由防御折算：防御 ${fmt(m.def)} 的七成。身法越高你越难打中它`];
+const FACT=m=>[`准头 ${hN(foeAcc(m))}\n${m.acc==null?`由攻击折算：攻击 ${fmt(m.atk)} 加 10`:'这只妖兽自己的准头'}。准头越高越容易打中你`,`身法 ${hN(foeEva(m))}\n${m.eva==null?`由防御折算：防御 ${fmt(m.def)} 的七成`:'这只妖兽自己的身法'}。身法越高你越难打中它`];
 /* 命中条：你手上的招式按法术、武技分开，克制它的单列一条；悬停看由什么组成 */
 const hitRow=(n,a,e,p,k,ic='hit')=>`<div class="hitr" data-tipk="st:${k}" role="group" aria-label="${n.replace(/<[^>]*>/g,'')}：准头 ${hN(a)} 对身法 ${hN(e)}，${pct(p)}"><span>${n}</span><span class="htn">${asi(ic)}<u>${hN(a)}</u>对${asi('eva')}<u>${hN(e)}</u></span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
 function hitRows(m){if(!m||!MONM[m.id])return '';const R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};{const b=curBs();put(b.ty==='fa',b.el)}
