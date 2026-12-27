@@ -42,8 +42,7 @@ await p.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInterv
     S.gear.forEach(q=>{if(q.jx)jxMove(q.u,null)});worst=Math.max(worst,S.gold-g0,S.bank.lingjing-l0)}}
   o.来回一百次只少不多=[worst,0];
   /* 祭了再升阶再取回，也只少不多 */let w2=0;for(let t=1;t<=5;t++)for(let l=1;l<=10;l++)for(const lj of [55,1e4]){RS();S.gold=1e9;S.bank.lingjing=lj;S.bank.cuifeng=l%2?20:0;g=G(W(t));const g0=S.gold;while((g.jx||0)<l)jxGear(g.u);G(W(t+1));tierUp(g.u,1);if(gT(g)!==t+1)w2=1e9;jxMove(g.u,null);w2=Math.max(w2,S.gold-g0,S.bank.lingjing-lj)}
-  o.祭过再升阶再取回只少不多=[w2,0];
-  /* 旧存档：二阶以下按全价祭过的退差，跑两遍也只退一次 */const O={gear:[{b:W(2),jx:10},{b:W(1),jx:3,t:3},{b:W(3),jx:5}],bank:{}},mig=MIGS.find(m=>m[0]==='0.188.0')[1];let nt='';mig(O,x=>nt=x);mig(O,x=>nt=x);o.旧存档退差=[O.bank.lingjing+'|'+/×29/.test(nt),(55-jxLjs(2,0,10))+'|true'];return o});
+  o.祭过再升阶再取回只少不多=[w2,0];return o});
  for(const k in r)ck('祭炼 '+k,r[k][0]===r[k][1],r[k])}
 /* 五、界面真点一遍 */
 {await p.evaluate(()=>{RS(2);window.A=G(W(3),{q:1,jx:4});window.D=G(W(3));window.N=G(W(4));S.eq.weapon=A.u;S.view='gear';force=dirty=true;render(true)});
@@ -51,4 +50,10 @@ await p.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInterv
  await p.evaluate(()=>{force=dirty=true;render(true)});await p.click('[data-jxm]');await p.click('[data-jxgo$=":'+await p.evaluate(()=>N.u)+'"]');ck('点转祭炼、选新件',await p.evaluate(()=>!A.jx&&N.jx>0&&$('#modal').hidden),await p.evaluate(()=>[A.jx,N.jx]));
  const t=await p.evaluate(()=>{force=dirty=true;render(true);return ['gup:'+A.u,'tup:'+A.u,'jx:'+A.u,'jxm:'+N.u,'ql:'+ACT.forge.find(x=>x.gear===W(3)).id,'ql:'].map(k=>tipOf(k))});ck('悬停都写得出来',t.every(x=>x.length>40&&!/undefined|NaN/.test(x)),t);
  const n=await p.evaluate(()=>[...document.querySelectorAll('.gacts')].map(x=>x.children.length));ck('每件七格',n.every(x=>x===7),n)}
+/* 六、旧存档从浏览器里真读一遍：读得出来，法宝原样，只退二阶以下多付的灵晶，再读不重复退 */
+{const pick=()=>p.evaluate(()=>({fail:typeof LOADFAIL!=='undefined'&&LOADFAIL?String(LOADFAIL.why||1):'',lj:S.bank.lingjing||0,g:JSON.stringify([S.gear,S.lost&&S.lost.g,S.cc&&S.cc.tj&&S.cc.tj.g])}));
+ const w=await p.evaluate(()=>{NOSAVE=true;RS(2);G(W(2),{q:2,jx:10,mk:'火',mks:['火']});G(W(1),{q:1,jx:3,t:3});G(W(1),{jx:4,t:2});G(W(3),{q:3,jx:5});S.eq.weapon=S.gear[0].u;S.lost={g:{u:S.uid++,b:BLKID('ring',2),q:1,jx:6,af:[]},sl:'ring',m:'gujiang',n:'白骨魔将',t:S.time};S.cc={tj:{n:1,seal:[1],cd:0,mode:'lun',hate:0,shut:0,g:{u:S.uid++,b:W(2),q:3,jx:2,af:[]}}};S.bank.lingjing=100;
+  const o=JSON.parse(JSON.stringify(S));o.sv='0.187.0';o.meta.lastVer='0.187.0';delete o.v188;o.last=Date.now();localStorage.setItem(KEY,JSON.stringify(o));return JSON.stringify([o.gear,o.lost.g,o.cc.tj.g])});
+ await p.reload();await p.waitForTimeout(800);const a=await pick();ck('旧存档读得出来',!a.fail,a.fail);ck('旧存档法宝原样',a.g===w,[a.g,w]);ck('旧存档退差 29+5+11+1',a.lj===146,a.lj);
+ await p.evaluate(()=>{NOSAVE=false;writeSave(S)});await p.reload();await p.waitForTimeout(800);const c=await pick();ck('再读不重复退',!c.fail&&c.lj===146,c)}
 ck('没有页面报错',!er.length,er);console.log(bad?bad+' 项不过':'全部通过');await b.close();process.exit(bad?1:0)})();

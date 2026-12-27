@@ -293,8 +293,9 @@ const MIGS=[
  const n=f(S);(S.presets||[]).forEach(P=>P&&f(P));if(n>1)note(`出招顺序里的 ${n} 招基础战法只留下「${BSM[S.bs]?BSM[S.bs].n:'普通攻击'}」。`)}],
 /* 修行丹去掉妖兽掉落，单颗经验跟着降：手里的按新旧经验折成更多颗，总经验不变 */
 ['0.184.2',(S,note)=>{let n=0;for(const i in PILLFOLD)if((S.bank||{})[i]>0){S.bank[i]=Math.ceil(S.bank[i]*PILLFOLD[i]);n++}if(n)note(`${n} 种修行丹按新经验折成更多颗，总经验不变。`)}],
-/* 二阶及以下的祭炼灵晶减半：以前按全价祭的，把差的那一半退回来 */
-['0.188.0',(S,note)=>{if(S.v188)return;S.v188=1;let n=0;for(const g of S.gear||[]){const b=GEAR[g.b],l=g.jx||0;if(b&&l&&(g.t||b.tier)<=2)n+=l*(l+1)/2-jxLjs(1,0,l)}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}]
+/* 二阶及以下的祭炼灵晶减半：以前按全价祭的，把差的那一半退回来，正被妖兽夺去的、随传承封存的也算。
+   读档时 core.js 后半段还没定义，这里不能用 jxLjs，l 层要退的颗数直接写死 */
+['0.188.0',(S,note)=>{if(S.v188)return;S.v188=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
