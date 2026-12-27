@@ -7,7 +7,7 @@ let RCH=null;
 const rSeg=l=>{const i=LVCAP.findIndex(c=>l<=c);return i<0?LVCAP.length-1:i};
 /* 系统节点自己哪个境界才有：培养各步按 js/grow.js 的门槛，宗门、洞府一类按开放境界 */
 const RGW={puri0:1,puri1:2,puri2:3,cui0:1,cui1:2,cui2:3,jpc:1,suic:2,yinling:1,yijin:2,tongmai:1,mut:2,tz:2,hd:4,dt:4};
-function rSysV(id){const s=id.slice(2);if(s.startsWith('gw:'))return RGW[s.slice(3)]||0;if(s.startsWith('x:cc:'))return CCS[s.slice(5)].t;if(s.startsWith('zb:'))return 4;if(s==='x:zzb'||s==='town'||s.startsWith('x:zz:')||s==='x:src:pu_tiangang')return 2;if(s==='kl')return 1;if(s==='tame')return 1;return GATE[MAI.n[id].sys]||0}
+function rSysV(id){const s=id.slice(2);if(s.startsWith('gw:'))return RGW[s.slice(3)]||0;if(s.startsWith('x:cc:'))return CCS[s.slice(5)].t;if(s.startsWith('zb:'))return 4;if(s==='x:zzb'||s==='town'||s.startsWith('x:zz:')||s==='x:src:pu_tiangang')return 2;if(s==='kl'||s==='jx')return 1;if(s==='tame')return 1;return GATE[MAI.n[id].sys]||0}
 /* 动作自己的门槛：等级段、技艺开放、写明的境界；神识感应的等级也算 */
 const rActBase=a=>Math.max(rSeg(a.lv),GATE[a.sk]||0,(SK[a.sk]||{}).req||0,a.req||0,a.shen?rSeg(a.shen):0,a.cc?(CCS[a.cc]||{t:0}).t:0);
 /* 零散所得：掘矿会带出朱砂、灵晶 */

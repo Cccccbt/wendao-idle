@@ -24,7 +24,7 @@ function loseHtml(D){const row=(i,v,t)=>`<li${tipA(t)}>${i}${v}</li>`;
 <div class="dfseal" aria-hidden="true">败</div>
 <div class="dfr" role="status"><div class="dfk"><span class="dfi">${sprite(D.m)}</span><div><b>${D.m.n}</b><span class="bar dfb"${tipA('对手还剩的气血')}><i style="width:${(D.mhp*100).toFixed(1)}%"></i></span></div><em>${Math.max(1,Math.round(D.mhp*100))}%</em></div>
 <ul>${row(asi('hp'),`-${fmt(D.hit)}${D.tag?`<small>${D.tag}</small>`:''}`,'致命的一下')}${row(msi('clock'),`${n2(D.t)} 秒`,'这一场撑了多久')}</ul>
-${D.g?`<div class="dfg"${tipA(`${gName(D.g)}被${D.m.n}夺走了。斩了它就能夺回，祭炼、铭刻都在`)}>${gIc(D.g,GEAR[D.g.b].slot)}<span style="color:${QC[D.g.q]}">${gNm(D.g)}</span>${LSICO('#ff7a6a')}</div>`:''}
+${D.g?`<div class="dfg"${tipA(`${gName(D.g)}被${D.m.n}夺走了。斩了它就能夺回，铭刻强化都在`)}>${gIc(D.g,GEAR[D.g.b].slot)}<span style="color:${QC[D.g.q]}">${gNm(D.g)}</span>${LSICO('#ff7a6a')}</div>`:''}
 ${D.wild?`<span class="bar dfheal"${tipA('疗伤，养好再战')}><i></i></span>`:''}</div>
 <button class="dfx" data-lose="x" aria-label="收起战报">${crossI}</button>`}
 function loseClear(){const e=document.getElementById('defv');if(e)e.remove();DEFT=null}
