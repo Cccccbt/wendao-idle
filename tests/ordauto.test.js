@@ -10,7 +10,7 @@ const R=await p.evaluate(()=>{const o={};
  const hand=S.spl.filter(i=>SPLM[i].k==='fa'&&!SPLM[i].aux&&mvOpen(SPLM[i])).sort((x,y)=>SPLM[y].dmg-SPLM[x].dmg).slice(0,faSlots());ordSet(hand);
  const a=JSON.stringify([S.spells,S.bs,S.hp,S.mp,S.st,S.shm,S.bsm,S.inv]),rr=Math.random,r=aoRun(1);o.keep=[JSON.stringify([S.spells,S.bs,S.hp,S.mp,S.st,S.shm,S.bsm,S.inv])===a,Math.random===rr];o.r=r;o.fit=aoFit(r.l);o.bsok=bsOk(BSM[r.b]);
  /* 换上去再打一遍，换一批随机数还是更好 */
- const m=()=>{let s=0;for(let i=0;i<16;i++)s+=dpFight(i*3571+99,60).d;return s/16};const m0=m();ordSet(r.l,r.b);o.gain=[m()/m0,r.d/r.cur];
+ const m=()=>{let s=0;for(let i=0;i<16;i++)s+=dpFight(i*3571+99,60).d;return s/16};const m0=m();ordSet(r.l,r.b,r.s);o.gain=[m()/m0,r.d/r.cur];
  const r2=aoRun(2);o.again=r2.d/r2.cur;
  /* 不看具体妖兽：换五行、换首领，每秒伤害一样 */
  {const l0=S.meta.lastFoe,k=dpKey(),n=Object.keys(MONM).length;o.pile=[0,3,5,-1].map(i=>{const id=i<0?MAPS[2].boss:MAPS[2].mons[i];S.meta.lastFoe=id;S.act={sk:'combat',id};return [dpFight(17,60).d,dpKey()===k]});o.pn=Object.keys(MONM).length===n;S.meta.lastFoe=l0;S.act={sk:'combat',id:l0}}
