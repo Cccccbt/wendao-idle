@@ -1,0 +1,15 @@
+/* 百艺场景动画（js/craft.js）：每个动作都画得出、有人、没有坏数字；进度小幅回退时火花不重复冒；减少动效、待命也正常。
+   用法：node tests/craft.test.js */
+const {chromium}=require('playwright'),path=require('path');
+(async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x).slice(0,1200))};
+const p=await b.newPage({viewport:{width:1280,height:900}}),er=[];p.on('pageerror',e=>er.push(e.message));await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(600);
+const r=await p.evaluate(()=>{NOSAVE=true;for(let i=0;i<9999;i++)clearInterval(i);window.requestAnimationFrame=()=>0;S.meta.hg={i:99,off:true,done:true};SGS().off=true;$('#modal').hidden=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[98];for(const k in ITEMS)S.bank[k]=9999;S.dong.b.tian=3;syncPlots();S.farm.forEach((x,i)=>{const k=Object.keys(CROPS)[i];x.seed=k;x.t=CROPS[k].t*[.1,1,.5,.8,0][i]});recalc();
+ const o=[],st=()=>document.querySelector('#stage>svg').innerHTML;let n=0,T=2e5;const see=(tag,act)=>{const h=st();if(/NaN|undefined|Infinity/.test(h))o.push([tag,h.match(/.{30}(NaN|undefined|Infinity).{10}/)?.[0]]);if(!/class="hd-side"/.test(h))o.push([tag,'没有人'])};
+ const go=(sk,id)=>{S.view=sk;S.act=id?{sk,id}:null;S.prog=0;stKey='';stageSync()},draw=q=>{const a=S.act&&ALLACT[S.act.id];T+=33;lastTickAt=T;S.prog=a?q*dur(a):0;frame(T)};
+ for(const rm of [0,1]){S.meta.rm=rm;for(const sk of ['wood','mine','alch','forge','fu','kui']){go(sk);draw(0);see(sk+' 待命');for(const a of ACT[sk]){go(sk,a.id);n++;for(const q of [0,.03,.2,.45,.6,.72,.8,.9,1]){draw(q);see(`${sk} ${a.id} ${q}`)}}}go('farm');for(let i=0;i<200;i+=20){T+=600;draw(0);see('灵田 '+i)}}S.meta.rm=0;
+ /* 计时回退一点点：每轮的火花、碎屑次数和不回退时一样 */
+ const cnt=(sk,id,j)=>{go(sk,id);ANIMS=[];let c=0;for(let k=0;k<240;k++){draw(Math.max(0,Math.min(1,k/240+(k%2?-j:j))));c+=ANIMS.filter(x=>!x.seen&&(x.seen=1)).length}return c};
+ for(const [sk,id] of [['wood','w2'],['mine','m1'],['forge','f1'],['forge','f2'],['alch','a4'],['fu','u2'],['kui','k3']]){const a=cnt(sk,id,0),b=cnt(sk,id,.004);if(a!==b||!a)o.push([sk,id,'火花次数',a,b])}
+ return{o,n}});
+ck(`${r.n} 次动作的场景都有人、没有坏数字，火花次数固定`,!r.o.length,r.o.slice(0,8));ck('无报错',!er.length,er);
+console.log(bad?'有失败':'全部通过');await b.close();process.exit(bad?1:0)})();
