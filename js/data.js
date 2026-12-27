@@ -2066,7 +2066,7 @@ const SHOP=[['mj_zhangxin',1,3000],['mj_jingang',1,2500],['mj_chuanyun',1,6000],
 const XPD=[0],XPT=[0],XPC=[0];{let p=0,q=0,c=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*2**(l/7));XPD[l]=Math.floor(p/4);
  const d=(XPD[l]-XPD[l-1])/(1+Math.max(0,20-l)*.15);q+=d;c+=d*CULTK[Math.ceil(l/20)-1];XPT[l]=Math.round(q);XPC[l]=Math.round(c)}}
 const xpT=k=>k==='cult'?XPC:XPT;
-const lvl=(xp,T=XPT)=>{let l=1;while(l<99&&xp>=T[l])l++;return l};
+const lvl=(xp,T=XPT)=>{let l=1,h=99;/* 二分找级数：离线结算一秒要查几万次 */while(l<h){const m=(l+h+1)>>1;if(xp>=T[m-1])l=m;else h=m-1}return l};
 
 /* ---- 系统按境界解锁（数字 = 需要的境界序号：1 筑基、2 金丹、3 元婴、4 化神） ---- */
 const GATE={shen:0,farm:1,fu:0,yushou:1,sect:1,dong:1,zhen:2,dg:2,dao:2,kui:3};
