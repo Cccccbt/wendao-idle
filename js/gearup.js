@@ -38,7 +38,7 @@ TIPS.tup=u=>{const g=gearOf(+u),k=g&&tuInfo(g);if(!k)return '';const TN=['','一
  return tpH(`${tuI} 升到${TN[k.t1]}阶`,`品质、铭刻${S.bt>0||l?'、祭炼':''}都带过去`)+tpR(`${gArtIc(k.id)} ${k.d?gName(k.d):GEAR[k.id].n}`,k.d?'吃掉':'没有闲置的',k.d?'':'bad')
  +(k.st?`<div class="tts">${qIc(g.q)} 补品质</div>`+guN(k.st.k,k.st.n):g.q&&k.d?`<div class="tts">${qIc(k.d.q)} 白板品质够，免补磨石</div>`:'')
  +(k.mk?`<div class="tts">${icon('gear','#f2d36b')} 补铭刻</div>`+guN(k.mk.k,k.mk.n)+(k.mk.gold?tpR(`${icon('coin')} 灵石`,fmt(k.mk.gold),S.gold+k.back.gold>=k.mk.gold?'':'bad'):''):'')
- +(l?`<div class="tts">${icon('ding','#f2b632')} 补祭炼</div>`+tpR(`${icon('coin')} 灵石`,fmt(k.pay))+(k.keep<l?tpP(`灵石不够补全，祭炼保留到第 ${k.keep} 层，掉的几层退灵晶 ×${k.bl}`,'bad'):''):'')
+ +(l?`<div class="tts">${icon('ding','#f2b632')} 补祭炼</div>`+tpR(`${icon('coin')} 灵石`,fmt(k.pay))+(k.lj>0?tpR(`${icon(ITEMS.lingjing.ic,ITEMS.lingjing.c)} 灵晶`,k.lj):'')+(k.keep<l?tpP(`灵石或灵晶不够补全，祭炼保留到第 ${k.keep} 层${k.lj<0?`，多出的灵晶退 ×${-k.lj}`:''}`,'bad'):''):'')
  +(k.d&&g.q&&k.d.q<g.q?tpP(`拿${QN[g.q]}以上的白板来升，不用补磨石`,'hint'):'')};
 
 /* ---------- 祭炼 ---------- */

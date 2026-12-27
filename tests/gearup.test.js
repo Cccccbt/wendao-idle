@@ -25,7 +25,9 @@ await p.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInterv
   RS();g=G(W(3),{q:2});G(W(4),{q:0});G(W(4),{q:2});G(W(4),{q:3});s=snap();tierUp(g.u,1);o.free=[dif(s)+g.q+S.gear.length,'{}23'];
   RS();g=G(W(5));mkDo(g.u,'火');mkDo(g.u,'');G(W(6));s=snap();const Z=mkCostT('weapon',6),A=mkCostT('weapon',5);tierUp(g.u,1);o.mk=[dif(s),JSON.stringify({[Z.k]:8,gold:Z.gold-A.gold||undefined})];
   RS();g=G(W(3),{q:3});G(W(4));S.bank.xingshamoshi=9;tierUp(g.u,1);o.lack=[gT(g)+tuInfo(g).lack.join(),'3st'];
-  RS();g=G(W(4),{jx:10});G(W(5));S.gold=1000;const k=tuInfo(g);const lj=S.bank.lingjing;tierUp(g.u);const asked=!$('#modal').hidden;tierUp(g.u,1);o.drop=[asked+'|'+(g.jx<10)+'|'+(S.bank.lingjing-lj===jxLjs(g.jx,10))+'|'+(S.gold>=0),'true|true|true|true'];
+  RS();g=G(W(4),{jx:10});G(W(5));S.gold=1000;const k=tuInfo(g);const lj=S.bank.lingjing;tierUp(g.u);const asked=!$('#modal').hidden;tierUp(g.u,1);o.drop=[asked+'|'+(g.jx<10)+'|'+(S.bank.lingjing-lj===jxLjs(4,0,10)-jxLjs(5,0,g.jx))+'|'+(S.gold>=0),'true|true|true|true'];
+  RS();g=G(W(2),{jx:10});G(W(3));S.gold=1e8;s=S.bank.lingjing;tierUp(g.u,1);o.二升三补灵晶=[g.jx+'|'+(s-S.bank.lingjing),'10|'+(55-jxLjs(2,0,10))];
+  RS();g=G(W(2),{jx:10});G(W(3));S.gold=1e8;S.bank.lingjing=0;tierUp(g.u,1);o.灵晶不够掉层=[(g.jx<10&&g.jx>0)+'|'+(S.bank.lingjing===jxLjs(2,0,10)-jxLjs(3,0,g.jx))+'|'+(S.bank.lingjing>=0),'true|true|true'];
   RS();g=G(W(3));G(W(4),{jx:4});const g0=S.gold,l0=S.bank.lingjing;tierUp(g.u);const a2=!$('#modal').hidden;tierUp(g.u,1);o.eatjx=[a2+'|'+(S.gold-g0)+'|'+(S.bank.lingjing-l0),'true|'+Math.floor(jxCum(4,4)*.8)+'|10'];
   RS();g=G(W(3));G(W(3),{t:4});o.up=[tuInfo(g).lack.join(),'d'];return o});
  for(const k in r)ck('升阶 '+k,r[k][0]===r[k][1],r[k])}
@@ -38,7 +40,10 @@ await p.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInterv
   const R=(()=>{let a=7;return()=>(a=(a*16807)%2147483647)/2147483647})();let worst=0;for(let n=0;n<100;n++){RS();S.gold=1e8;S.bank.lingjing=1e4;S.bank.cuifeng=n%2?1e4:0;const t=1+Math.floor(R()*6),u=1+Math.floor(R()*6),sl=['weapon','ring','armor'][n%3];g=G(W(t,sl));const g0=S.gold,l0=S.bank.lingjing;
    for(let c=0;c<6;c++){const l=1+Math.floor(R()*10);let x=S.gear[0]||G(W(t,sl));while((x.jx||0)<l)jxGear(x.u);const y=G(W(u,sl),{});jxMove(x.u,y.u);const w=c%4,z=y.jx?y:x;if(w===0)jxMove(z.u,null);else if(w===1)gearOut([z]);else if(w===2){const v=G(z.b);gearUp(v.u,1)}else{jxMove(z.u,x===z?y.u:x.u)}
     S.gear.forEach(q=>{if(q.jx)jxMove(q.u,null)});worst=Math.max(worst,S.gold-g0,S.bank.lingjing-l0)}}
-  o.来回一百次只少不多=[worst,0];return o});
+  o.来回一百次只少不多=[worst,0];
+  /* 祭了再升阶再取回，也只少不多 */let w2=0;for(let t=1;t<=5;t++)for(let l=1;l<=10;l++)for(const lj of [55,1e4]){RS();S.gold=1e9;S.bank.lingjing=lj;S.bank.cuifeng=l%2?20:0;g=G(W(t));const g0=S.gold;while((g.jx||0)<l)jxGear(g.u);G(W(t+1));tierUp(g.u,1);if(gT(g)!==t+1)w2=1e9;jxMove(g.u,null);w2=Math.max(w2,S.gold-g0,S.bank.lingjing-lj)}
+  o.祭过再升阶再取回只少不多=[w2,0];
+  /* 旧存档：二阶以下按全价祭过的退差，跑两遍也只退一次 */const O={gear:[{b:W(2),jx:10},{b:W(1),jx:3,t:3},{b:W(3),jx:5}],bank:{}},mig=MIGS.find(m=>m[0]==='0.188.0')[1];let nt='';mig(O,x=>nt=x);mig(O,x=>nt=x);o.旧存档退差=[O.bank.lingjing+'|'+/×29/.test(nt),(55-jxLjs(2,0,10))+'|true'];return o});
  for(const k in r)ck('祭炼 '+k,r[k][0]===r[k][1],r[k])}
 /* 五、界面真点一遍 */
 {await p.evaluate(()=>{RS(2);window.A=G(W(3),{q:1,jx:4});window.D=G(W(3));window.N=G(W(4));S.eq.weapon=A.u;S.view='gear';force=dirty=true;render(true)});
