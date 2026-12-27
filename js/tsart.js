@@ -78,7 +78,9 @@ liefeng:['#6aa088','#f0fff6'],liuhen:['#7a80c4','#fff'],xuduan:['#a8708c','#ffe0
 youshen:['#5aa898','#e8fff8'],xianshou:['#c08038','#fff4d0'],lianhuan:['#c06a4a','#ffe8d0'],luanpi:['#6a84c8','#fff'],chansi:['#c0b48c','#c06a8a'],wuding:['#4aa0b4','#f0fcff'],
 kaishan:['#8a6a4a','#d8c0a0'],chenjin:['#5a5048','#ffd08a'],zhenyue:['#b08a58','#ffe0a0'],bengshan:['#a87048','#ffb060'],yinyang:['#5a5a64','#f4f4f0'],pojun:['#a83020','#f2c04a'],
 guanxi:['#c8b070','#7a6030','peak'],yiqi:['#8fd0e8','#3a6a8a','lotus'],xunxia:['#c0c8a0','#6a7848','peak'],buer:['#e8d088','#8a6a2a','horn'],bailie:['#d88868','#7a3020','spike'],taiyi:['#e0a83a','#8a4a1a','lotus'],wanxia:['#b8c0e0','#5a68a0','peak'],dayan:['#8a6ad0','#f2d36b','flat'],
-shouyi:['#9fd8e8'],shengsheng:['#7fcf7a'],bingdi:['#f0a0c8'],zhouliu:['#7fd0c8'],shouzhong:['#88c8f0'],hunyuan:['#a0b8c8']};
+shouyi:['#9fd8e8'],shengsheng:['#7fcf7a'],bingdi:['#f0a0c8'],zhouliu:['#7fd0c8'],shouzhong:['#88c8f0'],hunyuan:['#a0b8c8'],
+ninghua:['#6aa8f0','#bfe0ff'],nike:['#e2503a','#2a5a9a'],chunyang:['#ffc060','#ff5a1a'],shengke:['#7a4a2a','#f6e2c0'],guiyi:['#4a3a7a','#c8b8ff'],wuxinglun:['#e0a02a','#fff0b0'],
+liangyi:['#d8dde4'],sancai:['#d8b070'],qianchui:['#b8a898'],sixiang:['#88b8d8'],huihuan:['#a8e0b0'],wuhui:['#d05848'],qianchuang:['#b85868']};
 const band=(c,x=10.6)=>P(`M-${x} -9Q0 -6.6 ${x} -9L${x-.5} -4.4Q0 -2.2 -${x-.5} -4.4z`,c);
 const side={
 guanxi:P('M-7.4 -7V-17L2 -25 8 -17V-7z','#c8b070')+P('M4.4 -22.6L6.4 -20.4V-8H4.4z','#2a2418')+E(6,-14,2.4,2.8,'#fff6da')+C(6.8,-14,1.2,'#6a4a1a')+band('#7a6030')+L('M-9.4 -6.4Q0 -4.2 9.4 -6.4','#f0dca0',1),
