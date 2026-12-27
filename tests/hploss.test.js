@@ -30,7 +30,7 @@ await pg.evaluate(({SETS,T,HP1})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAV
  const st=()=>{S.time+=.1;Object.assign(S.shm,F.s);Object.assign(S.bsm,F.b);S.st.elKills={...E};combat(.1);FX.length=0};
  const grow=j=>{window.HPADD=0;if(!j.kit||!HPX[j.bt])return;recalc();window.HPADD=Math.max(0,(HPX[j.bt]-maxHp())/(1+(B.hpp||0)+aff('hpp')));recalc()};
  window.meas=j=>{const {bt}=j,r={};
-  /* 刷怪 */window.HPADD=0;setup(j,j.f);grow(j);S.time=T0;const zs=MAPS[bt].zs,l=[...zs[2].mons,...zs[3].mons];r.mob=l.map((id,z)=>{seed(z*131+bt*7+3);resetC();C.heal=0;C.fl=0;S.act={sk:'combat',id};S.hp=maxHp();S.mp=maxMp();S.food=FOOD[bt];S.bank={[FOOD[bt]]:99999};
+  /* 刷怪 */window.HPADD=0;setup(j,j.f);grow(j);S.time=T0;const zs=MAPS[bt].zs,l=[...zs[2].mons,...zs[3].mons];r.mob=(bt?l:[...l,...l,...l])/* 炼气铭满腿修贴着 0.3 的线，一串随机数量出来在 0.30～0.33 之间晃，量三串取平均 */.map((id,z)=>{seed(z*131+bt*7+3);resetC();C.heal=0;C.fl=0;S.act={sk:'combat',id};S.hp=maxHp();S.mp=maxMp();S.food=FOOD[bt];S.bank={[FOOD[bt]]:99999};
    let k0=S.st.kills,kills=0,gross=0,down=0,held=0,tt=0;
    for(let t=0;t<T;t+=.1){const hb=S.hp;st();if(S.hp<hb)gross+=hb-S.hp;if(C.mon){tt++;if(C.down>0||C.frozen>0||C.stun>0)held++}
     if(C.heal>0||!S.act){down++;C.heal=0;C.fl=0;S.quit=null;resetC();S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id};k0=S.st.kills;continue}
