@@ -284,7 +284,7 @@ function litNote(key,arg){const L0=S.meta.lit=S.meta.lit||{};if(L0[key]||(typeof
 function litKe(m,txt){if(!S.meta.lit||S.meta.lit.ke||!C.mon||C.mon.id!==m.id||!S.act||S.act.sk!=='combat')return;ft(txt,'#ffd76a');litNote('ke',m.id)}
 const LITSEL={ke:a=>`[data-fight="${a}"]`,def:()=>'#now,#sbht',burn:a=>`[data-aid="${a}"] .rate`};
 function litApply(){
- const nw=$('#now');if(nw){if(!S.act&&S.ko&&MONM[S.ko.m])nw.dataset.tip=koTip(S.ko);else if(C&&C.heal>0)nw.dataset.tip='养伤中，气血回满再接着打';else delete nw.dataset.tip}
+ const nw=$('#now');if(nw){if(!S.act&&S.ko&&MONM[S.ko.m])nw.dataset.tip=koTip(S.ko);else if(C&&C.heal>0)nw.dataset.tip=S.quit&&S.ko?koTip(S.ko):'养伤中，气血回满再接着打';else delete nw.dataset.tip}
  const t=performance.now();for(let i=LITFX.length-1;i>=0;i--){const f=LITFX[i];if(f.until<t){LITFX.splice(i,1);continue}const sel=LITSEL[f.key];if(sel)document.querySelectorAll(sel(f.arg)).forEach(e=>e.classList.add('litf'))}
  if(LITFX.length&&!litApply.t)litApply.t=setTimeout(()=>{litApply.t=0;document.querySelectorAll('.litf').forEach(e=>e.classList.remove('litf'));LITFX.length=0},5200)}
 
@@ -323,7 +323,7 @@ const rlGear=()=>[
 S.bt>2&&[tsi('fw'),'法武齐鸣','九件各铭一路，九路齐全，而且都排进了顺序，全部伤害再加'],
 [tsi('all'),'特殊装备','珍藏里带流派小签的，每件一条固定效果；出招顺序对上那个流派，小签亮了才起效']];
 const rlLose=()=>[
-[icon('cross','#ff8a7a'),'战败','野外斩妖输一次就停手；队列里排着别的会接着做。换好装备、招式或丹药再来'],
+[icon('cross','#ff8a7a'),'战败','野外斩妖输一次就停手，疗伤 20 秒回满；队列里排着别的会接着做。换好装备、招式或丹药再来'],
 [LSICO('#e0584a'),'夺宝','对手会夺走身上随机一个部位的法宝，空部位没事，同时最多丢一件。斩了它就夺回，铭刻强化都在']];
 const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
 [icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],

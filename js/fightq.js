@@ -36,7 +36,7 @@ const fqFresh=q=>{delete q.x;delete q.r;delete q.rd};
 function fqRun(){const Q=S.fq;Q.bo=null;if(selfMarch()){Q.on=0;log('宗主亲征中，战斗队列先停着','warn');return}
  for(;;){const i=Q.l.findIndex(q=>!q.x&&!q.r);if(i<0)return fqEnd();const q=Q.l.splice(i,1)[0];
   if(fqMet(q)){log(`战斗队列：${MONM[q.id].n}已${fqTxt(q)}`,'good');fqDone(q);continue}
-  Q.l.unshift(q);const w=fightWhy(q.id);if(!w&&fqBoss(q)){Q.on=1;return}if(w||!fightStart(q.id)){q.x=w||'现在打不了';continue}
+  Q.l.unshift(q);const w=koSkip(q.id)?'打输了':fightWhy(q.id);if(!w&&fqBoss(q)){Q.on=1;return}if(w||!fightStart(q.id)){q.x=w||'现在打不了';continue}
   if(!MONM[q.id].boss)S.bossLoop=null;/* 指名斩哪只就只斩那只，中途不被带去打首领 */
   Q.on=1;log(`战斗队列：开始斩${MONM[q.id].n}（${fqTxt(q)}）`,'');force=true;return}}
 /* 斩完：挂机队列里有等着的就去做，否则照「斩完后」 */
@@ -69,7 +69,7 @@ function fqTick(){const Q=S.fq,d=C.fqd,k=C.cycK;C.fqd=0;if(!Q.on){Q.bo=null;Q.lk
  const q=Q.l[0];if(!q||q.x){Q.on=0;Q.bo=null;return false}
  if(Q.bo){const b=MONM[Q.bo],i=b?mapOfMon(Q.bo):-1;if(i<0){fqRun();return true}if(S.act&&S.act.sk==='combat'){if(S.act.id===Q.bo)return true;if(mapOfMon(S.act.id)===i){fqRun();return true}}
   if(!S.act&&d===1){(Q.bx=Q.bx||{})[i]=1;log(`战斗队列：打不过${b.n}，这一轮先不去了，接着斩${MONM[q.id].n}`,'warn');fqRun();return true}}
- if(!S.act){if(d===2){fqRun();return true}if(d===1){fqSkip('打不过或撤离了');return true}Q.on=0;Q.bo=null;return false}
+ if(!S.act){if(d===2){fqRun();return true}if(d===1){const k=C.koNow;C.koNow=null;if(k)Q.l.forEach(x=>{if(x!==q&&x.id===k)x.x='打输了'});fqSkip(k?'打输了':'打不过或撤离了');return true}Q.on=0;Q.bo=null;return false}
  const f=S.fbk;if(f&&f.w==='丹'&&f.f===q.id&&f.to===S.act.id){S.fbk=null;fqSkip('疗伤丹用尽');return true}
  if(!fqAlive(q)){Q.on=0;Q.bo=null;return false}
  if(MONM[q.id].boss&&S.act.id!==q.id&&S.bossLoop==null)S.bossLoop=mapOfMon(q.id);

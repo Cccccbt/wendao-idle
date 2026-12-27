@@ -1129,7 +1129,7 @@ const tl=$('#tbl');if(tl){const h=`${ic}<b>${nm}</b>${ex}`;if(tl.dataset.h!==h){
 setH($('#rq'),queuePanel()||`<div class="rqe">${icon('slip','#7fd0b8')}<span>队列为空</span>${qHelpBtn()}</div>`);
 /* 右栏 · 同时在做 */
 {const rows=[],a=S.act&&ALLACT[S.act.id];
-if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中`:`斩妖 · ${MONM[S.act.id].n}${fbkChip()}`,'本体']);
+if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中${S.quit?koChip():''}`:`斩妖 · ${MONM[S.act.id].n}${fbkChip()}`,'本体']);
 else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else rows.push([icon('wheel','#7fd0b8'),'静候中'+koChip(),'本体']);
 /* 同一种帮手排在一起：分身、化身、劳作傀、工匠傀、战傀、弟子 */
 const KO={yy:0,avatar:1,labor:2,dan:3,qi:3.5,craft:3.8,war:4,hufa:4.5,dz:5};let lastK=null;[...S.pups].sort((a,b)=>(KO[a.kind]??9)-(KO[b.kind]??9)||(b.tier||0)-(a.tier||0)||a.u-b.u).forEach(p=>{const r=pupDoing(p);if(r){r[5]=p;r[6]=p.kind!==lastK;lastK=p.kind;rows.push(r)}});

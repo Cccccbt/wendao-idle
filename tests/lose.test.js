@@ -6,7 +6,7 @@ p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&
 const T=async(n,f)=>ck(n,await p.evaluate(f));
 await p.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=1;for(const k in SK)S.xp[k]=XPT[25];S.food=null;S.beasts=[];
  window.M=MAPS[1].mons[0];window.SLW=null;{const LG=loseGear;loseGear=m=>{if(!SLW)return LG(m);const R=Math.random;Math.random=()=>(SLOTS.indexOf(SLW)+.5)/SLOTS.length;const r=LG(m);Math.random=R;return r}}
- window.RST=(all=1)=>{S.lost=null;S.gear=[];S.eq={};SLOTS.forEach((sl,i)=>{S.eq[sl]=null;if(all){const id=Object.keys(GEAR).find(k=>GEAR[k].slot===sl&&GEAR[k].tier===2&&!GEAR[k].rw);const g={u:9000+i,b:id,q:1,af:[],jx:3,mk:'火',mks:['火']};S.gear.push(g);S.eq[sl]=g.u}});S.dgRun=null;S.fbk=null;S.act={sk:'combat',id:M};resetC();recalc()};
+ window.RST=(all=1)=>{S.lost=null;S.gear=[];S.eq={};SLOTS.forEach((sl,i)=>{S.eq[sl]=null;if(all){const id=Object.keys(GEAR).find(k=>GEAR[k].slot===sl&&GEAR[k].tier===2&&!GEAR[k].rw);const g={u:9000+i,b:id,q:1,af:[],jx:3,mk:'火',mks:['火']};S.gear.push(g);S.eq[sl]=g.u}});S.dgRun=null;S.fbk=null;S.quit=null;C.heal=0;S.act={sk:'combat',id:M};resetC();recalc()};
  window.DIE=m=>{m=m||MONM[M];C.mon=m;C.mhp=m.hp*.4;C.bm={};S.hp=1;C.sh=C.fsh=0;S.fuD=null;const R=Math.random;Math.random=()=>.001;monHit(m,50);Math.random=R};
  window.SL=sl=>{SLW=sl}});
 await T('输了丢掉抽中部位的法宝，祭炼铭刻都带着',()=>{RST();SL('weapon');const u=S.eq.weapon;DIE();return S.lost&&S.lost.g.u===u&&S.lost.g.jx===3&&S.lost.g.mk==='火'&&S.lost.m===M&&S.eq.weapon===null&&!S.gear.some(g=>g.u===u)&&S.gear.length===8||S.lost});
