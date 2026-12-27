@@ -237,13 +237,13 @@ return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span c
 const SIGN={火:['灼烧','#ff7a4a'],水:['冰封','#8fd3ff'],木:['中毒','#7fd46a'],土:['护盾','#d9b07a'],金:['连击','#f2d36b'],拳:['崩解','#e8b06a'],掌:['破甲','#e89a7a'],腿:['倒地','#e8c56a'],剑:['剑意斩','#cfe8ff']};
 function sigText(p){const W=new Proxy({},{get:(_,k)=>SGK[k]?wk(k):WUK[k]}),P=pct,M=stCap(p);return ({
 火:`叠灼烧（每场第一次多叠 ${W.burn0} 层），每秒烧血，满 ${M} 层自爆；引爆招每层再 +${P(W.det)}`,
-水:`叠寒气，每层让妖兽出手慢 ${P(W.chill)}，满 ${M} 层（每场第一次 ${W.chill0} 层）冰封 ${n2(W.frz)} 秒；水法打中冰封的妖兽碎冰 ×${W.sui.toFixed(2)}`,
+水:`叠寒气，每层让妖兽出手慢 ${P(W.chill)}，满 ${M} 层（每场第一次 ${W.chill0} 层）冰封 ${n2(W.frz)} 秒，之后 ${W.frzImm} 秒抗性；水法打中冰封的妖兽碎冰 ×${W.sui.toFixed(2)}`,
 木:`叠中毒，毒不消退，最多 ${M} 层；每层毒让木法伤害 +${P(W.dushi)}`,
 土:`命中凝护盾（每次气血上限 ${P(W.shK)}，最多 ${P(W.shMax)}）；护盾挡下攻击时反震 ${P(W.tuRf)} 土法伤害`,
 金:`有几率连打追击（每下 ${P(W.comboR)} 伤害，最多再打${jinMax()>2?'三':'两'}下）；开战 ${W.comboRamp} 秒内几率逐渐打满`,
 拳:`叠震伤，每层武技伤害 +${P(W.zhen)}；满 ${M} 层（每场第一次 ${W.beng0} 层）崩解，补一击 ${P(W.beng)}`,
 掌:`叠破甲（第一掌多叠 ${W.pojia0} 层），每层受武技伤害 +${P(W.pojia)}（最多 ${M} 层）；掌法无视 ${P(W.zhangPc)} 护甲与护体`,
-腿:`叠失衡，每层让妖兽出手慢 ${P(W.shiheng)}；满 ${M} 层踢倒 ${W.down} 秒，之后 ${W.downImm} 秒抗性`,
+腿:`叠失衡，每层让妖兽出手慢 ${P(W.shiheng)}；满 ${M} 层踢倒 ${n2(W.down)} 秒，之后 ${W.downImm} 秒抗性`,
 剑:`攒满剑意斩出剑意斩；每层剑痕让剑意斩 +${P(W.jianhen)}`}[p]||'')}
 const sigPath=x=>!x?'':x.k==='fa'?(x.tong?'':x.el):(x.k==='wu'?(x.tong?'':x.men||''):(x.ty==='fa'?x.el:menOf(x)));
 const sigIc=p=>SIGN[p]?`<svg viewBox="0 0 12 12" class="sigi"><path d="M6 .8l1.6 3.4 3.6.4-2.7 2.5.8 3.6L6 8.9 2.7 10.7l.8-3.6L.8 4.6l3.6-.4z" fill="${SIGN[p][1]}"/></svg>`:'';

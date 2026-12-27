@@ -636,7 +636,7 @@ jiao:{n:'翻浪',ic:['breath','#5ac0d8'],t:.8},
 huoling:{n:'炉心',ic:['blood','#ff7a3a'],x:.07,max:5},
 shixie:{n:'石肤',ic:['ring','#b8a47a'],p:.45,cut:.5},
 leiying:{n:'雷击',ic:['bolt','#ffe07a'],kw:{thunder:.4}},
-bingpo:{n:'冰封',ic:['shard','#bfe6ff'],p:.5,n1:1,fz:.5},
+bingpo:{n:'冰封',ic:['shard','#bfe6ff'],p:1,n1:1,fz:1},
 yinhun:{n:'震魂',ic:['soul','#c890ff'],kw:{stun:.8}},
 haishou:{n:'玄甲',ic:['circle','#5aa0b0'],every:4,sh:.08,cap:.2},
 tianmo:{n:'噬元',ic:['palm','#e2483a'],kw:{steal:.1},x:.04,max:.28},
@@ -928,7 +928,7 @@ if(M.cn&&(!M.p3||b.ph>=3)){if(b.cast){b.cast.t+=dt;if(b.cast.t>=M.cast){b.cast=n
 if(b.t>=(b.nc?M.every:M.first)&&C.frozen<=0&&C.stun<=0){b.nc++;b.cast={t:0,d:0};ft('蓄力：'+M.cn,'#ff8a8a');return true}}
 return false}
 const bsLv=id=>{const x=(S.bsm||{})[id]||0;let l=0;while(l<9&&x>=BSXP[l+1])l++;return l};
-/* 妖兽出手条推进速度：寒气减速、首领狂暴加速（界面插值也用它） */const monRate=m=>Math.max(.25,1-wk('chill')*(C.chill||0))*Math.max(.25,1-wk('shiheng')*wsOf('腿'))*(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage?1.3:1)*(C.thaw>0?.6:1);/* 水五件：解冻后出手慢一会儿 */
+/* 妖兽出手条推进速度：寒气减速、首领狂暴加速（界面插值也用它） */const monRate=m=>Math.max(.25,1-wk('chill')*(C.chill||0))*Math.max(.25,1-wk('shiheng')*wsOf('腿'))*(BOSSM[m.id]&&BOSSM[m.id].enrage&&C.mhp/m.hp<=BOSSM[m.id].enrage?1.3:1)*(C.thaw>0?1-WUK.thaw:1);/* 水五件：解冻后出手慢一会儿 */
 /* 妖兽被控住（倒地、冰封、震魂）：出手条与蓄力条都停在原处；界面补帧用 monStep，和 combat 里的结算同一套 */
 const monHeld=()=>C.down>0||C.frozen>0||C.stun>0;
 const monStep=m=>monHeld()||(C.bm&&C.bm.cast)?0:monRate(m);
@@ -1107,7 +1107,7 @@ if(C.mhp<=0){win(m);return}
 // 妖兽出手
 if(S.hp>0&&S.hp<hpLine())eat();/* 反震、自损、灼身掉到线下也先补 */
 if(C.downImm>0)C.downImm-=dt;if(C.thaw>0)C.thaw-=dt;
-/* 控制结束后有一段抗性，不能连锁控死；首领抗性更久 */if(C.down>0||C.frozen>0)C.zy=Math.min(zyMax(),(C.zy||0)+dt*8/m.spd*tsZy());/* v0.113 妖兽被控时照常攒战意，控制不让武技变慢 */if(C.down>0){C.down-=dt}else if(C.frozen>0){C.frozen-=dt;if(C.frozen<=0){C.ccImm=m.boss?WUK.ccImmB:2;if(r5('水'))C.thaw=2}}else if(C.stun>0){C.stun-=dt;if(C.stun<=0)C.ccImm=m.boss?3:2}else{if(C.ccImm>0)C.ccImm-=dt;
+/* 控制结束后有一段抗性，不能连锁控死：冰封后 WUK.frzImm 秒，首领一样；震魂后 2 秒，首领 3 秒 */if(C.down>0||C.frozen>0)C.zy=Math.min(zyMax(),(C.zy||0)+dt*8/m.spd*tsZy());/* v0.113 妖兽被控时照常攒战意，控制不让武技变慢 */if(C.down>0){C.down-=dt}else if(C.frozen>0){C.frozen-=dt;if(C.frozen<=0){C.ccImm=WUK.frzImm;if(r5('水'))C.thaw=2}}else if(C.stun>0){C.stun-=dt;if(C.stun<=0)C.ccImm=m.boss?3:2}else{if(C.ccImm>0)C.ccImm-=dt;
 if(!bossTick(m,dt))C.mt+=dt*monRate(m);if(m.mech==='summon'){C.sumT+=dt;if(C.sumT>=8){C.sumT=0;monHit(m,.5,'召唤')}}
 if(C.mt>=m.spd){C.mt-=m.spd;monHit(m,1)}}
 }
