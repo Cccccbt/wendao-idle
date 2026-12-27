@@ -529,7 +529,7 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 /* v0.188 法宝强化：品质印、炼器页四档、按钮格七格、升品与转祭炼的选项 */
 .qic{width:15px;height:15px;flex:none;vertical-align:-3px}
 .qlc{display:inline-flex;align-items:center;gap:4px;font-size:12.5px}
-.qll{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.qll .vch{gap:4px}.qll small{display:inline-flex;align-items:center;gap:2px;color:var(--mut);margin-left:2px}.qll .bfi{width:13px;height:13px}
+.qll{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.qll .vch{gap:4px}.qll small{display:inline-flex;align-items:center;gap:2px;color:var(--mut);margin-left:2px}.qll{align-items:center}.qla{display:inline-flex;opacity:.7}.qla .qic{width:14px;height:14px}
 .gacts.n7>*{grid-column:span 2}.gacts.n7>:last-child{grid-column:1/-1}
 @container (min-width:760px){.gacts.n7{grid-template-columns:repeat(6,88px)}.gacts.n7>*{grid-column:auto}.gacts.n7>:last-child{grid-column:1/-1}}
 .gab[aria-disabled=true]{opacity:.45;cursor:default}.gab[aria-disabled=true]:hover{border-color:var(--line)}

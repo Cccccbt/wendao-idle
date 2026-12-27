@@ -6,18 +6,19 @@ p.on('pageerror',e=>er.push(e.message));await p.goto(process.env.URL||'file://'+
 await p.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;
  window.RS=(bt=4)=>{S=freshLife(freshMeta());resetC();S.root=['火'];S.gu=['拳'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=bt;for(const k in SK)S.xp[k]=XPT[LVCAP[bt]-1];S.spl.push(SPL.find(s=>!s.gone&&s.el==='火').id);S.gold=1e9;for(const k of ['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi','lingjing',...MKMAT.flat()])S.bank[k]=1e5;S.gear=[];S.eq={};recalc();$('#modal').hidden=true};
  window.G=(b,o)=>{const g={u:S.uid++,b,q:0,af:[],...o};S.gear.push(g);return g};window.W=(t,sl='weapon')=>BLKID(sl,t,'火')});
-/* 一、品质 */
-{const r=await p.evaluate(()=>{RS();const a=ACT.forge.find(x=>x.gear===W(3)),o={};for(const [l,q] of [[0,0],[4,0],[5,1],[9,1],[10,2],[19,2],[20,3],[60,3]]){S.mxp[a.id]=MXT[l];const s=new Set();for(let i=0;i<4000;i++){S.gear=[];s.add(newGear(a.gear).q)}o[l]=[[...s].join(),q]}
-  S.mxp[a.id]=0;const b0=B.quality;B.quality=1;o.bonus5=[qlOf(a.id)+'',1];B.quality=.99;o.bonus4=[qlOf(a.id)+'',0];B.quality=b0;
-  const z=ACT.forge.find(x=>x.gear&&GEAR[x.gear].zc),gin=ACT.forge.find(x=>x.gin);o.zc=[qlOf(z.id)+'',2];o.gin=[qlOf(gin.id)+'',3];
-  /* 真做：卡上写的和做出来的一样，连做到换档 */S.gear=[];const mis=[];for(let i=0;i<40;i++){for(const k in a.in)S.bank[k]=99;const q=qlOf(a.id),x=qlNext(a),n=S.gear.length;complete(a);S.gear.slice(n).forEach(g=>{if(g.q!==q)mis.push([i,q,g.q])});if(x&&i===0)window.__n=x}
-  o.real=[mis.length+'',0];const aa=[];S.mxp[a.id]=0;let n=0;const x0=qlNext(a);while(qlOf(a.id)<1){for(const k in a.in)S.bank[k]=99;complete(a);n++}o.next=[n+'',x0.n];return o}).catch(e=>({err:[e.message,'']}));
+/* 一、品质：炼出来一律凡品，熟练度和炼器品质加成都不影响；合铸极品，一世一件的上品 */
+{const r=await p.evaluate(()=>{RS();const a=ACT.forge.find(x=>x.gear===W(3)),z=ACT.forge.find(x=>x.gear&&GEAR[x.gear].zc),gin=ACT.forge.find(x=>x.gin),o={},b0=B.quality;
+  for(const l of [0,20,60])for(const Q of [0,5.2]){S.mxp[a.id]=MXT[l];B.quality=Q;const s=new Set();for(let i=0;i<2000;i++){S.gear=[];newGear(a.gear);s.add(S.gear[0].q)}for(let i=0;i<20;i++){S.gear=[];for(const k in a.in)S.bank[k]=99;complete(a);S.gear.forEach(g=>s.add(g.q))}o[l+'/'+Q]=[[...s].join(),'0']}B.quality=b0;
+  const mk=x=>{S.gear=[];(x.gin||[]).forEach(b=>G(b));for(const k in x.in||{})S.bank[k]=999;complete(x);const g=S.gear.find(g=>g.b===x.gear);return g?g.q:'没炼出'};o.珍藏上品=[mk(z),2];o.合铸极品=[mk(gin),3];
+  /* 自动卖出开着：第一件留着，再来的同件才卖 */S.gear=[];S.meta.gsell=1;newGear(W(3));newGear(W(3));newGear(W(4));o.自动卖留一件=[S.gear.map(g=>g.b).join(),[W(3),W(4)].join()];S.meta.gsell=null;return o});
  for(const k in r)ck('品质 '+k,String(r[k][0])===String(r[k][1]),r[k])}
 /* 二、升品 */
 {const r=await p.evaluate(()=>{RS();const o={};for(let t=1;t<=6;t++){const g=G(W(t)),k=upMat(t),n0=S.bank[k];for(let i=0;i<3;i++)gearUp(g.u);o['t'+t]=[n0-S.bank[k],6*t,g.q];S.gear=[]}
   const g=G(W(5)),k=upMat(5);let n0=S.bank[k];for(let i=0;i<3;i++){G(W(5));gearUp(g.u,1)}o.melt=[n0-S.bank[k],16,g.q];o.left=[S.gear.length,1,3];
   /* 有同件时不替玩家决定：什么都不动，弹出来问 */const h=G(W(5)),d=G(W(5),{jx:3,mk:'火',mks:['火']});n0=S.bank[k];gearUp(h.u);o.ask=[h.q+(S.bank[k]-n0)+(S.gear.length-3),0,$('#modal').hidden?0:3];
-  /* 先融没下过本钱的 */const e=G(W(5),{q:1});o.pick=[upDup(h)===g?0:upDup(h)===e?1:2,1,3];S.eq.weapon=e.u;o.pick2=[upDup(h)===d||upDup(h)===g?1:0,1,3];return o});
+  /* 先融没下过本钱的 */const e=G(W(5),{q:1});o.pick=[upDup(h)===g?0:upDup(h)===e?1:2,1,3];S.eq.weapon=e.u;o.pick2=[upDup(h)===d||upDup(h)===g?1:0,1,3];
+  /* 磨石效力：÷（1 + 合计 ×0.1），融同件再减半，最后只进一次，最少一颗；只要一颗时不提融 */const b0=B.quality,c=(t,q,Q)=>{B.quality=Q;S.gear=[];const x=G(W(t),{q});G(W(t));const y=upCost(x);return y.n+'/'+y.m+'/'+(y.d?1:0)};
+  o.效力=[[c(6,2,0),c(6,2,1),c(6,2,3),c(6,2,5.2),c(5,0,1),c(1,0,0),c(1,0,5.2)].join(),'18/9/1,17/9/1,14/7/1,12/6/1,5/3/1,1/1/0,1/1/0',3];B.quality=b0;return o});
  for(const k in r)ck('升品 '+k,r[k][0]===r[k][1]&&r[k][2]===3,r[k])}
 /* 三、升阶 */
 {const r=await p.evaluate(()=>{const o={},snap=()=>({...S.bank,gold:S.gold}),dif=(a)=>{const d={};for(const k in a)if(a[k]!==(k==='gold'?S.gold:S.bank[k]))d[k]=a[k]-(k==='gold'?S.gold:S.bank[k]);return JSON.stringify(d)};
@@ -41,14 +42,17 @@ await p.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInterv
    for(let c=0;c<6;c++){const l=1+Math.floor(R()*10);let x=S.gear[0]||G(W(t,sl));while((x.jx||0)<l)jxGear(x.u);const y=G(W(u,sl),{});jxMove(x.u,y.u);const w=c%4,z=y.jx?y:x;if(w===0)jxMove(z.u,null);else if(w===1)gearOut([z]);else if(w===2){const v=G(z.b);gearUp(v.u,1)}else{jxMove(z.u,x===z?y.u:x.u)}
     S.gear.forEach(q=>{if(q.jx)jxMove(q.u,null)});worst=Math.max(worst,S.gold-g0,S.bank.lingjing-l0)}}
   o.来回一百次只少不多=[worst,0];
-  /* 祭了再升阶再取回，也只少不多 */let w2=0;for(let t=1;t<=5;t++)for(let l=1;l<=10;l++)for(const lj of [55,1e4]){RS();S.gold=1e9;S.bank.lingjing=lj;S.bank.cuifeng=l%2?20:0;g=G(W(t));const g0=S.gold;while((g.jx||0)<l)jxGear(g.u);G(W(t+1));tierUp(g.u,1);if(gT(g)!==t+1)w2=1e9;jxMove(g.u,null);w2=Math.max(w2,S.gold-g0,S.bank.lingjing-lj)}
-  o.祭过再升阶再取回只少不多=[w2,0];return o});
+  /* 祭了再升阶再取回，也只少不多：灵石、灵晶够与不够，淬锋石零到二十颗，升一阶或两阶 */let w2=-1e9,use=1;for(let t=1;t<=5;t++)for(let l=1;l<=10;l++)for(const lj of [55,1e4])for(const cf of [0,3,14,40])for(const poor of [0,.3,.7]){RS();S.gold=1e9;S.bank.lingjing=lj;S.bank.cuifeng=cf;g=G(W(t));const g0=S.gold;while((g.jx||0)<l)jxGear(g.u);
+   for(let u=t+1;u<=Math.min(6,t+2);u++){G(W(u));let hid=0;if(poor){hid=S.gold-Math.floor((jxCum(u,l)-jxCum(u-1,l))*poor);S.gold-=hid}const k=tuInfo(g),c0=S.bank.cuifeng||0,x0=S.gold;if(k.cf>k.keep||k.pay+k.save!==Math.max(0,jxCum(u,k.keep)-jxCum(u-1,g.jx||0)))use=0;tierUp(g.u,1);if(gT(g)!==u||c0-(S.bank.cuifeng||0)!==k.cf||x0-S.gold!==k.pay)use=0;S.gold+=hid}
+   jxMove(g.u,null);w2=Math.max(w2,S.gold-g0,S.bank.lingjing-lj)}
+  o.升阶写的淬锋石和灵石与实付一致=[use,1];RS();S.gold=1e9;S.bank.cuifeng=3;g=G(W(5),{jx:10});G(W(6));{const k=tuInfo(g),d=JXBASE[6]-JXBASE[5];o.淬锋石先用最高三层=[k.cf+'|'+(Math.abs(k.save-.2*d*(1.6**9+1.6**8+1.6**7))<=1),'3|true']}
+  o.祭过再升阶再取回只少不多=[w2<=0,true];return o});
  for(const k in r)ck('祭炼 '+k,r[k][0]===r[k][1],r[k])}
 /* 五、界面真点一遍 */
 {await p.evaluate(()=>{RS(2);window.A=G(W(3),{q:1,jx:4});window.D=G(W(3));window.N=G(W(4));S.eq.weapon=A.u;S.view='gear';force=dirty=true;render(true)});
  await p.click('[data-gup="'+await p.evaluate(()=>A.u)+'"]');await p.click('[data-gupm$=":1"]');ck('点升品、点融同件',await p.evaluate(()=>A.q===2&&!S.gear.includes(D)));
  await p.evaluate(()=>{force=dirty=true;render(true)});await p.click('[data-jxm]');await p.click('[data-jxgo$=":'+await p.evaluate(()=>N.u)+'"]');ck('点转祭炼、选新件',await p.evaluate(()=>!A.jx&&N.jx>0&&$('#modal').hidden),await p.evaluate(()=>[A.jx,N.jx]));
- const t=await p.evaluate(()=>{force=dirty=true;render(true);return ['gup:'+A.u,'tup:'+A.u,'jx:'+A.u,'jxm:'+N.u,'ql:'+ACT.forge.find(x=>x.gear===W(3)).id,'ql:'].map(k=>tipOf(k))});ck('悬停都写得出来',t.every(x=>x.length>40&&!/undefined|NaN/.test(x)),t);
+ const t=await p.evaluate(()=>{force=dirty=true;render(true);return ['gup:'+A.u,'tup:'+A.u,'jx:'+A.u,'jxm:'+N.u,'ql:'+ACT.forge.find(x=>x.gin).id,'ql:'].map(k=>tipOf(k))});ck('悬停都写得出来',t.every(x=>x.length>40&&!/undefined|NaN/.test(x)),t);
  const n=await p.evaluate(()=>[...document.querySelectorAll('.gacts')].map(x=>x.children.length));ck('每件七格',n.every(x=>x===7),n)}
 /* 六、旧存档从浏览器里真读一遍：读得出来，法宝原样，只退二阶以下多付的灵晶，再读不重复退 */
 {const pick=()=>p.evaluate(()=>({fail:typeof LOADFAIL!=='undefined'&&LOADFAIL?String(LOADFAIL.why||1):'',lj:S.bank.lingjing||0,g:JSON.stringify([S.gear,S.lost&&S.lost.g,S.cc&&S.cc.tj&&S.cc.tj.g])}));

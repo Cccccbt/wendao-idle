@@ -1,6 +1,6 @@
 /* ===================== 法宝强化的界面（v0.188.0，规格 46） =====================
    炼器品质看熟练度、升品可融同件、升阶逐项补差价、祭炼转到同部位新件。规则与数值在 core.js
-   （qlOf、gearUp、tuInfo、tierUp、jxTo、jxMove），这里只管图标、悬停和弹窗。 */
+   （qlFix、gearUp、tuInfo、tierUp、jxTo、jxMove），这里只管图标、悬停和弹窗。 */
 /* 品质印：一枚菱印，凡良上极用各自的颜色，中间一到四点 */
 const qIc=q=>`<svg viewBox="0 0 16 16" class="qic" aria-hidden="true"><path d="M8 1l7 7-7 7-7-7z" fill="${QC[q]}33" stroke="${QC[q]}" stroke-width="1.500" stroke-linejoin="round"/>${[[[8,8]],[[6,8],[10,8]],[[8,5.800],[6,9.200],[10,9.200]],[[8,5.200],[5.200,8],[10.800,8],[8,10.800]]][q].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.200" fill="${QC[q]}"/>`).join('')}</svg>`;
 /* 升阶：两级台阶加上箭头；转祭炼：一左一右两支箭 */
@@ -9,24 +9,21 @@ const jxmI='<svg viewBox="0 0 24 24" class="qic" aria-hidden="true"><path d="M3 
 const jxChips=k=>`<span class="guc">${icon('coin')}${fmt(k.gold)}</span><span class="guc">${icon(ITEMS.lingjing.ic,ITEMS.lingjing.c)}${k.lj}</span>`;
 
 /* ---------- 炼器品质 ---------- */
-const qlTx=v=>`炼器定品质时，熟练度多算 ${n2(v*QLK)} 级`;
-/* 炼器页：四档品质各要几级，说明在悬停 */
-const qlLadder=()=>`<div class="qll" data-tipk="ql:">${QN.map((n,q)=>`<span class="vch" style="color:${QC[q]}">${qIc(q)}${n}<small>${bfi('m')}${QLV[q]} 级</small></span>`).join('')}</div>`;
-/* 动作卡和悬停：这张方子现在炼出什么品质 */
-const qlChip=a=>`<span class="stv qlc" data-tipk="ql:${a.id}" style="color:${QC[qlOf(a.id)]}">${qIc(qlOf(a.id))}现在炼出${QN[qlOf(a.id)]}</span>`;
-TIPS.ql=id=>{const a=id&&ALLACT[id],up=qlUp();
- if(a&&qlFix(a)!=null)return tpH(`${qIc(qlFix(a))} 炼出${QN[qlFix(a)]}`,actName(a))+tpP(a.gin?'合铸出来的都是极品。':'这件一世只炼一件，固定上品，不看熟练度；想要极品，用磨石升。');
- const row=QN.map((n,q)=>tpR(`${qIc(q)} ${n}`,`熟练度 ${QLV[q]} 级`,a&&qlOf(id)===q?'':'dim')).join(''),src=sRows('quality',v=>`+${n2(v*QLK)} 级`);
- let h=tpH(a?`${qIc(qlOf(id))} 现在炼出${QN[qlOf(id)]}`:'炼器品质',a?actName(a):'')+tpP(a?'':'品质看这张方子的熟练度，不靠运气。品质只影响属性大小，特效照旧。')+row;
- if(a){const x=qlNext(a);h+=tpR('现在',`${bfi('m')}${mlv(id)}${up?` + ${up}`:''} 级`);if(x)h+=tpR('下一档',`再炼 ${fmt(x.n)} 件出${QN[x.q]}`)}
- if(src.length)h+=stSec('熟练度多算',src,v=>`+${n2(v*QLK)} 级`)+tpP('几处加起来，不满一级的零头不算','dim');
- return h};
+const qlTx=v=>`升品时磨石效力 +${pct(v*QLK)}`;
+/* 炼器页顶上一条：炼出凡品，一档一档往上升，说明在悬停 */
+const qlLadder=()=>`<div class="qll" data-tipk="ql:">${QN.map((n,q)=>`${q?`<i class="qla">${tuI}</i>`:''}<span class="vch" style="color:${QC[q]}">${qIc(q)}${n}<small>${q?'+'+q*10+'%':'炼成'}</small></span>`).join('')}</div>`;
+/* 动作卡：只有炼出来不是凡品的才写 */
+const qlChip=a=>{const q=qlFix(a);return q==null?'':`<span class="stv qlc" data-tipk="ql:${a.id}" style="color:${QC[q]}">${qIc(q)}炼出${QN[q]}</span>`};
+const qlSrc=()=>{const src=sRows('quality',v=>`+${pct(v*QLK)}`);return src.length?stSec('磨石效力',src,v=>`+${pct(v*QLK)}`)+tpP(`合计 +${pct(qlDiv()-1)}：升品要的磨石 ÷ ${n2(qlDiv())}，进一，最少一颗`,'dim'):''};
+TIPS.ql=id=>{const a=id&&ALLACT[id];
+ if(a&&qlFix(a)!=null)return tpH(`${qIc(qlFix(a))} 炼出${QN[qlFix(a)]}`,actName(a))+tpP(a.gin?'合铸出来的都是极品。':'这件一世只炼一件，炼成就是上品；想要极品，用磨石升。');
+ return tpH(`${qIc(3)} 法宝品质`,'')+tpP('炼出来都是凡品，在法宝囊里用磨石升品，必定成功。每升一品全部属性再加一成，特效照旧。')+tpP('珍藏例外，出炉就是上品。','hint')+tpP('同一件多炼一件，升品时融掉它，磨石减半。','hint')+qlSrc()};
 
 /* ---------- 升品 ---------- */
 const guN=(id,n)=>tpR(tpI(id,n,has(id,n)),`持有 ${fmt(S.bank[id]||0)}`,has(id,n)?'':'bad');
 const guTag=x=>[x.t&&`升到 ${x.t} 阶`,x.jl&&`劫淬 ${x.jl} 次`,(x.mks||[]).length||x.mk?`铭${[...new Set([...(x.mks||[]),x.mk].filter(Boolean))].join('')}`:'',x.jx&&`祭炼 ${x.jx} 层`].filter(Boolean).join(' · ');
 TIPS.gup=u=>{const g=gearOf(+u);if(!g||g.q>=3)return '';const c=upCost(g);
- return tpH(`${qIc(g.q+1)} 升到${QN[g.q+1]}`,'全部属性再加一成')+guN(c.k,c.n)+(c.d?`<div class="tts">或融掉闲置的同件，磨石减半</div>`+tpR(`${gArtIc(c.d.b)} ${gName(c.d)}`,guTag(c.d)||'闲置')+guN(c.k,c.m)+tpP('点了再选融不融','hint'):tpP('有闲置的同一件时，可以融掉它，磨石减半','hint'))};
+ return tpH(`${qIc(g.q+1)} 升到${QN[g.q+1]}`,'全部属性再加一成')+guN(c.k,c.n)+(c.d?`<div class="tts">或融掉闲置的同件，磨石减半</div>`+tpR(`${gArtIc(c.d.b)} ${gName(c.d)}`,guTag(c.d)||'闲置')+guN(c.k,c.m)+tpP('点了再选融不融','hint'):tpP(c.n>c.m?'有闲置的同一件时，可以融掉它，磨石减半':'只要一颗磨石，不用融同件','hint'))+(c.n<c.b?tpP(`原要 ${c.b} 颗，磨石效力 +${pct(qlDiv()-1)} 省了 ${c.b-c.n} 颗`,'dim'):'')};
 function upAsk(g){const c=upCost(g),h=S.bank[c.k]||0,tg=guTag(c.d),B=c.d.jx?jxBack(c.d):null;
  const btn=(m,ic,t,sub,n)=>`<button class="eqo guo" data-gupm="${g.u}:${m}" ${h>=n?'':'disabled'}>${ic}<span><b>${t}</b><small>${sub}</small></span><em class="guc">${icon(ITEMS[c.k].ic,ITEMS[c.k].c)}${fmt(h)}/${n}</em></button>`;
  modal(`<h3>${gName(g)} 升到${QN[g.q+1]}</h3><div class="eql">${btn(0,`<span class="gic">${icon(ITEMS[c.k].ic,ITEMS[c.k].c)}</span>`,'只用磨石','同件留着',c.n)}${btn(1,gIc(c.d,GEAR[c.d.b].slot),`融掉${gName(c.d)}`,`${tg?`<span class="tno">${tg}</span> `:'磨石减半'}`,c.m)}</div>${tg?`<p class="tool">${[(c.d.mk||(c.d.mks||[]).length)&&'铭刻',c.d.jl&&'劫淬',c.d.t&&'升过的阶位'].filter(Boolean).join('、')?`融掉后${[(c.d.mk||(c.d.mks||[]).length)&&'铭刻',c.d.jl&&'劫淬',c.d.t&&'升过的阶位'].filter(Boolean).join('、')}作废。`:''}${B?`祭炼自动取回 ${jxChips(B)}`:''}</p>`:''}`)}
@@ -38,7 +35,7 @@ TIPS.tup=u=>{const g=gearOf(+u),k=g&&tuInfo(g);if(!k)return '';const TN=['','一
  return tpH(`${tuI} 升到${TN[k.t1]}阶`,`品质、铭刻${S.bt>0||l?'、祭炼':''}都带过去`)+tpR(`${gArtIc(k.id)} ${k.d?gName(k.d):GEAR[k.id].n}`,k.d?'吃掉':'没有闲置的',k.d?'':'bad')
  +(k.st?`<div class="tts">${qIc(g.q)} 补品质</div>`+guN(k.st.k,k.st.n):g.q&&k.d?`<div class="tts">${qIc(k.d.q)} 白板品质够，免补磨石</div>`:'')
  +(k.mk?`<div class="tts">${icon('gear','#f2d36b')} 补铭刻</div>`+guN(k.mk.k,k.mk.n)+(k.mk.gold?tpR(`${icon('coin')} 灵石`,fmt(k.mk.gold),S.gold+k.back.gold>=k.mk.gold?'':'bad'):''):'')
- +(l?`<div class="tts">${icon('ding','#f2b632')} 补祭炼</div>`+tpR(`${icon('coin')} 灵石`,fmt(k.pay))+(k.lj>0?tpR(`${icon(ITEMS.lingjing.ic,ITEMS.lingjing.c)} 灵晶`,k.lj):'')+(k.keep<l?tpP(`灵石或灵晶不够补全，祭炼保留到第 ${k.keep} 层${k.lj<0?`，多出的灵晶退 ×${-k.lj}`:''}`,'bad'):''):'')
+ +(l?`<div class="tts">${icon('ding','#f2b632')} 补祭炼</div>`+tpR(`${icon('coin')} 灵石`,fmt(k.pay))+(k.cf?tpR(`${icon(ITEMS.cuifeng.ic,ITEMS.cuifeng.c)} 淬锋石 ×${k.cf}`,`省 ${fmt(k.save)} 灵石`):'')+(k.lj>0?tpR(`${icon(ITEMS.lingjing.ic,ITEMS.lingjing.c)} 灵晶`,k.lj):'')+(k.keep<l?tpP(`灵石或灵晶不够补全，祭炼保留到第 ${k.keep} 层${k.lj<0?`，多出的灵晶退 ×${-k.lj}`:''}`,'bad'):''):'')
  +(k.d&&g.q&&k.d.q<g.q?tpP(`拿${QN[g.q]}以上的白板来升，不用补磨石`,'hint'):'')};
 
 /* ---------- 祭炼 ---------- */

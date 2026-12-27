@@ -349,10 +349,10 @@ else{const c=lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1,b=S.xp[k];S.xp[k]=Math.min(S.x
 {const G=GN();if(G&&n>0)G.xp[k]=(G.xp[k]||0)+n}
 const nl=L(k);if(nl>o){const lp0=k==='cult'&&S.law?lawPts():0;checkSpells();if(k==='cult'&&S.law){recalc();const lp=lawPts();if(lp>lp0&&!gains)log(`${LAWM[S.law].n}领悟第 ${lp} 层：${LAWM[S.law].nodes[lp-1].d}`,'good')}log(`${SK[k].n}精进至 ${nl} 级`,'up');force=true;if(k==='ti'||k==='cult')S.hp=Math.min(S.hp,maxHp())}
 return Math.max(0,n0-n)}
-/* 法宝囊不设上限；可选：新得的低品质法宝自动卖出（妖宝除外，默认关闭） */
+/* 法宝囊不设上限；可选：新得的低品质法宝自动卖出（妖宝除外，默认关闭）；炼出来都是凡品，所以每种留一件，免得刚炼好就卖掉 */
 const gearPrice=g=>Math.round((GEARV[g.b]||gT(g)*40)*(1+.3*g.q));
 const gearFree=g=>!Object.values(S.eq).includes(g.u);
-function gearAdd(g){fmShape(g);S.gear.push(g);const th=S.meta.gsell==null?-1:S.meta.gsell;if(!GEAR[g.b].yb&&!rwKeep(g)&&g.q<th&&gearFree(g)){S.gear=S.gear.filter(x=>x!==g);const v=gearPrice(g);S.gold+=v;g.sold=1;gearSoldLog(1,v);return}gotGear(g)}
+function gearAdd(g){fmShape(g);S.gear.push(g);const th=S.meta.gsell==null?-1:S.meta.gsell;if(!GEAR[g.b].yb&&!rwKeep(g)&&g.q<th&&gearFree(g)&&S.gear.some(x=>x!==g&&x.b===g.b)){S.gear=S.gear.filter(x=>x!==g);const v=gearPrice(g);S.gold+=v;g.sold=1;gearSoldLog(1,v);return}gotGear(g)}
 let gsN=0,gsV=0,gsT=0;function gearSoldLog(n,v){gsN+=n;gsV+=v;if(gains)return;clearTimeout(gsT);gsT=setTimeout(()=>{if(gsN)log(`法宝囊：自动卖出 ${gsN} 件低品质法宝，得灵石 ${fmt(gsV)}`,'');gsN=0;gsV=0},400)}
 /* v0.115 高级兵器到手时按主修成形（剑修不变），成形后不再变；宗门兵器、人王不走这条 */
 const fmAble=b=>{const G=GEAR[b];return !!G&&G.slot==='weapon'&&!G.sect&&G.rw!==2&&!G.wt&&!!(G.fx||G.yb||G.nr||G.rw||G.arch)};
@@ -362,14 +362,11 @@ function fmShape(g){if(g.fm||!fmAble(g.b))return;const p=fmPath();g.fm=p;if(p!==
 /* v0.115 珍藏到手：统一入口，第一次得到有居中展示（每存档一次） */
 function zcGive(b,why,q){if(!GEAR[b])return null;const g={u:S.uid++,b,q:q==null?2:q,af:[]};gearAdd(g);cxSee('g_'+b);zcSeen(g,why);force=true;return g}
 function zcSeen(g,why){if(!isZC(g.b))return;S.meta.zcs=S.meta.zcs||{};const k=g.b;if(S.meta.zcs[k])return;S.meta.zcs[k]={t:Date.now(),bt:S.bt,why:why||''};log(`★ 得珍藏「${gName(g)}」${why?'（'+why+'）':''}`,'good');if(!gains&&typeof zcShow==='function'){gotShown('g',k);zcShow(g,why)}}
-/* v0.188 炼器品质不靠运气：看这张配方的熟练度，5 级良品、10 级上品、20 级极品；「炼器品质」加成折成多算几级（+100% 折 5 级，合计后取整） */
-const QLV=[0,5,10,20],QLK=5,qlUp=()=>Math.floor((B.quality||0)*QLK+1e-6),qlAt=l=>l>=QLV[3]?3:l>=QLV[2]?2:l>=QLV[1]?1:0;
-/* 不看熟练度的两种：合铸的一律极品；一世只能炼一件的珍藏固定上品，要极品用磨石升 */
-const qlFix=a=>a.gin?3:a.gear&&GEAR[a.gear].zc?2:null,qlOf=id=>qlFix(ALLACT[id])??qlAt(mlv(id)+qlUp());
-/* 离下一档品质还要炼几件；已是极品返回 null */
-function qlNext(a){const q=qlOf(a.id);if(q>=3||qlFix(a)!=null)return null;const need=MXT[Math.max(0,QLV[q+1]-qlUp())]-(S.mxp[a.id]||0),e=mEach(a)||mGain(a);return {q:q+1,n:Math.max(1,Math.ceil(need/e))}}
-const GACT={};ACT.forge.forEach(a=>{if(a.gear&&!GACT[a.gear])GACT[a.gear]=a.id});
-function newGear(b,q){if(q==null)q=GACT[b]?qlOf(GACT[b]):0;
+/* v0.188 炼出来一律凡品，品质只靠升品往上升；只有两种例外：合铸的极品，一世只能炼一件的珍藏上品 */
+const qlFix=a=>a.gin?3:a.gear&&GEAR[a.gear].zc?2:null;
+/* 「炼器品质」加成改成磨石效力：升品要的磨石 ÷（1 + 各处合计 × QLK） */
+const QLK=.1,qlDiv=()=>1+(B.quality||0)*QLK;
+function newGear(b,q=0){
 const g={u:S.uid++,b,q,af:[]};gearAdd(g);S.st.forged++;cxSee('g_'+b);zcSeen(g,'');return g}
 function rollAff(n){const pool=[...AFFIX].sort(()=>Math.random()-.5);return pool.slice(0,n).map(a=>({k:a.k,v:rnd(a.r[0],a.r[1])}))}
 function dropYb(b,m){const r=Math.random(),q=r<.05?3:r<.2?2:r<.5?1:0;const g={u:S.uid++,b,q,af:[]};gearAdd(g);if(isZC(b)){zcSeen(g,'斩'+m.n);}cxSee('g_'+b);S.st.yb=(S.st.yb||0)+1;
@@ -429,14 +426,16 @@ const TUST=[0,2,5,10],mkPaid=g=>{const o=mkOwn(g);return (g.mks||[]).concat(g.mk
 function tuInfo(g){const b=GEAR[g.b],t=gT(g);if(b.rw===2||t>=6)return null;const p=b.slot==='weapon'?wtOf(g):null,id=BLKID(b.slot,t+1,p);if(!id)return null;
  const used=x=>x.mk||x.jx||x.jl?1:0,cs=S.gear.filter(x=>x.b===id&&x!==g&&gT(x)===t+1&&gearFree(x)).sort((a,c)=>used(a)-used(c)||(a.q<g.q?1:0)-(c.q<g.q?1:0)||a.q-c.q);
  const d=cs[0]||null,st=g.q&&!(d&&d.q>=g.q)?{k:upMat(t),n:TUST[g.q]}:null,A=mkCostT(b.slot,t),Z=mkCostT(b.slot,t+1),mk=mkPaid(g)?{k:Z.k,n:Z.n-A.n,gold:Math.max(0,Z.gold-A.gold)}:null,back=d?jxBack(d):{gold:0,lj:0};
- const own=S.gold+back.gold-(mk?mk.gold:0),l=g.jx||0,ljH=(S.bank.lingjing||0)+back.lj;let keep=l,pay=0,lj=0;while(1){pay=keep?Math.max(0,jxCum(t+1,keep)-jxCum(t,l)):0;lj=jxLjs(t+1,0,keep)-jxLjs(t,0,l);if(!keep||pay<=own&&lj<=ljH)break;keep--}
+ const own=S.gold+back.gold-(mk?mk.gold:0),l=g.jx||0,ljH=(S.bank.lingjing||0)+back.lj;let keep=l,pay=0,lj=0,up;while(1){up=jxUp(t,l,keep);pay=up.gold;lj=jxLjs(t+1,0,keep)-jxLjs(t,0,l);if(!keep||pay<=own&&lj<=ljH)break;keep--}
  const lack=[];if(!d)lack.push('d');if(st&&!has(st.k,st.n))lack.push('st');if(mk&&!has(mk.k,mk.n))lack.push('mk');if(own<0)lack.push('gold');
- return {id,d,t1:t+1,keep,pay,st,mk,back,lack,lj,lose:d?[(d.mk||(d.mks||[]).length)&&'铭刻',d.jl&&'劫淬'].filter(Boolean):[]}}
+ return {id,d,t1:t+1,keep,pay,cf:up.cf,save:up.save,st,mk,back,lack,lj,lose:d?[(d.mk||(d.mks||[]).length)&&'铭刻',d.jl&&'劫淬'].filter(Boolean):[]}}
+/* 升阶补祭炼的灵石差：t 阶 l 层变成 t+1 阶 k 层。有淬锋石就从最高一层往下用，一层一颗，那层的差价省两成；省的不超过实际要补的，免得取回时多退 */
+function jxUp(t,l,k){const p=Math.max(0,jxCum(t+1,k)-jxCum(t,l)),d=JXBASE[t+1]-JXBASE[t];let left=p,n=0;for(let i=k-1;i>=0&&left>0&&n<(S.bank.cuifeng||0);i--){left-=Math.min(left,d*1.6**i);n++}const gold=Math.ceil(p-(p-left)*.2-1e-6);return {gold,cf:n,save:p-gold}}
 const tuLack=k=>k.lack.map(x=>x==='d'?`高一阶白板「${GEAR[k.id].n}」`:x==='gold'?`${fmt(k.mk.gold)} 灵石`:`${ITEMS[k[x].k].n} ×${k[x].n}`).join('、');
 function tierUp(u,ok){const g=S.gear.find(x=>x.u===u);if(!g)return;const k=tuInfo(g);if(!k)return;if(k.lack.length){log(`升阶还缺${tuLack(k)}`,'warn');return}
  const cut=k.keep<(g.jx||0);if(!ok&&(k.lose.length||k.back.lj||cut)){modal(`<h3>升阶 · ${gName(g)}</h3>${k.lose.length?`<p class="tno">要吃掉的${gName(k.d)}带着${k.lose.join('、')}，投入作废。</p>`:''}${k.back.lj?`<p>${gArtIc(k.d.b)} ${gName(k.d)}祭炼过 ${k.d.jx} 层，自动取回 ${jxChips(k.back)}</p>`:''}${cut?`<p class="tno">灵石或灵晶不够补全祭炼差价，祭炼保留到第 ${k.keep} 层${k.lj<0?`，多出的灵晶退 ×${-k.lj}`:''}。</p>`:''}`,()=>tierUp(u,1),'升阶');return}
- gearOut([k.d]);const mg=k.mk?k.mk.gold:0;S.gold-=k.pay+mg;if(k.pay)mkLog('祭炼',-k.pay);if(k.st)add(k.st.k,-k.st.n);if(k.mk)add(k.mk.k,-k.mk.n);if(k.lj)add('lingjing',-k.lj);g.t=k.t1;g.q=Math.max(g.q,k.d.q);g.jx=k.keep;S.st.tierUp=(S.st.tierUp||0)+1;recalc();
- const paid=[k.st&&`${ITEMS[k.st.k].n} ×${k.st.n}`,k.mk&&`${ITEMS[k.mk.k].n} ×${k.mk.n}`,k.pay+mg&&`${fmt(k.pay+mg)} 灵石`,k.lj>0&&`灵晶 ×${k.lj}`].filter(Boolean);log(`「${gNm(g)}」升为${['','一','二','三','四','五','六'][g.t]}阶${paid.length?`，补${paid.join('、')}`:''}`,'good');force=dirty=true}
+ gearOut([k.d]);const mg=k.mk?k.mk.gold:0;S.gold-=k.pay+mg;if(k.pay)mkLog('祭炼',-k.pay);if(k.st)add(k.st.k,-k.st.n);if(k.mk)add(k.mk.k,-k.mk.n);if(k.lj)add('lingjing',-k.lj);if(k.cf)add('cuifeng',-k.cf);g.t=k.t1;g.q=Math.max(g.q,k.d.q);g.jx=k.keep;S.st.tierUp=(S.st.tierUp||0)+1;recalc();
+ const paid=[k.st&&`${ITEMS[k.st.k].n} ×${k.st.n}`,k.mk&&`${ITEMS[k.mk.k].n} ×${k.mk.n}`,k.pay+mg&&`${fmt(k.pay+mg)} 灵石`,k.lj>0&&`灵晶 ×${k.lj}`,k.cf&&`淬锋石 ×${k.cf}`].filter(Boolean);log(`「${gNm(g)}」升为${['','一','二','三','四','五','六'][g.t]}阶${paid.length?`，补${paid.join('、')}`:''}`,'good');force=dirty=true}
 const JXMAX=10,jxCost=g=>{const t=gT(g)||1,l=g.jx||0,b=JXBASE[Math.min(6,t)]*1.6**l,cf=has('cuifeng');return {gold:cf?Math.ceil(b*.8):Math.round(b),lj:jxLj(t,l),cf}};
 function jxGear(u){const g=gearOf(u);if(!g||S.bt<1)return;if((g.jx||0)>=JXMAX){log('已祭炼十层','warn');return}const k=jxCost(g);if(S.gold<k.gold||!has('lingjing',k.lj)){log(`祭炼要 ${fmt(k.gold)} 灵石、灵晶 ×${k.lj}`,'warn');return}
 S.gold-=k.gold;add('lingjing',-k.lj);if(k.cf)add('cuifeng',-1);mkLog('祭炼',-k.gold);g.jx=(g.jx||0)+1;recalc();log(`以灵石祭炼「${gName(g)}」至第 ${g.jx} 层：属性 +${n2(g.jx*2.5)}%`,'good');if(!gains)FX.push({k:'insight',t:`祭炼 ${GEAR[g.b].n} · 第 ${g.jx} 层`});force=true}
@@ -458,11 +457,11 @@ const rwKingOn=()=>{const w=eqG('weapon');return !!w&&GEAR[w.b].rw===2};
 const rwFree=b=>S.gear.filter(g=>g.b===b&&gearFree(g)).sort((x,y)=>x.q-y.q)[0];
 const RWUSE={};ACT.forge.forEach(a=>(a.gin||[]).forEach(b=>RWUSE[b]=a));
 const rwKeep=g=>isZC(g.b)||!!RWUSE[g.b]&&S.gear.filter(x=>x.b===g.b).length<=1;/* v0.115 珍藏永不自动卖出 */
-/* 升品：确定性提升品质，不洗练随机词条。每档磨石 = 阶位 ×（现在的品质档 + 1）；愿意融一件闲置的同件，磨石减半（进一）。一阶、二阶用磨锋砂，三阶用星砂磨石，四阶用赤阳磨石，五阶用星髓磨石，六阶用混元磨石 */
+/* 升品：确定性提升品质，不洗练随机词条。每档磨石 = 阶位 ×（现在的品质档 + 1）÷ 磨石效力；愿意融一件闲置的同件再减半，最后进一，最少一颗。只要一颗时融了也省不了，就不提融。一阶、二阶用磨锋砂，三阶用星砂磨石，四阶用赤阳磨石，五阶用星髓磨石，六阶用混元磨石 */
 const upMat=t=>['mofengsha','mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi'][Math.min(6,t)-1];
 /* 可融的同件：同一种法宝，不论阶位品质；先用没下过本钱、品质低的 */
 const gearPut=x=>(x.mk||(x.mks||[]).length||x.jx||x.jl||x.t?1:0),upDup=g=>S.gear.filter(x=>x!==g&&x.b===g.b&&gearFree(x)).sort((a,b)=>gearPut(a)-gearPut(b)||a.q-b.q||gT(a)-gT(b))[0];
-const upCost=g=>{const t=gT(g),n=t*(g.q+1);return {d:upDup(g),k:upMat(t),n,m:Math.ceil(n/2)}};
+const upCost=g=>{const t=gT(g),b=t*(g.q+1),x=b/qlDiv(),n=Math.max(1,Math.ceil(x-1e-9)),m=Math.max(1,Math.ceil(x/2-1e-9));return {d:m<n?upDup(g):null,k:upMat(t),b,n,m}};
 /* melt：1 融同件，0 只用磨石；不写而手上有同件时先问，不替玩家决定 */
 function gearUp(u,melt){const g=gearOf(u);if(!g||g.q>=3)return;const c=upCost(g);if(melt==null){if(c.d&&has(c.k,c.m)){upAsk(g);return}melt=0}if(melt&&!c.d)return;const n=melt?c.m:c.n;if(!has(c.k,n)){log(`升品需${ITEMS[c.k].n} ×${n}`,'warn');return}
 add(c.k,-n);if(melt)gearOut([c.d]);g.q++;S.st.gearUp=(S.st.gearUp||0)+1;log(`「${gNm(g)}」升为${QN[g.q]}${melt?`（融了一件${gName(c.d)}）`:''}`,'good');recalc();force=true}
@@ -528,7 +527,7 @@ if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大�
 if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
 if(Math.random()<Math.min(.5,B['sv_'+a.sk]||0)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
 if(a.gin){for(const b of a.gin)if(!rwFree(b)){if(!W){log(`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`,'warn');halt()}else w.job=null;return false}gearOut(a.gin.map(b=>rwFree(b)))}
-if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}const gq=a.gear?qlOf(a.id):0;/* 品质按动手前的熟练度，和卡片上写的一样 */mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
+if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}const gq=a.gear&&qlFix(a)||0;mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
 if(!W){const q=LAYERXP[9]/(GFHOUR*3600)*a.t*mstM();if(a.sk==='cult')gfGrow('cult',q);gfGrow(a.sk,q)}
 checkInsight(a.sk);
