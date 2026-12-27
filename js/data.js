@@ -1520,7 +1520,7 @@ const MON=[
 {id:'fox',n:'赤焰狐',sp:'fox',col:['#e2582a','#ffb03a','#1a1a1a'],el:'火',hp:880,atk:72,bh:110,ba:13,def:5,acc:82,eva:5,spd:2.6,cls:1,xp:45,gold:[14,51],uq:['huhao',.5,1],drops:[['yd1',0.89,1]],kw:{burn:1}},
 {id:'zhusnake',n:'竹影蛇',sp:'snake',col:['#5a9a3a','#dff0a8','#e2483a'],el:'木',hp:1120,atk:90,bh:1180,def:8,acc:100,eva:6,spd:2.4,cls:1,xp:64,gold:[20,73],uq:['shedan',.5,1],drops:[['yd1',0.95,1]],kw:{poison:1},nt:1},
 {id:'wolf',n:'黑风妖狼',sp:'wolf',col:['#3a3a48','#8a8796','#ff3a3a'],el:'金',hp:1200,atk:101,bh:220,ba:20,def:12,acc:111,eva:8,spd:2.4,cls:1,xp:54,gold:[13,57],uq:['langchi',.5,1],drops:[['yd1',0.88,1]],kw:{combo:.2}},
-{id:'shigui',n:'石甲龟',sp:'turtle',col:['#7a7458','#a8a080','#ffd23a'],el:'水',hp:1300,atk:124,bh:190,ba:14,def:18,acc:136,eva:11,spd:3,cls:1,xp:82,gold:[20,88],uq:['shiguike',.5,1],drops:[['yd1',0.95,1]],kw:{reflect:.1}},
+{id:'shigui',n:'石甲龟',sp:'turtle',col:['#7a7458','#a8a080','#ffd23a'],el:'水',hp:1400,atk:128,bh:190,ba:14,def:18,acc:136,eva:6,spd:3,cls:1,xp:82,gold:[20,88],uq:['shiguike',.5,1],drops:[['yd1',0.95,1]],kw:{reflect:.1}},
 {id:'leopard',n:'赤瞳豹',sp:'leopard',col:['#c8783a','#f0c890','#ff3a3a'],el:'火',hp:1270,atk:124,ba:129,bh:1310,def:14,acc:139,eva:12,spd:2.2,cls:1,xp:65,gold:[12,59],uq:['baojin',.5,1],drops:[['yd1',0.92,1]],kw:{combo:.15},nt:1},
 {id:'yaoqin',n:'青翼妖禽',sp:'bird',col:['#3a9a7a','#1f6a5a','#ffe07a'],el:'木',hp:1470,atk:145,bh:200,ba:19,def:16,acc:160,eva:15,spd:2.2,cls:1,xp:91,gold:[17,84],uq:['lingyu',.5,1],drops:[['yd1',0.95,1]],kw:{poison:1},fly:1},
 {id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:2700,atk:155,def:18,acc:165,eva:14,spd:2.2,cls:3,xp:519,gold:[156,259],drops:[['mu_jp',.05,1],['yd1',1,3]],kw:{burn:2}},
