@@ -1,5 +1,5 @@
 /* 出招顺序界面（v0.169.0，规格 32A）
-   ordPanel()：招式配置和招式页共用的一排招位。拖动换序；点一下弹出招式详情（mvinfo.js），左移、右移、再排一次、换招、拿掉都在里面。
+   ordPanel()：招式配置和招式页共用的一排招位，旁边单独一格是基础战法（S.bs，不进顺序）。拖动换序；点一下弹出招式详情（mvinfo.js），左移、右移、再排一次、换招、拿掉都在里面。
    ordBar()：战斗里的一排招位，亮起的是下一招，填满就出手（smoothBars 逐帧推进）。
    规则（招位数、错位、轮到谁）都在 core.js「出招顺序」那一段，这里只管画和改 S.spells。 */
 const ORI={
@@ -24,32 +24,37 @@ out:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.600" s
 /* 破绽：护甲裂开一道 */poz:'<path d="M12 2.500l8 3v6q0 7-8 10-8-3-8-10v-6z" fill="#4a3a34" stroke="#e0a890" stroke-width="1.700"/><path d="M13.500 3l-4 7 5 2.500-4.500 9" fill="none" stroke="#ffcf6a" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/>',
 /* 未通：锁 */lock:'<rect x="5" y="10.500" width="14" height="10" rx="2.200" fill="#8a8f98" stroke="#d3d8de" stroke-width="1.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" fill="none" stroke="#d3d8de" stroke-width="2.200"/><path d="M12 14v3" stroke="#22282c" stroke-width="2.200" stroke-linecap="round"/>',
 /* 每秒伤害：剑过留数 */dps:'<path d="M4 20L16 8" stroke="#ffb27a" stroke-width="3" stroke-linecap="round"/><path d="M14 4l6 0 0 6-3 2-5-5z" fill="#ffe0b8"/><path d="M13 20h2.500v-3H13zM17 20h2.500v-7H17z" fill="#ff8a5a"/>',
+/* 自动排招：三格招位排好，一颗星点拨 */auto:'<rect x="2" y="13.500" width="5.600" height="7.500" rx="1.500" fill="#6fb0f0"/><rect x="9.200" y="13.500" width="5.600" height="7.500" rx="1.500" fill="#f0925a"/><rect x="16.400" y="13.500" width="5.600" height="7.500" rx="1.500" fill="#8fe08a"/><path d="M12 1.500l1.700 3.900 3.900 1.700-3.900 1.700L12 12.700l-1.700-3.900-3.900-1.700 3.900-1.700z" fill="#ffe07a" stroke="#a8843a" stroke-width=".8" stroke-linejoin="round"/>',
+/* 撤回：回头的箭头 */undo:'<path d="M5 9.500h9a5 5 0 0 1 0 10H8.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><path d="M9.500 4.500l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>',
 /* 占比：一块扇形 */pie:'<circle cx="12" cy="12" r="8.800" fill="#24423e" stroke="#8fd0c0" stroke-width="1.700"/><path d="M12 12V3.200a8.800 8.800 0 0 1 8 12.400z" fill="#ffb27a"/>',
 plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>'};
 const ori=k=>`<svg class="ori" viewBox="0 0 24 24" aria-hidden="true">${ORI[k]}</svg>`;
 const ORN={fa:'法位',wu:'武位',bs:'战法'},ORK={fa:'法术',wu:'武技',bs:'基础战法'};
 /* 出手用时统一写法：钟面加秒数 */
 const spTm=s=>`${ori('clk')}${n2(s)} 秒`;
-const ordName=id=>isBs(id)?BSM[curBsId(id)].n:SPLM[id].n,ordTime=id=>isBs(id)?bsIv(BSM[curBsId(id)]):spT(id),ordIc=id=>moveIcon(isBs(id)?BSM[curBsId(id)]:SPLM[id]);
+const ordName=id=>(SPLM[id]||BSM[id]).n,ordTime=id=>SPLM[id]?spT(id):bsIv(BSM[id]),ordIc=id=>moveIcon(SPLM[id]||BSM[id]);
 let ordSel=-1,ORPK=null;
 
 const ordX=e=>e.k==='fa'?'错位：法位用完了，占两个武位放一招法术':'错位：武位用完了，占两个法位放一招武技';
 const ordOffWhy=e=>e.lk?lockWhy(SPLM[e.id])+'\n留在顺序里先跳过':e.du?'每种辅助招一轮只能排一次，多出来的跳过':`${ORN[e.k]}用完了，也没有两个空着的${ORN[e.k==='fa'?'wu':'fa']}可以错位，这一招不出手\n拿掉前面一招${ORK[e.k]}，它就补上`;
 /* 战斗里那一排的悬停；招式配置里点开看详情，不再悬停 */
-const ordTip=(e,n)=>{const id=e.id,b=isBs(id)?BSM[curBsId(id)]:SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b))}`:e.k==='wu'?`战意 ${n2(zyPay(b))}`:bsCost(b)?`灵力 ${n2(bsCost(b))}`:'不耗灵力';return b.aux?`data-tipk="oaux:${e.i}"`:tipA(`${e.on?`第 ${n} 招 · `:''}${b.n}（${ORK[e.k]}）\n出手用时 ${n2(ordTime(id))} 秒 · ${c}${e.x?'\n'+ordX(e):''}${e.on?'':'\n'+ordOffWhy(e)}`)};
-/* 法位、武位各用了几个；战法不限，只记排了几招 */
-function ordMeters(){const f=ordFree(),nb=ordOn().filter(e=>e.k==='bs').length,row=(k,cap,sk)=>{const u=cap-f[k],seg=cap<Math.min(6,2+S.bt)?LVCAP[cap-2]+1:0;return `<span class="orm o-${k}"${tipA(`${ORN[k]} ${u} / ${cap}\n放${ORK[k]}，跟着${SK[sk].n}长${seg?`：${SK[sk].n}到 ${seg} 级再多一个`:''}\n一类用完了，会拿另一类两个空位错位放一招`)}>${ori(k)}<b>${ORN[k]}</b>${vPips(u,cap)}<em>${u} / ${cap}</em></span>`};
- return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}<span class="orm o-bs"${tipA(`已排 ${nb} 招基础战法，数量不限\n不占法位和武位，可以放好几招不同的，也可以重复\n攒战意靠它，不排就不打；排得越多，轮到法术武技就越慢`)}>${ori('bs')}<b>战法</b><em>${nb} 招 · 不限</em></span></div>`}
+const ordTip=(e,n)=>{const id=e.id,b=SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b))}`:`战意 ${n2(zyPay(b))}`;return b.aux?`data-tipk="oaux:${e.i}"`:tipA(`${e.on?`第 ${n} 招 · `:''}${b.n}（${ORK[e.k]}）\n出手用时 ${n2(ordTime(id))} 秒 · ${c}${e.x?'\n'+ordX(e):''}${e.on?'':'\n'+ordOffWhy(e)}`)};
+/* 法位、武位各用了几个 */
+function ordMeters(){const f=ordFree(),row=(k,cap,sk)=>{const u=cap-f[k],seg=cap<Math.min(6,2+S.bt)?LVCAP[cap-2]+1:0;return `<span class="orm o-${k}"${tipA(`${ORN[k]} ${u} / ${cap}\n放${ORK[k]}，跟着${SK[sk].n}长${seg?`：${SK[sk].n}到 ${seg} 级再多一个`:''}\n一类用完了，会拿另一类两个空位错位放一招`)}>${ori(k)}<b>${ORN[k]}</b>${vPips(u,cap)}<em>${u} / ${cap}</em></span>`};
+ return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}</div>`}
+/* 基础战法那一格：不在顺序里，灵力或战意不够时自动打 */
+const bsWhy=()=>{const b=curBs();return `基础战法「${b.n}」：不进顺序，不耗灵力\n灵力或战意不够放下一招时打它，攒够了再接着放${b.ty==='fa'?'\n法术类的不攒战意，等战意时换成普通攻击':'\n打中还攒战意'}`};
+function ordBsTile(){const b=curBs(),D=ordDpsNow(),sh=D?(D.by.pad||0)/D.d:null;return `<div class="obs"><em>${ori('bs')}基础战法</em><button class="ot o-bs" data-obs="1" aria-haspopup="dialog" aria-label="基础战法 ${b.n}"${tipA(bsWhy()+(sh!=null?`\n占全部伤害 ${pct(sh)}`:''))}><i class="on">${ori('bs')}</i><span class="oic">${ordIc(b.id)}</span><b>${b.n}</b><small>${spTm(bsIv(b))}</small>${sh!=null?`<i class="osh"><i style="width:${(sh*100).toFixed(1)}%"></i></i>`:''}</button></div>`}
 function ordTiles(){let n=0;const pl=ordPlan().filter(e=>!e.lk||S.bt>0),f=ordFree(),LK=lianLinks(),D=ordDpsNow(),
  t=pl.map(e=>{if(e.on)n++;const lk=LK[e.i],sh=D&&e.on?(D.by[e.i]||0)/D.d:null;return `<button class="ot o-${e.k}${e.x?' ox':''}${e.on?'':' off'}${e.lk?' lk':''}${ordSel===e.i?' osel':''}" data-oi="${e.i}" aria-haspopup="dialog" aria-label="${e.on?`第 ${n} 招 `:'没出手 '}${ordName(e.id)}"><i class="on">${e.on?n:ori(e.lk?'lock':'off')}</i>${lk?`<i class="olk k-${lk}">${ori(lk)}</i>`:''}${e.x?`<i class="oxi">${ori('x')}</i>`:''}<span class="oic">${ordIc(e.id)}</span><b>${ordName(e.id)}</b><small>${e.lk?`${ori('lock')}未通`:spTm(ordTime(e.id))}</small>${sh!=null?`<i class="osh"><i style="width:${(sh*100).toFixed(1)}%"></i></i>`:''}</button>`}).join('');
  const hl=gHl('ord')?sgKind(f)||ordHl(f):'',emp=(k,n=f[k])=>Array.from({length:n},(_,i)=>`<button class="ot emp o-${k}${hl===k&&!i?' gdhl':''}" data-onew="${k}" aria-label="空${ORN[k]}"${tipA(`空${ORN[k]}：点一下选一招${ORK[k]}\n空着不占时间，直接轮到下一招`)}><span class="oic">${ori('plus')}</span><b>${ORN[k]}</b><small>${ori(k)}空</small></button>`).join('');
- return `<div class="ots" id="ots">${t}${emp('fa')}${emp('wu')}<button class="ot emp o-bs" data-onew="bs" aria-label="加一招战法"${tipA('加一招基础战法，数量不限\n排得越多，轮到法术武技就越慢')}><span class="oic">${ori('plus')}</span><b>战法</b><small>${ori('bs')}不限</small></button></div>`}
+ return `<div class="ots" id="ots">${t}${emp('fa')}${emp('wu')}</div>`}
 /* 招位下面一行：怎么操作，能按相生排时给一键排好 */
-function ordActs(){const q=lianSorted();return `<div class="ora"><p class="orh">${ori('swap')}拖动换先后，点一下看详情、再排一次、换招或拿掉</p>${q&&q.join()!==S.spells.join()?`<button class="chip" data-oact="sheng"${tipA('把法术按金→水→木→火→土排好，相邻的都是相生，环环加倍；武技和战法不动')}>${ori('sheng')}按相生排</button>`:''}</div>`}
+function ordActs(){const q=lianSorted();return `<div class="ora"><p class="orh">${ori('swap')}拖动换先后，点一下看详情、再排一次、换招或拿掉</p>${aoBtn()}${q&&q.join()!==S.spells.join()?`<button class="chip" data-oact="sheng"${tipA('把法术按金→水→木→火→土排好，相邻的都是相生，环环加倍；武技不动')}>${ori('sheng')}按相生排</button>`:''}</div>`}
 /* 一轮下来：用时、耗灵、战意 */
-function ordSum(){const l=ordOn();if(!l.length)return `<p class="orh warn">${ori('pad')}一招都没排，战斗里只会普通攻击</p>`;
+function ordSum(){const l=ordOn();if(!l.length)return `<p class="orh warn">${ori('pad')}一招都没排，战斗里只打「${curBs().n}」</p><div class="orss">${ordDpsChip()}</div>`;
  const o=ordStat(),b=mpBudget(),of=ordPlan().filter(e=>!e.on&&(!e.lk||S.bt>0)),off=of.length,lkn=of.filter(e=>e.lk).length,c=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
- return `<div class="orss">${ordDpsChip()}${c(ori('loop'),'一轮用时',`${n2(o.t)} 秒`,`${l.length} 招从左到右放完一遍要这么久，再从头来`)}${o.mp.length?c(asi('mp'),'每秒耗灵',n2(b.sp),`每一轮耗灵：\n${b.ls.map(([n,c])=>`${n} ${n2(c)}`).join('\n')}\n战斗中每秒回 ${n2(b.rg)}`)+c(asi('flow'),'放得出',mpCheng(b.out),'灵力见底以后，法术能放出的比例\n不够的时候打一次普通攻击垫着，顺序停在原处，攒够了再放',b.out<.995?'warn':''):''}${o.zy?c(asi('zy'),'一轮战意',n2(o.zy),'这一轮的武技总共要的战意\n战意靠基础战法打中、挨打和闪避积累；不够时也用普通攻击垫'):''}${off?c(ori('off'),'没出手',`${off} 招`,`标灰的招留在顺序里但不出手${off>lkn?`\n招位不够：${off-lkn} 招`:''}${lkn?`\n未通，缺灵根或根骨：${lkn} 招`:''}`,'warn'):''}${ordStyle(c)}</div>`}
+ return `<div class="orss">${ordDpsChip()}${c(ori('loop'),'一轮用时',`${n2(o.t)} 秒`,`${l.length} 招从左到右放完一遍要这么久，再从头来`)}${o.mp.length?c(asi('mp'),'每秒耗灵',n2(b.sp),`每一轮耗灵：\n${b.ls.map(([n,c])=>`${n} ${n2(c)}`).join('\n')}\n战斗中每秒回 ${n2(b.rg)}`)+c(asi('flow'),'放得出',mpCheng(b.out),'灵力见底以后，法术能放出的比例\n不够的时候打一次基础战法，顺序停在原处，攒够了再放',b.out<.995?'warn':''):''}${o.zy?c(asi('zy'),'一轮战意',n2(o.zy),'这一轮的武技总共要的战意\n战意靠基础战法打中、挨打和闪避积累；不够时也先打基础战法'):''}${off?c(ori('off'),'没出手',`${off} 招`,`标灰的招留在顺序里但不出手${off>lkn?`\n招位不够：${off-lkn} 招`:''}${lkn?`\n未通，缺灵根或根骨：${lkn} 招`:''}`,'warn'):''}${ordStyle(c)}</div>`}
 /* 这一套走的是哪条路：法术看元素链或专精，武技看破绽或专精 */
 function ordStyle(c){let h='';const f=lianEls(),w=wuMens(),A=lianAvg();
  if(A)h+=c(ori('ring'),'元素链',`+${pct(A.m)}`,`${f.length} 系法术，最多接 ${lianMax()} 环，链转起来后法术平均 +${pct(A.m)}\n换一系接一环 +${pct(LIAN.ring+resoF().ring)}，顺着相生接的一环 +${pct(LIAN.sheng+resoF().ring)}${resoF().ring?'（已算五行共鸣）':''}\n相克相接的那一招必定暴击${A.ke?`，一轮 ${n2(A.ke)} 次`:''}${f.length===5?`\n五环都顺相生时补一击「五行圆转」${A.fin?`，一轮 ${n2(A.fin)} 次`:'，现在的顺序接不满'}`:''}`);
@@ -57,23 +62,23 @@ function ordStyle(c){let h='';const f=lianEls(),w=wuMens(),A=lianAvg();
  if(w.length>1)h+=c(ori('poz'),'破绽',`${w.length} 种 +${pct(pozM(w.length))}`,`${w.map(m=>m+'（'+(WUST[m]||{}).n+'）').join('、')}\n妖兽 ${n2(pozT())} 秒里挨过你排的几门武技，武技就多痛几分：${[2,3,4].filter(i=>i<=w.length).map(i=>`${i} 种 +${pct(pozM(i))}`).join('、')}，与先后无关`);
  else if(w.length===1)h+=c(ori('deep'),w[0]+'门专精',`上限 +${LIAN.deepC}`,`只排${w[0]}门武技：${WUST[w[0]].n}每次多叠 ${LIAN.deepN} 层，层数上限高 ${LIAN.deepC} 层\n再排一门别的就换成破绽`);return h}
 /* ---------- 蓝量图、战意图 ----------
-   照当前顺序推算 T 秒：满灵开打；放不起就垫普通攻击、顺序停住，和 ordGo 同一套规则。
-   战意从零攒（首领开场半满）：普通攻击和基础战法打中得一份，挨打 8、闪避 12。挨打、闪避和命中都按对着的那只妖兽取平均；没对着谁就只算自己出手的。
+   照当前顺序推算 T 秒：满灵开打；放不起就打基础战法、顺序停住，一招没排就一直打它，和 ordGo 同一套规则。
+   战意从零攒（首领开场半满）：武类的基础战法打中得一份，挨打 8、闪避 12。挨打、闪避和命中都按对着的那只妖兽取平均；没对着谁就只算自己出手的。
    腿法会改攒战意的快慢：倒地时按挨打算、五件腿铭还出手快三成；倒地后的抗性里失衡叠着，妖兽出手慢（同 wuStack、monRate）。
    返回每一次出手 {t 时刻,d 用时,a/b 灵力前后,za/zb 战意前后,n 名字,w 本该放的招,p 垫手原因,fl 满战意放的} */
 const MPT=60;
 const ordFoe=()=>{const l=(S.meta||{}).lastFoe;return keTgt()||(MONT[l]<=S.bt?MONM[l]:null)};/* 没在打就按上次打的那只；转世后境界还没到的不提 */
 function ordSim(T=MPT){/* 特殊装备要看链和交替，借战斗里那几样状态来推，算完放回去 */const sv=[C.ts,C.ln,C.lastFa,S.hp];C.ts=tsNew();C.ts.first=1;C.ln=lianNew();C.lastFa=null;try{return ordSim0(T)}finally{[C.ts,C.ln,C.lastFa,S.hp]=sv}}
-function ordSim0(T){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),m=ordFoe(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],pb=padBs(),full=(S.zyStrat||'now')==='full';
+function ordSim0(T){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),m=ordFoe(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],full=(S.zyStrat||'now')==='full';
  const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)*tsZy()};
  const zMax=stCap('腿'),slo=Math.max(.25,1-wk('shiheng')*zMax);let q=0,qv=0,t=0,mp=mx,zy=m&&m.boss?zx*.5:0,i=0,bur=false,dn=0,di=0,tf=0,sl=false;const bk=m&&m.boss?WUK.ccBoss:1,kd=(wk('down')+(B.downT||0)+mkv('腿','cap'))*bk,ki=WUK.downImm*(1-mkv('腿','rate'))+kd,fast=r5('腿')?1.3:1;
- while(t<T&&l.length&&o.length<400){const e=l[i%l.length],bs=e.k==='bs',b=bs?curBs(e.id):null,sp=bs?null:SPLM[e.id];
-  if(sp&&sp.cc&&ccSealed(sp.cc,2)){if(l.every(x=>x.k!=='bs'&&SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
-  const c=bs?bsCost(b):e.k==='fa'?spPay(sp)*(q>0?1-qv:1)*tsCost('fa',sp):0,z=e.k==='wu'?zyPay(sp)*tsCost('wu',sp):0;let p='';
+ while(t<T&&o.length<400){const e=l[i%l.length]||{i:'pad',k:''},no=!e.k,sp=no?null:SPLM[e.id];
+  if(sp&&sp.cc&&ccSealed(sp.cc,2)){if(l.every(x=>SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
+  const c=e.k==='fa'?spPay(sp)*(q>0?1-qv:1)*tsCost('fa',sp):0,z=e.k==='wu'?zyPay(sp)*tsCost('wu',sp):0;let p='';
   if(mp<c)p='mp';else if(e.k==='wu'){if(full&&!bur){if(zy>=zx)bur=true;else p='zy'}if(!p&&zy<z){bur=false;p='zy'}}
-  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d;if(p){if(p==='mp')C.ts.pad=1;d=bsIv(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;if(bs)zy=Math.min(zx,zy+zg(b));d=bs?bsIv(b)*tsTime('bs',b):spT(e.id)*tsTime(e.k,sp);if(bs)C.ts.first=0;else{if(e.k==='fa'&&lianStep(C.ln,sp.el).fin&&B.ts_hunyuan)mp=Math.min(mx,mp+mx*tv('ts_hunyuan'));tsAfter(e.k,sp)}if(!bs&&q>0){q--;d*=1-qv}if(sp&&sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp&&sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&!bs&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
+  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d,pb=null;if(p||no){if(p==='mp')C.ts.pad=1;pb=padBs(p);d=bsIv(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;d=spT(e.id)*tsTime(e.k,sp);if(e.k==='fa'&&lianStep(C.ln,sp.el).fin&&B.ts_hunyuan)mp=Math.min(mx,mp+mx*tv('ts_hunyuan'));tsAfter(e.k,sp);if(q>0){q--;d*=1-qv}if(sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
   if(t<dn)d/=fast;const r=t<dn?8/m.spd*tsZy():zr*(sl?slo:1);
-  o.push({i:e.i,t,d,r,a,b:mp,za,zb:zy,n:p?pb.n:bs?b.n:sp.n,w:p?(bs?b.n:sp.n):'',p,fl});t+=d;mp=Math.min(mx,mp+rg*d);zy=Math.min(zx,zy+r*d);if(t>=di)sl=false}
+  o.push({i:e.i,t,d,r,a,b:mp,za,zb:zy,n:pb?pb.n:sp.n,w:p?sp.n:'',p,fl});t+=d;mp=Math.min(mx,mp+rg*d);zy=Math.min(zx,zy+r*d);if(t>=di)sl=false}
  return {o,T,mx,rg,zx,zr,m}}
 /* 一张图：k 是 mp（灵力）或 zy（战意） */
 function ordCurve(k,R,last,old){const {o,T,m}=R,mp=k==='mp',mx=mp?R.mx:R.zx,A=mp?'a':'za',B=mp?'b':'zb',N=mp?'灵力':'战意',X=t=>(Math.min(T,t)/T*100).toFixed(2),Y=v=>((1-v/mx)*100).toFixed(2);
@@ -81,42 +86,44 @@ function ordCurve(k,R,last,old){const {o,T,m}=R,mp=k==='mp',mx=mp?R.mx:R.zx,A=mp
  const oL=old?old.o.flatMap(c=>{const e=Math.min(c.d,T-c.t),rg=mp?old.rg:c.r,om=mp?old.mx:old.zx;return [[c.t,c[A]],[c.t,c[B]],[c.t+e,Math.min(om,c[B]+rg*e)]]}).map(([t,v])=>X(t)+','+((1-v/(mp?old.mx:old.zx))*100).toFixed(2)).join(' '):'';
  const L=pt.map(([t,v])=>X(t)+','+Y(v)).join(' '),low=o.filter(c=>c.p===k),f=low[0],n=o.length,mn=Math.min(...o.map(c=>c[B])),fl=o.filter(c=>c.fl).length;
  const K=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
- const how=mp?`照现在的顺序推算：满灵开打，${T} 秒里灵力怎么变\n每秒回 ${n2(R.rg)}`:`照现在的顺序推算：${T} 秒里战意怎么攒、怎么花，${m&&m.boss?'打首领开场就有一半':'从零攒起'}\n普通攻击和不耗灵的基础战法打中会攒${m?`；对着${m.n}，挨打和闪避平均每秒再攒 ${n2(o.reduce((a,c)=>a+c.r*c.d,0)/o.reduce((a,c)=>a+c.d,0))}`:'；挨打、闪避也会攒，选了妖兽才算得进来'}`+(old?'\n淡色虚线是换顺序之前的':'');
- return sgNote(k)+`<div class="omp k-${k}${sgAt(k)?' sgh':''}${last?'':' nx'}"><div class="orss"><b class="omt"${tipA(how)}>${asi(k)}${mp?'蓝量图':'战意图'}</b>${f?K(ori('pad'),'第一次不够',`${n2(f.t)} 秒`,`轮到「${f.w}」时${!mp&&(S.zyStrat||'now')==='full'?'战意还没攒满':N+'不够'}，先用普通攻击垫着\n图底红色的小段就是垫手的时候`,'warn')+K(ori('bs'),'垫手',`${low.length} / ${n} 次`,`${T} 秒里出手 ${n} 次，有 ${low.length} 次是等${N}垫的`,'warn'):K(asi(k),'最低剩',fmt(Math.round(mn)),`${T} 秒里${N}一直够用，最低剩 ${fmt(Math.round(mn))}`)}${!mp&&fl?K(asi('zy'),'满战意放',`${fl} 次`,'战意满的时候放出的武技：伤害 +'+pct(WUK.zyFull)+'，状态多叠两层'):''}</div>
-<div class="omg"><i class="omy">${fmt(mx)}</i><i class="omy z">0</i><div class="omc" role="img" aria-label="${T} 秒${N}曲线，${f?`第 ${n2(f.t)} 秒第一次不够`:'一直够用'}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="omr" d="M0 50H100M25 0V100M50 0V100M75 0V100"/>${oL?`<polyline class="old" points="${oL}"/>`:''}<polygon points="0,100 ${L} ${X(pt[pt.length-1][0])},100"/><polyline points="${L}"/></svg>${o.map(c=>`<i class="omb${c.p===k?' lo':''}" style="left:${X(c.t)}%;width:${(X(c.t+c.d)-X(c.t)).toFixed(2)}%"${tipA(`第 ${n2(c.t)} 秒 · ${c.p?`${c.n}（垫手，${c.p==='mp'?'灵力':'战意'}不够放「${c.w}」）`:c.n}${!mp&&c.fl?'（满战意）':''}\n${N} ${fmt(Math.round(c[A]))}${Math.round(c[A])!==Math.round(c[B])?` → ${fmt(Math.round(c[B]))}`:''}`)}></i>`).join('')}</div>${last?`<div class="omx">${[0,15,30,45,60].map(t=>`<i style="left:${t/T*100}%">${t}${t===60?' 秒':''}</i>`).join('')}</div>`:''}</div></div>`}
-function ordMp(){const l=ordOn(),f=l.some(e=>e.k==='fa'||e.k==='bs'&&bsCost(curBs(e.id))),w=l.some(e=>e.k==='wu');const R=ordSim();if(!R.o.length)return '';const q=dpOld(),old=q&&q.sim&&q.sim.o.length?q.sim:null,f0=old&&old.o.some(c=>c.a!==c.b),w0=old&&old.o.some(c=>c.za>c.zb);return `<div class="omps">${ordDmg(R)+ordHp(R,!f&&!w,q&&q.hp)+(f?ordCurve('mp',R,!w,f0?old:null):'')+(w?ordCurve('zy',R,1,w0?old:null):'')}</div>`}
-const ordPanel=()=>`<div class="ord">${ordMeters()}${sgNote('top')}<div class="otr">${lianEls().length?lianRing():''}${ordTiles()}</div>${ordActs()}${sgNote('chg')}${ordSum()}${S.view==='combat'?'':ordMp()}</div>`;
+ const how=mp?`照现在的顺序推算：满灵开打，${T} 秒里灵力怎么变\n每秒回 ${n2(R.rg)}`:`照现在的顺序推算：${T} 秒里战意怎么攒、怎么花，${m&&m.boss?'打首领开场就有一半':'从零攒起'}\n武类的基础战法打中会攒${m?`；对着${m.n}，挨打和闪避平均每秒再攒 ${n2(o.reduce((a,c)=>a+c.r*c.d,0)/o.reduce((a,c)=>a+c.d,0))}`:'；挨打、闪避也会攒，选了妖兽才算得进来'}`+(old?'\n淡色虚线是换顺序之前的':'');
+ return sgNote(k)+`<div class="omp k-${k}${sgAt(k)?' sgh':''}${last?'':' nx'}"><div class="orss"><b class="omt"${tipA(how)}>${asi(k)}${mp?'蓝量图':'战意图'}</b>${f?K(ori('pad'),'第一次不够',`${n2(f.t)} 秒`,`轮到「${f.w}」时${!mp&&(S.zyStrat||'now')==='full'?'战意还没攒满':N+'不够'}，先打基础战法\n图底红色的小段就是打它的时候`,'warn')+K(ori('bs'),'打战法',`${low.length} / ${n} 次`,`${T} 秒里出手 ${n} 次，有 ${low.length} 次是等${N}时打的战法`,'warn'):K(asi(k),'最低剩',fmt(Math.round(mn)),`${T} 秒里${N}一直够用，最低剩 ${fmt(Math.round(mn))}`)}${!mp&&fl?K(asi('zy'),'满战意放',`${fl} 次`,'战意满的时候放出的武技：伤害 +'+pct(WUK.zyFull)+'，状态多叠两层'):''}</div>
+<div class="omg"><i class="omy">${fmt(mx)}</i><i class="omy z">0</i><div class="omc" role="img" aria-label="${T} 秒${N}曲线，${f?`第 ${n2(f.t)} 秒第一次不够`:'一直够用'}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="omr" d="M0 50H100M25 0V100M50 0V100M75 0V100"/>${oL?`<polyline class="old" points="${oL}"/>`:''}<polygon points="0,100 ${L} ${X(pt[pt.length-1][0])},100"/><polyline points="${L}"/></svg>${o.map(c=>`<i class="omb${c.p===k?' lo':''}" style="left:${X(c.t)}%;width:${(X(c.t+c.d)-X(c.t)).toFixed(2)}%"${tipA(`第 ${n2(c.t)} 秒 · ${c.p?`${c.n}（${c.p==='mp'?'灵力':'战意'}不够放「${c.w}」）`:c.n}${!mp&&c.fl?'（满战意）':''}\n${N} ${fmt(Math.round(c[A]))}${Math.round(c[A])!==Math.round(c[B])?` → ${fmt(Math.round(c[B]))}`:''}`)}></i>`).join('')}</div>${last?`<div class="omx">${[0,15,30,45,60].map(t=>`<i style="left:${t/T*100}%">${t}${t===60?' 秒':''}</i>`).join('')}</div>`:''}</div></div>`}
+function ordMp(){const l=ordOn(),f=l.some(e=>e.k==='fa'),w=l.some(e=>e.k==='wu');const R=ordSim();if(!R.o.length)return '';const q=dpOld(),old=q&&q.sim&&q.sim.o.length?q.sim:null,f0=old&&old.o.some(c=>c.a!==c.b),w0=old&&old.o.some(c=>c.za>c.zb);return `<div class="omps">${ordDmg(R)+ordHp(R,!f&&!w,q&&q.hp)+(f?ordCurve('mp',R,!w,f0?old:null):'')+(w?ordCurve('zy',R,1,w0?old:null):'')}</div>`}
+const ordPanel=()=>`<div class="ord">${ordMeters()}${sgNote('top')}<div class="otr">${lianEls().length?lianRing():''}${ordTiles()}${ordBsTile()}</div>${ordActs()}${sgNote('chg')}${ordSum()}${S.view==='combat'?'':ordMp()}</div>`;
 /* 斩妖页的四张图放在「战况」（v0.183.0）；招式页，秘境、妖王页的招式配置没有战况，仍跟在招位下面 */
 const ordMaps=()=>{const h=ordMp();return h&&`<div class="cfg zkt">${h}</div>`};
 
-/* 玩家亲手排进过一招（入门引导第 14 步看这个）；战法不限数量，所以总能再排一招，换先后、换招不算 */
+/* 玩家亲手排进过一招（入门引导第 14 步看这个），换先后、换招不算 */
 const ordUsed=()=>gc0('ord')>0,ordMine=()=>{if(!ordUsed())gflag('ord')};
 /* 上手引导教元素链、辅助法术亮法位，教破绽亮武位；没空位就不亮 */
 const sgKind=f=>{const n=sgNow();if(!n)return '';const k=n.g.k==='poz'?'wu':'fa';return f[k]>0?k:'-'};
-/* 引导亮哪一种空格：先找学了还没排的招，没有就挑能再排一次的，法位武位都满了就亮战法 */
-function ordHl(f){const l=k=>S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone&&mvOpen(SPLM[id])&&(SPLM[id].k==='wu'?'wu':'fa')===k),K=['fa','wu'].filter(k=>f[k]>0&&l(k).length);return K.find(k=>l(k).some(id=>!S.spells.includes(id)))||K[0]||'bs'}
+/* 引导亮哪一种空格：先找学了还没排的招，没有就挑能再排一次的 */
+function ordHl(f){const l=k=>S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone&&mvOpen(SPLM[id])&&(SPLM[id].k==='wu'?'wu':'fa')===k),K=['fa','wu'].filter(k=>f[k]>0&&l(k).length);return K.find(k=>l(k).some(id=>!S.spells.includes(id)))||K[0]||''}
 /* ---------- 改顺序 ---------- */
 function ordMove(i,j){const l=[...S.spells],[x]=l.splice(i,1);if(j>i)j--;l.splice(j,0,x);ordSet(l);return j}
 function ordAct(a){if(a==='sheng'){const q=lianSorted();if(q)ordSet(q);return}const i=ordSel,id=S.spells[i];if(id===undefined)return;
  if(a==='l'&&i>0)ordSel=ordMove(i,i-1);else if(a==='r'&&i<S.spells.length-1)ordSel=ordMove(i,i+2);
- else if(a==='dup'){ordMine();const l=[...S.spells];l.splice(i+1,0,isBs(id)?BSID+':'+bsTok(id):id);ordSet(l);ordSel=i+1}
+ else if(a==='dup'){ordMine();const l=[...S.spells];l.splice(i+1,0,id);ordSet(l);ordSel=i+1}
  else if(a==='out'){ordSet(S.spells.filter((_,k)=>k!==i));ordSel=-1}
- else if(a==='swap')ordPick(SPLM[id]?SPLM[id].k==='wu'?'wu':'fa':'bs',i)}
-/* 从招式页直接排进来：放在末尾，基础战法排在最后就放它前面 */
-function ordAdd(id){const w=ordCan(id);if(w&&w!=='x')return;const l=[...S.spells],e=!isBs(id)&&isBs(l[l.length-1])?l.length-1:l.length;l.splice(e,0,id);ordSet(l);ordMine()}
+ else if(a==='swap')ordPick(SPLM[id].k==='wu'?'wu':'fa',i)}
+/* 从招式页直接排进来：放在末尾 */
+function ordAdd(id){const w=ordCan(id);if(w&&w!=='x')return;ordSet([...S.spells,id]);ordMine()}
+/* 选中一种基础战法 */
+function bsSet(id){if(S.bs===id)return;dpMark();S.bs=id;recalc();force=dirty=true}
 /* 选招窗口：at 不为空是把那一格换掉，否则补一个空招位 */
 function ordPick(k,at){ORPK={k,at};
- if(k==='bs'){const lk=BASIC.filter(b=>!bsHas(b.id)&&(!b.adv||bsHas(b.adv))&&({b_yujian:1,pojunj:1}[b.id]||0)<=S.bt),cur=at==null?'':curBsId(S.spells[at]),nB=id=>S.spells.filter(z=>isBs(z)&&curBsId(z)===id).length;
-  modal(`<h3>${ori('bs')} ${at==null?'选一招基础战法':`换掉「${ordName(S.spells[at])}」`}</h3><div class="sll2">${BASIC.filter(b=>bsHas(b.id)&&(mvOpen(b)||S.bt>0)).sort((a,b)=>mvOpen(b)-mvOpen(a)).map(b=>slCard({...bsCardO(b.id),cur:b.id===cur,attr:mvOpen(b)?`data-opk="${b.id}"`:'disabled',right:!mvOpen(b)?ori('lock'):b.id===cur?'在用':nB(b.id)?`已排 ${nB(b.id)} 次`:'选用'})).join('')}</div>${lk.length?`<p class="sk2">未领悟</p><div class="sll2 lkd">${lk.map(b=>slCard({...bsCardO(b.id),attr:'disabled',right:'未得'})).join('')}</div>`:''}`);return}
+ if(k==='bs'){const lk=BASIC.filter(b=>!bsHas(b.id)&&(!b.adv||bsHas(b.adv))&&({b_yujian:1,pojunj:1}[b.id]||0)<=S.bt),cur=curBsId();
+  modal(`<h3>${ori('bs')} 选一种基础战法</h3><p class="orh">${ori('pad')}灵力或战意不够放下一招时打它，不耗灵力，只能选一种</p><div class="sll2">${BASIC.filter(b=>bsHas(b.id)&&(mvOpen(b)||S.bt>0)).sort((a,b)=>mvOpen(b)-mvOpen(a)).map(b=>slCard({...bsCardO(b.id),cur:b.id===cur,attr:mvOpen(b)?`data-opk="${b.id}"`:'disabled',right:!mvOpen(b)?ori('lock'):b.id===cur?'在用':'选用'})).join('')}</div>${lk.length?`<p class="sk2">未领悟</p><div class="sll2 lkd">${lk.map(b=>slCard({...bsCardO(b.id),attr:'disabled',right:'未得'})).join('')}</div>`:''}`);return}
  const rest=S.spells.filter((_,j)=>j!==at),fit=id=>{const l=[...rest];l.splice(at==null?l.length:at,0,id);const e=ordPlan(l).find(x=>x.i===(at==null?l.length-1:at));return e&&e.on?(e.x?'x':''):null};
  const cur=at==null?null:S.spells[at],L=S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone&&mvOpen(SPLM[id])).sort((a,b)=>splDmg(SPLM[b])/spT(b)-splDmg(SPLM[a])/spT(a)).map(id=>[id,fit(id),SPLM[id].k==='wu'?'wu':'fa']),nIn=id=>S.spells.filter(z=>z===id).length;
  const card=([id,x])=>{const n=nIn(id),o=spCardO(id);return slCard({...o,cur:id===cur,attr:`data-opk="${id}"`,right:id===cur?'在用':x==='x'?'错位放':n?`已排 ${n} 次`:'选用'})};
  const A=L.filter(e=>e[2]===k&&e[1]!=null),X=L.filter(e=>e[2]!==k&&e[1]!=null),K=S.bt>0&&at==null?S.spl.filter(id=>SPLM[id]&&!SPLM[id].gone&&!mvOpen(SPLM[id])&&(SPLM[id].k==='wu'?'wu':'fa')===k):[];
  modal(`<h3>${ori(k)} ${at==null?`选一招${ORK[k]}`:`换掉「${ordName(cur)}」`}</h3><div class="sll2">${A.map(card).join('')||`<p class="empty">还没有${ORK[k]}可用。</p>${SLOTHINT.sp||''}`}${X.length?`<p class="sk2">${at==null&&X[0][1]==='x'?`${ori('x')} 错位：占两个${ORN[k]}放一招${ORK[k==='fa'?'wu':'fa']}`:`${ori(k==='fa'?'wu':'fa')} ${ORK[k==='fa'?'wu':'fa']}`}</p>${X.map(card).join('')}`:''}${K.length?`<p class="sk2">${ori('lock')} 未通：缺灵根或根骨</p>${K.map(id=>slCard({...spCardO(id),attr:'disabled',right:ori('lock')})).join('')}`:''}</div>`)}
-function ordPicked(id){const {k,at}=ORPK||{};if(at==null)ordMine();$('#modal').hidden=true;if(k==='bs'){const def=at==null?!S.spells.includes(BSID):S.spells[at]===BSID,t=def?BSID:BSID+':'+id;if(def)S.bs=id;if(at==null)ordAdd(t);else ordSet(S.spells.map((x,j)=>j===at?t:x));return}
+function ordPicked(id){const {k,at}=ORPK||{};$('#modal').hidden=true;if(k==='bs'){bsSet(id);return}if(at==null)ordMine();
  if(at==null)ordAdd(id);else ordSet(S.spells.map((x,j)=>j===at?id:x))}
 /* 点击统一入口，ui.js 的点击分派先问这里 */
-function ordClick(d){if(d.oi!==undefined)mvdOpen(+d.oi);else if(d.omv!==undefined)mvdOpen(+d.omv,MVD&&MVD.f);else if(d.onew)ordPick(d.onew,null);else if(d.oact){const k=d.oact;ordAct(k);if(MVD&&k!=='sheng'&&k!=='swap'){if(k==='out')$('#modal').hidden=true;else MVD.i=ordSel;mvdSync()}force=true}else if(d.opk){ordPicked(d.opk);force=true}else if(d.oadd){ordAdd(d.oadd);force=true}
+function ordClick(d){if(d.ao!==undefined)aoClick(d.ao);else if(d.obs!==undefined)mvdOpen('bs',+d.obs>1);else if(d.oi!==undefined)mvdOpen(+d.oi);else if(d.omv!==undefined)mvdOpen(d.omv==='bs'?'bs':+d.omv,MVD&&MVD.f);else if(d.onew)ordPick(d.onew,null);else if(d.oact==='bs')ordPick('bs',null);else if(d.oact){const k=d.oact;ordAct(k);if(MVD&&k!=='sheng'&&k!=='swap'){if(k==='out')$('#modal').hidden=true;else MVD.i=ordSel;mvdSync()}force=true}else if(d.opk){ordPicked(d.opk);force=true}else if(d.oadd){ordAdd(d.oadd);force=true}
  else if(d.ocfg){$('#modal').hidden=true;S.view='combat';cSec='cfg';S.cfgTab='zs';force=true}else if(d.cdi!==undefined)mvdOpen(+d.cdi,1);else return false;return true}
 
 /* ---------- 拖动：鼠标一移就拖，手指按住三分之一秒再拖，免得挡住上下滑 ---------- */
@@ -135,10 +142,11 @@ document.addEventListener('pointerup',()=>end(true));document.addEventListener('
 document.addEventListener('click',e=>{if(performance.now()-skip<80){e.stopPropagation();e.preventDefault()}},true)}
 
 /* ---------- 战斗里的指针 ---------- */
-function ordBar(){const l=ordOn();return sgNote('ring')+`<div class="cdw">${lianMax()?lianRing(1):''}<div class="cdr${l.length>7?' cp':''}">${l.map((e,j)=>`<button class="cdi o-${e.k}${e.x?' ox':''}" data-cdi="${e.i}" id="cdi${j}" ${ordTip(e,j+1)} aria-label="${ordName(e.id)}">${ordIc(e.id)}<i class="cdm" id="cdm${j}"></i>${e.x?`<i class="oxi">${ori('x')}</i>`:''}<em>${ordName(e.id)}<small>${spTm(ordTime(e.id))}</small></em><b id="cds${j}"></b></button>`).join('')||`<p class="orh warn">${ori('pad')}没排招式，只会普通攻击</p>`}</div></div>`}
+function ordBar(){const l=ordOn();return sgNote('ring')+`<div class="cdw">${lianMax()?lianRing(1):''}<div class="cdr${l.length>7?' cp':''}">${l.map((e,j)=>`<button class="cdi o-${e.k}${e.x?' ox':''}" data-cdi="${e.i}" id="cdi${j}" ${ordTip(e,j+1)} aria-label="${ordName(e.id)}">${ordIc(e.id)}<i class="cdm" id="cdm${j}"></i>${e.x?`<i class="oxi">${ori('x')}</i>`:''}<em>${ordName(e.id)}<small>${spTm(ordTime(e.id))}</small></em><b id="cds${j}"></b></button>`).join('')||`<p class="orh warn">${ori('pad')}没排招式</p>`}<button class="cdi o-bs cbs" data-obs="2" id="cdib"${tipA(bsWhy())} aria-label="基础战法 ${curBs().n}">${ordIc(curBsId())}<i class="cdm" id="cdmb"></i><em>${curBs().n}<small>${ori('pad')}不够时打</small></em></button></div></div>`}
 /* 逐帧：下一招那一格从下往上填满就出手；放不起时亮橙边，写明缺什么 */
 function ordTick(e){lianLive();const l=ordOn(),pz=C.pfz>0,left=Math.max(0,C.ow-(pz?0:e)),p=clamp(1-left/(C.ol||1),0,1),i=l.length?C.oi%l.length:-1,now=performance.now(),cur=l[i],pad=C.pad;
  const wt=document.getElementById('pt');if(wt)wt.style.width=p*100+'%';
- const tn=$('#pbsn');if(tn){const t=(pad==='mp'?'灵力不够，普攻垫着':pad==='zy'?'战意不够，普攻垫着':cur?'下一招 '+ordName(cur.id):BSM.pugong.n)+(pz?' · 被制住':'');if(tn.textContent!==t)tn.textContent=t;$('#pbst').textContent=pz?'暂停':left.toFixed(2)+'秒'}
+ const tn=$('#pbsn');if(tn){const t=(pad==='mp'?'灵力不够，先打'+(BSM[C.bsCur]||curBs()).n:pad==='zy'?'战意不够，先打'+(BSM[C.bsCur]||curBs()).n:cur?'下一招 '+ordName(cur.id):curBs().n)+(pz?' · 被制住':'');if(tn.textContent!==t)tn.textContent=t;$('#pbst').textContent=pz?'暂停':left.toFixed(2)+'秒'}
+ {const el=document.getElementById('cdib'),on=pad&&pad!=='';if(el){const c='cdi o-bs cbs'+(on||!l.length?' cur':'');if(el.className!==c)el.className=c;document.getElementById('cdmb').style.height=!l.length?(1-p)*100+'%':'0'}}
  l.forEach((x,j)=>{const el=document.getElementById('cdi'+j);if(!el)return;const on=j===i;const c='cdi o-'+x.k+(x.x?' ox':'')+(on?' cur':'')+(pz?' pz':'')+(on&&pad==='mp'?' nomp':'')+(on&&pad==='zy'?' nozy':'')+(C.oF&&C.oF[0]===x.i&&now-C.oF[1]<350?' flash':'');if(el.className!==c)el.className=c;
   document.getElementById('cdm'+j).style.height=on?(1-p)*100+'%':'0';const s=on?(pz?'制':left.toFixed(1)):'',b=document.getElementById('cds'+j);if(b.textContent!==s)b.textContent=s})}

@@ -75,3 +75,9 @@
 .hpd{position:absolute;bottom:3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:light-dark(#2f8a4a,#7fd49a);pointer-events:none}
 .hpx{position:absolute;bottom:4px;width:18px;height:18px;margin-left:-9px;pointer-events:none}.hpx svg{position:static;width:18px;height:18px}
 .hpf{display:inline-flex;width:22px;height:22px}.ors .hpf svg{width:22px;height:22px}
+/* v0.184 基础战法单独一格、自动排招 */
+.obs{flex:none;display:flex;flex-direction:column;gap:6px;padding-left:14px;border-left:1px dashed var(--line)}.obs>em{display:flex;align-items:center;justify-content:center;gap:4px;font-style:normal;font-size:12px;color:var(--mut)}.obs .ot{cursor:pointer}.obs .on{background:none!important}.obs .on .ori{width:18px;height:18px}
+.aor{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.aor .chip{display:inline-flex;align-items:center;gap:5px;margin:0}.aog{border-color:#e8c56a!important}.aog .ori{width:20px;height:20px}.aog .ori+.ori{width:14px;height:14px}
+.aob{display:inline-block;width:84px;height:6px;border-radius:3px;background:#8884;overflow:hidden}.aob i{display:block;height:100%;background:#e8c56a}
+.skb .aor{margin-top:8px}.skb .cbs{margin-left:8px;border-style:dashed;border-top-style:solid}
+@media(max-width:760px){.obs{flex-direction:row;align-items:center;padding:8px 0 0;border-left:0;border-top:1px dashed var(--line);width:100%}.obs .ot{width:calc((100% - 21px)/4)}}

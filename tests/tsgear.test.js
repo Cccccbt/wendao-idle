@@ -7,7 +7,7 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  /* mk：一件一个字，依次铭在九个部位上 */
  const set=(bt,paths,mk,on)=>{S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=bt;for(const k in SK)S.xp[k]=xpT(k)[LVCAP[bt]-1];const P=[...paths];S.root=P.filter(p=>FA5.includes(p));S.gu=P.filter(p=>MENS.includes(p));S.beasts=[];S.pups=[];SPL.forEach(x=>x.gone||S.spl.includes(x.id)||S.spl.push(x.id));S.gear=[];S.eq={};
   SLOTS.forEach((sl,i)=>{const t=(on||[]).find(x=>GEAR[x].slot===sl),g={u:S.uid++,b:t||BLKID(sl,bt+2>6?6:bt+2),q:1,af:[]};if(mk&&mk[i]){g.mk=mk[i];g.mks=[mk[i]]}S.gear.push(g);S.eq[sl]=g.u});
-  ordSet([...P.map(p=>fa[p]||wu[p]),'@bs']);recalc();recalc();resetC();S.hp=maxHp();S.mp=maxMp()};
+  ordSet([...P.map(p=>fa[p]||wu[p])]);recalc();recalc();resetC();S.hp=maxHp();S.mp=maxMp()};
  /* 清单 */
  o.n=[ID.length,[0,1,2,3,4].map(b=>TSL.filter((_,i)=>Math.floor(i/10)===b).length).join(),ID.filter(k=>GEAR[k].slot==='weapon').length,ID.filter(k=>!isZC(k)).length];
  o.txt=ID.filter(k=>/undefined|NaN|null/.test(tsTxt(k))||tsTxt(k).length<8);o.art=new Set(ID.map(k=>gArtIc(k))).size;o.nm=new Set(ID.map(k=>GEAR[k].n)).size;
