@@ -991,7 +991,7 @@ const bb=wBsb(w);return A*bsMul(b)*(1+.03*bsLv(b.id))*(1+(bb[b.id]||bb[b.adv]||0
 function jyCheck(){if(C.jy>=20&&C.mon&&C.mhp>0&&wk('jyzK')){C.jy=0;S.st.jyz=(S.st.jyz||0)+1;HITCAT='剑意斩';const jh=wsOf('剑');if(C.ws)C.ws.剑=r5('剑')?2:0;mkHeal('剑');const e=hitMon((1+mkv('剑','cap'))*(180+wAtk()*3)*(1+L('ti')*.03)*rmP(false,'剑')*wuP()*2*(guHas('剑')?1+GUB:1)*(1+wk('jianhen')*jh)*wk('jyzK'),'ti',{pierce:.3,crit:.2});HITCAT='';ft('剑意斩 '+fmt(e),'#e8f6ff')}}
 /* 命中：命中率 = 攻方准头 ÷（攻方准头 + 守方身法），结算与界面显示共用（v0.146.0；v0.187.0 把系数折进显示的数）。你的准头 hitAcc、身法 myEva，妖兽的准头 foeAcc、身法 foeEva；EVK 是身法点数折成身法的系数；基础武技最低 10%，其余最低 15% */
 const hitAcc=fa=>fa?L('fa')*2+L('shen')+S.bt*10+20:L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10;
-/* v0.189 妖兽自己的准头 acc、身法 eva（规格 47，先只填炼气九只）；没填的照旧按攻击、防御折算 */const foeAcc=m=>m.acc??m.atk+10,foeEva=m=>m.eva??m.def*.7;
+/* v0.190 妖兽自己的准头 acc、身法 eva（规格 47，先只填炼气九只）；没填的照旧按攻击、防御折算 */const foeAcc=m=>m.acc??m.atk+10,foeEva=m=>m.eva??m.def*.7;
 const hitCh=(m,fa,el,lo=.15)=>{const a=hitAcc(fa);return clamp(a/(a+foeEva(m))+(KE[el]===m.el?.1:0),lo,.95)};
 const EVK=.8,evaPt=()=>L('cult')+aDef()*1.5+S.bt*10+(B.eva||0)+10,myEva=()=>evaPt()*EVK,dodgeR=()=>Math.max(.4,1-gSum('dodge')-(B.dodge||0));
 const monCh=m=>clamp(foeAcc(m)/(foeAcc(m)+myEva()),.1,.95)*(C.dodgeT>0?.35:1)*dodgeR()*(1-tsEva());
