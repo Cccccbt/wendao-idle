@@ -67,7 +67,7 @@ TIPS.bft=k=>{const r=SX.spd(k).real,s=cutS(k);return tpH(`${bfi('t')}${SK[k].n}�
 /* 对手按钮：类别、掉落、最近实测的几秒一只和每小时耗丹、对症（打过才显示） */
 TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':''}`);
- h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('间隔',n2(x.spd)+' 秒');
+ h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('防御',fmt(x.def))+tpR(asi('hit')+'准头',`${hN(foeAcc(x))}<small>攻击 + 10</small>`,'acr')+tpR(asi('eva')+'身法',`${hN(foeEva(x))}<small>防御的七成</small>`,'acr')+tpR('间隔',n2(x.spd)+' 秒');
  if(MONT[x.id]!=null)h+=mxTip(x);
  const dc=(TSBO[x.id]||[]).map((b,i)=>tsDch(b,i?'再胜，最迟第五次':'首胜')).join('')+dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`;
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
@@ -174,11 +174,13 @@ function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
 return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`气血低于 ${p.hp}% 时自动服用${p.hk?`，保留 ${p.hk} 颗`:''}`,I=>`回复气血 ${fmt(I.heal||0)}`)}</div><div class="aug"><i>符</i>${cell('fuA','攻击','每 6 秒自动用一张，耗 5 点灵力',I=>`威力 ${fmt(I.pw||0)}`)}${cell('fuD','护身','挨打时没有护盾就自动用一张，每下替你挡一半伤害',I=>`护盾 ${fmt(I.pw||0)}`)}</div>${(l=>l.length?`<div class="aug"><i>加成</i>${l.map(aidCell).join('')}</div>`:'')(['sp','wu','hp'].filter(aidSee))}${(l=>l.length?`<div class="aug"><i>药效</i>${l.map(bufChip).join('')}</div>`:'')(bufKs('combat'))}</div>`}
 const aidCell=k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id];return `<button class="auc${I?c||has(id)?'':' out':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}">${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${c?cntH('aid:'+k):I?fmt(S.bank[id]||0):'—'}</b><small>${{sp:'感悟',wu:'双倍',hp:'掉落'}[k]}</small></button>`};
+/* 妖兽准头、身法的来处 */
+const FACT=m=>[`准头 ${hN(foeAcc(m))}\n由攻击折算：攻击 ${fmt(m.atk)} 加 10。准头越高越容易打中你`,`身法 ${hN(foeEva(m))}\n由防御折算：防御 ${fmt(m.def)} 的七成。身法越高你越难打中它`];
 /* 命中条：你手上的招式按法术、武技分开，克制它的单列一条；悬停看由什么组成 */
-const hitRow=(n,p,k)=>`<div class="hitr" data-tipk="st:${k}">${asi('hit')}<span>${n}</span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
+const hitRow=(n,a,e,p,k,ic='hit')=>`<div class="hitr" data-tipk="st:${k}" role="group" aria-label="${n.replace(/<[^>]*>/g,'')}：准头 ${hN(a)} 对身法 ${hN(e)}，${pct(p)}"><span>${n}</span><span class="htn">${asi(ic)}<u>${hN(a)}</u>对${asi('eva')}<u>${hN(e)}</u></span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
 function hitRows(m){if(!m||!MONM[m.id])return '';const R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};{const b=curBs();put(b.ty==='fa',b.el)}
 spOn().forEach(id=>{const x=SPLM[id];put(x.k!=='wu',x.el)});
-return `<div class="hits">${Object.keys(R).sort().map(k=>{const [fa,el]=R[k];return hitRow((fa?'法术':'武技')+'命中'+(el?elDot(el):''),hitCh(m,fa,el),`hit:${fa?'fa':'wu'}:${m.id}:${el}`)}).join('')}</div>`}
+return `<div class="hits">${Object.keys(R).sort().map(k=>{const [fa,el]=R[k];return hitRow((fa?'法术':'武技')+'命中'+(el?elDot(el):''),hitAcc(fa),foeEva(m),hitCh(m,fa,el),`hit:${fa?'fa':'wu'}:${m.id}:${el}`,fa?'hitfa':'hitwu')}).join('')}</div>`}
 function meCol(m){
 return `<div class="fig me"><h3 data-tipk="fxs:p">你</h3><p class="tool">${realmName()} · ${stv('power','战力 '+power())}</p>
 <div class="row"><span>${asi('hp')}气血</span><span id="phpt" class="stv" data-tipk="st:hp">${Math.ceil(S.hp)} / ${maxHp()}</span></div><div data-tipk="fxs:p">${bar(S.hp/maxHp()*100,'php','hp')}</div>
@@ -193,12 +195,12 @@ ${autoUse()}</div>`}
 const foePick=mp=>{const ids=[...mp.mons,mp.boss],l=S.meta.lastFoe;return MONM[ids.includes(l)?l:mp.mons[0]]};
 /* 对手信息常驻：换只的空当、还没开打，都照样摆着，不会忽隐忽现 */
 function foeCol(m,cm,inC){const x=cm||m;if(!x)return `<div class="fig foe"><h3>对手</h3><p class="empty">……</p></div>`;const live=!!cm;if(live&&inC&&S.act&&x.id===S.act.id&&!x.yw)S.meta.lastFoe=x.id;
-const row=(k,n,v)=>`<div class="fst"${tipA(n)}>${k==='weak'?msi('weak'):msi(k)}<span>${n}</span><b>${v}</b></div>`,wk=Object.keys(KE).find(k=>KE[k]===x.el);
+const row=(k,n,v,t)=>`<div class="fst"${tipA(t||n)}>${k==='hit'||k==='eva'?asi(k):msi(k)}<span>${n}</span><b>${v}</b></div>`,wk=Object.keys(KE).find(k=>KE[k]===x.el);
 return `<div class="fig foe${live?'':' wait'}"><div class="top"${live?' data-tipk="fxs:m"':''}><span class="spr">${sprite(x)}</span><div><h3>${x.n}</h3><p class="tool">${elDot(x.el)}属${clsTag(x)}${S.act&&x.id===S.act.id?fbkChip():''}${live?'':`<em class="fwt">${inC?'逼近中':'未开战'}</em>`}</p></div></div>
 <div${live?' data-tipk="fxs:m"':''}><div class="row"><span>${asi('hp')}气血</span><span id="mhpt">${live?'':`${fmt(x.hp)} / ${fmt(x.hp)}`}</span></div>${bar(live?C.mhp/x.hp*100:100,'mhp','hp')}</div>
 <div class="row"><span>${asi('spd')}出手</span><span id="mivt">间隔 ${n2(x.spd||2.5)} 秒</span></div>${bar(0,'mt','tm')}
-${MONM[x.id]?`<div class="hits">${hitRow('打中你',monCh(x),'foehit:'+x.id)}</div>`:''}
-<div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${wk?row('weak','弱点',elDot(wk)):''}</div>
+${MONM[x.id]?`<div class="hits">${hitRow('打中你',foeAcc(x),myEva(),monCh(x),'foehit:'+x.id)}</div>`:''}
+<div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${row('hit','准头',hN(foeAcc(x)),FACT(x)[0])}${row('eva','身法',hN(foeEva(x)),FACT(x)[1])}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
 ${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
 <p class="tool">${monInfo(x)}</p>${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · ${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</p>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
