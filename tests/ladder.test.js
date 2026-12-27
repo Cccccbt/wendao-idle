@@ -7,7 +7,10 @@ const pg=await br.newPage({viewport:{width:1600,height:1000}}),errs=[];pg.on('pa
 await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=4;for(const k in SK)S.xp[k]=XPT[90];S.orders=[];S.zo={0:3,1:3,2:3,3:3,4:3};recalc()});
 const T=async(n,f)=>{const r=await pg.evaluate(f);ck(n,r===true,r)};
 /* 金系妖兽的雷另加三成，按最大一击算，所以攻击数允许略低于上一只 */
-await T('八只从前到后气血一只比一只高，气血乘攻击也一只比一只高',()=>{const r=[];MAPS.forEach(mp=>mp.mons.forEach((id,i)=>{if(!i)return;const a=MONM[mp.mons[i-1]],b=MONM[id],e=m=>m.atk*((m.kw||{}).thunder?1.3:1);if(b.hp<=a.hp||b.hp*e(b)<=a.hp*e(a))r.push([a.n,a.hp,a.atk,b.n,b.hp,b.atk])}));return !r.length||r});
+/* v0.188 填了自己身法的妖兽（规格 47，炼气）看有效气血 = 气血 ÷ 对位的人打中它的几率（法修、武修取平均；第一处一级、第二处七级、第三处十三级、第四处二十级），容差 7%；别的照旧看气血 */
+await T('八只从前到后一只比一只硬（气血，有自己身法的看有效气血），气血乘攻击也一样',()=>{const r=[],keep=[S.xp,S.bt],ZL=[1,7,13,20];const acc=(lv,fa)=>{S.bt=0;S.xp={...S.xp,cult:XPT[lv-1],ti:XPT[lv-1],fa:XPT[lv-1],shen:0};return hitAcc(fa)};
+ MAPS.forEach(mp=>{const own=mp.mons.every(id=>MONM[id].eva!=null),ehp=(m,i)=>{if(!own)return m.hp;const lv=ZL[i>>1],h=[true,false].reduce((s,fa)=>{const a=acc(lv,fa);return s+Math.min(.95,a/(a+foeEva(m)))},0)/2;return m.hp/h};
+ mp.mons.forEach((id,i)=>{if(!i)return;const a=MONM[mp.mons[i-1]],b=MONM[id],e=m=>m.atk*((m.kw||{}).thunder?1.3:1),x=ehp(a,i-1),y=ehp(b,i),t=own?.93:1;if(y<=x*t||y*e(b)<=x*e(a)*t)r.push([a.n,Math.round(x),a.atk,b.n,Math.round(y),b.atk])})});[S.xp,S.bt]=keep;return !r.length||r});
 await T('同处两只在同一档：气血、攻击第一只不低于第二只的七成',()=>{const r=[];MAPS.forEach((mp,s)=>mp.zs.forEach((z,n)=>{if(s&&!n)return;/* 筑基起每张图第一处照顾刚破境的人，另有一条查 */const [a,b]=z.mons.map(i=>MONM[i]);for(const k of ['hp','atk'])if(a[k]<b[k]*.68||a[k]>b[k]*1.01)r.push([a.n,b.n,k,a[k],b[k]])}));return !r.length||r});
 await T('筑基起每张图第一处第一只最大一击不到第二只的一半，第二只不到下一处第一只',()=>{const r=[];MAPS.forEach((mp,s)=>{if(!s)return;const [a,b,c]=mp.mons.map(i=>MONM[i]);if(a.atk>b.atk*.5||b.atk>c.atk)r.push([a.n,b.n,c.n])});return !r.length||r});
 await T('同处第二只每只给的灵石、经验、妖丹不少于第一只',()=>{const r=[];MAPS.forEach(mp=>mp.zs.forEach(z=>{const [a,b]=z.mons.map(i=>MONM[i]);if(b.gold[1]<a.gold[1]||b.xp<a.xp||b.drops[0][1]<a.drops[0][1])r.push([a.n,b.n])}));return !r.length||r});
