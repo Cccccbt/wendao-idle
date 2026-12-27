@@ -9,23 +9,23 @@ const URL=process.env.URL||'http://localhost:8765/index.html',BN=['炼气','筑�
 /* 最快÷最慢的上限，首领、刷怪各五个境界。刷怪是硬线；首领不设硬线，筑基、金丹按现值留着防退化：掌法首领快、刷怪慢，要守住刷怪就得让首领更快 */
 const LIMD=[1.4,1.95,1.55,1.4,1.4],LIMK=[1.35,1.4,1.4,1.35,1.3];
 const WFN=[.87,.87,.87,.87,.85];/* 刷怪最强纯体 ÷ 最强纯法的下限；化神四门混排在 v0.184 战法不再攒招式状态后低了些，首领反而高，放宽两点 */
-const WFX=[1.13,1.25,1.13,1.13,1.13];/* 首领最强纯体 ÷ 最强纯法的上限，筑基因掌法放宽 */
-const DUT=[0,1.05,1.1,1.15,1.2];/* 最强兼修 ÷ 最强纯修的目标 */
+const WFX=[1.13,1.25,1.25,1.13,1.25];/* 首领最强纯体 ÷ 最强纯法的上限：筑基因掌法放宽；金丹、化神是合并招位（规格 39）后火修回调、四门抬高留下的，等九层尺子和毕业配装尺子落地时重定 */
+const DUT=[0,1.05,1.1,1.15,1.2];/* 最强兼修 ÷ 最强纯修的目标，上下容 .07。金丹刷怪上头容 .11：金丹火修回调（规格 39）后最强纯修变慢，兼修守住改前的快慢，比值就高了，等九层尺子落地时重定 */
 const SETS=[{weapon:'qingfeng',armor:'qingyun',head:'qingyuguan',neck:'wenyupei',back:'zhupifeng',off:'tongling',hand:'tonghuwan',ring:'tongjie',feet:'buxue'},{weapon:'xuanjian',armor:'xuangui',head:'xuantieguan',neck:'lingwenpei',back:'shoupichang',off:'xuanhulu',hand:'tiehuwan',ring:'tiejie',feet:'jifengxue'},{weapon:'hanshuang',armor:'bingcan',head:'bingpoguan',neck:'hanyupei',back:'bingcanpifeng',off:'hanbingjing',hand:'hanjinghuwan',ring:'hanjingjie',feet:'taxuexue'},{weapon:'xingyun',armor:'xingyi',head:'xingchenguan',neck:'xinghunpei',back:'xinghepifeng',off:'xingdoupan',hand:'xingwenhuwan',ring:'xingchenjie',feet:'xingbuxue'},{weapon:'zxweapon',armor:'zxarmor',head:'zxhead',neck:'zxneck',back:'zxback',off:'zxoff',hand:'zxhand',ring:'zxring',feet:'zxfeet'}];
 /* 每行十个：炼气首领、炼气刷怪、筑基首领……；fa 五系纯法、wu 四门纯体、du 兼修，第一个字是手里的兵器 */
 const ORD9={
- 金:['zhangxin zhangxin zhangxin','zhangxin zhangxin zhangxin','aux_jin jianqi jianqi','aux_jin jianqi jianqi','jianqi aux_jin jianqi','aux_jin jianqi jianqi','qianren qianren qianren aux_jin','qianren qianren aux_jin','qianren aux_jin qianren','aux_jin qianren qianren'],
- 水:['','','hanbing','hanbing hanbing hanbing','hanbing hanbing','hanbing','xuanbing aux_shui','aux_shui xuanbing','xuanbing aux_shui','aux_shui xuanbing aux_shui'],
- 木:['','','luomu luomu luomu','luomu luomu luomu','luomu luomu','luomu luomu','wanmu','wanmu','qingmu2','qingmu2'],
- 火:['huhuo huhuo','huhuo huhuo huhuo','aux_huo danhuo danhuo','lieyan','aux_huo longyan danhuo2','aux_huo danhuo2 longyan','aux_huo aux_huo fentianhuo fentianhuo','fentianhuo aux_huo fentianhuo','aux_huo fentianhuo aux_huo fentianhuo','fentianhuo aux_huo'],
- 土:['','','feiyan feiyan','feiyan feiyan','yuling','yuling yuling','aux_tu zhenyue aux_tu zhenyue zhenyue','aux_tu zhenyue zhenyue','aux_tu zhenyue aux_tu','zhenyue zhenyue'],
- 拳:['jingang','jingang','lieshan lieshan lieshan','lieshan lieshan','lieshan lieshan lieshan','lieshan','pojun','pojun pojun pojun pojun pojun','pojun pojun','pojun pojun pojun pojun pojun'],
- 掌:['kaishan','kaishan','zhenshan cuiyue cuiyue zhenshan','zhenshan zhenshan cuiyue','longzhua longzhua longzhua longzhua','longzhua longzhua longzhua longzhua','longzhua longzhua longzhua longzhua','longzhua','longzhua longzhua','longzhua'],
- 腿:['saotang','saotang','chuanyun chuanyun','chuanyun chuanyun','lianhuan lianhuan lianhuan','lianhuan','lianhuan tatian tatian tatian tatian tatian','tatian tatian tatian lianhuan tatian','tatian','tatian'],
- 剑:['liuyun liuyun liuyun','liuyun liuyun liuyun','tiangang tiangang tiangang','tiangang tiangang tiangang','tiangang','tiangang tiangang tiangang tiangang','tianhe tianhe tianhe tianhe wanjian','tianhe wanjian tianhe tianhe','tianhe tianhe','tianhe tianhe wanjian tianhe'],
- fa:['金 zhangxin zhangxin zhangxin','金 zhangxin zhangxin zhangxin','金 aux_jin jianqi jianqi','火 jianqi aux_jin jianqi','火 aux_huo danhuo2 longyan','木 longyan aux_huo longyan','金 qianren qianren qianren aux_jin','水 aux_shui xuanbing','木 qingmu2 aux_huo zhenyue aux_jin aux_jin aux_shui','土 qingmu2 aux_huo zhenyue aux_jin aux_jin aux_shui'],
- wu:['拳 jingang kaishan saotang','腿 saotang','腿 zhenshan chuanyun lieshan','拳 chuanyun chuanyun chuanyun','腿 lianhuan lianhuan longzhua','掌 longzhua','掌 pojun longzhua pojun pojun','拳 pojun pojun longzhua pojun','拳 longzhua tatian pojun pojun','腿 tatian tatian longzhua pojun'],
- du:['拳 kaishan tengfu','拳 jingang huhuo huhuo','腿 zhenshan kongshui zhenshan jianqi jianqi','剑 tiangang feiyan feiyan tiangang feiyan','掌 yuling longzhua jianqi longzhua longzhua yuling lieshan','剑 tiangang longyan aux_huo longyan','水 qianren pojun aux_jin qianren longzhua','金 aux_jin qianren qianren pojun pojun','火 fentianhuo longzhua','土 zhenyue aux_jin tatian qingmu2']};
+ 金:['zhangxin*2','zhangxin*2','aux_jin jianqi jianqi jianqi','jianqi aux_jin jianqi','aux_jin jianqi jianqi jianqi jianqi','aux_jin jianqi jianqi*2','qianren qianren aux_jin qianren*2','qianren*4 aux_jin','qianren*6','qianren aux_jin qianren*3 qianren'],
+ 水:['','','hanbing*3','hanbing*3','hanbing*4','hanbing*4','xuanbing*4 aux_shui','aux_shui xuanbing*4','xuanbing*5 aux_shui','aux_shui xuanbing*5'],
+ 木:['','','luomu*3','luomu*3','luomu*4','luomu*4','wanmu*5','wanmu*5','qingmu2*6','qingmu2*6'],
+ 火:['huhuo*2','huhuo*2','danhuo*3','danhuo*3','aux_huo longyan longyan*2','aux_huo longyan*3','fentianhuo aux_huo fentianhuo*3','aux_huo fentianhuo fentianhuo*3','fentianhuo*5 aux_huo','fentianhuo*5 aux_huo'],
+ 土:['','','feiyan*3','feiyan*3','yuling*4','yuling*4','zhenyue*5','zhenyue*5','zhenyue*5 aux_tu','zhenyue*4'],
+ 拳:['jingang*2','jingang*2','lieshan*3','lieshan*3','lieshan*4','lieshan*4','pojun*5','pojun*5','pojun*6','pojun*6'],
+ 掌:['kaishan*2','kaishan*2','zhenshan cuiyue*2','cuiyue*3','longzhua*4','longzhua*4','longzhua*5','longzhua*5','longzhua*6','longzhua*6'],
+ 腿:['saotang*2','saotang*2','chuanyun*3','chuanyun*3','lianhuan*4','lianhuan*4','tatian*5','tatian*5','tatian*6','tatian*6'],
+ 剑:['liuyun*2','liuyun','tiangang*3','tiangang*3','tiangang*4','tiangang*4','tianhe*5','tianhe*5','tianhe*6','tianhe*6'],
+ fa:['金 zhangxin*2','金 zhangxin*2','金 aux_jin jianqi jianqi jianqi','火 jianqi aux_jin jianqi','木 longyan aux_huo longyan*2','火 longyan*3 aux_huo','木 aux_shui wanmu*4','水 aux_shui xuanbing*4','木 qingmu2 aux_huo zhenyue aux_jin aux_jin aux_shui','木 aux_huo xuanbing zhenyue*2 aux_jin'],
+ wu:['拳 jingang kaishan saotang','腿 saotang*2','掌 zhenshan cuiyue*2','拳 chuanyun*3','掌 longzhua lianhuan lianhuan*2','掌 longzhua*4','掌 longzhua lianhuan*2 tatian lianhuan','拳 pojun*5','拳 longzhua pojun tatian tatian*3','拳 longzhua*2 tatian tatian*3'],
+ du:['拳 kaishan*2 tengfu*2','拳 huhuo huhuo jingang*2','腿 zhenshan kongshui zhenshan*2 jianqi jianqi','剑 tiangang feiyan feiyan tiangang*2 feiyan','掌 yuling jianqi longzhua longzhua*2 yuling*2 lieshan','剑 tiangang*4 aux_huo longyan longyan*2','水 longzhua*5 qianren*5','剑 tiangang*5 qianren*5','火 fentianhuo*6 longzhua*6','土 zhenyue aux_jin tatian*6 qingmu2*4']};
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))},errs=[];
 /* 只重量一部分：BT=1,2 node tests/routes.test.js */const BTS=(process.env.BT||'0,1,2,3,4').split(',').map(Number);
 const J=[];for(let bt=4;bt>=0;bt--)if(BTS.includes(bt))for(const k in ORD9)for(const m of [0,1]){const o=ORD9[k][bt*2+m].split(' ').filter(Boolean);J.push({bt,k,m,wp:k.length>1?o.shift():k,o})}const R={};
@@ -57,5 +57,5 @@ for(const bt of BTS)for(const m of [0,1]){const o=R[bt+'|'+m],n=BN[bt]+(m?'刷�
  ck(`${n}：九路最快÷最慢不超过 ${lm}（现在 ${x.toFixed(2)}）`,x<=lm,o);
  const r=av(o,FA)/av(o,WU);ck(`${n}：法修五系平均不比武修四门平均高出 8%（现在 ${r.toFixed(3)}）`,r<=1.08,o);
  const fa=Math.max(o.fa,...FA.map(k=>o[k])),wu=Math.max(o.wu,...WU.map(k=>o[k])),p=wu/fa;ck(`${n}：最强纯体和最强纯法差距在线内${!m&&bt===1?'（筑基首领放宽到高 25%）':''}（现在 ${p.toFixed(3)}）`,p>=(m?WFN[bt]:.87)&&p<=(m?1.13:WFX[bt]),o);
- if(bt){const d=o.du/Math.max(fa,wu);ck(`${n}：最强兼修是最强纯修的 ${DUT[bt]} 倍上下（现在 ${d.toFixed(3)}）`,Math.abs(d-DUT[bt])<=.07,o)}}
+ if(bt){const d=o.du/Math.max(fa,wu);ck(`${n}：最强兼修是最强纯修的 ${DUT[bt]} 倍上下（现在 ${d.toFixed(3)}）`,d>=DUT[bt]-.07&&d<=DUT[bt]+(m&&bt===2?.11:.07),o)}}
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

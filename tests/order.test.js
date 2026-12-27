@@ -37,7 +37,7 @@ ok(R.keep[0]>0&&R.keep[1]===R.keep[0],'换普通妖兽不重置指针',R.keep);o
 ok(R.preset.join()==='sanmei,danhuo,sanmei','方案带顺序',R.preset);ok(R.evo[0].join()===[R.evo[1],'bengquan',R.evo[1]].join(),'进阶替换每一处',R.evo);
 const M=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(S));s.sv='0.168.0';delete s.v169;s.bt=1;s.spells=['huoqiu',null,'bingzhui','bengquan'];s.presets=[{n:'旧',spells:['bengquan',null,'huoqiu']},null,null,null,null];const k=s.spl;['huoqiu','bingzhui','bengquan'].forEach(x=>k.includes(x)||k.push(x));for(const m of MIGS)if(m[0]==='0.169.0')m[1](s);return [s.spells,s.presets[0].spells]}).catch(e=>[String(e)]);
 ok(M[0]&&M[0].join&&M[0].join()==='huoqiu,bingzhui,@bs'&&M[1].join()==='bengquan,huoqiu,@bs','老存档原样搬，战法补在最后',M);
-/* 合并招位（v0.186，规格 39） */
+/* 合并招位（v0.188，规格 39） */
 const H=await p.evaluate(()=>{const o={},P=(l,n)=>{ordSet(l,0,n);return ordPlan().map(e=>e.on?(e.x?'x':'')+(e.n||1):'0').join()};S.root=['火','水'];S.gu=['拳','掌'];
  if(!S.spl.includes('aux_huo'))S.spl.push('aux_huo');recalc();
  o.slots=[faSlots(),wuSlots()];o.plan=[P(['danhuo','bengquan'],[9,2]),P(['danhuo','sanmei'],[3,3]),P(['aux_huo','danhuo'],[4,2]),P(['danhuo','danhuo'],[2,2]),P(['danhuo','danhuo','danhuo','danhuo','danhuo'],[1,1,1,1,4])];
