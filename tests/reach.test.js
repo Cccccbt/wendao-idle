@@ -33,6 +33,7 @@ for(let ch=true;ch;){ch=false;for(const x of ALL){const a=x.a;if(!a.out||x.done|
 for(const x of ALL){const {a,k,s}=x;if(s>=DONE||KEEP.has(a.id)||a.pu||a.cc)continue;const R=openAt(k,a);
  for(const i in a.in||{}){if(/^cb_/.test(i))continue;const g=SRC[i];
   if(!g){bad('材料没有来源',`${where(x)} 要 ${nm(i)}`);continue}
+  /* 专属妖宝不卡炼器等级，锭用同阶白板法宝那种，比等级段低一段（规格 38 第十节）；别的料、低两段的照旧不行 */if(x.a.zs&&ITEMS[i].ic==='ingot'&&g.some(o=>o.s===s-1))continue;
   const here=g.filter(o=>o.s===s);if(!here.length){bad('用了别段的材料',`${where(x)} 要 ${nm(i)}（在 ${[...new Set(g.map(o=>TIER[o.s][0]+'～'+LVCAP[o.s]))].join('、')} 段）`);continue}
   if(!here.some(o=>o.lv<=a.lv))bad('材料比配方晚解锁',`${where(x)} 要 ${nm(i)}（${Math.min(...here.map(o=>o.lv))} 级）`);
   const er=Math.min(...g.map(o=>o.r));if(er>R)bad('看得到做不出',`${where(x)} ${REALMS[R].n}能看到，${nm(i)} ${REALMS[er].n}才有`)}}
