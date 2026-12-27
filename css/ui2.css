@@ -467,7 +467,10 @@ body.stcol #stage .qyi{top:3px}
 @media(max-width:700px){.fgv small span{display:none}.fql{grid-template-columns:minmax(0,1fr)}.fqc{grid-template-columns:36px 36px}.fqc button{width:36px}}
 
 /* 命中条（v0.146.0） */
-.hits{display:grid;gap:5px}.hitr{display:grid;grid-template-columns:16px 6.4em minmax(0,1fr) 4.4em;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}.hitr>span:nth-of-type(1){display:flex;align-items:center;gap:4px;white-space:nowrap}.hitr .bar{height:5px;margin:0;width:auto}.hitr .bar i{background:#f2b632}.foe .hitr .bar i{background:#ff7a5a}.hitr b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.hits{display:grid;gap:5px;container-type:inline-size}.hitr{display:grid;grid-template-columns:5.6em auto minmax(0,1fr) 4.2em;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}.hitr>span:nth-of-type(1){display:flex;align-items:center;gap:4px;white-space:nowrap}.hitr .bar{height:5px;margin:0;width:auto}.hitr .bar i{background:#f2b632}.foe .hitr .bar i{background:#ff7a5a}.hitr b{color:var(--ink);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.htn{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}.htn u{text-decoration:none;color:var(--ink);min-width:1.9em}
+@container(max-width:285px){.hitr{grid-template-columns:5.6em minmax(0,1fr) 4.2em}.htn{grid-column:1/-1;grid-row:2}}
+.ttr.acr span{display:inline-flex;align-items:center;gap:4px}.ttr.acr small{color:var(--mut);margin-left:4px}
 
 /* v0.156 最大一击条 */
 .mxb{display:flex;align-items:center;gap:4px;margin-top:3px}.mxb.ok{color:#7fd8a8}.mxb.no{color:#ff8a7a}.mxb svg{flex:none}.mxt{position:relative;flex:1;min-width:44px;max-width:90px;height:5px;border-radius:3px;background:#0006}.mxt u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:currentColor}.mxt s{position:absolute;left:62.5%;top:-2px;bottom:-2px;width:2px;background:#e8e2d0}
