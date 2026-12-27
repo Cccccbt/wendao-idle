@@ -1942,8 +1942,8 @@ if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].cc){log('闭关期
 const t0=Date.now()-sec*1000;/* 离线这一段从什么时候开始，记「几点停的」用 */sec=Math.min(sec,8*3600+(B.offline||0)*3600);
 gains=A?A.g:{items:{},xp:{},gold:0};if(A)GOTOF=A.gl=A.gl||[];else if(show)GOTOF=[];
 const what=actWhat();
-const st=S.act&&S.act.sk==='combat'?STEP:1;
-for(let t=0;t<sec&&!S.dead;t+=st){C.offAt=t0+t*1000;C.offT=t;tick(st);goalTick()}
+/* 每一步现看在做什么：队列中途从采药轮到斩妖，也要换成战斗的步长 */
+for(let t=0,st;t<sec&&!S.dead;t+=st){st=S.act&&S.act.sk==='combat'?STEP:1;C.offAt=t0+t*1000;C.offT=t;tick(st);goalTick()}
 const g=gains;gains=null;C.offAt=C.offT=null;force=true;checkDao();S.avAgg=null;const gl=GOTOF||[];GOTOF=null;
 if(A){A.sec+=sec;A.off=1}else if(show)outModal(sec,what,g,gl)}
 function outModal(sec,what,g,gl=[]){

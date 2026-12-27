@@ -12,6 +12,8 @@ await p.evaluate(()=>{NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.teste
   return at.slice(0,3).map((v,i)=>+(v-(i?at[i-1]:0)).toFixed(3))}});
 const T=async(n,f)=>ck(n,await p.evaluate(f));
 for(const spd of [1,2,2.2,6])ck(`离线：出手间隔 ${spd} 秒的妖兽，第一下和往后几下都按这个数出手`,await p.evaluate(spd=>{const a=HITS(spd,()=>offline(30,false)),n=Math.min(3,a.length);return n>=3&&a.every(v=>Math.abs(v-spd)<.01)||a},spd));
+await T('离线：先采药、队列轮到斩妖，战斗也按 0.1 秒走',()=>{const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));stop();const Y=MAPS[0].zs[0].mons[0];S.queue=[{id:Y,f:1,g:{type:'kill',v:1e9}}];resetC();C.heal=0;S.hp=maxHp();startGoal(h.id,{type:'n',v:3});const tk=tick,steps=[];tick=dt=>{const c=S.act&&S.act.sk==='combat';steps.push([c,dt]);tk(dt)};try{offline(600,false)}finally{tick=tk;stop();S.queue=[]}
+ const c=steps.filter(x=>x[0]),o=steps.filter(x=>!x[0]);return c.length>100&&o.length>0&&c.every(x=>x[1]<.11)&&o.every(x=>x[1]===1)||[c.length,o.length,c.slice(0,3)]});
 /* 浏览器把后台页面的计时器压到约一秒一次 */
 await p.evaluate(()=>{const m=MONM[X];window.O=[m.spd,m.hp,m.atk,m.kw];m.spd=2.2;m.hp=1e15;m.atk=1;m.kw={};stop();resetC();C.heal=0;S.act={sk:'combat',id:X};S.hp=maxHp();window.TICKS_=[];const tk=tick;tick=dt=>{TICKS_.push(dt);tk(dt)}});
 await p.clock.runFor(2000);await p.evaluate(()=>{TICKS_.length=0});for(let i=0;i<5;i++)await p.clock.fastForward(1000);
