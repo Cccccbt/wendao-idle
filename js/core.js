@@ -889,14 +889,14 @@ const mpK=mp=>MAPS.indexOf(mp);
 const bossC=mp=>{S.bossC=S.bossC||{};const k=mpK(mp);if(S.bossC[k]==null)S.bossC[k]=Math.min(BOSSN,mapKills(mp));return S.bossC[k]};
 const bossOk=mp=>bossC(mp)>=BOSSN;
 function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;tsBoss(m);bossC(mp);S.bossC[mpK(mp)]=0;const nm=backMon(mp);S.bossFrom=null;S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（接着斩${MONM[nm].n}）`,'warn');force=true}
-function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.bossFrom=farmMon(mp);S.act.id=mp.boss;S.bossLoop=null;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
+function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.bossFrom=farmMon(mp);S.act.id=mp.boss;S.bossLoop=null;S.sbo=S.fq.on?null:mp.boss;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
 /* 自动退怪的记录（M05）：正在打的是退回后的那只才算数，自己点开打就清掉 */
 const fbkNow=()=>{const f=S.fbk;return f&&S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===f.to&&MONM[f.f]?f:null};
 function fbkTip(f){const from=MONM[f.f].n;return f.w==='丹'?`${ITEMS[f.it]?ITEMS[f.it].n:'疗伤丹'}用尽（保留数之外），从${from}退回来打${MONM[f.to].n}。备好丹再点原来那只就行`:`连败${from}三次，退回来打${MONM[f.to].n}`}
-function fight(id){S.fbk=null;S.bossLoop=null;/* 自己点了某只就一直打它，不再被首领轮换带走 */if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(mp&&!mOpen(id)){log(mLockTxt(id),'warn');return}if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
+function fight(id){S.fbk=S.bossLoop=S.sbo=S.sbx=null;/* 自己点了某只就一直打它；首领现身时去不去看「先打首领」（soloBoss） */if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(mp&&!mOpen(id)){log(mLockTxt(id),'warn');return}if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
 S.bossFrom=mp&&mp.boss===id?farmMon(mp):null;S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 /* 令符用完：退出秘境，回到进来之前做的事 */
-function dgLeave(d){const b=S.dgBack,bf=S.bossFrom;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id);if(MONM[b.id]&&MONM[b.id].boss)S.bossFrom=bf}else start(b.id)}force=true}
+function dgLeave(d){const b=S.dgBack,bf=S.bossFrom,so=S.sbo;log(`${ITEMS['lf'+(d.req+1)].n}用完了，退出${d.n}${b?'，回到之前的事':''}`,'warn');stop();if(b){if(b.sk==='combat'){if(MONM[b.id])fight(b.id);if(MONM[b.id]&&MONM[b.id].boss){S.bossFrom=bf;S.sbo=so}}else start(b.id)}force=true}
 function enterDg(id){gcnt('dg');if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}S.loot={g:0,n:0,it:{}};const d=DGS.find(x=>x.id===id);if(!d)return;
 if(S.dgRun&&S.dgRun.id===id){stop();return}
 if(S.bt<d.req){log(`需${REALMS[d.req].n}境界`,'warn');return}
@@ -1139,8 +1139,8 @@ S.hp-=d;C.taken+=d;if(d>0&&C.yw)ywBite(m,d);
 const rf=(B.kw_reflect||0)+aff('reflect');if(rf&&d>0)hitMon(d*rf*(C.sh>0||C.fsh>0?1.5:1)*3,'ti',{})}
 if(!gains){C.mAt=performance.now();FX.push({k:'dmg',who:'p',v:d,tag})}
 if(S.hp>0&&S.hp<hpLine())eat();
-if(S.hp>0&&S.retreat&&S.hp/maxHp()<S.retreat){log(`气血低于 ${Math.round(S.retreat*100)}%，自动撤离。${S.dgRun?'这趟秘境到此为止，已得的东西都在。':''}`,'warn');halt();return}
-if(S.hp<=0&&m.war){S.hp=Math.round(maxHp()*.3);log(`你被${m.n}重创`,'warn');warOut(true);stop();return}if(S.hp<=0){if(S.dgRun){/* v0.98.1 记下这一趟败在哪只、它还剩几成气血，秘境入口悬停可看 */const d=DGS.find(x=>x.id===S.dgRun.id);if(d){S.dgc.last=S.dgc.last||{};S.dgc.last[d.id]={ok:0,m:m.n,boss:!!m.boss,mhp:Math.max(0,Math.min(1,(C.mhp||0)/(m.hp||1))),i:S.dgRun.i+1,n:d.list.length+(S.dgRun.hidden?1:0),t:S.time}}}bossRec(m,0);loseAt(m,d,tag);if(typeof smpLose==='function')smpLose(m);if(defeatWild(m))return;S.hp=maxHp();log(`你被${m.n}重创，遁回洞府疗伤。${S.dgRun?'这一趟秘境到此为止，已得的东西都在。':''}`,'warn');halt()}}
+if(S.hp>0&&S.retreat&&S.hp/maxHp()<S.retreat){log(`气血低于 ${Math.round(S.retreat*100)}%，自动撤离。${S.dgRun?'这趟秘境到此为止，已得的东西都在。':''}`,'warn');if(!soloBack(m))halt();return}
+if(S.hp<=0&&m.war){S.hp=Math.round(maxHp()*.3);log(`你被${m.n}重创`,'warn');warOut(true);stop();return}if(S.hp<=0){if(S.dgRun){/* v0.98.1 记下这一趟败在哪只、它还剩几成气血，秘境入口悬停可看 */const d=DGS.find(x=>x.id===S.dgRun.id);if(d){S.dgc.last=S.dgc.last||{};S.dgc.last[d.id]={ok:0,m:m.n,boss:!!m.boss,mhp:Math.max(0,Math.min(1,(C.mhp||0)/(m.hp||1))),i:S.dgRun.i+1,n:d.list.length+(S.dgRun.hidden?1:0),t:S.time}}}bossRec(m,0);loseAt(m,d,tag);if(typeof smpLose==='function')smpLose(m);if(defeatWild(m))return;S.hp=maxHp();log(`你被${m.n}重创，遁回洞府疗伤。${S.dgRun?'这一趟秘境到此为止，已得的东西都在。':''}`,'warn');if(!soloBack(m,1))halt()}}
 /* ---------- 妖王（规格 09A）：第四类妖兽，每图一只；一次挑战耗一份引子，打完（胜负）即停，离线不打 ---------- */
 const ywOf=id=>YW.find(y=>y.id===id)||(MONM[id]&&MONM[id].ccb?CCS[MONM[id].cc].zb:undefined);
 const ywCur=()=>C.yw&&C.mon&&(C.mon.yw||C.mon.ccb)?ywOf(C.mon.id):null;
@@ -1985,7 +1985,7 @@ if(g.type==='item'){const have=S.bank[g.item]||0,per=(a.in&&a.in[g.item])||1,b0=
 return [0,'',0]}
 function nextInQueue(){qFill();while(S.queue.length){const q=S.queue.shift();if(q.id===FQID){if(fqLink()){qFill();return true}qFill();continue}if(startGoal(q.id,q.g,q.f)){log(`队列：开始「${goalName(S.goal)}」（${goalTxt(q.g)}）`,'');qFill();return true}const nm=goalName(q);if(nm)log(`队列：跳过「${nm}」，${q.f?fightWhy(q.id)||'现在打不了':canDo(ALLACT[q.id])||'现在做不了'}`,'warn');qFill()}
 S.goal=null;qEndGo();return false}
-function goalTick(){if(fqTick())return;if(C.qgo){C.qgo=0;C.cyc=0;if(!S.act){S.goal=null;nextInQueue();force=true;return}}
+function goalTick(){if(fqTick())return;const ck=C.cycK;if(C.qgo){C.qgo=0;C.cyc=0;if(!S.act){S.goal=null;nextInQueue();force=true;return}}
 /* 没设目标地斩着妖：斩完手上这只就切到队列 */if(C.cycK){C.cycK=0;if(S.queue.length&&S.act&&S.act.sk==='combat'&&!S.dgRun&&(!S.goal||S.goal.type==='none'||!goalAlive(S.goal))){nextInQueue();force=true;return}}
-if(C.cyc){C.cyc=0;/* 当前在做不限次数的事（或没设目标）：这一次做完就切到队列 */if(S.queue.length&&S.act&&S.act.sk!=='combat'&&(!S.goal||S.goal.type==='none')){nextInQueue();force=true;return}}if(!S.goal)return;if(!goalAlive(S.goal)){S.goal=null;return}if(goalMet(S.goal)){log(`「${goalName(S.goal)}」已达目标（${goalTxt(S.goal)}）`,'good');nextInQueue();force=true}}
+if(C.cyc){C.cyc=0;/* 当前在做不限次数的事（或没设目标）：这一次做完就切到队列 */if(S.queue.length&&S.act&&S.act.sk!=='combat'&&(!S.goal||S.goal.type==='none')){nextInQueue();force=true;return}}if(ck&&!goalMet(S.goal)&&soloBoss())return;if(!S.goal)return;if(!goalAlive(S.goal)){S.goal=null;return}if(goalMet(S.goal)){log(`「${goalName(S.goal)}」已达目标（${goalTxt(S.goal)}）`,'good');nextInQueue();force=true}}
 
