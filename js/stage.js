@@ -8,8 +8,8 @@ return {yb,sect:sc,robe:ab?(WEAR[a.b]?WEAR[a.b][0]:ab.c):'#e8f1f4',trim:sc,atier
 wkey:w?w.b:'',wc:wb?wb.c:'',wq:w?w.q:0,wtier:wb?wb.tier:0,wt:w?wtOf(w):'',eq:Object.fromEntries(SLOTS.map(sl=>[sl,eqG(sl)]).filter(x=>x[1]).map(([sl,g])=>[sl,{b:g.b,q:g.q}]))}}
 /* 身上的穿戴：用法宝囊图标的那张图画到身上，外面罩成长袍。C 看图后定的样子：
    「同一套装备色调统一，其次服装要长袍，类似没穿的」「这四套风格我喜欢」（二到六阶成套打坐）。
-   普通装备三到六阶成套本来就同色，原样画；其余的（一、二阶，混搭）把色相转到法衣那一色，深浅花样不变。
-   高级法宝（isAdv）穿在身上一律用自己的颜色，不跟法衣走（规格 42，C：「为什么装备会变色？」）。
+   默认每件都用自己的颜色（C：「普通也不变色 可开关」）。玉简里打开「衣饰同色」（S.meta.wearHue）后，
+   普通装备跟法衣走：三到六阶成套本来就同色，原样画；其余的把色相转到法衣那一色，深浅花样不变。高级法宝（isAdv）开着也用本色（规格 42）。
    WSET：普通装备每阶 [主色, 深色, 点缀色]；WEAR：高级法宝 [主色, 点缀色]，除兵器外新法宝都要补一行 */
 const WSET=[,['#8fc4b2','#4f8a78','#eef6ea'],['#7f8c9a','#4c5866','#d3dae2'],['#cfe6f5','#8fc2e4','#4a98d0'],['#30348c','#20235f','#f2d36b'],['#8a4ad8','#5f2fa0','#e6d0ff'],['#d8622a','#7c3218','#ffd98a']];
 const WEAR={longlin:['#3f98a4','#f2d36b'],yb_manjia:['#8a9a4a','#4a3a1a'],yb_xiejia:['#a09888','#5a5248'],yb_xuanwu:['#3a7a62','#b8d86a'],zc_hanyuan:['#7ab8f0','#2a68b8'],zc_zhenwen:['#5f7fb8','#f0f6ff'],huanyue:['#6a56b8','#b9a8f0'],yb_huqiu:['#e08a48','#fff6e6'],zc_fentian:['#c8401a','#ffb02a'],yb_guibei:['#2f5a4a','#6fae8a'],yb_wuyu:['#e8901a','#ffe08a'],yb_jiaoxue:['#2a7ab0','#8adcf0'],yb_yw3:['#7a4af0','#ffd23a'],yulei:['#4a4ab8','#ffe14a'],zc_yuling:['#b8844a','#2f8f7a'],zc_yushou:['#6a4a34','#f0dcb0'],zc_jieyun:['#5a5a8a','#a8e4ff'],yb_langya:['#6a7688','#fff6e0'],zc_luoxia:['#e8784a','#7a4a9a'],zc_dihuo:['#5a3a34','#ff9a2a'],zc_qianji:['#9a7a4a','#7fd0b8'],zc_qihun:['#5a4a44','#5ad0ff'],yb_xingzhao:['#4a3a9a','#bff0ff'],yb_yw2:['#3f8fc0','#f2d36b','horn'],zc_guwen:['#e6d6b4','#a88a5a','spike'],yb_yingguan:['#4a5ab8','#e0a83a','lotus'],zc_sanfeng:['#3aa07a','#e0b84a','peak'],zc_fushen:['#7a68c0','#d0402a','flat'],yb_mozun:['#4a2a54','#c03a5a','horn'],yb_yw1:['#fff6e4'],yb_guzhu:['#efe6d2'],zc_fuwen:['#d0402a'],changsheng:['#7fd8a8'],yb_hunyu:['#7a5ab0'],zc_canmeng:['#ff9ad8'],zc_shennong:['#5fc07a'],
@@ -23,7 +23,7 @@ const unhsl=(h,s,l)=>'#'+[0,8,4].map(n=>{const k=(n+h/30)%12;return Math.round(2
 /* 整张图换到法衣的色相；不动带透明度的描边 */
 const tint=(a,to)=>{const [h,s]=hsl(to);return a.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,c=>{const [,q,l]=hsl(c);return q<.06?c:unhsl(h,Math.min(q,s+.08)*.85,l)})};
 /* 这个部位要转成的颜色，空就是用原色 */
-const wTint=(L,sl)=>{const e=L.eq[sl],r=L.eq.armor;if(!e||!r||sl==='armor'||isAdv(e.b))return '';const t=GEAR[r.b].tier;return !isAdv(r.b)&&GEAR[e.b].tier===t&&t>=3?'':L.robe};
+const wTint=(L,sl)=>{const e=L.eq[sl],r=L.eq.armor;if(!S.meta.wearHue||!e||!r||sl==='armor'||isAdv(e.b))return '';const t=GEAR[r.b].tier;return !isAdv(r.b)&&GEAR[e.b].tier===t&&t>=3?'':L.robe};
 /* 人物身上不描黑边（v0.145.2，C：「顺便把边框黑线去掉」），只留图案自己的线条；法宝囊图标的描边照旧 */
 const WGRP='stroke="none" stroke-linejoin="round" stroke-linecap="round"';
 /* (x,y) 是图标中心，kx、ky 是横竖缩放 */
@@ -295,7 +295,7 @@ const capIc=v=>v==='war'?icon('flag','#f2b632'):v==='trib'?icon('bolt','#9cc8ff'
 function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
-const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>(S.eq[sl]||'')+'q'+((eqG(sl)||{}).q||0)).join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',v==='ti'?aidOn('ti')||'':'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
+const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>(S.eq[sl]||'')+'q'+((eqG(sl)||{}).q||0)).join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',v==='ti'?aidOn('ti')||'':'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,!!S.meta.wearHue,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
