@@ -301,6 +301,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.188.0',played,'空着的招位能并给一招，每多占一位伤害 +3%：点开招式配置里的招，在「占位」里选。金丹火修变弱，筑基火修变强；首领气血抬高，打一场的时间和以前差不多。',1],
 ['0.184.2',played,'炼法、炼体、神识五个境界服的丹、点的香和关隘用品，材料里除了妖丹不再要妖兽掉落。少打的那份妖兽已从单颗经验里折掉，手里的旧丹按经验折成更多颗，总经验不变。',1],
 ['0.184.0',played,'基础战法移出出招顺序，只选一种，灵力或战意不够放下一招时自动打它；不再耗灵力，也不再给对手上灼烧、寒气、中毒这些状态。你排的法术武技先后不变，招式配置里多了「自动排招」。',1],
 ['0.182.0',played,'炼法符、炼体器具、魂灯改成加对应修行的经验（+18%～+37%），不再有几率不耗丹。存货和加成格里剩的次数照旧用。',1],
@@ -405,7 +406,7 @@ function normalize(S){
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
  {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
- if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:['huoqiu']).filter(x=>SPLM[x]);
+ if(!S.spl)S.spl=['huoqiu'];{const l=Array.isArray(S.spells)?S.spells:['huoqiu'],n=Array.isArray(S.spn)&&S.spn.length===l.length?S.spn:[];S.spn=l.map((_,i)=>clamp(Math.floor(+n[i])||1,1,6)).filter((_,i)=>SPLM[l[i]]);S.spells=l.filter(x=>SPLM[x])}
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
