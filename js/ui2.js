@@ -126,7 +126,7 @@ const mxTip=x=>tpR('最大一击',fmt(mxHit(x)))+tpR('你的吃丹线',`${fmt(hp
 /* 最近实测：时钟是几秒一只，丹瓶是每小时耗丹（打过几只才有） */
 const mSt=x=>{const t=!x.boss&&(mstat(x.id)||((r=>r&&{sec:r.s,ph:r.ph})(mrec(x.id))));return t?`<span class="mst2"><span${tipA('最近实测，平均几秒一只')} aria-label="约 ${n2(t.sec)} 秒一只">${msi('clock')}${n2(t.sec)}</span>${t.ph>0?`<span${tipA('最近实测，每小时服多少颗疗伤丹')} aria-label="每小时耗丹约 ${n2(t.ph)} 颗">${msi('pill')}${fmt(Math.round(t.ph))}</span>`:''}</span>`:''};
 function monBtn(x,lock,inC){
- return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${x.boss?bossI():''}${loseTag(x.id)}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small>${MONT[x.id]!=null?mxBar(x):''}${mSt(x)}</span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}</button>`}</div>`}
+ return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${x.boss?bossI():''}${loseTag(x.id)}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small>${MONT[x.id]!=null?mxBar(x):''}${mSt(x)}</span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}<span>排队</span></button>`}</div>`}
 /* 地图里的四处地方：一处一张小景，两只妖兽；没打开的蒙着，悬停说怎么打开 */
 const ZNART={
 焦土原:'<circle cx="74" cy="13" r="7" fill="#ffb03a"/><path d="M0 34l16-8 14 6 18-10 20 9 28-7v32H0z" fill="#6a3226"/><path d="M0 44q24-8 48-2t48-3v17H0z" fill="#3a1f1c"/><path d="M10 50l10-6 8 5 12-7 9 6 13-5 10 5 14-6" stroke="#ff7a2a" stroke-width="2.2" fill="none"/><path d="M22 34V20M22 26l-6-5M22 24l5-6M66 36V24M66 29l6-5" stroke="#2a1614" stroke-width="2.4"/>',
@@ -165,7 +165,7 @@ const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cSec==='cfg'?'cfg':'fight';
 const T=[['fight','战况'],['cfg','招式配置']];
 const bossN=bossC(mp);
 const zl=mp.zs||[{n:mp.n,mons:mp.mons}],bossB=monBtn(MONM[mp.boss],lock||!ok||!mOpen(mp.boss),inC)+(ok?'':`<span class="tool bn">首领：斩此地妖兽 ${bossN}/${BOSSN} 只后现身</span>`);
-return `${fqPanel()}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
+return `${fqPanel(sel)}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
 ${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
 ${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${ordMaps()}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
@@ -252,11 +252,11 @@ function qItem(q,i,cur){if(q&&q.id===FQID)return fqLinkItem(i,false);const g=cur
  return `<div class="qi2 ${cur?'on':''}"><div class="qh2"><span class="qic2">${ic}</span><b>${goalName(g)}</b><span class="qtg">${goalTxt(g)}${!cur&&g.type==='lv'&&a?` · 还要 ${fmt(lvPlan(a,g.full?'max':Math.min(g.v,lvCap(a.sk))).n)} 次`:''}</span>
 ${cur?`<button class="x" data-qskip="1" aria-label="结束这一项，转下一项" data-tip="结束这一项，转下一项">${crossI}</button>`:`<span class="qmv"><button data-qup="${i}" ${i===0?'disabled':''} aria-label="上移">${chev('up')}</button><button data-qdn="${i}" ${i===S.queue.length-1?'disabled':''} aria-label="下移">${chev('dn')}</button></span><button class="x" data-qrm="${i}" aria-label="移出队列">${crossI}</button>`}</div>
 ${cur?`<div class="qp2"><span class="qb"><i style="width:${Math.round((p||0)*100)}%"></i></span><span class="tool">${tx}${isFinite(eta)?' · 约 '+tFmt(eta):''}</span></div>`:''}</div>`}
-function queuePanel(){const cur=S.goal&&goalAlive(S.goal),lk=S.fq.on&&S.fq.lk,n=qSlots();if(!cur&&!lk&&!S.queue.length&&!(S.pend||[]).length)return '';
+function queuePanel(){const cur=S.goal&&goalAlive(S.goal),lk=S.fq.on&&S.fq.lk,n=qSlots();if(!cur&&!lk&&!S.queue.length&&!(S.pend||[]).length&&!fqAddRow())return '';
  const back=S.qBack&&(S.qBack.f?MONM[S.qBack.id]:ALLACT[S.qBack.id]),bn=back?(S.qBack.f?back.n:actName(back)):'';
  const qe=S.qEnd==='back'&&!back?'cult':S.qEnd;
  return `<div class="qp2w"><div class="qph2">${icon('slip','#7fd0b8')}<b>队列</b>${qHelpBtn()}<span class="tool ${performance.now()-(window.QFL||-9e9)<1600?'qfl':''}">${n} / ${QMAX}</span>${S.queue.length||(S.pend||[]).length?'<button class="btn sm" data-qclr="1">清空</button>':''}</div>
-${lk?fqLinkItem(0,true):cur?qItem(null,0,true):''}${S.queue.map((q,i)=>qItem(q,i,false)).join('')}
+${lk?fqLinkItem(0,true):cur?qItem(null,0,true):''}${S.queue.map((q,i)=>qItem(q,i,false)).join('')}${fqAddRow()}
 ${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} 项（前面的做完自动补进来）</summary>${S.pend.map((q,i)=>{const a=q.f?MONM[q.id]:ALLACT[q.id];return a||q.id===FQID?`<div class="qpi"><span>${goalName(q)}</span><span class="tool">${goalTxt(q.g)}</span><button class="x" data-qpdel="${i}" aria-label="移出待排">${crossI}</button></div>`:''}).join('')}</details>`:''}
 <div class="qft2"><label>做完后 <select id="qEnd"><option value="stop" ${qe==='stop'?'selected':''}>停下静候</option><option value="cult" ${qe==='cult'?'selected':''}>回去打坐</option>${back?`<option value="back" ${qe==='back'?'selected':''}>回到原来的事（${bn}）</option>`:''}</select></label></div></div>`}
 
@@ -293,7 +293,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 const HELPV={zs:2,gear:2},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
 const qHelpBtn=()=>`<button type="button" class="shq ${helpLit('queue')?'lit':''}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){helpSee('queue');document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
-const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「连到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「加到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
 
 /* ---- 战斗与装备的规则（v0.173）：招式页问号、招式配置问号、法宝囊问号、修行指南都从这里取，改规则只改这一处 ----
    每条 [图标, 名, 说明]；本境界碰不到的不写 */

@@ -432,12 +432,14 @@ body.stcol #stage .qyi{top:3px}
 #rdo .dl .klp{width:52px}#rdo .dl .klp b{background:var(--gold,#f2b632)}
 .pk-o.klph{display:none}.pk-o.avcap.on{color:var(--mut)}
 /* ---------- 战斗队列（v0.141.0） ---------- */
-.mbw{position:relative;min-width:0}.mbw>.mbtn{width:100%;height:100%;padding-right:42px}.mbw>.qbtn{background:var(--pan2)}
+.mbw{position:relative;min-width:0}.mbw>.mbtn{width:100%;height:100%;padding-right:42px}.mbw>.qbtn{background:var(--pan2);width:auto;height:28px;padding:0 8px 0 6px;top:6px;right:6px;display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:12px}
 .zn>.mbw{margin:0 8px}
 .fqp{border:1px solid var(--line);border-radius:14px;background:var(--pan);padding:8px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}.fqp.run{border-color:var(--jade)}
 .fqh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:36px}.fqh .ic{width:22px;height:22px}.fqh>b{font-size:15px}.fqhint{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
 .fqe{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--mut)}
 .fqbf{display:inline-flex;align-items:center;gap:5px;min-height:32px;font-size:12.5px}.fqbf:not(.on) svg{opacity:.35}.fqi.bs{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.fga .btn{display:inline-flex;align-items:center;gap:6px}.fga .btn svg{width:16px;height:16px;flex:none}
+.fqar{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;border:1px dashed var(--line);background:none;color:var(--mut);font:inherit;font-size:13px;text-align:left;cursor:pointer}.fqar:hover{border-color:var(--jade);color:var(--ink)}.fqh>.sel{min-height:32px;font-size:12.5px}
 .fqlk,.fqh .vch{display:inline-flex;align-items:center;gap:5px}.qfs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;padding:2px;border:0;background:none;color:var(--mut);font:inherit;cursor:pointer;width:100%;text-align:left}.qfs>span{width:26px;height:26px;border-radius:6px;overflow:hidden;background:light-dark(#e6f0ec,#0b1719);border:1px solid var(--line)}.qfs>span.on{border-color:var(--hi,var(--jade))}.qfs>span.x{opacity:.4}.qfs svg{width:100%;height:100%;display:block}.qfs small{display:inline-flex;align-items:center;gap:4px}.qfs small svg{width:14px;height:14px}
 .fql{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:8px}
 .fqi{display:flex;align-items:center;gap:8px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);min-width:0}
