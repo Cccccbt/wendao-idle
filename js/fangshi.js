@@ -70,12 +70,14 @@ function planItems(list){const miss=[],plan=[],virt={...S.bank};
  list.forEach(([id,n])=>need(id,n,0));return {plan,miss}}
 /* 这一单缺的已经在队列里：正在做、排着、待排都算 */
 const mkQd=o=>[S.goal,...(S.queue||[]).map(q=>q.g),...(S.pend||[]).map(q=>q.g)].some(g=>g&&g.od===o.u);
+/* 战斗队列开着时，挂机队列要等它停下才动：排队时说清楚 */
+const fqWait=()=>S.fq.on&&S.act?'等战斗队列停下就开始':'';
 function mkPlan(i){const o=mk().ord[i];if(!o||mkReady(o)||mkQd(o))return;
  /* 妖材做不出来，排成去斩妖 */const yao=o.items.filter(([id,n])=>!has(id,n)&&!mkGath(id).length&&!mkMake(id)&&yaoBest(id)),{plan,miss}=planItems(o.items.filter(x=>!yao.includes(x)));
  yao.forEach(([id,n])=>{const m=yaoBest(id)[0];if(fightWhy(m))miss.push(ITEMS[id].n);else plan.push({id:m,f:1,g:{type:'have',item:id,v:n}})});
  plan.forEach(x=>x.g.od=o.u);const no=[...new Set(miss)].join('、');
  if(!plan.length){log(`${no}现在做不了，这一单可以先放着，到点会换`,'');return}
- const qr=qAddBulk(plan);log(`${o.f}收购单：已排进队列 ${qr.q} 项${qr.p?`、待排 ${qr.p} 项`:''}（含前置采集）${no?`；${no}做不了，要另找`:''}`,'');if(!S.act)nextInQueue();force=true}
+ const qr=qAddBulk(plan);log(`${o.f}收购单：已排进队列 ${qr.q} 项${qr.p?`、待排 ${qr.p} 项`:''}（含前置采集）${no?`；${no}做不了，要另找`:''}${fqWait()?'；'+fqWait():''}`,'');if(!S.act)nextInQueue();force=true}
 function mkLog(k,v){const m=mk();m.tl.push([S.time,k,Math.round(v)]);const cut=S.time-3600;while(m.tl.length&&m.tl[0][0]<cut)m.tl.shift()}
 
 /* ---------- 自动卖出：每 30 秒检查一次，超出保留数的按市价卖 ---------- */
