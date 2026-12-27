@@ -58,10 +58,10 @@ const actSort=l=>[...l].sort((a,b)=>rSeg(a.lv)-rSeg(b.lv)||gateUse(a)-gateUse(b)
 /* 两排都选过之后的动作页；k 是技艺，炼器第二排按部位，其余按境界 */
 function catActs(k,acts){const forge=k==='forge';if(forge){forgeMat(acts[0]);acts=forgeSort(acts)}else acts=actSort(acts);
  const has1=[...new Set(acts.map(catOf))],T=ACTC[k],cats=forge?has1:Object.keys(T).filter(c=>has1.includes(c)),f=cats.includes(actF[k])?actF[k]:'all';
- const matI=c=>Object.keys(FMLV).find(i=>ITEMS[i].n===c+'锭'),cic=c=>forge?(m=>m?icon(ITEMS[m].ic,ITEMS[m].c):'')(matI(c)):T[c][0]();
+ const matI=c=>Object.keys(FMLV).find(i=>ITEMS[i].n===c+'锭'),zsI=()=>icon('zsp'+(Math.min(4,S.bt)+1),ITEMS['zsp'+(Math.min(4,S.bt)+1)].c),cic=c=>forge?c==='专属妖宝'?zsI():(m=>m?icon(ITEMS[m].ic,ITEMS[m].c):'')(matI(c)):T[c][0]();
  const k2=k+'2',parts=forge?Object.keys(FPART).filter(p=>acts.some(a=>forgePart(a)===p)):[],s=forge?cfGet(k2,parts):rlmCur(k2),of2=forge?forgePart:a=>Math.min(S.bt,rSeg(a.lv)),v2=forge?s:+s;
  const A1=s==='all'?acts:acts.filter(a=>of2(a)===v2),A2=f==='all'?acts:acts.filter(a=>catOf(a)===f),A=A1.filter(a=>f==='all'||catOf(a)===f);
- const r1=catRow(f,A1.length,cats.map(c=>[c,c,cic(c),A1.filter(a=>catOf(a)===c).length,forge?`主要用${c}锭的方子`:T[c][1]]),v=>`data-actf="${k}:${v}"`,forge?'按材质筛选':'按用途筛选');
+ const r1=catRow(f,A1.length,cats.map(c=>[c,c,cic(c),A1.filter(a=>catOf(a)===c).length,forge?c==='专属妖宝'?`用妖宝碎片合的，不看炼器等级`:`主要用${c}锭的方子`:T[c][1]]),v=>`data-actf="${k}:${v}"`,forge?'按材质筛选':'按用途筛选');
  const r2=forge?catRow(s,A2.length,parts.map(p=>[p,p,FPART[p][0](),A2.filter(a=>forgePart(a)===p).length,FPART[p][1]]),cfAttr(k2),'按部位筛选','catb2'):rlmRow(k2,s,A2,of2,acts,n=>`${n}那一段等级的`);
  return `<div class="cbars">${r1}${r2}</div>`+(cats.map(c=>{const l=A.filter(a=>catOf(a)===c);return l.length?`${f==='all'?catH(cic(c),c):''}<div class="grid">${l.map(actCard).join('')}</div>`:''}).join('')||noHit)}
 

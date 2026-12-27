@@ -35,6 +35,7 @@ await pg.evaluate(({SETS})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true
   S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=2;for(const s in SK)S.xp[s]=0;S.xp.cult=XPT[c-1];S.xp.ti=XPT[(w.length?c:lo)-1];S.xp.fa=XPT[(f.length?c:lo)-1];S.xp.shen=XPT[bt?c-11:0]||0;
   let bi=0;BODY.forEach((x,i)=>{if(L('ti')>=x.lv)bi=i});S.stg={ti:bi,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};S.root=f.length?f:['土'];S.gu=w;
   for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon'&&k!=='剑')b=BLKID('weapon',GEAR[b].tier,k);const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}
+  {const b=ZSG[bt][k],u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[GEAR[b].slot]=u}/* 本路专属妖宝（规格 38） */
   S.spl=[...new Set(o)];S.spells=[...o];S.spn=[...n];S.bs=bsOf(k,bt);done(bt,l9?9:LY[bt])};
  /* 本境够得着、本路能用的招 */
  const pool=(bt,k,...more)=>[...new Set([...SPL.filter(x=>{if(x.gone||x.dodge||x.demon||x.tong||x.cc||rSpl(x.id)>bt)return false;if(isFa(k))return x.k==='fa'&&(x.el===k||x.aux&&!x.el);return x.k==='wu'&&(x.men===k||x.aux&&(!x.men||x.men==='auto'))}).map(x=>x.id),...more.flat()])];

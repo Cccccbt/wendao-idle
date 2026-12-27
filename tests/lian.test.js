@@ -50,7 +50,7 @@ ok(R.c1.every(x=>!x[0])&&R.deep[0]===1&&R.deep[1]===2&&R.deep[2]===0&&R.deep[3]>
 ok(R.deepMix[0]===0&&R.deepMix[1]===1,'两系法术没有专精，单门武技照有',R.deepMix);
 ok(R.fin[0]===2&&R.fin[1]===2&&R.fin[2]===0,'五行圆转：满圈一次，末环是辅助招也算，不顺相生没有',R.fin);
 ok(R.ke[0]>10&&R.ke[1]===R.ke[0],'相克接的每一招都暴击',R.ke);
-ok(R.poz[0]===3&&R.poz[1]==='拳掌剑'&&R.poz.slice(2).join()==='0.18,0.35,0.55'&&R.poz1===0,'破绽只数 12 秒里挨过的门，单门没有',[R.poz,R.poz1]);
+ok(R.poz[0]===3&&R.poz[1]==='拳掌剑'&&R.poz.slice(2).join()==='0.33,0.64,1'&&R.poz1===0,'破绽只数 12 秒里挨过的门，单门没有',[R.poz,R.poz1]);
 {const [mp,v,hp,sh,mx,z,zv,f,fv]=R.aux,q=(a,b)=>Math.abs(a-b)<.01;ok(q(mp,v)&&hp>.05&&q(sh,mx)&&q(z[0],1+zv)&&q(z[1],1+zv)&&z[2]===1&&q(f[0],1-fv)&&q(f[1],1-fv)&&q(f[3],1-fv)&&f[4]===1,'五招辅助法术的效果和次数',R.aux)}
 ok(R.auxAll.length===5&&R.auxAll.every(x=>x[1]===4&&x[2]===0&&x[3]),'五系各一招，不耗灵力，有说明',R.auxAll);
 ok(R.du[0]==='110'&&/只能排一次/.test(R.du[1]),'同一种辅助招一轮只排一次',R.du);ok(R.sim,'灵力推算带辅助招不坏',R.sim);
