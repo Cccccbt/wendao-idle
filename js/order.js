@@ -46,9 +46,9 @@ const ordTip=(e,n)=>{const id=e.id,b=SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b)
 /* 法位、武位各用了几个 */
 function ordMeters(){const f=ordFree(),cv=ocvN(),row=(k,c0,sk)=>{const k2=opK(k),t=ocvUse(k2)+(cv.k===k2?cv.n:0),g=ocvUse(k)+(cv.k===k?cv.n:0),cap=c0+t-g*2,u=cap-f[k]-(cv.k===k?-cv.n*2:cv.n),seg=c0<Math.min(6,2+S.bt)?LVCAP[c0-2]+1:0;return `<span class="orm o-${k}"${tipA(`${ORN[k]} ${u} / ${cap}${t?`\n其中 ${t} 个是用 ${t*2} 个${ORN[k2]}转化来的`:''}${g?`\n有 ${g*2} 个转化成了 ${g} 个${ORN[k2]}`:''}\n放${ORK[k]}，跟着${SK[sk].n}长${seg?`：${SK[sk].n}到 ${seg} 级再多一个`:''}\n转化：两个挨着的空${ORN[k]}能变成一个${ORN[k2]}\n合并：空着的同类招位能并给一招，那一招变大、伤害更高`)}>${ori(k)}<b>${ORN[k]}</b>${vPips(u,cap)}<em>${u} / ${cap}</em></span>`};
  return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}${hbHint()}</div>`}
-/* 有空位却一招都没合并：只提醒，点了打开能并的那招，占几位还是自己选 */
-const hbCan=()=>ordOn().filter(e=>spanMax(e)>1);
-function hbHint(){if(ordOn().some(e=>e.n>1))return '';const l=hbCan();if(!l.length)return '';const D=ordDpsNow(),e=l.reduce((a,x)=>D&&(D.by[x.i]||0)>(D.by[a.i]||0)?x:a,l[0]);
+/* 有空位能并（包括合并过以后新开的）：只提醒，点了打开能并的那招，占几位还是自己选 */
+const hbCan=()=>ordOn().filter(e=>spanMax(e)>(e.n||1));
+function hbHint(){const l=hbCan();if(!l.length)return '';const D=ordDpsNow(),e=l.reduce((a,x)=>D&&(D.by[x.i]||0)>(D.by[a.i]||0)?x:a,l[0]);
  return `<button class="orm hbh" data-oi="${e.i}" aria-label="空位并给一招，每位伤害 +${pct(ORD.hb)}"${tipA(`空位并给一招，每位伤害 +${pct(ORD.hb)}\n点一招右边的合并按钮并一位；点这里打开「${ordName(e.id)}」，一次选好占几位`)}>${ori('hb')}<b>可合并</b></button>`}
 /* 基础战法那一格：不在顺序里，灵力或战意不够时自动打 */
 const bsWhy=()=>{const b=curBs();return `基础战法「${b.n}」：不进顺序，不耗灵力\n灵力或战意不够放下一招时打它，攒够了再接着放${b.ty==='fa'?'\n法术类的不攒战意，等战意时换成普通攻击':'\n打中还攒战意'}`};

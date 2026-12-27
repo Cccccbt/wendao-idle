@@ -44,7 +44,7 @@ const H=await p.evaluate(()=>{const o={},P=(l,n)=>{ordSet(l,0,n);return ordPlan(
  /* 对面空位两个算一位：先用本侧，零头不算，对面有招就少拿 */
  const Q=(l,n)=>{ordSet(l,0,n);return ordPlan().map(e=>(e.n||1)+'/'+(e.c||0)).join()+' '+Object.values(ordFree()).join()};
  o.cross=[Q(['danhuo'],[9]),Q(['danhuo'],[5]),Q(['danhuo','bengquan'],[9,1]),Q(['danhuo','bengquan'],[1,9]),Q(['danhuo','sanmei'],[2,9]),Q(['danhuo','aux_huo'],[9,9])];
- ordSet(['danhuo'],0,[6]);o.cmax=[spanMax(ordPlan()[0]),spanOwn(ordPlan()[0]),ordCan('bengquan')];o.hint=[hbHint()];ordSet(['danhuo'],0,[1]);o.hint.push(hbHint());
+ ordSet(['danhuo'],0,[6]);o.cmax=[spanMax(ordPlan()[0]),spanOwn(ordPlan()[0]),ordCan('bengquan')];o.hint=[hbHint()];ordSet(['danhuo'],0,[1]);o.hint.push(hbHint());ordSet(['danhuo'],0,[3]);o.hint.push(hbHint());
  P(['danhuo'],[4]);o.free=[ordFree(),ordCan('sanmei'),ordCan('bengquan')];
  /* 同一串随机数：直接伤害每多一位 +10%，用时、灵力不变 */
  const one=n=>{ordSet(['danhuo'],0,[n]);resetC();S.act={sk:'combat',id:MAPS[2].mons[0]};while(!C.mon)combat(.05);S.mp=maxMp();let a=9;const r0=Math.random,h0=hitMon;let d=0;Math.random=()=>{a=a*16807%2147483647;return a/2147483647};hitMon=(x,...z)=>{d=x;return h0(x,...z)};C.burn=0;C.oi=0;const m0=S.mp;let t=0;for(let i=0;i<9&&!d;i++){S.mp=m0;t=ordGo(C.mon)}Math.random=r0;hitMon=h0;return [d,t,m0-S.mp]};
@@ -59,7 +59,7 @@ const H=await p.evaluate(()=>{const o={},P=(l,n)=>{ordSet(l,0,n);return ordPlan(
 ok(H.slots.join()==='4,4'&&H.plan.join('|')==='5,2|3,3|1,2|2,2|1,1,1,1,x2','多占的先用本侧空位，先排下所有招再分；辅助招不能多占，放在转化位上的招也能并',H.plan);
 ok(H.cross.join('|')==='6/2 0,0|5/1 0,2|5/1,1/0 0,1|1/0,5/1 1,0|2/0,4/2 0,0|5/2,1/0 0,0','本侧用完才拿对面的空位，两个算一位，零头不算',H.cross);
 ok(H.cv.join('|')==='4/0 0 4|4/0 1 5|4/0 1 5|5/1 0 5|4/0 1 5|4/0 0 4|4/0 2 6|4/0,1/0 1 5|true,0','转化和合并分两步，能拆开、能转回',H.cv);
-ok(H.cmax.join()==='6,4,武位都占着，先把合并的大招位调小'&&H.hint[0]===''&&/可合并/.test(H.hint[1]),'最多占到本侧加对面一半；没合并时才提醒',[H.cmax,H.hint]);
+ok(H.cmax.join()==='6,4,武位都占着，先把合并的大招位调小'&&H.hint[0]===''&&/可合并/.test(H.hint[1])&&/可合并/.test(H.hint[2]),'最多占到本侧加对面一半；有空位能并就提醒，合并过以后新空出来的也提醒，占满了不提醒',[H.cmax,H.hint]);
 ok(H.free[0].fa===0&&H.free[0].wu===4&&H.free[1]==='x'&&H.free[2]==='','并进去的位算占用，对面的不动',H.free);
 ok(H.up.every((x,i)=>Math.abs(x[0]-1-.1*(i+1))<.002&&x[1]&&x[2]),'每多一位直接伤害 +10%，用时和灵力不变',H.up);
 ok(H.dp>1.1&&H.dp<1.305,'伤害推算跟着涨，持续伤害不涨',H.dp);
