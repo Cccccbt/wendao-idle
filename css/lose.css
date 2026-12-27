@@ -11,7 +11,7 @@
 #defv .dfr{flex:0 1 250px;min-width:0;display:flex;flex-direction:column;gap:7px;font-size:14px;animation:dfin .4s 1.05s both}
 #defv .dfk{display:flex;align-items:center;gap:8px}#defv .dfk>div{flex:1}#defv .dfk b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#defv .dfk em{font-style:normal;font-variant-numeric:tabular-nums}
 #defv .dfi svg{width:38px;height:38px;display:block}
-#defv .bar{background:#ffffff24}#defv .dfb i{background:#e0584a}#defv .dfheal{height:5px}#defv .dfheal i{background:#4fc58a}
+#defv .bar{background:#ffffff24}#defv .dfb i{background:#e0584a}
 #defv ul{list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0}#defv li{display:flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}#defv li small{opacity:.75}
 #defv .dfg{display:flex;align-items:center;gap:7px;padding:4px 8px;border:1px solid #e0584a88;border-radius:9px;background:#e0584a1f}#defv .dfg .gic{width:30px;height:30px}#defv .dfg>span:nth-child(2){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #defv .dfx{position:absolute;right:42px;top:8px;width:26px;height:26px;border-radius:50%;border:1px solid #fff3;background:#0007;color:#fff;padding:0;display:grid;place-items:center}#defv .dfx svg{width:12px;height:12px}
@@ -29,3 +29,10 @@ body.rm #defv,body.rm #defv *{animation:none!important}
 .lsc .gic,.lsc .gic>svg{width:40px;height:40px;display:block}#defv .gtp,.lsc .gtp{display:none}
 .lsc>.lsi{width:20px;height:20px}
 .ds.lost{position:relative}
+/* 打输停手：斩妖页顶上、出关单子、倒地画面 */
+.kob{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:8px 0;padding:8px 12px;border:1px solid #e0584a99;border-radius:12px;background:color-mix(in srgb,#e0584a 12%,var(--pan));cursor:help}
+.kob .kos svg{width:30px;height:30px;display:block}.kob b{color:#ff8a7a}.kob small{color:var(--mut);display:inline-flex;align-items:center;gap:4px}.kob small svg{width:13px;height:13px}.kob .kox{margin-left:auto;background:none;border:0;cursor:pointer;color:var(--mut);padding:4px}.kob .kox svg{width:14px;height:14px}
+.lsoff .kob{flex:1 0 100%;margin:2px 0}.lsoff .kon{flex:1 0 100%;color:var(--mut)}
+#defv .dfheal{height:5px}#defv .dfheal i{background:#4fc58a}
+.dfstop{display:inline-flex;align-items:center;gap:5px;color:#ff8a7a;font-weight:700}
+.kob.bs{border-color:var(--line,#ffffff22);background:var(--pan2)}.kob small.kol .gic{display:inline-block;position:relative}.kob small.kol .gic>svg{width:22px;height:22px}.kob small.kol .gtp{display:none}

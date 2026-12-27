@@ -305,7 +305,7 @@ function resTag(x){if(RESX.has(x.id))return '';const l=resLv(x),n=resNext(x);ret
 /* 首领的王冠，字放悬停 */
 const bossI=(n='首领')=>`<span class="crn" role="img" aria-label="${n}"${tipA(n)}>${crownI}</span>`;
 /* 退怪标记：一直挂着，悬停看从哪只退回、为什么 */
-function fbkChip(){const f=fbkNow();return f?` <em class="fbk" data-tip="${fbkTip(f)}">${f.w==='丹'?msi('pill'):icon('cross','#ff8a7a')}${f.w==='丹'?'缺丹退回':'连败退回'}</em>`:''}
+function fbkChip(){const f=fbkNow();return f?` <em class="fbk" data-tip="${fbkTip(f)}">${msi('pill')}缺丹退回</em>`:''}
 function clsTag(x){return x.boss?bossI():''}
 function mstatTag(x){const t=mstat(x.id);return t?`<span class="pen ok" title="最近 20 只的滚动平均，不进存档">实测 · 约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</span>`:''}
 /* 对症的手段只列本境界已有的：战阵金丹起，战傀元婴起，防御符、灵兽筑基起 */
@@ -1129,8 +1129,8 @@ const tl=$('#tbl');if(tl){const h=`${ic}<b>${nm}</b>${ex}`;if(tl.dataset.h!==h){
 setH($('#rq'),queuePanel()||`<div class="rqe">${icon('slip','#7fd0b8')}<span>队列为空</span>${qHelpBtn()}</div>`);
 /* 右栏 · 同时在做 */
 {const rows=[],a=S.act&&ALLACT[S.act.id];
-if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中`:`斩妖 · ${MONM[S.act.id].n}${fbkChip()}`,'本体']);
-else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else rows.push([icon('wheel','#7fd0b8'),'静候中','本体']);
+if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中${S.quit?koChip():''}`:`斩妖 · ${MONM[S.act.id].n}${fbkChip()}`,'本体']);
+else if(a)rows.push([icon(SK[a.sk].ic,SK[a.sk].c),actName(a),'本体']);else rows.push([icon('wheel','#7fd0b8'),'静候中'+koChip(),'本体']);
 /* 同一种帮手排在一起：分身、化身、劳作傀、工匠傀、战傀、弟子 */
 const KO={yy:0,avatar:1,labor:2,dan:3,qi:3.5,craft:3.8,war:4,hufa:4.5,dz:5};let lastK=null;[...S.pups].sort((a,b)=>(KO[a.kind]??9)-(KO[b.kind]??9)||(b.tier||0)-(a.tier||0)||a.u-b.u).forEach(p=>{const r=pupDoing(p);if(r){r[5]=p;r[6]=p.kind!==lastK;lastK=p.kind;rows.push(r)}});
 /* v0.106：帮手差遣都在这里（每行末尾的下拉）；进度条逐帧由 smoothBars 推进，HTML 不变就不重画，免得打断下拉 */

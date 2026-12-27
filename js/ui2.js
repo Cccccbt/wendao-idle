@@ -123,7 +123,7 @@ document.addEventListener('contextmenu',e=>{const w=e.target.closest&&e.target.c
 /* v0.156 最大一击对吃丹线：竖线是吃丹线，条是它的最大一击；绿的丹够就能一直打，红的可能一下打死你 */
 const mxOk=x=>mxHit(x)<hpLine();
 function mxBar(x){const ok=mxOk(x),r=Math.min(1,mxHit(x)/hpLine()/1.6);return `<span class="mxb ${ok?'ok':'no'}" role="img" aria-label="最大一击${ok?'低于':'高过'}吃丹线"><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">${ok?'<path d="M6 1l4.5 1.6v3C10.5 8.5 8.5 10.3 6 11.2 3.5 10.3 1.5 8.5 1.5 5.6v-3z" fill="currentColor"/>':'<path d="M6 1l5.5 10H.5z" fill="currentColor"/>'}</svg><i class="mxt"><u style="width:${(r*100).toFixed(1)}%"></u><s></s></i></span>`}
-const mxTip=x=>tpR('最大一击',fmt(mxHit(x)))+tpR('你的吃丹线',`${fmt(hpLine())}（气血 ${potC().hp}%）`)+tpP(mxOk(x)?'最大一击低于吃丹线，疗伤丹够就能一直打。':'最大一击高过吃丹线，丹再多也可能被一下打死。提高气血、防御、减伤能过线。');
+const mxTip=x=>tpR('最大一击',fmt(mxHit(x)))+tpR('你的吃丹线',`${fmt(hpLine())}（气血 ${potC().hp}%）`)+tpP(mxOk(x)?'最大一击低于吃丹线，疗伤丹够就能一直打。':'最大一击高过吃丹线，丹再多也可能被一下打死。提高气血、防御、减伤能过线。')+(x.boss?'':tpP('没过线或药不够，输一次就停手。','hint'));
 /* 最近实测：时钟是几秒一只，丹瓶是每小时耗丹（打过几只才有） */
 const mSt=x=>{const t=!x.boss&&(mstat(x.id)||((r=>r&&{sec:r.s,ph:r.ph})(mrec(x.id))));return t?`<span class="mst2"><span${tipA('最近实测，平均几秒一只')} aria-label="约 ${n2(t.sec)} 秒一只">${msi('clock')}${n2(t.sec)}</span>${t.ph>0?`<span${tipA('最近实测，每小时服多少颗疗伤丹')} aria-label="每小时耗丹约 ${n2(t.ph)} 颗">${msi('pill')}${fmt(Math.round(t.ph))}</span>`:''}</span>`:''};
 function monBtn(x,lock,inC){
@@ -166,7 +166,7 @@ const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cSec==='cfg'?'cfg':'fight';
 const T=[['fight','战况'],['cfg','招式配置']];
 const bossN=bossC(mp);
 const zl=mp.zs||[{n:mp.n,mons:mp.mons}],bossB=monBtn(MONM[mp.boss],lock||!ok||!mOpen(mp.boss),inC)+(ok?'':`<span class="tool bn">首领：斩此地妖兽 ${bossN}/${BOSSN} 只后现身</span>`);
-return `${fqPanel(sel)}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
+return `${koBar()}${fqPanel(sel)}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
 ${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
 ${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${ordMaps()}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
@@ -284,7 +284,7 @@ function litNote(key,arg){const L0=S.meta.lit=S.meta.lit||{};if(L0[key]||(typeof
 function litKe(m,txt){if(!S.meta.lit||S.meta.lit.ke||!C.mon||C.mon.id!==m.id||!S.act||S.act.sk!=='combat')return;ft(txt,'#ffd76a');litNote('ke',m.id)}
 const LITSEL={ke:a=>`[data-fight="${a}"]`,def:()=>'#now,#sbht',burn:a=>`[data-aid="${a}"] .rate`};
 function litApply(){
- const nw=$('#now');if(nw){if(C&&C.heal>0)nw.dataset.tip='战败后疗伤 20 秒，气血线性回满再接着打；同一只连败三次，会退回前一只。';else delete nw.dataset.tip}
+ const nw=$('#now');if(nw){if(!S.act&&S.ko&&MONM[S.ko.m])nw.dataset.tip=koTip(S.ko);else if(C&&C.heal>0)nw.dataset.tip=S.quit&&S.ko?koTip(S.ko):'养伤中，气血回满再接着打';else delete nw.dataset.tip}
  const t=performance.now();for(let i=LITFX.length-1;i>=0;i--){const f=LITFX[i];if(f.until<t){LITFX.splice(i,1);continue}const sel=LITSEL[f.key];if(sel)document.querySelectorAll(sel(f.arg)).forEach(e=>e.classList.add('litf'))}
  if(LITFX.length&&!litApply.t)litApply.t=setTimeout(()=>{litApply.t=0;document.querySelectorAll('.litf').forEach(e=>e.classList.remove('litf'));LITFX.length=0},5200)}
 
@@ -324,7 +324,7 @@ const rlGear=()=>[
 S.bt>2&&[tsi('fw'),'法武齐鸣','九件各铭一路，九路齐全，而且都排进了顺序，全部伤害再加'],
 [tsi('all'),'特殊装备','珍藏里带流派小签的，每件一条固定效果；出招顺序对上那个流派，小签亮了才起效']];
 const rlLose=()=>[
-[icon('cross','#ff8a7a'),'战败','疗伤 20 秒后接着打；同一只连败三次，退回前面的妖兽'],
+[icon('cross','#ff8a7a'),'战败','野外斩妖输一次就停手，疗伤 20 秒回满；队列里排着别的会接着做。换好装备、招式或丹药再来'],
 [LSICO('#e0584a'),'夺宝','对手会夺走身上随机一个部位的法宝，空部位没事，同时最多丢一件。斩了它就夺回，铭刻强化都在']];
 const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
 [icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],
