@@ -10,7 +10,7 @@ const whoBar=(p,c)=>`<i class="whb"><i style="width:${clamp(p*100,0,100).toFixed
 const whoP=k=>{const n=L(k),T=xpT(k);return atCap(k)?1:clamp((S.xp[k]-(T[n-1]||0))/Math.max(1,(T[n]||1)-(T[n-1]||0)),0,1)};
 const whoH=(n,go,r)=>`<h4 class="whh">${n}${r?`<small>${r}</small>`:''}${go&&navVis(go)?`<button class="btn sm" data-go="${go}">前往</button>`:''}</h4>`;
 const whoT=(k,ic,n,v)=>`<div class="gdt" data-tipk="st:${k}">${ic}<span>${n}</span><b>${v}</b></div>`;
-const whoTs=ks=>`<div class="gdts">${ks.map(([k,n])=>{const o=SX[k]();return whoT(k,asi(k),n||o.n,o.v)}).join('')}</div>`;
+const whoTs=ks=>`<div class="gdts">${ks.map(([k,n])=>{const o=stGet(k),h=k.startsWith('acc:');return whoT(k,asi(h?'hit'+k.slice(4):k),n||o.n,h||k==='eva'?hN(o.real):o.v)}).join('')}</div>`;
 
 /* 灵根、根骨、体质：提纯和淬骨的次数画成三格 */
 function whoRoot(){const gw=S.gw||{},hd=isHundun();
@@ -29,7 +29,7 @@ function whoAll(){const p=whoP('cult'),lp=mainPath(),sc=inSect()?curSect():null,
 <div class="whcs">${tile('sword','#ffb03a','战力',fmt(power()),'','st:power')}${tile('lotus','#e98aa8','主修',lp?`${sigIc(lp)}${lp}`:'—','铭刻或招式最多的一路')}${tile('hetu','#9fd0ff','寿元',`${fmt(age)} 岁`,'','st:life')}${!navVis('sect')?'':tile('flag','#2f8f7a',sc?sc.n:'宗门',S.sect.own?'宗主':sc?RANKS[S.sect.rank].n:'散修','宗门与身份')}${tile('coin','#f2b632','灵石',fmt(S.gold),'')}${!rLife()?'':tile('wheel','#c890ff','轮回',`第 ${S.meta.lives} 世`,`道心 ${S.meta.daoxin}`)}</div>
 <div class="whdo">${doing[0]}<span>${doing[1]}</span></div>
 ${whoH('身上法宝','',resoTxt())}<button class="whg" data-who="gear" aria-label="看装备">${SLOTS.map(sl=>`<span class="${eqG(sl)?'':'emp'}">${gIc(eqG(sl),sl)}</span>`).join('')}</button>
-${whoH('要紧属性')}${whoTs([['dmg'],['spell'],['wu'],['crit'],['red'],['def'],['dodge'],['bossDmg']])}
+${whoH('要紧属性')}${whoTs([['dmg'],['spell'],['wu'],['crit'],['red'],['def'],['eva'],['dodge'],['acc:fa','法术准头'],['acc:wu','武技准头'],['bossDmg']])}
 ${whoH('历次突破')}${jieMarks()}`}
 const resoTxt=()=>[resoCalc().f.on==='mix'&&'五行共鸣',resoCalc().w.on==='mix'&&'四门共鸣',...P9.filter(p=>MKC[p]>=3&&resoSame(p)).map(p=>`${p} ${MKC[p]>=5?'五':'三'}件共鸣`)].filter(Boolean).join(' · ');
 
@@ -46,7 +46,7 @@ ${whoH('功法','gf',gfCnt())}<div class="whvs">${gf.sort((a,b)=>gfMl(b)-gfMl(a)
 
 /* 技艺 */
 function whoSk(){const by={};Object.keys(SK).forEach(k=>{(by[SK[k].g]=by[SK[k].g]||[]).push(k)});
- return `<div class="whcs">${[['ding','#f2b632','技艺合计',TOTLV()],['star','#7fd0b8','练到上限',Object.keys(SK).filter(k=>atCap(k)).length+' 门']].map(([i,c,l,v])=>`<div class="whc">${icon(i,c)}<small>${l}</small><b>${v}</b></div>`).join('')}</div>${Object.keys(by).map(g=>`${whoH(g)}<div class="whks">${by[g].map(k=>{const ok=navVis(k);return !ok?'':`<button class="whk${ok?'':' lk'}" ${ok?`data-go="${k}"`:'disabled'}>${icon(SK[k].ic,SK[k].c)}<b>${SK[k].n}</b><em>${ok?`${L(k)}<small> / ${lvCap(k)}</small>`:'未开放'}</em>${whoBar(whoP(k),SK[k].c)}<span data-tipk="st:xp:${k}">${icon('star','#f2b632')}×${xpMul(k).toFixed(2)}</span><span data-tipk="st:spd:${k}">${asi('eva')}${SX.spd(k).v}</span></button>`}).join('')}</div>`).join('')}`}
+ return `<div class="whcs">${[['ding','#f2b632','技艺合计',TOTLV()],['star','#7fd0b8','练到上限',Object.keys(SK).filter(k=>atCap(k)).length+' 门']].map(([i,c,l,v])=>`<div class="whc">${icon(i,c)}<small>${l}</small><b>${v}</b></div>`).join('')}</div>${Object.keys(by).map(g=>`${whoH(g)}<div class="whks">${by[g].map(k=>{const ok=navVis(k);return !ok?'':`<button class="whk${ok?'':' lk'}" ${ok?`data-go="${k}"`:'disabled'}>${icon(SK[k].ic,SK[k].c)}<b>${SK[k].n}</b><em>${ok?`${L(k)}<small> / ${lvCap(k)}</small>`:'未开放'}</em>${whoBar(whoP(k),SK[k].c)}<span data-tipk="st:xp:${k}">${icon('star','#f2b632')}×${xpMul(k).toFixed(2)}</span><span data-tipk="st:spd:${k}">${bfi('t')}${SX.spd(k).v}</span></button>`}).join('')}</div>`).join('')}`}
 
 /* 帮手 */
 function whoHelp(){const bs=[...S.beasts].sort((a,b)=>(a.role==='idle')-(b.role==='idle')||b.tier-a.tier||b.lv-a.lv),RN={fight:['cross','#e2786a','出战'],mount:['step','#9fe0c8','坐骑']};
