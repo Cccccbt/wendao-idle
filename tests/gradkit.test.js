@@ -6,8 +6,9 @@
      铭刻 九件铭满本路   功法 够得着的全学到九层   宗门 六宗各师承挑最高的，专属玩法练满   大道 三条挑最高的   丹 本路的斗法丹
      装备 每个部位在够得着的高级法宝、妖宝、特殊装备里挑最高的，升到本阶，挑两轮   排招 自动排招
    没算：灵兽、战傀、攻击符（游戏自己的每秒伤害也不算）；阵盘、洞府、妖兽研究、成就、道果（九路一样加）；自立宗门、夺来的传承、跨世的东西。
+   挑配装和报数用的是同一批随机数，报出来偏高，最多约 5%；终标把线压到 1.7 时，最后一层要换一批随机数量。
    线（LINE）：现在的九路系数还没终标，先守住「不比现在更散」；终标那一版改成目标 1.7。
-   用法：先在仓库根目录 python3 -m http.server 8765，再 node tests/gradkit.test.js（元婴、化神，约两分钟）；BT=0,1,2,3,4 换境界，PATHS=金,火 只量几路，FARM=1 连每小时斩妖一起量，OUT=x.json 存下每层的数和挑中的配装 */
+   用法：先在仓库根目录 python3 -m http.server 8765，再 node tests/gradkit.test.js（元婴、化神，两到五分钟）；BT=0,1,2,3,4 换境界，PATHS=金,火 只量几路，FARM=1 连每小时斩妖一起量，OUT=x.json 存下每层的数和挑中的配装 */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const URL=process.env.URL||'http://localhost:8765/index.html',OUT=process.env.OUT,FARM=process.env.FARM==='1';
 const src=fs.readFileSync(path.join(__dirname,'routes.test.js'),'utf8'),cut=(a,b,n)=>eval('('+src.slice(src.indexOf(a)+a.length,src.indexOf(b,src.indexOf(a))+n)+')');
