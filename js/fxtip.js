@@ -23,7 +23,7 @@ if(C.shock)add({k:'shock',n:'感电',v:C.shock,bar:[C.shock,5+(B.shockCap||0)],k
 if(C.chill){const x=stCap('水'),c=stFull('水',WUK.chill0,C.frN);add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,x),x],keep:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
 if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:C.sui?'这次冰封已经碎过冰':`下一次水系法术打中会碎冰，伤害 ×${WUK.sui.toFixed(2)}`});
 if(C.stun>0)add({k:'stun',n:'震魂',left:C.stun,rows:[['出手','停住']]});
-if(C.thaw>0)add({k:'thaw',n:'解冻迟缓',left:C.thaw,from:'水系五件共鸣',rows:[['出手变慢','40%']]});
+if(C.thaw>0)add({k:'thaw',n:'解冻迟缓',left:C.thaw,from:'水系五件共鸣',rows:[['出手变慢',pct(WUK.thaw)]]});
 if(C.dust)add({k:'dust',n:'迷粉',v:pct(C.dust),bar:[1,1],keep:'打中你就散',rows:[['它下一次打中你','伤害 -'+pct(C.dust)]]});
 if(C.rift)add({k:'rift',n:'裂隙',v:pct(C.rift),bar:[1,1],keep:'你下一次出手就用掉',rows:[['你下一次出手','伤害 +'+pct(C.rift)]]});
 if(C.weak)add({k:'weak',n:'噬元',v:pct(C.weak),bar:[C.weak,BSK.tianmo.max],keep:wx,rows:[['它的攻击','-'+pct(C.weak)]]});
