@@ -1612,74 +1612,74 @@ const DGS=[
 
 /* ---- 功法 ---- slot: main/aux/move（槽位只作分类，不再装备）；p 永久加成（学会即生效，九层翻倍） */
 const GF=[
-{id:'changchun',n:'长春功',slot:'main',src:'vault',cost:50,req:0,p:{xp_cult:.05},d:'修炼经验'},
-{id:'hunyuan',n:'混元金身诀',slot:'main',src:'vault',cost:200,req:0,p:{xp_ti:.06},d:'炼体近战'},
-{id:'jingang',n:'金刚诀',slot:'aux',src:'vault',cost:150,req:1,p:{red:.018},d:'减伤'},
-{id:'shenxing',n:'神行百变',slot:'move',src:'vault',cost:300,req:2,p:{dodge:.01},d:'闪避'},
-{id:'wuxing',n:'五行法典',slot:'main',src:'vault',cost:450,req:2,p:{spell:.05},d:'法术伤害'},
-{id:'duer',n:'渡厄真经',slot:'aux',src:'vault',cost:600,req:3,p:{bt:.05},d:'突破与渡劫'},
-{id:'jianjue',n:'青锋剑诀',slot:'aux',src:'master',m:'jian',p:{melee:.04},d:'剑峰独门'},
-{id:'danxin',n:'丹心诀',slot:'aux',src:'master',m:'dan',p:{xp_alch:.02},d:'丹峰独门'},
-{id:'jiugong',n:'九宫阵诀',slot:'aux',src:'master',m:'zhen',p:{xp_zhen:.03,xp_fu:.02},d:'阵峰独门'},
-{id:'yufeng',n:'御风步',slot:'move',src:'dungeon',dg:'luoxia',p:{dodge:.01},d:'闪避'},
-{id:'baigu',n:'白骨观',slot:'aux',src:'dungeon',dg:'wangu',p:{xp_shen:.03},d:'万骨冢首破'},
-{id:'sanmei',n:'三昧火诀',slot:'main',src:'dungeon',dg:'fentian',p:{'el_火':.05},d:'焚天秘境首破'},
-{id:'xuanming',n:'玄冥真经',slot:'main',src:'dungeon',dg:'hanyuan',p:{'el_水':.05},d:'寒渊秘境首破'},
-{id:'taishang',n:'太上忘情',slot:'main',src:'dungeon',dg:'tianwai',p:{xp_all:.0375},d:'天外魔域首破'},
-{id:'qinglan',n:'青岚心经',slot:'aux',src:'dungeon',dg:'zudi',p:{xp_all:.0225},d:'青岚祖地首破'},
-{id:'caomu',n:'草木长生诀',slot:'aux',src:'insight',isk:'herb',need:800,p:{spd_herb:.05,low_herb:.05},d:'寻药感悟'},
-{id:'danhuo',n:'丹火炼心诀',slot:'aux',src:'insight',isk:'alch',need:600,p:{xp_alch:.02},d:'炼丹感悟'},
-{id:'tiangong',n:'天工开物',slot:'aux',src:'insight',isk:'forge',need:600,p:{cuts_forge:.1},d:'炼器感悟'},
-{id:'xingdou',n:'周天星斗图',slot:'aux',src:'insight',isk:'zhen',need:400,p:{cuts_zhen:.1},d:'布阵感悟'},
-{id:'wanshou',n:'万兽通灵篇',slot:'aux',src:'insight',isk:'yushou',need:500,p:{cuts_yushou:.1},d:'御兽感悟'},
-{id:'jinggang2',n:'铁骨铮铮',slot:'main',src:'insight',isk:'ti',need:1000,p:{hpp:.03},d:'炼体感悟'}];
-GF.push({id:'dingxin',n:'鼎心诀',slot:'aux',src:'master',m:'dd_dan',p:{xp_alch:.02},d:'丹鼎谷独门'},
-{id:'tianjian',n:'天剑诀',slot:'aux',src:'master',m:'tj_jian',p:{melee:.04},d:'天剑阁独门'},
-{id:'wanfu',n:'万符真解',slot:'aux',src:'master',m:'wf_fu',p:{xp_fu:.02},d:'万符门独门'},
-{id:'yuling',n:'御灵诀',slot:'aux',src:'master',m:'yl_shou',p:{xp_yushou:.02},d:'御灵山独门'});
+{id:'changchun',n:'长春功',slot:'main',src:'vault',cost:50,req:0,p:{xp_cult:.025},d:'修炼经验'},
+{id:'hunyuan',n:'混元金身诀',slot:'main',src:'vault',cost:200,req:0,p:{xp_ti:.03},d:'炼体近战'},
+{id:'jingang',n:'金刚诀',slot:'aux',src:'vault',cost:150,req:1,p:{red:.009},d:'减伤'},
+{id:'shenxing',n:'神行百变',slot:'move',src:'vault',cost:300,req:2,p:{dodge:.005},d:'闪避'},
+{id:'wuxing',n:'五行法典',slot:'main',src:'vault',cost:450,req:2,p:{spell:.025},d:'法术伤害'},
+{id:'duer',n:'渡厄真经',slot:'aux',src:'vault',cost:600,req:3,p:{bt:.025},d:'突破与渡劫'},
+{id:'jianjue',n:'青锋剑诀',slot:'aux',src:'master',m:'jian',p:{melee:.02},d:'剑峰独门'},
+{id:'danxin',n:'丹心诀',slot:'aux',src:'master',m:'dan',p:{xp_alch:.01},d:'丹峰独门'},
+{id:'jiugong',n:'九宫阵诀',slot:'aux',src:'master',m:'zhen',p:{xp_zhen:.015,xp_fu:.01},d:'阵峰独门'},
+{id:'yufeng',n:'御风步',slot:'move',src:'dungeon',dg:'luoxia',p:{dodge:.005},d:'闪避'},
+{id:'baigu',n:'白骨观',slot:'aux',src:'dungeon',dg:'wangu',p:{xp_shen:.015},d:'万骨冢首破'},
+{id:'sanmei',n:'三昧火诀',slot:'main',src:'dungeon',dg:'fentian',p:{'el_火':.025},d:'焚天秘境首破'},
+{id:'xuanming',n:'玄冥真经',slot:'main',src:'dungeon',dg:'hanyuan',p:{'el_水':.025},d:'寒渊秘境首破'},
+{id:'taishang',n:'太上忘情',slot:'main',src:'dungeon',dg:'tianwai',p:{xp_all:.01875},d:'天外魔域首破'},
+{id:'qinglan',n:'青岚心经',slot:'aux',src:'dungeon',dg:'zudi',p:{xp_all:.01125},d:'青岚祖地首破'},
+{id:'caomu',n:'草木长生诀',slot:'aux',src:'insight',isk:'herb',need:800,p:{spd_herb:.025,low_herb:.025},d:'寻药感悟'},
+{id:'danhuo',n:'丹火炼心诀',slot:'aux',src:'insight',isk:'alch',need:600,p:{xp_alch:.01},d:'炼丹感悟'},
+{id:'tiangong',n:'天工开物',slot:'aux',src:'insight',isk:'forge',need:600,p:{cuts_forge:.05},d:'炼器感悟'},
+{id:'xingdou',n:'周天星斗图',slot:'aux',src:'insight',isk:'zhen',need:400,p:{cuts_zhen:.05},d:'布阵感悟'},
+{id:'wanshou',n:'万兽通灵篇',slot:'aux',src:'insight',isk:'yushou',need:500,p:{cuts_yushou:.05},d:'御兽感悟'},
+{id:'jinggang2',n:'铁骨铮铮',slot:'main',src:'insight',isk:'ti',need:1000,p:{hpp:.015},d:'炼体感悟'}];
+GF.push({id:'dingxin',n:'鼎心诀',slot:'aux',src:'master',m:'dd_dan',p:{xp_alch:.01},d:'丹鼎谷独门'},
+{id:'tianjian',n:'天剑诀',slot:'aux',src:'master',m:'tj_jian',p:{melee:.02},d:'天剑阁独门'},
+{id:'wanfu',n:'万符真解',slot:'aux',src:'master',m:'wf_fu',p:{xp_fu:.01},d:'万符门独门'},
+{id:'yuling',n:'御灵诀',slot:'aux',src:'master',m:'yl_shou',p:{xp_yushou:.01},d:'御灵山独门'});
 
 /* v0.61 普通功法扩充：小幅属性为主 */
 GF.push(
-{id:'liuyun',n:'流云步',slot:'move',src:'vault',cost:120,req:1,p:{dodge:.01},d:'闪避'},
-{id:'lingxi',n:'灵犀诀',slot:'aux',src:'vault',cost:250,req:1,p:{mpSave:.03},d:'省灵力'},
-{id:'gengjinjd',n:'庚金剑典',slot:'main',src:'boss',boss:'gujiang',nth:1,p:{'el_金':.0375},d:'白骨魔将首斩获'},
-{id:'yimu',n:'乙木长青经',slot:'main',src:'boss',boss:'huwang',nth:1,p:{'el_木':.05},d:'九尾狐王首斩获'},
-{id:'houtu',n:'厚土载物诀',slot:'main',src:'boss',boss:'xuanwu',nth:1,p:{'el_土':.05},d:'玄武真灵首斩获'},
-{id:'suodi',n:'缩地成寸',slot:'move',src:'boss',boss:'yanlong',nth:1,p:{dodge:.05},d:'身法 · 闪避'},
-{id:'sf_youshen',n:'游身步',slot:'move',src:'start',p:{dodge:.03},d:'身法 · 闪避'},
-{id:'sf_lingbo',n:'凌波步',slot:'move',src:'gfevo',from:'sf_youshen',p:{dodge:.04},d:'身法 · 闪避'},
-{id:'sf_huying',n:'狐影步',slot:'move',src:'book',mv:'huying',p:{dodge:.04},d:'身法 · 闪避'},
-{id:'poxie',n:'破邪诀',slot:'aux',src:'boss',boss:'tianmozun',nth:1,p:{bossDmg:.03},d:'天魔尊首斩获'},
-{id:'zhanyao',n:'斩妖诀',slot:'aux',src:'boss',boss:'huwang',nth:10,p:{mobDmg:.03},d:'九尾狐王第十次斩获'},
-{id:'baozhan',n:'暴斩诀',slot:'aux',src:'boss',boss:'yanlong',nth:10,p:{critDmg:.036},d:'炎龙第十次斩获'},
-{id:'baiguli',n:'白骨裂甲诀',slot:'main',src:'boss',boss:'gujiang',nth:10,p:{melee:.04},d:'白骨魔将第十次斩获'},
-{id:'xuanyue',n:'玄岳镇海经',slot:'aux',src:'boss',boss:'xuanwu',nth:10,p:{hpp:.03},d:'玄武真灵第十次斩获'},
-{id:'tianmobu',n:'天魔不灭体',slot:'aux',src:'boss',boss:'tianmozun',nth:10,p:{red:.018},d:'天魔尊第十次斩获'},
-{id:'leiyin',n:'雷音真诀',slot:'aux',src:'qy',qy:'yihai',p:{'el_金':.0225},d:'金系伤害'},
-{id:'jinghong',n:'惊鸿步',slot:'move',src:'vault',cost:400,req:3,p:{dodge:.01},d:'闪避'},
-{id:'famu',n:'伐木口诀',slot:'aux',src:'insight',isk:'wood',need:800,p:{spd_wood:.05,low_wood:.05},d:'取灵木'},
-{id:'kaishan',n:'开山诀',slot:'aux',src:'insight',isk:'mine',need:800,p:{spd_mine:.05,low_mine:.05},d:'掘灵矿'},
-{id:'qianji',n:'千机傀儡经',slot:'aux',src:'insight',isk:'kui',need:500,p:{cuts_kui:.1},d:'傀儡术'},
-{id:'fulu',n:'符箓真形',slot:'aux',src:'insight',isk:'fu',need:600,p:{xp_fu:.02},d:'制符'},
-{id:'lianfa',n:'炼法心诀',slot:'aux',src:'insight',isk:'fa',need:800,p:{cuts_fa:.1},d:'炼法'},
-{id:'guanxiang',n:'观想图',slot:'aux',src:'insight',isk:'shen',need:800,p:{cuts_shen:.1},d:'神识'},
-{id:'tuna',n:'吐纳法',slot:'main',src:'insight',isk:'cult',need:1500,p:{xp_cult:.03},d:'修炼'});
+{id:'liuyun',n:'流云步',slot:'move',src:'vault',cost:120,req:1,p:{dodge:.005},d:'闪避'},
+{id:'lingxi',n:'灵犀诀',slot:'aux',src:'vault',cost:250,req:1,p:{mpSave:.015},d:'省灵力'},
+{id:'gengjinjd',n:'庚金剑典',slot:'main',src:'boss',boss:'gujiang',nth:1,p:{'el_金':.01875},d:'白骨魔将首斩获'},
+{id:'yimu',n:'乙木长青经',slot:'main',src:'boss',boss:'huwang',nth:1,p:{'el_木':.025},d:'九尾狐王首斩获'},
+{id:'houtu',n:'厚土载物诀',slot:'main',src:'boss',boss:'xuanwu',nth:1,p:{'el_土':.025},d:'玄武真灵首斩获'},
+{id:'suodi',n:'缩地成寸',slot:'move',src:'boss',boss:'yanlong',nth:1,p:{dodge:.025},d:'身法 · 闪避'},
+{id:'sf_youshen',n:'游身步',slot:'move',src:'start',p:{dodge:.015},d:'身法 · 闪避'},
+{id:'sf_lingbo',n:'凌波步',slot:'move',src:'gfevo',from:'sf_youshen',p:{dodge:.02},d:'身法 · 闪避'},
+{id:'sf_huying',n:'狐影步',slot:'move',src:'book',mv:'huying',p:{dodge:.02},d:'身法 · 闪避'},
+{id:'poxie',n:'破邪诀',slot:'aux',src:'boss',boss:'tianmozun',nth:1,p:{bossDmg:.015},d:'天魔尊首斩获'},
+{id:'zhanyao',n:'斩妖诀',slot:'aux',src:'boss',boss:'huwang',nth:10,p:{mobDmg:.015},d:'九尾狐王第十次斩获'},
+{id:'baozhan',n:'暴斩诀',slot:'aux',src:'boss',boss:'yanlong',nth:10,p:{critDmg:.018},d:'炎龙第十次斩获'},
+{id:'baiguli',n:'白骨裂甲诀',slot:'main',src:'boss',boss:'gujiang',nth:10,p:{melee:.02},d:'白骨魔将第十次斩获'},
+{id:'xuanyue',n:'玄岳镇海经',slot:'aux',src:'boss',boss:'xuanwu',nth:10,p:{hpp:.015},d:'玄武真灵第十次斩获'},
+{id:'tianmobu',n:'天魔不灭体',slot:'aux',src:'boss',boss:'tianmozun',nth:10,p:{red:.009},d:'天魔尊第十次斩获'},
+{id:'leiyin',n:'雷音真诀',slot:'aux',src:'qy',qy:'yihai',p:{'el_金':.01125},d:'金系伤害'},
+{id:'jinghong',n:'惊鸿步',slot:'move',src:'vault',cost:400,req:3,p:{dodge:.005},d:'闪避'},
+{id:'famu',n:'伐木口诀',slot:'aux',src:'insight',isk:'wood',need:800,p:{spd_wood:.025,low_wood:.025},d:'取灵木'},
+{id:'kaishan',n:'开山诀',slot:'aux',src:'insight',isk:'mine',need:800,p:{spd_mine:.025,low_mine:.025},d:'掘灵矿'},
+{id:'qianji',n:'千机傀儡经',slot:'aux',src:'insight',isk:'kui',need:500,p:{cuts_kui:.05},d:'傀儡术'},
+{id:'fulu',n:'符箓真形',slot:'aux',src:'insight',isk:'fu',need:600,p:{xp_fu:.01},d:'制符'},
+{id:'lianfa',n:'炼法心诀',slot:'aux',src:'insight',isk:'fa',need:800,p:{cuts_fa:.05},d:'炼法'},
+{id:'guanxiang',n:'观想图',slot:'aux',src:'insight',isk:'shen',need:800,p:{cuts_shen:.05},d:'神识'},
+{id:'tuna',n:'吐纳法',slot:'main',src:'insight',isk:'cult',need:1500,p:{xp_cult:.015},d:'修炼'});
 /* v0.90 五次突破渡过第三档的劫各得一部（突破与经验类），记入见闻录 */
-GF.push({id:'jie_daoji',n:'天道筑基篇',slot:'main',src:'jie',jt:0,p:{xp_cult:.02},d:'筑基小劫第三档'},
-{id:'jie_jindan',n:'一品金丹诀',slot:'aux',src:'jie',jt:1,p:{xp_shen:.03},d:'金丹小劫第三档'},
-{id:'jie_yuanying',n:'圣婴渡厄经',slot:'aux',src:'jie',jt:2,p:{bt:.02},d:'元婴天劫第三档'},
-{id:'jie_yuanshen',n:'元神观想图',slot:'aux',src:'jie',jt:3,p:{xp_all:.015},d:'化神天劫第三档'},
-{id:'jie_daoguo',n:'无上道果录',slot:'main',src:'jie',jt:4,p:{bt:.03},d:'圆满劫第三档'});
+GF.push({id:'jie_daoji',n:'天道筑基篇',slot:'main',src:'jie',jt:0,p:{xp_cult:.01},d:'筑基小劫第三档'},
+{id:'jie_jindan',n:'一品金丹诀',slot:'aux',src:'jie',jt:1,p:{xp_shen:.015},d:'金丹小劫第三档'},
+{id:'jie_yuanying',n:'圣婴渡厄经',slot:'aux',src:'jie',jt:2,p:{bt:.01},d:'元婴天劫第三档'},
+{id:'jie_yuanshen',n:'元神观想图',slot:'aux',src:'jie',jt:3,p:{xp_all:.0075},d:'化神天劫第三档'},
+{id:'jie_daoguo',n:'无上道果录',slot:'main',src:'jie',jt:4,p:{bt:.015},d:'圆满劫第三档'});
 /* v0.92 妖王首破各得一部（战斗类，名字数值待设计确认；数值按类别上限，与首领遗藏同档） */
-GF.push({id:'yw_xiaoyue',n:'啸月吞血诀',slot:'aux',src:'yw',yw:0,p:{hpp:.03},d:'啸月狼王首破'},
-{id:'yw_fuhai',n:'覆海潮音诀',slot:'aux',src:'yw',yw:1,p:{red:.018},d:'覆海蛟王首破'},
-{id:'yw_jiuxiao',n:'九霄雷鹏诀',slot:'aux',src:'yw',yw:2,p:{critDmg:.036},d:'九霄雷鹏首破'},
-{id:'yw_wanhun',n:'万魂归一经',slot:'aux',src:'yw',yw:3,p:{mobDmg:.03},d:'万魂之主首破'},
-{id:'yw_dari',n:'大日金乌诀',slot:'main',src:'yw',yw:4,p:{melee:.02,spell:.02},d:'三足金乌首破'});
+GF.push({id:'yw_xiaoyue',n:'啸月吞血诀',slot:'aux',src:'yw',yw:0,p:{hpp:.015},d:'啸月狼王首破'},
+{id:'yw_fuhai',n:'覆海潮音诀',slot:'aux',src:'yw',yw:1,p:{red:.009},d:'覆海蛟王首破'},
+{id:'yw_jiuxiao',n:'九霄雷鹏诀',slot:'aux',src:'yw',yw:2,p:{critDmg:.018},d:'九霄雷鹏首破'},
+{id:'yw_wanhun',n:'万魂归一经',slot:'aux',src:'yw',yw:3,p:{mobDmg:.015},d:'万魂之主首破'},
+{id:'yw_dari',n:'大日金乌诀',slot:'main',src:'yw',yw:4,p:{melee:.01,spell:.01},d:'三足金乌首破'});
 /* v0.89 功法只留永久加成：留 10 个数据位（妖王首破 5 部战斗类，待宗门与妖王规格发放；五次突破第三档的劫 5 部，v0.90 已发放，见上）。 */
 const GFRES={yaowang:5,jie:5};
-/* 类别上限：全部已学功法九层后合计，超出不生效。法术伤害与五行同池（法术 + 该系 ≤ 20%）；未列的键（吸血、省灵力、血河经）不设上限 */
-const GFCAP={melee:.2,hpp:.1,red:.06,bossDmg:.06,mobDmg:.06,critDmg:.06,xp_cult:.15,xp_all:.1,bt:.1,mvcd:.15,dodge:.3,steal:.04,mpSave:.06},GFCAPSPELL=.2,GFCAPSK=.1;
+/* 类别上限：全部已学功法九层后合计，超出不生效。法术伤害与五行同池（法术 + 该系 ≤ GFCAPSPELL）；未列的键（吸血、省灵力、血河经）不设上限 */
+const GFCAP={melee:.1,hpp:.05,red:.03,bossDmg:.03,mobDmg:.03,critDmg:.03,xp_cult:.075,xp_all:.05,bt:.05,mvcd:.075,dodge:.15,steal:.02,mpSave:.03},GFCAPSPELL=.1,GFCAPSK=.05;
 const gfCapOf=k=>GFCAP[k]!=null?GFCAP[k]:(k.startsWith('xp_')||k.startsWith('spd_'))?GFCAPSK:null;
 const GFM={};GF.forEach(g=>GFM[g.id]=g);
 const GFMAST=[0,100,300,800,2000,5000];
@@ -1816,9 +1816,10 @@ const RMKD={拳:[.92,.97,1.06,.985,.995],掌:[1.07,1.04,.96,1.03,1.13],腿:[1.02
 const RMK9={火:[.875,3.98,3,3.77,6.42],水:[1.26,3.6,5.98,5.8,9.5],木:[1.44,3.41,6.87,7.52,10],土:[1.2,4,4.08,5.85,9.36],金:[.755,2.55,4.35,5.28,8.02],拳:[.426,1.05,1.2,1.23,1.45],掌:[1.12,1.29,1.26,1.8,2.11],腿:[1.79,1.96,1.89,2.5,3.1],剑:[.284,1.02,1.96,3.7,5.07]};/* 九路境界系数（炼气到化神）。v0.185 控制改弱（规格 37），水、腿抬高补回。v0.184 战法不耗灵力、不上状态后重标，九路强弱守在改前。v0.177 重标（规格 34），只抬不收：圆满、关隘全过、五行亲和按第一世斩妖数、辅助招可排、每路取最好的排法，首领与刷怪分开看；各境界最强的一路不动，其余抬上来。拳掌腿共用的普攻与撼山拳按拳那一行算。量法与已知偏差见 BALANCE.md，守线的测试是 tests/routes.test.js */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.189.0',VDATE='2026-12-27';
+const VERSION='0.190.0',VDATE='2026-12-27';
 const CHANGELOG=[
-  ['0.189.0','2026-12-27',['炼器不再随机出品质：炼出来都是凡品，在法宝囊里用磨石升，必定成功。一世只能炼一件的珍藏仍是上品，合铸仍是极品，妖兽掉的妖宝品质照旧。「炼器品质」加成改成升品时的磨石效力','升品要的磨石降到原来的四分之一；有闲置的同一件时，可以选融掉它，磨石再减半','磨石提前到每段中间就能炼：磨锋砂 10 级、星砂磨石 30 级、赤阳磨石 50 级、星髓磨石 70 级、混元磨石 90 级，材料换成那时采得到的；炼器 99 级另有「精炼混元磨石」，一炉两颗。磨石卖价跟着材料降了','升阶补差价：品质补几颗原来那阶的磨石（拿品质够的白板来升就免），铭刻过的补一份铭刻材料，祭炼照旧补灵石，有淬锋石能省两成，二阶升三阶还要补灵晶。按钮的悬停里一样样列着，缺哪样标红','祭炼提前到筑基开放，二阶及以下的法宝灵晶减半。换了新装备，旧件的祭炼可以一键转过去，灵石折八成、灵晶全数；也能只取回。卖掉、融掉、当白板吃掉的法宝，祭炼自动取回','新得法宝自动卖出：同一种总会留一件，免得刚炼好就卖掉']],
+  ['0.190.0','2026-12-27',['炼器不再随机出品质：炼出来都是凡品，在法宝囊里用磨石升，必定成功。一世只能炼一件的珍藏仍是上品，合铸仍是极品，妖兽掉的妖宝品质照旧。「炼器品质」加成改成升品时的磨石效力','升品要的磨石降到原来的四分之一；有闲置的同一件时，可以选融掉它，磨石再减半','磨石提前到每段中间就能炼：磨锋砂 10 级、星砂磨石 30 级、赤阳磨石 50 级、星髓磨石 70 级、混元磨石 90 级，材料换成那时采得到的；炼器 99 级另有「精炼混元磨石」，一炉两颗。磨石卖价跟着材料降了','升阶补差价：品质补几颗原来那阶的磨石（拿品质够的白板来升就免），铭刻过的补一份铭刻材料，祭炼照旧补灵石，有淬锋石能省两成，二阶升三阶还要补灵晶。按钮的悬停里一样样列着，缺哪样标红','祭炼提前到筑基开放，二阶及以下的法宝灵晶减半。换了新装备，旧件的祭炼可以一键转过去，灵石折八成、灵晶全数；也能只取回。卖掉、融掉、当白板吃掉的法宝，祭炼自动取回','新得法宝自动卖出：同一种总会留一件，免得刚炼好就卖掉']],
+  ['0.189.0','2026-12-27',['功法的加成和各类上限都减半，层数和熟练度不变','毕业后的伤害、经验和几门百艺的速度会比原来略低；妖兽没有改']],
   ['0.188.0','2026-12-27',['空着的招位能并给一招了：点开招式配置里的一招，在「占位」里选占几位，每多一位伤害 +3%，用时、灵力、战意都不变，灼烧、中毒这些持续伤害不加。招位多、招式少的人不用再硬凑招，自动排招也会替你合并，而且找得更准；穿满特殊装备时推算快了很多，不用再等半天','火修重调：金丹火修以前比其他路快出一截，现在斩妖慢约 7%，打首领弱约一成三；化神火修和以前差不多，别家追上来了；筑基火修以前最弱，抬高两成多','金丹火法是这样调的：三昧真火、龙炎吐息、丹火焚天面板上的伤害低了近三成，金丹给火法的加成抬高一成半。这样从筑基突破到金丹，手上还是旧招也不会反而变弱','其余各路、多系、多门、兼修都比以前快或持平，境界越高快得越多，化神快的有一成半到两成','五个境界的首领气血抬高 2% 到 11%，打一场的时间和以前差不多']],
   ['0.187.0','2026-12-27',['命中不再只给百分比：你和妖兽都亮出「准头」和「身法」，命中率就是准头 ÷（准头 + 对方身法）。斩妖战况、角色面板、妖兽说明、招式详情、法宝悬停里都有，悬停看由哪几项加起来','命中率一点没变，只是看得见了；法宝、阵盘上原来写「闪避 +25」的那种点数改叫「身法」，写成折好的数（25 写作 20），效果不变']],
   ['0.186.0','2026-12-27',['斩妖排队好找了：妖兽右上角的小钟表换成写着「排队」的按钮，战斗队列那一条多了「排妖兽」下拉，不用往下翻','战斗队列能随时「加到挂机队列」，正在斩的时候也行：斩完这一轮自动接着做挂机队列的下一项；右栏挂机队列末尾也有「＋ 斩妖」，点一下就加']],
