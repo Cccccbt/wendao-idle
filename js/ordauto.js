@@ -6,9 +6,9 @@
    2 从现在的顺序、各路单修、两两搭配、五行相生链起步，淘汰赛：越往后留得越少、打得越多；
    3 留最好的几套，反复试着加一招、换一招、拿掉一招、两招对调、换战法，直到连着几轮没有长进；
    合并招位（v0.188）：空着的本侧招位多占不亏，所以每一套都把空位分完，分给哪一招也一起搜（一开始给单打最强的，后面随手挪一位试）。
-   4 最好的几套和现在的顺序换一批随机数再各打二十场，比现在的高出千分之五（AO.win）才换。
+   4 最好的几套和现在的顺序换一批随机数各打十六场，前三名再加打六十场，头两名还分不清就再打一百五十场，比现在的高出千分之五（AO.win）才换。
    分帧算，不卡界面；算到一半换了装备、境界就作废。 */
-const AO={beam:6,near:40,rounds:9,dry:2,keep:3,fin:20,dt:.2,win:1.005};
+const AO={beam:8,near:40,rounds:9,dry:3,keep:3,last:5,fin:16,fin2:60,fin3:150,dt:.2,win:1.005};
 /* AOJ 正在算的；AOR 上次的结果 {k 换上后的顺序, gain, old 换之前的} */
 let AOJ=null,AOR=null;
 const aoKey=c=>c.b+'|'+c.l.map((id,i)=>id+'*'+c.s[i]).join();
@@ -26,14 +26,14 @@ function* aoSearch(seed0=1){
  const run=function*(c,k){while(c.v.length<k){c.v.push(fight(c,c.v.length*7919+17,AO.dt));c.d=c.v.reduce((x,y)=>x+y,0)/c.v.length;yield {n,p}}};
  const G1={},best=l=>i=>i.reduce((a,j)=>(G1[l[j]]||0)>(G1[l[a]]||0)?j:a,i[0]);/* 单打最强的那招 */
  const mk=(l,b,s,raw)=>{if(!aoFit(l))return null;if(!raw)s=aoFill(l,s||[],s&&rnd()<.5?pick:best(l));const c={l:[...l],s:[...s],b,v:[],d:0},k=aoKey(c);if(M.has(k))return null;M.set(k,c);return c};
- const race=function*(L,keep){let A=L;for(const k of [1,3,6]){if(k>1)A=[...A].sort(by).slice(0,Math.max(keep,Math.ceil(A.length/3)));for(const c of A)yield* run(c,k)}return [...A].sort(by).slice(0,keep)};
+ const race=function*(L,keep){let A=L;for(const k of [2,4,8]){if(k>2)A=[...A].sort(by).slice(0,Math.max(keep,Math.ceil(A.length/3)));for(const c of A)yield* run(c,k)}return [...A].sort(by).slice(0,keep)};
  const pool=aoPool(),bsl=BASIC.filter(b=>bsOk(b)).map(b=>b.id),b0=curBs().id,on0=ordOn(),cur=mk(on0.map(e=>e.id),b0,on0.map(e=>e.n||1),1);yield* run(cur,6);
  const L=[cur],put=(l,b=b0,s)=>{const c=mk(l,b,s);if(c)L.push(c)};
  /* 1 单招 */
  const G={};for(let i=0;i<pool.length;i++){const id=pool[i];p=.15*i/pool.length;if(SPLM[id].aux)continue;const c=mk([id],b0)||M.get(b0+'|'+id+'*'+aoFill([id],[],i=>i[0])[0]);if(!c)continue;yield* run(c,2);if(c!==cur)L.push(c);(G[aoP(id)]=G[aoP(id)]||[]).push([id,c.d]);G1[id]=c.d}
  if(on0.length)put(cur.l);/* 现在的顺序，空位也分掉 */
  const ps=Object.keys(G);for(const q of ps)G[q].sort((x,y)=>y[1]-x[1]);ps.sort((x,y)=>G[y][0][1]-G[x][0][1]);
- const aux=pool.filter(id=>SPLM[id].aux),top=ps.flatMap(q=>G[q].slice(0,AO.keep+(ps.length<4?2:0)).map(x=>x[0])),cand=[...top,...aux],one=q=>G[q][0][0];
+ const aux=pool.filter(id=>SPLM[id].aux),top=ps.flatMap(q=>G[q].slice(0,AO.keep+(ps.length<4?2:0)).map(x=>x[0])),cand=[...top,...aux],one=q=>G[q][0][0],hit=pool.filter(id=>!SPLM[id].aux),any=()=>rnd()<.2?pick(hit):pick(cand);/* 偶尔也试排不上前几名的招：控制招单打不痛，排进来却能带起别的 */
  /* 2 起步的几套 */
  p=.18;for(const b of bsl){put([],b);for(const q of ps.slice(0,3))put([one(q)],b)}
  for(let i=0;i<ps.length;i++){for(const x of aux)put([x,one(ps[i])]);for(const x of G[ps[i]].slice(1,3))put([one(ps[i]),x[0]]);for(let j=i+1;j<ps.length;j++)put([one(ps[i]),one(ps[j])])}
@@ -42,12 +42,17 @@ function* aoSearch(seed0=1){
  /* 3 就近改 */
  for(let r=0,dry=0;r<AO.rounds&&dry<AO.dry;r++){p=.3+.55*(1-Math.pow(.75,r));const N=[];for(let g=0;g<AO.near*12&&N.length<AO.near;g++){const c=T[Math.floor(rnd()*rnd()*T.length)],l=[...c.l],s=[...c.s],m=l.length,q=rnd(),i=Math.floor(rnd()*m);let b=c.b;
    const cut=k=>{/* 加一招时没空位了，从同侧占得最多的那招匀出一位 */if(ordFreeIn(l,s)[k]>0)return;let z=-1;l.forEach((x,j)=>{if((SPLM[x].k==='wu'?'wu':'fa')===k&&s[j]>1&&(z<0||s[j]>s[z]))z=j});if(z>=0)s[z]--},sd=x=>SPLM[x].k==='wu'?'wu':'fa';
-   if(q<.3||!m){const x=pick(cand),j=Math.floor(rnd()*(m+1));if(!x)continue;cut(sd(x));l.splice(j,0,x);s.splice(j,0,1)}else if(q<.54)l[i]=pick(cand);else if(q<.65){l.splice(i,1);s.splice(i,1)}else if(q<.78){const j=Math.floor(rnd()*m);[l[i],l[j]]=[l[j],l[i]];if(rnd()<.5)[s[i],s[j]]=[s[j],s[i]]}else if(q<.86){cut(sd(l[i]));l.splice(i,0,l[i]);s.splice(i,0,1)}else if(q<.94){/* 把一位挪给同侧另一招 */const j=l.findIndex((x,j)=>j!==i&&sd(x)===sd(l[i])&&s[j]>1);if(j<0)continue;s[j]--;s[i]++}else b=pick(bsl);
+   if(q<.3||!m){const x=any(),j=Math.floor(rnd()*(m+1));if(!x)continue;cut(sd(x));l.splice(j,0,x);s.splice(j,0,1)}else if(q<.54)l[i]=any();else if(q<.65){l.splice(i,1);s.splice(i,1)}else if(q<.78){const j=Math.floor(rnd()*m);[l[i],l[j]]=[l[j],l[i]];if(rnd()<.5)[s[i],s[j]]=[s[j],s[i]]}else if(q<.86){cut(sd(l[i]));l.splice(i,0,l[i]);s.splice(i,0,1)}else if(q<.94){/* 把一位挪给同侧另一招 */const j=l.findIndex((x,j)=>j!==i&&sd(x)===sd(l[i])&&s[j]>1);if(j<0)continue;s[j]--;s[i]++}else b=pick(bsl);
    const y=mk(l,b,s);if(y)N.push(y)}
   if(!N.length)break;const o=T[0].d,W=yield* race(N,4);T=[...T,...W].sort(by).slice(0,AO.beam);for(const c of T)yield* run(c,Math.min(12,6+r));T.sort(by);dry=T[0].d>o*1.004?0:dry+1}
+ /* 最好的两套把每种基础战法、相邻两招的先后都试一遍 */
+ {const N=[],old=(l,b,s)=>mk(l,b,s,1)||M.get(aoKey({l,b,s}));/* 前面只打一两场就淘汰的也重新比 */for(const c of T.slice(0,2)){for(const b of bsl)N.push(old(c.l,b,c.s));for(let i=0;i+1<c.l.length;i++){const l=[...c.l],s=[...c.s];[l[i],l[i+1]]=[l[i+1],l[i]];[s[i],s[i+1]]=[s[i+1],s[i]];N.push(old(l,c.b,s))}
+   /* 同一招并成一招大的，再把起手的那招轮着换 */const u=[...new Set(c.l)];if(u.length<5){const s=u.map(x=>c.l.reduce((a,y,i)=>a+(y===x?c.s[i]:0),0));for(let i=0;i<u.length;i++)N.push(old([...u.slice(i),...u.slice(0,i)],c.b,[...s.slice(i),...s.slice(0,i)]))}}const A=[...new Set(N)].filter(c=>c&&!T.includes(c));if(A.length)T=[...T,...(yield* race(A,4))];for(const c of T)yield* run(c,12);T.sort(by)}
  /* 4 换一批随机数复核 */
- const F=T.slice(0,4);if(!F.includes(cur))F.push(cur);for(let i=0;i<F.length;i++){let s=0;for(let k=0;k<AO.fin;k++){s+=fight(F[i],k*104729+500009,.1);p=.88+.12*(i*AO.fin+k)/(F.length*AO.fin);yield {n,p}}F[i].f=s/AO.fin}
- F.sort((x,y)=>y.f-x.f||x.l.length-y.l.length);const w=F[0].f>cur.f*AO.win?F[0]:cur;return {l:w.l,s:w.s,b:w.b,d:w.f,cur:cur.f,same:w===cur,n}}
+ const F=T.slice(0,AO.last);for(const b of bsl){/* 战法出手慢的在粗步长里会被低估，细步长再比一次 */const c=mk(T[0].l,b,T[0].s,1)||M.get(aoKey({l:T[0].l,b,s:T[0].s}));if(c&&!F.includes(c))F.push(c)}if(!F.includes(cur))F.push(cur);const N0=F.length*AO.fin+3*AO.fin2+2*AO.fin3;let z=0;for(const c of F)c.t=0;
+ const more=function*(c,k0,k){for(let j=0;j<k;j++){c.t+=fight(c,(k0+j)*104729+500009,.1);z++;p=.88+.12*z/N0;yield {n,p}}c.f=c.t/(k0+k)};
+ for(const c of F)yield* more(c,0,AO.fin);F.sort((x,y)=>y.f-x.f);const F2=F.slice(0,3);if(!F2.includes(cur))F2.length>2?F2[2]=cur:F2.push(cur);for(const c of F2)yield* more(c,AO.fin,AO.fin2);F2.sort((x,y)=>y.f-x.f);if(F2[1]&&F2[0].f<F2[1].f*1.05&&F2[0]!==cur&&F2[1]!==cur)for(const c of F2.slice(0,2))yield* more(c,AO.fin+AO.fin2,AO.fin3);/* 头两名差得不多才再打 */
+ F2.sort((x,y)=>y.f-x.f||x.l.length-y.l.length);const w=F2[0].f>cur.f*AO.win?F2[0]:cur;return {l:w.l,s:w.s,b:w.b,d:w.f,cur:cur.f,same:w===cur,n}}
 /* 一口气算完（测试和量数用） */
 function aoRun(seed){const g=aoSearch(seed);let r;do r=g.next();while(!r.done);return r.value}
 
