@@ -63,4 +63,4 @@
 
 ## 出招顺序回归（v0.169 起，改战斗或招式后必跑）
 
-`node tests/order.test.js`（顺序、垫手、错位、迁移、拖动）、`tests/mp30.test.js`（灵力口径）、`tests/routes.test.js`（九路快慢）。写脚本配招时，`S.spells` 末尾要自己加 `'@bs'`，否则不打基础战法。
+`node tests/order.test.js`（顺序、垫手、转化、合并、迁移、拖动）、`tests/mp30.test.js`（灵力口径）、`tests/routes.test.js`（九路快慢）。写脚本配招时，`S.spells` 末尾要自己加 `'@bs'`，否则不打基础战法。

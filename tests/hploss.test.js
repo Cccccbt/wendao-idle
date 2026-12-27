@@ -1,10 +1,10 @@
 /* 九路「每只掉血」：每只耗丹 × 每颗回复量 ÷ 气血上限（规格 41 第六节）。逐步看气血掉了多少不准，吃丹和挨打同一步会抵掉。
    人：圆满认真养，同 tests/stage.test.js（四门到顶、本阶极品、金丹起祭炼五层，筑基气血补到 1405），本路兵器；招：routes.test.js 的 ORD9 刷怪排法。
    打：本境最后两处四种妖兽各打 T 秒，气血不锁不回满，回复丹管够，吃丹线四成。kit 1 不铭，kit 2 九件铭满本路。
-   线：不铭时每一路在九路中位数的 0.3～1.5 倍，不被打倒（二十分钟里容一次）；铭满时水、腿、土不低于中位数的 0.3 倍，其余只打印。
+   线：不铭时每一路在九路中位数的 0.3～1.5 倍，不被打倒（一小时里容一次）；铭满时水、腿、土不低于中位数的 0.3 倍，其余只打印。
    用法：先在仓库根目录 python3 -m http.server 8765，再 node tests/hploss.test.js；BT=1,2 只量一部分境界 */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const URL=process.env.URL||'http://localhost:8765/index.html',T=+(process.env.T||1200),HP1=1405;
+const URL=process.env.URL||'http://localhost:8765/index.html',T=+(process.env.T||3600)/* 原来 1200 秒，炼气铭满腿修贴着 0.3 的线，时间短了会随机压线 */,HP1=1405;
 const src=fs.readFileSync(path.join(__dirname,'routes.test.js'),'utf8'),cut=(a,b,n)=>eval('('+src.slice(src.indexOf(a)+a.length,src.indexOf(b,src.indexOf(a))+n)+')');
 const ORD9=cut('const ORD9=','};',1),SETS=cut('const SETS=','}];',2);
 const P9=['金','水','木','火','土','拳','掌','腿','剑'],BTS=(process.env.BT||'0,1,2,3,4').split(',').map(Number),BN=['炼气','筑基','金丹','元婴','化神'],PH=[90,250,450,800,2000];
@@ -30,7 +30,7 @@ await pg.evaluate(({SETS,T,HP1})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAV
  const st=()=>{S.time+=.1;Object.assign(S.shm,F.s);Object.assign(S.bsm,F.b);S.st.elKills={...E};combat(.1);FX.length=0};
  const grow=j=>{window.HPADD=0;if(!j.kit||!HPX[j.bt])return;recalc();window.HPADD=Math.max(0,(HPX[j.bt]-maxHp())/(1+(B.hpp||0)+aff('hpp')));recalc()};
  window.meas=j=>{const {bt}=j,r={};
-  /* 刷怪 */window.HPADD=0;setup(j,j.f);grow(j);S.time=T0;const zs=MAPS[bt].zs,l=[...zs[2].mons,...zs[3].mons];r.mob=l.map((id,z)=>{seed(z*131+bt*7+3);resetC();C.heal=0;C.fl=0;S.act={sk:'combat',id};S.hp=maxHp();S.mp=maxMp();S.food=FOOD[bt];S.bank={[FOOD[bt]]:99999};
+  /* 刷怪 */window.HPADD=0;setup(j,j.f);grow(j);S.time=T0;const zs=MAPS[bt].zs,l=[...zs[2].mons,...zs[3].mons];r.mob=(bt?l:[...l,...l,...l])/* 炼气铭满腿修贴着 0.3 的线，一串随机数量出来在 0.30～0.33 之间晃，量三串取平均 */.map((id,z)=>{seed(z*131+bt*7+3);resetC();C.heal=0;C.fl=0;S.act={sk:'combat',id};S.hp=maxHp();S.mp=maxMp();S.food=FOOD[bt];S.bank={[FOOD[bt]]:99999};
    let k0=S.st.kills,kills=0,gross=0,down=0,held=0,tt=0;
    for(let t=0;t<T;t+=.1){const hb=S.hp;st();if(S.hp<hb)gross+=hb-S.hp;if(C.mon){tt++;if(C.down>0||C.frozen>0||C.stun>0)held++}
     if(C.heal>0||!S.act){down++;C.heal=0;C.fl=0;S.quit=null;resetC();S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id};k0=S.st.kills;continue}

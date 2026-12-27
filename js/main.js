@@ -1,8 +1,7 @@
 /* ===================== 启动与主循环 ===================== */
 /* 读档失败（见 save.js）：只弹保护窗口，不再往下启动，免得用空白新档覆盖原存档 */
 if(LOADFAIL){failUI();throw new Error('存档保护：读档失败，已停止启动')}
-GOTM=!S.root.length;/* 新开局自带的不算新得 */recalc();checkSpells();syncPlots();
-
+GOTM=!S.root.length;/* 新开局自带的不算新得 */recalc();checkSpells();hbUp();aoUp();syncPlots();
 while(S.sect.q.length<3)S.sect.q.push(genQuest());
 let achT=0;
 let ledT=0;
@@ -24,7 +23,7 @@ const now=performance.now(),wall=Date.now();let dt=(now-lastT)/1000;const dw=(wa
 /* 有的系统上电脑睡眠时 performance.now 不走，按钟表时间补上 */
 if(dw-dt>5)dt=dw;
 if(document.hidden&&!S.away)S.away=awayNew();
-if(TRB&&dt<=5)tribTick(dt*Math.min(TSPD,10));if(!S.dead){if(dt>5)offline(dt,dt>60);else{for(let i=0;i<TSPD&&!S.dead;i++){tick(dt);sideTick();goalTick()}if(S.away)S.away.sec+=dt*TSPD}}
+if(TRB&&dt<=5)tribTick(dt*Math.min(TSPD,10));if(!S.dead){if(dt>5)offline(dt,dt>60);else{/* 页面切到后台时浏览器约一秒才叫一次，战斗要拆回 0.1 秒一步，不然出手变慢 */const n=S.act&&S.act.sk==='combat'?Math.max(1,Math.round(dt/.1)):1;for(let i=0;i<TSPD*n&&!S.dead;i++){tick(dt/n);sideTick();goalTick()}if(S.away)S.away.sec+=dt*TSPD}}
 if(S.away&&!document.hidden)awayShow();
 if(S.dead&&!render.deadShown){render.deadShown=1;force=true;dirty=true}
 if(!S.dead)render.deadShown=0;

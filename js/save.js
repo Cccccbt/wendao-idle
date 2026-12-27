@@ -296,8 +296,10 @@ const MIGS=[
 /* 二阶及以下的祭炼灵晶减半：以前按全价祭的，把差的那一半退回来，正被妖兽夺去的、随传承封存的也算。
    读档时 core.js 后半段还没定义，这里不能用 jxLjs，l 层要退的颗数直接写死 */
 ['0.191.0',(S,note)=>{if(S.v191)return;S.v191=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}],
+/* 合并招位加大（规格 49）：以前一招都没合并过的，替他把空位合并一次。读档时还排不了招，先记下来，main.js 启动时由 hbUp 去做；aoq 是同一次里还要拿现在的排法和自动排招比，弱得多就替他换上（ordauto.js aoUp） */
+['0.193.0',S=>{if(S.v193)return;S.v193=1;S.aoq=1;if(!(Array.isArray(S.spn)&&S.spn.some(n=>n>1)))S.hbq=1}],
 /* 规格 52：疗伤丹一炉多颗，凡按颗数记的都乘上去，只乘一次；坊市不再卖货，拍卖冻结的灵石退回，自动补货清掉 */
-['0.196.0',(S,note)=>{if(S.v196)return;S.v196=1;const K=PILLK,B=S.bank=S.bank||{},got=[];
+['0.197.0',(S,note)=>{if(S.v197)return;S.v197=1;const K=PILLK,B=S.bank=S.bank||{},got=[];
  for(const i in K)if(B[i]>0){B[i]=Math.round(B[i]*K[i]);got.push(`${ITEMS[i].n} ×${B[i].toLocaleString('en-US')}`)}
  /* 保留几颗：按正带着的那种丹乘，取不小于它的一档 */
  const p=S.pot,o=[0,20,50,100,200,500,1000];if(p&&p.hk>0){const n=p.hk*(K[S.food]||1);p.hk=o.find(x=>x>=n)||1000}
@@ -316,9 +318,10 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
-['0.196.0',played,'坊市换成一条夜市街：什么都不卖了，六家势力收你采的、做的东西，给灵石和声望，声望换护法阵盘、秘籍、灵晶等几样，不限量。以前买过、学会的都留着；攒下的声望直接能用。',1],
-['0.196.0',o=>Object.keys((o.mk||{}).buy||{}).length>0,'坊市不再卖货，你设的自动补货已清掉。',1],
-['0.196.0',played,'斩妖页「疗伤」旁边多了「备药」：选挂几小时，按最近吃丹的快慢把采药和炼丹排进队列。'],
+['0.197.0',played,'坊市换成一条夜市街：什么都不卖了，六家势力收你采的、做的东西，给灵石和声望，声望换护法阵盘、秘籍、灵晶等几样，不限量。以前买过、学会的都留着；攒下的声望直接能用。',1],
+['0.197.0',o=>Object.keys((o.mk||{}).buy||{}).length>0,'坊市不再卖货，你设的自动补货已清掉。',1],
+['0.197.0',played,'斩妖页「疗伤」旁边多了「备药」：选挂几小时，按最近吃丹的快慢把采药和炼丹排进队列。'],
+['0.193.0',played,'合并招位加大：每多占一位伤害 +10%（原 3%），两个挨着的空位还能转化成一个另一类的位，再并进去。各路底数跟着调低，合并好以后和以前差不多强；只练一路又有空位不合并的，炼气弱一成多，越往后差得越多，化神弱三成多。',1],
 ['0.192.0',played,'野外斩妖输一次就停手：不再疗伤后接着打，也不再连败三次退回上一处。挂机前挑一只打得稳的妖兽。',1],
 ['0.191.0',o=>(o.gear||[]).length>0,'法宝强化换了规则：炼出来都是凡品，品质只靠升品；升品磨石降到四分之一，还能融同件减半；升阶要补品质和铭刻的差价。你手上法宝的品质、铭刻、阶位和强化都没动，也不追补。',1],
 ['0.191.0',o=>(o.gear||[]).some(g=>g.jx>0),'祭炼过的法宝可以把祭炼转给同部位的另一件（灵石折八成、灵晶全数），卖掉或融掉时自动取回。',1],
@@ -427,7 +430,8 @@ function normalize(S){
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
  {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
- if(!S.spl)S.spl=['huoqiu'];{const l=Array.isArray(S.spells)?S.spells:['huoqiu'],n=Array.isArray(S.spn)&&S.spn.length===l.length?S.spn:[];S.spn=l.map((_,i)=>clamp(Math.floor(+n[i])||1,1,6)).filter((_,i)=>SPLM[l[i]]);S.spells=l.filter(x=>SPLM[x])}
+ S.ocv=clamp(S.ocv|0,-9,9)||0;
+ if(!S.spl)S.spl=['huoqiu'];{const l=Array.isArray(S.spells)?S.spells:['huoqiu'],n=Array.isArray(S.spn)&&S.spn.length===l.length?S.spn:[];S.spn=l.map((_,i)=>clamp(Math.floor(+n[i])||1,1,9)).filter((_,i)=>SPLM[l[i]]);S.spells=l.filter(x=>SPLM[x])}
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
@@ -503,7 +507,7 @@ function vSave(){const bk=bakList();const N=S.meta.migNote;
 ${bk.length?`<table class="tl svbak"><tbody>${bk.map((b,i)=>`<tr><td>${bakWhen(b.t)}</td><td>v${b.ver}</td><td>${b.why||''}</td><td class="tool">${Math.ceil(b.raw.length/1024)} KB</td><td><button class="btn sm" data-sv="bakres:${i}">还原</button> <button class="btn sm" data-sv="bakexp:${i}">导出</button></td></tr>`).reverse().join('')}</tbody></table>`:'<p class="tool">还没有备份。</p>'}${(L=>L?`<p class="tool">放弃的原存档：${bakWhen(L.t)} · ${Math.ceil(L.raw.length/1024)} KB（${L.err||'读不出'}） <button class="btn sm" data-sv="bakres:lost">还原</button> <button class="btn sm" data-sv="bakexp:lost">导出</button></p>`:'')(lostGet())}
 <div class="acts">${N?`<button class="btn" data-sv="note">再看变更说明（v${N.from} → v${N.to}）</button>`:''}<button class="btn" data-sv="dl">把当前存档下载为文件</button></div></div>`}
 function noteHtml(N){const li=r=>`<li><span class="tool">v${r[0]}</span> ${r[1]}</li>`,me=N.rows.filter(r=>r[2]),ot=N.rows.filter(r=>!r[2]);
- return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后的变化（旧存档可以直接继续；读档前已自动备份原存档，可在玉简页「存档保护」还原）：</p><div class="mignote" style="max-height:62vh;overflow:auto">${me.length?`<h4>影响你这份存档的</h4><ul class="tl">${me.map(li).join('')}</ul>`:'<p class="tool">没有影响你这份存档的改动。</p>'}${ot.length?`<details><summary>其他变更（${ot.length} 条）</summary><ul class="tl">${ot.map(li).join('')}</ul></details>`:''}</div><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
+ return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后的变化（旧存档可以直接继续；读档前已自动备份原存档，可在玉简页「存档保护」还原）：</p><div class="mignote" style="max-height:62vh;overflow:auto"><div id="aou">${aouHtml()}</div>${me.length?`<h4>影响你这份存档的</h4><ul class="tl">${me.map(li).join('')}</ul>`:'<p class="tool">没有影响你这份存档的改动。</p>'}${ot.length?`<details><summary>其他变更（${ot.length} 条）</summary><ul class="tl">${ot.map(li).join('')}</ul></details>`:''}</div><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
 function svRestore(i){const bk=bakList(),b=i==='lost'?lostGet():bk[i];if(!b)return;
  const p=tryParse(b.raw),bad=p?checkSave(p):'数据不完整';const nv=p&&vcmp(saveVer(p),VERSION)>0;
  if(bad||nv){modal(`<h3>这份备份读不了</h3><p>${bad?'备份里的'+bad:'备份来自更新的版本'}。</p>`);return}

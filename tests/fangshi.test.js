@@ -1,4 +1,4 @@
-/* 回归：v0.196.0 坊市重做（规格 52）与疗伤丹一炉多颗
+/* 回归：v0.197.0 坊市重做（规格 52）与疗伤丹一炉多颗
    收购单的报酬、工时、件数上限、六张占斩妖收入的比；交单、换批、锁定；声望换；排队；备药；老存档从 localStorage 真读一次
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/fangshi.test.js */
 const {chromium}=require('playwright');
@@ -48,7 +48,7 @@ ck('六种疗伤丹一炉 5、12、15、8、5、15 颗，单颗卖价同比除',
 ck('新档带 25 颗回春丹；宗门差事要的跟着乘',K.f===25&&/^30,75$/.test(K.q),K);ck('备药：四小时 1200 颗加保留 50 颗，扣掉手里的，采药炼丹各一项',K.p==='1250,100,2'&&K.pq===2,K);
 /* 6. 老存档：写进 localStorage，刷新页面真读；再存再读不会乘第二次 */
 const q=await open();
-await q.evaluate(()=>{NOSAVE=true;const o=JSON.parse(JSON.stringify(S));o.sv='0.195.9';o.meta.lastVer='0.195.9';o.meta.hg={i:99,off:true,done:true};o.root=['火'];o.tested=3;o.bt=2;for(const k in o.xp)o.xp[k]=XPT[49];o.st.kills=5;o.gold=1000;delete o.v196;o.food='shengsheng';o.pot={hp:40,hk:50};
+await q.evaluate(()=>{NOSAVE=true;const o=JSON.parse(JSON.stringify(S));o.sv='0.196.0';o.meta.lastVer='0.196.0';o.meta.hg={i:99,off:true,done:true};o.root=['火'];o.tested=3;o.bt=2;for(const k in o.xp)o.xp[k]=XPT[49];o.st.kills=5;o.gold=1000;delete o.v197;o.food='shengsheng';o.pot={hp:40,hk:50};
  o.bank={huichun:3,huiyuan:2,shengsheng:10,dahuan:1,peiyuan:1,huanhun:4,juqi:7};o.spl=[...o.spl,'chuanyun'];o.bank.mj_jingang=1;o.goal={id:'ax6',type:'have',item:'shengsheng',v:20};o.act={sk:'alch',id:'ax6'};o.bank.longxian=600;o.queue=[{id:'a1',g:{type:'item',item:'huichun',v:2}},{id:'a1',g:{type:'n',v:4}}];
  o.sect={...o.sect,id:'dd',q:[{t:'item',id:'shengsheng',n:4,c:9,g:9},{t:'item',id:'ningl',n:12,c:9,g:9},{t:'kill',id:'huwang',n:5,start:0,c:1,g:1}]};o.time=5000;
  o.mk={rep:212,stock:{lingjing:3},tre:[{id:'wudao',n:1,p:9}],minG:50,rsAt:9e9,trAt:9e9,oAt:9000,aT:0,sell:{shengsheng:10,ningl:200},buy:{ningl:[1,2,3]},tl:[],ord:[{f:'散修联盟',ti:0,items:[['shengsheng',6],['ningl',5]],g:500,rep:2,lock:false,t:''}],auc:{lots:[{id:'wudao',n:1,my:700},{id:'wudao',n:1,my:300,done:1},{id:'wudao',n:1,my:0}],t0:0,t1:9e9,n:'x'},ev:0,evAt:9000};
