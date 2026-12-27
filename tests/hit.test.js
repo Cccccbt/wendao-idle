@@ -8,9 +8,9 @@ for(const [nm,o] of [['1600',{viewport:{width:1600,height:1000}}],['390',devices
  await pg.evaluate(()=>{NOSAVE=true;modal=()=>{};$('#modal').hidden=true;S.root=['土','火'];S.gu=[...MENS];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=3;for(const k in SK)S.xp[k]=xpT(k)[79];S.gear=[];for(const s in S.eq)S.eq[s]=null;
   const pk=f=>SPL.find(x=>!x.gone&&x.dmg&&f(x)).id;S.spells=[pk(x=>x.k==='fa'&&x.el==='土'),pk(x=>x.k==='fa'&&x.el==='火'),pk(x=>x.k==='wu')];S.spells.forEach(i=>{if(!S.spl.includes(i))S.spl.push(i)});recalc();S.hp=maxHp();S.mp=maxMp()});
  if(nm==='1600'){
-  /* 公式照旧：独立再写一遍，逐只妖兽对 */
+  /* 公式照旧：独立再写一遍，逐只妖兽对（有自己准头、身法的用自己的） */
   const f=await pg.evaluate(()=>{const o=[],c=(v,a,b)=>Math.max(a,Math.min(b,v)),q=(a,b)=>Math.abs(a-b)<1e-9;for(const w of [0,1]){B.eva=w*40;B.dodge=w*.9;C.dodgeT=0;for(const m of Object.values(MONM)){const fa=L('fa')*2+L('shen')+S.bt*10+20,wu=L('cult')+L('ti')+wAtk()*1.5+S.bt*10+10,ev=L('cult')+aDef()*1.5+S.bt*10+B.eva+10;
-   if(!q(hitCh(m,true,'土'),c(fa/(fa+m.def*.7)+(m.el==='水'?.1:0),.15,.95))||!q(hitCh(m,false,''),c(wu/(wu+m.def*.7),.15,.95))||!q(monCh(m),c((m.atk+10)/(m.atk+10+ev*.8),.1,.95)*Math.max(.4,1-gSum('dodge')-B.dodge)))o.push(m.id)}}recalc();return o});ck('命中公式没变',!f.length,f);
+   if(!q(hitCh(m,true,'土'),c(fa/(fa+(m.eva??m.def*.7))+(m.el==='水'?.1:0),.15,.95))||!q(hitCh(m,false,''),c(wu/(wu+(m.eva??m.def*.7)),.15,.95))||!q(monCh(m),c((m.acc??m.atk+10)/((m.acc??m.atk+10)+ev*.8),.1,.95)*Math.max(.4,1-gSum('dodge')-B.dodge)))o.push(m.id)}}recalc();return o});ck('命中公式没变',!f.length,f);
   /* v0.187.0 把系数折进显示的数：显示的准头、身法代进「准头 ÷（准头 + 身法）」，和显示的百分比差不到一个百分点；界面不再出现「身法点数」 */
   const n=await pg.evaluate(()=>{const o=[],N=x=>+String(hN(x)).replace(/,/g,''),R=(a,b)=>N(a)/(N(a)+N(b)),t=[];C.dodgeT=0;for(const m of Object.values(MONM)){for(const fa of [true,false]){const p=hitCh(m,fa,'',0);if(p<.95&&Math.abs(R(hitAcc(fa),foeEva(m))-p)>.01)o.push([m.id,fa])}const q=foeAcc(m)/(foeAcc(m)+myEva());if(Math.abs(R(foeAcc(m),myEva())-q)>.01)o.push(m.id);t.push(tipOf('mon:'+m.id),tipOf('st:foehit:'+m.id),tipOf('st:hit:wu:'+m.id+':'))}
    t.push(tipOf('st:eva'),tipOf('st:def'),tipOf('st:dodge'),tipOf('st:acc:fa'),tipOf('st:acc:wu'));const g=newGear('huanyue'),w=newGear('qingfeng');const gt=[tipOf('st:g:'+g.u),tipOf('st:g:'+w.u)];S.gear=[];
