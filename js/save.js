@@ -286,7 +286,11 @@ const MIGS=[
  if(n)note('正在起效的丹符、器具已按剩下的时间折成次数，只多不少。')}],
 ['0.169.0',(S,note)=>{/* 四到六个招位各走各的冷却 → 一条出招顺序：原来的招位照原样排在前面，基础战法补在最后（'@bs'）；配装方案同样处理 */
  if(S.v169)return;S.v169=1;const n=2+(S.bt||0),f=l=>{l=(Array.isArray(l)?l:[]).filter(x=>x!=='@bs').slice(0,n).filter(x=>x&&SPLM[x]&&!SPLM[x].gone);l.push('@bs');return l};
- S.spells=f(S.spells);(S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=f(P.spells)})}]
+ S.spells=f(S.spells);(S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=f(P.spells)})}],
+['0.184.0',(S,note)=>{/* 基础战法移出出招顺序，只选一种：排得最多的那一招留下当选中的（一样多取排在前面的），其余从顺序和配装方案里删去，法术武技的先后不动 */
+ const f=o=>{if(!Array.isArray(o.spells))return 0;const n={};let b='';o.spells.forEach(x=>{if(!String(x).startsWith('@bs'))return;const id=x==='@bs'?o.bs:x.slice(4);if(BSM[id])n[id]=(n[id]||0)+1});for(const id in n)if(!b||n[id]>n[b])b=id;
+  const l=o.spells.length;o.spells=o.spells.filter(x=>!String(x).startsWith('@bs'));if(b)o.bs=b;return l-o.spells.length};
+ const n=f(S);(S.presets||[]).forEach(P=>P&&f(P));if(n>1)note(`出招顺序里的 ${n} 招基础战法只留下「${BSM[S.bs]?BSM[S.bs].n:'普通攻击'}」。`)}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -295,6 +299,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.184.0',played,'基础战法移出出招顺序，只选一种，灵力或战意不够放下一招时自动打它；不再耗灵力，也不再给对手上灼烧、寒气、中毒这些状态。你排的法术武技先后不变，招式配置里多了「自动排招」。',1],
 ['0.182.0',played,'炼法符、炼体器具、魂灯改成加对应修行的经验（+18%～+37%），不再有几率不耗丹。存货和加成格里剩的次数照旧用。',1],
 ['0.172.0',played,'新增五十件特殊装备（珍藏里带流派小签的），这一世已经打过的首领、妖王、秘境和走完的奇缘，对应的几件已经补给你。九个部位现在都能铭任意一路；三件、五件共鸣重新拉平，掌、木、拳比以前低，水、腿、土比以前高。'],
 ['0.171.0',played,'有对应的灵根、根骨才能用那一路的招。你顺序里没有灵根根骨的招还留着，只是标成「未通」、不出手，到「根骨灵根」补上就能用；要是一招都用不了，会替你排上自己那一路的开局招。灵根根骨补得比以前便宜，每份材料 40 减到 16。',1],
@@ -397,7 +402,7 @@ function normalize(S){
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
  {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
- if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:[]).filter(x=>x==='@bs'||SPLM[x]||String(x).startsWith('@bs:')&&BSM[x.slice(4)]);if(!S.spells.length)S.spells=['huoqiu','@bs'];
+ if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:['huoqiu']).filter(x=>SPLM[x]);
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}

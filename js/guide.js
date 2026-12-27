@@ -16,7 +16,7 @@ const sgOk=(b,p)=>[p&&p.ok?1:0,1];
 const sgUse=k=>S.spl.map(id=>SPLM[id]).filter(x=>x&&!x.gone&&x.k===k&&mvOpen(x));
 const sgFaN=()=>new Set(sgUse('fa').filter(x=>x.dmg&&FA5.includes(x.el)).map(x=>x.el)).size,sgWuN=()=>new Set(sgUse('wu').filter(x=>x.dmg&&MENS.includes(x.men)).map(x=>x.men)).size,sgAux=()=>sgUse('fa').filter(x=>x.aux).map(x=>x.id);
 /* 教蓝量图还是战意图：哪样垫手多教哪张（战意从零攒起，开头总要垫一下，所以看次数不看先后） */
-const sgBlue=()=>{const l=ordOn(),f=l.some(e=>e.k==='fa'||e.k==='bs'&&bsCost(curBs(e.id))),w=l.some(e=>e.k==='wu');if(f&&w){const o=ordSim().o,n=k=>o.filter(c=>c.p===k).length;return n('zy')>n('mp')?'zy':'mp'}return f?'mp':w?'zy':''};
+const sgBlue=()=>{const l=ordOn(),f=l.some(e=>e.k==='fa'),w=l.some(e=>e.k==='wu');if(f&&w){const o=ordSim().o,n=k=>o.filter(c=>c.p===k).length;return n('zy')>n('mp')?'zy':'mp'}return f?'mp':w?'zy':''};
 /* 拿得出材料能铭的第一件，穿着的优先 */
 const sgMk=()=>{const w=Object.values(S.eq);return S.gear.filter(g=>GEAR[g.b].rw!==2&&!g.mk&&mkPaths(g).some(p=>p!==mkOwn(g)&&knowPath(p))).filter(g=>{const c=mkCost(g);return has(c.k,c.n)&&S.gold>=c.gold}).sort((a,b)=>w.includes(b.u)-w.includes(a.u))[0]};
 const sgV=(x,p)=>typeof x==='function'?x((p||{}).b||[],p||{}):x;
@@ -81,7 +81,7 @@ const SG=[
 /* v0.180 战斗上手：最后一项 {at 说明贴在哪, ok 有「看懂了」按钮, do 要做的那件事}。说明就贴在要看的图、要点的格子旁边（sgNote），一段学完才出下一段 */
 {k:'tu',n:'战斗图',nav:'combat',pg:['combat','zs'],open:()=>S.meta.st.kills>0&&S.spells.length>0,snap:()=>[0],st:[
  [pzs,'看懂伤害图','每根柱是一次出手：越高打得越痛，越宽出手越慢，颜色分法术、武技、战法。从左到右就是你排的顺序。',sgOk,'','',{at:'dm',ok:1}],
- [pzs,()=>`看懂${sgBlue()==='zy'?'战意图':'蓝量图'}`,()=>{const k=sgBlue(),N=k==='zy'?'战意':'灵力',o=ordSim().o,f=o.find(c=>c.p===k);return `${k==='zy'?'放武技往下掉，打中、挨打、闪避往上涨':'放法术往下掉，平时慢慢回'}。${N}不够时先打普通攻击垫着，图底标红。${f?`你这一套第 ${n2(f.t)} 秒开始不够，卡在「${f.w}」。`:`你这一套${N}一直够用。`}`},(b,p)=>ordOn().length&&!sgBlue()?[1,1]:sgOk(b,p),'','',{at:()=>sgBlue(),ok:1}],
+ [pzs,()=>`看懂${sgBlue()==='zy'?'战意图':'蓝量图'}`,()=>{const k=sgBlue(),N=k==='zy'?'战意':'灵力',o=ordSim().o,f=o.find(c=>c.p===k);return `${k==='zy'?'放武技往下掉，打中、挨打、闪避往上涨':'放法术往下掉，平时慢慢回'}。${N}不够时先打基础战法，图底标红。${f?`你这一套第 ${n2(f.t)} 秒开始不够，卡在「${f.w}」。`:`你这一套${N}一直够用。`}`},(b,p)=>ordOn().length&&!sgBlue()?[1,1]:sgOk(b,p),'','',{at:()=>sgBlue(),ok:1}],
  [pzs,'换一招试试',(b,p)=>p.m?`看「每秒伤害」旁边的箭头：绿的变强，红的变弱。${S.view==='combat'?'「战况」的图上，':'图上的'}虚线是换之前的样子，不满意就换回来。`:'拖动一招换先后，或点一下再点「换招」「再排一次」，看每秒伤害怎么变。',sgOk,'','zs',{at:'chg',ok:p=>p.m,do:'chg'}]]},
 {k:'hpt',n:'气血图',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&S.spells.length>0,snap:()=>[0],st:[
  [pzs,'看懂气血图','照现在这一套打一分钟，气血怎么掉。虚线是吃丹线，圆点是服丹，线掉到底就是会倒下。挑妖兽、备丹之前看它。',sgOk,'','',{at:'hp',ok:1}]]},

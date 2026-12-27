@@ -176,7 +176,7 @@ return `<div class="aus"><div class="aug"><i>丹药</i>${cell('food','疗伤',`�
 const aidCell=k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id];return `<button class="auc${I?c||has(id)?'':' out':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}">${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${c?cntH('aid:'+k):I?fmt(S.bank[id]||0):'—'}</b><small>${{sp:'感悟',wu:'双倍',hp:'掉落'}[k]}</small></button>`};
 /* 命中条：你手上的招式按法术、武技分开，克制它的单列一条；悬停看由什么组成 */
 const hitRow=(n,p,k)=>`<div class="hitr" data-tipk="st:${k}">${asi('hit')}<span>${n}</span>${bar(p*100,'','hit')}<b>${pct(p)}</b></div>`;
-function hitRows(m){if(!m||!MONM[m.id])return '';const R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};ordOn().filter(x=>x.k==='bs').concat(ordOn().length?[]:[{id:BSID}]).forEach(x=>{const b=BSM[curBsId(x.id)];put(b.ty==='fa',b.el)});
+function hitRows(m){if(!m||!MONM[m.id])return '';const R={},put=(fa,el)=>{const k=fa&&KE[el]===m.el?el:'';R[(fa?'fa':'wu')+':'+k]=[fa,k]};{const b=curBs();put(b.ty==='fa',b.el)}
 spOn().forEach(id=>{const x=SPLM[id];put(x.k!=='wu',x.el)});
 return `<div class="hits">${Object.keys(R).sort().map(k=>{const [fa,el]=R[k];return hitRow((fa?'法术':'武技')+'命中'+(el?elDot(el):''),hitCh(m,fa,el),`hit:${fa?'fa':'wu'}:${m.id}:${el}`)}).join('')}</div>`}
 function meCol(m){
@@ -184,7 +184,7 @@ return `<div class="fig me"><h3 data-tipk="fxs:p">你</h3><p class="tool">${real
 <div class="row"><span>${asi('hp')}气血</span><span id="phpt" class="stv" data-tipk="st:hp">${Math.ceil(S.hp)} / ${maxHp()}</span></div><div data-tipk="fxs:p">${bar(S.hp/maxHp()*100,'php','hp')}</div>
 <div class="row"><span>${asi('mp')}灵力</span><span id="pmpt" class="stv" data-tipk="st:mp">${Math.floor(S.mp)} / ${maxMp()}</span></div>${bar(S.mp/maxMp()*100,'pmp','mp')}
 <div class="row"><span>${asi('zy')}战意</span><span id="pzyt" class="stv" data-tipk="st:zy">${Math.floor(C.zy||0)} / ${zyMax()}</span></div>${bar((C.zy||0)/zyMax()*100,'pzy','zy')}
-<div class="row"><span id="pbsn">${(BSM[C.bsCur]||BSM[curBsId()]).n}</span><span id="pbst"></span></div>${bar(0,'pt','tm')}
+<div class="row"><span id="pbsn">${(BSM[C.bsCur]||curBs()).n}</span><span id="pbst"></span></div>${bar(0,'pt','tm')}
 ${hitRows(m)}
 <div class="pst" id="pst"></div>
 <div class="kv"><span>每秒输出</span><b id="dpsNow">${dpsLine(C.fd||{},C.ft)}</b></div>
@@ -205,7 +205,7 @@ ${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"
 function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
  const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${n2(n)} 只，灵石约 ${n2(g)}${killXpS(cm)?`，修为约 ${n2(killXpS(cm)*n)}`:''}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}
-function skillBar(){return `<div class="skb"><b>出招顺序</b><button class="btn sm skcfg" data-cs="cfg">招式配置 ›</button>${ordBar()}</div>`}
+function skillBar(){return `<div class="skb"><b>出招顺序</b><button class="btn sm skcfg" data-cs="cfg">招式配置 ›</button>${ordBar()}${aoBtn()}</div>`}
 function dropsRow(mp){const ids=[...mp.mons,mp.boss],seen=new Set(),chips=[];ids.forEach(id=>{dropSee(MONM[id]).forEach(d=>{if(seen.has(d[0]))return;seen.add(d[0]);chips.push(`<span class="cell" data-tipk="item:${d[0]}">${icon(ITEMS[d[0]].ic,ITEMS[d[0]].c)}<i>${ITEMS[d[0]].n}</i></span>`)})});
  return `<div class="cfg dr"><b>${mp.n}掉落一览</b><div class="lootl">${chips.join('')||'<span class="tool">暂无</span>'}</div></div>`}
 VIEWS.combat=vCombat;
@@ -301,8 +301,8 @@ const rlHtml=L=>`<ul class="tl rlz">${L.filter(Boolean).map(([ic,n,t])=>`<li><i>
 const rlOrd=()=>[
 [ori('loop'),'出招顺序','从左到右一招一招放，放完一轮从头来。拖动换先后，点空格排招，同一招可以排几次'],
 [ori('fa'),'招位','法位跟炼法长，武位跟炼体长。一类满了，会拿另一类两个空位错位放一招'],
-[ori('bs'),'战法','打中攒战意，多数不耗灵力；数量不限，不占法位武位。不排就不打，排多了法术武技轮得慢'],
-[ori('pad'),'垫手','灵力或战意不够放这一招时，先打一次普通攻击，攒够了再放'],
+[ori('bs'),'基础战法','单独选一种，不进顺序、不耗灵力、自己不带状态。灵力或战意不够放下一招时自动打它，武类的打中还攒战意'],
+[ori('auto'),'自动排招','对着现在的对手、穿着现在的装备，试几百套排法真打一遍，换上每秒伤害最高的一套'],
 [asi('hp'),'四张图','「战况」里的伤害、气血、蓝量、战意图都是推算：照现在的顺序打选中的妖兽一分钟，没选就按上次打的那只。上下对着同一刻看，指着图能看数'],
 S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻。学会后要自己排进顺序，每种一轮一次'],
 S.bt>0&&[ori('lock'),'未通','有哪系灵根、哪门根骨才能用哪一路的招；缺的到「根骨灵根」补上']];

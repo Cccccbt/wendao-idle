@@ -7,7 +7,7 @@ const st=()=>p.evaluate(()=>{const s=SGS();return [s.cur,s.cur?s.p[s.cur].i:-1,O
 const at=async(n,k,i,note=1)=>{const r=await st();ck(`${w} ${n}`,r[0]===k&&r[1]===i&&r[3]===note&&!/undefined|NaN/.test(r[5]||''),r)};
 const ok=async()=>{await p.click('#view [data-sgok]');await p.waitForTimeout(500)},see=async()=>{await p.click('[data-sgsee]');await p.waitForTimeout(500)};
 await p.goto('file://'+path.join(__dirname,'..','index.html'));await p.waitForTimeout(500);
-await p.evaluate(()=>{NOSAVE=true;S=freshLife(freshMeta());normalize(S);S.root=['金','水'];S.gu=['拳','剑'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=false;SGS().d.gf=1;$('#modal').hidden=true;checkSpells();S.spells=['gengjin','bengquan','@bs'].filter(x=>x==='@bs'||S.spl.includes(x));recalc();S.view='combat';cSec=null;force=dirty=true;render()});await p.waitForTimeout(300);
+await p.evaluate(()=>{NOSAVE=true;S=freshLife(freshMeta());normalize(S);S.root=['金','水'];S.gu=['拳','剑'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=false;SGS().d.gf=1;$('#modal').hidden=true;checkSpells();S.spells=['gengjin','bengquan'].filter(x=>S.spl.includes(x));recalc();S.view='combat';cSec=null;force=dirty=true;render()});await p.waitForTimeout(300);
 ck(w+' 一只都没斩过，不出战斗上手',(await st())[0]===null,await st());
 await p.evaluate(()=>{S.meta.st.kills=1;S.bank.huichun=20;force=dirty=true;render()});await p.waitForTimeout(200);await at('斩过一只就出战斗图，说明等打开招式配置才贴出来','tu',0,await p.evaluate(()=>document.querySelectorAll('#view .sgn').length));
 await see();ck(w+' 点前往到战况，说明在屏幕里',await p.evaluate(()=>{const r=document.querySelector('#view .sgn').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&cSec===null}));await p.waitForTimeout(1800);await shot('1伤害图');
@@ -16,7 +16,7 @@ await ok();await at('接着换一招','tu',2);ck(w+' 没换之前没有按钮',a
 await p.evaluate(()=>ordMove(0,2));await p.waitForTimeout(3500);ck(w+' 换过以后讲箭头，出按钮',await p.evaluate(()=>!!document.querySelector('[data-sgok]')&&/箭头/.test(document.querySelector('.sgn').innerText)));await shot('4换完看箭头');
 await ok();await p.waitForTimeout(300);await at('接着气血图','hpt',0);await p.waitForTimeout(1500);await shot('5气血图');
 await ok();await p.waitForTimeout(300);await at('会两系法术：元素链','lian',0);await see();ck(w+' 亮着一个空法位',await p.evaluate(()=>{const e=document.querySelectorAll('#ots .gdhl');return e.length===1&&e[0].dataset.onew==='fa'||!ordFree().fa}));await shot('6元素链排招');
-await p.evaluate(()=>{const id=S.spl.find(i=>SPLM[i].k==='fa'&&SPLM[i].el==='水'&&SPLM[i].dmg);if(!ordFree().fa)S.spells=S.spells.filter(x=>x!=='@bs');ordAdd(id)});await p.waitForTimeout(400);await at('排进第二系后教五行环','lian',1);await see();await shot('7五行环');
+await p.evaluate(()=>{const id=S.spl.find(i=>SPLM[i].k==='fa'&&SPLM[i].el==='水'&&SPLM[i].dmg);ordAdd(id)});await p.waitForTimeout(400);await at('排进第二系后教五行环','lian',1);await see();await shot('7五行环');
 await ok();await at('去打出一环','lian',2,0);await see();
 const fight=(f,n=1500)=>p.evaluate(([f,n])=>{const m=MONM[MAPS[0].mons[0]],k=SGS().cur,i0=SGS().p[k].i;m.hp0=m.hp;m.hp=1e7;m.atk=0;S.act={sk:'combat',id:m.id};resetC();let t=0;for(;t<n;t++){S.time+=.1;S.mp=maxMp();C.zy=zyMax();if(f==='shot'&&t>4&&C.oi)break;combat(.1);if(SGS().p[k]&&SGS().p[k].ok)break}FX.length=0;force=dirty=true;render();return t},[f,n]);
 if(process.env.SHOT){await fight('shot');await p.evaluate(()=>sgSee());await shot('8打出一环')}await fight('');await p.waitForTimeout(400);

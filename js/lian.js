@@ -3,10 +3,10 @@
    相克相接的那一招必定暴击；五系顺相生接满五环，补一次收尾一击，清零重接。
    只排一系法术、只排一门武技时没有链和破绽，换成专精：招牌每次多叠一层，层数上限高两层。
    武技讲同时：妖兽身上带着几种武道的伤，武技就痛几分，与先后无关。
-   两边互不打断：武技、战法、通用招夹在中间，既不加环也不断链。数值都在 data.js 的 LIAN。 */
+   两边互不打断：武技、基础战法、通用招夹在中间，既不加环也不断链。数值都在 data.js 的 LIAN。 */
 /* 顺序里真会出手的法术有哪几系、武技有哪几门（按出手先后，不重复） */
 /* tf、tw：顺序里法术、武技各占多少出手用时（只看比例） */let LNC={o:null,f:[],w:[],tf:0,tw:0};
-function lianOf(){const o=ordPlan();if(LNC.o===o)return LNC;const f=[],w=[];let tf=0,tw=0;o.forEach(x=>{if(!x.on||x.k==='bs')return;const sp=SPLM[x.id],p=x.k==='fa'?sp.el:sp.men;if(x.k==='fa')tf+=sp.cd;else tw+=sp.cd;if(!(x.k==='fa'?FA5:MENS).includes(p))return;const L=x.k==='fa'?f:w;if(!L.includes(p))L.push(p)});return LNC={o,f,w,tf,tw}}
+function lianOf(){const o=ordPlan();if(LNC.o===o)return LNC;const f=[],w=[];let tf=0,tw=0;o.forEach(x=>{if(!x.on)return;const sp=SPLM[x.id],p=x.k==='fa'?sp.el:sp.men;if(x.k==='fa')tf+=sp.cd;else tw+=sp.cd;if(!(x.k==='fa'?FA5:MENS).includes(p))return;const L=x.k==='fa'?f:w;if(!L.includes(p))L.push(p)});return LNC={o,f,w,tf,tw}}
 const lianEls=()=>lianOf().f,wuMens=()=>lianOf().w;
 /* 专精：法术全是这一系，或武技全是这一门 */
 const deepOn=p=>{const l=FA5.includes(p)?lianEls():wuMens();return l.length===1&&l[0]===p},deepN=p=>deepOn(p)?LIAN.deepN:0,deepC=p=>deepOn(p)?LIAN.deepC:0;
@@ -59,7 +59,7 @@ const auxPop=x=>{const v=auxV(x);return {mp:`灵力 +${fmt(Math.round(maxMp()*v)
 function lianLinks(){const o={};if(!lianMax())return o;const F=ordOn().filter(e=>e.k==='fa'&&FA5.includes(SPLM[e.id].el));F.forEach((e,i)=>{const a=SPLM[F[(i+F.length-1)%F.length].id].el,b=SPLM[e.id].el;if(a!==b)o[e.i]=lianRel(a,b)});return o}
 /* 链转起来以后平均每招加多少、一轮几次相克、几次圆转 */
 function lianAvg(){const F=ordOn().filter(e=>e.k==='fa').map(e=>SPLM[e.id]);if(!lianMax())return null;const ln=lianNew();let m=0,n=0,ke=0,fin=0;for(let r=0;r<12;r++)F.forEach(x=>{const s=lianStep(ln,x.el);if(r<2)return;if(x.dmg){m+=s.m;n++}if(s.ke)ke++;if(s.fin)fin++});return {m:n?m/n:0,ke:ke/10,fin:fin/10}}
-/* 按相生重排：每轮各系出一招，同系多出来的紧挨着放；武技、战法和用不了的留在原来的格子 */
+/* 按相生重排：每轮各系出一招，同系多出来的紧挨着放；武技和用不了的留在原来的格子 */
 function lianSorted(){const on=ordOn().filter(e=>e.k==='fa'),L=on.map(e=>e.id),by={},no=[];L.forEach(id=>{const e=SPLM[id].el;FA5.includes(e)?(by[e]=by[e]||[]).push(id):no.push(id)});const es=SHO.filter(e=>by[e]);if(es.length<2)return null;
  const r=Math.min(...es.map(e=>by[e].length)),o=[];for(let k=0;k<r;k++)es.forEach(e=>{const n=by[e].length,a=Math.floor(k*n/r),b=Math.floor((k+1)*n/r);o.push(...by[e].slice(a,b))});
  const q=[...o,...no],s=[...S.spells];on.forEach((e,i)=>s[e.i]=q[i]);return s}

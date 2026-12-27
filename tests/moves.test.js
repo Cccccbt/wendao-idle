@@ -23,7 +23,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:1000}}],['390',devices['
  const r=await pg.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));S.spells=['huoqiu','bingzhui','bengquan','youshen'];const seen={};const o=playMove;let moved=0;S.view='combat';S.cmap=4;fight('tianmo');force=dirty=true;
   const L=[];FX.push=function(...a){a.forEach(e=>{if(e.k==='spell')seen[e.id]=(seen[e.id]||0)+1});return Array.prototype.push.apply(this,a)};
   for(let i=0;i<80;i++){await W(100);S.hp=maxHp();S.mp=maxMp();C.zy=99;const m=/translate\(([-\d.]+)/.exec((document.getElementById('ph')||document.body).getAttribute('transform')||'');if(m)moved=Math.max(moved,Math.abs(+m[1]-200))}
-  const bar=[...document.querySelectorAll('.cdi .mvi')].map(e=>e.dataset.mv+e.innerHTML);const want=S.spells.map(id=>{const d=document.createElement('div');d.innerHTML=moveIcon(SPLM[id]);return id+d.firstChild.innerHTML});
+  const bar=[...document.querySelectorAll('.cdi:not(#cdib) .mvi')].map(e=>e.dataset.mv+e.innerHTML);const want=S.spells.map(id=>{const d=document.createElement('div');d.innerHTML=moveIcon(SPLM[id]);return id+d.firstChild.innerHTML});
   const d=document.createElement('div');d.innerHTML=spCardO('huoqiu').ic;return {seen:Object.keys(seen),moved,bar:bar.length&&bar.every((x,i)=>x===want[i]),n:bar.length,card:'huoqiu'+d.firstChild.innerHTML===want[0]}});
  ck('真打会放配上的招，人物有动作',['huoqiu','bingzhui','bengquan'].every(k=>r.seen.includes(k))&&r.moved>40,r);ck('战斗招式栏和招式卡图标一致',r.bar&&r.card,r);ck('真打无报错',!errs.length,errs);await pg.close()}
 /* 减少动效 */
