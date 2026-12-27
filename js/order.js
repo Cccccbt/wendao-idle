@@ -63,13 +63,13 @@ function ordStyle(c){let h='';const f=lianEls(),w=wuMens(),A=lianAvg();
  else if(w.length===1)h+=c(ori('deep'),w[0]+'门专精',`上限 +${LIAN.deepC}`,`只排${w[0]}门武技：${WUST[w[0]].n}每次多叠 ${LIAN.deepN} 层，层数上限高 ${LIAN.deepC} 层\n再排一门别的就换成破绽`);return h}
 /* ---------- 蓝量图、战意图 ----------
    照当前顺序推算 T 秒：满灵开打；放不起就打基础战法、顺序停住，一招没排就一直打它，和 ordGo 同一套规则。
-   战意从零攒（首领开场半满）：武类的基础战法打中得一份，挨打 8、闪避 12。挨打、闪避和命中都按对着的那只妖兽取平均；没对着谁就只算自己出手的。
+   战意从零攒（首领开场半满）：武类的基础战法打中得一份，挨打 8、闪避 12。挨打、闪避和命中按木桩（dpPile）取平均，和伤害图同一个对手；测试里可以另给一只。
    腿法会改攒战意的快慢：倒地时按挨打算、五件腿铭还出手快三成；倒地后的抗性里失衡叠着，妖兽出手慢（同 wuStack、monRate）。
    返回每一次出手 {t 时刻,d 用时,a/b 灵力前后,za/zb 战意前后,n 名字,w 本该放的招,p 垫手原因,fl 满战意放的} */
 const MPT=60;
 const ordFoe=()=>{const l=(S.meta||{}).lastFoe;return keTgt()||(MONT[l]<=S.bt?MONM[l]:null)};/* 没在打就按上次打的那只；转世后境界还没到的不提 */
-function ordSim(T=MPT){/* 特殊装备要看链和交替，借战斗里那几样状态来推，算完放回去 */const sv=[C.ts,C.ln,C.lastFa,S.hp];C.ts=tsNew();C.ts.first=1;C.ln=lianNew();C.lastFa=null;try{return ordSim0(T)}finally{[C.ts,C.ln,C.lastFa,S.hp]=sv}}
-function ordSim0(T){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),m=ordFoe(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],full=(S.zyStrat||'now')==='full';
+function ordSim(T=MPT,m=dpPile()){/* 特殊装备要看链和交替，借战斗里那几样状态来推，算完放回去 */const sv=[C.ts,C.ln,C.lastFa,S.hp];C.ts=tsNew();C.ts.first=1;C.ln=lianNew();C.lastFa=null;try{return ordSim0(T,m)}finally{[C.ts,C.ln,C.lastFa,S.hp]=sv}}
+function ordSim0(T,m){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],full=(S.zyStrat||'now')==='full';
  const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)*tsZy()};
  const zMax=stCap('腿'),slo=Math.max(.25,1-wk('shiheng')*zMax);let q=0,qv=0,t=0,mp=mx,zy=m&&m.boss?zx*.5:0,i=0,bur=false,dn=0,di=0,tf=0,sl=false;const bk=m&&m.boss?WUK.ccBoss:1,kd=(wk('down')+(B.downT||0)+mkv('腿','cap'))*bk,ki=WUK.downImm*(1-mkv('腿','rate'))+kd,fast=r5('腿')?1.3:1;
  while(t<T&&o.length<400){const e=l[i%l.length]||{i:'pad',k:''},no=!e.k,sp=no?null:SPLM[e.id];
@@ -86,7 +86,7 @@ function ordCurve(k,R,last,old){const {o,T,m}=R,mp=k==='mp',mx=mp?R.mx:R.zx,A=mp
  const oL=old?old.o.flatMap(c=>{const e=Math.min(c.d,T-c.t),rg=mp?old.rg:c.r,om=mp?old.mx:old.zx;return [[c.t,c[A]],[c.t,c[B]],[c.t+e,Math.min(om,c[B]+rg*e)]]}).map(([t,v])=>X(t)+','+((1-v/(mp?old.mx:old.zx))*100).toFixed(2)).join(' '):'';
  const L=pt.map(([t,v])=>X(t)+','+Y(v)).join(' '),low=o.filter(c=>c.p===k),f=low[0],n=o.length,mn=Math.min(...o.map(c=>c[B])),fl=o.filter(c=>c.fl).length;
  const K=(ic,t,v,tip,cls='')=>`<span class="ors ${cls}"${tipA(tip)}>${ic}<small>${t}</small><b>${v}</b></span>`;
- const how=mp?`照现在的顺序推算：满灵开打，${T} 秒里灵力怎么变\n每秒回 ${n2(R.rg)}`:`照现在的顺序推算：${T} 秒里战意怎么攒、怎么花，${m&&m.boss?'打首领开场就有一半':'从零攒起'}\n武类的基础战法打中会攒${m?`；对着${m.n}，挨打和闪避平均每秒再攒 ${n2(o.reduce((a,c)=>a+c.r*c.d,0)/o.reduce((a,c)=>a+c.d,0))}`:'；挨打、闪避也会攒，选了妖兽才算得进来'}`+(old?'\n淡色虚线是换顺序之前的':'');
+ const how=mp?`照现在的顺序推算：满灵开打，${T} 秒里灵力怎么变\n每秒回 ${n2(R.rg)}`:`照现在的顺序推算：${T} 秒里战意怎么攒、怎么花，${m&&m.boss?'打首领开场就有一半':'从零攒起'}\n武类的基础战法打中会攒${m?`；按本境界妖兽的出手快慢，挨打和闪避平均每秒再攒 ${n2(o.reduce((a,c)=>a+c.r*c.d,0)/o.reduce((a,c)=>a+c.d,0))}`:'；挨打、闪避也会攒，选了妖兽才算得进来'}`+(old?'\n淡色虚线是换顺序之前的':'');
  return sgNote(k)+`<div class="omp k-${k}${sgAt(k)?' sgh':''}${last?'':' nx'}"><div class="orss"><b class="omt"${tipA(how)}>${asi(k)}${mp?'蓝量图':'战意图'}</b>${f?K(ori('pad'),'第一次不够',`${n2(f.t)} 秒`,`轮到「${f.w}」时${!mp&&(S.zyStrat||'now')==='full'?'战意还没攒满':N+'不够'}，先打基础战法\n图底红色的小段就是打它的时候`,'warn')+K(ori('bs'),'打战法',`${low.length} / ${n} 次`,`${T} 秒里出手 ${n} 次，有 ${low.length} 次是等${N}时打的战法`,'warn'):K(asi(k),'最低剩',fmt(Math.round(mn)),`${T} 秒里${N}一直够用，最低剩 ${fmt(Math.round(mn))}`)}${!mp&&fl?K(asi('zy'),'满战意放',`${fl} 次`,'战意满的时候放出的武技：伤害 +'+pct(WUK.zyFull)+'，状态多叠两层'):''}</div>
 <div class="omg"><i class="omy">${fmt(mx)}</i><i class="omy z">0</i><div class="omc" role="img" aria-label="${T} 秒${N}曲线，${f?`第 ${n2(f.t)} 秒第一次不够`:'一直够用'}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="omr" d="M0 50H100M25 0V100M50 0V100M75 0V100"/>${oL?`<polyline class="old" points="${oL}"/>`:''}<polygon points="0,100 ${L} ${X(pt[pt.length-1][0])},100"/><polyline points="${L}"/></svg>${o.map(c=>`<i class="omb${c.p===k?' lo':''}" style="left:${X(c.t)}%;width:${(X(c.t+c.d)-X(c.t)).toFixed(2)}%"${tipA(`第 ${n2(c.t)} 秒 · ${c.p?`${c.n}（${c.p==='mp'?'灵力':'战意'}不够放「${c.w}」）`:c.n}${!mp&&c.fl?'（满战意）':''}\n${N} ${fmt(Math.round(c[A]))}${Math.round(c[A])!==Math.round(c[B])?` → ${fmt(Math.round(c[B]))}`:''}`)}></i>`).join('')}</div>${last?`<div class="omx">${[0,15,30,45,60].map(t=>`<i style="left:${t/T*100}%">${t}${t===60?' 秒':''}</i>`).join('')}</div>`:''}</div></div>`}
 function ordMp(){const l=ordOn(),f=l.some(e=>e.k==='fa'),w=l.some(e=>e.k==='wu');const R=ordSim();if(!R.o.length)return '';const q=dpOld(),old=q&&q.sim&&q.sim.o.length?q.sim:null,f0=old&&old.o.some(c=>c.a!==c.b),w0=old&&old.o.some(c=>c.za>c.zb);return `<div class="omps">${ordDmg(R)+ordHp(R,!f&&!w,q&&q.hp)+(f?ordCurve('mp',R,!w,f0?old:null):'')+(w?ordCurve('zy',R,1,w0?old:null):'')}</div>`}
