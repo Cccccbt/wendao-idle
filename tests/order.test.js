@@ -37,6 +37,26 @@ ok(R.keep[0]>0&&R.keep[1]===R.keep[0],'换普通妖兽不重置指针',R.keep);o
 ok(R.preset.join()==='sanmei,danhuo,sanmei','方案带顺序',R.preset);ok(R.evo[0].join()===[R.evo[1],'bengquan',R.evo[1]].join(),'进阶替换每一处',R.evo);
 const M=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(S));s.sv='0.168.0';delete s.v169;s.bt=1;s.spells=['huoqiu',null,'bingzhui','bengquan'];s.presets=[{n:'旧',spells:['bengquan',null,'huoqiu']},null,null,null,null];const k=s.spl;['huoqiu','bingzhui','bengquan'].forEach(x=>k.includes(x)||k.push(x));for(const m of MIGS)if(m[0]==='0.169.0')m[1](s);return [s.spells,s.presets[0].spells]}).catch(e=>[String(e)]);
 ok(M[0]&&M[0].join&&M[0].join()==='huoqiu,bingzhui,@bs'&&M[1].join()==='bengquan,huoqiu,@bs','老存档原样搬，战法补在最后',M);
+/* 合并招位（v0.188，规格 39） */
+const H=await p.evaluate(()=>{const o={},P=(l,n)=>{ordSet(l,0,n);return ordPlan().map(e=>e.on?(e.x?'x':'')+(e.n||1):'0').join()};S.root=['火','水'];S.gu=['拳','掌'];
+ if(!S.spl.includes('aux_huo'))S.spl.push('aux_huo');recalc();
+ o.slots=[faSlots(),wuSlots()];o.plan=[P(['danhuo','bengquan'],[9,2]),P(['danhuo','sanmei'],[3,3]),P(['aux_huo','danhuo'],[4,2]),P(['danhuo','danhuo'],[2,2]),P(['danhuo','danhuo','danhuo','danhuo','danhuo'],[1,1,1,1,4])];
+ P(['danhuo'],[4]);o.free=[ordFree(),ordCan('sanmei'),ordCan('bengquan')];
+ /* 同一串随机数：直接伤害每多一位 +3%，用时、灵力不变 */
+ const one=n=>{ordSet(['danhuo'],0,[n]);resetC();S.act={sk:'combat',id:MAPS[2].mons[0]};while(!C.mon)combat(.05);S.mp=maxMp();let a=9;const r0=Math.random,h0=hitMon;let d=0;Math.random=()=>{a=a*16807%2147483647;return a/2147483647};hitMon=(x,...z)=>{d=x;return h0(x,...z)};C.burn=0;C.oi=0;const m0=S.mp;let t=0;for(let i=0;i<9&&!d;i++){S.mp=m0;t=ordGo(C.mon)}Math.random=r0;hitMon=h0;return [d,t,m0-S.mp]};
+ const A=one(1);o.up=[2,3,4].map(n=>{const B=one(n);return [B[0]/A[0],B[1]===A[1],B[2]===A[2]]});
+ /* 推算跟着变；拖动、方案、进阶、再读档都带着占位数 */
+ const D=n=>{ordSet(['danhuo'],0,[n]);let s=0;for(let i=0;i<8;i++)s+=dpFight(i*77+5,60).d;return s/8};o.dp=D(4)/D(1);
+ ordSet(['danhuo','sanmei'],0,[1,3]);ordMove(1,0);o.mv=[S.spells.join(),S.spn.join()];presetSave(0);ordSet(['bengquan']);o.reset=S.spn.join();presetLoad(0);o.pre=S.spn.join();ordSpan(1,2);ordSpan(0,1);o.span=ordPlan().map(e=>e.n).join();
+ const s=JSON.parse(JSON.stringify(S));normalize(s);o.keep=s.spn.join();delete s.spn;normalize(s);o.old=s.spn.join();s.spn=[99,-3];normalize(s);o.bad=s.spn.join();delete S.spn;o.none=ordPlan().map(e=>e.n).join();
+ ordSet(['danhuo'],0,[4]);const b0=S.bt;S.bt=1;recalc();o.shrink=ordPlan()[0].n;S.bt=b0;recalc();o.back=ordPlan()[0].n;resetC();S.act=null;return o});
+ok(H.slots.join()==='4,4'&&H.plan.join('|')==='4,2|3,1|1,2|2,2|1,1,1,1,x1','多占的只用本侧空位，先排下所有招再分；辅助招、错位的不能多占',H.plan);
+ok(H.free[0].fa===0&&H.free[0].wu===4&&H.free[1]==='x'&&H.free[2]==='','并进去的位算占用，对面的不动',H.free);
+ok(H.up.every((x,i)=>Math.abs(x[0]-1-.03*(i+1))<.002&&x[1]&&x[2]),'每多一位直接伤害 +3%，用时和灵力不变',H.up);
+ok(H.dp>1.03&&H.dp<1.095,'伤害推算跟着涨，持续伤害不涨',H.dp);
+ok(H.mv.join('|')==='sanmei,danhuo|3,1'&&H.pre==='3,1'&&H.reset==='1','换先后、存取方案都带占位数，换一套从一位起',[H.mv,H.pre,H.reset]);
+ok(H.span==='1,2'&&H.keep==='1,2'&&H.old==='1,1'&&H.bad==='6,1'&&H.none==='1,1','老存档每招一位，坏数据收回范围里',[H.span,H.keep,H.old,H.bad,H.none]);
+ok(H.shrink===3&&H.back===4,'招位变少自己缩小，变回来又长回去',[H.shrink,H.back]);
 /* 界面 */
 await p.evaluate(()=>{resetC();ordSet(['danhuo','sanmei','longyan']);S.act=null;S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true});await p.waitForTimeout(500);
 const box=async(pg,i)=>{const e=pg.locator('#ots .ot').nth(i);await e.scrollIntoViewIfNeeded();return e.boundingBox()},mid=q=>[q.x+q.width/2,q.y+q.height/2];
@@ -44,6 +64,7 @@ const box=async(pg,i)=>{const e=pg.locator('#ots .ot').nth(i);await e.scrollInto
 await p.locator('#ots .ot').nth(1).click();await p.waitForTimeout(300);await p.locator('[data-oact=dup]').click();await p.waitForTimeout(300);ok((await p.evaluate(()=>S.spells.join()))==='sanmei,longyan,longyan,danhuo','再排一次');
 await p.locator('[data-oact=l]').click();await p.waitForTimeout(300);await p.locator('[data-oact=l]').click();await p.waitForTimeout(300);ok((await p.evaluate(()=>S.spells.join()))==='longyan,sanmei,longyan,danhuo','左移跟着选中的走',await p.evaluate(()=>S.spells));
 await p.locator('[data-oact=out]').click();await p.waitForTimeout(300);ok((await p.evaluate(()=>S.spells.join()))==='sanmei,longyan,danhuo','拿掉');
+{await p.locator('#ots .ot').first().click();await p.waitForTimeout(300);await p.locator('#mvd .hbs').click();await p.waitForTimeout(300);await p.locator('.pk-o').nth(1).click();await p.waitForTimeout(400);const z=await p.evaluate(()=>[S.spn.join(),document.querySelector('#ots .ot').classList.contains('hb'),(document.querySelector('#ots .ohb')||{}).textContent,document.querySelector('#ots .ohb').dataset.tip,document.querySelector('#ots .ot').offsetWidth/document.querySelectorAll('#ots .ot')[1].offsetWidth]);ok(z[0]==='2,1,1'&&z[1]&&z[2]==='×2'&&/占 2 位，伤害 \+3%/.test(z[3])&&z[4]>1.9,'下拉选占两位，那一格变两格宽',z);await p.evaluate(()=>{ordSpan(0,1);$('#modal').hidden=true});await p.waitForTimeout(300)}
 await p.locator('[data-onew=wu]').first().click();await p.waitForTimeout(300);await p.locator('#agb [data-opk=bengquan],#modal [data-opk=bengquan]').first().click();await p.waitForTimeout(300);ok((await p.evaluate(()=>S.spells.join()))==='sanmei,longyan,danhuo,bengquan','空招位选招，排在最后',await p.evaluate(()=>S.spells));
 ok(await p.evaluate(()=>[...document.querySelectorAll('.ot,.orm,.ors')].every(e=>e.querySelector('svg')&&(e.dataset.oi!==undefined||(e.dataset.tip||'').length))),'每格都有图标，招位以外都有悬停说明');
 /* 蓝量图：推算要和真打对得上 */
