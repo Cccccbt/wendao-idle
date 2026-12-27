@@ -53,6 +53,10 @@ await T('连挂机队列 战斗队列自己先开跑：斩完照常做挂机队�
 await T('连挂机队列 中途自己撤离：停下，不会又被拉起来，单子还在',()=>{R();PUT(X,5);qAdd(LK());qAdd(H(1));RUN(2);stop();RUN(5);goalTick();return !S.act&&!S.fq.on&&!S.fq.lk&&S.fq.l.length===1||[S.act,S.fq]});
 await T('连挂机队列 占一格，满五项不再收',()=>{R();PUT(X,5);qAdd(LK());for(let i=0;i<6;i++)qAdd(H(1));return S.fq.lk===1&&qSlots()===5&&S.queue.length===4||[S.fq,S.queue.length]});
 await T('连挂机队列 存档读回后接着跑',()=>{R();PUT(X,3);qAdd(LK());qAdd(H(1));S=JSON.parse(JSON.stringify(S));normalize(S);const s=RUN(6000);return s.length===1&&s[0][1]===3&&S.st.acts[HB.id]===1||[s,S.st.acts]});
+/* ---- 加到挂机队列：在跑时也能加 ---- */
+for(const off of [0,1])await T('在跑时加到挂机队列 '+(off?'离线':'在线')+'：斩完这一轮接着做下一项，斩过的不再斩',off=>{R();S.fq.end='loop';S.bossC={0:BOSSN};K(X,2);K(Y,2);K(BO,1);for(let i=0;i<900&&S.act.id!==Y;i++)RUN(1,off);if(S.act.id!==Y||S.fq.lk)return ['没斩到第二只',S.fq];S.queue.push(H(2));if(!fqLinkAdd()||!S.fq.lk||S.queue.length!==1||qSlots()!==2)return ['没加上',S.fq,S.queue];const s=RUN(9000,off);return !s.some(x=>x[0]===X&&x[1]===2)&&S.kills[BO]===1&&S.kills[Y]===2&&S.st.acts[HB.id]===2&&!S.act&&S.fq.l.length===3&&S.fq.l.every(q=>!q.r&&!q.rd)||[s,S.kills,S.st.acts,S.fq]},off);
+await T('没加进挂机队列：从头再来照旧一圈圈斩，记号会清',()=>{R();S.fq.end='loop';K(X,1);K(Y,1);const s=RUN(400);return s.length>=5&&s.slice(0,-1).every((x,i)=>x[0]===[X,Y][i%2])&&S.fq.l.filter(q=>q.rd).length<2||[s,S.fq]});
+await T('挂机队列满了：不加，有提示；已加过不重复',()=>{R();K(X,9);for(let i=0;i<5;i++)S.queue.push(H(1));LOG.length=0;if(fqLinkAdd()||S.fq.lk||S.queue.length!==5||!JSON.stringify(LOG).includes('挂机队列已满'))return ['满了还加',S.fq,LOG];stop();S.fq.on=0;S.queue=[LK()];return fqLinkAdd()===true&&S.queue.length===1||S.queue});
 /* 真点按钮 */
 const D=()=>pg.evaluate(()=>{force=true;render(true)}),Q=n=>`[data-qf="${n}"]`,[X,Y,BO]=await pg.evaluate(()=>[window.X,window.Y,window.BO]);
 await pg.evaluate(()=>{R();S.view='combat';S.cmap=0});await D();
@@ -70,10 +74,16 @@ await T('研究已圆满：不再摆研究这张卡',()=>{S.meta.res[X]=9999;fig
 await T('没到境界的地方没有排队入口',()=>{S.bt=0;S.cmap=null;force=true;render(true);const ids=[...document.querySelectorAll('[data-qf]')].map(e=>mapOfMon(e.dataset.qf));S.bt=2;return ids.length>0&&ids.every(i=>i===0)||ids});
 await T('存档读回后还在；坏的项会清掉；老存档补上空队列',()=>{const q=JSON.stringify(S.fq);S=JSON.parse(JSON.stringify(S));normalize(S);if(JSON.stringify(S.fq)!==q)return S.fq;S.fq.l.push({id:'nope',g:{type:'kill',v:1}},null);normalize(S);if(S.fq.l.length!==3)return S.fq;delete S.fq;normalize(S);return S.fq.l.length===0});
 await pg.evaluate(()=>{R();FX.length=0;start(HB.id);S.view='combat';S.cmap=0});await D();await pg.click(Q(X));await pg.click('[data-fqq]');
-await T('点「随挂机队列斩」：进战斗队列，挂机队列排上一项「斩妖」，不打断手上的事',()=>IDS()===X&&S.queue.length===1&&S.queue[0].id===FQID&&S.act.id===HB.id&&!S.fq.on&&$('#modal').hidden||[S.fq,S.queue]);
+await T('点「排进去，并加到挂机队列」：进战斗队列，挂机队列排上一项「斩妖」，不打断手上的事',()=>IDS()===X&&S.queue.length===1&&S.queue[0].id===FQID&&S.act.id===HB.id&&!S.fq.on&&$('#modal').hidden||[S.fq,S.queue]);
 await D();await pg.click(Q(Y));await pg.click('[data-fqq]');await T('再加一只：还是同一项「斩妖」',()=>IDS()===[X,Y].join()&&S.queue.length===1||[S.fq,S.queue]);
-await pg.evaluate(()=>{S.queue=[]});await D();await pg.click('[data-fqlink]');await T('点「连到挂机队列」',()=>S.queue.length===1&&S.queue[0].id===FQID||S.queue);
+await pg.evaluate(()=>{S.queue=[]});await D();await pg.click('[data-fqlink]');await T('点「加到挂机队列」',()=>S.queue.length===1&&S.queue[0].id===FQID||S.queue);
 await pg.evaluate(()=>{S.queue.push(H(3));S.goal=null;nextInQueue()});await D();await T('右栏第一项是正在斩的「斩妖」',()=>!!document.querySelector('.qi2.on [data-fqskip]')&&S.fq.on===1);await pg.click('[data-fqskip]');await T('✕ 跳过「斩妖」：做下一项，单子留着',()=>S.act.id===HB.id&&!S.fq.on&&S.fq.l.length===2||[S.act,S.fq]);
+await pg.evaluate(()=>{R();start(HB.id);S.view='combat';S.cmap=0});await D();await pg.click('.fqh .sel');await pg.click(`.pk-o[data-i]:has-text("${await pg.evaluate(()=>MONM[Y].n)}")`);
+await T('「排妖兽」下拉：选一只弹出设目标，下拉回到原样',()=>!$('#modal').hidden&&FG.id===Y&&$('#fqPick').selectedIndex===0||[FG,$('#fqPick').value]);await pg.click('[data-fqa]');await T('下拉选的排进去了',()=>IDS()===Y||S.fq);
+await T('下拉只列打得了的，首领在最后',()=>{S.zo={0:0};S.kills={};force=true;render(true);const l=[...document.querySelectorAll('#fqPick optgroup')].map(g=>[...g.children].map(o=>o.value));S.zo={0:MP.zs.length-1};force=true;render(true);const a=[...document.querySelector('#fqPick optgroup').children].map(o=>o.value);return l.flat().every(i=>!fightWhy(i)||mapOfMon(i)===0)&&l[0].length<a.length&&a[a.length-1]===BO||[l,a]});
+await pg.evaluate(()=>{R();K(X,50);S.queue=[H(1)]});await D();await T('在跑时：按钮和右栏「＋ 斩妖」都在',()=>document.querySelectorAll('[data-fqlink]').length===2&&S.fq.on===1);
+await pg.click('#rq [data-fqlink]');await D();await T('点右栏「＋ 斩妖」：成了正在做的一项，换成「已在挂机队列」',()=>S.fq.lk===1&&S.queue.length===1&&!document.querySelector('[data-fqlink]')&&!!document.querySelector('.qi2.on [data-fqskip]')&&$('.fqp').textContent.includes('已在挂机队列')||S.fq);
+await T('战斗队列空着：右栏没有「＋ 斩妖」',()=>{R();force=true;render(true);return !document.querySelector('[data-fqlink]')});
 {const m=await br.newContext({...devices['iPhone 13']}),p=await m.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL);await p.waitForTimeout(800);await p.evaluate(setup);await p.evaluate(()=>{R();S.meta.res={[X]:77};fqAdd(X,{type:'res',v:5});K(BO,3);S.view='combat';S.cmap=0;force=true;render(true)});await p.locator('[data-qf]').first().tap();await p.tap('[data-fgt="res"]');
 const r=await p.evaluate(()=>({w:document.documentElement.scrollWidth,iw:innerWidth,o:[...document.querySelectorAll('#fgb button,.fqn')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.innerText)}));ck('手机：不横向溢出，按钮里的字放得下',r.w<=r.iw&&!r.o.length,r)}
 {const t=await pg.evaluate(async()=>{for(let i=0;i<3000;i++)FX.push({k:'dmg',who:i%2?'p':'m',v:12});const t=performance.now();for(let i=0;i<2;i++)await new Promise(r=>requestAnimationFrame(r));return performance.now()-t});ck('后台攒下三千个飘字，切回来不卡',t<1500,t)}
