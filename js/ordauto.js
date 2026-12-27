@@ -94,12 +94,12 @@ function aoUpStep(J){if(AOU!==J)return;/* 算到一半换了装备、涨了级�
  const t=performance.now();let r;do r=J.g.next();while(!r.done&&performance.now()-t<22);
  if(!r.done){J.p=Math.max(J.p,r.value.p);document.querySelectorAll('#aou .aob i').forEach(e=>e.style.width=(J.p*100).toFixed(1)+'%');setTimeout(aoUpStep,10,J);return}
  const v=r.value;aoUpEnd();if(!v.same&&v.cur<v.d*AOUG){aoPut(v);S.aom={c:v.cur,d:v.d,o:AOR.old};
-  /* 先前替他并空位的那一句已经不对了，拿掉 */const N=S.meta.migNote,h=document.querySelector('#aou');if(N)N.rows=N.rows.filter(r=>r[3]!=='hb');if(h&&N&&!$('#modal').hidden)modal(noteHtml(N));else log(`旧的出招顺序在新版里偏弱，已经替你重新排过：每秒伤害 ${fmt(Math.round(v.cur))} → ${fmt(Math.round(v.d))}。想换回去，到斩妖页点「撤回」`,'good')}force=dirty=true}
+  /* 先前替他并空位的那一句已经不对了，拿掉 */const N=S.meta.migNote,h=document.querySelector('#aou');if(N)N.rows=N.rows.filter(r=>r[3]!=='hb');if(h&&N&&!$('#modal').hidden)modal(noteHtml(N));else log(`旧的出招顺序在新版里偏弱，已经替你重新排过：每秒伤害 ${fmt(Math.round(v.cur))} → ${fmt(Math.round(v.d))}。想换回去，到玉简页「存档保护」点「再看变更说明」，里面有「换回去」`,'good')}force=dirty=true}
 function aouSync(){const e=document.getElementById('aou');if(e)e.innerHTML=aouHtml()}
 /* 变更说明最上面那一块 */
 function aouHtml(){if(AOU)return `<div class="aou">${ori('auto')}<span>正在看你的招有没有更好的排法</span><span class="aob"><i style="width:${(AOU.p*100).toFixed(1)}%"></i></span></div>`;
  const m=S.aom;if(!m)return '';const n=(ic,t,x,g)=>`<span class="aoun">${ori(ic)}<small>${t}</small><b>${fmt(Math.round(x))}</b>${g?`<i class="odl up">▲${pct(g-1)}</i>`:''}</span>`,
   out=[...new Set(m.o.sp)].filter(i=>SPLM[i]&&!S.spells.includes(i));
- return `<div class="aou"><b class="aouh">${ori('auto')}出招顺序已经替你重新排好</b>${n('dps','原来每秒',m.c)}${n('dps','现在每秒',m.d,m.d/m.c)}${out.length?`<span class="aoun aoup">${bfi('m')}<small>这次没摆上、暂时不涨熟练度：${out.map(ordName).join('、')}</small></span>`:''}<span class="aoub"><button class="btn sm" data-aou="undo"${tipA('换回升级前的出招顺序，以后也不再替你换')}>${ori('undo')}换回去</button></span></div>`}
+ return `<div class="aou"><b class="aouh">${ori('auto')}出招顺序已经替你重新排好</b>${n('dps','原来每秒',m.c)}${n('dps','现在每秒',m.d,m.d/m.c)}${out.length?`<span class="aoun aoup">${bfi('m')}<small>这次没摆上、暂时不涨熟练度：${out.map(ordName).join('、')}</small></span>`:''}<span class="aoub"><button class="btn sm" data-aou="undo"${tipA('换回重排之前的顺序，空招位仍旧并着；以后也不再替你换')}>${ori('undo')}换回去</button></span></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aou]');if(!b||!S.aom)return;const o=S.aom.o;delete S.aom;AOR=null;ordSet(o.sp,o.bs,o.sn);
  const h=document.getElementById('aou');if(h)h.innerHTML=`<div class="aou">${ori('undo')}<span>换回原来的顺序了。想再换，到斩妖页点「自动排招」</span></div>`;force=dirty=true});

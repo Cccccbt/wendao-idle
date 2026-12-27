@@ -26,8 +26,8 @@ function lianStep(ln,el){const mx=lianMax();if(!mx||!FA5.includes(el))return {m:
 const lianBt=()=>Math.min(4,Math.max(0,S.bt));
 const lianF=()=>{const l=lianEls(),n=l.length;if(n<2)return 1;return (n===2&&lianRel(l[0],l[1])==='ke'?LIAN.ke2:LIAN.f[n-2])[lianBt()]};
 const wuF=()=>{const n=wuMens().length;return n<2?1:LIAN.w[n-2][lianBt()]};
-/* 破绽：这几秒里挨过几门武技（只数排进顺序的那几门；崩解、倒地、剑意斩把层数用掉了也还算着） */
-const pozL=()=>{const W=C.wm||{},l=wuMens();return l.length>1?l.filter(m=>W[m]!=null&&(C.ft||0)-W[m]<pozT()):[]},pozT=()=>LIAN.pozT*(1+resoW().t)*(B.ts_chansi?1+tv('ts_chansi'):1),pozN=()=>pozL().length,pozM=n=>(LIAN.poz[Math.min(4,n)]||0)+(n>1?resoW().m*(n-1):0)+(n>1&&B.ts_chansi?tv('ts_chansi2')*(n-1):0)+(n>=4&&B.ts_wanxia?tv('ts_wanxia'):0);
+/* 破绽：这几秒里挨过几门武技（只数排进顺序的那几门；崩解、倒地、剑意斩把层数用掉了也还算着）。正在打的这一门也算（v0.194：一场只打几秒，不然前几招都是空的） */
+const pozL=()=>{const W=C.wm||{},l=wuMens();return l.length>1?l.filter(m=>m===HITMEN&&!HITBS||W[m]!=null&&(C.ft||0)-W[m]<pozT()):[]},pozT=()=>LIAN.pozT*(1+resoW().t)*(B.ts_chansi?1+tv('ts_chansi'):1),pozN=()=>pozL().length,pozM=n=>(LIAN.poz[Math.min(4,n)]||0)+(n>1?resoW().m*(n-1):0)+(n>1&&B.ts_chansi?tv('ts_chansi2')*(n-1):0)+(n>=4&&B.ts_wanxia?tv('ts_wanxia'):0);
 /* 辅助招的效果：筑基、金丹、元婴、化神各一个数 */
 const auxV=x=>x.v[Math.min(3,Math.max(0,S.bt-1))];
 function auxDo(x){const v=auxV(x);

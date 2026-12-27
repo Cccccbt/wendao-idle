@@ -10,8 +10,8 @@ const URL=process.env.URL||'http://localhost:8765/index.html',BN=['炼气','筑�
 const LIMD=[1.4,1.95,1.55,1.4,1.4],LIMK=[1.35,1.4,1.4,1.35,1.3];
 const WFN=[.87,.87,.87,.87,.85];/* 刷怪最强纯体 ÷ 最强纯法的下限；化神四门混排在 v0.184 战法不再攒招式状态后低了些，首领反而高，放宽两点 */
 const WFX=[1.13,1.25,1.25,1.13,1.25];/* 首领最强纯体 ÷ 最强纯法的上限：筑基因掌法放宽；金丹、化神是合并招位（规格 39）后火修回调、四门抬高留下的，等九层尺子和毕业配装尺子落地时重定 */
-const DUT=[0,1.05,1.1,1.15,1.2];/* 最强兼修 ÷ 最强纯修的目标，上下容 .07。金丹刷怪上头容 .11：金丹火修回调（规格 39）后最强纯修变慢，兼修守住改前的快慢，比值就高了；化神刷怪上头容 .09：首领要留住 1.13 以上，两格一起动。规格 49 临时放宽两格首领：筑基上头容 .11（换成了搜得更好的水掌排法，同一排法改前 1.13、改后 1.11，不是变强），化神上头容 .13（四门混排低了一成，分母小了，兼修自己没变强）。都等终标时重定 */
-const DUHI={'0,1':.11,'0,4':.13,'1,2':.11,'1,4':.09};
+const DUT=[0,1.05,1.1,1.15,1.2];/* 最强兼修 ÷ 最强纯修的目标，上下容 .07。金丹刷怪上头容 .11：金丹火修回调（规格 39）后最强纯修变慢，兼修守住改前的快慢，比值就高了；化神刷怪上头容 .09：首领要留住 1.13 以上，两格一起动。*/
+const DUHI={'1,2':.11};
 const SETS=[{weapon:'qingfeng',armor:'qingyun',head:'qingyuguan',neck:'wenyupei',back:'zhupifeng',off:'tongling',hand:'tonghuwan',ring:'tongjie',feet:'buxue'},{weapon:'xuanjian',armor:'xuangui',head:'xuantieguan',neck:'lingwenpei',back:'shoupichang',off:'xuanhulu',hand:'tiehuwan',ring:'tiejie',feet:'jifengxue'},{weapon:'hanshuang',armor:'bingcan',head:'bingpoguan',neck:'hanyupei',back:'bingcanpifeng',off:'hanbingjing',hand:'hanjinghuwan',ring:'hanjingjie',feet:'taxuexue'},{weapon:'xingyun',armor:'xingyi',head:'xingchenguan',neck:'xinghunpei',back:'xinghepifeng',off:'xingdoupan',hand:'xingwenhuwan',ring:'xingchenjie',feet:'xingbuxue'},{weapon:'zxweapon',armor:'zxarmor',head:'zxhead',neck:'zxneck',back:'zxback',off:'zxoff',hand:'zxhand',ring:'zxring',feet:'zxfeet'}];
 /* 每行十个：炼气首领、炼气刷怪、筑基首领……；fa 五系纯法、wu 四门纯体、du 兼修，第一个字是手里的兵器 */
 const ORD9={
@@ -25,7 +25,7 @@ const ORD9={
  腿:['saotang*3','saotang*3','chuanyun*4','chuanyun*4','lianhuan*5','lianhuan*5','lianhuan*7','tatian*7','tatian*8','tatian*8'],
  剑:['liuyun*3','liuyun*3','tiangang*4','tiangang*4','tiangang*5','tiangang*5','tianhe*7','tianhe*7','tianhe*8','tianhe*8'],
  fa:['金 zhangxin*3','金 zhangxin*3','金 jianqi*4','火 jianqi*4','木 longyan*4 aux_huo','木 aux_huo longyan*4','火 wanmu*6 aux_shui','水 aux_shui xuanbing*6','木 qingmu2 aux_huo zhenyue*4 aux_jin aux_shui','木 aux_huo xuanbing*4 zhenyue*2 aux_jin'],
- wu:['拳 kaishan saotang jingang','腿 saotang*3','掌 zhenshan*4','拳 chuanyun*4','拳 lianhuan*4 longzhua','拳 lianhuan*4 longzhua','拳 longzhua pojun tatian*5','拳 pojun*7','腿 tatian*6 longzhua pojun','拳 pojun*8'],
+ wu:['拳 kaishan saotang jingang','腿 saotang*3','掌 zhenshan*4','拳 chuanyun*4','拳 lianhuan*4 longzhua','拳 lianhuan*4 longzhua','拳 longzhua*6 pojun','拳 pojun*7','腿 tatian*6 longzhua pojun','拳 pojun*8'],
  du:['拳 luoshi*2 kaishan*2','腿 zhangxin saotang*2 zhangxin','掌 hanbing*3 zhenshan*3','拳 feiyan*3 lieshan*3','掌 sanmei*4 longzhua*4','拳 sanmei*4 lieshan*4','剑 wanmu*7 tianhe','剑 tiangang*5 qianren*5','火 fentianhuo*6 longzhua*6','土 zhenyue*6 aux_jin tatian*2 qingmu2']};
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))},errs=[];
 /* 只重量一部分：BT=1,2 node tests/routes.test.js */const BTS=(process.env.BT||'0,1,2,3,4').split(',').map(Number);
@@ -36,12 +36,15 @@ await pg.goto(URL);await pg.waitForTimeout(800);
 await pg.evaluate(SETS=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;let a=1;const seed=x=>{a=x|0};Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
  checkAch=gainXp=resKill=log=bodyCheck=learnSpell=bsCheck=render=function(){};loseGear=()=>null;
  const LY=[2,3,5,6,7],EK=[200,1100,4000,7000,14000],S0=JSON.stringify(S),C0=JSON.stringify(C),T0=S.time;let E={},F={};
+ const WEARZS=(bt,q)=>{const b=ZSG[bt][q],u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[GEAR[b].slot]=u};/* 换上这一路的专属妖宝 */
  const setup=({bt,k,wp,o})=>{/* 每套都从同一份存档起，不让上一套留下的东西影响下一套 */const sn=o.map(x=>+x.split('*')[1]||1);o=o.map(x=>x.split('*')[0]);/* '招*3' 是占三个招位 */S=JSON.parse(S0);for(const x in C)delete C[x];Object.assign(C,JSON.parse(C0));
   const f=FA5.includes(k)?[k]:k==='fa'||k==='du'?['金','水','木','火','土']:[],w=k==='wu'||k==='du'?['拳','掌','腿','剑']:f.length?[]:[k],c=LVCAP[bt],lo=Math.max(1,c-20);
   S.tested=3;S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=2;for(const s in SK)S.xp[s]=0;S.xp.cult=XPT[c-1];S.xp.ti=XPT[(w.length?c:lo)-1];S.xp.fa=XPT[(f.length?c:lo)-1];S.xp.shen=XPT[bt?c-11:0]||0;
   let bi=0;BODY.forEach((x,i)=>{if(L('ti')>=x.lv)bi=i});S.stg={ti:bi,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};
   S.root=f.length?f:['土'];S.gu=w;S.mut={};S.rootP={};S.guP={};S.body=S.body2=null;S.bodies=[];S.gear=[];S.eq={};S.gf=[];S.gfe={main:[null],aux:[null,null],move:[null]};
   for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon'&&wp!=='剑')b=BLKID('weapon',GEAR[b].tier,wp);const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}
+  /* 本路专属妖宝（规格 38）：法器、护手各一件；多系多门只能帮一路，给出招顺序里占伤害最多的那一路 */
+  {const P={};o.forEach((x,i)=>{const y=SPLM[x],q=y.k==='fa'?y.el:MENOF[x];if(q)P[q]=(P[q]||0)+y.dmg*sn[i]});for(const l of [f,w]){const q=l.length>1?l.filter(x=>P[x]).sort((x,y)=>P[y]-P[x])[0]:l[0];if(q)WEARZS(bt,q)}}
   S.spl=[...new Set(o)];S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[LY[bt]]);S.spells=[...o];S.spn=sn;S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[LY[bt]]);
   S.bs=!w.length?BASIC.find(x=>x.el===f[0]).id:wp==='剑'?(bt?'pojunj':'jifeng'):f.length?'pugong':bt?'hanshan':'pugong';S.bs2='pugong';
   S.beasts=[];S.pups=[];S.fuA=S.fuD=null;S.food=null;S.pot={hp:40,hk:0,out:'hard'};S.retreat=0;S.zo={0:3,1:3,2:3,3:3,4:3};S.queue=[];S.goal=null;
