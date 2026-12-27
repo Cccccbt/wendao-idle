@@ -291,7 +291,7 @@ function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
 const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>(S.eq[sl]||'')+'q'+((eqG(sl)||{}).q||0)).join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',v==='ti'?aidOn('ti')||'':'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,!!S.meta.wearHue,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid].join('|');
-if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;
+if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;crHit=-1;crP=0;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
 else if(v==='combat')cap=S.dgRun?`${DGS.find(d=>d.id===S.dgRun.id).n} · 第 ${S.dgRun.i+1} 关`:MONM[S.act.id]&&MONM[S.act.id].war?'宗门战 · '+MONM[S.act.id].n:MONM[S.act.id]&&MONM[S.act.id].jz?MONM[S.act.id].n:['sect_rival','zongzhu'].includes(S.act.id)?'宗门大比':'斩妖 · '+MONM[S.act.id].n;
@@ -323,9 +323,7 @@ else if(v==='herb'){const col=outCol('herb');svg=`${scenery()}<g transform="tran
 <g id="herb" transform="translate(400 176)"><circle cx="0" cy="-40" r="16" fill="${col}" opacity=".18"/>${herbSvg(outItem('herb'),col)}</g>
 <g id="hero" transform="translate(320 176)">${hero('tool')}${toolArm(look(),`<g transform="translate(15 0) scale(.85)"><g id="arm">${toolSvg('herb',TOOLC[S.tools.herb||0])}</g></g>`)}</g><g id="fx"></g>`}
 else if(v==='wood')svg=woodSvg();
-else if(v==='mine'){const col=outCol('mine');svg=`${BG('#0c1414','#1a2422')}<path d="M380 176l20-120 80-30 60 20 100 0v130z" fill="#3a403e"/><path d="M400 56l80-30 60 20" stroke="#fff2" stroke-width="2" fill="none"/>${ground()}${workers()}
-<g id="tgt" transform="translate(410 150)">${oreSvg(outItem('mine'),col)}</g>
-<g id="hero" transform="translate(352 176)">${hero('tool')}${toolArm(look(),`<g transform="translate(17 0) rotate(20) scale(.62)">${toolSvg('mine',TOOLC[S.tools.mine||0])}</g>`,-20)}</g><g id="fx"></g>`}
+else if(v==='mine')svg=mineSvg();
 else if(v==='ti'){const K=tiK(a),id=a&&a.sk==='ti'?a.id:'t1',kind=K[0],col=K[2];
 if(kind==='load'){const obj=K[1]==='ding'?`<path d="M-30 -106h60l-6 28h-48z" fill="${col}"/><path d="M-38 -112h76v7h-76z" fill="#7a5a2a"/><path d="M-20 -78l-5 10M20 -78l5 10" stroke="${col}" stroke-width="5"/><circle cx="0" cy="-92" r="5" fill="#f2d36b"/>`
 :K[1]==='bag'?`<path d="M-26 -104q-14 26 0 32h52q14-6 0-32z" fill="${col}"/><path d="M-22 -112h44l-6 8h-32z" fill="#8a6a42"/><path d="M-22 -103h44" stroke="#d8483a" stroke-width="3"/><path d="M-29 -88h58v9h-58z" fill="#e08a4a"/>`
@@ -354,18 +352,10 @@ else if(id==='fa5')extra=`<g id="cloud">${[220,320,420].map(x=>`<ellipse cx="${x
 else extra=`<circle id="aura" cx="320" cy="150" r="50" fill="#b3261e" opacity=".2"/>`;
 svg=`${base}${extra}<g id="hero" transform="translate(320 176)">${SITTER('#5a7ad0')}</g>${ingrFloat(fa0)}<g id="fx"></g>`}
 else if(v==='alch')svg=alchSvg();
-else if(v==='fu'){const fa=actOf('fu')||[...ACT.fu].reverse().find(x=>!canDo(x,1))||ACT.fu[1],o=fa.out?Object.keys(fa.out)[0]:'fu_huo',it=ITEMS[o];
-const desk=`<rect x="200" y="140" width="240" height="14" fill="#7a5232"/><path d="M220 154v22M420 154v22" stroke="#5a3a22" stroke-width="6"/>`;
-if(o==='fuzhi')svg=`${scenery()}${desk}<g transform="translate(320 140)">${[0,1,2,3].map(i=>`<rect id="sh${i}" x="-34" y="${-6-i*4}" width="68" height="4" fill="#f2d36b" stroke="#c9a640" stroke-width=".6" opacity="0"/>`).join('')}<rect x="-70" y="-10" width="30" height="10" fill="#5fae6a"/><g id="press" transform="translate(0 -40)"><rect x="-40" y="-10" width="80" height="10" rx="3" fill="#8a6a42"/><path d="M0 -10v-18" stroke="#5a3a22" stroke-width="5"/></g></g><g id="fx"></g>`;
-else if(o==='lingmo')svg=`${scenery()}${desk}<g transform="translate(320 140)"><ellipse cx="0" cy="-4" rx="46" ry="10" fill="#2a2a30"/><ellipse id="ink" cx="0" cy="-5" rx="20" ry="4" fill="#1a1a22"/><g id="stick"><rect x="-8" y="-64" width="16" height="58" rx="3" fill="#20202a" stroke="#4a4a5a"/><path d="M-8 -50h16" stroke="#f2b632" stroke-width="2"/></g></g><g id="fx"></g>`;
-else{const ch=FUCH[o]||it.ch||it.n[0],ink=['fu_huo','fu_lei','fu_wl'].includes(o)?'#d0303a':it.c;
-svg=`${scenery()}${desk}<g transform="translate(320 104)"><rect x="-32" y="-46" width="64" height="94" fill="#f2d36b" stroke="#c9a640"/><rect x="-26" y="-40" width="52" height="82" fill="none" stroke="${ink}" stroke-width="1.5" stroke-dasharray="300" stroke-dashoffset="300" id="frm"/>
-<text id="lt" x="0" y="-26" font-size="10" fill="${ink}" text-anchor="middle" opacity="0">敕令</text><text id="ch" x="0" y="20" font-size="38" font-weight="500" fill="${ink}" fill-opacity="0" stroke="${ink}" stroke-width="1" stroke-dasharray="400" stroke-dashoffset="400" text-anchor="middle">${ch}</text>
-<path id="tail" d="M-14 30q14 8 28 0M0 26v14" stroke="${ink}" stroke-width="2" fill="none" stroke-dasharray="80" stroke-dashoffset="80"/></g>
-<g id="brush" transform="translate(340 80)"><path d="M0 0l20-40" stroke="#5a3a22" stroke-width="4"/><path d="M0 0l-3 6 6 0z" fill="#1a1a1a"/></g><circle id="seal" cx="320" cy="104" r="40" fill="${it.c}" opacity="0"/><g id="fx"></g>`}}
+else if(v==='fu')svg=fuSvg();
 else if(v==='zhen'){const za=actOf('zhen'),zc=za&&za.out?ITEMS[Object.keys(za.out)[0]].c:'#c890ff';svg=`${BG('#160f26','#251a3d')}<ellipse cx="320" cy="180" rx="200" ry="34" fill="#0b0716"/><g transform="translate(320 180) scale(1 .3)"><circle id="zc1" r="150" fill="none" stroke="${zc}" stroke-width="5" stroke-dasharray="943" stroke-dashoffset="943"/><circle id="zc2" r="100" fill="none" stroke="#7fe0c0" stroke-width="4" stroke-dasharray="629" stroke-dashoffset="629"/><path id="zc3" d="M0 -150L130 75H-130Z M0 150L130 -75H-130Z" fill="none" stroke="#f2b632" stroke-width="4" stroke-dasharray="1600" stroke-dashoffset="1600"/></g><g transform="translate(320 150)">${SITTER('#8a5ad0')}</g><g id="fx"></g>`}
-else if(v==='kui'){const ka=actOf('kui'),kc=ka&&ka.pup?(ka.pup.corpse?'#5a7a5a':['#b9874a','#b9874a','#7a8290','#a8e4ff','#ffd76a','#f2b632'][ka.pup.tier]):'#b9874a';svg=`${scenery()}<rect x="250" y="150" width="140" height="10" fill="#7a5232"/><g transform="translate(320 150)"><rect id="kp1" x="-12" y="-70" width="24" height="20" rx="4" fill="${kc}" opacity=".2"/><rect id="kp2" x="-16" y="-48" width="32" height="30" rx="4" fill="${kc}" opacity=".2"/><path id="kp3" d="M-16 -44l-14 20M16 -44l14 20M-8 -18l-4 18M8 -18l4 18" stroke="#5c6470" stroke-width="6" stroke-linecap="round" opacity=".2"/><circle id="kp4" cx="0" cy="-34" r="5" fill="#d0303a" opacity=".2"/></g><g id="fx"></g>`}
-else if(v==='farm'){syncPlots();const n=Math.min(8,S.farm.length);svg=`${BG()}<rect y="150" width="640" height="70" fill="#5a3a22"/>${S.farm.slice(0,n).map((p,i)=>{const x=60+i*(520/Math.max(1,n-1||1));return `<g transform="translate(${n===1?320:x} 190)"><ellipse rx="30" ry="8" fill="#3a2414"/><g id="crop${i}"></g></g>`}).join('')}<g id="fx"></g>`}
+else if(v==='kui')svg=kuiSvg();
+else if(v==='farm')svg=farmSvg();
 else if(v==='yushou'){const b=S.beasts[0],ya=actOf('yushou'),yk=ya?(YSK[ya.id]||(ya.in?'feed':'train')):'train',spr=b?bScene(b):'',bm=x=>`<g transform="translate(-40 -84) scale(1.25)">${x}</g>`;
 let ex='';if(yk==='feed'&&ya){const it=ITEMS[Object.keys(ya.in)[0]];ex=`<g transform="translate(338 176)"><path d="M-18 -10h36l-5 10h-26z" fill="#8a6a42"/><g transform="translate(-9 -24) scale(.75)">${icon(it.ic,it.c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`}
 else if(yk==='refine')ex=`<circle id="bring" cx="380" cy="130" r="50" fill="none" stroke="${inCol(ya)||'#c890ff'}" stroke-width="3" opacity=".5"/>`;
@@ -431,7 +421,7 @@ if(FX.length>60){const k=FX.length-40;for(let i=k-1;i>=0;i--)if(FX[i].k!=='trib'
 while(FX.length){const f=FX.shift();
 if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync()}continue}
 if(reduce)continue;
-if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6','',icon(SK[a.sk].ic,SK[a.sk].c));if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c,'',icon(ITEMS[f.id].ic,ITEMS[f.id].c)),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(520,120,'#7fcf7a',8);spawnItem(f.id,520,120)}else if(stScene==='mine')spawnItem(f.id,430,120);else if(stScene==='forge'){const x=stForge.kind==='ingot'?464:CBX,y=stForge.kind==='ingot'?112:104;burst(x,y,stForge.col,8);spawnItem(f.id,x,y)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(CAX,76,'#ffd23a',12);spawnItem(f.id,CAX,76)}else if(stScene==='fu'||stScene==='zhen'||stScene==='kui'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
+if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6','',icon(SK[a.sk].ic,SK[a.sk].c));if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c,'',icon(ITEMS[f.id].ic,ITEMS[f.id].c)),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(520,120,'#7fcf7a',8);spawnItem(f.id,520,120)}else if(stScene==='mine'){burst(RKX,104,crM.col,8);spawnItem(f.id,RKX,104)}else if(stScene==='forge'){const x=stForge.kind==='ingot'?464:CBX,y=stForge.kind==='ingot'?112:104;burst(x,y,stForge.col,8);spawnItem(f.id,x,y)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(CAX,76,'#ffd23a',12);spawnItem(f.id,CAX,76)}else if(stScene==='fu'){const [x,y]={zhi:[476,110],mo:[446,106]}[crU.kind]||[FUX,FUY];burst(x,y,crU.col,10);spawnItem(f.id,x,y)}else if(stScene==='kui')burst(KPX,120,'#f2b632',12);else if(stScene==='zhen'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
 else if(f.k==='war'){if(stScene==='war'){const M=warM();if(M){const fa=M.hpA/M.hpAm,fb=M.hpB/M.hpBm,fr=170+clamp(fa/(fa+fb+1e-9),.05,.95)*300;spawnText(Math.min(600,fr+60),58+rnd(0,40),'-'+fmt(f.a),'#ffd23a','',asi('atk'));spawnText(Math.max(40,fr-60),58+rnd(0,40),'-'+fmt(f.b),'#ff8a8a','',asi('hp'))}}}
 else if(f.k==='txt'&&stScene!=='combat')spawnText(320,52,f.v,f.c,'big');
 else if(f.k==='item')spawnItem(f.id,380,110);
@@ -486,10 +476,7 @@ const q=active?p:(Math.sin(t)*.5+.5)*.3;setA('arm','transform',`rotate(${(t*60%3
 setA('beam','opacity',active?(.25+.35*Math.abs(Math.sin(t*4))).toFixed(2):'0');
 const lift=active&&q>.7?(q-.7)/.3:0;setA('herb','transform',`translate(${400-lift*40} ${176-lift*60}) rotate(${(Math.sin(t*2)*4).toFixed(1)})`);setA('herb','opacity',(1-lift*.7).toFixed(2))}
 else if(stScene==='wood')woodFrame(now,t,p,active,reduce);
-else if(stScene==='mine'){// 祭出开山印，三次镇压，碎石飞溅
-const ph=active&&!reduce?strikes(p,3,()=>{burst(420,120,'#ffe07a',7)}):.2;
-setHold(-20,active?(ph<.65?-4*(ph/.65):-4+26*((ph-.65)/.35)):Math.sin(t*1.5));/* 印从掌上推出去压在矿上 */
-setA('tgt','transform',`translate(${410+(active&&ph>.85?Math.sin(now/15)*2:0)} 150)`)}
+else if(stScene==='mine')mineFrame(now,t,p,active,reduce);
 else if(stScene==='forge')forgeFrame(now,t,p,active,reduce);
 else if(stScene==='ti'){const kind=tiK(act)[0];
 if(kind==='load'){const b=active?Math.sin(p*Math.PI*6)*4:Math.sin(t*2)*2;setA('hero','transform',`translate(320 ${(176+Math.abs(b)).toFixed(1)})`)/* 重物和手一起动，不另外挪，免得脱手 */}
@@ -508,16 +495,10 @@ else if(id==='fa5'){const ph=active&&!reduce?strikes(p,2,()=>{setA('lb0','d',bol
 else{setA('aura','r',(50+10*Math.sin(t*3)).toFixed(1))}
 setA('hero','transform',`translate(320 ${176+Math.sin(t*1.6)*1.5})`)}
 else if(stScene==='alch')alchFrame(now,t,p,active,reduce);
-else if(stScene==='fu'){const q=active?p:0;
-if(document.getElementById('press')){setA('press','transform',`translate(0 ${-40+Math.abs(Math.sin(q*Math.PI*4))*24})`);for(let i=0;i<4;i++)setA('sh'+i,'opacity',q>i*.22+.1?1:0)}
-else if(document.getElementById('stick')){const a=t*(active?6:1.5);setA('stick','transform',`translate(${Math.cos(a)*14} ${Math.sin(a)*3})`);setA('ink','rx',(20+(active?q*12:0)).toFixed(1))}
-else{setA('frm','stroke-dashoffset',(300*(1-clamp(q/.2,0,1))).toFixed(0));setA('lt','opacity',clamp((q-.2)/.1,0,1).toFixed(2));
-const cq=clamp((q-.3)/.45,0,1);setA('ch','stroke-dashoffset',(400*(1-cq)).toFixed(0));setA('ch','fill-opacity',clamp((q-.7)/.1,0,1).toFixed(2));setA('tail','stroke-dashoffset',(80*(1-clamp((q-.78)/.1,0,1))).toFixed(0));
-setA('seal','opacity',q>.9?(.5*(1-(q-.9)/.1)).toFixed(2):0);
-const bx=q<.2?296+28*Math.sin(q*30):q<.75?300+Math.sin(q*40)*16:310,by=q<.2?70+q*300:q<.75?70+cq*44:118;setA('brush','transform',`translate(${active?bx.toFixed(1):340} ${active?(by-6+Math.sin(t*20)*1.5).toFixed(1):80})`)}}
+else if(stScene==='fu')fuFrame(now,t,p,active,reduce);
 else if(stScene==='zhen'){const q=active?p:0;setA('zc1','stroke-dashoffset',(943*(1-clamp(q*3,0,1))).toFixed(0));setA('zc2','stroke-dashoffset',(629*(1-clamp(q*3-1,0,1))).toFixed(0));setA('zc3','stroke-dashoffset',(1600*(1-clamp(q*3-2,0,1))).toFixed(0))}
-else if(stScene==='kui'){const q=active?p:0;['kp1','kp2','kp3','kp4'].forEach((id,i)=>setA(id,'opacity',(.2+.8*clamp(q*4-i,0,1)).toFixed(2)))}
-else if(stScene==='farm'){S.farm.slice(0,8).forEach((pl,i)=>{const g=document.getElementById('crop'+i);if(!g)return;if(!pl.seed){g.innerHTML='';return}const c=CROPS[pl.seed],f=clamp(pl.t/c.t,0,1),h=6+40*f,col=ITEMS[c.out].c;g.innerHTML=`<path d="M0 0V${-h}" stroke="#3f8a63" stroke-width="3"/><path d="M0 ${-h*.4}c-10 0-14-6-14-12 8 0 14 5 14 12zM0 ${-h*.6}c10 0 14-6 14-12-8 0-14 5-14 12z" fill="#5fae6a"/>${f>=1?`<circle cx="0" cy="${-h-6}" r="8" fill="${col}"/>`:''}`})}
+else if(stScene==='kui')kuiFrame(now,t,p,active,reduce);
+else if(stScene==='farm')farmFrame(now,t,p,active,reduce);
 else if(stScene==='yushou'){const k=stYs;
 if(k==='feed'){const d=active?Math.max(0,Math.sin(t*5))*10:0;setA('bst','transform',`translate(${380-d*.6} ${176+d*.4}) rotate(${(-d*.8).toFixed(1)})`)}
 else if(k==='spar'){const ph=active&&!reduce?strikes(p,4,()=>burst(315,130,'#ffd76a',6)):.2;const L1=ph>.55&&ph<.85?Math.sin((ph-.55)/.3*Math.PI):0;setA('hero','transform',`translate(${250+L1*30} 176)`);setA('bst','transform',`translate(${380-(ph<.5?Math.sin(ph/.5*Math.PI)*36:0)} 176)`)}

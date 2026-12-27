@@ -1,4 +1,4 @@
-/* ---- 百艺场景：伐木、炼丹、炼器 ----
+/* ---- 百艺场景：采集、灵田、炼丹、炼器、制符、傀儡 ----
    画面跟着进度 p 走，看一遍就知道在做什么：炼丹是投料、合盖、扇火、开炉出丹；炼器是锻打、淬火、出器；铸锭是熔矿、倒模、脱模。
    人物规矩同 stage.js：手臂垂着，只转手腕（setHold）；人的轻重用身子前后俯仰来表现 */
 const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
@@ -25,8 +25,9 @@ function sparks(x,y,c,n=9){const o=Array.from({length:n},()=>[rf(-1,1)*95,-rf(45
 /* 炸炉、开盖时喷出的一团烟 */
 function smoke(x,y,c,n=9,sz=1){const o=Array.from({length:n},(_,i)=>[rf(-1,1)*34*sz,-rf(18,58)*sz,rf(8,15)*sz]);anim(900,o.map(q=>`<circle r="${q[2].toFixed(1)}" fill="${c}"/>`).join(''),(f,g)=>{const e=1-(1-f)*(1-f);o.forEach(([dx,dy],i)=>{g.children[i].setAttribute('transform',`translate(${(x+dx*e).toFixed(1)} ${(y+dy*e).toFixed(1)}) scale(${(.6+e).toFixed(2)})`)});g.setAttribute('opacity',((1-f)*.7).toFixed(2))})}
 /* 一轮里敲 n 下，at 是一下当中落锤的时刻；返回 [这一下的相位, 已经敲了几下] */
+/* 进度和计时偶尔会回退一两毫秒，退了两成以上才算新的一轮 */
 let crHit=-1,crP=0;
-function beats(p,n,at,fn){if(p<crP)crHit=-1;crP=p;const k=Math.min(n-1,Math.floor(p*n)),ph=p*n-k,done=k+(ph>=at?1:0);if(done-1>crHit){crHit=done-1;fn(crHit)}return[ph,done]}
+function beats(p,n,at,fn){if(p<crP-.2)crHit=-1;crP=p;const k=Math.min(n-1,Math.floor(p*n)),ph=p*n-k,done=k+(ph>=at?1:0);if(done-1>crHit){crHit=done-1;fn(crHit)}return[ph,done]}
 /* 动作越快，一轮里敲得越少，免得看成抖动 */
 const hitsOf=a=>{const d=a?dur(a):3;return d<1.1?1:d<2?2:3};
 
@@ -71,7 +72,7 @@ for(let i=0;i<5;i++){const f=(t*.75+i*.2)%1;setA('cre'+i,'transform',`translate(
 const out=active?clamp((p-open-.02)/(1-open-.02),0,1):0,gl=out?ease(out*3)*(1-.35*ease((out-.7)/.3)):0;setA('crback','opacity',(gl*.95).toFixed(2));setA('crr','opacity',(gl*.5).toFixed(2));setA('crray','transform',`translate(${CAX} 78) rotate(${reduce?0:(t*40%360).toFixed(0)}) scale(${(.5+.6*ease(out)).toFixed(2)})`);
 for(let i=0;i<A.np;i++){const f=ease(clamp(out*1.7-i*.09,0,1)),dx=(i-(A.np-1)/2)*17;setA('crp'+i,'transform',`translate(${(CAX+dx*f).toFixed(1)} ${(CAY-(38-Math.abs(dx)*.2)*f+(reduce?0:Math.sin(t*6+i)*1.2*f)).toFixed(1)}) scale(${(.5+.5*f).toFixed(2)})`);setA('crp'+i,'opacity',out>0?clamp(f*4,0,1).toFixed(2):0)}
 /* 掀盖那一下喷一口汽 */
-if(p<crP)crHit=-1;crP=p;if(active&&p>open&&crHit!==9){crHit=9;if(!reduce)smoke(CAX,CAY-6,'url(#crpw)',7,.8)}}
+if(p<crP-.2)crHit=-1;crP=p;if(active&&p>open&&crHit!==9){crHit=9;if(!reduce)smoke(CAX,CAY-6,'url(#crpw)',7,.8)}}
 
 /* ==== 炼器 ==== */
 const CHX=330,CVX=378,CVY=154,CBX=452;/* 人、砧上落锤处、砧面高度、水桶 */
@@ -136,7 +137,7 @@ const k=active?.55+.5*m*(p<T1?1:.6):.34;fireRun('crf',394,175,k,reduce?0:t);setA
 /* 铁水从坩埚嘴流进模子：先头落下，末尾收断 */
 const a=clamp((p-T1+.02)/.04,0,1),b=clamp((p-T2+.03)/.04,0,1),lx=443,ly=146,on=active&&a>0&&b<1;const P=u=>[lx+20*Math.sqrt(u),ly+15*u];const y0=P(b),y1=P(a),d=`M${y0.map(v=>v.toFixed(1)).join(' ')}Q${(lx+20*Math.sqrt((a+b)/2)+3).toFixed(1)} ${(ly+15*(a+b)/2-3).toFixed(1)} ${y1.map(v=>v.toFixed(1)).join(' ')}`;
 ['pour','pour2'].forEach(i=>{setA(i,'d',d);setA(i,'opacity',on?1:0)});
-if(p<crP)crHit=-1;crP=p;if(on&&a===1&&!reduce){const i=(p-T1)/(T2-T1)*3|0;if(i>crHit){crHit=i;sparks(464,160,'#ffd23a',5)}}
+if(p<crP-.2)crHit=-1;crP=p;if(on&&a===1&&!reduce){const i=(p-T1)/(T2-T1)*3|0;if(i>crHit){crHit=i;sparks(464,160,'#ffd23a',5)}}
 const fill=active?clamp((p-T1-.02)/(T2-T1),0,1):0,cool=clamp((p-T2)/.14,0,1);setA('crmld','opacity',p>.9&&active?0:fill.toFixed(2));setA('crmld','fill',mixC('#ffc85a',F.col,cool));
 puffRun('crs',5,464,158,t,reduce||!active?0:p>T2?.9*(1-(p-T2)/(1-T2)):0,46,14,.8);
 made3(active?clamp((p-.88)/.12,0,1):0,464,158,112,t,reduce)}
@@ -183,7 +184,7 @@ const q=swordAt(ph,k),q2=swordAt(Math.min(.999,ph+.012),k),q0=swordAt(Math.max(0
 const dir=Math.atan2(q2[1]-q[1],q2[0]-q[0])*57.3;sa=ph<.4?-14+(8+14)*ease(ph/.4):ph<.56?dir:dir;if(ph>.86){let d=((-14-dir)%360+540)%360-180;sa=dir+d*ease((ph-.86)/.14)}
 if(ph>.42&&ph<.98&&!(ph>.86))trail=`M${q0[0].toFixed(1)} ${q0[1].toFixed(1)}L${sx.toFixed(1)} ${sy.toFixed(1)}`;
 if(ph>=HITP){const f=(ph-HITP)/(1-HITP);shake=Math.sin(f*22)*3.2*Math.exp(-f*5);sl=clamp(1-f*2.4,0,1);lean=5*(1-ease(f*1.6))}else lean=ph>.36?-2+7*ease((ph-.36)/.14):-2*ease(ph/.36)}
-else if(active){if(p<T0&&p<crP)crHit=-1;if(p>=T1){done=F.n;if(reduce)crHit=9}crP=p}
+else if(active){if(p<T0&&p<crP-.2)crHit=-1;if(p>=T1){done=F.n;if(reduce)crHit=9}crP=p}
 if(active&&reduce&&p<T1)done=Math.floor(p/T1*F.n);
 /* 人：剑诀随剑势前指 */
 setHold(-24+lean*2.2+(active?0:Math.sin(t*1.5)*2));setA('hero','transform',`translate(326 176) rotate(${lean.toFixed(2)})`);setA('crjue','opacity',(active?.35+.25*Math.sin(t*8):.15).toFixed(2));
@@ -200,3 +201,123 @@ const grow=active&&p<T0?ease(p/T0):1,gone=active?ease((p-.85)/.07):0,sway=reduce
 setA('tgt','transform',`translate(${TRX} 176) scale(${(.8+.2*grow).toFixed(3)})`);setA('tgt','opacity',grow.toFixed(2));
 setA('crtop','transform',`translate(${(fall?F.w*fall*.5:0).toFixed(1)} ${(F.drop*(an/84)**2).toFixed(1)}) rotate(${(an+(fall?0:shake+sway)).toFixed(2)} ${fall?F.w:0} ${-CUTH})`);setA('crtop','opacity',(1-gone).toFixed(2));
 made3(active?clamp((p-.86)/.12,0,1):0,520,164,120,t,reduce)}
+
+/* 剑诀：没拿工具、隔空御物时的手 */
+const jueArm=(c,rest=-24)=>toolArm(look(),`<circle id="crjue" cx="9" r="8" fill="${c}" opacity=".3"/><path d="M2 -1.6H11.5M2 1.2H11" stroke="#f1c9a5" stroke-width="2.3" stroke-linecap="round"/>`,rest);
+/* 做一次要很久的（令符要几分钟）：画面按六秒左右一遍来回演，不放慢 */
+const loopP=(a,p)=>{const d=a?dur(a):0;return d>12?(p*Math.round(d/6))%1:p};
+
+/* ==== 掘矿：祭印砸石 ==== */
+const RKX=448;let crM=null;
+const ROCK='M-40 0L-37 -20 -26 -36 -8 -47 14 -45 31 -31 40 -13 41 0z',RKCUT='M-2 -48L4 -36 -4 -26 5 -14 -2 -4 1 2';
+function mineSvg(){const a=actOf('mine'),o=outItem('mine'),col=outCol('mine'),c=TOOLC[S.tools.mine||0];crM={n:a&&dur(a)>4.8?4:hitsOf(a),col:hex3(col)};
+const half=(id,l)=>`<g id="${id}"><g clip-path="url(#cr${l?'rl':'rr'})"><path d="${ROCK}" fill="#5c6462"/><path d="M-37 -20L-26 -36 -8 -47 14 -45 2 -30 -14 -22z" fill="#7a8380"/><path d="M41 0L40 -13 31 -31 20 -16 24 0z" fill="#434a48"/><g transform="translate(-13 5) scale(.86)">${oreSvg(o,col)}</g></g><path d="${RKCUT}" stroke="#1c2020" stroke-width="2.4" fill="none" id="${id}e" opacity="0"/></g>`;
+return `${BG('#0c1414','#1a2422')}<path d="M380 176l20-120 80-30 60 20 100 0v130z" fill="#2e3432"/><path d="M400 56l80-30 60 20M470 60l-14 40M560 80l10 44" stroke="#fff2" stroke-width="2" fill="none"/>${ground()}${workers()}${softDefs(col)}<defs><clipPath id="crrl"><path d="M-60 -90H-2V-48L4 -36 -4 -26 5 -14 -2 -4 1 6H-60z"/></clipPath><clipPath id="crrr"><path d="M60 -90H-2V-48L4 -36 -4 -26 5 -14 -2 -4 1 6H60z"/></clipPath></defs>
+<ellipse cx="${RKX}" cy="178" rx="50" ry="6" fill="#000" opacity=".28"/><ellipse id="crsh" cx="${RKX}" cy="130" rx="24" ry="5" fill="#000" opacity="0"/>
+<g id="tgt">${half('crra',1)}${half('crrb',0)}<path id="crck" d="${RKCUT}M4 -36L18 -31M-4 -26L-19 -19M5 -14L20 -7" stroke="#ffe9a0" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="58" stroke-dashoffset="58"/></g>
+<g id="hero" transform="translate(326 176)">${hero('tool')}${jueArm(c)}</g>
+<path id="crbe" d="" fill="${c}" opacity="0"/><g id="crseal">${toolSvg('mine',c)}</g>
+<g id="crray">${rays('crr',col)}</g><g id="crout" opacity="0">${itemIn(o,34)}</g><g id="fx"></g>`}
+function mineFrame(now,t,p,active,reduce){const F=crM;if(!F)return;const T0=.05,T1=.7,AT=.6,TOP=64,HIT=113;
+let y=active?TOP:96+Math.sin(t*2)*3,x=active?RKX:392,s=active?1.5:1,r=active?0:Math.sin(t*1.3)*4,done=0,lean=0,jolt=0,gl=0;
+if(active&&!reduce&&p<T1){const u=clamp((p-T0)/(T1-T0),0,.9999),[ph,dn]=beats(u,F.n,AT,i=>{sparks(RKX,128,'#ffe07a',8);leaves(RKX,128,24,6,['#7a8380','#5c6462',F.col],6);smoke(RKX-34,174,'url(#crpd)',2,.6);smoke(RKX+34,174,'url(#crpd)',2,.6)});done=dn;
+if(ph<.45)y=TOP-8*ease(ph/.45);else if(ph<AT){const f=(ph-.45)/(AT-.45);y=TOP-8+(HIT-TOP+8)*f*f;gl=f}else{const f=(ph-AT)/(1-AT);y=f<.25?HIT:HIT+(TOP-HIT)*ease((f-.25)/.75);jolt=Math.exp(-f*8)*Math.sin(f*40)*2.2;gl=1-f*3}
+lean=ph<.45?-3*ease(ph/.45):ph<AT?-3+8*(ph-.45)/(AT-.45):5*(1-ease((ph-AT)/(1-AT)*1.5))}
+else if(active){if(p>=T1)done=F.n;else done=Math.floor(p/T1*F.n);crP=p}
+setA('crseal','transform',`translate(${x} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s})`);setA('crbe','opacity',(clamp(gl,0,1)*.35).toFixed(2));setA('crbe','d',`M${RKX-22} ${TOP-14}H${RKX+22}L${RKX+24} ${(y-18).toFixed(1)}H${RKX-24}z`);
+setA('crsh','opacity',active&&done<F.n?clamp((y-TOP)/80,0,.5).toFixed(2):0);
+setHold(-24+lean*2.6+(active?0:Math.sin(t*1.5)*2));setA('hero','transform',`translate(326 176) rotate(${lean.toFixed(2)})`);setA('crjue','opacity',(active?.35+.25*Math.sin(t*8):.15).toFixed(2));
+const open=active&&p>=T1?ease((p-T1)/.09):0,gone=active?ease((p-.88)/.08):0,grow=active&&p<T0?ease(p/T0):1;
+if(open&&crHit!==9){crHit=9;if(!reduce){smoke(RKX,170,'url(#crpd)',9,1.1);sparks(RKX,140,F.col,9)}}else if(!open&&crHit===9)crHit=-1;
+setA('tgt','transform',`translate(${(RKX+jolt).toFixed(1)} ${(176+26*(1-grow)).toFixed(1)})`);setA('tgt','opacity',grow.toFixed(2));
+for(const [id,d] of [['crra',-1],['crrb',1]]){setA(id,'transform',`translate(${(d*15*open).toFixed(1)} 0) rotate(${(d*20*open).toFixed(1)} ${d*34} 0)`);setA(id,'opacity',(1-gone).toFixed(2));setA(id+'e','opacity',open?1:0)}
+setA('crck','stroke-dashoffset',(58*(1-done/F.n)).toFixed(1));setA('crck','opacity',done&&!open?.9:0);
+made3(active?clamp((p-.76)/.2,0,1):0,RKX,158,104,t,reduce)}
+
+/* ==== 制符：凌空画符、抄纸、研墨 ==== */
+let crU=null;
+const FUX=412,FUY=92;/* 符悬在哪 */
+const FUP={frm:'M-24 -37H24V37H-24z',lt:'M-9 -29H9M-9 -25H9',ser:'M-21 -10H21V0H-21V10H21V20H-21',tail:'M-15 27q15 8 30 0M0 25v9'};
+const lowTable=(x,w)=>`<g transform="translate(${x} 176)"><path d="M${-w} -21h${2*w}l-3 6h${6-2*w}z" fill="#8a5f38"/><path d="M${-w+3} -15h${2*w-6}v3h${6-2*w}z" fill="#5a3a22"/><path d="M${-w+8} -12h6l-3 12h-6zM${w-8} -12h-6l3 12h6z" fill="#6a452a"/></g>`;
+function fuSvg(){const a=actOf('fu')||[...ACT.fu].reverse().find(x=>!canDo(x,1))||ACT.fu[1],o=a.out?Object.keys(a.out)[0]:'',it=ITEMS[o]||ITEMS.fu_huo,nm=o?it.n:'',col=hex3(it.c),kind=/纸$/.test(nm)?'zhi':/墨$/.test(nm)?'mo':'fu';crU={kind,col,o};
+const H=(arm)=>`<g id="hero" transform="translate(318 176)">${hero('tool')}${arm}</g>`,end=`<g id="crray">${rays('crr',col)}</g><g id="crout" opacity="0">${o?itemIn(o,32):''}</g><g id="fx"></g>`;
+if(kind==='zhi'){/* 竹帘入浆，捞起一层，揭到纸垛上 */const pp=mixC('#f6ecc8',col,.3);crU.pp=pp;
+return `${scenery()}${softDefs(col)}<g transform="translate(386 176)"><ellipse cx="0" cy="-25" rx="38" ry="6" fill="#4a3320"/><ellipse id="crwat" cx="0" cy="-23.5" rx="34" ry="4.6" fill="${mixC('#dfe8d8',col,.18)}"/></g>${H(toolArm(look(),`<g><path d="M-3 0H46" stroke="#7a5a2a" stroke-width="3.4" stroke-linecap="round"/><path d="M12 -2.6H44v5.2H12z" fill="#c9a860"/><path d="M16 -2.6v5.2M21 -2.6v5.2M26 -2.6v5.2M31 -2.6v5.2M36 -2.6v5.2M41 -2.6v5.2" stroke="#8a6a32" stroke-width="1"/><path id="crwet" d="M13 -5H43v3H13z" fill="${pp}" opacity="0"/></g>`,-26))}
+<g>${pool('crdr',4,k=>`<path id="${k}" d="M0 -3q2.4 4 0 5.4q-2.4 -1.4 0 -5.4z" fill="#dfeef6" opacity="0"/>`)}</g><g transform="translate(386 176)"><path d="M-38 -25A38 6 0 0 0 38 -25L33 0H-33z" fill="#7a5232"/><path d="M-36.6 -16q36 7 73.2 0" stroke="#4a4f58" stroke-width="2.2" fill="none"/></g>
+${lowTable(476,34)}<g transform="translate(476 155)">${[0,1,2,3].map(i=>`<path d="M-24 ${-i*2.6}h48v-2.6h-48z" fill="${i%2?pp:mixC(pp,'#8a6a32',.22)}"/>`).join('')}</g><g id="crsht" opacity="0"><path d="M-24 0h48v-3h-48z" fill="${pp}"/><ellipse cy="-1" rx="30" ry="7" fill="${col}" opacity=".18"/></g>${end}`}
+if(kind==='mo'){return `${scenery()}${softDefs(col)}<path d="M326 170h96l-4 7h-88z" fill="#8a5f38"/><path d="M330 177h88l-2 3h-84z" fill="#5a3a22"/><g transform="translate(364 171)"><path d="M-26 0l4 -7h44l4 7z" fill="#3a3f48"/><ellipse cy="-7" rx="22" ry="4.4" fill="#22252c"/><ellipse id="ink" cy="-7" rx="8" ry="2" fill="${mixC('#15151c',col,.3)}"/><path id="crsw" d="M-9 -7q9 -3 18 0" stroke="${mixC(col,'#ffffff',.3)}" stroke-width="1.4" fill="none" opacity="0"/></g><g transform="translate(404 171)"><path d="M-7 0q-4 -9 3 -12v-3h8v3q7 3 3 12z" fill="#8fc4b2"/><path d="M-5 -15h10" stroke="#4f8a78" stroke-width="2.4"/></g>
+${H(toolArm(look(),`<g><path d="M1 -4.4H27v8.8H1z" fill="#1c1c26" stroke="#4a4a5a" stroke-width=".8"/><path d="M6 -4.4v8.8M10 -4.4v8.8" stroke="#f2b632" stroke-width="1.6"/></g>`,40))}
+<g>${pool('crdr',7,k=>`<circle id="${k}" r="2.6" fill="${mixC('#4a4a62',col,.6)}" opacity="0"/>`)}</g>${end}`}
+const ch=FUCH[o]||it.ch||(nm||'符')[0],ink=['fu_huo','fu_lei','fu_wl'].includes(o)?'#d0303a':mixC(col,'#7a1410',hsl(col)[2]>.6?.55:.15);crU.ink=ink;
+return `${scenery()}${softDefs(col)}<defs><mask id="crmk" maskUnits="userSpaceOnUse" x="-30" y="-20" width="60" height="50"><path id="crser" d="${FUP.ser}" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></mask></defs>${lowTable(420,58)}
+<g transform="translate(420 155)"><path d="M-8 0h34v-2.4h-34zM-6 -2.4h34v-2.4h-34zM-8 -4.8h34v-2.4h-34z" fill="#e8c65a" stroke="#b8923a" stroke-width=".5"/><path d="M-46 0l3 -5h22l3 5z" fill="#3a3f48"/><ellipse cx="-32" cy="-5" rx="9" ry="2" fill="${ink}"/><path d="M36 0v-9h10v9z" fill="#b3261e"/><path d="M38 -9q3 -6 6 0z" fill="#d8b04a"/></g>
+<ellipse id="crhal" cx="${FUX}" cy="${FUY}" rx="50" ry="56" fill="url(#crgl)" opacity="0"/>
+<g id="crtal"><path d="M-30 -43H30V43H-30z" fill="#f2d36b" stroke="#b8923a"/><path d="M-30 -43H30v5H-30z" fill="#fff" opacity=".18"/>
+<path id="cr_frm" d="${FUP.frm}" fill="none" stroke="${ink}" stroke-width="1.8"/><path id="cr_lt" d="${FUP.lt}" fill="none" stroke="${ink}" stroke-width="2.2"/><g mask="url(#crmk)"><text x="0" y="18" font-size="36" font-weight="700" fill="${ink}" text-anchor="middle">${ch}</text></g><path id="cr_tail" d="${FUP.tail}" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>
+<g id="crstm" transform="translate(16 28)" opacity="0"><path d="M-7 -7H7V7H-7z" fill="#c0281e"/><path d="M-4 -4v8M0 -4v8M4 -4v8M-4 0h8" stroke="#f6dfa0" stroke-width="1.3" fill="none"/></g>
+<circle id="crtip" r="4.6" fill="${mixC(ink,'#ffffff',.55)}" opacity="0"/><circle id="crtip2" r="2" fill="#fff" opacity="0"/></g>
+${H(toolArm(look(),`<path d="M-7 0H21" stroke="#7a5232" stroke-width="3" stroke-linecap="round"/><path d="M-9 0h4" stroke="#d8b04a" stroke-width="3.6"/><path d="M20 -2.8Q29 -3 35 0 29 3 20 2.8z" fill="${ink}"/><path d="M19 -2.8h3.4v5.6H19z" fill="#f4ead0"/>`,-46))}${end}`}
+function fuFrame(now,t,p0,active,reduce){const F=crU;if(!F)return;const p=active?loopP(ALLACT[S.act.id],p0):0;
+if(p<crP-.2)crHit=-1;crP=p;const once=(k,at,fn)=>{if(active&&p>at&&crHit<k){crHit=k;if(!reduce)fn()}};
+if(F.kind==='zhi'){/* 入浆、捞起滴水、揭纸上垛 */
+const W=!active?-26:p<.2?-26+36*ease(p/.2):p<.36?10+Math.sin((p-.2)/.16*9.4)*3*(reduce?0:1):p<.52?10-40*ease((p-.36)/.16):p<.7?-30:-30+4*ease((p-.7)/.3),ln=active?(p<.36?6*ease(p/.2):6*(1-ease((p-.36)/.16))):0;
+setHold(W);setA('hero','transform',`translate(318 176) rotate(${ln.toFixed(2)})`);once(1,.17,()=>sparks(386,150,'#e6f2f4',6));once(2,.92,()=>burst(476,146,F.col,5));
+setA('crwet','opacity',active&&p>.3&&p<.6?1:0);setA('crwat','transform',active&&p>.12&&p<.5&&!reduce?`translate(0 ${(Math.sin(t*22)*.7).toFixed(2)})`:'');
+for(let i=0;i<4;i++){const f=(t*1.9+i/4)%1;setA('crdr'+i,'transform',`translate(${352+i*6} ${(136+f*16).toFixed(1)})`);setA('crdr'+i,'opacity',active&&p>.42&&p<.66&&!reduce?(1-f).toFixed(2):0)}
+const f=clamp((p-.6)/.24,0,1),q=arc(356,130,476,146,24,ease(f));setA('crsht','transform',`translate(${q[0].toFixed(1)} ${(q[1]).toFixed(1)}) rotate(${(-28*(1-f)).toFixed(1)})`);setA('crsht','opacity',active&&p>.6?1:0);made3(active?clamp((p-.86)/.13,0,1):0,476,144,110,t,reduce);return}
+if(F.kind==='mo'){/* 一圈圈研，墨越研越多；墨珠跃起，凝成一锭 */
+const g=active&&p<.72,w=g&&!reduce?t*9:0;setHold(30+Math.sin(w)*6,Math.cos(w)*1.5);setA('hero','transform',`translate(${(318+(g&&!reduce?Math.cos(w)*1.6:0)).toFixed(1)} 176) rotate(${(g?4+Math.sin(w)*1.5:active?0:3).toFixed(2)})`);
+const m=active?clamp(p/.72,0,1)*(1-.8*ease((p-.74)/.12)):.15;setA('ink','rx',(7+13*m).toFixed(1));setA('ink','ry',(1.8+2*m).toFixed(1));setA('crsw','opacity',g?.6:0);setA('crsw','transform',`translate(${(Math.cos(w)*4).toFixed(1)} ${(Math.sin(w)*1.4).toFixed(1)})`);
+for(let i=0;i<7;i++){const f=clamp((p-.73-i*.012)/.12,0,1),q=arc(364+(i-3)*4,163,446,112,26+i*3,ease(f));setA('crdr'+i,'transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`);setA('crdr'+i,'opacity',f>0&&f<1?1:0)}
+made3(active?clamp((p-.84)/.14,0,1):0,446,114,106,t,reduce);return}
+/* 画符：起纸、画框、敕令、正字、符脚、落印。笔尖的光点沿真笔画走，字跟着笔尖显出来 */
+const SEG=[['cr_frm',.09,.27],['cr_lt',.29,.34],['crser',.37,.7],['cr_tail',.72,.8]];let tip=null;
+for(const [id,a,b] of SEG){const e=document.getElementById(id);if(!e)return;const L=e._len||(e._len=e.getTotalLength()),f=clamp((p-a)/(b-a),0,1);e.setAttribute('stroke-dasharray',L.toFixed(1)+' '+(L+20).toFixed(1));e.setAttribute('stroke-dashoffset',(L*(1-f)).toFixed(1));e.setAttribute('stroke-opacity',f>0?1:0);if(active&&p>=a-.025&&p<=b+.01){const q=e.getPointAtLength(L*f);tip=[q.x,q.y]}}
+const up=active?ease(p/.08):1,fin=active?ease((p-.88)/.12):0,ty=active?FUY+52*(1-up)-8*fin:FUY+(reduce?0:Math.sin(t*1.6)*2);
+setA('crtal','transform',`translate(${FUX} ${ty.toFixed(1)}) scale(${((.55+.45*up)*(1+.08*Math.sin(fin*Math.PI))).toFixed(3)} ${(.12+.88*up).toFixed(3)})`);
+for(const i of ['crtip','crtip2']){setA(i,'opacity',tip?(i==='crtip'?.55:1):0);if(tip)setA(i,'transform',`translate(${tip[0].toFixed(1)} ${tip[1].toFixed(1)})`)}
+const hx=331,hy=148,want=tip?Math.atan2(ty+tip[1]-hy,FUX+tip[0]-hx)*57.3:-40+Math.sin(t*1.5)*2;F.w=F.w==null?want:F.w+(want-F.w)*.35;setHold(F.w);
+setA('hero','transform',`translate(318 176) rotate(${(tip?1.5+Math.sin((F.w+45)*.12)*1.2:0).toFixed(2)})`);
+const st=active?clamp((p-.83)/.04,0,1):0;setA('crstm','opacity',st?1:0);setA('crstm','transform',`translate(16 28) scale(${(2.4-1.4*ease(st)).toFixed(2)})`);once(5,.87,()=>sparks(FUX+16,FUY+28,'#ff8a5a',6));
+setA('crhal','opacity',(active?(tip?.12:0)+.75*fin:.08).toFixed(2));setA('crhal','cy',ty.toFixed(1))}
+
+/* ==== 傀儡术：牵丝拼傀 ==== */
+let crK=null;const KPX=424;
+/* 各部件：[编号, 装好后的位置, 散在地上时的位置和转角] */
+const KPT=[['l',0,-11,506,170,90],['t',0,-36,540,166,24],['a',-21,-36,388,172,80],['b',21,-36,572,172,-70],['h',0,-62,474,166,-24],['c',0,-37,452,168,0]];
+function kuiSvg(){const a=actOf('kui'),u=a&&a.pup,c=hex3(u?(u.corpse?'#5a7a5a':['#b9874a','#b9874a','#7a8290','#a8e4ff','#ffd76a','#f2b632'][u.tier]):'#b9874a'),d=mixC(c,'#1a1410',.4),l=mixC(c,'#ffffff',.3);crK={c};
+const A={l:`<path d="M-12 -11h9V7h-9zM3 -11h9V7H3z" fill="${d}"/><path d="M-14 6h13v5h-13zM1 6h13v5H1z" fill="${c}"/><path d="M-12 -2h9M3 -2h9" stroke="${l}" stroke-width="1.6"/>`,
+t:`<path d="M-15 -14Q0 -19 15 -14L12 14H-12z" fill="${c}"/><path d="M-15 -14Q0 -19 15 -14l-.8 6Q0 -12 -14.2 -8z" fill="${l}"/><circle r="7" cy="-1" fill="${d}"/><path d="M-12 9h24" stroke="${d}" stroke-width="2"/>`,
+a:`<circle cy="-11" r="5" fill="${l}"/><path d="M-3.4 -8h6.8l-1 14h-4.8z" fill="${d}"/><circle cy="9" r="4.4" fill="${c}"/>`,
+h:`<path d="M-11 -7Q-11 -11 -7 -11H7Q11 -11 11 -7V6Q11 10 7 10H-7Q-11 10 -11 6z" fill="${c}"/><path d="M-11 -5H11v-2Q11 -11 7 -11H-7Q-11 -11 -11 -7z" fill="${l}"/><path d="M-3 -11h6l-1 -6h-4z" fill="${d}"/><circle cy="-18" r="2.6" fill="#d0303a"/><path d="M-7.4 -1.5h5.4v4h-5.4zM2 -1.5h5.4v4H2z" fill="#1a1410"/><path d="M-4 6h8" stroke="${d}" stroke-width="1.6"/>`,
+c:`<path d="M0 -5.4L4.8 0 0 5.4 -4.8 0z" fill="#e8404a" stroke="#ffd0c0" stroke-width="1"/>`};A.b=A.a;
+return `${scenery()}${softDefs('#ff8a6a')}<ellipse cx="${KPX}" cy="178" rx="30" ry="5" fill="#000" opacity=".25"/>
+<g id="crpup"><g id="crglw" opacity="0"><ellipse cy="-40" rx="52" ry="58" fill="url(#crgl)"/></g>${KPT.map(k=>`<g id="crk_${k[0]}">${A[k[0]]}</g>`).join('')}<g id="creye" opacity="0"><path d="M-7.4 -63.5h5.4v4h-5.4zM2 -63.5h5.4v4H2z" fill="#9ff4ff"/></g></g>
+<g fill="none" stroke="#bff3e6" stroke-width="1.2">${pool('crth',KPT.length,k=>`<path id="${k}" opacity="0"/>`)}</g>
+<g id="hero" transform="translate(306 176)">${hero('tool')}${jueArm('#7fe0c0')}</g><g id="fx"></g>`}
+function kuiFrame(now,t,p,active,reduce){const F=crK;if(!F)return;const n=KPT.length,W=.74/n,LIT=.79;if(p<crP-.2)crHit=-1;crP=p;
+const hx=330,hy=140,wake=active?clamp((p-LIT)/.05,0,1):0,jf=active?clamp((p-.86)/.12,0,1):0,jump=reduce?0:Math.sin(jf*Math.PI)*15,sq=jf>0&&jf<1?1+.06*Math.sin(jf*Math.PI):1;let ty=0;
+KPT.forEach(([k,ax,ay,gx,gy,gr],i)=>{const f=active?clamp((p-.02-i*W)/(W*.86),0,1):0,e=ease(f),q=arc(gx,gy,KPX+ax,176+ay,36,e),wob=f>0&&f<1&&!reduce?Math.sin(t*13)*3*(1-f):0;const wave=k==='b'&&jf>0?-150*Math.sin(Math.min(1,jf*1.15)*Math.PI):0;
+setA('crk_'+k,'transform',`translate(${(q[0]-KPX).toFixed(1)} ${(q[1]-176).toFixed(1)}) rotate(${(gr*(1-e)+wob).toFixed(1)})${wave?` rotate(${wave.toFixed(1)} 0 -11)`:''}`);
+/* 装上那一下 */if(f>=1&&crHit<i){crHit=i;if(!reduce){sparks(KPX+ax,176+ay,'#ffe9a0',5);if(k==='c')anim(320,`<circle cx="${KPX}" cy="139" r="8" fill="none" stroke="#ff9a8a" stroke-width="3"/>`,(z,g)=>{g.firstChild.setAttribute('r',(8+38*z).toFixed(1));g.setAttribute('opacity',(1-z).toFixed(2))})}}
+/* 牵丝：正在动的那件绷得最亮 */const mov=f>0&&f<1,mx=(hx+q[0])/2,sag=mov?-8:10+Math.sin(t*2+i)*2;setA('crth'+i,'d',`M${hx} ${hy}Q${mx.toFixed(1)} ${((hy+q[1])/2+sag).toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`);setA('crth'+i,'opacity',active?((mov?.95:f>=1?.35:0)*(1-wake)).toFixed(2):0);if(mov)ty=(q[1]-150)*.35});
+setA('crpup','transform',`translate(${KPX} ${(176-jump).toFixed(1)}) scale(${(2-sq).toFixed(3)} ${sq.toFixed(3)})`);setA('creye','opacity',wake.toFixed(2));setA('crglw','opacity',(wake*(.85-.4*jf)).toFixed(2));
+F.w=(F.w||0)+(ty-(F.w||0))*.25;setHold(-24+F.w+(active?0:Math.sin(t*1.5)*2));setA('hero','transform',`translate(306 176) rotate(${(active?clamp(-F.w*.12,-3,3):0).toFixed(2)})`);setA('crjue','opacity',(active&&!wake?.35+.25*Math.sin(t*8):.12).toFixed(2))}
+
+/* ==== 灵田：提葫芦浇灌 ==== */
+let crG=null;
+function farmSvg(){syncPlots();const n=Math.min(8,S.farm.length),X=Array.from({length:n},(_,i)=>n===1?360:n<=4?360+(i-(n-1)/2)*96:150+i*(420/(n-1)));crG={n,X,at:null};
+return `${BG()}<path d="M0 156Q160 148 320 154T640 150V220H0z" fill="#6a4a2c"/><path d="M0 172Q320 164 640 170M0 208Q320 200 640 206" stroke="#523620" stroke-width="3" fill="none"/>${softDefs('#ffe9a0')}${workers()}
+<g id="hero" transform="translate(300 178)"><g id="crhf">${hero('tool')}${toolArm(look(),'<g transform="translate(4 0)"><path d="M-3 0H4" stroke="#6a4a2a" stroke-width="2.4"/><circle cx="8" r="5" fill="#d8a048"/><circle cx="17.5" r="7.4" fill="#d8a048"/><path d="M4 -3.4Q12.6 1.6 11.6 -4.4" stroke="#b3261e" stroke-width="2" fill="none"/><path d="M-1 -2h4.6v4H-1z" transform="translate(25 0)" fill="#8a5a24"/></g>',-34)}</g></g>
+<g>${pool('crdr',7,k=>`<path id="${k}" d="M0 -3.4q2.6 4.4 0 6q-2.6 -1.6 0 -6z" fill="#a8dcff" opacity="0"/>`)}</g>
+${X.map((x,i)=>`<g transform="translate(${x.toFixed(0)} 196)"><ellipse rx="34" ry="8.5" fill="#3a2414"/><ellipse cy="-1.6" rx="28" ry="5.6" fill="#50341e"/><ellipse id="crmst${i}" cy="-1.6" rx="28" ry="5.6" fill="#2a1a10" opacity="0"/><circle id="crrip${i}" cy="-26" r="30" fill="url(#crgl)" opacity="0"/><g id="crop${i}"></g></g>`).join('')}<g id="fx"></g>`}
+const sprout=(f,c)=>{const h=8+34*f,k=.5+.6*f;return `<path d="M0 0Q${2*f} ${-h/2} 0 ${-h}" stroke="#3f8a63" stroke-width="${2+f*1.4}" fill="none"/>${[[.35,1,k],[.6,-1,k*.9],[.85,1,k*.7]].filter((_,i)=>f>i*.28).map(([y,d,s])=>`<path d="M0 0C${5*d} -9 ${14*d} -10 ${19*d} -7 ${15*d} 1 ${6*d} 3 0 0z" fill="${d>0?'#5fae6a':'#78c47e'}" transform="translate(0 ${-h*y}) scale(${s})"/>`).join('')}${f>.7?`<circle cy="${-h-2}" r="${(1.5+(f-.7)*12).toFixed(1)}" fill="${c}"/>`:`<path d="M0 ${-h}q-3 -5 0 -8q3 3 0 8z" fill="#9fdc9a"/>`}`};
+function farmFrame(now,t,p,active,reduce){const F=crG;if(!F)return;const grow=[];
+S.farm.slice(0,F.n).forEach((pl,i)=>{const g=document.getElementById('crop'+i);if(!g)return;const c=pl.seed&&CROPS[pl.seed],f=c?clamp(pl.t/c.t,0,1):0,key=c?pl.seed+(f>=1?'x':Math.floor(f*20)):'';/* 长了一截才重画 */if(g._k!==key){g._k=key;const col=c&&ITEMS[c.out].c;g.innerHTML=!c?'':f>=1?`<g transform="scale(1.06)">${herbSvg(c.out,col)}</g>`:sprout(Math.floor(f*20)/20,col)}
+if(c&&f<1)grow.push(i);if(c)g.setAttribute('transform',reduce?'':`rotate(${(Math.sin(t*1.7+i*1.3)*(f>=1?2.4:3.4)).toFixed(2)})`);setA('crrip'+i,'opacity',c&&f>=1?(.35+.2*Math.sin(t*2.4+i)).toFixed(2):0)});
+/* 挨个浇：走到一块地前，停下倒水，再去下一块；没有要浇的就站着看 */
+const spot=i=>F.X[i]-40;let x=F.at??spot(0),dir=1,walk=0,pour=0,tgt=-1;
+if(grow.length&&!reduce){const T=4.4,k=Math.floor(t/T)%grow.length,f=t%T/T,to=spot(grow[k]);if(F.k!==grow[k]){F.k=grow[k];F.from=F.at??to}const d=to-F.from,w=clamp(Math.abs(d)/110/T,.0,.5);if(f<w){walk=1;x=F.from+d*ease(f/w);dir=d<0?-1:1}else{x=to;pour=clamp((f-w)*9,0,1)*clamp((1-f)*9,0,1);tgt=grow[k]}}else if(!grow.length)x=F.at??spot(Math.floor((F.n-1)/2));F.at=x;
+setA('hero','transform',`translate(${x.toFixed(1)} ${(180-(walk?Math.abs(Math.sin(t*9))*3:0)).toFixed(1)}) rotate(${(walk?Math.sin(t*9)*1.8*dir:pour*3).toFixed(2)})`);setA('crhf','transform',`scale(${dir} 1)`);setHold(-34+pour*52+(reduce?0:Math.sin(t*2)*1.5));
+for(let i=0;i<7;i++){const f=(t*1.6+i/7)%1;setA('crdr'+i,'transform',`translate(${(x+42+f*3+(i%3-1)*2.4*f).toFixed(1)} ${(163+f*f*31).toFixed(1)})`);setA('crdr'+i,'opacity',pour>.8?(f>.9?0:.95):0)}
+for(let i=0;i<F.n;i++)setA('crmst'+i,'opacity',i===tgt?(.8*pour).toFixed(2):0)}
