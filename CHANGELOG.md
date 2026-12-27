@@ -2,6 +2,13 @@
 
 游戏内「玉简」页也能看到同样的内容。
 
+## v0.184.3 （2026-12-27）六件斩妖器具改名
+
+- 规格 40：`fuzhongyi` 玄铁剔骨刀、`shouguzhuang` 兽骨哨、`xingchenzhongjia` 星辰捕网、`zhanjia` 庚金猎叉、`baojia` 神石缚妖索、`hmbaojia` 鸿蒙困妖笼。编号、数值、方子、次数、售价不动，存档不迁移
+- 六个新图标（`js/art.js`：boneknife、whistle、net、huntfork、bindrope、cage），删掉 `heavyrobe`；玄铁、鸿蒙两件的底色提亮
+- 器具图标角上加用途小标（`js/aid.js` 的 `aidMark`）：炼体、神识、斩妖；炼器页、储物袋「器具」分类悬停写明三种用途
+- 回归 `tests/aid.test.js`
+
 ## v0.184.2 （2026-12-27）修行丹不用妖兽掉落
 
 - 炼体、炼法、神识五个境界的丹、香、关隘用品共 35 种，配方里除妖丹外的妖兽掉落直接去掉，不补别的材料；`tests/reach.test.js` 第 11 项守着

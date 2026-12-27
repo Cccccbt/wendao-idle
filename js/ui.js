@@ -20,7 +20,7 @@ const upMats=['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanm
 let FMLV=null;
 function forgeMat(a){if(!FMLV){FMLV={};ACT.forge.forEach(x=>{const o=x.out&&Object.keys(x.out)[0];if(o&&/锭$/.test(ITEMS[o].n))FMLV[o]=x.lv})}
  const o=a.out&&Object.keys(a.out)[0];if(FMLV[o])return o;return Object.entries(a.in||{}).filter(([i])=>FMLV[i]).sort((x,y)=>y[1]-x[1]||FMLV[y[0]]-FMLV[x[0]]).map(x=>x[0])[0]||null}
-/* 同一材质里的先后：锭、兵器、护具、饰物、炼体器具、工具、磨石与其他、至宝，再按等级 */
+/* 同一材质里的先后：锭、兵器、护具、饰物、器具、工具、磨石与其他、至宝，再按等级 */
 function forgeOrd(a){const o=a.out&&Object.keys(a.out)[0];if(FMLV&&FMLV[o])return 0;if(a.gear){const sl=GEAR[a.gear].slot;return sl==='weapon'?1:['neck','ring','off'].includes(sl)?3:2}if(a.zbao)return 7;if(a.tool)return 5;return consOf(o).some(x=>x.sk==='ti')||(ITEMS[o]||{}).aid?4:6}
 const forgeSort=l=>l.map(a=>[a,FMLV[forgeMat(a)]||0]).sort((x,y)=>x[1]-y[1]||forgeOrd(x[0])-forgeOrd(y[0])||x[0].lv-y[0].lv).map(x=>x[0]);
 function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao&&k!=='forge')return '至宝';if(a.stg)return '关隘';if(k==='kui')return kuiCat(a);if(k==='yushou')return ysCat(a);
@@ -624,7 +624,7 @@ for(const i in ITEMS){const it=ITEMS[i],p=P[i];let c;if(i.startsWith('mj_'))c='�
 else if(p==='fu')c=(it.fk||it.use||!consOf(i).some(a=>a.sk==='fu'))?'符箓':'炼材';else if(p==='zhen')c=it.zl||!consOf(i).some(a=>a.sk==='zhen')?'阵盘':'炼材';else if(D.has(i))c='妖材';else c='珍宝';ICAT[i]=c}}return ICAT[id]||'珍宝'}
 function vBank(){const ks=Object.keys(ITEMS).filter(k=>S.bank[k]);if(sel&&!S.bank[sel])sel=null;const it=sel&&ITEMS[sel];
 return `<div class="sh"><span class="big">${icon('bag','#2f8f7a')}</span><div><h2>储物袋</h2><p>${ks.length} 种物品 · 共值 ${fmt(ks.reduce((s,k)=>s+ITEMS[k].v*S.bank[k],0))} 灵石</p></div></div>
-<div class="bankw"><div class="bmain">${(()=>{const slot=k=>`<button class="slot ${sel===k?'on':''}" data-sel="${k}" data-tipk="item:${k}:bank">${icon(ITEMS[k].ic,ITEMS[k].c)}<em>${S.bank[k]>=1e4?Math.floor(S.bank[k]/1e3)+'k':S.bank[k]}</em></button>`;
+<div class="bankw"><div class="bmain">${(()=>{const slot=k=>`<button class="slot ${sel===k?'on':''}" data-sel="${k}" data-tipk="item:${k}:bank">${icon(ITEMS[k].ic,ITEMS[k].c)}${aidMark(k)}<em>${S.bank[k]>=1e4?Math.floor(S.bank[k]/1e3)+'k':S.bank[k]}</em></button>`;
 if(!ks.length)return '<p class="empty">储物袋空空如也。</p>';return bagHtml(ks,slot)})()}</div><aside class="bside ${it?'open':''}">${it?`<div class="det"><button class="mx bx" data-sel="-" aria-label="关闭">${crossI}</button>${icon(it.ic,it.c)}<div><b>${it.n}</b><p>持有 ${fmt(S.bank[sel])} · 单价 ${it.v} 灵石${it.heal?` · 回复 ${it.heal}`:''}${it.pw?` · ${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`:''}</p>${it.d?`<p>${it.d}</p>`:''}${it.zb?`<p>${fxText(it.zb)}</p>`:''}${it.zbao?`<p class="tool">${fxText(it.zbao.b)}</p>`:''}<button class="btn sm" data-mai="i:${sel}">${maiGlyph()} 完整脉络</button></div>
 ${it.use?`<button class="btn gold" data-use="${sel}">使用</button>`:''}${sel.startsWith('mj_')?(()=>{const c=canwu(sel.slice(3));return c?`<button class="btn gold" data-canwu="${sel.slice(3)}" ${c==='ok'?'':'disabled'}>${c==='ok'?'参悟':c}</button>`:''})():''}${it.zl?`<button class="btn gold" data-zhen="${sel}">布阵</button>`:''}${noTrade(sel)?'':`<button class="btn" data-sell="${sel}:1">卖 1</button><button class="btn" data-sell="${sel}:all">全卖（${fmt(it.v*S.bank[sel])}）</button>`}</div>`:'<div class="det dnone"><p>点一件物品，在这里看效果、完整脉络和出售。</p></div>'}</aside></div>`}
 /* 法宝卡的操作格：每件都是同样的几格、同样的次序，做不了的格子留着写「已满」，上下各卡因此对得齐；说明与原价在悬停 */

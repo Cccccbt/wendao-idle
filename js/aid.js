@@ -50,6 +50,12 @@ const aidFxH=id=>{const g=ITEMS[id].aid;return g.xm||g.k==='xp'?`${bfi('x')}经�
 /* 物品和制作卡片悬停里的一行：图标、效果、次数 */
 const aidTag=id=>`${aidFxH(id)}　${CNTI}管 ${aidCnt(id)}`;
 const aidItems=k=>Object.keys(ITEMS).filter(i=>ITEMS[i].aid&&ITEMS[i].aid.k===k);
+/* 器具图标角上的用途小标：炼体、神识、斩妖；tip 为真时可以单独悬停 */
+const AIDWH={ti:()=>[icon(SK.ti.ic,SK.ti.c),'炼体用'],shen:()=>[icon(SK.shen.ic,SK.shen.c),'练神识用'],hp:()=>[icon('cross','#ff9a7a'),'斩妖用'],wu:()=>[icon('cross','#ff9a7a'),'斩妖用']};
+/* 过炼体关隘用的针、锤、钉也算炼体用 */
+const tiGate=id=>ACT.forge.some(a=>a.out&&a.out[id])&&consOf(id).find(a=>a.sk==='ti'&&a.stg),aidWh=id=>{const g=(ITEMS[id]||{}).aid;return g?g.k:tiGate(id)?'ti':''};
+const aidMark=(id,tip)=>{const w=AIDWH[aidWh(id)];if(!w)return '';const [h,n]=w();return `<i class="aidm${tip?' stv':''}" role="img" aria-label="${n}"${tip?` data-tipk="aidm:${id}"`:''}>${h}</i>`};
+TIPS.aidm=id=>{const g=ITEMS[id].aid,[h,n]=AIDWH[aidWh(id)]();return tpH(`${h} ${n}`,g?AIDK[g.k].n:'关隘器具')+tpP(g?`放进加成格，${aidWhen(id)}自动用上：${aidFxT(id)}`:`过炼体关隘「${STG.ti[tiGate(id).stg.i].n}」时用`)};
 /* 这一格本境界有没有东西可放 */
 const aidSee=k=>aidItems(k).some(i=>rOk('i:'+i));
 /* 剩余次数的小图标：一叠算筹 */
@@ -70,7 +76,7 @@ TIPS.aid=k=>{const c=aidRun(k),id=S.aid[k],show=c?c.id:id,I=show&&ITEMS[show];
 /* 一排加成格：图标、效果、剩余时间条；点开挑选 */
 function aidRow(ks,sk){const l=ks.filter(aidSee),bf=bufKs(sk);if(!l.length&&!bf.length)return '';
  return `<div class="aidr">${l.map(k=>{const c=aidRun(k),id=c?c.id:S.aid[k],I=id&&ITEMS[id],n=I?S.bank[S.aid[k]]||0:0,on=!!aidOn(k),out=I&&!c&&!has(id);
-  return `<button class="aidb${I?on?' on':out?' out':'':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}"><span class="aidi">${I?icon(I.ic,I.c):icon(k==='shen'?'hundeng':k==='ti'||k==='hp'||k==='wu'?'post':'fu','#6f7f78')}</span><span class="aidt"><small>${I?I.n:AIDK[k].n}${I&&S.aid[k]?` ×${fmt(n)}`:''}</small><b>${I?aidFxH(id):'＋ 放一样'}${c?`<span class="aidn">${cntH('aid:'+k)}</span>`:''}</b><i class="aidp"><u id="aidp-${k}" style="width:${c?Math.min(100,c.left/ITEMS[c.id].aid.uses*100).toFixed(1):0}%"></u></i></span></button>`}).join('')}${bf.map(bufChip).join('')}</div>`}
+  return `<button class="aidb${I?on?' on':out?' out':'':' emp'}" data-slot="aid:${k}|0" data-tipk="aid:${k}" aria-label="${AIDK[k].n}：${I?I.n:'没放'}"><span class="aidi">${I?icon(I.ic,I.c):icon(k==='shen'?'hundeng':{ti:'post',hp:'boneknife',wu:'whistle'}[k]||'fu','#6f7f78')}</span><span class="aidt"><small>${I?I.n:AIDK[k].n}${I&&S.aid[k]?` ×${fmt(n)}`:''}</small><b>${I?aidFxH(id):'＋ 放一样'}${c?`<span class="aidn">${cntH('aid:'+k)}</span>`:''}</b><i class="aidp"><u id="aidp-${k}" style="width:${c?Math.min(100,c.left/ITEMS[c.id].aid.uses*100).toFixed(1):0}%"></u></i></span></button>`}).join('')}${bf.map(bufChip).join('')}</div>`}
 /* 选用弹窗里的一张卡 */
 const aidCardO=id=>{const I=ITEMS[id];return {n:I.n,ic:icon(I.ic,I.c),c:'#ffffff12',st:[aidFxH(id),`${CNTI}管 ${aidCnt(id)}`],right:`×${fmt(S.bank[id]||0)}`,d:ITEMS[id].aid.xm&&S.bt>ITEMS[id].aid.t?`只对 ${LVCAP[ITEMS[id].aid.t]} 级及以下的练法有用`:''}};
 const aidOpts=k=>aidItems(k).filter(i=>has(i)||S.aid[k]===i).sort((a,b)=>ITEMS[b].aid.t-ITEMS[a].aid.t).map(i=>[i,aidCardO(i)]);
