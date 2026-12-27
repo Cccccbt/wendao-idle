@@ -1292,7 +1292,7 @@ const PILLFOLD={zhuanggudan:2.4,shougudan:2.563,qiangjindan:2.065,jiaolindan:1.6
 const ALLACT={};
 /* 法宝基础售价：炼制材料价值 ×1.2 */
 const GEARV={};for(const a of ACT.forge)if(a.gear){let v=0;for(const x in a.in||{})v+=ITEMS[x].v*a.in[x];GEARV[a.gear]=Math.round(v*1.2)}
-/* 妖宝：只能斩妖掉落，不能炼制、不能购买。from 掉落的怪物，p 掉率（受掉落加成影响），yb 装备时的独门效果 */
+/* 妖宝：只能斩妖掉落，不能炼制、不能购买（九路专属妖宝除外，见 ZSN：用碎片合）。from 掉落的怪物，p 掉率（受掉落加成影响），yb 装备时的独门效果 */
 const YB={
 yb_gubang:{n:'山魈骨棒',slot:'weapon',atk:7,el:'土',tier:1,from:'shanxiao',p:.015,yb:{kw_stun:.08,hpp:.05}},
 yb_huzhu:{n:'狐火珠',slot:'off',sp:.08,mp:15,tier:1,from:'fox',p:.037,yb:{'el_火':.1,kw_burn:.08}},
@@ -1315,6 +1315,19 @@ yb_xingzhao:{n:'星兽爪',slot:'hand',atk:32,crit:.08,tier:5,from:'xingshou',p:
 yb_wuyu:{n:'金乌羽衣',slot:'back',def:22,hp:320,tier:5,from:'jinwu',p:.031,yb:{'el_火':.25,kw_burn:.15}},
 yb_mozun:{n:'天魔尊冠',slot:'head',def:32,hp:360,tier:5,from:'tianmozun',p:.08,yb:{xp_all:.05,dmg:.1,bossDmg:.15}}};
 /* 妖王（规格 09A）首破掉的器谱炼出的独有妖宝：每只一件，规格参照同阶最好的现有妖宝（首领妖宝） */
+/* 九路专属妖宝（规格 38）：每境界九路各一件，法修五件在法器位（本系伤害）、武修四件在护手位（本门伤害）；同境界里基础数值一样，只差管哪一路。
+   狐火珠、火灵心占炼气火、金丹火两格，其余 43 件由 ZSN 列名生成，编号 zs_<路><阶>；ZSG[境界][路] 查这一格是哪件。
+   来路是妖宝碎片（zsp1～zsp5）：普通妖兽按气血比例掉，首领 3 片、妖王 10 片，炼器 ZSNEED 片加三块本阶锭合一件；金丹、化神那一段头一种锭用处已经够多，改用六块同价的矿（火灵石、太阴玄砂） */
+const ZSPC=[.15,.18,.22,.26,.3],ZSNEED=20,ZSF=[8,12,3,3,3],ZSK={火:'huo',水:'shui',木:'mu',土:'tu',金:'jin',拳:'quan',掌:'zhang',腿:'tui',剑:'jian'};
+const ZSN={火:[0,'鸦火珠',0,'幽泉火珠','金乌炎珠'],水:['石龟寒珠','蛟涎珠','赤蚁露珠','冰魄水珠','虚空水珠'],木:['竹影青珠','碧鳞珠','蝎尾青珠','冰蝶青珠','噬星青珠'],土:['山魈石心','幽壤珠','熔岩核','阴魂土珠','星核土珠'],金:['狼瞳金珠','骨金珠','鹰瞳金珠','雪獒金珠','天魔金珠'],
+拳:['铁背拳扣','灰鬃拳扣','炎魔拳扣','冰甲拳扣','影魔拳扣'],掌:['龟纹掌托','寒蟾掌托','石蜥掌托','玄龟掌托','魔将掌托'],腿:['豹筋缠带','雷豹缠带','赤雀缠带','寒蛟缠带','魇蹄缠带'],剑:['青翎剑穗','骨刃剑穗','雷翎剑穗','冰棱剑穗','星陨剑穗']};
+/* 基础数值：法器照狐火珠、火灵心，中间几阶按同阶白板的比例补齐；护手的武技强度和法器的法术强度一样多 */
+const ZSOFF=[{sp:.08,mp:15},{sp:.13,mp:28},{sp:.2,mp:50},{sp:.3,mp:88},{sp:.5,mp:150}],ZSHAND=[{atk:3,crit:.02,wsp:.08},{atk:7,crit:.03,wsp:.13},{atk:12,crit:.04,wsp:.2},{atk:20,crit:.06,wsp:.3},{atk:32,crit:.08,wsp:.5}];
+const ZSG=[0,1,2,3,4].map(t=>Object.fromEntries(Object.keys(ZSN).map(p=>[p,ZSN[p][t]?'zs_'+ZSK[p]+(t+1):t?'yb_huoxin':'yb_huzhu']))),ZSB={};
+ZSG.forEach((g,t)=>{for(const p in g){const fa='火水木土金'.includes(p),id=g[p];ZSB[id]=[p,t];if(ZSN[p][t])YB[id]={n:ZSN[p][t],slot:fa?'off':'hand',...(fa?ZSOFF:ZSHAND)[t],tier:t+1,yb:{}};else{delete YB[id].from;delete YB[id].p;Object.assign(YB[id],ZSOFF[t])}}});
+['一','二','三','四','五'].forEach((n,t)=>{ITEMS['zsp'+(t+1)]={n:n+'阶妖宝碎片',ic:'zsp'+(t+1),c:['#c89a68','#5aa884','#d8502a','#7ab8f0','#9a5ae0'][t],v:[4,12,40,100,250][t],d:`本阶妖兽身上掉的碎片，每只普通妖兽头一回斩掉多给 ${ZSF[t]} 片。攒够 ${ZSNEED} 片，炼器里可以合一件九路专属的妖宝`}});
+/* 炼器配方：时间、经验照同等级的法器 */
+[[5,3.5,27,'yinding'],[25,5.5,159,'handing'],[45,6.5,356,'huolingshi',6],[65,7.5,1780,'yxding'],[85,8,7831,'taiyinsha',6]].forEach(([lv,t,xp,d,n=3],i)=>{for(const p in ZSG[i])ACT.forge.push({id:'fzs_'+ZSK[p]+(i+1),sk:'forge',lv,t,xp,in:{['zsp'+(i+1)]:ZSNEED,[d]:n},gear:ZSG[i][p],zs:1})});
 const YWYB=[
 ['yb_yw1',{n:'啸月狼牙坠',slot:'neck',mp:30,sp:.05,tier:1,yb:{hpp:.05,steal:.02}},{lv:15,t:5,xp:208,in:{jinding:3,weimao:2,langchi:5}}],
 ['yb_yw2',{n:'覆海蛟鳞冠',slot:'head',def:8,hp:70,tier:2,yb:{'el_水':.1,red:.04}},{lv:40,t:6,xp:563,in:{bingding:3,gusui:2,nilin:5}}],
@@ -1322,8 +1335,9 @@ const YWYB=[
 ['yb_yw4',{n:'万魂骨戒',slot:'ring',atk:18,mp:120,tier:4,yb:{beast:.15,war:.15}},{lv:55,t:7,xp:1800,in:{xingding:3,wuxue:2,guike:5,lingjing:5}}],
 ['yb_yw5',{n:'金乌日轮',slot:'off',sp:.25,mp:160,tier:5,yb:{'el_火':.15,melee:.1}},{lv:70,t:8,xp:4000,in:{gengding:3,mogu:2,wuyu:5,leijing:2}}]];
 YWYB.forEach(([id,g,a],i)=>{YB[id]={...g,yw:i};const pu='pu_yw'+(i+1);ITEMS[pu]={n:g.n+'器谱',ic:'slip',c:'#ff9a3a',v:5000,pu:1,nt:1,d:`妖王器谱，留在储物袋里即可：炼器里可炼妖宝「${g.n}」。来源：妖王首破`};ACT.forge.push({id:'fyw'+(i+1),sk:'forge',...a,pu,gear:id})});
-{const avg=t=>{const v=Object.keys(GEARV).filter(k=>GEAR[k]&&GEAR[k].tier===t).map(k=>GEARV[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:200*4**t};
-for(const id in YB){const y=YB[id];GEAR[id]={...y,c:'#ff9a3a'};GEARV[id]=Math.round(avg(y.tier)*3)}}
+{const avg=t=>{const v=Object.keys(GEARV).filter(k=>GEAR[k]&&GEAR[k].tier===t&&!k.startsWith('zs_')).map(k=>GEARV[k]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:200*4**t};
+for(const id in YB){const y=YB[id];GEAR[id]={...y,c:'#ff9a3a'};GEARV[id]=Math.round(avg(y.tier)*3)}
+ZSG.forEach(g=>{for(const p in g)GEARV[g[p]]=GEARV[g.水]})/* 专属妖宝同境界九件一个价 */}
 /* 每门技艺的条目按解锁等级排列（同级保持原顺序） */
 for(const k in ACT)ACT[k].sort((a,b)=>a.lv-b.lv);
 for(const k in ACT)ACT[k].forEach(a=>ALLACT[a.id]=a);
@@ -1421,10 +1435,10 @@ const LVCAP=[20,40,60,80,99];
 /* v0.171 元素链、专精、破绽（规格 32B）。ring 每环、sheng 相生的一环；keCr 相克必暴击时，没碰上寻常暴击的那一下按这么多加伤；fin 收尾一击 = 最重一招 × 它；
    deepN/deepC 专精每次多叠几层、上限高几层；poz 身上带 0～4 种武道伤时武技加多少；
    f[系数-2][境界]、ke2 两系相克、w[门数-2][境界]：多系多门同修的底子，按强度表标定；pozT 每门打中后算几秒；duF[系数-2]、duW[门数-2]：法术武技都排时，多系多门再乘多少（一系一门是 1）；shMax 厚土诀护盾上限 */
-const LIAN={ring:.04,sheng:.08,keCr:.25,fin:1.2,deepN:1,deepC:2,poz:[0,0,.18,.35,.55],pozT:12,shMax:.3,
+const LIAN={ring:.04,sheng:.08,keCr:.25,fin:1.2,deepN:1,deepC:2,poz:[0,0,.33,.64,1],pozT:12,shMax:.3,
 duF:[[1.01,.97,1.06,1.01,1.07],[1,1,1.1,1.01,1.18],[1,1,1.08,1.02,1.17],[1,1,1.07,1.02,1.19]],duW:[[1,1,1.07,1.01,.98],[1,1.01,1.1,1.01,.98],[1,1.01,1.12,1.01,.97]],
-f:[[.94,.885,.971,.859,.886],[1,.79,.885,.885,1],[1,.65,.908,.814,.957],[1,1,.618,.718,.86]],ke2:[.647,.685,.812,.708,.758],
-w:[[.913,.887,1.095,1.13,1.13],[.921,.897,.903,1.124,1.13],[.914,1.056,.773,1.021,1.13]]};
+f:[[.967,.915,.971,.878,.886],[1,.873,.92,.92,1],[1,.65,.96,.913,1],[1,1,.675,.791,.959]],ke2:[.665,.709,.812,.724,.758],
+w:[[.83,.744,.985,1.05,1.13],[.8,.788,.815,1.05,1.13],[.708,.788,.675,1.03,1.13]]};
 /* 规格 09B 宗门传承：六宗各一招（胜长老得，本宗真传宝库换）。cc 所属宗；数值参照同阶同类中位数 */
 SPL.push(
 {cc:'dd',det:1,id:'danhuo2',n:'丹火焚天',k:'fa',el:'火',dmg:187,cost:30,cd:8,kw:{burn:2},src:'book',need:40,from:'丹鼎谷传功长老',d:'引爆目标身上全部灼烧，每层伤害 +40%'},
@@ -1524,7 +1538,7 @@ const MON=[
 {id:'shigui',n:'石甲龟',sp:'turtle',col:['#7a7458','#a8a080','#ffd23a'],el:'水',hp:1400,atk:128,bh:190,ba:14,def:18,acc:136,eva:6,spd:3,cls:1,xp:82,gold:[20,88],uq:['shiguike',.5,1],drops:[['yd1',0.95,1]],kw:{reflect:.1}},
 {id:'leopard',n:'赤瞳豹',sp:'leopard',col:['#c8783a','#f0c890','#ff3a3a'],el:'火',hp:1270,atk:125,ba:129,bh:1310,def:14,acc:139,eva:12,spd:2.2,cls:1,xp:65,gold:[12,59],uq:['baojin',.5,1],drops:[['yd1',0.92,1]],kw:{combo:.15},nt:1},
 {id:'yaoqin',n:'青翼妖禽',sp:'bird',col:['#3a9a7a','#1f6a5a','#ffe07a'],el:'木',hp:1470,atk:146,bh:200,ba:19,def:16,acc:160,eva:15,spd:2.2,cls:1,xp:91,gold:[17,84],uq:['lingyu',.5,1],drops:[['yd1',0.95,1]],kw:{poison:1},fly:1},
-{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:2780,bh:2730,atk:155,def:18,acc:165,eva:14,spd:2.2,cls:3,xp:519,gold:[156,259],drops:[['mu_jp',.05,1],['yd1',1,3]],kw:{burn:2}},
+{id:'huwang',n:'九尾狐王',sp:'fox',col:['#f4f4f4','#ffd23a','#e2483a'],boss:1,el:'火',hp:3450,bh:2730,atk:155,def:18,acc:165,eva:14,spd:2.2,cls:3,xp:519,gold:[156,259],drops:[['mu_jp',.05,1],['yd1',1,3]],kw:{burn:2}},
 {id:'snake',n:'碧鳞蟒',sp:'snake',col:['#3f8a4a','#bfe8a0','#ffd23a'],el:'木',hp:950,atk:25,bh:420,ba:26,def:24,spd:2.4,cls:1,xp:54,gold:[18,41],uq:['mangpi',.18,1],drops:[['yd2',.29,1]],kw:{poison:1}},
 {id:'shanzhu',n:'灰鬃山猪',sp:'boar',col:['#6a6a6e','#c8b8a8','#f2ead8'],el:'土',hp:960,atk:112,def:28,spd:2.6,cls:1,xp:98,gold:[36,81],uq:['yaorou',.18,1],drops:[['yd2',.51,1]],kw:{stun:.1},nt:1},
 {id:'skel',n:'白骨魔',sp:'skull',col:['#ece6d8','#ccc','#7ff0d0'],el:'金',hp:7190,atk:352,bh:320,ba:22,def:28,spd:2.2,cls:1,xp:393,gold:[165,370],uq:['yingu',.5,1],drops:[['yd2',0.74,1]],kw:{reflect:.1}},
@@ -1533,7 +1547,7 @@ const MON=[
 {id:'chan',n:'寒潭蟾',sp:'toad',col:['#3a7a9a','#bfe8f0','#ffd23a'],el:'水',hp:9970,atk:715,bh:560,ba:27,def:44,spd:2.6,cls:1,xp:904,gold:[382,839],uq:['chanzhu',.5,1],drops:[['yd2',0.95,1]],kw:{freeze:.15}},
 {id:'leibao',n:'雷纹豹',sp:'leopard',col:['#5a5a8a','#c0c0e8','#ffe07a'],el:'金',hp:14300,atk:606,def:40,spd:2.1,cls:1,xp:865,gold:[366,809],uq:['leiwengu',.5,1],drops:[['yd2',0.82,1]],kw:{thunder:1},nt:1},
 {id:'hunya',n:'噬魂鸦',sp:'raven',col:['#2a2438','#4a3a6a','#c890ff'],el:'火',hp:17900,atk:751,bh:520,ba:29,def:42,spd:2.2,cls:1,xp:1520,gold:[644,1410],uq:['hunyu',.5,1],drops:[['yd2',0.95,1]],kw:{burn:1},fly:1},
-{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:19000,bh:18600,atk:830,def:52,spd:2,cls:3,xp:3250,gold:[1390,2320],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['lingjing',1,1]],kw:{reflect:.15}},
+{id:'gujiang',n:'白骨魔将',sp:'skull',col:['#d8c8a8','#aaa','#ff4a4a'],boss:1,el:'金',hp:23400,bh:18600,atk:830,def:52,spd:2,cls:3,xp:3250,gold:[1390,2320],drops:[['jin_jp',.15,1],['xilingguo',.03,1],['yd2',1,3],['lingjing',1,1]],kw:{reflect:.15}},
 {id:'huoling',n:'火灵',sp:'wisp',col:['#ff7a3a','#ffd23a','#fff'],el:'火',hp:9300,atk:46,bh:1100,ba:55,def:60,spd:2.2,cls:1,xp:236,gold:[84,173],uq:['huojing',.26,1],drops:[['yd3',.43,1]],kw:{burn:1}},
 {id:'chijiayi',n:'赤甲蚁',sp:'ant',col:['#c0402a','#7a1f1a','#ffd23a'],el:'水',hp:9400,atk:220,def:64,spd:2.4,cls:1,xp:475,gold:[176,358],uq:['yimi',.26,1],drops:[['yd3',.75,1]],kw:{poison:1},nt:1},
 {id:'shixie',n:'石蜥',sp:'lizard',col:['#8a7a5a','#5c5040','#ffd23a'],el:'土',hp:44600,atk:680,bh:1500,ba:60,def:80,spd:2.5,cls:1,xp:1350,gold:[507,1010],uq:['xigu',.5,1],drops:[['yd3',0.82,1]],kw:{reflect:.15}},
@@ -1542,7 +1556,7 @@ const MON=[
 {id:'rongyankui',n:'熔岩傀',sp:'golem',col:['#4a3a36','#6a544a','#ff7a2a'],el:'土',hp:61000,atk:1040,def:90,spd:2.8,cls:1,xp:3420,gold:[1290,2580],uq:['rongyanhe',.5,1],drops:[['yd3',0.95,1]],kw:{reflect:.12},nt:1},
 {id:'yanmo',n:'炎魔',sp:'demon',col:['#7a1f1a','#c0402a','#ffd23a'],el:'火',hp:86400,atk:1060,def:76,spd:2.1,cls:1,xp:2970,gold:[1110,2240],uq:['yanmojiao',.5,1],drops:[['yd3',0.89,1]],kw:{burn:1},nt:1},
 {id:'chiyanque',n:'赤焰雀',sp:'sparrow',col:['#e2482a','#ffb03a','#2a1410'],el:'火',hp:108000,atk:1190,bh:1200,ba:68,def:74,spd:1.9,cls:1,xp:3740,gold:[1400,2810],uq:['queling',.5,1],drops:[['yd3',0.95,1]],kw:{burn:1},fly:1},
-{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:171000,bh:167000,atk:1290,def:110,spd:2.2,cls:3,xp:12600,gold:[6020,10000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
+{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:215000,bh:167000,atk:1290,def:110,spd:2.2,cls:3,xp:12600,gold:[6020,10000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
 {id:'bingpo',n:'冰魄',sp:'wisp',col:['#bfe8ff','#ffffff','#3a6af0'],el:'水',hp:34000,atk:80,bh:3500,ba:120,def:140,spd:2.2,cls:1,xp:596,gold:[124,247],uq:['bingjing',.22,1],drops:[['yd4',.36,1]],kw:{freeze:.25}},
 {id:'xueao',n:'雪獒',sp:'mastiff',col:['#eef4fa','#b8c8dc','#5ac8ff'],el:'金',hp:34500,atk:305,bh:4200,ba:132,def:150,spd:2.2,cls:1,xp:1280,gold:[279,558],uq:['xueaosui',.28,1],drops:[['yd4',.79,1]],kw:{combo:.2}},
 {id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:132000,atk:1320,bh:5000,ba:140,def:180,spd:2.8,cls:1,xp:3750,gold:[816,1640],uq:['guike',.5,1],drops:[['yd4',0.95,1]],kw:{reflect:.2}},
@@ -1551,7 +1565,7 @@ const MON=[
 {id:'bingjingdie',n:'冰晶蝶',sp:'moth',col:['#8fd4ff','#e0f6ff','#5a5af0'],el:'木',hp:312000,atk:2140,bh:3200,ba:126,def:140,spd:2,cls:1,xp:8450,gold:[1850,3710],uq:['diefen',.5,1],drops:[['yd4',0.95,1]],kw:{poison:1},fly:1},
 {id:'bingjia',n:'冰甲巨人',sp:'golem',col:['#8ab4d0','#d8f0ff','#5af0ff'],el:'金',hp:318000,atk:2180,def:200,spd:2.8,cls:1,xp:8020,gold:[1740,3510],uq:['hansui',.5,1],drops:[['yd4',0.92,1]],kw:{reflect:.15},nt:1},
 {id:'youquanling',n:'幽泉灵',sp:'spring',col:['#5a4ac0','#a08aff','#ff9ae0'],el:'火',hp:340000,atk:2300,def:150,spd:2.2,cls:1,xp:10300,gold:[2240,4480],uq:['youquanzhu',.5,1],drops:[['yd4',0.95,1]],kw:{burn:1},nt:1},
-{id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:342000,bh:217000,atk:2500,def:240,spd:2.4,cls:3,xp:17500,gold:[8770,13200],drops:[['shui_jp',.15,1],['bingsui',.05,1],['tu_jp',.1,1],['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
+{id:'xuanwu',n:'玄武真灵',sp:'turtle',col:['#1f3a4a','#2f8f7a','#7ff0d0'],boss:1,el:'水',hp:451000,bh:217000,atk:2500,def:240,spd:2.4,cls:3,xp:17500,gold:[8770,13200],drops:[['shui_jp',.15,1],['bingsui',.05,1],['tu_jp',.1,1],['yd4',1,3],['lingjing',1,4]],kw:{freeze:.3},mech:'shield'},
 {id:'tianmo',n:'天魔',sp:'demon',col:['#4a1a3a','#8a2a5a','#ff3a3a'],el:'金',hp:118000,atk:150,bh:9000,ba:260,def:300,spd:2,cls:1,xp:1950,gold:[315,550],uq:['mopi',.3,1],drops:[['yd5',.5,1]],kw:{steal:.1}},
 {id:'shixingchong',n:'噬星虫',sp:'starworm',col:['#4a5a9a','#a8c0ff','#ffe07a'],el:'木',hp:119000,atk:670,bh:8600,ba:290,def:290,spd:2.3,cls:1,xp:4050,gold:[759,1330],uq:['xingmi',.3,1],drops:[['yd5',0.85,1]],kw:{poison:1}},
 {id:'xingshou',n:'星兽',sp:'star',col:['#ffd76a','#fff','#3a3a8a'],el:'土',hp:400000,atk:2160,bh:12000,ba:280,def:340,spd:2.4,cls:1,xp:11000,gold:[2350,4080],uq:['xinggu',.5,1],drops:[['yd5',0.8,1]],kw:{reflect:.12}},
@@ -1560,7 +1574,7 @@ const MON=[
 {id:'xukongyao',n:'虚空鳐',sp:'ray',col:['#1a3a5a','#5ad0e0','#e0a0ff'],el:'水',hp:605000,atk:3400,bh:9400,ba:310,def:300,spd:2.1,cls:1,xp:20200,gold:[4280,7500],uq:['xukonglin',.5,1],drops:[['yd5',0.95,1]],kw:{freeze:.15},fly:1},
 {id:'mojiang',n:'魔将',sp:'warlord',col:['#3a3a4a','#8a2a3a','#ffb03a'],el:'金',hp:617000,atk:3470,def:380,spd:2.4,cls:1,xp:14400,gold:[3040,5340],uq:['mojiangjiao',.5,1],drops:[['yd5',0.95,1]],kw:{combo:.2},nt:1},
 {id:'mengyan',n:'魇魔',sp:'nightmare',col:['#3a1a5a','#a06ae0','#ffd0ff'],el:'木',hp:666000,atk:3800,def:290,spd:2.2,cls:1,xp:19900,gold:[4200,7400],uq:['yanjing',.5,1],drops:[['yd5',0.95,1]],kw:{stun:.15},nt:1},
-{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:1900000,bh:1070000,atk:4100,def:420,spd:2,cls:3,xp:45800,gold:[34400,57300],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
+{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:2580000,bh:1070000,atk:4100,def:420,spd:2,cls:3,xp:45800,gold:[34400,57300],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
 {id:'xuehe',n:'血河老祖',sp:'demon',col:['#6a0a0a','#b3261e','#ffd23a'],boss:1,el:'水',hp:9000,atk:90,def:100,spd:2.2,xp:3000,gold:[2000,3000],drops:[['yd3',1,4],['leijie',.5,1]],kw:{steal:.15}},
 {id:'sect_rival',n:'宗门大比·首席',sp:'rival',col:['#2f6a8a','#fff','#bfe8ff'],boss:1,el:'金',hp:25000,atk:240,def:280,spd:2.2,xp:5000,gold:[0,0],drops:[]},
 {id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
@@ -1816,9 +1830,11 @@ const RMKD={拳:[.968,1.055,1.079,1.04,1.053],掌:[1.091,1.073,1.01,1.076,1.184]
 const RMK9={火:[.785,3.39,2.48,2.76,4.54],水:[1.26,3.09,5.01,4.29,6.72],木:[1.44,2.9,5.72,5.56,7.3],土:[1.2,3.42,3.34,4.26,6.45],金:[.669,2.09,3.53,4.12,5.7],拳:[.372,.863,.943,.895,.988],掌:[.991,1.05,.965,1.28,1.44],腿:[1.57,1.59,1.45,1.71,2.12],剑:[.28,.923,1.7,3,3.94]};/* 九路境界系数（炼气到化神）。v0.193 合并招位加大（规格 49）后，每路除以自己合并后的涨幅，临时数，终标时重定。v0.185 控制改弱（规格 37），水、腿抬高补回。v0.184 战法不耗灵力、不上状态后重标，九路强弱守在改前。v0.177 重标（规格 34），只抬不收：圆满、关隘全过、五行亲和按第一世斩妖数、辅助招可排、每路取最好的排法，首领与刷怪分开看；各境界最强的一路不动，其余抬上来。拳掌腿共用的普攻与撼山拳按拳那一行算。量法与已知偏差见 BALANCE.md，守线的测试是 tests/routes.test.js */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.197.0',VDATE='2026-12-27';
+const VERSION='0.196.0',VDATE='2026-12-27';
 const CHANGELOG=[
-  ['0.197.0','2026-12-27',['百艺场景动画重做：伐木、掘矿、灵田、炼丹、炼器、制符、傀儡术七样，画面都跟着进度走，看得出正在做什么','伐木改成御剑斩树，断口一剑深过一剑，树从断口倒下；25 种灵木的样子重画，分竹、松、雷击木、阔叶和神木','炼丹有人投料、扇火、开炉出丹；炼器真的敲在料上，再淬火出器；铸锭夹着坩埚倒模','制符是凌空画符、盖印，做纸是抄纸，做墨是研墨；傀儡用丝线一件件牵起来拼好；掘矿祭印砸石；灵田有人挨块浇水']],
+  ['0.196.0','2026-12-27',['百艺场景动画重做：伐木、掘矿、灵田、炼丹、炼器、制符、傀儡术七样，画面都跟着进度走，看得出正在做什么','伐木改成御剑斩树，断口一剑深过一剑，树从断口倒下；25 种灵木的样子重画，分竹、松、雷击木、阔叶和神木','炼丹有人投料、扇火、开炉出丹；炼器真的敲在料上，再淬火出器；铸锭夹着坩埚倒模','制符是凌空画符、盖印，做纸是抄纸，做墨是研墨；傀儡用丝线一件件牵起来拼好；掘矿祭印砸石；灵田有人挨块浇水']],
+  ['0.195.0','2026-12-27',['离线挂机时妖兽出手和开着页面时一样快了（以前 2.2 秒一下的妖兽离线要 2.4 秒），页面切到后台时也一样。离线斩妖会快一点，硬打打不稳的妖兽时也会比以前早一点停手。过了一击线、丹带够的挂机照旧不会输。']],
+  ['0.194.0','2026-12-27',['九路专属妖宝：火水木土金五系各一件法器，拳掌腿剑四门各一件护手，每个境界一套，共四十五件。戴上哪件，哪一路的招就更痛：炼气 15%，筑基 18%，金丹 22%，元婴 26%，化神 30%。同境界几件的其他数值一样','专属妖宝用妖宝碎片合：本境界的妖兽都掉，气血越厚的越容易掉；首领必得 3 片，妖王 10 片，秘境里不掉；每只普通妖兽头一回斩掉另给一把：炼气 8 片，筑基 12 片，金丹起 3 片。攒够 20 片，加几块本境界的锭或矿，在炼器里挑一路合一件，不看炼器等级','几门武技一起用时，「破绽」更痛：打出两门多 33%，三门 64%，四门翻倍（原来 18%、35%、55%）。正在打的这一门也算，第二招就能吃到；你被冰封、眩晕时不计时，打在首领护盾上也算。元婴、化神几门一起用的，打首领和斩妖都追回到 0.191 那时','狐火珠、火灵心也改成用碎片合，不再整件掉，已经有的照旧能用','几件法宝加同一路的伤害时，只算最高的那一件，不再相加；被压下的那一条变灰，悬停能看到原因。金乌羽衣加火灵心、蛟筋靴加覆海蛟鳞冠这样的搭法会变弱','五个境界的首领气血提高两成到三成多，戴上本境界专属妖宝后，打首领的快慢和以前差不多','多系法术、多门武技只能戴一路的，所以元素链少打一点折扣，两门、三门武技的底子也抬高一点']],
   ['0.193.0','2026-12-27',['合并招位加大：每多占一位伤害 +10%（原来 +3%），用时、灵力、战意照旧不变','招位能转化了：两个挨着的空武位，点中间的按钮变成一个法位，空法位变武位也一样，空着时能转回去。转化来的位能放招，也能并给一招；原来的「错位」就是现在的自动转化','合并改成直接点：每一招右边有合并和拆开两个按钮，点一次并一位或退一位。有空位能并时，招位条上会提醒，新开的招位也一样','各路底数跟着调低，合并好以后和上一版差不多强。只练一路的人要记得合并：有空位不合并，炼气弱一成多，筑基两成，金丹两成多，元婴、化神三成多。以前一招都没合并过的，升级时会替你并一次，只这一次','武修的破绽加大：挨过两种、三种、四种武技的妖兽，再挨武技分别多痛 18%、35%、55%（原来 8%、16%、25%）。化神两门、三门混着用的，打首领和斩妖比上一版约低一成，四门斩妖低近两成，下一版补回。五行元素链也少打了折扣','自动排招会连转化一起试。招位摆满、每招各占一位的老存档没有空位可并，升级时会拿现在的排法和自动排招比一次，弱 5% 以上就替你换上，变更说明里写前后伤害，点一下能换回去，只这一次']],
   ['0.192.0','2026-12-27',['野外斩妖输一次就停手：疗伤 20 秒回满后不再接着打同一只，「连败三次退回上一处」取消。队列里排着别的就接着做下一项，没有就静候','离线也一样：输的那一刻停手，之后不再斩妖。出关单子写明败给谁、在哪、离线第几分钟停的','以前打不稳也能挂着慢慢磨，现在输一次就停，挂机前挑一只稳的：胜率九成九的妖兽，挂久了也会输一次','法宝被夺照旧，回去斩了它才拿得回。首领、妖王、秘境的规则没变']],
   ['0.191.0','2026-12-27',['炼器不再随机出品质：炼出来都是凡品，在法宝囊里用磨石升，必定成功。一世只能炼一件的珍藏仍是上品，合铸仍是极品，妖兽掉的妖宝品质照旧。「炼器品质」加成改成升品时的磨石效力','升品要的磨石降到原来的四分之一；有闲置的同一件时，可以选融掉它，磨石再减半','磨石提前到每段中间就能炼：磨锋砂 10 级、星砂磨石 30 级、赤阳磨石 50 级、星髓磨石 70 级、混元磨石 90 级，材料换成那时采得到的；炼器 99 级另有「精炼混元磨石」，一炉两颗。磨石卖价跟着材料降了','升阶补差价：品质补几颗原来那阶的磨石（拿品质够的白板来升就免），铭刻过的补一份铭刻材料，祭炼照旧补灵石，有淬锋石能省两成，二阶升三阶还要补灵晶。按钮的悬停里一样样列着，缺哪样标红','祭炼提前到筑基开放，二阶及以下的法宝灵晶减半。换了新装备，旧件的祭炼可以一键转过去，灵石折八成、灵晶全数；也能只取回。卖掉、融掉、当白板吃掉的法宝，祭炼自动取回','新得法宝自动卖出：同一种总会留一件，免得刚炼好就卖掉']],
@@ -2067,7 +2083,7 @@ const SHOP=[['mj_zhangxin',1,3000],['mj_jingang',1,2500],['mj_chuanyun',1,6000],
 const XPD=[0],XPT=[0],XPC=[0];{let p=0,q=0,c=0;for(let l=1;l<99;l++){p+=Math.floor(l+300*2**(l/7));XPD[l]=Math.floor(p/4);
  const d=(XPD[l]-XPD[l-1])/(1+Math.max(0,20-l)*.15);q+=d;c+=d*CULTK[Math.ceil(l/20)-1];XPT[l]=Math.round(q);XPC[l]=Math.round(c)}}
 const xpT=k=>k==='cult'?XPC:XPT;
-const lvl=(xp,T=XPT)=>{let l=1;while(l<99&&xp>=T[l])l++;return l};
+const lvl=(xp,T=XPT)=>{let l=1,h=99;/* 二分找级数：离线结算一秒要查几万次 */while(l<h){const m=(l+h+1)>>1;if(xp>=T[m-1])l=m;else h=m-1}return l};
 
 /* ---- 系统按境界解锁（数字 = 需要的境界序号：1 筑基、2 金丹、3 元婴、4 化神） ---- */
 const GATE={shen:0,farm:1,fu:0,yushou:1,sect:1,dong:1,zhen:2,dg:2,dao:2,kui:3};
@@ -2316,10 +2332,12 @@ for(const k in SECTW){const [p,n]=SECTW[k],g=GEAR[k];g.wt=p;g.n=n;if(FA5.include
 GEAR.sw_ql.fx={xp_all:.03,el_木:.05};GEAR.sw_xh.fx={steal:.04,men_掌:.06};
 /* 兵器以外八格高级法宝：归路（固定铭刻），招牌类效果换通用 */
 const ADVMK={huanyue:'腿',longlin:'土',yulei:'金',xuanwudun:'土',changsheng:'木',yb_huzhu:'火',yb_langya:'拳',yb_huqiu:'腿',yb_guzhu:'水',yb_manjia:'土',yb_jiaoxue:'水',yb_huoxin:'火',yb_xiejia:'土',yb_yingguan:'金',yb_bingjie:'水',yb_hunyu:'木',yb_guibei:'土',yb_xuanwu:'土',yb_mozhi:'掌',yb_xingzhao:'拳',yb_wuyu:'火',yb_mozun:'剑',yb_yw1:'腿',yb_yw2:'水',yb_yw3:'金',yb_yw4:'掌',yb_yw5:'火'};
+for(const id in ZSB)ADVMK[id]=ZSB[id][0];
 const FXSWAP={longlin:{red:.06},yulei:{dmg:.03,trib:.03},xuanwudun:{red:.08},yb_huzhu:{el_火:.15},yb_langya:{wuElDmg:.05},yb_manjia:{red:.04},yb_jiaoxue:{el_水:.14},yb_yingguan:{crit:.03,eva:3},yb_bingjie:{spell:.12},yb_xuanwu:{red:.09},yb_xingzhao:{wuElDmg:.06},yb_wuyu:{el_火:.3},yb_yw3:{crit:.04,eva:4},yb_gubang:{dmg:.04,hpp:.05},yb_gudao:{bossDmg:.2},yb_longjiao:{dmg:.13}};
 /* 老 19 件流派装：炼器下架，换成通用效果，标旧 */
 const OLD19=['qingteng','langyaren','huanyue','biluo','xuewen','zhanyao','longlin','fentian','leiyu','zhenyue','yulei','hanpo','pomo','lingshu','xuanwudun','changsheng','zhanjie','jinwujian','mogujian'];
 Object.assign(FXSWAP,{qingteng:{dmg:.05},langyaren:{dmg:.05},biluo:{bossDmg:.08},fentian:{dmg:.05,el_火:.08},leiyu:{crit:.03,dmg:.03},hanpo:{red:.04},jinwujian:{dmg:.05,el_火:.12},gj_duanshui:{red:.03},gj_baigu:{soul:.1,bossDmg:.04},gj_fentian:{dmg:.08},gj_hanyuan:{red:.07},rw_taigu:{bossDmg:.08,crit:.05}});
+for(const id in ZSB){const [p,t]=ZSB[id];FXSWAP[id]={[(FA5.includes(p)?'el_':'men_')+p]:ZSPC[t]}}
 for(const k in FXSWAP){const g=GEAR[k];if(!g)continue;if(g.yb)g.yb=FXSWAP[k];else g.fx=FXSWAP[k]}
 OLD19.forEach(k=>{GEAR[k].old=1;const i=ACT.forge.findIndex(a=>a.gear===k);if(i>=0){delete ALLACT[ACT.forge[i].id];ACT.forge.splice(i,1)}});
 /* 高级兵器成形后的名字：末字剑、刀、刺、刃换成兵器种类 */
@@ -2444,3 +2462,6 @@ ACT.forge.sort((a,b)=>a.lv-b.lv);
 const RESG=[.12,.3],RES5E={g:{3:.13,4:.2,5:.3},v:{3:{ring:.05,fin:0},4:{ring:.07,fin:0},5:{ring:.11,fin:.6}}},RES4M={g:{3:.13,4:.3},v:{3:{t:.25,m:.07},4:{t:.5,m:.13}}},RESFW=.15;/* 法武齐鸣：九件各铭一路、九路齐全（五行五种加四门四种），全部伤害 +RESFW */
 /* 珍藏：来源独一份的法宝；老 19 件和普通妖兽妖宝不算 */
 const isZC=b=>{const G=GEAR[b];return !!G&&!G.old&&(G.zc||G.rw||G.sect||b.startsWith('gj_')||G.yw!=null||(G.from&&G.p>=.05))};
+/* 妖宝碎片的掉率：整张图都掉，按这只的气血比第四处第二只，打哪只攒得都差不多快；首领必得 3 片，妖王 10 片在 core.js ywWin。秘境里不掉（core.js win） */
+const zspOf=t=>'zsp'+(t+1),isZsp=id=>/^zsp\d$/.test(id);
+MAPS.forEach((mp,s)=>{if(s>4)return;const h=MONM[mp.zs[3].mons[1]].hp;mp.mons.forEach(id=>MONM[id].drops.push([zspOf(s),+Math.max(.015,.15*MONM[id].hp/h).toFixed(4),1]));MONM[mp.boss].drops.push([zspOf(s),1,3])});

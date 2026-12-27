@@ -11,7 +11,7 @@ const fxFight=()=>!!(S.act&&S.act.sk==='combat'&&C.mon);
 
 function fxMon(){const m=C.mon,W=C.ws||{},o=[],M=BOSSM[m.id]||{},b=C.bm||{},base=meleeMax(),wx='不会自己消退，打倒它为止';
 const add=x=>o.push(x),n=v=>fmt(Math.round(v));
-{const k=pozN();if(k)add({k:'poz',n:'破绽',v:'+'+pct(pozM(k)),dr:pozL().map(m=>[m,pozT()-(C.ft-C.wm[m])]),keep:'',rows:[['受武技伤害','+'+pct(pozM(k))]],d:`每门武技打中后记 ${n2(pozT())} 秒，再打中重新计时；记着两门起武技才加伤，门数越多越痛`})}
+{const k=pozN();if(k)add({k:'poz',n:'破绽',v:'+'+pct(pozM(k)),dr:pozL().map(m=>[m,pozT()-(C.ft-C.wm[m])]),keep:'',rows:[['受武技伤害','+'+pct(pozM(k))]],d:`每门武技打中后记 ${n2(pozT())} 秒，再打中重新计时；正在打的这一门也算；被控住出不了手时不计时。记着两门起武技才加伤，门数越多越痛`})}
 if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,stCap('腿')],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 ${stCap('腿')} 层踢倒 ${n2(wk('down')*(m.boss?WUK.ccBoss:1))} 秒`});
 if(W.拳){const mx=stFull('拳',WUK.beng0,C.bjN);add({k:'zhen',n:'震伤',v:W.拳,bar:[W.拳,mx],keep:wx,rows:[['受武技伤害','+'+pct(wk('zhen')*W.拳)]],d:`满 ${mx} 层崩解，补一击当次伤害的 ${pct((wk('beng')+(B.bengUp||0))*(1+mkv('拳','cap')))}`})}
 if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,stCap('掌')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});

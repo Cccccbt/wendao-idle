@@ -10,6 +10,7 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  const FIRE=SPL.filter(x=>x.k==='fa'&&x.el==='火'&&!x.gone&&!x.tong&&x.dmg>0).sort((x,y)=>y.dmg-x.dmg),DC=[30,110,260,500,99999];
  const setup=(bt,full)=>{S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=full?2:0;const lv=full?LVCAP[bt]:bt?LVCAP[bt-1]+1:5,g=full?bt+1:bt;for(const k in SK)S.xp[k]=XPT[Math.max(1,full||['cult','fa'].includes(k)?lv:lv-10)-1];/* v0.156 圆满＝认真养：四门到顶、极品法宝（金丹起祭炼五层）、突破都是第三档；刚破境只有主修到顶 */const zl=BODY.filter(x=>L('ti')>=x.lv).length-1;S.stg=full?{ti:zl,shen:bt+1,fa:bt+1}:{};S.gear=[];S.eq={};
   for(const sl of SLOTS){const b=Object.keys(GEAR).find(x=>GEAR[x].slot===sl&&GEAR[x].tier===g&&!GEAR[x].yb&&!GEAR[x].arch&&!GEAR[x].nr);if(b){const u=S.uid++;S.gear.push({u,b,q:full?3:1,jx:full&&bt>1?5:0,af:[]});S.eq[sl]=u}}
+  if(full){const b=ZSG[bt].火,u=S.uid++;S.gear.push({u,b,q:3,jx:bt>1?5:0,af:[]});S.eq[GEAR[b].slot]=u}/* 本路专属妖宝（规格 38） */
   const cs=FIRE.filter(x=>x.dmg<=DC[full?bt:Math.max(0,bt-1)]*1.3).slice(0,bt+2).map(x=>x.id);S.spl=cs;S.spells=[...cs];S.shm={};cs.forEach(i=>S.shm[i]=MOVEXP[full?[2,3,5,6,7][bt]:bt?[2,3,5,6,7][bt-1]:0]);recalc()};
  /* 功法、成就、宗门这些积累不在上面的配装里：C 的号筑基中期（修炼 31、炼体 20）气血实有 1109，同等级这套配装只有 752。筑基圆满按 C 的号推算的 1405 算，不另加防御 */
  const HPX=[0,1405,0,0,0];let FULL=0;const grow=bt=>{if(!FULL||!HPX[bt])return;recalc();B.hp=(B.hp||0)+(HPX[bt]-maxHp())/(1+(B.hpp||0)+aff('hpp'))};

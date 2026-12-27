@@ -162,9 +162,9 @@ function maiIt(id){if((S.meta.codex.items||{})[id]||(S.bank[id]||0)>0)return tru
  if((MAI.i[k]||[]).some(e=>{const N=MAI.n[e.t];return (N.k==='a'&&(sd[N.x]||maiActLv(ALLACT[N.x])))||(N.k==='m'&&(S.kills[N.x]||0)>0&&(e.p||0)>=.2)}))return true;
  return (MAI.o[k]||[]).some(e=>{const N=MAI.n[e.t];return N.k==='a'&&sd[N.x]})}
 /* 方子已显示：等级够、境界开放、有器谱 */
-const maiActLv=a=>!(a.pu&&!has(a.pu))&&(a.sk==='cult'||gateOk(a.sk))&&L(a.sk)>=a.lv;
+const maiActLv=a=>!(a.pu&&!has(a.pu))&&(a.sk==='cult'||gateOk(a.sk))&&L(a.sk)>=aLv(a);
 function maiActSeen(a){if(S.sd&&S.sd[a.id])return true;if(a.pu&&!has(a.pu))return false;
- if(a.sk!=='cult'&&!gateOk(a.sk))return false;if(L(a.sk)>=a.lv)return true;
+ if(a.sk!=='cult'&&!gateOk(a.sk))return false;if(L(a.sk)>=aLv(a))return true;
  const outs=Object.keys(a.out||{});if(outs.some(maiIt)||(a.gear&&S.meta.codex.items['g_'+a.gear]))return true;
  const ins=Object.keys(a.in||{});return !outs.length&&!a.gear&&!a.tool&&!a.pup&&ins.length>0&&ins.every(maiIt)}
 function maiSeen(id){const N=MAI.n[id];if(!N)return false;if(MAIV&&MAIV.k===id)return true;
