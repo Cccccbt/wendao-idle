@@ -21,6 +21,13 @@ function fqKill(m){const Q=S.fq,q=Q.on&&(Q.bo===m.id?Q.l.find(x=>x.id===m.id&&!x
 /* 「先打首领」：这一项所在的地方首领已现身，先去打它，返回 true */
 function fqBoss(q){const Q=S.fq,i=mapOfMon(q.id),b=MAPS[i].boss;if(!Q.bf||!b||b===q.id||(Q.bx||{})[i]||!bossOk(MAPS[i])||fightWhy(b)||!fightStart(b))return false;
  Q.bo=b;log(`战斗队列：${MONM[b].n}现身，先去打它`,'warn');force=true;return true}
+/* 单刷（战斗队列没在跑）也一样：斩完手上这只，首领已现身就去打它，打完由 bossKill 接回原来那只。因缺丹、连败退下来时不去。
+   S.sbo：自动去打的首领；S.sbx：自动去打却输了的地方，自己再点开打之前不再去 */
+function soloBoss(){const a=S.act;if(!S.fq.bf||!a||a.sk!=='combat'||oneShot()||MONM[a.id].boss||fbkNow())return false;const i=mapOfMon(a.id),b=MAPS[i].boss;
+ if(!b||S.sbx===i||!bossOk(MAPS[i])||fightWhy(b)||!fightStart(b))return false;S.sbo=b;if(!gains)log(`${MONM[b].n}现身，先去打它`,'warn');return true}
+/* 自动去打的首领打输或撤离：不停手，养好伤回去接着斩原来那只 */
+function soloBack(m,dead){if(S.fq.on||S.dgRun||!S.sbo||S.sbo!==m.id||!S.act||S.act.id!==m.id)return false;const i=mapOfMon(m.id),id=backMon(MAPS[i]),hp=dead?0:clamp(S.hp/maxHp(),0,1);
+ S.act={sk:'combat',id};resetC();C.heal=20*(1-hp);S.sbo=S.bossFrom=S.bossLoop=null;S.sbx=i;log(`打不过${m.n}，先不去了，接着斩${MONM[id].n}`,'warn');force=true;return true}
 /* 做满的一项：从头再来就排到最后，否则划掉（传进来时已不在队列里） */
 const fqDone=q=>{if(S.fq.end==='loop'&&q.g.type==='kill'){q.dn=0;if(S.fq.lk)q.r=1;/* 挂机队列连过来的只斩一轮，单子留着下次用 */S.fq.l.push(q)}};
 /* 从第一个还能斩的开始；已经够数的直接划掉，去不了的标上原因跳过 */
@@ -84,9 +91,9 @@ const linkI='<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
 const crownI='<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M2.5 6l4 3.5L10 4l3.5 5.5 4-3.5-1.5 9h-12z" fill="#f2b632"/></svg>';
 /* 插进来打的首领：摆在最前面，打完自己消失 */
 function fqBossTile(){const m=MONM[S.fq.bo];return `<div class="fqi on bs" data-aid="fqbo"${tipA(`${m.n}现身，先打它；打完接着斩${MONM[S.fq.l[0].id].n}`)}>${sprite(m)}<div class="fqb"><b>${m.n}</b><span class="fqn">${crownI}现身</span></div></div>`}
-function fqPanel(){const Q=S.fq,n=Q.l.length,on=Q.on,bxs=Object.keys(Q.bx||{}).map(i=>MONM[MAPS[i].boss].n).join('、');
+function fqPanel(){const Q=S.fq,n=Q.l.length,on=Q.on,bxs=(on?Object.keys(Q.bx||{}):S.sbx!=null?[S.sbx]:[]).map(i=>MONM[MAPS[i].boss].n).join('、');
  return `<div class="fqp ${on?'run':''}"><div class="fqh">${sysIcon('combat')}<b${tipA('依次斩这些妖兽，做满一项自动斩下一项，离线也算。\n可以连到右栏的挂机队列：那边轮到「斩妖」就跑这里，斩完接着做下一项。\n你去做别的事时它停下并记住进度。\n打不过的会先跳过。')}>战斗队列</b><span class="tool">${n} / ${FQMAX}</span>
-${n?`<button class="btn sm ${on?'':'pri'}" data-fqgo="${on?0:1}">${on?'暂停':'开始'}</button><button class="fgc fqbf ${Q.bf?'on':''}" data-fqbf="1" aria-pressed="${!!Q.bf}"${tipA(`先打首领：${Q.bf?'开着':'关着'}\n正在斩的地方首领一现身就先去打它，打完回来接着数。\n打输了这一轮就不再去，点「开始」会重新试。${bxs?`\n这一轮先不去：${bxs}`:''}`)}>${crownI}先打首领</button>${on?'':fqLinked()?`<span class="vch"${tipA('挂机队列轮到「斩妖」时会跑这条队列')}>${linkI}已连挂机队列</span>`:`<button class="btn sm fqlk" data-fqlink="1"${tipA('在右栏的挂机队列里排上「斩妖」：轮到它时跑这条战斗队列，斩完自动接着做下一项')}>${linkI}连到挂机队列</button>`}<label class="fqe"><span>斩完后</span><select id="fqEnd">${FQEND.map(([k,t])=>`<option value="${k}" ${Q.end===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn sm" data-fqclr="1">清空</button>`:`<span class="tool fqhint">点妖兽右上角 ${clockI} 排进来</span>`}</div>
+${n?`<button class="btn sm ${on?'':'pri'}" data-fqgo="${on?0:1}">${on?'暂停':'开始'}</button>`:''}<button class="fgc fqbf ${Q.bf?'on':''}" data-fqbf="1" aria-pressed="${!!Q.bf}"${tipA(`先打首领：${Q.bf?'开着':'关着'}\n排队斩妖、单刷一只都算：首领一现身就先去打它，打完回来接着斩原来那只。\n打输了先不再去，点「开始」或重新点那只妖兽会再试。${bxs?`\n先不去：${bxs}`:''}`)}>${crownI}先打首领</button>${n?`${on?'':fqLinked()?`<span class="vch"${tipA('挂机队列轮到「斩妖」时会跑这条队列')}>${linkI}已连挂机队列</span>`:`<button class="btn sm fqlk" data-fqlink="1"${tipA('在右栏的挂机队列里排上「斩妖」：轮到它时跑这条战斗队列，斩完自动接着做下一项')}>${linkI}连到挂机队列</button>`}<label class="fqe"><span>斩完后</span><select id="fqEnd">${FQEND.map(([k,t])=>`<option value="${k}" ${Q.end===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn sm" data-fqclr="1">清空</button>`:`<span class="tool fqhint">点妖兽右上角 ${clockI} 排进来</span>`}</div>
 ${n?`<div class="fql">${on&&Q.bo&&MONM[Q.bo]?fqBossTile():''}${Q.l.map(fqTile).join('')}</div>`:''}</div>`}
 /* 挂机队列里的「斩妖」一项：摆出战斗队列的头像，在跑时带正在斩的进度；点头像去斩妖页 */
 function fqLinkItem(i,cur){const Q=S.fq,h=cur&&Q.l[0],bo=cur&&Q.bo&&MONM[Q.bo],p=h&&!bo?fqProg(h):null,last=S.queue.length-1;
@@ -107,7 +114,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if(d.fqlink)fqLinkAdd();
  else if(d.fqskip){Q.on=Q.lk=0;fqNext()}
  else if(d.fqgo!==undefined)+d.fqgo?fqStart():fqPause();
- else if(d.fqbf)Q.bf=Q.bf?0:1;
+ else if(d.fqbf){Q.bf=Q.bf?0:1;S.sbx=null;if(!Q.bf&&!Q.on)S.bossLoop=null}
  else if(d.fqclr){if(Q.on)fqPause();Q.l=[]}
  else if(d.fqx!==undefined){const i=+d.fqx,run=Q.on&&!i&&!oneShot();Q.l.splice(i,1);if(run)fqRun()}
  else if(d.fqm){const [i,s]=d.fqm.split(':').map(Number),j=i+s;if(Q.l[j]){[Q.l[i],Q.l[j]]=[Q.l[j],Q.l[i]];if(Q.on&&!oneShot()&&(!i||!j))fqRun()}}
