@@ -1,5 +1,5 @@
 /* 回归：v0.145.0 炼气期灵石。妖兽掉的灵石真打得到；炼气丹卖价不低于材料价 1.5 倍；
-   卖丹不过头：连采带炼每小时的灵石，不高于同段一阶齐装斩妖所得（灵石加卖掉妖丹以外的掉落，八只平均；妖丹留着修炼）；坊市买价仍是卖价 2.5 倍；老存档不变
+   卖丹不过头：连采带炼每小时的灵石，不高于同段一阶齐装斩妖所得（灵石加卖掉妖丹以外的掉落，八只平均；妖丹留着修炼）；老存档不变
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/gold.test.js */
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
@@ -17,12 +17,12 @@ const back=await pg.evaluate(()=>{const x0={...S.xp};S.bt=1;recalc();const r=[..
 ck('刚筑基回头打炼气，每小时灵石不超过筑基第一处较好的那只',back.slice(0,8).every(x=>x[1]<=Math.max(back[8][1],back[9][1])),back);console.log('     ',back.map(x=>x.join(' ')).join('、'));
 const P=await pg.evaluate(()=>{stop();return ACT.alch.filter(a=>a.out&&a.in&&!a.pu&&!a.cc&&a.lv<=20).map(a=>{for(const k in SK)S.xp[k]=XPT[Math.min(20,a.lv+5)-1];recalc();let T=0,V=0,D=0;
  for(const i in a.in){const v=ITEMS[i].v*a.in[i],t=Math.min(...['herb','wood','mine'].flatMap(k=>ACT[k]).filter(x=>x.out&&x.out[i]&&x.lv<=a.lv).map(x=>dur(x)/x.out[i]));V+=v;if(isFinite(t))T+=t*a.in[i];else D+=v}
- const E=effA(a),id=Object.keys(a.out)[0],v=ITEMS[id].v;return {id,n:ITEMS[id].n,v,mat:V,sell:sellP(id),buy:mkPrice(id),h:T?(v*E.succ-D)/(T+E.d)*3600:0}})});
+ const E=effA(a),id=Object.keys(a.out)[0],v=ITEMS[id].v*a.out[id];/* 一炉的卖价 */return {id,n:ITEMS[id].n,v,mat:V,sell:sellP(id)*a.out[id],h:T?(v*E.succ-D)/(T+E.d)*3600:0}})});
 ck('炼气丹共 19 种，卖价都不低于材料价 1.5 倍',P.length===19&&P.every(x=>x.v>=1.5*x.mat),P.filter(x=>x.v<1.5*x.mat));
 /* 口径（设计线程 2026-12-24 定）：灵石加卖掉妖丹以外的掉落，同段妖兽平均。没有豁免，各境界全部丹方见 danjia.test.js */
 ck('连采带炼卖丹每小时不高于斩妖所得',P.every(x=>x.h<=cap),P.filter(x=>x.h>cap));
 console.log('     卖丹每小时',P.map(x=>x.n+' '+Math.round(x.h)).join('、'));
-ck('坊市实卖价等于定价，买价是 2.5 倍',P.every(x=>x.sell===x.v&&(x.id==='zhuji'||x.buy===Math.ceil(x.v*2.5))),P);
+ck('坊市实卖价等于定价',P.every(x=>x.sell===x.v),P);
 const old=await pg.evaluate(()=>{const o=JSON.parse(JSON.stringify(S));o.sv='0.144.1';o.meta.lastVer='0.144.1';o.gold=1234;o.bank={juqi:7,tongqiaodan:3,yd1:9};const n=readSave(JSON.stringify(o));return [n.gold,n.bank.juqi,n.bank.tongqiaodan,n.bank.yd1]});
 ck('老存档的灵石和丹药一样不少',old.join()==='1234,7,3,9',old);
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

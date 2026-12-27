@@ -122,7 +122,7 @@ function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  else if(k==='off')offline(num,true);else if(k==='offh')offline(tNum('toh',2,1,240)*3600,true);
  else if(k==='ripe')S.farm.forEach(p=>{if(p.seed&&CROPS[p.seed])p.t=farmT(CROPS[p.seed])});
  else if(k==='heal')S.beasts.forEach(b=>{b.inj=0;b.hp=bMaxHp(b)});
- else if(k==='orders'){S.orders=[];genOrders()}
+ else if(k==='orders')mkOrdersFill()
  else if(k==='gold')S.gold+=num;else if(k==='dao')S.meta.daoxin=(S.meta.daoxin||0)+num;
  else if(k==='full'){S.hp=maxHp();S.mp=maxMp()}
  else if(k==='contrib'){if(inSect())addContrib(10000);else log('还没有拜入宗门。','warn')}

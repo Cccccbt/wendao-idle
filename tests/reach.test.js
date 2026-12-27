@@ -5,8 +5,8 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const ROOT=process.env.REACH_ROOT||path.join(__dirname,'..'),DONE=+(process.env.REACH_DONE||5);
 const ctx={console,localStorage:{getItem(){},setItem(){}},document:{},navigator:{}};ctx.window=ctx;vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,SHOP,QYC,REALMS,YCAI,KTIME};',ctx);
-const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,YCAI,KTIME}=ctx.D,MON=ctx.D.MON;
+vm.runInContext(fs.readFileSync(ROOT+'/js/data.js','utf8')+';this.D={ACT,ITEMS,LVCAP,MAPS,MON,SK,CROPS,GEAR,GATE,STG,XCH,XCHG,QYC,REALMS,YCAI,KTIME};',ctx);
+const {ACT,ITEMS,LVCAP,MAPS,SK,CROPS,GEAR,GATE,STG,QYC,REALMS,YCAI,KTIME}=ctx.D,{MON,XCHG}=ctx.D;
 const TIER=[[1,5,10,15,20],[21,25,30,35,40],[41,45,50,55,60],[61,65,70,75,80],[81,85,90,95,99]];
 /* 五把古剑合铸、人王剑、五件至宝工具按规矩 14 不动，不参加材料与用处数的检查 */
 const KEEP=new Set('fw0 fw1 fw2 fw3 fw4 fw5 zb0 zb1 zb2 zb3 zb4'.split(' '));
@@ -49,6 +49,8 @@ for(const x of ALL){const {a,k,s}=x;if(s>=DONE||KEEP.has(a.id))continue;
  if(PRAC.includes(k))for(const i in a.in||{})if(RAWI.has(i))bad('修行直接吃采集物',`${where(x)} 吃 ${nm(i)}`);
  if((a.in||{}).lingjing)bad('灵晶进了配方',where(x));
  const it=ITEMS[outOf(a)];if(it&&(it.heal||it.mp)&&it.ic==='pill')for(const i in a.in||{})if(DROP.has(i))bad('战斗丹吃了妖兽掉落',`${where(x)} 吃 ${nm(i)}`)}
+/* 合铸的每样料，新存档里至少有一个来源（KEEP 跳过了合铸的方子，这里单独查） */
+for(const a of ACT.forge)for(const b of a.gin||[]){const G=GEAR[b],from=ACT.forge.some(x=>x.gear===b)||MON.some(m=>(m.gd||[])[0]===b)||MON.some(m=>m.id===G.from)||XCHG.some(x=>x.id===b);if(G.old||!from)bad('合铸的料没有来源',`${a.n} 要 ${G.n}`)}
 for(const k of PRAC){const f=ACT[k].filter(a=>seg(a.lv)<DONE&&!a.in&&!a.stg);if(f.length!==1)bad('不耗材料的练法不是一条',`${SK[k].n}：${f.map(a=>a.n).join('、')||'没有'}`)}
 
 /* 5. 每段每门采集物用处数，多的不超过少的两倍；每样来源都有去处（同阶同类法宝算一处） */

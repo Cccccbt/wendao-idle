@@ -1,6 +1,6 @@
 /* 回归：v0.147.0 丹药定价，五个境界每张丹方都查
    口径（设计线程 2026-12-24 定）：连采带炼卖丹每小时的灵石，不高于同段斩妖所得（灵石加卖掉妖丹以外的掉落，本阶齐装、段末等级，八只平均）。没有豁免
-   炼气、筑基的常用丹卖价不低于材料价 1.5 倍；三种突破丹的坊市买价不随卖价下调
+   炼气、筑基的常用丹卖价不低于材料价 1.5 倍
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/danjia.test.js */
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
@@ -20,14 +20,12 @@ const one=async(s,sd)=>{const pg=await open(sd),x=await pg.evaluate(([s,sd])=>{S
  /* 一份材料要采多久；采不到的（妖兽掉落、灵田）按卖价扣；材料本身是丹的往下拆 */
  const cost=(i,lv,dep)=>{const t=Math.min(...['herb','wood','mine'].flatMap(k=>ACT[k]).filter(x=>x.out&&x.out[i]&&x.lv<=lv).map(x=>dur(x)/x.out[i]));if(isFinite(t))return [t,0];
   const c=ACT.alch.find(x=>x.out&&x.out[i]);if(c&&dep<2){let T=dur(c),D=0;for(const j in c.in){const [a,b]=cost(j,lv,dep+1);T+=a*c.in[j];D+=b*c.in[j]}const e=effA(c);return [T/e.out[i],D/e.out[i]]}return [0,ITEMS[i].v]};
- /* 神识的炼丹双倍（每级加关隘）算进收入 */const pills=ACT.alch.filter(a=>a.out&&a.in&&LVCAP.findIndex(c=>a.lv<=c)===s).map(a=>{for(const k in SK)S.xp[k]=XPT[Math.min(LVCAP[s],a.lv+5)-1];S.stg={shen:STG.shen.filter(g=>g.lv<=L('shen')).length};recalc();let T=0,D=0,V=0;for(const i in a.in){const [t,d]=cost(i,a.lv,0);T+=t*a.in[i];D+=d*a.in[i];V+=ITEMS[i].v*a.in[i]}
+ /* 神识的炼丹双倍（每级加关隘）算进收入 */const pills=ACT.alch.filter(a=>a.out&&a.in&&LVCAP.findIndex(c=>a.lv<=c)===s).map(a=>{for(const k in SK)S.xp[k]=XPT[Math.min(LVCAP[s],a.lv+5)-1];S.stg={shen:STG.shen.filter(g=>g.lv<=L('shen')).length};recalc();let T=0,D=0,V=0;for(const i in a.in){const [t,d]=cost(i,a.lv,0);T+=t*a.in[i];D+=d*a.in[i];V+=ITEMS[i].v*a.in[i]}/* 一炉出几颗就按几颗的价（疗伤丹一炉多颗，v0.197） */V/=Object.values(a.out)[0];
   const E=effA(a),id=Object.keys(a.out)[0];return {id,n:ITEMS[id].n,v:ITEMS[id].v,mat:V,pu:!!(a.pu||a.cc),h:Math.round((ITEMS[id].v*E.out[id]-D)/(T+E.d)*3600)}});
  return {r:REALMS[s].n,cap:Math.round(cap),pills}},[s,sd]);await pg.close();return x};
 const R=[];for(let s=0;s<5;s++){const l=await Promise.all([1,2,3,4].map(sd=>one(s,sd)));R.push({...l[0],cap:Math.round(l.reduce((a,x)=>a+x.cap,0)/l.length)})}
 R.forEach((x,s)=>{const o=x.pills.filter(p=>p.h>x.cap),m=x.pills.reduce((a,p)=>p.h>a.h?p:a);ck(`${x.r} ${x.pills.length} 种丹：每小时都不高于斩妖所得`,x.pills.length>9&&!o.length,o);console.log(`     斩妖 ${x.cap}，最高的丹 ${m.n} ${m.h}`);
  if(s<2){const l=x.pills.filter(p=>!p.pu&&p.id!=='wudao'&&p.v<1.5*p.mat);/* 悟道茶自己喝，不当商品 */ck(`${x.r}常用丹卖价不低于材料价 1.5 倍`,!l.length,l)}});
-const pg=await open();const b=await pg.evaluate(()=>{mk().ev=0;return ['zhuji','jinyuan','ningying','huashen','huiyuan'].map(i=>[mkPrice(i,3),sellP(i)])});
-ck('突破丹限量买价 450、1500、4500、15000 不变，卖价低于买价',b.slice(0,4).map(x=>x[0]).join()==='450,1500,4500,15000'&&b.every(x=>x[1]<x[0]),b);
-const old=await pg.evaluate(()=>{const o=JSON.parse(JSON.stringify(S));o.sv='0.145.0';o.meta.lastVer='0.145.0';o.gold=1234;o.bank={jiuqiaodan:7,huashen:2};const n=readSave(JSON.stringify(o));return [n.gold,n.bank.jiuqiaodan,n.bank.huashen]});
+const pg=await open();const old=await pg.evaluate(()=>{const o=JSON.parse(JSON.stringify(S));o.sv='0.145.0';o.meta.lastVer='0.145.0';o.gold=1234;o.bank={jiuqiaodan:7,huashen:2};const n=readSave(JSON.stringify(o));return [n.gold,n.bank.jiuqiaodan,n.bank.huashen]});
 ck('老存档的灵石和丹药一样不少',old.join()==='1234,7,2',old);
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

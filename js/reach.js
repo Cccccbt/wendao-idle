@@ -13,9 +13,9 @@ const rActBase=a=>Math.max(rSeg(a.lv),GATE[a.sk]||0,(SK[a.sk]||{}).req||0,a.req|
 /* 零散所得：掘矿会带出朱砂、灵晶 */
 const RCHX={zhusha:0,lingjing:0};
 function rchBuild(){if(!MAI.ok)maiBuild();
- const R={},N=MAI.n,shop={},b0=S.bt;
- /* 坊市的货按各境界的货单分别取 */
- try{for(let t=REALMS.length-1;t>=0;t--){S.bt=t;[...mkBase(),...mkLim().map(x=>x[0])].forEach(i=>shop[i]=t)}}finally{S.bt=b0}
+ const R={},N=MAI.n,shop={};
+ /* 坊市声望换的货，各写着哪个境界起能换 */
+ [...XCH,...XCHG].forEach(x=>shop[x.id]=x.r);
  const mon={};MAPS.forEach(mp=>[...mp.mons,mp.boss].forEach(i=>mon[i]=mp.req));YW.forEach(y=>mon[y.id]=MAPS[y.map].req);
  DGS.forEach(d=>d.list.forEach(i=>{if(mon[i]==null)mon[i]=d.req}));QYC.forEach(q=>q.steps.forEach(s=>{if(s.fight)mon[s.fight]=rSeg(q.lv)}));
  const made=new Set();for(const id in ALLACT)for(const o in ALLACT[id].out||{})made.add(o);
