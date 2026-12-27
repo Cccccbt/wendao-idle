@@ -1,7 +1,7 @@
 /* ===================== 启动与主循环 ===================== */
 /* 读档失败（见 save.js）：只弹保护窗口，不再往下启动，免得用空白新档覆盖原存档 */
 if(LOADFAIL){failUI();throw new Error('存档保护：读档失败，已停止启动')}
-GOTM=!S.root.length;/* 新开局自带的不算新得 */recalc();checkSpells();hbUp();aoUp();syncPlots();
+GOTM=!S.root.length;/* 新开局自带的不算新得 */recalc();checkSpells();hbUp();tjUp();aoUp();syncPlots();
 while(S.sect.q.length<3)S.sect.q.push(genQuest());
 let achT=0;
 let ledT=0;

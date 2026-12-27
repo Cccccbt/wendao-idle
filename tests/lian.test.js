@@ -12,9 +12,11 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  set(4,['金','水'],[],[T.金,T.水]);o.cs=chain([...'金水金水']);
  set(4,['火'],[],['huoqiu']);o.c1=chain([...'火火火']);o.deep=[deepN('火'),deepC('火'),deepN('水'),stCap('火')];
  set(4,['火','水'],['拳'],['huoqiu','bengquan','bingzhui']);o.deepMix=[deepN('火'),deepN('拳')];
- /* 收尾一击：普通招触发、最后一环是辅助招也触发 */
+ /* 辅助法术不算系：带别系辅助仍是专精、没有链；夹在两系中间不接环也不断链 */
+ set(4,ELS,[],['aux_shui','aux_jin',T.火]);o.auxEl=[lianEls().join(''),lianMax(),deepN('火')];set(4,ELS,[],[T.火,'aux_shui',T.土]);o.auxLk=[lianEls().join(''),JSON.stringify(lianLinks())];
+ /* 收尾一击：中间夹着辅助招照样触发；五系里有一系只有辅助招就没有 */
  const cast=(l,n)=>{set(4,ELS,[],l);S.act={sk:'combat',id:MAPS[4].boss};while(!C.mon)combat(.05);const f0=S.st.lianFin||0;for(let i=0;i<n;i++){S.mp=maxMp();C.mhp=C.mon.hp;ordGo(C.mon)}return (S.st.lianFin||0)-f0};
- const cy=[T.金,T.水,T.木,T.火,T.土];o.fin=[cast(cy,12),cast([T.金,T.水,T.木,T.火,'aux_tu'],12),cast([T.金,T.木,T.水,T.火,T.土],12)];
+ const cy=[T.金,T.水,T.木,T.火,T.土];o.fin=[cast(cy,12),cast([T.金,'aux_tu',T.水,T.木,T.火,T.土],14),cast([T.金,T.水,T.木,T.火,'aux_tu'],12),cast([T.金,T.木,T.水,T.火,T.土],12)];
  /* 相克必暴击 */
  {set(4,['水','火'],[],[T.水,T.火]);S.act={sk:'combat',id:MAPS[4].boss};while(!C.mon)combat(.05);let n=0,c=0;ordGo(C.mon);for(let i=0;i<40;i++){S.mp=maxMp();C.mhp=C.mon.hp;FX.length=0;ordGo(C.mon);const e=FX.find(x=>x.k==='spell');if(!e||e.miss)continue;n++;if(e.crit)c++}o.ke=[n,c]}
  /* 破绽：打中才算，过 12 秒消，只数排进顺序的门 */
@@ -44,15 +46,19 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  const sh=[1,2,3,4].map(n=>one(2,['liuyun',...Array(n).fill('huoqiu')])[0]);o.duS=sh;o.duOld=[typeof isDual,typeof MPB.du,typeof LIAN.du]}
  /* 按相生排 */
  set(4,ELS,[],[T.火,T.金,T.土,T.木,T.水]);o.sort=lianSorted().map(i=>SPLM[i].el).join('');
+ o.tab={ring:LIAN.ring,shX:LIAN.shX,poz:LIAN.poz,f:LIAN.f,w:LIAN.w};
  return o});
-ok(JSON.stringify(R.c5.map(x=>x[0]))==='[0,0.08,0.16,0.24,0.32,0.4,0.08]'&&R.c5[5][2]===1&&R.c5.filter(x=>x[2]).length===1,'顺相生每环 +8%，满五环收尾一次后重接',R.c5);
-ok(JSON.stringify(R.c2)==='[[0,0,0],[0.04,1,0],[0.08,1,0],[0.08,1,0],[0.08,0,0]]','相克每环 +4%、必暴击，环数不超过系数，同系连放不断也不加',R.c2);
-ok(R.cs[1][0]===.08&&R.cs[2][0]===.12&&R.cs[2][1]===0,'逆着相生接一环只算 4%',R.cs);
+{const e=(a,b)=>Math.abs(a-b)<1e-9,g=R.tab;ok(g.ring.length===5&&g.poz.length===5&&g.ring.every((r,b)=>r.length===4&&r.every((v,i)=>v>0&&(!i||v>=r[i-1])&&(!b||v>=g.ring[b-1][i])))&&g.poz.every((r,b)=>r.length===5&&r.every((v,i)=>(!i||v>=r[i-1])&&(!b||v>=g.poz[b-1][i]))),'每环、破绽随境界、随系数门数只升不降',g);
+ok(g.f.flat().every(x=>x===1)&&g.w.flat().every(x=>x>=.95&&x<=1.05),'多系多门的底子不再暗扣',[g.f,g.w]);R.c5q=R.c5.every((x,i)=>e(x[0],[0,1,2,3,4,5,1][i]*g.ring[4][3]*g.shX))}
+ok(R.c5q&&R.c5[5][2]===1&&R.c5.filter(x=>x[2]).length===1,'顺相生每环是换系的两倍，满五环收尾一次后重接',R.c5);
+const u2=R.tab.ring[4][0],n2=x=>+x.toFixed(2);ok(JSON.stringify(R.c2)===JSON.stringify([[0,0,0],[n2(u2),1,0],[n2(u2*2),1,0],[n2(u2*2),1,0],[n2(u2*2),0,0]]),'相克每环一份、必暴击，环数不超过系数，同系连放不断也不加',R.c2);
+ok(R.cs[1][0]===n2(u2*2)&&R.cs[2][0]===n2(u2*3)&&R.cs[2][1]===0,'逆着相生接一环只算一份',R.cs);
 ok(R.c1.every(x=>!x[0])&&R.deep[0]===1&&R.deep[1]===2&&R.deep[2]===0&&R.deep[3]>=7,'单系没有链，有专精：多叠一层、上限高两层',[R.c1,R.deep]);
 ok(R.deepMix[0]===0&&R.deepMix[1]===1,'两系法术没有专精，单门武技照有',R.deepMix);
-ok(R.fin[0]===2&&R.fin[1]===2&&R.fin[2]===0,'五行圆转：满圈一次，末环是辅助招也算，不顺相生没有',R.fin);
+ok(R.auxEl[0]==='火'&&R.auxEl[1]===0&&R.auxEl[2]>0&&R.auxLk[0]==='火土'&&!JSON.parse(R.auxLk[1])[1]&&JSON.parse(R.auxLk[1])[2]==='sheng','辅助法术不算系：带别系辅助仍是专精，夹在两系中间不断链',[R.auxEl,R.auxLk]);
+ok(R.fin[0]===2&&R.fin[1]===2&&R.fin[2]===0&&R.fin[3]===0,'五行圆转：满圈一次，中间夹辅助招也算；有一系只有辅助招、不顺相生都没有',R.fin);
 ok(R.ke[0]>10&&R.ke[1]===R.ke[0],'相克接的每一招都暴击',R.ke);
-ok(R.pozR.join()==='2,1,true,true','破绽：正在打的这一门也算（基础战法不算）、被控住不计时、打在护盾上也算',R.pozR);ok(R.poz[0]===3&&R.poz[1]==='拳掌剑'&&R.poz.slice(2).join()==='0.33,0.64,1'&&R.poz1===0,'破绽只数 12 秒里挨过的门，单门没有',[R.poz,R.poz1]);
+ok(R.pozR.join()==='2,1,true,true','破绽：正在打的这一门也算（基础战法不算）、被控住不计时、打在护盾上也算',R.pozR);ok(R.poz[0]===3&&R.poz[1]==='拳掌剑'&&R.poz.slice(2).join()===R.tab.poz[4].slice(2).join()&&R.poz1===0,'破绽只数 12 秒里挨过的门，单门没有',[R.poz,R.poz1]);
 {const [mp,v,hp,sh,mx,z,zv,f,fv]=R.aux,q=(a,b)=>Math.abs(a-b)<.01;ok(q(mp,v)&&hp>.05&&q(sh,mx)&&q(z[0],1+zv)&&q(z[1],1+zv)&&z[2]===1&&q(f[0],1-fv)&&q(f[1],1-fv)&&q(f[3],1-fv)&&f[4]===1,'五招辅助法术的效果和次数',R.aux)}
 ok(R.auxAll.length===5&&R.auxAll.every(x=>x[1]===4&&x[2]===0&&x[3]),'五系各一招，不耗灵力，有说明',R.auxAll);
 ok(R.du[0]==='110'&&/只能排一次/.test(R.du[1]),'同一种辅助招一轮只排一次',R.du);ok(R.sim,'灵力推算带辅助招不坏',R.sim);

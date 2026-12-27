@@ -96,7 +96,7 @@ forge:()=>qlLadder(),
 alch:()=>`<ul class="tl tool"><li>同一张丹方炼得越熟，炸炉越少：熟练度 30 级让炸炉率按比例降 ${pct(mBurnCut(30))}，${MLMAX} 级降 ${pct(mBurnCut(MLMAX))}</li><li>等级低时可能炸炉，炼丹等级高出丹方 15 级就不再炸</li>${L('shen')>1?`<li>神识越高，越容易一炉出双份：神识 ${L('shen')} 级让炼丹双倍 +${pct(L('shen')*SHDBL)}</li>`:''}<li>炸炉与成丹都会产出药渣${S.bt>0?'（灵田肥料）':''}</li></ul>`};
 const fxChips=o=>{const t=fxText(o);return t?`<span class="fxc">${t.split(fxCut).map(x=>`<span>${x}</span>`).join('')}</span>`:'<span class="tool">无</span>'};
 const KWS=k=>Object.keys(k||{}).map(x=>KWN[x]).join('、');
-const splDmg=x=>{const lv=splLv(x.id),k=(1+lv*.15)*(lv>=9?1.3:1)*rmP(x.k!=='wu',x.k==='wu'?menOf(x):x.el);return Math.round(x.k==='wu'?(spBase(x)+(x.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!x.wq&&!armed()?1.25:1)*(1+L('ti')*.03)*k*wuP()*guMul(x):spBase(x)*(1+L('fa')*.03)*k*(1+(B.spell||0)+gSum('sp')+(x.soul?(B.soul||0):0))*(x.id==='wuxingmie'?wxmMul():1)*(spSet().includes(x.id)&&FA5.includes(x.el)?lianF():1))};
+const splDmg=x=>{const lv=splLv(x.id),p=x.k==='wu'?menOf(x):x.el,k=(1+lv*.15)*l9K(lv,p)*rmP(x.k!=='wu',p);return Math.round(x.k==='wu'?(spBase(x)+(x.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!x.wq&&!armed()?1.25:1)*(1+L('ti')*.03)*k*wuP()*guMul(x):spBase(x)*(1+L('fa')*.03)*k*(1+(B.spell||0)+gSum('sp')+(x.soul?(B.soul||0):0))*(x.id==='wuxingmie'?wxmMul():1)*(spSet().includes(x.id)&&FA5.includes(x.el)?lianF():1))};
 function vZs(){
 const src=x=>x.src==='start'?'开局自带':x.src==='evo'?`由「${SPL.find(y=>y.evo===x.id).n}」九层圆满进化`:x.src==='stg'?`炼法过「${STG.fa[AUXG[S.root.includes(x.el)?0:1]-1].n}」关悟出`:x.src==='skill'?`${SK[x.sk].n} ${x.lv} 级必定悟出`:`秘籍 · ${x.from}（参悟需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级）`;
 const card=x=>{const lk=lkText(x),own=S.spl.includes(x.id),lv=splLv(x.id),m=S.shm[x.id]||0,nq=S.spells.filter(z=>z===x.id).length,eq=nq>0,wu=x.k==='wu',oc=own?ordCan(x.id):'';
@@ -250,8 +250,8 @@ function sigText(p){const W=new Proxy({},{get:(_,k)=>SGK[k]?wk(k):WUK[k]}),P=pct
 剑:`攒满剑意斩出剑意斩；每层剑痕让剑意斩 +${P(W.jianhen)}`}[p]||'')}
 const sigPath=x=>!x?'':x.k==='fa'?(x.tong?'':x.el):(x.k==='wu'?(x.tong?'':x.men||''):(x.ty==='fa'?x.el:menOf(x)));
 const sigIc=p=>SIGN[p]?`<svg viewBox="0 0 12 12" class="sigi"><path d="M6 .8l1.6 3.4 3.6.4-2.7 2.5.8 3.6L6 8.9 2.7 10.7l.8-3.6L.8 4.6l3.6-.4z" fill="${SIGN[p][1]}"/></svg>`:'';
-const sigLine=x=>{if(x.aux)return '辅助招，不打伤害，照常接环';const p=sigPath(x);if(!p||!SIGN[p])return x.tong?'通用招，不入系、不接环':'';return `${sigIc(p)}<b class="sign" style="color:${SIGN[p][1]}">${SIGN[p][0]}</b> ${sigText(p)}`};
-function lkText(x){if(x.aux)return auxTxt(x)+'；不打伤害，照常接环';const o=[],p=sigPath(x);if(SIGN[p])o.push(`${SIGN[p][0]}：${sigText(p)}`);else if(x.tong)o.push('通用招，不入系、不接环');
+const sigLine=x=>{if(x.aux)return '辅助招，不打伤害，不算系，不接环也不断链';const p=sigPath(x);if(!p||!SIGN[p])return x.tong?'通用招，不入系、不接环':'';return `${sigIc(p)}<b class="sign" style="color:${SIGN[p][1]}">${SIGN[p][0]}</b> ${sigText(p)}`};
+function lkText(x){if(x.aux)return auxTxt(x)+'；不打伤害，不算系，不接环也不断链';const o=[],p=sigPath(x);if(SIGN[p])o.push(`${SIGN[p][0]}：${sigText(p)}`);else if(x.tong)o.push('通用招，不入系、不接环');
 if(x.det)o.push(`引爆目标身上全部灼烧，每层伤害 +${pct(WUK.det)}`);if(x.wq)o.push('命中 +5 剑意');if((x.kw||{}).steal)o.push('满血时吸血一半化作血盾');
 return o.join('；')}
 const KWN={burn:'灼烧',freeze:'冰封',thunder:'雷击',poison:'中毒',steal:'吸血',reflect:'反震',combo:'连击',stun:'震魂',crit:'暴击',devour:'吞噬',pierce:'破防'};

@@ -62,9 +62,12 @@ const mkHeal=p=>{tsSig(p);const h=mkv(p,'heal');if(!h||!C.mon)return;const mx=ma
 const mkX1=p=>Math.random()<mkv(p,'rate')?1:0;
 const jxK=()=>{const h=S.eq&&S.eq.hand!=null&&S.gear.find(x=>x.u===S.eq.hand);return h&&h.b==='zc_qihun'?GEAR.zc_qihun.fx.jxK:.025};/* 器魂护腕：全身祭炼每层 +2.8%（原 +2.5%） */
 const gT=g=>g.t||GEAR[g.b].tier;
-/* v0.115 升阶：基础属性换成新阶同部位白板的；高级法宝按白板新旧阶之比放大 */
+/* v0.115 升阶：基础属性换成新阶同部位白板的；高级法宝 = 新阶白板 + 原件比原阶白板多出的那一点（规格 46，少的就减，不低于 0；新阶白板没有的属性留原值） */
+let TJWAS=0;/* 1 时按 v0.198 以前的升阶算法（整件按白板新旧阶之比放大），只给升级提示算「原来多少」用 */
 function tierBase(g){const b=GEAR[g.b];if(!g.t||g.t===b.tier)return b;const sl=b.slot,p=sl==='weapon'?(b.wt||(FA5.includes(wtOf(g))?wtOf(g):'剑')):null,nb=GEAR[BLKID(sl,g.t,b.atk?'剑':p)],ob=GEAR[BLKID(sl,b.tier,b.atk?'剑':p)];if(!nb||!ob)return b;if(mkBlank(g.b)&&!b.from&&!b.zc)return Object.assign({},b,{atk:nb.atk,def:nb.def,hp:nb.hp,mp:nb.mp,sp:nb.sp,wsp:nb.wsp,crit:nb.crit,dodge:nb.dodge,tier:g.t});
- const ks=['atk','def','hp','mp','sp','wsp','crit','dodge'],pk=ks.find(k=>ob[k]&&nb[k]),r=pk?nb[pk]/ob[pk]:1,o=Object.assign({},b,{tier:g.t});ks.forEach(k=>{if(b[k])o[k]=b[k]*(ob[k]&&nb[k]?nb[k]/ob[k]:r)});return o}
+ const o=Object.assign({},b,{tier:g.t});if(TJWAS){const ks=['atk','def','hp','mp','sp','wsp','crit','dodge'],pk=ks.find(k=>ob[k]&&nb[k]),r=pk?nb[pk]/ob[pk]:1;ks.forEach(k=>{if(b[k])o[k]=b[k]*(ob[k]&&nb[k]?nb[k]/ob[k]:r)});return o}
+ ['atk','def','hp','mp','sp','wsp','crit','dodge'].forEach(k=>{if(b[k]&&nb[k])o[k]=Math.max(0,+(nb[k]+b[k]-(ob[k]||0)).toFixed(4))});return o}
+const tierWas=g=>{TJWAS=1;try{return tierBase(g)}finally{TJWAS=0}};
 /* 独门效果里的固定值（闪避点数）升阶按新阶 ÷ 原阶放大 */
 const fxTier=(g,o)=>{const b=GEAR[g.b];if(!o||!g.t||!o.eva)return o;return Object.assign({},o,{eva:o.eva*g.t/b.tier})};
 /* 一件装备的总倍数：品质、人王、强化、祭炼 */
@@ -1126,14 +1129,16 @@ for(let k=0;k<n;k++){const i=(C.oi+k)%n,e=l[i],go=()=>{C.oi=(i+1)%n;C.pad='';C.o
  const t=spT(e.id)*fastUse()*tsTime(e.k,sp);go();spCast(e.id,sp,wu,cost,m);tsAfter(e.k,sp);if(C.finQ){C.finQ=0;lianFin(m)}return t}
 return pad('')}
 function mpLow(){C.mpLow=S.time;if(!S.meta.tipMp&&!gains){S.meta.tipMp=1;log('灵力不够放这一招，先打基础战法，攒够了再放。灵力会自己回上来；灵力上限越高回得越快。','warn')}}
-/* 一招法术的底子：还没算灵根克制、链、暴击 */const spRaw=sp=>{const lv=splLv(sp.id);return spBase(sp)*(1+L('fa')*.03)*(1+lv*.15)*(lv>=9?1.3*(1+(L9B[sp.el]||0)):1)*rmP(true,sp.el)*(1+(B.spell||0)+gSum('sp')+swordSp()+(sp.soul?(B.soul||0):0))};
+/* 招式练到九层圆满，伤害另乘多少：各路不同（L9B），不入系不入门的只有 1.3 */
+const l9K=(lv,p)=>lv>=9?1.3*(1+(L9B[p]||0)):1;
+/* 一招法术的底子：还没算灵根克制、链、暴击 */const spRaw=sp=>{const lv=splLv(sp.id);return spBase(sp)*(1+L('fa')*.03)*(1+lv*.15)*l9K(lv,sp.el)*rmP(true,sp.el)*(1+(B.spell||0)+gSum('sp')+swordSp()+(sp.soul?(B.soul||0):0))};
 function spCast(sid,sp,wu,cost,m){const lv=splLv(sid),mpr=S.mp/maxMp(),zyF=wu&&(C.zy||0)>=zyMax();if(wu)C.zy-=cost;else{S.mp-=cost;S.st.faUse=1}
 S.shm[sid]=(S.shm[sid]||0)+mstM();if(splLv(sid)>=9&&sp.evo)evoMove(sid);
 if(sp.dodge){fxQ();C.dodgeT=sp.dodge+(lv>=9?1:0);fxBy(sp.n);if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:'',id:sid,wu:1});return}
-if(sp.aux){sgDo('aux');if(lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp);if(ts('ts_zhouliu'))tsC().zl=2;fxBy(sp.n);C.lastEl=sp.el;if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:sp.el,id:sid,wu:0,aux:1});return}
+if(sp.aux){sgDo('aux');fxQ();auxDo(sp);if(ts('ts_zhouliu'))tsC().zl=2;fxBy(sp.n);C.lastEl=sp.el;if(!gains)FX.push({k:'spell',v:0,n:sp.n,el:sp.el,id:sid,wu:0,aux:1});return}
 const ln=wu?null:lianStep(C.ln,sp.el),zu=zhuUse();if(ln&&ln.m>0)sgDo('ring');if(wu&&pozN()>1)sgDo('poz');let d,wxb=zu;
 if(wu){if(zyF&&sp.dmg){wxb*=1+WUK.zyFull;WUEXTRA=2}if(!C.ks&&ts('ts_kaishan')){WUEXTRA+=2;wxb*=1+tv('ts_kaishan')}C.ks=1}
-if(wu)d=(spBase(sp)+(sp.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!sp.wq&&!armed()?1.25:1)*(1+L('ti')*.03)*(1+lv*.15)*(lv>=9?1.3*(1+(L9B[menOf(sp)]||0)):1)*rmP(false,menOf(sp))*wuP()*guMul(sp);
+if(wu)d=(spBase(sp)+(sp.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!sp.wq&&!armed()?1.25:1)*(1+L('ti')*.03)*(1+lv*.15)*l9K(lv,menOf(sp))*rmP(false,menOf(sp))*wuP()*guMul(sp);
 else d=spRaw(sp)*elMult(sp.el,m);
 d*=wxb;if(!wu&&FA5.includes(sp.el))d*=(1+ln.m)*lianF();if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02;if(sid==='qiansi')d*=1+(B.war||0);if(sid==='shouhou')d*=1+(B.beast||0);if(sid==='lingbao')d*=mpr+.5;if(sid==='zhenshan')d+=maxHp()*.05;if(sp.cc){d*=ccSpMul(sid);if(C.xhX){d+=C.xhX;C.xhX=0}}
 const kw={...(sp.kw||{})};if(ln&&ln.ke)kw.ke=1;if(!wu&&(lv>=9||faIdx()>=5))for(const x in ELKW[sp.el])kw[x]=(kw[x]||0)+ELKW[sp.el][x];
