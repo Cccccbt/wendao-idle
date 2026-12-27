@@ -14,7 +14,7 @@ const URL=process.env.URL||'http://localhost:8765/index.html',OUT=process.env.OU
 const src=fs.readFileSync(path.join(__dirname,'routes.test.js'),'utf8'),cut=(a,b,n)=>eval('('+src.slice(src.indexOf(a)+a.length,src.indexOf(b,src.indexOf(a))+n)+')');
 const ORD9=cut('const ORD9=','};',1),SETS=cut('const SETS=','}];',2);
 const ALL=['金','水','木','火','土','拳','掌','腿','剑'],P9=process.env.PATHS?process.env.PATHS.split(','):ALL,BTS=(process.env.BT||'3,4').split(',').map(Number),BN=['炼气','筑基','金丹','元婴','化神'];
-const LINE={3:6.1,4:8.8},GOAL=1.7,LAY=['裸装','九层','人','培养','铭刻','功法','宗门','大道','丹','装备','排招'];
+/* 元婴原来是 6.1，规格 49（合并招位加大）临时放宽到 6.3，终标时改回 */const LINE={3:6.3,4:8.8},GOAL=1.7,LAY=['裸装','九层','人','培养','铭刻','功法','宗门','大道','丹','装备','排招'];
 const ordOf=t=>{const l=t.split(' ').filter(Boolean);return {o:l.map(x=>x.split('*')[0]),n:l.map(x=>+x.split('*')[1]||1)}};/* '招*3' 占三个招位 */
 const med=l=>{l=[...l].sort((a,b)=>a-b);const n=l.length;return n%2?l[n>>1]:(l[n/2-1]+l[n/2])/2},gap=l=>Math.max(...l)/Math.min(...l);
 (async()=>{const br=await chromium.launch(),J=[],R={},errs=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':x)};

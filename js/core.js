@@ -91,9 +91,10 @@ const pupCap=()=>S.dong.b.kuifang+Math.floor(L('kui')/20);
    S.spells 就是这条顺序，只有法术和武技，编号可以重复。
    基础战法不在顺序里（v0.184）：单独选一种，存在 S.bs；轮到的招灵力或战意不够时、或一招没排时，就打它。不耗灵力，自己不带任何状态。
    招位分两种：法位跟炼法走、武位跟炼体走，各 2 个起每破一境加 1 个，最多 6 个。
-   错位：本类招位用完了，拿两个空着的对立招位合放一招。排不下的留在顺序里但不出手。
-   合并招位（v0.188，规格 39）：一招可以多占本侧的空招位，每多一位直接伤害 +ORD.hb。S.spn 和 S.spells 平行，记玩家给每招设的占位数；
-   先让所有招各占一位排下，剩下的空位再按先后分给设了多占的招，所以加招、少了招位时大招位自己缩小。辅助招、身法、错位的招不能多占。 */
+   转化（v0.193，原来叫错位）：两个空着的同类招位能变成一个对立的招位。招放不下时自动转；也能先手动转好空着，记在 S.ocv（正数：武位转成几个法位，负数反过来），空位不够就自动作废，不会占住原来的位。排不下的留在顺序里但不出手。
+   合并招位（v0.188，规格 39；v0.193 加大，规格 49）：一招可以多占空招位，每多一位直接伤害 +ORD.hb。S.spn 和 S.spells 平行，记玩家给每招设的占位数；
+   先让所有招各占一位排下，本侧剩下的空位按先后分给设了多占的招；本侧用完了还想多占的，再拿对面的空位，两个算一位。
+   所以加招、少了招位时大招位自己缩小。辅助招、身法不能多占。条目里 x 是放在转化来的位上，n 是一共占几位，c 是并进来的几位里有几位是转化来的。 */
 const ordHas=id=>!!SPLM[id],slotSeg=k=>Math.min(S.bt,rSeg(L(k))),faSlots=()=>2+slotSeg('fa'),wuSlots=()=>2+slotSeg('ti');
 let ORDC={k:'',v:[]};
 /* 每招设的占位数；和顺序对不上（老存档、直接改了 S.spells）就都算一位 */
@@ -107,6 +108,7 @@ function ordPlan(list=S.spells,sn=list===S.spells?spnL():[]){const nF=faSlots(),
  const F=o.filter(x=>x.k==='fa'&&!x.lk&&!x.du),W=o.filter(x=>x.k==='wu'&&!x.lk),fit=(A,n,B2,m)=>{let sp=B2.length<=m?Math.floor((m-B2.length)/2):0;A.forEach((x,j)=>{x.on=j<n;if(!x.on&&sp>0){sp--;x.on=x.x=true}})};
  fit(F,nF,W,nW);fit(W,nW,F,nF);
  const grow=(A,n,B2)=>{let sp=n-A.filter(x=>x.on&&!x.x).length-B2.filter(x=>x.x).length*2;A.forEach(x=>{x.n=1;if(!x.on||x.x||!hbOk(x.id))return;const a=clamp((sn[x.i]||1)-1,0,Math.max(0,sp));x.n+=a;sp-=a})};grow(F,nF,W);grow(W,nW,F);
+ const cross=(A,B2,m)=>{let sp=Math.floor((m-B2.reduce((t,x)=>t+(x.on&&!x.x?x.n-(x.c||0):0),0)-A.filter(x=>x.x).length*2)/2);A.forEach(x=>{x.c=0;if(!x.on||!hbOk(x.id))return;const a=clamp((sn[x.i]||1)-x.n,0,Math.max(0,sp));x.n+=a;x.c=a;sp-=a})};cross(F,W,nW);cross(W,F,nF);
  ORDC={k,v:o};return o}
 /* 顺序里第 i 格实际占几位 */
 const spanAt=i=>{const e=ordPlan().find(x=>x.i===i);return e&&e.on?e.n||1:1};
@@ -114,11 +116,15 @@ const ordOn=()=>ordPlan().filter(x=>x.on);
 /* 正在出手的招式（不含排不下的）；算专精时同一招排几次只算一次 */
 const spOn=()=>ordOn().map(x=>x.id),spSet=()=>[...new Set(spOn())];
 const ordFree=()=>ordFreeOf(ordOn()),ordFreeIn=(l,s)=>ordFreeOf(ordPlan(l,s).filter(x=>x.on));
-function ordFreeOf(l){const f=l.filter(x=>x.k==='fa'),w=l.filter(x=>x.k==='wu'),us=(a,b)=>a.reduce((s,x)=>s+(x.x?0:x.n||1),0)+b.filter(x=>x.x).length*2,uF=us(f,w),uW=us(w,f);return {fa:faSlots()-uF,wu:wuSlots()-uW}};
-/* 还能不能再排一招：'' 能，'x' 要错位，其余是原因 */
-const ordCan=id=>{const f=ordFree();if(!mvOpen(SPLM[id]))return lockWhy(SPLM[id]);if(SPLM[id].aux&&(S.spells||[]).includes(id))return '每种辅助招一轮只能排一次';const k=SPLM[id].k==='wu'?'wu':'fa',o=k==='fa'?'wu':'fa';if(f[k]>0)return '';if(f[o]>1)return 'x';if(ordOn().some(x=>x.k===k&&x.n>1))return `${k==='fa'?'法位':'武位'}都占着，先把合并的大招位调小`;return `${k==='fa'?'法位':'武位'}已满，也没有两个空着的${k==='fa'?'武位':'法位'}可以错位`};
+function ordFreeOf(l){const f=l.filter(x=>x.k==='fa'),w=l.filter(x=>x.k==='wu'),us=(a,b)=>a.reduce((s,x)=>s+(x.x?0:(x.n||1)-(x.c||0)),0)+b.reduce((s,x)=>s+(x.x?2:0)+(x.c||0)*2,0),uF=us(f,w),uW=us(w,f);return {fa:faSlots()-uF,wu:wuSlots()-uW}};
+/* 手动转好还空着的位：k 是原来的类、n 是转成了几个；ocvUse 是已经被招占着的转化位 */
+const ocvN=()=>{const v=S.ocv|0,k=v>0?'wu':'fa';return {k,n:v?clamp(Math.abs(v),0,Math.max(0,Math.floor(ordFree()[k]/2))):0}};
+const ocvUse=k=>ordOn().reduce((a,x)=>a+(x.k===k?0:(x.x?1:0)+(x.c||0)),0);
+function ocvSet(k,n){S.ocv=n>0?(k==='wu'?n:-n):0}
+/* 还能不能再排一招：'' 能，'x' 要转化两个对立空位，其余是原因 */
+const ordCan=id=>{const f=ordFree();if(!mvOpen(SPLM[id]))return lockWhy(SPLM[id]);if(SPLM[id].aux&&(S.spells||[]).includes(id))return '每种辅助招一轮只能排一次';const k=SPLM[id].k==='wu'?'wu':'fa',o=k==='fa'?'wu':'fa';if(f[k]>0)return '';if(f[o]>1)return 'x';if(ordOn().some(x=>x.n>1&&(x.k===k||x.c)))return `${k==='fa'?'法位':'武位'}都占着，先把合并的大招位调小`;return `${k==='fa'?'法位':'武位'}已满，也没有两个空着的${k==='fa'?'武位':'法位'}可以转化`};
 /* sn 占位数；不给的话，顺序没变就照旧，变了都按一位 */
-function ordSet(l,bs,sn){if(!sn)sn=l.join()===S.spells.join()?spnL():l.map(()=>1);if(typeof dpMark==='function'&&!gains&&(S.view==='combat'||S.view==='zs')){dpMark();if(l.join()!==S.spells.join()||sn.join()!==spnL().join())sgDo('chg')}if(bs)S.bs=bs;S.spn=sn.filter((_,i)=>ordHas(l[i]));S.spells=l.filter(ordHas);C.oi=0;C.ln=lianNew();C.zhu=C.fast=null;C.pad='';if(!C.mon)C.ow=0;recalc();force=dirty=true}
+function ordSet(l,bs,sn){if(!sn)sn=l.join()===S.spells.join()?spnL():l.map(()=>1);if(typeof dpMark==='function'&&!gains&&(S.view==='combat'||S.view==='zs')){dpMark();if(l.join()!==S.spells.join()||sn.join()!==spnL().join())sgDo('chg')}if((S.aom||S.aoq)&&(l.join()!==S.spells.join()||sn.join()!==spnL().join()||bs&&bs!==S.bs)){delete S.aom;aoUpEnd()}if(bs)S.bs=bs;const cv=ocvN(),cu=ocvUse(cv.k);S.spn=sn.filter((_,i)=>ordHas(l[i]));S.spells=l.filter(ordHas);C.oi=0;C.ln=lianNew();C.zhu=C.fast=null;C.pad='';if(!C.mon)C.ow=0;recalc();if(cv.n){ocvSet(cv.k,cv.n-Math.max(0,ocvUse(cv.k)-cu));const z=ocvN();ocvSet(z.k,z.n)}force=dirty=true}
 /* 新学会的招：有本类空位就排到最后 */
 function ordPut(id){if(S.spells.includes(id)||ordCan(id)!=='')return false;const n=spnL().filter((_,i)=>S.spells[i]);S.spells=[...S.spells.filter(Boolean),id];S.spn=[...n,1];return true}
 /* 保底：排着的招全用不了（换了灵根根骨、转世、老存档），就把自己灵根根骨的开局招排进去。开局那两招还没动过就直接换掉 */
