@@ -290,7 +290,9 @@ const MIGS=[
 ['0.184.0',(S,note)=>{/* 基础战法移出出招顺序，只选一种：排得最多的那一招留下当选中的（一样多取排在前面的），其余从顺序和配装方案里删去，法术武技的先后不动 */
  const f=o=>{if(!Array.isArray(o.spells))return 0;const n={};let b='';o.spells.forEach(x=>{if(!String(x).startsWith('@bs'))return;const id=x==='@bs'?o.bs:x.slice(4);if(BSM[id])n[id]=(n[id]||0)+1});for(const id in n)if(!b||n[id]>n[b])b=id;
   const l=o.spells.length;o.spells=o.spells.filter(x=>!String(x).startsWith('@bs'));if(b)o.bs=b;return l-o.spells.length};
- const n=f(S);(S.presets||[]).forEach(P=>P&&f(P));if(n>1)note(`出招顺序里的 ${n} 招基础战法只留下「${BSM[S.bs]?BSM[S.bs].n:'普通攻击'}」。`)}]
+ const n=f(S);(S.presets||[]).forEach(P=>P&&f(P));if(n>1)note(`出招顺序里的 ${n} 招基础战法只留下「${BSM[S.bs]?BSM[S.bs].n:'普通攻击'}」。`)}],
+/* 修行丹去掉妖兽掉落，单颗经验跟着降：手里的按新旧经验折成更多颗，总经验不变 */
+['0.184.2',(S,note)=>{let n=0;for(const i in PILLFOLD)if((S.bank||{})[i]>0){S.bank[i]=Math.ceil(S.bank[i]*PILLFOLD[i]);n++}if(n)note(`${n} 种修行丹按新经验折成更多颗，总经验不变。`)}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -299,6 +301,7 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.184.2',played,'炼法、炼体、神识五个境界服的丹、点的香和关隘用品，材料里除了妖丹不再要妖兽掉落。少打的那份妖兽已从单颗经验里折掉，手里的旧丹按经验折成更多颗，总经验不变。',1],
 ['0.184.0',played,'基础战法移出出招顺序，只选一种，灵力或战意不够放下一招时自动打它；不再耗灵力，也不再给对手上灼烧、寒气、中毒这些状态。你排的法术武技先后不变，招式配置里多了「自动排招」。',1],
 ['0.182.0',played,'炼法符、炼体器具、魂灯改成加对应修行的经验（+18%～+37%），不再有几率不耗丹。存货和加成格里剩的次数照旧用。',1],
 ['0.172.0',played,'新增五十件特殊装备（珍藏里带流派小签的），这一世已经打过的首领、妖王、秘境和走完的奇缘，对应的几件已经补给你。九个部位现在都能铭任意一路；三件、五件共鸣重新拉平，掌、木、拳比以前低，水、腿、土比以前高。'],
