@@ -2,7 +2,7 @@
    页面每完成一个动作就要刷新一次。以前是整块 innerHTML 重写：悬停浮层会闪、展开的说明会收起、动画会重来。
    setH(元素, 新HTML) 改成逐个节点对比，只动变了的字和属性，没变的节点原样留着。
    保留不动的：details 的展开、正在输入的框、自绘下拉（select 后面的 button.sel）、LIVEKIDS 里由 fast() 逐帧写内容的格子。 */
-const LIVEKIDS=new Set(['pst','mst','dpsNow']);
+const LIVEKIDS=new Set(['pst','mst','dpsNow','dpsTot']);
 const mKey=n=>n.nodeType!==1?'':n.id||n.dataset.aid||n.dataset.fight||n.dataset.go||n.dataset.sel||n.dataset.tipk||'';
 const mSame=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&mKey(a)===mKey(b);
 const mPick=n=>n.nodeType===1&&n.classList.contains('sel')&&n.previousSibling&&n.previousSibling._sync;
