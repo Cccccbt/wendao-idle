@@ -67,8 +67,12 @@ function tierBase(g){const b=GEAR[g.b];if(!g.t||g.t===b.tier)return b;const sl=b
  const ks=['atk','def','hp','mp','sp','wsp','crit','dodge'],pk=ks.find(k=>ob[k]&&nb[k]),r=pk?nb[pk]/ob[pk]:1,o=Object.assign({},b,{tier:g.t});ks.forEach(k=>{if(b[k])o[k]=b[k]*(ob[k]&&nb[k]?nb[k]/ob[k]:r)});return o}
 /* 独门效果里的固定值（闪避点数）升阶按新阶 ÷ 原阶放大 */
 const fxTier=(g,o)=>{const b=GEAR[g.b];if(!o||!g.t||!o.eva)return o;return Object.assign({},o,{eva:o.eva*g.t/b.tier})};
-function gStat(g){const b=tierBase(g),m=(1+.1*g.q)*(b.rw===2?.3+.175*S.bt:1)*(1+.08*(g.jl||0))*(1+jxK()*(g.jx||0));return {atk:(b.atk||0)*m,def:(b.def||0)*m,hp:(b.hp||0)*m,mp:(b.mp||0)*m,sp:(b.sp||0)*m,wsp:(b.wsp||0)*m,crit:(b.crit||0)*m,dodge:(b.dodge||0)*m,el:b.el,...(g.fm&&b.slot==='weapon'?{el:FA5.includes(g.fm)?g.fm:''}:{}),...(b.slot==='weapon'&&b.atk&&FA5.includes(wtOf(g))?{atk:0,sp:WSP[Math.min(6,b.tier)-1]*b.atk/GEAR[SWB[Math.min(6,b.tier)-1]].atk*m,el:wtOf(g)}:{})}}
-const gSum=k=>SLOTS.reduce((a,sl)=>{const g=eqG(sl);return a+(g?gStat(g)[k]:0)},0);
+/* 一件装备的总倍数：品质、人王、强化、祭炼 */
+const gMul=(g,b,jk)=>(1+.1*g.q)*(b.rw===2?.3+.175*S.bt:1)*(1+.08*(g.jl||0))*(1+jk*(g.jx||0));
+function gStat(g){const b=tierBase(g),m=gMul(g,b,jxK());return {atk:(b.atk||0)*m,def:(b.def||0)*m,hp:(b.hp||0)*m,mp:(b.mp||0)*m,sp:(b.sp||0)*m,wsp:(b.wsp||0)*m,crit:(b.crit||0)*m,dodge:(b.dodge||0)*m,el:b.el,...(g.fm&&b.slot==='weapon'?{el:FA5.includes(g.fm)?g.fm:''}:{}),...(b.slot==='weapon'&&b.atk&&FA5.includes(wtOf(g))?{atk:0,sp:WSP[Math.min(6,b.tier)-1]*b.atk/GEAR[SWB[Math.min(6,b.tier)-1]].atk*m,el:wtOf(g)}:{})}}
+/* 只算要的那一项，不为每件装备现拼一整份属性：气血、灵力上限每一步都要读，离线结算的时间大半花在这里。结果和 gStat(g)[k] 一样 */
+const gearNum=(g,k,jk)=>{const b=tierBase(g),m=gMul(g,b,jk);if((k==='atk'||k==='sp')&&b.slot==='weapon'&&b.atk&&FA5.includes(wtOf(g)))return k==='atk'?0:WSP[Math.min(6,b.tier)-1]*b.atk/GEAR[SWB[Math.min(6,b.tier)-1]].atk*m;return (b[k]||0)*m};
+const gSum=k=>{const jk=jxK();let a=0;for(const sl of SLOTS){const g=eqG(sl);if(g)a+=gearNum(g,k,jk)}return a};
 function aff(k){let s=0;SLOTS.forEach(sl=>{const g=eqG(sl);if(g)g.af.forEach(a=>{if(a.k===k)s+=a.v})});return s/100}
 const wAtk=()=>gSum('atk');/* 拳掌腿法不靠兵器，靠肉身：炼体等级 × 肉身重数 *//* 境界补正：金丹起境界越高，低阶法术底子越厚（底数越低补得越多）；同系共鸣：法术栏里每多一门同系法术，该系法术 +6%（最多 +30%） */
 const spBase=sp=>sp.dmg+Math.max(0,25*Math.max(0,S.bt-1)*(1-sp.dmg/400));
@@ -1951,14 +1955,17 @@ const actWhat=()=>!S.act?'静养':S.act.sk==='combat'?(S.dgRun?'闯荡'+DGS.find
    时间和收获都累在 S.away（随存档存，后台页被浏览器回收重载也接得上），回到页面时 awayShow 只报一次总数 */
 const awayNew=()=>({sec:0,off:0,what:actWhat(),g:{items:{},xp:{},gold:0},gl:[]});
 function awayShow(){const A=S.away;S.away=null;if(!A)return;const gl=A.gl||[];if(A.off&&A.sec>60)outModal(A.sec,A.what,A.g,gl);else gl.forEach(e=>GOTQ.push({...e,at:performance.now()}))/* 只切走一小会儿：照常弹卡片 */}
+/* 战斗按 0.1 秒一步走，和开着页面时一样。多出的一丝是为了让 2.2 秒这类出手间隔正好第 22 步到点：
+   浮点数把 0.1 连加 22 次可能差一点点不到，出手就晚一步 */
+const STEP=.1+1e-9;
 function offline(sec,show){const A=S.away;
 if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].yw){log('闭关期间不挑战妖王，已撤离','warn');stop()}
 if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].cc){log('闭关期间不上门夺传承，已撤离','warn');stop()}if(!A||!A.off)S.ccOff=0;
 const t0=Date.now()-sec*1000;/* 离线这一段从什么时候开始，记「几点停的」用 */sec=Math.min(sec,8*3600+(B.offline||0)*3600);
 gains=A?A.g:{items:{},xp:{},gold:0};if(A)GOTOF=A.gl=A.gl||[];else if(show)GOTOF=[];
 const what=actWhat();
-const st=S.act&&S.act.sk==='combat'?.2:1;
-for(let t=0;t<sec&&!S.dead;t+=st){C.offAt=t0+t*1000;C.offT=t;tick(st);goalTick()}
+/* 每一步现看在做什么：队列中途从采药轮到斩妖，也要换成战斗的步长 */
+for(let t=0,st;t<sec&&!S.dead;t+=st){st=S.act&&S.act.sk==='combat'?STEP:1;C.offAt=t0+t*1000;C.offT=t;tick(st);goalTick()}
 const g=gains;gains=null;C.offAt=C.offT=null;force=true;checkDao();S.avAgg=null;const gl=GOTOF||[];GOTOF=null;
 if(A){A.sec+=sec;A.off=1}else if(show)outModal(sec,what,g,gl)}
 function outModal(sec,what,g,gl=[]){
