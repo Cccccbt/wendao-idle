@@ -520,20 +520,20 @@ mangpi:{n:'蟒皮',ic:'skin',c:'#3f8a4a',v:24,d:'碧鳞蟒的整皮，画二阶�
 yangqisan:{n:'养气散',ic:'pill',c:'#a8d8f0',v:10,d:'修炼法力时服用'},naqisan:{n:'纳气散',ic:'pill',c:'#bfe8a0',v:20,d:'修炼时服用{1|，灵兽共修也用}'},rudingxiang:{n:'入定香',ic:'incense',c:'#b8a0e0',v:36,d:'过神识关隘「入定」时点燃'},kaiqiaodan:{n:'开窍丹',ic:'pill',c:'#7fc8b0',v:36,d:'过炼法关隘「开窍」时服用'},ningshendan:{n:'凝神丹',ic:'pill',c:'#6fa8e8',v:30,d:'修炼法力时服用'},dingshendan:{n:'定神丹',ic:'pill',c:'#d0c8ff',v:84,d:'修炼神识时服用'},yinlingdan:{n:'引灵丹',ic:'pill',c:'#5a8af0',v:83,d:'修炼法力时服用'},shouyixiang:{n:'守一香',ic:'incense',c:'#9a7ad0',v:59,d:'过神识关隘「守一」时点燃'},tongqiaodan:{n:'通窍丹',ic:'pill',c:'#4aa8a0',v:120,d:'过炼法关隘「通窍」时服用'},
 jingxinxiang:{n:'静心香',ic:'incense',c:'#8f7ae0',v:72,d:'修炼神识时点燃'},ningqidan:{n:'凝气丹',ic:'pill',c:'#d8a8f0',v:63,d:'修炼时服用，灵兽同修也用'},dinghunxiang:{n:'定魂香',ic:'incense',c:'#6a5ab0',v:98,d:'过神识关隘「凝神」时点燃'},lianhundan:{n:'炼魂丹',ic:'pill',c:'#a88ae8',v:302,d:'修炼神识时服用'},tongxuanxiang:{n:'通玄香',ic:'incense',c:'#c8d0ff',v:191,d:'过神识关隘「通玄」时点燃'},
 /* 炼体器具与磨石 */
-tongshadai:{n:'铜砂袋',ic:'sandbag',c:'#e08a4a',v:36,d:'缚在身上负重炼体，砂漏尽即废'},cuipizhen:{n:'淬皮银针',ic:'needle',c:'#d8dde4',v:50,d:'过炼体关隘「淬皮」时用'},fuzhongyi:{n:'玄铁负重衣',ic:'heavyrobe',c:'#4a5260',v:90,d:'穿着练功，铁片磨穿即废'},shouguzhuang:{n:'兽骨桩',ic:'post',c:'#e8d8b0',v:85,d:'日日撞桩，桩断方休'},duanguchui:{n:'乌金锻骨锤',ic:'hammer',c:'#8a7440',v:106,d:'过炼体关隘「锻骨」时用'},
-hanjingzhuang:{n:'寒晶桩',ic:'post',c:'#a8e4ff',v:260,d:'寒气透骨的晶桩，撞碎一根筋骨便密一分'},guguding:{n:'固骨钉',ic:'nail',c:'#a8c8d8',v:240,d:'过炼体关隘「固骨」时用'},zijinglun:{n:'紫晶砂轮',ic:'wheel2',c:'#b07ae0',v:180,d:'贴身打磨皮肉的砂轮'},xingchenzhongjia:{n:'星辰重甲',ic:'heavyrobe',c:'#ffd76a',v:582,d:'重逾千斤的练功甲，甲叶碎尽即废'},yijindai:{n:'冰魄易筋带',ic:'belt',c:'#d8f2ff',v:494,d:'过炼体关隘「易筋」时用'},
+tongshadai:{n:'铜砂袋',ic:'sandbag',c:'#e08a4a',v:36,d:'缚在身上负重炼体，砂漏尽即废'},cuipizhen:{n:'淬皮银针',ic:'needle',c:'#d8dde4',v:50,d:'过炼体关隘「淬皮」时用'},fuzhongyi:{n:'玄铁剔骨刀',ic:'boneknife',c:'#7d8ba3',v:90},shouguzhuang:{n:'兽骨哨',ic:'whistle',c:'#e8d8b0',v:85},duanguchui:{n:'乌金锻骨锤',ic:'hammer',c:'#8a7440',v:106,d:'过炼体关隘「锻骨」时用'},
+hanjingzhuang:{n:'寒晶桩',ic:'post',c:'#a8e4ff',v:260,d:'寒气透骨的晶桩，撞碎一根筋骨便密一分'},guguding:{n:'固骨钉',ic:'nail',c:'#a8c8d8',v:240,d:'过炼体关隘「固骨」时用'},zijinglun:{n:'紫晶砂轮',ic:'wheel2',c:'#b07ae0',v:180,d:'贴身打磨皮肉的砂轮'},xingchenzhongjia:{n:'星辰捕网',ic:'net',c:'#ffd76a',v:582},yijindai:{n:'冰魄易筋带',ic:'belt',c:'#d8f2ff',v:494,d:'过炼体关隘「易筋」时用'},
 mofengsha:{n:'磨锋砂',ic:'sand',c:'#c8a860',v:60,d:'一阶、二阶法宝升品时用'},xingshamoshi:{n:'星砂磨石',ic:'whet',c:'#ffd76a',v:340,d:'三阶法宝升品时用'},
 /* 符与阵 */
 fu_ys1:{n:'一阶御兽符',ch:'驯',ic:'fu',c:'#d9b07a',v:14,d:'斩杀炼气境的妖兽时有几率收服'},fu_ys2:{n:'二阶御兽符',ch:'御',ic:'fu',c:'#a8c86a',v:46,d:'斩杀妖兽时有几率收服，筑基境的妖兽要用它'},fu_yinqi:{n:'引气符',ch:'引',ic:'fu',c:'#7fc8e8',v:34,d:'贴身运气，修炼法力时消耗'},fu_tongmai:{n:'通脉符',ch:'脉',ic:'fu',c:'#5aa8d8',v:70,d:'过炼法关隘「通脉」时用'},fu_yinlei:{n:'引雷符',ch:'雷',ic:'fu',c:'#8a7aff',v:136,d:'引天雷淬炼法力，修炼法力时消耗'},fu_zhumai:{n:'筑脉符',ch:'筑',ic:'fu',c:'#4a78c8',v:209,d:'过炼法关隘「筑脉」时用'},
 z_kunshou:{n:'困兽阵盘',ic:'pan',c:'#c89a6a',v:70,zl:'war',zb:{red:.08},d:'战斗阵：减伤 8%（占 5 神识）'},z_juyuan:{n:'聚元阵盘',ic:'pan',c:'#7fb8f0',v:150,zl:'life',zb:{xp_ti:.1,xp_fa:.1},d:'生活阵：炼体、炼法经验 +10%'}});
-Object.assign(ITEMS.nilin,{n:'逆鳞',d:'黑水蛟掉落。炼星辰重甲{3|、二阶战傀}，也作铭刻与妖王引子'});ITEMS.langya.d='旧材料，如今的黑风妖狼不再掉落，可以卖掉';
+Object.assign(ITEMS.nilin,{n:'逆鳞',d:'黑水蛟掉落。织星辰捕网{3|、二阶战傀}，也作铭刻与妖王引子'});ITEMS.langya.d='旧材料，如今的黑风妖狼不再掉落，可以卖掉';
 ITEMS.lingmo.d='朱砂调成，画高一等的符要用';ITEMS.lingjing.d='掘矿时偶得。祭炼、升品高阶法宝用，也能当灵石使';ITEMS.huiyuan.heal=250;
 Object.assign(ITEMS,{xiaomao:{n:'山魈毛',ic:'fur',c:'#8a6242',v:8,d:'山魈背上的硬毛{1|，画一阶御兽符}'},huhao:{n:'狐尾毫',ic:'tailhair',c:'#e2682a',v:10,d:'赤焰狐尾尖的细毫{2|，画游山令}'},langchi:{n:'狼牙',ic:'fang',c:'#e8e2d0',v:10,d:'黑风妖狼的獠牙，炼啸月狼牙坠'},youlin:{n:'幽磷',ic:'phos',c:'#6fe0b8',v:25,d:'游魂散去后飘着的磷火，画通脉符'}});
 /* 二至五阶妖皮、妖血、妖骨和三至五阶妖魂，颜色跟同阶妖丹走 */
 [['二','#8a5ac0',5,6,5],['三','#4a8ad0',16,18,16,30],['四','#d8a032',40,44,40,75],['五','#e05ab0',150,160,150,300]].forEach(([n,c,p,x,g,h],i)=>{const t=i+2;
  Object.assign(ITEMS,{['yaopi'+t]:{n:n+'阶妖皮',ic:'skin',c,v:p},['yaoxue'+t]:{n:n+'阶妖血',ic:'blood',c,v:x},['yaogu'+t]:{n:n+'阶妖骨',ic:'bone',c,v:g}});if(h)ITEMS['yaohun'+t]={n:n+'阶妖魂',ic:'soul',c,v:h}});
 for(const t of ['','2','3','4','5']){const w=['炼气','筑基','金丹','元婴','化神'][t?t-1:0]+'境的';ITEMS['yaopi'+t].d=w+'兽类都掉，做防具';ITEMS['yaoxue'+t].d=w+'兽类都掉，炼体用的针和钉要它';ITEMS['yaogu'+t].d=w+'兽类都掉，做饰物';if(ITEMS['yaohun'+t])ITEMS['yaohun'+t].d=(t?w:'筑基境的')+'灵体、骷髅、傀和魔都掉，炼定神的香'}
-ITEMS.yaoxue.d='炼气境的兽类都掉，做淬皮银针、兽血淬体丹';ITEMS.yaogu.d='炼气境的兽类都掉，做饰物、兽骨桩{3|和一阶战傀}';
+ITEMS.yaoxue.d='炼气境的兽类都掉，做淬皮银针、兽血淬体丹';ITEMS.yaogu.d='炼气境的兽类都掉，做饰物、兽骨哨{3|和一阶战傀}';
 ITEMS.linggu.d='灵兽饲料，也炼兽丹';ITEMS.yaorou.d='灰鬃山猪的肉，炼灵兽丹';ITEMS.fu_yushou.d='旧制的御兽符，仍能用：斩妖时有几率收服';
 const A31={
 cult:[
@@ -769,7 +769,7 @@ queling:{n:'雀翎',ic:'feather',c:'#ff5a3a',v:124,d:'赤焰雀的尾翎，炼�
 bingjing:{n:'冰精',ic:'jing',c:'#9fe0ff',v:190,d:'冰魄散去后凝下的一点寒精，炼寒渊甲、画四阶御兽符'},
 xueaosui:{n:'雪獒髓',ic:'marrow',c:'#e8f0ff',v:205,d:'雪獒的骨髓，炼化形丹'},
 yinhunsi:{n:'阴魂丝',ic:'silk',c:'#a08ae0',v:245,d:'阴魂散成的丝，画养婴符与镇海令'},
-jiaojin:{n:'蛟筋',ic:'tendon',c:'#5ab0c8',v:280,d:'寒渊蛟的大筋，做神石宝甲与四阶战傀'},
+jiaojin:{n:'蛟筋',ic:'tendon',c:'#5ab0c8',v:280,d:'寒渊蛟的大筋，做神石缚妖索与四阶战傀'},
 diefen:{n:'蝶粉',ic:'dust',c:'#c8f0ff',v:290,d:'冰晶蝶翅上的粉，炼都天神煞阵盘'},
 hansui:{n:'寒髓',ic:'drip',c:'#6ac0f0',v:340,d:'冰甲巨人体内的寒髓，画玄冥符'},
 youquanzhu:{n:'幽泉珠',ic:'bead',c:'#6a5af0',v:360,d:'幽泉灵的珠子，炼九转还魂丹，也助灵兽化形'},
@@ -787,13 +787,13 @@ huanianxiang:{n:'化念香',ic:'incense',c:'#7a9a5a',v:694,d:'过神识关隘「
 zhenshi:{n:'玄黄镇石',ic:'slab',c:'#c9a46a',v:282,d:'压在背上行功的石碑，压裂即废'},
 xisuizhen:{n:'洗髓针',ic:'needle',c:'#e8d8a0',v:307,d:'过炼体关隘「洗髓」时用'},
 cuimaihuan:{n:'雷晶淬脉环',ic:'bangle',c:'#7a8aff',v:440,d:'套在腕上引雷探脉，妖材藏在哪处一探便知，晶石碎尽即废'},
-zhanjia:{n:'庚金战甲',ic:'heavyrobe',c:'#f2e2a0',v:793,d:'披着练功的重甲，甲叶磨穿即废'},
+zhanjia:{n:'庚金猎叉',ic:'huntfork',c:'#f2e2a0',v:793},
 lianxueding:{n:'赤阳炼血鼎',ic:'cauldron',c:'#ff9a4a',v:727,d:'过炼体关隘「炼血」时用'},
 chiyangmoshi:{n:'赤阳磨石',ic:'whet',c:'#ff7a3a',v:450,d:'四阶法宝升品时用'},
 fuzhongzhuang:{n:'陨铁负重桩',ic:'post',c:'#6a80b0',v:914,d:'扛着行走的陨铁桩，桩断方休'},
 huanxuezhen:{n:'换血针',ic:'needle',c:'#d8503a',v:972,d:'过炼体关隘「换血」时用'},
 mopan:{n:'混沌磨盘',ic:'mill',c:'#5a7a7a',v:1393,d:'碾开妖骨，取尽其中材料，磨平即废'},
-baojia:{n:'神石宝甲',ic:'heavyrobe',c:'#f2a0c0',v:2375,d:'五色神石打成的练功甲，光泽尽失即废'},
+baojia:{n:'神石缚妖索',ic:'bindrope',c:'#f2a0c0',v:2375},
 cuiguchi:{n:'星髓淬骨池',ic:'pool',c:'#b9a4ff',v:2142,d:'过炼体关隘「淬骨」时用'},
 xingsuimoshi:{n:'星髓磨石',ic:'whet',c:'#b9a4ff',v:1476,d:'五阶法宝升品时用'},
 /* 符与阵 */
@@ -811,7 +811,7 @@ fu_yingbian:{n:'婴变符',ic:'fu',c:'#c070f0',v:1285,d:'过炼法关隘「婴�
 z_sancai:{n:'三才聚灵阵盘',ic:'pan',c:'#f2b0d0',v:171,d:'生活阵：修炼经验 +25%',zl:'life',zb:{xp_cult:.25}},
 z_xiaozhou:{n:'小周天阵盘',ic:'pan',c:'#8ab8ff',v:213,d:'生活阵：炼法、神识间隔 -12%',zl:'life',zb:{cut_fa:.12,cut_shen:.12}},
 z_jiuzhuan:{n:'九转丹火阵盘',ic:'pan',c:'#ff6a5a',v:1351,d:'生活阵：炼丹、制符双倍 +6%，炼器间隔 -8%',zl:'life',zb:{dbl_alch:.06,dbl_fu:.06,cut_forge:.08}}});
-Object.assign(ITEMS.leiling,{ic:'feather',v:96,d:'雷鹰的翎羽。做庚金战甲{3|、三阶战傀}，也作铭刻与妖王引子'});Object.assign(ITEMS.guike,{ic:'shell',v:230,d:'渊海玄龟的背甲。磨成换血针，也作铭刻与妖王引子'});ITEMS.longxin.d='炎龙掉落（有保底）。铭刻四阶法宝，也作妖王引子';ITEMS.wuxue.d='玄武真灵掉落（有保底）。铭刻五阶法宝，也作妖王引子';ITEMS.wuyu.d='金乌掉落（有保底）。铭刻六阶法宝，也作妖王引子';ITEMS.mogu.d='天魔尊掉落（有保底）。铭刻六阶法宝，也作妖王引子';
+Object.assign(ITEMS.leiling,{ic:'feather',v:96,d:'雷鹰的翎羽。做庚金猎叉{3|、三阶战傀}，也作铭刻与妖王引子'});Object.assign(ITEMS.guike,{ic:'shell',v:230,d:'渊海玄龟的背甲。磨成换血针，也作铭刻与妖王引子'});ITEMS.longxin.d='炎龙掉落（有保底）。铭刻四阶法宝，也作妖王引子';ITEMS.wuxue.d='玄武真灵掉落（有保底）。铭刻五阶法宝，也作妖王引子';ITEMS.wuyu.d='金乌掉落（有保底）。铭刻六阶法宝，也作妖王引子';ITEMS.mogu.d='天魔尊掉落（有保底）。铭刻六阶法宝，也作妖王引子';
 ITEMS.gengding.v=150;ITEMS.hunding.v=360;ITEMS.lingmo.ic='ink';ITEMS.lingjing.d='掘矿时偶得。祭炼、升品六阶法宝用，也能当灵石使';ITEMS.z_liangyi.d='战斗阵：闪避 +40，减伤 10%（占 5 神识）。也用来画入渊令';
 for(const [k,d] of [['longxiandan','修炼时服用'],['qicaidan','修炼神识时服用'],['tianxindan','修炼时服用'],['youmingdan','修炼神识时服用'],['jiuzhuandan','修炼神识时服用']])ITEMS[k].d=d;
 const A31B={
@@ -1062,7 +1062,7 @@ taixuxiang:{n:'太虚香',ic:'incense',c:'#f0f0ff',v:1434,d:'过神识关隘「�
 sushentai:{n:'息壤塑身台',ic:'altar',c:'#a08a5a',v:2952,d:'躺在台上受息壤重压，台面塌尽即废'},
 jinshending:{n:'金身钉',ic:'needle',c:'#ffc83a',v:3044,d:'过炼体关隘「金身」时用'},
 jjmopan:{n:'精金磨盘',ic:'mill',c:'#ffc21a',v:3026,d:'精金铸的磨，再硬的妖骨也碾得开，磨平即废'},
-hmbaojia:{n:'鸿蒙宝甲',ic:'heavyrobe',c:'#7a5ab0',v:8299,d:'鸿蒙石打成的练功甲，光泽尽失即废'},
+hmbaojia:{n:'鸿蒙困妖笼',ic:'cage',c:'#9a78d8',v:8299},
 jinshenlu:{n:'混元金身炉',ic:'cauldron',c:'#e8a83a',v:8699,d:'过炼体关隘「不坏」时用'},
 hunyuanmoshi:{n:'混元磨石',ic:'whet',c:'#e88a5a',v:2545,d:'六阶法宝升品时用'},
 /* 符与阵 */
@@ -1072,7 +1072,7 @@ fu_fenshen:{n:'分神符',ic:'fu',c:'#6aa0f0',v:1501,d:'过炼法关隘「分神
 fu_zhenmo:{n:'镇魔符',ic:'fu',c:'#c04a6a',v:3688,d:'镇住魔气淬炼法力，修炼法力时消耗',ch:'镇'},
 fu_hedao:{n:'合道符',ic:'fu',c:'#f0f0ff',v:7433,d:'过炼法关隘「合道」时用',ch:'合'},
 z_zaohua:{n:'造化阵盘',ic:'pan',c:'#e88a5a',v:2395,d:'生活阵：修炼经验 +15%，炼法、神识经验 +30%',zl:'life',zb:{xp_cult:.15,xp_fa:.3,xp_shen:.3}}});
-for(const [k,d] of [['taiqing','修炼神识时服用'],['xianlingdan','修炼时服用'],['wanshoudan','炼制神农鼎用'],['lingjing','掘矿时偶得。祭炼{4|、炼造化炉}用，也能当灵石使'],['wuyu','金乌的翎羽。做鸿蒙宝甲、五阶战傀，也作铭刻与妖王引子'],['z_hunyuan','战斗阵：伤害 +50%，减伤 15%，闪避 +30（占 5 神识）。也用来画破界令']])ITEMS[k].d=d;
+for(const [k,d] of [['taiqing','修炼神识时服用'],['xianlingdan','修炼时服用'],['wanshoudan','炼制神农鼎用'],['lingjing','掘矿时偶得。祭炼{4|、炼造化炉}用，也能当灵石使'],['wuyu','金乌的翎羽。做鸿蒙困妖笼、五阶战傀，也作铭刻与妖王引子'],['z_hunyuan','战斗阵：伤害 +50%，减伤 15%，闪避 +30（占 5 神识）。也用来画破界令']])ITEMS[k].d=d;
 for(const [k,v] of [['wanshoudan',900],['xianlingdan',905],['taiqing',1084],['yy5',6182],['jiuzhuanjin',9509],['fu_taishang',747],['fu_jingang',1113],['fu_zhanxian',1203],['z_wanxiang',1689],['z_hunyuan',559],['z_zhuxian',2719],['z_tiandi',2762],['wuyu',900]])ITEMS[k].v=v;
 ITEMS.wuyu.ic='feather';delete ITEMS.jiuzhuanjin.heal;ITEMS.jiuzhuanjin.d='渡圆满劫的破境丹';
 const A31C={
@@ -1266,16 +1266,16 @@ hanjingzhuang:'寒气透骨的晶桩',
 zhenshi:'压在背上行功的石碑',
 fuzhongzhuang:'扛着行走的陨铁桩',
 sushentai:'躺在台上受息壤重压',
-fuzhongyi:'缀满铁片的练功衣，穿惯了翻山寻妖不费力',
+fuzhongyi:'剔骨取材的短刀，下刀干净，妖材不糟蹋',
 zijinglun:'打磨妖骨妖角的砂轮，剥下的材料更完整',
 cuimaihuan:'套在腕上引雷探脉，妖材藏在哪处一探便知',
 mopan:'碾开妖骨，取尽其中材料',
 jjmopan:'精金铸的磨，再硬的妖骨也碾得开',
-shouguzhuang:'照着妖兽骨架立的桩，看熟了下手不伤材料',
-xingchenzhongjia:'重逾千斤的练功甲',
-zhanjia:'披着练功的重甲',
-baojia:'五色神石打成的练功甲',
-hmbaojia:'鸿蒙石打成的练功甲'};
+shouguzhuang:'妖骨磨的哨子，吹响引妖兽自己撞上来，斩获常常成双',
+xingchenzhongjia:'星辰砂织的网，网住了慢慢收拾，斩获常常成双',
+zhanjia:'三股尖头的长叉，叉住要害不伤材料，斩获常常成双',
+baojia:'蛟筋缀五色神石拧成的索，缚住再斩，斩获常常成双',
+hmbaojia:'鸿蒙石铸的笼，困住再斩，斩获常常成双'};
 for(const i in AIDT){const [k,o,uses]=AIDT[i],I=ITEMS[i];delete I.bf;delete I.uses;I.use='aid';if(D[i])I.d=D[i];
  I.aid={k,...o,uses,sk:k==='xp'?Object.keys(o.b).map(x=>x.slice(3)):AIDK[k].sk,t:0};for(const s in ACT)for(const x of ACT[s])if(x.out&&x.out[i])I.aid.t=Math.ceil(x.lv/20)-1}}
 /* 不耗材料的练法全程一条，经验随所在境界涨 */
@@ -1813,8 +1813,9 @@ const RMKD={拳:[.92,.97,1.06,.985,.95],掌:[1.07,1.04,.96,1.03,1.08],腿:[1.02,
 const RMK9={火:[.875,3.32,2.6,3.77,6.9],水:[1.26,3.21,5.76,4.98,8.15],木:[1.44,3.41,6.87,7.52,10],土:[1.2,4,4.08,5.85,9.36],金:[.755,2.55,4.24,5.28,8.02],拳:[.426,1.05,1.2,1.23,1.45],掌:[1.12,1.29,1.27,1.8,2.11],腿:[1.89,1.94,1.89,2.47,3.16],剑:[.284,1.02,1.96,3.7,5.07]};/* 九路境界系数（炼气到化神）。v0.184 战法不耗灵力、不上状态后重标，九路强弱守在改前。v0.177 重标（规格 34），只抬不收：圆满、关隘全过、五行亲和按第一世斩妖数、辅助招可排、每路取最好的排法，首领与刷怪分开看；各境界最强的一路不动，其余抬上来。拳掌腿共用的普攻与撼山拳按拳那一行算。量法与已知偏差见 BALANCE.md，守线的测试是 tests/routes.test.js */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.184.1',VDATE='2026-12-27';
+const VERSION='0.184.2',VDATE='2026-12-27';
 const CHANGELOG=[
+  ['0.184.2','2026-12-27',['六件斩妖用的器具改了名字、说明和图标，不再像炼体的：剔骨刀加掉落，骨哨、捕网、猎叉、缚妖索、困妖笼加斩妖双倍。效果、方子、次数、售价都没变，手上和加成格里的存货照旧用','器具的图标角上多了用途小标：炼体、神识、斩妖一眼分清，指上去看说明；炼器页、储物袋的「器具」分类也写明了三种用途']],
   ['0.184.1','2026-12-27',['每秒伤害、伤害图和「自动排招」不再看眼前是哪只妖兽：一律打不分五行的木桩，防御和出手快慢取本境界妖兽的中间值，换了妖兽数字不变，也不用再排一次。蓝量图、战意图跟着用木桩，气血图照旧按你选的妖兽算']],
   ['0.184.0','2026-12-27',['基础战法移出出招顺序，单独选一种：灵力或战意不够放下一招时自动打它，一招没排就一直打它。老存档里排得最多的那一招留下，法术武技的先后不变','基础战法不再耗灵力，也不再上灼烧、寒气、中毒、护盾这些状态，不攒拳掌腿剑的招式状态；青木刺、万木刺和水、土、火、四门武修的伤害跟着重标，九路强弱大体和以前一样','招式配置里多了「自动排招」：对着眼前的对手把学会的招试打一遍，几秒后换上每秒伤害最高的一套，可以撤回']],
   ['0.183.0','2026-12-26',['伤害图、气血图、蓝量图、战意图从斩妖页的「招式配置」搬到「战况」，边打边能看；招式、秘境、妖王几页照旧','「战况」最下面的「伤害统计」修好了：打斗时「本场」一直写着「暂无数据」，现在会跟着战斗跳，各类伤害的占比条也回来了']],

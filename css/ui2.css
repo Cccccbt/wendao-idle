@@ -515,3 +515,8 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 .sgn .sgi{width:26px;height:26px;flex:none}.sgn>span{flex:1;min-width:0}.sgn b{display:block;color:#ffd97a;font-size:15px}.sgn .chip{flex:none;white-space:nowrap}
 .sgh .omc{box-shadow:0 0 0 2px #f2c14e,0 0 10px #f2c14e55;border-radius:6px}
 @media(max-width:640px){.sgn{flex-wrap:wrap;gap:6px 10px}.sgn .chip{margin-left:auto}}
+
+/* v0.184.2 器具图标角上的用途小标 */
+.aidm{position:absolute;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#10211f;border:1px solid #ffffff3a;pointer-events:none}.aidm.stv{pointer-events:auto}
+.card>.big{position:relative}.card .big .aidm{right:-7px;bottom:-5px}.card .big .aidm .ic,.slot .aidm .ic{width:13px;height:13px;vertical-align:0}
+.slot .aidm{left:4px;top:4px}
