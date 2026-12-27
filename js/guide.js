@@ -12,7 +12,7 @@ const fuMade=()=>Object.values(ALLACT).reduce((a,x)=>x.sk==='fu'&&x.out&&Object.
 /* ---- 战斗上手用的几样 ---- */
 const pzs=()=>S.view==='zs'?'zs':'combat';/* 出招顺序两页都有，在哪页就在哪页教 */
 const sgGo=()=>S.act&&S.act.sk==='combat'?'':'挑一只妖兽开打。';
-/* 有空位、又能多占的那一招 */const sgHb=()=>{const f=ordFree();return ordOn().find(e=>!e.x&&f[e.k]>0&&hbOk(e.id))};
+/* 有空位、又能多占的那一招：先找本侧有空的，再找能拿对面空位的 */const sgHb=()=>{const f=ordFree(),l=hbCan();return l.find(e=>f[e.k]>0)||l[0]};
 const sgOk=(b,p)=>[p&&p.ok?1:0,1];
 const sgUse=k=>S.spl.map(id=>SPLM[id]).filter(x=>x&&!x.gone&&x.k===k&&mvOpen(x));
 const sgFaN=()=>new Set(sgUse('fa').filter(x=>x.dmg&&FA5.includes(x.el)).map(x=>x.el)).size,sgWuN=()=>new Set(sgUse('wu').filter(x=>x.dmg&&MENS.includes(x.men)).map(x=>x.men)).size,sgAux=()=>sgUse('fa').filter(x=>x.aux).map(x=>x.id);
@@ -94,7 +94,7 @@ const SG=[
  [pzs,'排进第二门武技',()=>`你会 ${sgWuN()} 门武技。排两门以上，妖兽身上就有破绽，武技更痛；只排一门是专精，状态叠得更高。武位满了就点一招「换招」。`,()=>[wuMens().length,2],'门','zs',{at:'top'}],
  ['combat','打出破绽',()=>`${sgGo()}${n2(pozT())} 秒里用两门武技都打中它，它身上就出现「破绽」，门数越多越痛，先后不要紧。`,sgOk,'','',{at:'ring',do:'poz'}]]},
 {k:'hb',n:'合并招位',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.hpt&&(!!SGS().d.lian||sgFaN()<2)&&(!!SGS().d.poz||sgWuN()<2)&&!!sgHb(),snap:()=>[0],st:[
- [pzs,'把空招位并给一招',()=>{const e=sgHb();return `${e?`还有空着的${ORN[e.k]}。点开「${ordName(e.id)}」，在「占位」里选 2 位以上`:'点开一招，在「占位」里选 2 位以上'}，每多一位伤害 +${pct(ORD.hb)}，用时和消耗不变。以后学了新招，再把它调小腾出位子。`},()=>[ordOn().some(e=>e.n>1)?1:0,1],'招','zs',{at:'top'}]]},
+ [pzs,'把空招位并给一招',()=>{const e=sgHb(),o=e&&ordFree()[e.k]<1;return `${e?`还有空着的${ORN[o?opK(e.k):e.k]}。${o?`先点两个空${ORN[opK(e.k)]}中间的转化按钮，变成一个${ORN[e.k]}，再`:''}点「${ordName(e.id)}」右边的合并按钮`:'点一招右边的合并按钮'}，每并一位伤害 +${pct(ORD.hb)}，用时和消耗不变。以后学了新招，点拆开就能腾出位子。`},()=>[ordOn().some(e=>e.n>1)?1:0,1],'招','zs',{at:'top'}]]},
 {k:'aux',n:'辅助法术',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&sgAux().length>0,snap:()=>[0],st:[
  [pzs,'把它排进顺序',()=>`${sgAux().map(id=>`「${SPLM[id].n}」${auxTxt(SPLM[id])}`).join('；')}。辅助法术不打伤害，学会后要自己排，每种一轮一次。`,()=>[ordOn().some(e=>e.k==='fa'&&SPLM[e.id].aux)?1:0,1],'招','zs',{at:'top'}],
  ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},

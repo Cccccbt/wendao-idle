@@ -14,18 +14,18 @@ const DUT=[0,1.05,1.1,1.15,1.2];/* 最强兼修 ÷ 最强纯修的目标，上�
 const SETS=[{weapon:'qingfeng',armor:'qingyun',head:'qingyuguan',neck:'wenyupei',back:'zhupifeng',off:'tongling',hand:'tonghuwan',ring:'tongjie',feet:'buxue'},{weapon:'xuanjian',armor:'xuangui',head:'xuantieguan',neck:'lingwenpei',back:'shoupichang',off:'xuanhulu',hand:'tiehuwan',ring:'tiejie',feet:'jifengxue'},{weapon:'hanshuang',armor:'bingcan',head:'bingpoguan',neck:'hanyupei',back:'bingcanpifeng',off:'hanbingjing',hand:'hanjinghuwan',ring:'hanjingjie',feet:'taxuexue'},{weapon:'xingyun',armor:'xingyi',head:'xingchenguan',neck:'xinghunpei',back:'xinghepifeng',off:'xingdoupan',hand:'xingwenhuwan',ring:'xingchenjie',feet:'xingbuxue'},{weapon:'zxweapon',armor:'zxarmor',head:'zxhead',neck:'zxneck',back:'zxback',off:'zxoff',hand:'zxhand',ring:'zxring',feet:'zxfeet'}];
 /* 每行十个：炼气首领、炼气刷怪、筑基首领……；fa 五系纯法、wu 四门纯体、du 兼修，第一个字是手里的兵器 */
 const ORD9={
- 金:['zhangxin*2','zhangxin*2','aux_jin jianqi jianqi jianqi','jianqi aux_jin jianqi','aux_jin jianqi jianqi jianqi jianqi','aux_jin jianqi jianqi*2','qianren qianren aux_jin qianren*2','qianren*4 aux_jin','qianren*6','qianren aux_jin qianren*3 qianren'],
- 水:['','','hanbing*3','hanbing*3','hanbing*4','hanbing*4','xuanbing*4 aux_shui','aux_shui xuanbing*4','xuanbing*5 aux_shui','aux_shui xuanbing*5'],
- 木:['','','luomu*3','luomu*3','luomu*4','luomu*4','wanmu*5','wanmu*5','qingmu2*6','qingmu2*6'],
- 火:['huhuo*2','huhuo*2','danhuo*3','danhuo*3','aux_huo longyan longyan*2','aux_huo longyan*3','fentianhuo*4 aux_huo','aux_huo fentianhuo fentianhuo*3','fentianhuo*5 aux_huo','fentianhuo*5 aux_huo'],
- 土:['','','feiyan*3','feiyan*3','yuling*4','yuling*4','zhenyue*5','zhenyue*5','zhenyue*5 aux_tu','zhenyue*4'],
- 拳:['jingang*2','jingang*2','lieshan*3','lieshan*3','lieshan*4','lieshan*4','pojun*5','pojun*5','pojun*6','pojun*6'],
- 掌:['kaishan*2','kaishan*2','zhenshan cuiyue*2','cuiyue*3','longzhua*4','longzhua*4','longzhua*5','longzhua*5','longzhua*6','longzhua*6'],
- 腿:['saotang*2','saotang*2','chuanyun*3','chuanyun*3','lianhuan*4','lianhuan*4','tatian*5','tatian*5','tatian*6','tatian*6'],
- 剑:['liuyun*2','liuyun','tiangang*3','tiangang*3','tiangang*4','tiangang*4','tianhe*5','tianhe*5','tianhe*6','tianhe*6'],
- fa:['金 zhangxin*2','金 zhangxin*2','金 aux_jin jianqi jianqi jianqi','火 jianqi aux_jin jianqi','木 longyan aux_huo longyan*2','火 longyan*3 aux_huo','木 aux_shui wanmu*4','水 aux_shui xuanbing*4','木 qingmu2 aux_huo zhenyue aux_jin aux_jin aux_shui','木 aux_huo xuanbing zhenyue*2 aux_jin'],
- wu:['拳 jingang kaishan saotang','腿 saotang*2','掌 zhenshan cuiyue*2','拳 chuanyun*3','掌 longzhua lianhuan lianhuan*2','掌 longzhua*4','掌 longzhua lianhuan*2 tatian lianhuan','拳 pojun*5','拳 longzhua pojun tatian tatian*3','拳 longzhua*2 tatian tatian*3'],
- du:['拳 kaishan*2 tengfu*2','拳 huhuo huhuo jingang*2','腿 zhenshan kongshui zhenshan*2 jianqi jianqi','剑 tiangang feiyan feiyan tiangang*2 feiyan','掌 yuling jianqi longzhua longzhua*2 yuling*2 lieshan','剑 tiangang*4 aux_huo longyan longyan*2','水 longzhua*5 qianren*5','剑 tiangang*5 qianren*5','火 fentianhuo*6 longzhua*6','土 zhenyue aux_jin tatian*6 qingmu2*4']};
+ 金:['zhangxin*3','zhangxin*3','jianqi*4','jianqi*4','jianqi*5','jianqi*5','qianren*6 aux_jin','aux_jin qianren*6','qianren*8','qianren*8'],
+ 水:['','','hanbing*4','hanbing*4','hanbing*5','hanbing*5','xuanbing*6 aux_shui','xuanbing*6 aux_shui','xuanbing*7 aux_shui','xuanbing*7 aux_shui'],
+ 木:['','','luomu*4','luomu*4','luomu*5','luomu*5','wanmu*7','wanmu*7','qingmu2*8','qingmu2*8'],
+ 火:['huhuo*3','huhuo*3','danhuo*4','danhuo*4','longyan*4 aux_huo','longyan*5','fentianhuo*6 aux_huo','aux_huo fentianhuo*6','fentianhuo*7 aux_huo','aux_huo fentianhuo*7'],
+ 土:['','','feiyan*4','feiyan*4','yuling*5','yuling*5','zhenyue*7','zhenyue*7','zhenyue*7 aux_tu','zhenyue*8'],
+ 拳:['jingang*3','jingang*3','lieshan*4','lieshan*4','lieshan*5','lieshan*5','pojun*7','pojun*7','pojun*8','pojun*8'],
+ 掌:['kaishan*3','kaishan*3','cuiyue*4','cuiyue*4','longzhua*5','longzhua*5','longzhua*7','longzhua*7','longzhua*8','longzhua*8'],
+ 腿:['saotang*3','saotang*3','chuanyun*4','chuanyun*4','lianhuan*5','lianhuan*5','lianhuan*7','tatian*7','tatian*8','tatian*8'],
+ 剑:['liuyun*3','liuyun*3','tiangang*4','tiangang*4','tiangang*5','tiangang*5','tianhe*7','tianhe*7','tianhe*8','tianhe*8'],
+ fa:['金 zhangxin*3','金 zhangxin*3','金 jianqi*4','火 jianqi*4','木 longyan*4 aux_huo','木 aux_huo longyan*4','火 wanmu*6 aux_shui','水 aux_shui xuanbing*6','木 qingmu2 aux_huo zhenyue*4 aux_jin aux_shui','木 aux_huo xuanbing*4 zhenyue*2 aux_jin'],
+ wu:['拳 kaishan saotang jingang','腿 saotang*3','掌 zhenshan*4','拳 chuanyun*4','拳 lianhuan*4 longzhua','拳 lianhuan*4 longzhua','拳 longzhua pojun tatian*5','拳 pojun*7','腿 tatian*6 longzhua pojun','拳 pojun*8'],
+ du:['拳 luoshi*2 kaishan*2','腿 zhangxin saotang*2 zhangxin','掌 hanbing*3 zhenshan*3','拳 feiyan*3 lieshan*3','掌 sanmei*4 longzhua*4','拳 sanmei*4 lieshan*4','剑 wanmu*7 tianhe','剑 tiangang*5 qianren*5','火 fentianhuo*6 longzhua*6','土 zhenyue*6 aux_jin tatian*2 qingmu2']};
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))},errs=[];
 /* 只重量一部分：BT=1,2 node tests/routes.test.js */const BTS=(process.env.BT||'0,1,2,3,4').split(',').map(Number);
 const J=[];for(let bt=4;bt>=0;bt--)if(BTS.includes(bt))for(const k in ORD9)for(const m of [0,1]){const o=ORD9[k][bt*2+m].split(' ').filter(Boolean);J.push({bt,k,m,wp:k.length>1?o.shift():k,o})}const R={};
