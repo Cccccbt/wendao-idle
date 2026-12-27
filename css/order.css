@@ -51,6 +51,7 @@
 .osh{display:block;width:70%;height:4px;border-radius:2px;background:#8883;overflow:hidden;margin-top:1px}.osh i{display:block;height:100%;border-radius:2px;background:var(--o)}
 .odl{font-style:normal;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.odl.up{color:light-dark(#1f7a3a,#8fe0a0)}.odl.dn{color:light-dark(#b0372a,#ff9a8a)}
 .omps{display:flex;flex-direction:column;gap:10px;max-width:860px}.omps .omc{height:92px}.omp.nx .omg{padding-bottom:4px}.omp.nx .omy.z{bottom:0}
+.zkt .omps,.zkt .omp{max-width:none}
 .omc polyline.old{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:5 4;opacity:.75}
 .fig.ulkd .hi svg,.fig.ulkd .mvi{filter:grayscale(.9);opacity:.65}.chip.ulk{display:inline-flex;align-items:center;gap:5px}.slc .chev .ori,.slc em .ori{width:18px;height:18px}
 @media(max-width:760px){.otr{flex-direction:column;align-items:center}.otr .ots{width:100%}.lring{width:116px}.lring.live{width:66px}.cdw{gap:6px}}

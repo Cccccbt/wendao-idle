@@ -28,7 +28,8 @@ const SGIC='<svg class="sgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12
 function sgNote(at){const n=sgNow();if(!n||sgV(n.x.at)!==at)return '';const ok=typeof n.x.ok==='function'?n.x.ok(n.p):n.x.ok;return `<div class="sgn">${SGIC}<span><b>${sgV(n.f[1],n.p)}</b>${sgV(n.f[2],n.p)}</span>${ok?'<button class="chip on" data-sgok="1">看懂了 ›</button>':''}</div>`}
 const sgAt=at=>{const n=sgNow();return !!n&&sgV(n.x.at)===at};
 /* 点「看懂了」：进下一步，下一步还在这一页就滚过去 */
-function sgSee(){const e=document.querySelector('#view .sgn');if(!e)return;const top=e.getBoundingClientRect().top,y=Math.max(150,innerHeight*.22);window.scrollTo({top:Math.max(0,scrollY+top-y),behavior:S.meta.rm?'auto':'smooth'})}
+function sgSee(){/* 战斗图在「战况」、排招在「招式配置」：下一步在另一签就切过去 */const n=sgNow();if(n&&S.view==='combat'&&(n.f[5]||['tu','hpt'].includes(n.g.k))&&!document.querySelector('#view .sgn')){if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else cSec=null;force=dirty=true;render()}
+ const e=document.querySelector('#view .sgn');if(!e)return;const top=e.getBoundingClientRect().top,y=Math.max(150,innerHeight*.22);window.scrollTo({top:Math.max(0,scrollY+top-y),behavior:S.meta.rm?'auto':'smooth'})}
 function sgClick(d){if(d.sgok){const n=sgNow();if(n)n.p.ok=1;force=dirty=true;render();setTimeout(sgSee,60);return true}
  if(d.sgsee){const n=sgNow();if(!n)return true;const pg=sgV(n.f[0]);S.view=pg;if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else if(pg==='combat')cSec=null;force=dirty=true;render();setTimeout(sgSee,60);return true}return false}
 /* k 系统；nav 左栏哪一行亮光点；pg 打开哪些页时开始（cond 则条件一到就开始）；open 是否已开放；snap 起点计数；st 步骤 [页, 标题, 说明(≤40 字), f(b)→[已做,要做], 单位] */
@@ -79,11 +80,11 @@ const SG=[
  ['life','看看轮回结算','「轮回」页列着带走与清掉的东西：道心、功法、见闻录带走，境界物品清掉。不用立刻转世。',()=>[gc0('v_life')?1:0,1],'']]},
 /* v0.180 战斗上手：最后一项 {at 说明贴在哪, ok 有「看懂了」按钮, do 要做的那件事}。说明就贴在要看的图、要点的格子旁边（sgNote），一段学完才出下一段 */
 {k:'tu',n:'战斗图',nav:'combat',pg:['combat','zs'],open:()=>S.meta.st.kills>0&&S.spells.length>0,snap:()=>[0],st:[
- [pzs,'看懂伤害图','每根柱是一次出手：越高打得越痛，越宽出手越慢，颜色分法术、武技、战法。从左到右就是你排的顺序。',sgOk,'','zs',{at:'dm',ok:1}],
- [pzs,()=>`看懂${sgBlue()==='zy'?'战意图':'蓝量图'}`,()=>{const k=sgBlue(),N=k==='zy'?'战意':'灵力',o=ordSim().o,f=o.find(c=>c.p===k);return `${k==='zy'?'放武技往下掉，打中、挨打、闪避往上涨':'放法术往下掉，平时慢慢回'}。${N}不够时先打普通攻击垫着，图底标红。${f?`你这一套第 ${n2(f.t)} 秒开始不够，卡在「${f.w}」。`:`你这一套${N}一直够用。`}`},(b,p)=>ordOn().length&&!sgBlue()?[1,1]:sgOk(b,p),'','zs',{at:()=>sgBlue(),ok:1}],
- [pzs,'换一招试试',(b,p)=>p.m?'看「每秒伤害」旁边的箭头：绿的变强，红的变弱。图上的虚线是换之前的样子，不满意就换回来。':'拖动一招换先后，或点一下再点「换招」「再排一次」，看伤害和图怎么变。',sgOk,'','zs',{at:'chg',ok:p=>p.m,do:'chg'}]]},
+ [pzs,'看懂伤害图','每根柱是一次出手：越高打得越痛，越宽出手越慢，颜色分法术、武技、战法。从左到右就是你排的顺序。',sgOk,'','',{at:'dm',ok:1}],
+ [pzs,()=>`看懂${sgBlue()==='zy'?'战意图':'蓝量图'}`,()=>{const k=sgBlue(),N=k==='zy'?'战意':'灵力',o=ordSim().o,f=o.find(c=>c.p===k);return `${k==='zy'?'放武技往下掉，打中、挨打、闪避往上涨':'放法术往下掉，平时慢慢回'}。${N}不够时先打普通攻击垫着，图底标红。${f?`你这一套第 ${n2(f.t)} 秒开始不够，卡在「${f.w}」。`:`你这一套${N}一直够用。`}`},(b,p)=>ordOn().length&&!sgBlue()?[1,1]:sgOk(b,p),'','',{at:()=>sgBlue(),ok:1}],
+ [pzs,'换一招试试',(b,p)=>p.m?`看「每秒伤害」旁边的箭头：绿的变强，红的变弱。${S.view==='combat'?'「战况」的图上，':'图上的'}虚线是换之前的样子，不满意就换回来。`:'拖动一招换先后，或点一下再点「换招」「再排一次」，看每秒伤害怎么变。',sgOk,'','zs',{at:'chg',ok:p=>p.m,do:'chg'}]]},
 {k:'hpt',n:'气血图',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&S.spells.length>0,snap:()=>[0],st:[
- [pzs,'看懂气血图','照现在这一套打一分钟，气血怎么掉。虚线是吃丹线，圆点是服丹，线掉到底就是会倒下。挑妖兽、备丹之前看它。',sgOk,'','zs',{at:'hp',ok:1}]]},
+ [pzs,'看懂气血图','照现在这一套打一分钟，气血怎么掉。虚线是吃丹线，圆点是服丹，线掉到底就是会倒下。挑妖兽、备丹之前看它。',sgOk,'','',{at:'hp',ok:1}]]},
 {k:'lian',n:'元素链',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.hpt&&sgFaN()>1,snap:()=>[0],st:[
  [pzs,'排进第二系法术',()=>`你会 ${sgFaN()} 系法术。排两系以上，换一系出手就接一环，法术更痛；只排一系是专精，状态叠得更高。法位满了就点一招「换招」。`,()=>[lianEls().length,2],'系','zs',{at:'top'}],
  [pzs,'看懂五行环','亮着的是你排的几系。顺着外圈箭头接是相生，这一环加倍；沿里面的线接是相克，后一招必定暴击。拖动换先后就能改。',sgOk,'','zs',{at:'top',ok:1}],
