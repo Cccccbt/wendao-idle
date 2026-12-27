@@ -5,7 +5,7 @@
    几场里挑居中的一场画实线，淡色是几场里最高到最低的范围。 */
 const HPN=6;let HPC={k:'',r:null},HPJ=null;
 const hpLeft=(id,keep)=>{const n=id?Math.max(0,(S.bank[id]||0)-keep):0;return n>60?60:n>10?Math.floor(n/5)*5:n};/* 战斗中一直在吃，数量变一颗不必重算 */
-const hpKey=()=>[dpKey(),Math.round(maxHp()),Math.round(aDef()),redT().toFixed(3),S.food,hpLeft(S.food,potC().hk),potC().hp,S.fuD,hpLeft(S.fuD,0),S.fuA,hpLeft(S.fuA,0),S.beasts.filter(b=>b.role==='fight').map(b=>[b.u,b.lv,b.tier].join('.')).join(),S.pups.filter(p=>p.fight).map(p=>p.u).join(),(S.zc||[]).map(z=>z.id).join()].join('|');
+const hpKey=()=>[dpKey(),dpFoe().id,Math.round(maxHp()),Math.round(aDef()),redT().toFixed(3),S.food,hpLeft(S.food,potC().hk),potC().hp,S.fuD,hpLeft(S.fuD,0),S.fuA,hpLeft(S.fuA,0),S.beasts.filter(b=>b.role==='fight').map(b=>[b.u,b.lv,b.tier].join('.')).join(),S.pups.filter(p=>p.fight).map(p=>p.u).join(),(S.zc||[]).map(z=>z.id).join()].join('|');
 /* 打一场：p 气血折线 [秒,气血]，ev 服丹 [秒,几颗]，low 最低，end 倒下或打赢的时刻 */
 function hpFight(seed,T=MPT){return dpBox(seed,m=>{const oE=eat,wild=wildMon(m),p=[],ev=[],put=v=>{const l=p[p.length-1];if(!l||l[1]!==v)p.push([t,v])};let t=0,low=1/0,dead=0,won=0,hurt=0;
  S.retreat=0;S.beasts.forEach(b=>{b.inj=0;b.hp=bMaxHp(b)});if(!dpIn())return null;

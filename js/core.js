@@ -1018,7 +1018,7 @@ if(HITSP&&HITSP.el==='木'&&C.poison)d*=1+wk('dushi')*C.poison;
 if(HITSP&&HITSP.det&&C.burn){d*=(1+wk('det')*C.burn)*(1+mkv('火','cap'));ft('引爆×'+C.burn,'#ff8a3a');C.burn=r5('火')?Math.floor(C.burn/2):0;mkHeal('火');S.st.det=(S.st.det||0)+1}
 if(Math.random()<(kw.crit||0)+(B.crit||0)+(C.shock||0)*.04+aff('crit')+gSum('crit')+(HITMEN&&ts('ts_guanxi')&&pozN()>=2?tv('ts_guanxi'):0)){d*=1.8+(B.critDmg||0)+(kw.ke&&ts('ts_nike')?tv('ts_nike'):0);C.crits=(C.crits||0)+1;C.wc=1;kw.__c=1}else if(kw.ke){d*=1+LIAN.keCr+(ts('ts_nike')?tv('ts_nike'):0);C.crits=(C.crits||0)+1;C.wc=1;kw.__c=1}
 {const W=C.ws||{};if(HITMEN)d*=(1+pozM(pozN()))*wuF();if(HITMEN&&W.拳)d*=1+wk('zhen')*W.拳;if(W.掌&&src==='ti')d*=1+wk('pojia')*W.掌}/* v0.112 破甲只对武技 */
-d*=(1+tfHe())*(1+tsAll());d*=1+(B.dmg||0)+(m.boss?(B.bossDmg||0):(B.mobDmg||0))+resB(m).dmg;
+d*=(1+tfHe())*(1+tsAll());d*=1+(B.dmg||0)+(m.pile?0:m.boss?(B.bossDmg||0):(B.mobDmg||0))+resB(m).dmg;
 const th=kw.thunder||0;if(th&&Math.random()<th){{const cap=5+(B.shockCap||0);if((C.shock||0)===cap-1)S.st.shock5=(S.st.shock5||0)+1;C.shock=Math.min(cap,(C.shock||0)+1)}let e=d*.4*(C.frozen>0?2:1);if(S.dgRun&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('leiyu'))e*=1.5;d+=e}
 d=Math.round(d);
 if(kw.pierce)d=Math.round(d*(1+.25*kw.pierce));if(C.msh>0){const sh=d*(1-pc*.7),a=Math.min(C.msh,sh);C.msh-=a;d-=Math.round(a)}

@@ -1,14 +1,14 @@
 /* ===================== 自动排招（v0.184.0） =====================
-   对着现在的对手、穿着现在的装备，找每秒伤害最高的出招顺序和基础战法，找到就换上，可以撤回。
+   对着木桩（dps.js dpPile，不看眼前是哪只妖兽）、穿着现在的装备，找每秒伤害最高的出招顺序和基础战法，找到就换上，可以撤回。
    不另写公式：每个候选都用伤害推算那一套（dps.js dpFight）在复制的存档上真打一分钟，元素链、破绽、灵力、战意、命中、特殊装备自然都算进去。
    排法太多没法穷举（化神六法位六武位、三十多招），所以分四步：
    1 每招单独打两场，每一路留最强的几招，辅助招全留；
    2 从现在的顺序、各路单修、两两搭配、五行相生链起步，淘汰赛：越往后留得越少、打得越多；
    3 留最好的几套，反复试着加一招、换一招、拿掉一招、两招对调、换战法，直到连着几轮没有长进；
    4 最好的几套和现在的顺序换一批随机数再各打二十场，比现在的高出千分之五（AO.win）才换。
-   分帧算，不卡界面；算到一半换了装备、境界、对手就作废。 */
+   分帧算，不卡界面；算到一半换了装备、境界就作废。 */
 const AO={beam:6,near:40,rounds:9,dry:2,keep:3,fin:20,dt:.2,win:1.005};
-/* AOJ 正在算的；AOR 上次的结果 {k 换上后的顺序, gain, m 对手, old 换之前的} */
+/* AOJ 正在算的；AOR 上次的结果 {k 换上后的顺序, gain, old 换之前的} */
 let AOJ=null,AOR=null;
 const aoKey=c=>c.b+'|'+c.l.join();
 const aoPool=()=>S.spl.filter(id=>{const x=SPLM[id];return x&&!x.gone&&!x.dodge&&mvOpen(x)&&!(x.cc&&ccSealed(x.cc,2))});
@@ -51,10 +51,10 @@ function aoStep(J){if(AOJ!==J)return;if(J.k!==aoSig()){AOJ=null;AOR={bad:1};forc
  const t=performance.now();let r;do r=J.g.next();while(!r.done&&performance.now()-t<22);
  if(!r.done){J.p=Math.max(J.p,r.value.p);J.n=r.value.n;document.querySelectorAll('.aob i').forEach(e=>e.style.width=(J.p*100).toFixed(1)+'%');setTimeout(aoStep,10,J);return}
  AOJ=null;const v=r.value,old={sp:[...S.spells],bs:S.bs};if(!v.same){ordMine();ordSet(v.l,v.b)}
- AOR={k:dpKey(),same:v.same,gain:v.cur?v.d/v.cur-1:0,m:dpFoe().n,n:v.n,old};force=dirty=true}
+ AOR={k:dpKey(),same:v.same,gain:v.cur?v.d/v.cur-1:0,n:v.n,old};force=dirty=true}
 function aoClick(k){if(k==='go'){if(AOJ)return;AOR=null;AOJ={k:aoSig(),g:aoSearch(),p:0,n:0};setTimeout(aoStep,30,AOJ)}
  else if(k==='stop')AOJ=null;
  else if(k==='undo'&&AOR&&AOR.old){const o=AOR.old;AOR=null;ordSet(o.sp,o.bs)}force=dirty=true}
 function aoBtn(){if(AOJ)return `<span class="aor"><button class="chip aog" data-ao="stop"${tipA('正在试排法，几秒就好，点一下停下\n战斗照常进行')}>${ori('auto')}排招中<span class="aob"><i style="width:${(AOJ.p*100).toFixed(1)}%"></i></span>${ori('out')}</button></span>`;
- const R=AOR&&(AOR.bad||AOR.k===dpKey())?AOR:null,res=!R?'':R.bad?`<span class="vch y"${tipA('算到一半换了装备、招式、境界或对手，再点一次')}>${ori('off')}中途有变，没换</span>`:R.same?`<span class="vch g"${tipA(`对着${R.m}试打了 ${R.n} 场，没找到更好的`)}>${ori('dps')}已是最好</span>`:`<span class="vch g"${tipA(`对着${R.m}试打了 ${R.n} 场，换上了每秒伤害最高的一套`)}>${ori('dps')}▲${pct(R.gain)}</span><button class="chip" data-ao="undo"${tipA('换回刚才那一套')}>${ori('undo')}撤回</button>`;
- return `<span class="aor"><button class="chip aog" data-ao="go"${tipA(`对着${dpFoe().n}，在学会的招里找每秒伤害最高的一套，连基础战法一起换上\n灵力、战意、命中、元素链、破绽都照真打算，只看伤害，不管扛不扛得住\n换了对手或装备要再排一次，换上后可以撤回`)}>${ori('auto')}自动排招</button>${res}</span>`}
+ const R=AOR&&(AOR.bad||AOR.k===dpKey())?AOR:null,res=!R?'':R.bad?`<span class="vch y"${tipA('算到一半换了装备、招式或境界，再点一次')}>${ori('off')}中途有变，没换</span>`:R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('dps')}已是最好</span>`:`<span class="vch g"${tipA(`试打了 ${R.n} 场，换上了每秒伤害最高的一套`)}>${ori('dps')}▲${pct(R.gain)}</span><button class="chip" data-ao="undo"${tipA('换回刚才那一套')}>${ori('undo')}撤回</button>`;
+ return `<span class="aor"><button class="chip aog" data-ao="go"${tipA(`在学会的招里找每秒伤害最高的一套，连基础战法一起换上\n灵力、战意、命中、元素链、破绽都照真打算，只看伤害，不管扛不扛得住\n打的是${DPTIP}\n换了装备要再排一次，换上后可以撤回`)}>${ori('auto')}自动排招</button>${res}</span>`}

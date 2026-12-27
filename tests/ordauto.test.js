@@ -12,6 +12,8 @@ const R=await p.evaluate(()=>{const o={};
  /* 换上去再打一遍，换一批随机数还是更好 */
  const m=()=>{let s=0;for(let i=0;i<16;i++)s+=dpFight(i*3571+99,60).d;return s/16};const m0=m();ordSet(r.l,r.b);o.gain=[m()/m0,r.d/r.cur];
  const r2=aoRun(2);o.again=r2.d/r2.cur;
+ /* 不看具体妖兽：换五行、换首领，每秒伤害一样 */
+ {const l0=S.meta.lastFoe,k=dpKey(),n=Object.keys(MONM).length;o.pile=[0,3,5,-1].map(i=>{const id=i<0?MAPS[2].boss:MAPS[2].mons[i];S.meta.lastFoe=id;S.act={sk:'combat',id};return [dpFight(17,60).d,dpKey()===k]});o.pn=Object.keys(MONM).length===n;S.meta.lastFoe=l0;S.act={sk:'combat',id:l0}}
  /* 一招都没有：只排战法 */
  {const sp=S.spl;S.spl=[];ordSet([]);const e=aoRun(1);o.none=[e.l.length,bsOk(BSM[e.b])];S.spl=sp}
  /* 战法不耗灵力、不上状态 */
@@ -24,7 +26,7 @@ const R=await p.evaluate(()=>{const o={};
  return o});
 ok(R.keep[0]&&R.keep[1],'搜索不动存档、不动随机数',R.keep);ok(R.fit&&R.bsok,'每招都排得下，战法用得了',R.r);
 ok(R.r.d>=R.r.cur&&R.gain[0]>1.05,'比按伤害高低手排的强，换一批随机数也成立',R.gain);ok(R.again<1.05,'换上后再排，不会又冒出好一大截的',R.again);
-ok(R.none[0]===0&&R.none[1],'没招可排时只选战法',R.none);
+ok(new Set(R.pile.map(x=>x[0])).size===1&&R.pile.every(x=>x[1])&&R.pn,'每秒伤害不看具体妖兽，木桩不留在妖兽表里',[R.pile,R.pn]);ok(R.none[0]===0&&R.none[1],'没招可排时只选战法',R.none);
 ok(R.bs.every(x=>x[1]===50&&!x[2]&&!x.slice(3).some(Boolean)),'基础战法不耗灵力，不上状态，不凝护盾',R.bs.filter(x=>x[1]!==50||x[2]||x.slice(3).some(Boolean)));
 ok(R.pad[0]==='huodan'&&['pugong','guiyuan'].includes(R.pad[1]),'灵力不够打选中的，等战意时法术类换普通攻击',R.pad);
 ok(R.mig.spells.join()==='danhuo,pojun'&&R.mig.bs==='huodan'&&R.mig.presets[0].spells.join()==='danhuo'&&R.mig.presets[0].bs==='hanshan'&&/火弹术/.test(R.note),'老存档：排得最多的战法留下，法术武技先后不变',[R.mig,R.note]);
