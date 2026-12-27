@@ -296,8 +296,8 @@ const MIGS=[
 /* 二阶及以下的祭炼灵晶减半：以前按全价祭的，把差的那一半退回来，正被妖兽夺去的、随传承封存的也算。
    读档时 core.js 后半段还没定义，这里不能用 jxLjs，l 层要退的颗数直接写死 */
 ['0.191.0',(S,note)=>{if(S.v191)return;S.v191=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}],
-/* 合并招位加大（规格 49）：以前一招都没合并过的，替他把空位合并一次。读档时还排不了招，先记下来，main.js 启动时由 hbUp 去做 */
-['0.193.0',S=>{if(S.v193)return;S.v193=1;if(!(Array.isArray(S.spn)&&S.spn.some(n=>n>1)))S.hbq=1}]
+/* 合并招位加大（规格 49）：以前一招都没合并过的，替他把空位合并一次。读档时还排不了招，先记下来，main.js 启动时由 hbUp 去做；aoq 是同一次里还要比一比现在的排法和自动排招（ordauto.js aoUp） */
+['0.193.0',S=>{if(S.v193)return;S.v193=1;S.aoq=1;if(!(Array.isArray(S.spn)&&S.spn.some(n=>n>1)))S.hbq=1}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -491,7 +491,7 @@ function vSave(){const bk=bakList();const N=S.meta.migNote;
 ${bk.length?`<table class="tl svbak"><tbody>${bk.map((b,i)=>`<tr><td>${bakWhen(b.t)}</td><td>v${b.ver}</td><td>${b.why||''}</td><td class="tool">${Math.ceil(b.raw.length/1024)} KB</td><td><button class="btn sm" data-sv="bakres:${i}">还原</button> <button class="btn sm" data-sv="bakexp:${i}">导出</button></td></tr>`).reverse().join('')}</tbody></table>`:'<p class="tool">还没有备份。</p>'}${(L=>L?`<p class="tool">放弃的原存档：${bakWhen(L.t)} · ${Math.ceil(L.raw.length/1024)} KB（${L.err||'读不出'}） <button class="btn sm" data-sv="bakres:lost">还原</button> <button class="btn sm" data-sv="bakexp:lost">导出</button></p>`:'')(lostGet())}
 <div class="acts">${N?`<button class="btn" data-sv="note">再看变更说明（v${N.from} → v${N.to}）</button>`:''}<button class="btn" data-sv="dl">把当前存档下载为文件</button></div></div>`}
 function noteHtml(N){const li=r=>`<li><span class="tool">v${r[0]}</span> ${r[1]}</li>`,me=N.rows.filter(r=>r[2]),ot=N.rows.filter(r=>!r[2]);
- return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后的变化（旧存档可以直接继续；读档前已自动备份原存档，可在玉简页「存档保护」还原）：</p><div class="mignote" style="max-height:62vh;overflow:auto">${me.length?`<h4>影响你这份存档的</h4><ul class="tl">${me.map(li).join('')}</ul>`:'<p class="tool">没有影响你这份存档的改动。</p>'}${ot.length?`<details><summary>其他变更（${ot.length} 条）</summary><ul class="tl">${ot.map(li).join('')}</ul></details>`:''}</div><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
+ return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后的变化（旧存档可以直接继续；读档前已自动备份原存档，可在玉简页「存档保护」还原）：</p><div class="mignote" style="max-height:62vh;overflow:auto"><div id="aou">${aouHtml()}</div>${me.length?`<h4>影响你这份存档的</h4><ul class="tl">${me.map(li).join('')}</ul>`:'<p class="tool">没有影响你这份存档的改动。</p>'}${ot.length?`<details><summary>其他变更（${ot.length} 条）</summary><ul class="tl">${ot.map(li).join('')}</ul></details>`:''}</div><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
 function svRestore(i){const bk=bakList(),b=i==='lost'?lostGet():bk[i];if(!b)return;
  const p=tryParse(b.raw),bad=p?checkSave(p):'数据不完整';const nv=p&&vcmp(saveVer(p),VERSION)>0;
  if(bad||nv){modal(`<h3>这份备份读不了</h3><p>${bad?'备份里的'+bad:'备份来自更新的版本'}。</p>`);return}

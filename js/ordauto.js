@@ -71,11 +71,35 @@ const aoSig=()=>dpKey()+'|'+S.spl.length;
 function aoStep(J){if(AOJ!==J)return;if(J.k!==aoSig()){AOJ=null;AOR={bad:1};force=dirty=true;return}
  const t=performance.now();let r;do r=J.g.next();while(!r.done&&performance.now()-t<22);
  if(!r.done){J.p=Math.max(J.p,r.value.p);J.n=r.value.n;document.querySelectorAll('.aob i').forEach(e=>e.style.width=(J.p*100).toFixed(1)+'%');setTimeout(aoStep,10,J);return}
- AOJ=null;const v=r.value,old={sp:[...S.spells],sn:[...spnL()],bs:S.bs};if(!v.same){ordMine();S.ocv=0;ordSet(v.l,v.b,v.s)}
- AOR={k:dpKey(),same:v.same,gain:v.cur?v.d/v.cur-1:0,n:v.n,old};force=dirty=true}
-function aoClick(k){if(k==='go'){if(AOJ)return;AOR=null;AOJ={k:aoSig(),g:aoSearch(),p:0,n:0};setTimeout(aoStep,30,AOJ)}
+ AOJ=null;aoPut(r.value);force=dirty=true}
+/* 换上算好的那一套，记下原来的好撤回 */
+function aoPut(v){const old={sp:[...S.spells],sn:[...spnL()],bs:S.bs};if(!v.same){ordMine();S.ocv=0;ordSet(v.l,v.b,v.s)}
+ AOR={k:dpKey(),same:v.same,gain:v.cur?v.d/v.cur-1:0,n:v.n,old}}
+function aoClick(k){if(k==='go'){if(AOJ)return;delete S.aom;aoUpEnd();AOR=null;AOJ={k:aoSig(),g:aoSearch(),p:0,n:0};setTimeout(aoStep,30,AOJ)}
  else if(k==='stop')AOJ=null;
  else if(k==='undo'&&AOR&&AOR.old){const o=AOR.old;AOR=null;ordSet(o.sp,o.bs,o.sn)}force=dirty=true}
 function aoBtn(){if(AOJ)return `<span class="aor"><button class="chip aog" data-ao="stop"${tipA('正在试排法，几秒就好，点一下停下\n战斗照常进行')}>${ori('auto')}排招中<span class="aob"><i style="width:${(AOJ.p*100).toFixed(1)}%"></i></span>${ori('out')}</button></span>`;
  const R=AOR&&(AOR.bad||AOR.k===dpKey())?AOR:null,res=!R?'':R.bad?`<span class="vch y"${tipA('算到一半换了装备、招式或境界，再点一次')}>${ori('off')}中途有变，没换</span>`:R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('dps')}已是最好</span>`:`<span class="vch g"${tipA(`试打了 ${R.n} 场，换上了每秒伤害最高的一套`)}>${ori('dps')}▲${pct(R.gain)}</span><button class="chip" data-ao="undo"${tipA('换回刚才那一套')}>${ori('undo')}撤回</button>`;
- return `<span class="aor"><button class="chip aog" data-ao="go"${tipA(`在学会的招里找每秒伤害最高的一套，每招占几位、基础战法一起换上\n灵力、战意、命中、元素链、破绽都照真打算，只看伤害，不管扛不扛得住\n打的是${DPTIP}\n换了装备要再排一次，换上后可以撤回`)}>${ori('auto')}自动排招</button>${res}</span>`}
+ return `<span class="aor"><button class="chip aog" data-ao="go"${tipA(`在学会的招里找每秒伤害最高的一套，每招占几位、基础战法一起换上\n灵力、战意、命中、元素链、破绽都照真打算，只看伤害，不管扛不扛得住\n打的是${DPTIP}\n换了装备要再排一次，换上后可以撤回${S.aom?`\n\n升级后比过：现在的排法每秒 ${fmt(Math.round(S.aom.c))}，自动排招每秒 ${fmt(Math.round(S.aom.d))}`:''}`)}>${ori('auto')}自动排招${S.aom?`<i class="aom">▲${pct(S.aom.d/S.aom.c-1)}</i>`:''}</button>${res}</span>`}
+
+/* ---------- 老存档升级时比一次（v0.193.0） ----------
+   合并只帮得到有空位的人：把学会的招各摆一位、摆满了的，九路底数调低后会弱一两成。升级那一次读档后悄悄跑一遍自动排招（S.aoq），
+   现在的排法弱 5% 以上才在变更说明里列两个数让他选，不替他换。选了先不动或没理会的，自动排招按钮上留个标记（S.aom {c 现在, d 自动排招}），
+   重排过（core.js ordSet）或点过自动排招就没了。AOU 正在算的，或算好、换好的结果 */
+let AOU=null;const AOUG=.95;
+function aoUp(){if(!S.aoq)return;if(!S.root.length||!S.spl.length){delete S.aoq;return}setTimeout(aoUpGo,900,0)}
+function aoUpGo(t){if(!S.aoq)return;AOU={k:aoSig(),g:aoSearch(),p:0,t};aouSync();aoUpStep(AOU)}
+function aoUpEnd(){delete S.aoq;if(AOU){AOU=null;aouSync()}}
+function aoUpStep(J){if(AOU!==J)return;/* 算到一半换了装备、涨了级，从头再比；老是在变就算了 */if(J.k!==aoSig()){AOU=null;if(J.t<5)aoUpGo(J.t+1);else aoUpEnd();return}
+ const t=performance.now();let r;do r=J.g.next();while(!r.done&&performance.now()-t<22);
+ if(!r.done){J.p=Math.max(J.p,r.value.p);document.querySelectorAll('#aou .aob i').forEach(e=>e.style.width=(J.p*100).toFixed(1)+'%');setTimeout(aoUpStep,10,J);return}
+ const v=r.value;aoUpEnd();if(!v.same&&v.cur<v.d*AOUG){S.aom={c:v.cur,d:v.d};AOU={k:J.k,v}}aouSync();force=dirty=true}
+function aouSync(){const e=document.getElementById('aou');if(e)e.innerHTML=aouHtml()}
+/* 变更说明最上面那一行 */
+function aouHtml(){const n=(ic,t,x,g)=>`<span class="aoun">${ori(ic)}<small>${t}</small><b>${fmt(Math.round(x))}</b>${g?`<i class="odl up">▲${pct(g-1)}</i>`:''}</span>`;
+ if(AOU&&AOU.g)return `<div class="aou">${ori('auto')}<span>正在看你的招有没有更好的排法</span><span class="aob"><i style="width:${(AOU.p*100).toFixed(1)}%"></i></span></div>`;
+ if(AOU&&AOU.on)return `<div class="aou">${n('auto','换上了，每秒伤害',AOU.v.d,AOU.v.d/AOU.v.cur)}<small>想换回去，到斩妖页点「撤回」</small></div>`;
+ const m=S.aom;return m?`<div class="aou">${n('dps','现在的排法每秒',m.c)}${n('auto','自动排招每秒',m.d,m.d/m.c)}<span class="aoun aoup">${bfi('m')}<small>没摆上的招不涨熟练度，正在练新招的先看一眼再换</small></span><span class="aoub"><button class="btn sm pri" data-aou="go">自动排招</button><button class="btn sm" data-aou="no">先不动</button></span></div>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-aou]');if(!b)return;if(b.dataset.aou==='no'){$('#modal').hidden=true;return}
+ const U=AOU;/* 刚比完、什么都没变，直接换上那一套；不然重新排一次 */if(U&&U.v&&U.k===aoSig()){aoPut(U.v);delete S.aom;AOU={v:U.v,on:1};aouSync();force=dirty=true}
+ else{$('#modal').hidden=true;S.view='combat';cSec='cfg';S.cfgTab='zs';aoClick('go')}});
