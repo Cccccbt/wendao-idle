@@ -909,7 +909,7 @@ if(!gains)FX.push({k:'harvest',id:c.out});p.seed=null;p.t=0;p.fert=false;force=t
 function harvestAll(){syncPlots();S.farm.forEach((p,i)=>{const s=p.seed;if(harvest(i)&&has(s))plant(i,s)})}
 
 /* ---------- 战斗 ---------- */
-const C={mon:null,mhp:0,msh:0,oi:0,ow:0,ol:1,pad:'',mt:0,ft:0,fuT:0,fresh:1,capS:-1,stA:0,rfA:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,sh:0,fsh:0,dmgBy:{},taken:0,resp:.5,pAt:0,mAt:0,sumT:0,lastEl:null,cyc:0,heal:0,fl:0,fw:0,flId:null};
+const C={mon:null,mhp:0,msh:0,oi:0,ow:0,ol:1,pad:'',mt:0,ft:0,fuT:0,fresh:1,capS:-1,stA:0,rfA:0,bt:{},kt:0,burn:0,poison:0,dotT:0,frozen:0,stun:0,ccImm:0,sh:0,fsh:0,dmgBy:{},taken:0,resp:.5,pAt:0,mAt:0,sumT:0,lastEl:null,cyc:0,heal:0};
 function elMult(el,m){if(!el||el==='魂')return 1;let x=1+(B['el_'+el]||0);if(KE[el]===m.el){x*=1.3;litKe(m,'五行克制')}else if(KE[m.el]===el){x*=.8;litKe(m,'被克制')}if(hasEl(el))x*=1+RTB*(B.elx?2:1);
 const af=S.dgRun?DGS.find(d=>d.id===S.dgRun.id).afx:[];if(af.includes('huomai')){if(el==='火')x*=1.3;if(el==='水')x*=.8}return x}
 function curMon(){if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);const list=[...d.list];if(S.dgRun.hidden)list.splice(list.length-1,0,'__hidden');const id=list[S.dgRun.i];return id==='__hidden'?null:dgMon(id)}return MONM[S.act.id]}
@@ -935,8 +935,8 @@ const bossOk=mp=>bossC(mp)>=BOSSN;
 function bossKill(m){const mp=MAPS.find(x=>x.boss===m.id);if(!mp||S.dgRun)return;tsBoss(m);bossC(mp);S.bossC[mpK(mp)]=0;const nm=backMon(mp);S.bossFrom=null;S.bossLoop=mpK(mp);S.act.id=nm;if(!gains)log(`${m.n}遁去。在${mp.n}再斩 ${BOSSN} 只妖兽，它才会再现身（接着斩${MONM[nm].n}）`,'warn');force=true}
 function bossCount(m){const mp=MAPS.find(x=>x.mons.includes(m.id));if(!mp||S.dgRun||!mp.boss)return;const c=bossC(mp);if(c<BOSSN)S.bossC[mpK(mp)]=c+1;if(S.bossLoop===mpK(mp)&&S.bossC[mpK(mp)]>=BOSSN&&S.act&&S.act.sk==='combat'){S.bossFrom=farmMon(mp);S.act.id=mp.boss;S.bossLoop=null;S.sbo=S.fq.on?null:mp.boss;if(!gains)log(`${MONM[mp.boss].n}再度现身！`,'good');force=true}}
 /* 自动退怪的记录（M05）：正在打的是退回后的那只才算数，自己点开打就清掉 */
-const fbkNow=()=>{const f=S.fbk;return f&&S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===f.to&&MONM[f.f]?f:null};
-function fbkTip(f){const from=MONM[f.f].n;return f.w==='丹'?`${ITEMS[f.it]?ITEMS[f.it].n:'疗伤丹'}用尽（保留数之外），从${from}退回来打${MONM[f.to].n}。备好丹再点原来那只就行`:`连败${from}三次，退回来打${MONM[f.to].n}`}
+const fbkNow=()=>{const f=S.fbk;return f&&f.w==='丹'&&S.act&&S.act.sk==='combat'&&!S.dgRun&&S.act.id===f.to&&MONM[f.f]?f:null};
+function fbkTip(f){return `${ITEMS[f.it]?ITEMS[f.it].n:'疗伤丹'}用尽（保留数之外），从${MONM[f.f].n}退回来打${MONM[f.to].n}。备好丹再点原来那只就行`}
 function fight(id){S.fbk=S.bossLoop=S.sbo=S.sbx=null;/* 自己点了某只就一直打它；首领现身时去不去看「先打首领」（soloBoss） */if(MONM[id]&&MONM[id].yw){ywFight(id);return}if(MONM[id]&&MONM[id].cc){if(S.act&&S.act.id===id)stop();return}if(selfMarch()){log('宗主亲征中，无暇他顾','warn');return}{const m0=MONM[arguments[0]],mp0=m0&&m0.boss&&MAPS.find(x=>x.boss===m0.id);if(mp0&&!bossOk(mp0)){log(`${m0.n}尚未现身：先在${mp0.n}斩妖 ${BOSSN} 只。`,'warn');return}}if(!(S.act&&S.act.sk==='combat'))S.loot={g:0,n:0,it:{}};const m=MONM[id];if(!m)return;const mp=MAPS.find(x=>x.mons.includes(id)||x.boss===id);if(mp&&S.bt<mp.req)return;if(mp&&!mOpen(id)){log(mLockTxt(id),'warn');return}if(S.act&&S.act.sk==='combat'&&S.act.id===id&&!S.dgRun){stop();return}
 S.bossFrom=mp&&mp.boss===id?farmMon(mp):null;S.act={sk:'combat',id};S.dgRun=null;resetC();force=true}
 /* 令符用完：退出秘境，回到进来之前做的事 */
@@ -1301,17 +1301,19 @@ function ccInvGo(won){const I=S.ccInv,t=S.meta.town;if(!I||!t)return;const v=I.v
  force=true}
 /* 在线时亲自迎战：对手是来犯宗的传功长老；胜则击退，败或离阵就交给防守值结算 */
 function ccDefFight(){const I=S.ccInv;if(!I||S.ccDef)return;if(selfMarch()){log('宗主亲征在外，回不来','warn');return}stop();const mid=`cc_${I.v}_z`;S.ccDef={v:I.v};S.loot={g:0,n:0,it:{}};S.act={sk:'combat',id:mid};S.dgRun=null;resetC();S.hp=maxHp();S.mp=maxMp();log(`你亲自迎战${SECTM[I.v].n}来犯之敌！`,'warn');force=true}
-/* 打不过时退到哪：上一处的第一只；第一处就退到上一张图里已打开的最后一处；青岚山脚退到山魈。没处退返回 null */
+/* 缺丹时退到哪：上一处的第一只；第一处就退到上一张图里已打开的最后一处；青岚山脚退到山魈。没处退返回 null */
 function backMob(m){const mi=mapOfMon(m.id);if(m.boss||mi<0)return null;const zi=zOfMon(m.id);if(zi)return MONM[MAPS[mi].zs[zi-1].mons[0]];
  if(mi){const zs=MAPS[mi-1].zs;let k=zs.length-1;while(k&&!zOpen(mi-1,k))k--;return MONM[zs[k].mons[0]]}const f=MAPS[0].mons[0];return m.id===f?null:MONM[f]}
-/* 设置了自动服的疗伤丹已用尽，气血掉到吃丹线下或刚败过一场：退回上一处（丹补上不自动切回）。已经退下来的不再因缺丹接着退，打不过才再退 */
-function pillOutRetreat(m){if(!wildMon(m)||S.hp>=hpLine()&&!C.fl||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const out=potC().out||'easy';if(out==='hard'||out==='easy'&&fbkNow())return false;
+/* 设置了自动服的疗伤丹已用尽，气血掉到吃丹线下：退回上一处（丹补上不自动切回）。已经退下来的不再因缺丹接着退 */
+function pillOutRetreat(m){if(!wildMon(m)||S.hp>=hpLine()||!S.act||S.act.sk!=='combat'||S.act.id!==m.id||!S.food)return false;if((S.bank[S.food]||0)>potC().hk)return false;const out=potC().out||'easy';if(out==='hard'||out==='easy'&&fbkNow())return false;
  if(out==='stop'){log(`${ITEMS[S.food].n}用尽，从${m.n}处停手静候`,'warn');if(S.fq.on){halt();return true}stop();S.fbk=null;if(S.goal&&S.goal.f)S.goal=null;if(!S.goal&&S.queue.length)nextInQueue();return true}
- const pm=backMob(m);if(!pm)return false;S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'丹',it:S.food,t:S.time};if(!gains)log(`${ITEMS[S.food].n}用尽，退回去打${pm.n}`,'warn');return true}
-/* 野外普通妖兽战败：疗伤 20 秒后继续；同一目标连败 3 次，退回上一处（连败计数在 C 上，不进存档） */
+ const pm=backMob(m);if(!pm)return false;S.act.id=pm.id;S.fbk={f:m.id,to:pm.id,w:'丹',it:S.food,t:S.time};if(!gains)log(`${ITEMS[S.food].n}用尽，退回去打${pm.n}`,'warn');return true}
+/* v0.192 野外普通妖兽输一次就停下斩妖（C 定「直接停下」）：不疗伤再打，也不退回上一处。
+   挂机队列、战斗队列后面还有别的就接着做（halt 走原有的队列逻辑），没有就静候，不走「队列做完」那一步。在线、离线同一段 */
 function defeatWild(m){if(m.boss||m.war||m.jz||m.qy||S.dgRun||!S.act||S.act.sk!=='combat'||S.act.id!==m.id)return false;
-if(C.flId!==m.id){C.flId=m.id;C.fl=0}C.fl++;C.fw=0;C.mon=null;C.fresh=1;C.heal=20;litNote('def');S.hp=1;S.mp=Math.min(S.mp,maxMp());dirty=true;force=true;
-if(C.fl>=3){const pm=backMob(m);C.fl=0;if(pm){S.act.id=pm.id;C.flId=null;S.fbk={f:m.id,to:pm.id,w:'败',t:S.time};if(!gains)log(`连败三次，退回去打${pm.n}`,'warn')}else{C.heal=0;S.hp=maxHp();if(!gains)log(`连败三次，再没有更弱的可打，只好停手`,'warn');halt();return true}}else if(!gains)log(`你被${m.n}重创，疗伤 20 秒后再战`,'warn');return true}
+ C.mon=null;C.fresh=1;litNote('def');S.hp=maxHp();S.mp=Math.min(S.mp,maxMp());S.fbk=null;koNote(m);
+ if(!gains)log(`败给${m.n}，已停手`,'warn');
+ if(S.fq.on||S.queue.length||(S.pend||[]).length)halt();else{stop();S.goal=null;S.qBack=null}dirty=true;force=true;return true}
 /* 疗伤丹服用规则：阈值、保留颗数 */
 const potC=()=>{S.pot=S.pot||{};const p=S.pot;if(p.hp==null||p.hp>40)p.hp=40;/* v0.156 吃丹线最高四成 */if(p.hk==null)p.hk=0;return p};
 /* 实测滚动统计：最近 20 只的耗时与耗丹，只在内存里，不进存档 */
@@ -1331,7 +1333,7 @@ const killXpS=m=>S.xp.cult>=cultCap()?0:killXpN(m)*(1+(B.kxp||0))*xpMul('cult');
 /* 显示用：斩一只得多少神识经验 */
 const killShS=m=>killXpN(m)*(1+(B.kxp||0))*.6*xpMul('shen');
 function killXp(m){const n=killXpN(m)*(1+(B.kxp||0));if(!n)return;gainXp('cult',n);gainXp('shen',n*.6)}
-function win(m){loseWin(m);GSRC='斩'+m.n;if(!S.dgRun&&!m.yw&&!m.cc&&!m.war&&!m.jz&&!m.qy){C.cycK=1;fqKill(m)}if(m.id==='huwang'&&!S.meta.mkS&&!m.war&&!m.jz&&!m.qy)mkSample();if(!m.boss&&(r5('木')||r5('掌')))C.carry={p:r5('木')?Math.floor((C.poison||0)/2):0,z:r5('掌')?Math.floor(wsOf('掌')/2):0};/* 木、掌五件：一半毒层、破甲带到下一只普通妖兽 */bossRec(m,1);const _g0=growPre(m);mstatRec(m);if(!fbkNow()||++C.fw>=10)C.fl=C.fw=0;/* 退下来的，连赢十只才算站稳，否则败满三次再退一处 */if(wildMon(m))S.hp=Math.min(maxHp(),S.hp+maxHp()*TIAOXI);/* v0.151 调息 */S.meta.st.kills++;if(m.boss&&!m.war&&!m.jz&&!m.qy)zzRoll(null,.05,20,`斩${m.n}，得其镇压之印`,[ZZM.ta]);if(MAPS[3]&&MAPS[3].mons.includes(m.id))gwAwk('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(2),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
+function win(m){loseWin(m);GSRC='斩'+m.n;if(!S.dgRun&&!m.yw&&!m.cc&&!m.war&&!m.jz&&!m.qy){C.cycK=1;fqKill(m)}if(m.id==='huwang'&&!S.meta.mkS&&!m.war&&!m.jz&&!m.qy)mkSample();if(!m.boss&&(r5('木')||r5('掌')))C.carry={p:r5('木')?Math.floor((C.poison||0)/2):0,z:r5('掌')?Math.floor(wsOf('掌')/2):0};/* 木、掌五件：一半毒层、破甲带到下一只普通妖兽 */bossRec(m,1);const _g0=growPre(m);mstatRec(m);koWin(m);if(wildMon(m))S.hp=Math.min(maxHp(),S.hp+maxHp()*TIAOXI);/* v0.151 调息 */S.meta.st.kills++;if(m.boss&&!m.war&&!m.jz&&!m.qy)zzRoll(null,.05,20,`斩${m.n}，得其镇压之印`,[ZZM.ta]);if(MAPS[3]&&MAPS[3].mons.includes(m.id))gwAwk('水');{const tot=Object.values(C.fd||{}).reduce((a,b)=>a+b,0);if(tot>0&&C.ft>0){S.fights.unshift({n:m.n,t:+C.ft.toFixed(2),fd:{...C.fd}});S.fights.length=Math.min(S.fights.length,10)}}
 const g=rnd(m.gold[0],m.gold[1]);S.gold+=g;if(GN())GN().gold+=g;S.loot=S.loot||{g:0,n:0,it:{}};S.loot.g+=g;S.loot.n++;avBaseAdd(g);if(S.dgRun)S.dgRun.mg=(S.dgRun.mg||0)+g;
 const got=[];SPL.filter(x=>x.boss===m.id).forEach(x=>{if(Math.random()<x.p)bookDrop(x,`${m.n}遗下一枚玉简`)});(m.drops||[]).forEach(([id,p,q])=>{if(Math.random()<p*(1+(B.drop||0)+resB(m).drop)){const n=q*(killD(id)?mulN(killD(id)):1);if(add(id,n)){avBaseAdd(avDropV(id,q));got.push(ITEMS[id].n+(n>1?'×'+n:''));S.loot.it[id]=(S.loot.it[id]||0)+n;if(!gains)FX.push({k:'item',id})}}});
 if(m.id==='shanxiao'&&S.bt<1&&(S.bank.yd1||0)+(S.st.acts.x2||0)<3){add('yd1',1);if(!gains)log('得一阶妖丹（新手保底）','good')}
@@ -1931,18 +1933,18 @@ function awayShow(){const A=S.away;S.away=null;if(!A)return;const gl=A.gl||[];if
 function offline(sec,show){const A=S.away;
 if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].yw){log('闭关期间不挑战妖王，已撤离','warn');stop()}
 if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].cc){log('闭关期间不上门夺传承，已撤离','warn');stop()}if(!A||!A.off)S.ccOff=0;
-sec=Math.min(sec,8*3600+(B.offline||0)*3600);
+const t0=Date.now()-sec*1000;/* 离线这一段从什么时候开始，记「几点停的」用 */sec=Math.min(sec,8*3600+(B.offline||0)*3600);
 gains=A?A.g:{items:{},xp:{},gold:0};if(A)GOTOF=A.gl=A.gl||[];else if(show)GOTOF=[];
 const what=actWhat();
 const st=S.act&&S.act.sk==='combat'?.2:1;
-for(let t=0;t<sec&&!S.dead;t+=st){tick(st);goalTick()}
-const g=gains;gains=null;force=true;checkDao();S.avAgg=null;const gl=GOTOF||[];GOTOF=null;
+for(let t=0;t<sec&&!S.dead;t+=st){C.offAt=t0+t*1000;C.offT=t;tick(st);goalTick()}
+const g=gains;gains=null;C.offAt=C.offT=null;force=true;checkDao();S.avAgg=null;const gl=GOTOF||[];GOTOF=null;
 if(A){A.sec+=sec;A.off=1}else if(show)outModal(sec,what,g,gl)}
 function outModal(sec,what,g,gl=[]){
 const it=Object.entries(g.items).filter(([k])=>!gl.some(e=>e.k==='i'&&e.x===k)).slice(0,24).map(([k,n])=>`<li>${icon(ITEMS[k].ic,ITEMS[k].c)} ${ITEMS[k].n} ×${fmt(n)}</li>`).join('');
 const xp=Object.entries(g.xp).map(([k,n])=>`<li>${SK[k].n} +${fmt(n)}</li>`).join('');
 const h=Math.floor(sec/3600),mi=Math.floor(sec%3600/60);
-modal(`<h3>出关</h3><p>你闭关了 ${h?h+' 小时 ':''}${mi} 分钟，期间在${what}。</p>${loseOffHtml(g.df)}${gotOff(gl)}${g.gold?`<p>得灵石 ${fmt(g.gold)}</p>`:''}${it?`<ul class="cols">${it}</ul>`:''}${xp?`<ul class="cols">${xp}</ul>`:''}${avOff(g.av)}`)}
+modal(`<h3>出关</h3><p>你闭关了 ${h?h+' 小时 ':''}${mi} 分钟，期间在${what}。</p>${loseOffHtml(g.df,sec)}${gotOff(gl)}${g.gold?`<p>得灵石 ${fmt(g.gold)}</p>`:''}${it?`<ul class="cols">${it}</ul>`:''}${xp?`<ul class="cols">${xp}</ul>`:''}${avOff(g.av)}`)}
 /* 离线结算里单列化身历练所得 */
 function avOff(X){if(!X||!(X.k||X.d))return '';const it=Object.entries(X.items).slice(0,12).map(([k,n])=>`<li>${icon(ITEMS[k].ic,ITEMS[k].c)} ${ITEMS[k].n} ×${fmt(n)}</li>`).join('');
 return `<h4>化身历练所得</h4><p>${X.k?`斩妖 ${fmt(X.k)} 只`:''}${X.k&&X.d?'、':''}${X.d?`秘境 ${fmt(X.d)} 趟`:''}，得灵石 ${fmt(X.gold)}${X.w>0?`<span class="tool">（超出本体收益上限未发约 ${fmt(Math.round(X.w))}）</span>`:''}</p>${it?`<ul class="cols">${it}</ul>`:''}`}
@@ -2014,6 +2016,7 @@ function qAdd(it){if(qSlots()>=QMAX){log('队列已满','warn');window.QFL=perfo
 /* 批量排产（一键排产、收购单）：放不下的进待排 */
 function qAddBulk(list){S.pend=S.pend||[];let q=0,p=0;qRemember();list.forEach(x=>{if(qSlots()<QMAX){S.queue.push(x);q++}else{S.pend.push(x);p++}});return {q,p}}
 function qEndGo(){const m=S.qEnd,b=S.qBack;S.qBack=null;
+ if(m==='back'&&b&&b.f&&S.ko&&b.id===S.ko.m){stop();return}/* 原来那件事就是斩刚打赢你的那只：停下 */
  if(m==='back'&&b){if(b.f){if(MONM[b.id]&&!fightWhy(b.id)&&fightStart(b.id)){log(`队列已完成，回到「${MONM[b.id].n}」`,'');return}}else if(ALLACT[b.id]&&!canDo(ALLACT[b.id])){qStart(b.id);log(`队列已完成，回到「${actName(ALLACT[b.id])}」`,'');return}}
  if((m==='cult'||m==='back')&&!canDo(ALLACT.x1)){qStart('x1');log('队列已完成，回去静修。','')}else stop()}
 /* 目标进度：[已完成比例, 文字, 预计剩余秒数]。cur=是否正在进行 */

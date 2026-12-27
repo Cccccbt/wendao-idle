@@ -28,7 +28,7 @@ await T('单刷：自动去打却输了，疗伤后回 X，不再去；重新点
 await T('单刷：自动去打，气血低于撤离线也回 X',()=>{R();fight(X);RUN(0,1);S.retreat=.5;LOSE();S.retreat=0;return S.act&&S.act.id===X&&S.sbx===0||[S.act,S.sbx]});
 await T('自己点首领打输：照旧停手',()=>{R();fight(MP.boss);LOSE();return S.act===null||S.act});
 await T('单刷：打首领时自己撤离就停下',()=>{R();fight(X);RUN(0,1);stop();for(let i=0;i<20;i++){tick(.5);goalTick()}return !S.act||S.act});
-await T('单刷：连败退下来时不去打首领',()=>{R();fight(X);S.fbk={f:MP.mons[1],to:X,w:'败',t:S.time};C.cycK=1;goalTick();return S.act.id===X||S.act});
+await T('单刷：缺丹退下来时不去打首领',()=>{R();fight(X);S.fbk={f:MP.mons[1],to:X,w:'丹',it:'huichun',t:S.time};C.cycK=1;goalTick();return S.act.id===X||S.act});
 await T('单刷：打首领途中进秘境，出来接着打，输了仍回 X',()=>{R();const d=DGS.find(x=>x.req===0)||DGS[0];fight(X);RUN(0,1);add('lf'+(d.req+1),1);enterDg(d.id);dgLeave(d);if(S.act.id!==MP.boss)return S.act;LOSE();return S.act&&S.act.id===X||S.act});
 await T('单刷：挂机队列有等着的，先做队列',()=>{R();fight(X);const h=Object.values(ALLACT).find(x=>x.sk==='herb'&&!canDo(x));S.queue=[{id:h.id,g:{type:'n',v:2}}];C.cycK=1;goalTick();return S.act.id===h.id||S.act});
 await T('开关一直摆着，点一下关、再点一下开',()=>{R();S.view='combat';force=true;render();const b=()=>document.querySelector('[data-fqbf]');if(!b())return '没有开关';b().click();const a=S.fq.bf;render();b().click();return a===0&&S.fq.bf===1||[a,S.fq.bf]});

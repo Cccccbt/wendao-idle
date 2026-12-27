@@ -8,7 +8,7 @@ const r=await pg.evaluate(()=>{NOSAVE=true;modal=function(){};S.root=['金'];S.m
  const fox=MONM.fox,out={};
  const run=(mode,queue)=>{stop();S.goal=null;S.queue=[];S.fbk=null;potC().out=mode;S.bank={huichun:0};S.food='huichun';S.hp=maxHp();C.fl=0;
   if(queue){startGoal('zhusnake',{type:'n',v:50},1);S.queue.push({id:'x1',g:{type:'none'}})}else fight('zhusnake');
-  C.mon=null;C.resp=0;S.hp=Math.round(hpLine()*.8);/* 掉到吃丹线下才算缺丹 */let t=0;while(t<5){tick(.2);t+=.2}
+  MONM.zhusnake.atk0=MONM.zhusnake.atk0||MONM.zhusnake.atk;MONM.zhusnake.atk=mode==='hard'?0:MONM.zhusnake.atk0;/* 硬顶只看退不退；打输停手是另一条规则 */C.mon=null;C.resp=0;S.hp=Math.round(hpLine()*.8);/* 掉到吃丹线下才算缺丹 */let t=0;while(t<5){tick(.2);t+=.2}
   return {act:S.act&&(S.act.sk==='combat'?'combat:'+S.act.id:S.act.id),goal:S.goal&&S.goal.id,fbk:!!S.fbk}};
  out.easy=run('easy');out.stop=run('stop');out.hard=run('hard');out.stopQ=run('stop',true);
  return out});
