@@ -1933,13 +1933,16 @@ const actWhat=()=>!S.act?'静养':S.act.sk==='combat'?(S.dgRun?'闯荡'+DGS.find
    时间和收获都累在 S.away（随存档存，后台页被浏览器回收重载也接得上），回到页面时 awayShow 只报一次总数 */
 const awayNew=()=>({sec:0,off:0,what:actWhat(),g:{items:{},xp:{},gold:0},gl:[]});
 function awayShow(){const A=S.away;S.away=null;if(!A)return;const gl=A.gl||[];if(A.off&&A.sec>60)outModal(A.sec,A.what,A.g,gl);else gl.forEach(e=>GOTQ.push({...e,at:performance.now()}))/* 只切走一小会儿：照常弹卡片 */}
+/* 战斗按 0.1 秒一步走，和开着页面时一样。多出的一丝是为了让 2.2 秒这类出手间隔正好第 22 步到点：
+   浮点数把 0.1 连加 22 次可能差一点点不到，出手就晚一步 */
+const STEP=.1+1e-9;
 function offline(sec,show){const A=S.away;
 if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].yw){log('闭关期间不挑战妖王，已撤离','warn');stop()}
 if(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].cc){log('闭关期间不上门夺传承，已撤离','warn');stop()}if(!A||!A.off)S.ccOff=0;
 const t0=Date.now()-sec*1000;/* 离线这一段从什么时候开始，记「几点停的」用 */sec=Math.min(sec,8*3600+(B.offline||0)*3600);
 gains=A?A.g:{items:{},xp:{},gold:0};if(A)GOTOF=A.gl=A.gl||[];else if(show)GOTOF=[];
 const what=actWhat();
-const st=S.act&&S.act.sk==='combat'?.2:1;
+const st=S.act&&S.act.sk==='combat'?STEP:1;
 for(let t=0;t<sec&&!S.dead;t+=st){C.offAt=t0+t*1000;C.offT=t;tick(st);goalTick()}
 const g=gains;gains=null;C.offAt=C.offT=null;force=true;checkDao();S.avAgg=null;const gl=GOTOF||[];GOTOF=null;
 if(A){A.sec+=sec;A.off=1}else if(show)outModal(sec,what,g,gl)}
