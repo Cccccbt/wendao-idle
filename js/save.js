@@ -295,7 +295,7 @@ const MIGS=[
 ['0.184.2',(S,note)=>{let n=0;for(const i in PILLFOLD)if((S.bank||{})[i]>0){S.bank[i]=Math.ceil(S.bank[i]*PILLFOLD[i]);n++}if(n)note(`${n} 种修行丹按新经验折成更多颗，总经验不变。`)}],
 /* 二阶及以下的祭炼灵晶减半：以前按全价祭的，把差的那一半退回来，正被妖兽夺去的、随传承封存的也算。
    读档时 core.js 后半段还没定义，这里不能用 jxLjs，l 层要退的颗数直接写死 */
-['0.188.0',(S,note)=>{if(S.v188)return;S.v188=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}]
+['0.189.0',(S,note)=>{if(S.v189)return;S.v189=1;const D=[0,0,1,3,5,8,11,15,19,24,29];let n=0;for(const g of [...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)]){const b=g&&GEAR[g.b];if(b&&(g.t||b.tier)<=2)n+=D[Math.min(10,g.jx||0)]}if(n){S.bank=S.bank||{};S.bank.lingjing=(S.bank.lingjing||0)+n;note(`二阶及以下法宝祭炼的灵晶减半，已祭炼过的退你灵晶 ×${n}。`)}}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -304,8 +304,9 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
-['0.188.0',o=>(o.gear||[]).length>0,'法宝强化换了规则：炼出来都是凡品，品质只靠升品；升品磨石降到四分之一，还能融同件减半；升阶要补品质和铭刻的差价。你手上法宝的品质、铭刻、阶位和强化都没动，也不追补。',1],
-['0.188.0',o=>(o.gear||[]).some(g=>g.jx>0),'祭炼过的法宝可以把祭炼转给同部位的另一件（灵石折八成、灵晶全数），卖掉或融掉时自动取回。',1],
+['0.189.0',o=>(o.gear||[]).length>0,'法宝强化换了规则：炼出来都是凡品，品质只靠升品；升品磨石降到四分之一，还能融同件减半；升阶要补品质和铭刻的差价。你手上法宝的品质、铭刻、阶位和强化都没动，也不追补。',1],
+['0.189.0',o=>(o.gear||[]).some(g=>g.jx>0),'祭炼过的法宝可以把祭炼转给同部位的另一件（灵石折八成、灵晶全数），卖掉或融掉时自动取回。',1],
+['0.188.0',played,'空着的招位能并给一招，每多占一位伤害 +3%：点开招式配置里的招，在「占位」里选。金丹火修变弱，筑基火修变强；首领气血抬高，打一场的时间和以前差不多。',1],
 ['0.184.2',played,'炼法、炼体、神识五个境界服的丹、点的香和关隘用品，材料里除了妖丹不再要妖兽掉落。少打的那份妖兽已从单颗经验里折掉，手里的旧丹按经验折成更多颗，总经验不变。',1],
 ['0.184.0',played,'基础战法移出出招顺序，只选一种，灵力或战意不够放下一招时自动打它；不再耗灵力，也不再给对手上灼烧、寒气、中毒这些状态。你排的法术武技先后不变，招式配置里多了「自动排招」。',1],
 ['0.182.0',played,'炼法符、炼体器具、魂灯改成加对应修行的经验（+18%～+37%），不再有几率不耗丹。存货和加成格里剩的次数照旧用。',1],
@@ -410,7 +411,7 @@ function normalize(S){
  if(!Array.isArray(S.gu))S.gu=rollGu(seedRng(`${S.daohao||''}|${(S.meta&&S.meta.lives)||1}|${S.uid||0}|${Math.round(S.time||0)}`,'gu'));
  {const fm=freshMeta();for(const k in fm)if(S.meta[k]===undefined)S.meta[k]=fm[k];if(!isObj(S.meta.st))S.meta.st={};for(const k in fm.st)if(S.meta.st[k]===undefined)S.meta.st[k]=fm.st[k];if(!isObj(S.meta.codex))S.meta.codex=fm.codex;for(const k in fm.codex)if(!isObj(S.meta.codex[k]))S.meta.codex[k]={}}
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
- if(!S.spl)S.spl=['huoqiu'];S.spells=(Array.isArray(S.spells)?S.spells:['huoqiu']).filter(x=>SPLM[x]);
+ if(!S.spl)S.spl=['huoqiu'];{const l=Array.isArray(S.spells)?S.spells:['huoqiu'],n=Array.isArray(S.spn)&&S.spn.length===l.length?S.spn:[];S.spn=l.map((_,i)=>clamp(Math.floor(+n[i])||1,1,6)).filter((_,i)=>SPLM[l[i]]);S.spells=l.filter(x=>SPLM[x])}
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}

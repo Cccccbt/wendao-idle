@@ -1,4 +1,4 @@
-/* 回归：v0.188.0 法宝强化新规则（规格 46）：品质看熟练度、升品融同件、升阶补差价、祭炼转移与取回、筑基开祭炼
+/* 回归：v0.189.0 法宝强化新规则（规格 46）：炼出来都是凡品、升品融同件、升阶补差价、祭炼转移与取回、筑基开祭炼
    用法：node tests/gearup.test.js   加 -v 看数 */
 const {chromium}=require('playwright'),path=require('path');const V=process.argv.includes('-v');
 (async()=>{const b=await chromium.launch(),p=await b.newPage(),er=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok&&!V?'':JSON.stringify(x))};
@@ -57,7 +57,7 @@ await p.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInterv
 /* 六、旧存档从浏览器里真读一遍：读得出来，法宝原样，只退二阶以下多付的灵晶，再读不重复退 */
 {const pick=()=>p.evaluate(()=>({fail:typeof LOADFAIL!=='undefined'&&LOADFAIL?String(LOADFAIL.why||1):'',lj:S.bank.lingjing||0,g:JSON.stringify([S.gear,S.lost&&S.lost.g,S.cc&&S.cc.tj&&S.cc.tj.g])}));
  const w=await p.evaluate(()=>{NOSAVE=true;RS(2);G(W(2),{q:2,jx:10,mk:'火',mks:['火']});G(W(1),{q:1,jx:3,t:3});G(W(1),{jx:4,t:2});G(W(3),{q:3,jx:5});S.eq.weapon=S.gear[0].u;S.lost={g:{u:S.uid++,b:BLKID('ring',2),q:1,jx:6,af:[]},sl:'ring',m:'gujiang',n:'白骨魔将',t:S.time};S.cc={tj:{n:1,seal:[1],cd:0,mode:'lun',hate:0,shut:0,g:{u:S.uid++,b:W(2),q:3,jx:2,af:[]}}};S.bank.lingjing=100;
-  const o=JSON.parse(JSON.stringify(S));o.sv='0.187.0';o.meta.lastVer='0.187.0';delete o.v188;o.last=Date.now();localStorage.setItem(KEY,JSON.stringify(o));return JSON.stringify([o.gear,o.lost.g,o.cc.tj.g])});
+  const o=JSON.parse(JSON.stringify(S));o.sv='0.188.0';o.meta.lastVer='0.188.0';delete o.v189;o.last=Date.now();localStorage.setItem(KEY,JSON.stringify(o));return JSON.stringify([o.gear,o.lost.g,o.cc.tj.g])});
  await p.reload();await p.waitForTimeout(800);const a=await pick();ck('旧存档读得出来',!a.fail,a.fail);ck('旧存档法宝原样',a.g===w,[a.g,w]);ck('旧存档退差 29+5+11+1',a.lj===146,a.lj);
  await p.evaluate(()=>{NOSAVE=false;writeSave(S)});await p.reload();await p.waitForTimeout(800);const c=await pick();ck('再读不重复退',!c.fail&&c.lj===146,c)}
 ck('没有页面报错',!er.length,er);console.log(bad?bad+' 项不过':'全部通过');await b.close();process.exit(bad?1:0)})();

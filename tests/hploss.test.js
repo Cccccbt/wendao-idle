@@ -16,13 +16,13 @@ await pg.evaluate(({SETS,T,HP1})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAV
  checkAch=gainXp=resKill=log=bodyCheck=learnSpell=bsCheck=render=function(){};loseGear=()=>null;
  /* 气血口径同 tests/stage.test.js：筑基圆满补到 1405（功法、成就、宗门这些积累不在配装里）；HPX=0 关掉 */const HPX=[0,HP1,0,0,0];window.HPADD=0;const rc0=recalc;recalc=function(){const r=rc0.apply(this,arguments);if(window.HPADD)B.hp=(B.hp||0)+window.HPADD;return r};
  const LY=[2,3,5,6,7],EK=[200,1100,4000,7000,14000],FOOD=['huichun','peiyuan','huanhun','dahuan','taiyidan'],S0=JSON.stringify(S),C0=JSON.stringify(C),T0=S.time;let E={},F={};
- const setup=({bt,k,kit},{wp,o})=>{S=JSON.parse(S0);for(const x in C)delete C[x];Object.assign(C,JSON.parse(C0));
+ const setup=({bt,k,kit},{wp,o})=>{const sn=o.map(x=>+x.split('*')[1]||1);o=o.map(x=>x.split('*')[0]);/* '招*3' 是占三个招位 */S=JSON.parse(S0);for(const x in C)delete C[x];Object.assign(C,JSON.parse(C0));
   const f=FA5.includes(k)?[k]:k==='fa'||k==='du'?['金','水','木','火','土']:[],w=k==='wu'||k==='du'?['拳','掌','腿','剑']:f.length?[]:[k],c=LVCAP[bt],lo=Math.max(1,c-20);
   S.tested=3;S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=2;for(const s in SK)S.xp[s]=0;S.xp.cult=XPT[c-1];S.xp.ti=XPT[(kit||w.length?c:lo)-1];S.xp.fa=XPT[(kit||f.length?c:lo)-1];S.xp.shen=XPT[kit?c-1:bt?c-11:0]||0;
   let bi=0;BODY.forEach((x,i)=>{if(L('ti')>=x.lv)bi=i});S.stg={ti:bi,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};
   S.root=f.length?f:['土'];S.gu=w;S.mut={};S.rootP={};S.guP={};S.body=S.body2=null;S.bodies=[];S.gear=[];S.eq={};S.gf=[];S.gfe={main:[null],aux:[null,null],move:[null]};
   for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon'&&wp!=='剑')b=BLKID('weapon',GEAR[b].tier,wp);const u=S.uid++;const g={u,b,q:kit?3:1,af:[]};if(kit&&bt>1)g.jx=5;if(kit>1){g.mk=k;g.mks=[k]}S.gear.push(g);S.eq[sl]=u}
-  S.spl=[...new Set(o)];S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[LY[bt]]);S.spells=[...o];S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[LY[bt]]);
+  S.spl=[...new Set(o)];S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[LY[bt]]);S.spells=[...o];S.spn=sn;S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[LY[bt]]);
   S.bs=!w.length?BASIC.find(x=>x.el===f[0]).id:wp==='剑'?(bt?'pojunj':'jifeng'):f.length?'pugong':bt?'hanshan':'pugong';S.bs2='pugong';
   S.beasts=[];S.pups=[];S.fuA=S.fuD=null;S.food=null;S.pot={hp:40,hk:0,out:'hard'};S.retreat=0;S.zo={0:3,1:3,2:3,3:3,4:3};S.queue=[];S.goal=null;
   const Q=S.spells.map(x=>SPLM[x]),al=Q.reduce((s,x)=>s+x.cd,0)||1;E={};Q.forEach(x=>{if(x.k==='fa'&&x.el)E[x.el]=(E[x.el]||0)+EK[bt]*x.cd/al});for(const e in E)E[e]=Math.round(E[e]);S.st.elKills={...E};

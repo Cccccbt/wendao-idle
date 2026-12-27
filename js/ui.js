@@ -1023,7 +1023,7 @@ else if(d.x==='tquit'){setMode(false);return}
 else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度都会清空。清空前会自动备份一份，可在下面「存档保护」还原。</p>',()=>{backupPush(JSON.stringify(S),VERSION,'重来前');S=freshLife(freshMeta());applyRoot(rollFull());resetC();LOG=[];save();recalc();rootModal(true)});return}
 else return;
 dirty=true;force=true;save()});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value||null;
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value||null;if(d.ospn!==undefined){ordSpan(+d.ospn,+t.value);mvdSync();return}
 if(d.zfs){const nm=$('#zfName')?$('#zfName').value:'';ZF[d.zfs]=v||(d.zfs==='suf'?'宗':null);zilModal();if($('#zfName'))$('#zfName').value=nm;return}if(t.id==='lszSel'){lszSet(v);return}if(t.id==='tstJie'){S.testJie=+v;return}if(t.id==='gySel'){gySet(v);return}if(t.id==='pfSel'){S.meta.town.pfight=v==='1';force=true;return}if(d.ccmode){ccS(d.ccmode).mode=v==='qiang'?'qiang':'lun';force=true;return}if(t.id==='food')S.food=v;else if(t.id==='qEnd')S.qEnd=v||'cult';else if(t.id==='retreat')S.retreat=+(v||0);else if(t.id==='fuA')S.fuA=v;else if(t.id==='fuD')S.fuD=v;
 else if(d.eqs){const sl=d.eqs;S.eq[sl]=v?+v:null;S.hp=Math.min(S.hp,maxHp());recalc()}
 else if(d.gfs){const[sl,i]=d.gfs.split(':');if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][+i]=v;recalc()}
