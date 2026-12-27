@@ -168,7 +168,7 @@ const zl=mp.zs||[{n:mp.n,mons:mp.mons}],bossB=monBtn(MONM[mp.boss],lock||!ok||!m
 return `${fqPanel()}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
 ${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
-${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
+${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${ordMaps()}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
 /* 斩妖时自动用的三样：疗伤丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
 function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS[id],q=I?S.bank[id]||0:0;
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
@@ -303,7 +303,7 @@ const rlOrd=()=>[
 [ori('fa'),'招位','法位跟炼法长，武位跟炼体长。一类满了，会拿另一类两个空位错位放一招'],
 [ori('bs'),'战法','打中攒战意，多数不耗灵力；数量不限，不占法位武位。不排就不打，排多了法术武技轮得慢'],
 [ori('pad'),'垫手','灵力或战意不够放这一招时，先打一次普通攻击，攒够了再放'],
-[asi('hp'),'四张图','招式配置里的伤害、气血、蓝量、战意图都是推算：照现在的顺序打选中的妖兽一分钟，没选就按上次打的那只。上下对着同一刻看，指着图能看数'],
+[asi('hp'),'四张图','「战况」里的伤害、气血、蓝量、战意图都是推算：照现在的顺序打选中的妖兽一分钟，没选就按上次打的那只。上下对着同一刻看，指着图能看数'],
 S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻。学会后要自己排进顺序，每种一轮一次'],
 S.bt>0&&[ori('lock'),'未通','有哪系灵根、哪门根骨才能用哪一路的招；缺的到「根骨灵根」补上']];
 const rlLu=()=>[

@@ -76,7 +76,7 @@ ok(R.sort==='金水木火土@bs','按相生排',R.sort);
  const tong=SPL.find(x=>x.k==='fa'&&!x.gone&&!x.aux&&!P9.includes(x.el)).id;o.put=[put([],['掌'],['kaishan','@bs'],tong),put(['火'],[],['huoqiu','@bs'],'danhuo'),put(['火','水'],[],['huoqiu','@bs'],'bingzhui')];
  /* 破绽：记着哪几门、各剩几秒 */
  S.root=[];S.gu=MENS;ordSet(['bengquan','kaishan','saotang','@bs']);S.act={sk:'combat',id:MAPS[4].mons[0]};for(let i=0;i<50&&!C.mon;i++)combat(.05);C.ft=100;C.wm={拳:99,掌:94,腿:80};const z=fxList('m').find(x=>x.k==='poz');o.poz=[z&&z.dr.map(([m,l])=>m+l).join(),(TIPS.fx('m.poz').match(/class="pzd"/g)||[]).length,(fxChip('m',z).match(/class="pzd"/g)||[]).length];st();
- S.root=ELS;S.gu=['拳'];ordSet(['huoqiu','aux_jin','bengquan','@bs']);o.aux=[(TIPS.oaux(1).match(/接下来 3 招/g)||[]).length,(TIPS.oaux(1).match(/<svg/g)||[]).length];S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true;return o});
+ S.root=ELS;S.gu=['拳'];ordSet(['huoqiu','aux_jin','bengquan','@bs']);o.aux=[(TIPS.oaux(1).match(/接下来 3 招/g)||[]).length,(TIPS.oaux(1).match(/<svg/g)||[]).length];S.view='combat';cSec=null;force=dirty=true;return o});
  ok(Q.bs[0]==='pugong,huodan,huoqiu,pugong'.replace(/pugong$/,'hanshan')&&Q.bs[1]==='','战法可以放好几招不同的',Q.bs);
  ok(Q.cap[0]===31&&Q.cap[1]===''&&Q.cap[2]===5&&Q.cap[3]&&Q.cap0===31,'战法数量不限、不占法位，炼气也一样',[Q.cap,Q.cap0]);ok(Q.dup==='@bs:huodan,@bs:huodan,huoqiu,@bs,@bs:pugong','战法也能再排一次',Q.dup);
  ok(Q.pick[0]==='@bs:hanshan,@bs:huodan,huoqiu,@bs,@bs:pugong,@bs:guiyuan'&&Q.pick[1]==='pugong','换一格战法只动那一格',Q.pick);
