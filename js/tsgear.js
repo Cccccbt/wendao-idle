@@ -40,7 +40,7 @@ function tsHit(k,sp,kw,ln){const c=tsC();let m=1;if(c.l&&c.l!==k&&ts('ts_yinyang
 const tsBlow=(n,d,src,c)=>{if(!C.mon||C.mhp<=0)return;HITCAT=n;const r=hitMon(d,src,{});HITCAT='';if(r>0)ft(n+' '+fmt(r),c||'#ffe07a')};
 function tsMore(k,sp,d,hit){const c=tsC();if(!C.mon||C.mhp<=0)return;
  if(k==='fa'){if(!FA5.includes(sp.el))return;if(c.ty){c.ty=0;tsBlow('太一',d*tv('ts_taiyi'),'fa')}if((c.ly||0)>=TSV.n.ly){c.ly=0;tsBlow('两仪',d*tv('ts_liangyi'),'fa')}
-  if(ts('ts_buer')&&!c.re&&sp.dmg){c.bu=(c.bu||0)+1;if(c.bu>=TSV.n.bu){c.bu=0;const f=ordOn().find(e=>e.k==='fa'&&SPLM[e.id].dmg);if(f&&C.mhp>0){c.re=1;spCast(f.id,SPLM[f.id],false,0,C.mon);c.re=0}}}}
+  if(ts('ts_buer')&&!c.re&&sp.dmg){c.bu=(c.bu||0)+1;if(c.bu>=TSV.n.bu){c.bu=0;const f=ordOn().find(e=>e.k==='fa'&&SPLM[e.id].dmg);if(f&&C.mhp>0){const hb=C.hb;c.re=1;C.hb=f.n||1;spCast(f.id,SPLM[f.id],false,0,C.mon);c.re=0;C.hb=hb}}}}
  else if(hit){if(ts('ts_chenjin')&&tsHot())tsBlow('沉劲',d*tv('ts_chenjin'),'ti','#e8b06a');if(c.pj){c.pj=0;tsBlow('破军',d*tv('ts_pojun'),'ti','#ff8a5a')}
   if(ts('ts_lianhuan')&&C.mhp>0&&pozN()>=3&&tsCd('lh',TSV.cd.lh)){const b=curBs();ft('连环','#ffe07a');doBasic(b.ty==='fa'?BSM.pugong:b,C.mon)}
   if(B.ts_qianchuang&&ts('ts_qianchuang')&&pozN()>=4)S.hp=Math.min(maxHp(),S.hp+maxHp()*tv('ts_qianchuang'))}}

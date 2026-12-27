@@ -10,7 +10,7 @@ function dpPile(){const b=Math.min(MAPS.length-1,S.bt);if(DPM[b])return DPM[b];c
  const m=DPM[b]={id:'_pile'+b,n:'木桩',sp:'',col:['#a88','#a88','#a88'],el:'',hp:1e15,atk:md('atk'),def:md('def'),spd:md('spd'),pile:1,xp:0,gold:[0,0],drops:[]};return m}
 const DPTIP='不分五行的木桩，防御和出手快慢取本境界妖兽的中间值，和正在打谁无关';
 const dpGear=()=>[S.zyStrat,S.bt,SLOTS.map(s=>{const g=eqG(s);return g?[g.b,g.q,gMk(g)].join('.'):''}).join(),L('fa'),L('ti'),L('shen'),S.root.join('')+(S.gu||[]).join('')].join('|');
-const dpSp=()=>S.spells.join()+'|'+S.bs,dpKey=()=>dpSp()+'#'+dpGear();
+const dpSp=()=>S.spells.join()+'|'+spnL().join('')+'|'+S.bs,dpKey=()=>dpSp()+'#'+dpGear();
 /* 在复制的存档上打一场：备好随机数和人，run(对手) 里怎么打自己定，打完把存档、战斗状态和换掉的函数全部还原 */
 function dpBox(seed,run,m=dpFoe()){const hd=MONM[m.id],S0=S,B0=B,C0={...C},g0=gains,R0=Math.random,n0=FX.length,p0=PILLN,s0=GSRC,hp=m.hp,atk=m.atk,oG=ordGo,oF=lianFin,oL=log,oA=loseAt,oW=win,oE=eat,oP=pillOutRetreat;let a=seed|0;
  try{MONM[m.id]=m;/* 木桩只在推算时放进妖兽表 */S=JSON.parse(JSON.stringify(S0));gains={items:{},xp:{},gold:0};log=()=>{};loseAt=()=>{};pillOutRetreat=()=>false;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};

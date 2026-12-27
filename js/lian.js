@@ -59,10 +59,10 @@ const auxPop=x=>{const v=auxV(x);return {mp:`灵力 +${fmt(Math.round(maxMp()*v)
 function lianLinks(){const o={};if(!lianMax())return o;const F=ordOn().filter(e=>e.k==='fa'&&FA5.includes(SPLM[e.id].el));F.forEach((e,i)=>{const a=SPLM[F[(i+F.length-1)%F.length].id].el,b=SPLM[e.id].el;if(a!==b)o[e.i]=lianRel(a,b)});return o}
 /* 链转起来以后平均每招加多少、一轮几次相克、几次圆转 */
 function lianAvg(){const F=ordOn().filter(e=>e.k==='fa').map(e=>SPLM[e.id]);if(!lianMax())return null;const ln=lianNew();let m=0,n=0,ke=0,fin=0;for(let r=0;r<12;r++)F.forEach(x=>{const s=lianStep(ln,x.el);if(r<2)return;if(x.dmg){m+=s.m;n++}if(s.ke)ke++;if(s.fin)fin++});return {m:n?m/n:0,ke:ke/10,fin:fin/10}}
-/* 按相生重排：每轮各系出一招，同系多出来的紧挨着放；武技和用不了的留在原来的格子 */
-function lianSorted(){const on=ordOn().filter(e=>e.k==='fa'),L=on.map(e=>e.id),by={},no=[];L.forEach(id=>{const e=SPLM[id].el;FA5.includes(e)?(by[e]=by[e]||[]).push(id):no.push(id)});const es=SHO.filter(e=>by[e]);if(es.length<2)return null;
+/* 按相生重排：每轮各系出一招，同系多出来的紧挨着放；武技和用不了的留在原来的格子。返回新顺序，.sn 是跟着招走的占位数 */
+function lianSorted(){const on=ordOn().filter(e=>e.k==='fa'),L=on.map(e=>e.i),by={},no=[],sn=spnL();L.forEach(i=>{const e=SPLM[S.spells[i]].el;FA5.includes(e)?(by[e]=by[e]||[]).push(i):no.push(i)});const es=SHO.filter(e=>by[e]);if(es.length<2)return null;
  const r=Math.min(...es.map(e=>by[e].length)),o=[];for(let k=0;k<r;k++)es.forEach(e=>{const n=by[e].length,a=Math.floor(k*n/r),b=Math.floor((k+1)*n/r);o.push(...by[e].slice(a,b))});
- const q=[...o,...no],s=[...S.spells];on.forEach((e,i)=>s[e.i]=q[i]);return s}
+ const q=[...o,...no],s=[...S.spells];s.sn=[...sn];on.forEach((e,i)=>{s[e.i]=S.spells[q[i]];s.sn[e.i]=sn[q[i]]});return s}
 /* 五行环：外圈是相生、里面的五角是相克；亮着的是你排的几系，粗线是顺序里真接上的环。live 时照战斗里的链画 */
 function lianRing(live){const els=lianEls(),P=SHO.map((e,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [60+44*Math.cos(a),60+44*Math.sin(a)]}),ix=e=>SHO.indexOf(e),use={};
  if(!live){const F=ordOn().filter(e=>e.k==='fa'&&FA5.includes(SPLM[e.id].el)).map(e=>SPLM[e.id].el);F.forEach((b,i)=>{const a=F[(i+F.length-1)%F.length];if(a!==b)use[a+b]=lianRel(a,b)})}
