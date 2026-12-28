@@ -160,10 +160,11 @@ function znCard(mp,mi,z,i,inC,boss){const op=zOpen(mi,i),here=inC&&!S.dgRun&&(z.
 /* 地点卡：和秘境卡同一套排法，点一下就选中，下面换成那里的妖兽 */
 function mapCard(x,i,on,run){const bn=Math.min(BOSSN,bossC(x)),ok=bossOk(x),kn=mapKills(x)+(S.kills[x.boss]||0);
  return `<button class="mpk ${on?'on':''}" data-mapk="${i}" aria-pressed="${!!on}"${tipA(x.d)}><span class="mph"><b>${x.n}</b>${run?'<em>斩妖中</em>':''}</span><small>${REALMS[x.req].n} · 已斩 ${fmt(kn)}</small><span class="waves">${[...(x.zs?x.zs.map(z=>z.mons[0]):x.mons),x.boss].map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</span><span class="mpb"><i>${ok?'首领已现身':`首领 ${bn} / ${BOSSN}`}</i><span class="bar"><i style="width:${ok?100:bn/BOSSN*100}%"></i></span></span></button>`}
+/* 正在哪张地图斩妖；斩妖页摆的是哪张：点过的那张，没点过就是正在斩的，再没有就是去得了的最后一张 */
+const cMapOn=()=>S.act&&S.act.sk==='combat'&&!S.dgRun?MAPS.findIndex(mp=>[...mp.mons,mp.boss].includes(S.act.id)):-1,
+ cMap=()=>{const cur=cMapOn();return S.cmap!=null&&S.cmap>=0&&MAPS[S.cmap]&&MAPS[S.cmap].req<=S.bt?S.cmap:cur>=0?cur:Math.max(0,MAPS.reduce((a,mp,i)=>mp.req<=S.bt?i:a,0))};
 function vCombat(){
-const inC=S.act&&S.act.sk==='combat',m=inC?curMon():null,cm=C.mon;
-const cur=inC&&!S.dgRun?MAPS.findIndex(mp=>[...mp.mons,mp.boss].includes(S.act.id)):-1;
-const sel=S.cmap!=null&&S.cmap>=0&&MAPS[S.cmap]&&MAPS[S.cmap].req<=S.bt?S.cmap:cur>=0?cur:Math.max(0,MAPS.reduce((a,mp,i)=>mp.req<=S.bt?i:a,0));
+const inC=S.act&&S.act.sk==='combat',m=inC?curMon():null,cm=C.mon,cur=cMapOn(),sel=cMap();
 const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cSec==='cfg'?'cfg':'fight';
 const T=[['fight','战况'],['cfg','招式配置']];
 const bossN=bossC(mp);
@@ -309,7 +310,7 @@ const rlOrd=()=>[
 [ori('x'),'转化招位','两个挨着的空位，点中间的按钮就变成一个另一类的位，空着的时候能转回去'],
 [ori('hb'),'合并招位',`点一招右边的合并按钮，就把一个空着的同类招位并进来，转化来的位也算；点拆开退回一位。每多一位直接伤害 +${pct(ORD.hb)}，用时、灵力、战意不变；灼烧、中毒这些持续伤害不加，${S.bt>0?'辅助法术不能并':'只有打伤害的招能并'}`],
 [ori('bs'),'基础战法','单独选一种，不进顺序、不耗灵力、自己不带状态。灵力或战意不够放下一招时自动打它，武类的打中还攒战意'],
-[ori('auto'),'自动排招','对着不分五行的木桩、穿着现在的装备，试几百套排法真打一遍，空位也会并好，换上每秒伤害最高的一套'],
+[ori('auto'),'自动排招','穿着现在的装备试几百套排法真打一遍，空位也会并好，换上最好的一套。旁边选打谁：木桩看每秒伤害；首领先看胜率再看快慢，打不过的时候用它'],
 [asi('hp'),'四张图','「战况」里的伤害、气血、蓝量、战意图都是推算，照现在的顺序打一分钟。伤害、蓝量、战意打的是不分五行的木桩，气血图打选中的妖兽，没选就按上次打的那只。上下对着同一刻看，指着图能看数'],
 S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻。学会后要自己排进顺序，每种一轮一次'],
 S.bt>0&&[ori('lock'),'未通','有哪系灵根、哪门根骨才能用哪一路的招；缺的到「根骨灵根」补上']];
