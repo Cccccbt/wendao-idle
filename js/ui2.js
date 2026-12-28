@@ -171,7 +171,7 @@ const zl=mp.zs||[{n:mp.n,mons:mp.mons}],bossB=monBtn(MONM[mp.boss],lock||!ok||!m
 return `${koBar()}${fqPanel(sel)}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
 ${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}
 <div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
-${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${ordMaps()}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
+${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${blPanel()}${ordMaps()}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
 /* 斩妖时自动用的三样：疗伤丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
 function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS[id],q=I?S.bank[id]||0:0;
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};
@@ -215,7 +215,7 @@ function dropsRow(mp){const ids=[...mp.mons,mp.boss],seen=new Set(),chips=[];ids
  return `<div class="cfg dr"><b>${mp.n}掉落一览</b><div class="lootl">${chips.join('')||'<span class="tool">暂无</span>'}</div></div>`}
 VIEWS.combat=vCombat;
 /* 秘境、妖王、宗门战、斗法都用同一套三栏 */
-function combatPanel(m,cm){return `<div class="c3">${meCol(cm||m)}${foeCol(m,cm,true)}${lootCol(cm)}</div>${skillBar()}`}
+function combatPanel(m,cm){return `<div class="c3">${meCol(cm||m)}${foeCol(m,cm,true)}${lootCol(cm)}</div>${skillBar()}${blPanel()}`}
 function lootBox(){return ''}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mapk]');if(!b)return;S.cmap=+b.dataset.mapk;cTab='mon';force=dirty=true});
 

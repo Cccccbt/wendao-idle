@@ -336,11 +336,11 @@ ${ywOpen(y)?`<span class="mlb">引子（每次挑战）</span><span class="dchs"
 <small class="mk">${cur?'挑战中 · 再点撤离':w?w:`已胜 ${n} 次 · 点此献上引子挑战`}</small></button>`}
 function vYw(){const on=!!(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].yw);
 return `<div class="sh"><span class="big">${icon('horn','#ff6a3a')}</span><div><h2>妖王</h2><ul class="tl"><li>每张地图一只，本图首领本世斩满 ${YWOPEN} 次后开启</li><li>每次挑战献上一份引子；胜负都只打这一场</li><li>各有独门本事，准备不对路很难打过；拖久了会狂暴</li><li>不挑战境界：越阶回来打也行，同阶首破另有道心；闭关时不挑战</li></ul></div></div>
-${on?combatPanel(curMon(),C.mon)+`<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>`:''}
+${on?combatPanel(curMon(),C.mon)+`<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>`:blAfter('yw')}
 <div class="mons">${YW.filter(y=>MAPS[y.map].req<=S.bt||S.kills[y.id]).map(y=>ywCard(y,on)).join('')}</div>${battleCfg()}`}
 function vDg(){const inC=S.act&&S.act.sk==='combat';
 /* v0.98.1 秘境列表排在场景画下面第一块（闯关中先显示战况），斗法配置和说明挪到列表后面 */
-return `${S.dgRun?combatPanel(curMon(),C.mon)+lootBox()+`<div class="ctrl"><b>${DGS.find(d=>d.id===S.dgRun.id).n}</b><span>第 ${S.dgRun.i+1} 关</span><button class="btn pri" data-stop="1">撤离</button></div>`:''}
+return `${S.dgRun?combatPanel(curMon(),C.mon)+lootBox()+`<div class="ctrl"><b>${DGS.find(d=>d.id===S.dgRun.id).n}</b><span>第 ${S.dgRun.i+1} 关</span><button class="btn pri" data-stop="1">撤离</button></div>`:blAfter('dg')}
 <div class="shop dgg">${DGS.filter(d=>(!d.clue||S.clue)&&(!d.key||has(d.key))&&d.req<=S.bt).map(d=>{const on=S.dgRun&&S.dgRun.id===d.id,lock=S.bt<d.req;return `<div class="fig dgk ${on?'on':''}"><div class="top">${icon('portal',d.clue?'#b3261e':d.theme?'#f2b632':'#c890ff')}<div${tipA(d.d)}><h3>${d.n}</h3><span class="row">需${REALMS[d.req].n} · 通关 ${S.dgc.clears[d.id]||0}</span></div></div>
 <div class="waves">${d.list.map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</div>
 ${dgChips(d)}
