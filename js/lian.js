@@ -12,7 +12,7 @@ const lianEls=()=>lianOf().f,wuMens=()=>lianOf().w;
 /* 专精：法术全是这一系，或武技全是这一门 */
 const deepOn=p=>{const l=FA5.includes(p)?lianEls():wuMens();return l.length===1&&l[0]===p},deepN=p=>deepOn(p)?LIAN.deepN:0,deepC=p=>deepOn(p)?LIAN.deepC:0;
 /* 一种状态最多几层；满层触发的也看它 */
-const stCap=p=>({火:5+(B.burnCap||0),水:5,木:WUK.poisCap+(B.poisonCap||0)+mkv('木','cap'),拳:5,掌:5+(B.pojiaCap||0)+mkv('掌','cap'),腿:5,剑:5+(B.jhCap||0)}[p]||0)+deepC(p);
+const stCap=p=>({火:5+(B.burnCap||0)+zxCap(),水:5,木:WUK.poisCap+(B.poisonCap||0)+mkv('木','cap'),拳:5,掌:5+(B.pojiaCap||0)+mkv('掌','cap'),腿:5,剑:5+(B.jhCap||0)}[p]||0)+deepC(p);
 /* 第一次触发可以早一点的：水、拳 */
 const stFull=(p,n0,used)=>used?stCap(p):Math.min(stCap(p),n0);
 const lianRel=(a,b)=>SHENG[a]===b?'sheng':KE[a]===b||KE[b]===a?'ke':'plain';

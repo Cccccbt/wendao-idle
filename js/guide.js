@@ -99,7 +99,7 @@ const SG=[
  [pzs,'把它排进顺序',()=>`${sgAux().map(id=>`「${SPLM[id].n}」${auxTxt(SPLM[id])}`).join('；')}。辅助法术不打伤害，学会后要自己排，每种一轮一次。`,()=>[ordOn().some(e=>e.k==='fa'&&SPLM[e.id].aux)?1:0,1],'招','zs',{at:'top'}],
  ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},
 {k:'zsb',n:'专属妖宝',nav:'forge',cond:1,open:()=>!S.gear.some(g=>ZSB[g.b])&&!!zspFull(),snap:()=>[0],st:[
- ['forge','用碎片合一件妖宝',()=>{const t=zspFull()-1;return `${t>=0?ITEMS['zsp'+(t+1)].n+`攒够 ${ZSNEED} 片了。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就更痛${t>=0?` ${pct(ZSPC[t])}`:''}。挑你常用的那一路。`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
+ ['forge','用碎片合一件妖宝',()=>{const t=zspFull()-1;return `${t>=0?ITEMS['zsp'+(t+1)].n+`攒够 ${ZSNEED} 片了。`:''}炼器里九路各有一件专属妖宝，戴上哪件，就帮哪一路的招，有的直接让招更痛，有的另有一套打法。挑你常用的那一路。`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
 {k:'mk',n:'铭刻',nav:'gear',pg:['gear'],cond:0,open:()=>!!sgMk()||S.gear.some(g=>g.mk),snap:()=>[0],st:[
  ['gear','给法宝铭一路',()=>{const g=sgMk();return `铭上你常用的那一路，这件法宝就帮那一路的招。点亮着的「铭刻」挑一路${g?`，${gName(g)}要${ITEMS[mkCost(g).k].n} ×${mkCost(g).n}、${fmt(mkCost(g).gold)} 灵石`:''}。铭过的路切回不花钱。`},()=>[S.gear.some(g=>g.mk)?1:0,1],'件','',{at:'mk'}],
  ['gear','看懂共鸣','每一路一条，数的是穿着的件数。同一路满三件亮起一档，满五件再亮一档，那一路就变强。光标停在上面（手机长按）看加多少。',(b,p)=>Object.keys(MKC).length?sgOk(b,p):[0,1],'','',{at:'reso',ok:1}]]},

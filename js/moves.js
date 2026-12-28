@@ -148,7 +148,8 @@ shouhou:(a,b,w,d)=>`<path d="M3 8l4 3Q12 7 16 10L22 9 19 15l-5 1 6 2-3 6q-8 2-12
 /* ===== 画面 ===== */
 const {mFlash,mKnock,hump}=PKIT,GY=176,E3=x=>1-Math.pow(1-x,3),IN=x=>x*x;
 /* K：这一招的快慢。打死妖兽的那一招放快些，别让它站着等太久 */
-let K=1;const anim=(d,h,u)=>window.anim(d*K,h,u),later=(ms,fn)=>{const k=K;PKIT.later(ms*k,()=>{const o=K;K=k;try{fn()}finally{K=o}})};
+/* DEEP：火灵心扣气血放的火法，整套画面从橙变深红 */
+let K=1,DEEP=0;const anim=(d,h,u)=>window.anim(d*K,DEEP?`<g filter="url(#zxdeep)">${h}</g>`:h,DEEP?(f,g)=>u(f,g.firstChild):u),later=(ms,fn)=>{const k=K,p=DEEP;PKIT.later(ms*k,()=>{const o=K,q=DEEP;K=k;DEEP=p;try{fn()}finally{K=o;DEEP=q}})};
 /* 一组零件各走各的：fn(i,f,n) 给 [x,y,转角,横比例,透明度,竖比例]，返回空就不画 */
 const P=(dur,arr,fn,delay=0)=>{const run=()=>anim(dur,arr.map(h=>`<g opacity="0">${h}</g>`).join(''),(f,g)=>{[...kids(g)].forEach((e,i)=>{const q=fn(i,f,arr.length);if(!q){e.setAttribute('opacity',0);return}const [x,y,r=0,s=1,o=1,sy=s]=q;e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s.toFixed(3)} ${sy.toFixed(3)})`);e.setAttribute('opacity',clamp(o,0,1).toFixed(2))})});delay?later(delay,run):run()};
 const N=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -335,7 +336,7 @@ const HM={at:-1e9,mo:'',dur:1,h:.5};
 const heroPose=now=>{const f=(now-HM.at)/HM.dur;return f>=0&&f<1&&HMO[HM.mo]?HMO[HM.mo](f,HM.h):null};
 const shake=(st,p)=>{const k=[[1,.4],[-.8,-.5],[.5,.3],[-.2,-.1],[0,0]];k.forEach(([x,y],i)=>setTimeout(()=>{st.style.transform=x?`translate(${(x*p).toFixed(1)}px,${(y*p).toFixed(1)}px)`:''},i*42))};
 /* 放一招，返回打中的时刻。o.miss 只放起手 */
-function playMove(id,o={}){const M=MVA[id];if(!M)return 0;K=o.kill&&M.t>360?360/M.t:1;try{return doMove(M,o)}finally{K=1}}
+function playMove(id,o={}){const M=MVA[id];if(!M)return 0;K=o.kill&&M.t>360?360/M.t:1;DEEP=o.deep?1:0;try{return doMove(M,o)}finally{K=1;DEEP=0}}
 function doMove(M,o){const now=performance.now(),t=M.t;
 if(now-HM.at>HM.dur*.85){const d=Math.max(340,t?t*1.9:620)*K;HM.at=now;HM.mo=M.h;HM.dur=d;HM.h=t?clamp(t*K/d,.2,.85):.5}
 if(t)C.land=Math.max(C.land||0,now+t*K);if(M.pre)M.pre();if(o.miss){later(t,()=>P(380,['<path d="M-20 0Q0 -9 20 0" stroke="#9fb8b0" stroke-width="3" fill="none" stroke-linecap="round"/>'],(i,f)=>[MX+20+40*f,MY-10,-8,1,.8*(1-f)]));return t*K}

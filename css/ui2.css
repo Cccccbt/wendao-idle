@@ -541,3 +541,5 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 .zsb{display:flex;align-items:center;gap:7px;margin:5px 0 2px;font-size:12px;color:var(--mut,#9fb0a8)}.zsb svg{width:20px;height:20px;flex:none}.zsb i{flex:1;height:7px;border-radius:4px;background:#0005;overflow:hidden}.zsb u{display:block;height:100%;background:linear-gradient(90deg,#c890ff,#e8b0ff);border-radius:4px}.zsb.ok u{background:linear-gradient(90deg,#e0a83a,#ffd86a)}.zsb em{font-style:normal;white-space:nowrap}.zsb.ok em{color:#ffd86a}
 .fxoff{opacity:.45;text-decoration:line-through;cursor:help}
 .afx .arch{font-size:inherit}
+/* 专属妖宝（规格 53）：效果那句能悬停看细节；伤害明细里带小图 */
+.zxt{cursor:help}.cti svg{width:15px;height:15px;vertical-align:-3px;margin-right:2px}

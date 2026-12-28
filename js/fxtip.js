@@ -17,7 +17,7 @@ if(W.拳){const mx=stFull('拳',WUK.beng0,C.bjN);add({k:'zhen',n:'震伤',v:W.�
 if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,stCap('掌')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});
 if(W.剑)add({k:'jianhen',n:'剑痕',v:W.剑,bar:[W.剑,stCap('剑')],keep:'斩出剑意斩时消耗',rows:[['下一次剑意斩','+'+pct(wk('jianhen')*W.剑)]]});
 if(C.down>0)add({k:'down',n:'倒地',left:C.down,rows:[['出手','停住']],d:'倒地时你照常攒战意'});
-if(C.burn){const c=stCap('火'),q=1+mkv('火','cap');add({k:'burn',n:'灼烧',v:C.burn,bar:[C.burn,c],keep:wx,rows:[['每秒烧掉',n(base*.15*C.burn*wk('burnK'))]],d:`满 ${c} 层灼爆，一次烧掉约 ${n(base*.3*c*4*wk('burnK')*q)}`})}
+if(C.burn){const c=stCap('火'),q=1+mkv('火','cap');add({k:'burn',n:'灼烧',v:C.burn,bar:[C.burn,c],keep:wx,rows:[['每秒烧掉',n(base*.15*C.burn*wk('burnK'))]],d:zx('ghost')?'戴着幽泉火珠，满了也不会自己炸':`满 ${c} 层灼爆，一次烧掉约 ${n(base*.3*c*4*wk('burnK')*q)}`+(zxFloor()?`。日头照着，不会少于 ${zxFloor()} 层`:'')})}
 if(C.poison)add({k:'poison',n:'中毒',v:C.poison,bar:[C.poison,stCap('木')],keep:wx,rows:[['每秒毒伤',n(base*.09*C.poison*wk('poisK')*rmP(true,'木'))],['受木法伤害','+'+pct(wk('dushi')*C.poison)]],d:M.shell?'5 层以上时，它缩进玄甲回血减半':''});
 if(C.shock)add({k:'shock',n:'感电',v:C.shock,bar:[C.shock,5+(B.shockCap||0)],keep:wx,rows:[['你的暴击几率','+'+pct(.04*C.shock)]]});
 if(C.chill){const x=stCap('水'),c=stFull('水',WUK.chill0,C.frN);add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,x),x],keep:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
@@ -65,7 +65,7 @@ if(Y.zs)add({k:'pzs',i:'burn',n:'灼身',v:Y.zs,bar:[Y.zs,K.burnMax],bad:1,keep:
 for(const k in S.buffs)if(S.buffs[k]>0&&buffFit(k,'combat')){const it=bufIt(k);if(it.uses&&(BUFFB[k]&&Object.keys(BUFFB[k]).some(x=>!/^xp_/.test(x))))add({k:'b_'+k,i:'pill',n:it.n,v:fmt(S.buffs[k])+'只',bar:[S.buffs[k],Math.max(it.uses,S.buffs[k])],keep:'打完一只扣一次',hint:1,from:'服下的丹药',rows:[['药效：',fxText(BUFFB[k])]]})}
 for(const k of ['sp','hp','wu']){const id=aidOn(k);if(id){const c=S.aidT[k];add({k:'aid_'+k,i:{sp:'mp',hp:'pill',wu:'zy'}[k],n:ITEMS[id].n,v:fmt(c.left)+'只',bar:[c.left,Math.max(c.left,ITEMS[id].aid.uses)],keep:'打完一只扣一次',hint:1,from:'加成格',rows:[['效果：',aidFxT(id)]]})}}
 if(S.dgRun){const d=DGS.find(x=>x.id===S.dgRun.id);if(d)for(const a of d.afx)add({k:'a_'+a,i:'env',n:AFX[a].n,hint:1,good:false,keep:'离开秘境为止',from:d.n,rows:[['秘境地气',AFX[a].d]]})}
-o.push(...tsFx());
+o.push(...tsFx(),...zxFxMe());
 return o}
 STI.blood=['blood','#e2483a'];
 const fxList=sd=>fxFight()?(sd==='p'?fxMe():fxMon()).map(x=>{const s=fxSrc(sd,x.k);return {i:x.k,...x,dur:x.dur||Math.max(s.d||0,x.left||0),from:s.n?s.n.join('、'):x.from}}):[];
@@ -84,9 +84,9 @@ function fxTags(sd,el){const L=fxList(sd).filter(x=>!x.hint),ks=L.map(x=>x.k+x.n
 
 /* 单个状态 */
 TIPS.fx=a=>{const i=a.indexOf('.'),x=fxList(a.slice(0,i)).find(q=>q.k===a.slice(i+1));if(!x)return '';
- return `<div class="tth"><b>${fxIc(x.i,x.g)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bar[1]<=20&&x.k!=='weak'&&x.k!=='lian'?'层数':'剩余',x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${x.dr?pzRows(x):tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
+ return `<div class="tth"><b>${fxIc(x.i,x.g)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bar[1]<=20&&x.k!=='weak'&&x.k!=='lian'?(x.u||'层')+'数':'剩余',x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${x.dr?pzRows(x):tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
 /* 一整边 */
 TIPS.fxs=sd=>{if(!fxFight())return sd==='p'?tipOf('st:hp'):'';const L=fxList(sd),nm=sd==='p'?'你':C.mon.n,cur=sd==='p'?S.hp:C.mhp,mx=sd==='p'?maxHp():C.mon.hp;
- return `<div class="tth"><b>${asi('hp')}${nm}</b><span>气血 ${pct(clamp(cur/mx,0,1))}</span></div>${L.length?`<div class="fxg${L.length>6?' two':''}">${L.map(x=>`<div class="fxr${x.hint?' hn':''}">${fxIc(x.i,x.g)}<div><div class="fxh"><b>${x.n}</b><em>${x.left!=null?fxSec(x.left)+(x.when?'后':''):x.bar&&x.bar[1]<=20&&x.k!=='jy'&&x.k!=='weak'&&x.k!=='lian'?`${Math.floor(x.bar[0])} / ${x.bar[1]} 层`:fxVal(x)}</em></div>${fxBar(x)}${pzRows(x)}<p>${(x.rows||[]).slice(0,2).map(r=>r[0]+(/^[^\x00-\xff×]/.test(r[1])?'':' ')+r[1]).join('，')||x.d||''}</p>${x.from?`<small>来自 ${x.from}</small>`:''}</div></div>`).join('')}</div>`:tpP('身上没有状态','dim')}`};
+ return `<div class="tth"><b>${asi('hp')}${nm}</b><span>气血 ${pct(clamp(cur/mx,0,1))}</span></div>${L.length?`<div class="fxg${L.length>6?' two':''}">${L.map(x=>`<div class="fxr${x.hint?' hn':''}">${fxIc(x.i,x.g)}<div><div class="fxh"><b>${x.n}</b><em>${x.left!=null?fxSec(x.left)+(x.when?'后':''):x.bar&&x.bar[1]<=20&&x.k!=='jy'&&x.k!=='weak'&&x.k!=='lian'?`${Math.floor(x.bar[0])} / ${x.bar[1]} ${x.u||'层'}`:fxVal(x)}</em></div>${fxBar(x)}${pzRows(x)}<p>${(x.rows||[]).slice(0,2).map(r=>r[0]+(/^[^\x00-\xff×]/.test(r[1])?'':' ')+r[1]).join('，')||x.d||''}</p>${x.from?`<small>来自 ${x.from}</small>`:''}</div></div>`).join('')}</div>`:tpP('身上没有状态','dim')}`};
 /* 顺序里的辅助招：每个效果一个图标 */
 TIPS.oaux=a=>{const o=ordPlan(),e=o.find(x=>x.i===+a),x=e&&SPLM[e.id];if(!x||!x.aux)return '';return `<div class="tth"><b>${moveIcon(x)}${x.n}</b><span>${e.on?`第 ${o.filter(q=>q.on&&q.i<=e.i).length} 招 · `:''}辅助招</span></div>${tpR(ori('clk')+'出手用时',n2(spT(x.id))+' 秒')}${tpR(asi('mp')+'灵力',spPay(x)?n2(spPay(x)):'不耗')}<div class="fxl"></div>${auxRows(x).map(r=>tpR(r[0]+r[1],r[2],'fxe')).join('')}${tpP('不打伤害，不算系，不接环也不断链'+(e.x?'；'+ordX(e):'')+(e.on?'':'；'+ordOffWhy(e).replace(/\n/g,'；')),'hint')}`};
