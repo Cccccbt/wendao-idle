@@ -3,7 +3,7 @@
    游戏改了写法、一处都对不上时，LABV.miss 记下名字，对应的数不出现在左边；tests/lab.test.js 会报出来。
    LABV 里的数全是「线上没有、或线上写死」的，开头的值就是线上现在的规矩；怎么用见 rules.js */
 const L5=()=>[0,0,0,0,0];
-var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
+var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
 const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['法武齐鸣',[/^const RESG=/m,'let RESG=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
 'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']]],
 'core.js':[['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['持剑给法术加成',['wAtk()*.004*(1+jzB().sp)','wAtk()*LABV.jf*(1+jzB().sp)']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],
