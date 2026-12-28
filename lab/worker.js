@@ -14,7 +14,7 @@ function labMeta(){const P=['get','set','org','to','fr','o','k'],o={ver:VERSION,
 self.onmessage=async e=>{const j=e.data;try{await LREADY}catch(x){postMessage({id:j.id,err:'游戏脚本没装上：'+x.message});return}
  try{if(j.t==='meta'){postMessage({id:j.id,r:labMeta()});return}
   if(j.kn){const kn=JSON.stringify(j.kn);if(kn!==LWK){labApply(j.kn);LWK=kn}}
-  if(j.t==='cands'){postMessage({id:j.id,r:labCands(j.bt,j.k,j.kit,j.lay,j.m,j.ex)});return}
+  if(j.t==='cands'){postMessage({id:j.id,r:labCands(j.bt,j.k,j.kit,j.lay,j.m,j.ex,j.ban)});return}
   /* 每份活都从头摆人，结果只看数和随机数，和谁先谁后无关 */LABV.cut=1;if(j.t==='search'){postMessage({id:j.id,r:labSearch(j.c)});return}labSet(j.who);if(ordPlan().some(x=>!x.on))throw Error('有招排不下');
   if(j.t==='caps'){postMessage({id:j.id,r:labCaps(j.who)});return}
   LABV.cut=j.cut||1;let r;if(j.m==='yw'){labYwSet();r={n:0,w:0,t:0,pl:0};for(let i=0;i<j.n;i++){const [w,t]=labYw(j.a+i);r.n++;r.w+=w;if(w)r.t+=t}}
