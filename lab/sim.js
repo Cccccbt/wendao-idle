@@ -19,9 +19,11 @@ const labDown=(id,bt,lay=0)=>{const mx=labEvo(bt,lay);while(labDep(id)>mx)id=SPL
 function labCarry(x,q,bt,k,kit,lay){const id='dz_'+q,l=labParse(x.o),str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),path=i=>{const y=SPLM[i];return y.aux||y.dz?'':y.k==='wu'?y.men:y.el},fits=l=>{labSet({bt,k,kit,lay,...x,o:str([...l,[id,1]])});return ordPlan().every((y,j)=>y.on&&(y.n||1)>=(l[j]||[0,1])[1])};
  if(l.some(y=>y[0]===id))return [];if(fits(l))return [{...x,o:str([...l,[id,1]])}];const out=[],cut=l=>l.flatMap(([i,n],j)=>n>1?[l.map((y,z)=>z===j?[i,n-1]:y)]:l.some((y,z)=>z!==j&&path(y[0])===path(i))||!path(i)?[l.filter((_,z)=>z!==j)]:[]);
  let L=cut(l);for(let d=0;d<2&&!out.length;d++){L.forEach(y=>{if(out.length<4&&fits(y))out.push({...x,o:str([...y,[id,1]])})});if(!out.length)L=L.flatMap(cut).slice(0,12)}return out}
+/* 大招只占一位。旧排法里写它多占的，多出来的位子轮流让给别的打伤害的招 */
+const labOne1=x=>{const l=labParse(x.o),j=l.findIndex(y=>SPLM[y[0]]&&SPLM[y[0]].dz&&y[1]>1);if(j<0)return [x];const more=l[j][1]-1;return l.map((y,i)=>i).filter(i=>i!==j&&!SPLM[l[i][0]].aux&&!SPLM[l[i][0]].dz).flatMap(i=>labOne1({...x,o:l.map(([id,n],z)=>{const m=z===j?1:z===i?n+more:n;return id+(m>1?'*'+m:'')}).join(' ')}))};
 /* 备好的排法：这一组数里没有大招就把它拿掉；有就把带的、不带的都备上 */
 function labCands(bt,k,kit,lay,m,ex,ban){const Q=labDzQ(k,bt),out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)};
- labCands0(bt,k,kit,lay,m,(ex||[]).map(s=>s.split(' ').filter(i=>!/^dz_/.test(i)||Q.some(q=>i.startsWith('dz_'+q))).join(' ')),ban).forEach(x=>{put(x);if(/5|4/.test(k))Q.forEach(q=>labCarry(x,q,bt,k,kit,lay).forEach(put))});return out}
+ labCands0(bt,k,kit,lay,m,(ex||[]).map(s=>s.split(' ').filter(i=>!/^dz_/.test(i)||Q.some(q=>i.startsWith('dz_'+q))).join(' ')),ban).flatMap(labOne1).forEach(x=>{put(x);if(/5|4/.test(k))Q.forEach(q=>labCarry(x,q,bt,k,kit,lay).forEach(put))});return out}
 function labCands0(bt,k,kit,lay,m,ex,ban){if(ban&&ban.length)return labCands0(bt,k,kit,lay,m,ex,null).filter(x=>!labBan(x.o,ban));const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=s=>{const [wp,...o]=s.split(' ');return {wp,o:o.join(' ')}};
  /* ex：页面上现搜出来的排法，排在最前面 */
  const g0=(LABK.grad[key]||[])[0];(ex||[]).forEach(s=>put(kit==='grad'?{...P(s),P:g0}:P(s)));if(kit==='grad'){(LABK.grad[key]||[]).forEach(p=>put({wp:LF.includes(k)||LW.includes(k)?k:(P((LABK.boss[key]||['土'])[0]).wp),o:p.o,P:p}));(LABK.boss[key]||[]).slice(0,2).forEach(s=>{const g=LABK.grad[key];if(g&&g[0])put({...P(s),P:g[0]})});return out}
