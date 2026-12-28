@@ -45,7 +45,7 @@ const tiles=`<div class="vtiles">${[
  vTile({ic:'gem',c:'#7fd8ff',l:'灵脉',v:`${t.lm}<small> 阶</small>`,pips:[t.lm,6],bc:'#7fd8ff',tip:`灵脉阶数 ×3 是建筑等级上限（现 ${t.lm*3}）。\n占领灵脉、吞并宗门各 +1 阶。`}),
  vTile({ic:'book',c:'#c890ff',l:'传承',v:fmt(t.b.cangjing*5),tip:'藏经阁每级 +5。'}),
  vTile({ic:'sword',c:'#bfe8ff',l:'宗门战力',v:fmt(townPower(t)),tipk:'sv:tpow'}),
- `<div class="vt"${tipA(`天时三相轮转，每相 15 次结算。\n弟子上缴：平常 ×1，灵潮 ×1.50，灵气枯竭 ×0.70。\n${TSN-t.tick%TSN} 次结算后转入「${PH[(ph+1)%3]}」。`)}><span class="vti">${icon('wheel',PHC[ph])}</span><span class="vtb"><small>天时</small><b style="color:${PHC[ph]}">${phase}</b>${skyChip(t)}<i class="vpip">${PH.map((n,i)=>`<i class="${i===ph?'on':''}" style="${i===ph?`background:${PHC[i]}`:''}"></i>`).join('')}</i></span></div>`
+ `<div class="vt"${tipA(`天时三相轮转，每相 15 次结算。\n弟子上缴：平常 ×${n2(TIANSHI[0])}，灵潮 ×${n2(TIANSHI[1])}，灵气枯竭 ×${n2(TIANSHI[2])}。\n${TSN-t.tick%TSN} 次结算后转入「${PH[(ph+1)%3]}」。`)}><span class="vti">${icon('wheel',PHC[ph])}</span><span class="vtb"><small>天时</small><b style="color:${PHC[ph]}">${phase}</b>${skyChip(t)}<i class="vpip">${PH.map((n,i)=>`<i class="${i===ph?'on':''}" style="${i===ph?`background:${PHC[i]}`:''}"></i>`).join('')}</i></span></div>`
 ].join('')}</div>${qyWarnChips(t)}`;
 /* 库银 */
 const gold=vCard('coin','#f2b632','库银',`<span${tipA(f.net<0?`照这样可维持约 ${tFmt(g/(-f.net)*60)}`:'')}>约 ${h>=0?'+':''}${fmt(h)} / 小时</span>`,

@@ -546,6 +546,7 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 .vchips:empty{display:none}.fdc{justify-content:flex-start}.dch em .ic,.dch em svg{width:11px;height:11px}
 .byps{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:100%}.xch.stv{border-bottom:1px solid var(--line)}
 .bsp .xch{margin-left:auto}.hpl.byf{display:inline-block;width:24px;flex:none}
-.tsx{display:block;font-style:normal;font-size:11px;color:var(--mut)}.ordx{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0}.jxh{font-style:normal;font-size:10px;color:var(--gold,#f2b632);margin-left:2px}
+.tsx{display:block;font-style:normal;font-size:11px;color:var(--mut)}.ordx{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0}
 .dgk>.vchips.chst{flex-wrap:wrap;min-height:0}
 .tno .xch,.tok .xch{color:var(--mut)}
+.gab[data-half]{position:relative}.gab[data-half]::after{content:attr(data-half);position:absolute;right:2px;bottom:1px;font-size:9px;line-height:1;color:var(--gold,#f2b632)}
