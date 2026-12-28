@@ -25,10 +25,20 @@ if(!labNo('一次叠几层')){const o=deepN;deepN=p=>{let n=o(p);const x=LABMV&&
 /* 每招出手前后：记下是哪一招；碎冰另补一击；四门凑齐放万武归宗 */
 const labDao=new Set(['拳','掌','腿','剑']);
 /* 打中了（打在护盾上也算）。四门各中过一次就记下来，等这一招收完再放 */
-function LABHIT(sp,wu){if(!wu||!labDao.has(sp.men)||!(LABV.dz.ww[labB()]>0)||wuMens().length<4)return;if(LABSET.o!==C.wm||!LABSET.s){LABSET.o=C.wm;LABSET.s=new Set()}LABSET.s.add(sp.men);if(LABSET.s.size>=4){LABSET.s=new Set();LABSET.go=1}}
+function LABHIT(sp,wu){if(!wu){labCold(sp);return}if(!labDao.has(sp.men)||!(LABV.dz.ww[labB()]>0)||wuMens().length<4)return;if(LABSET.o!==C.wm||!LABSET.s){LABSET.o=C.wm;LABSET.s=new Set()}LABSET.s.add(sp.men);if(LABSET.s.size>=4){LABSET.s=new Set();LABSET.go=1}}
 {const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;try{o(sid,sp,wu,cost,m)}finally{LABMV=null}
  const sn=LABV.sui[labB()];if(sn>0&&fz>0&&!s0&&C.sui&&C.mhp>0){HITCAT='碎冰';const lv=splLv(sid);hitMon(labFaD(sn,lv,'水')*elMult('水',m),'fa',{});HITCAT=''}
  if(LABSET.go){LABSET.go=0;labWan(m)}}}
+/* 水修新打法。寒意：LABV.hy 是每秒出手用时给几层，每一招水法打中都给，慢招给得多，取代原来「带寒意的招一次固定几层」；凑够整层再给。
+   冰爆：LABV.bz 是冰封结束那一刻炸一下的威力，写了它就取代碎冰（冰封时多挨的那一下不再加重，也不另补一击） */
+const labCh0=chillAdd,labHy=sp=>LABV.hy[labB()]>0&&sp&&sp.k==='fa'&&sp.el==='水'&&!sp.aux;
+chillAdd=(n,m)=>{if(labHy(LABMV))return;labChill(n,m)};
+function labChill(n,m){const f=C.frozen;labCh0(n,m);if(LABV.bz[labB()]>0&&f<=0&&C.frozen>0)C.sui=1}
+function labCold(sp){const m=C.mon;if(!m||C.mhp<=0||!labHy(sp))return;const t=(C.hyR||0)+LABV.hy[labB()]*sp.cd/ORD.d,i=Math.floor(t+1e-9);C.hyR=t-i;if(i>0)labChill(i,m)}
+function LABTHAW(m){const n=LABV.bz[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!lianEls().includes('水'))return;HITCAT='冰爆';const r=hitMon(labFaD(n,labLv('水',false),'水')*elMult('水',m),'fa',{});HITCAT='';S.st.bingbao=(S.st.bingbao||0)+1;labFx('冰爆','bingbao',r)}
+/* 腿修反踢：排了腿法的人每闪开妖兽一击，立刻追加一脚，威力是 LABV.tk。必中，不占出手时间、不耗战意，照样给妖兽叠失衡 */
+function LABKICK(m){const n=LABV.tk[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!wuMens().includes('腿'))return;
+ HITMEN='腿';HITCAT='反踢';const r=hitMon(n*(1+L('ti')*.03)*labL9(labLv('腿',true),'腿')*rmP(false,'腿')*wuP()*guMen('腿')*(1+(B.wuElDmg||0)+(B.men_腿||0)),'ti',{});HITMEN='';HITCAT='';S.st.fanti=(S.st.fanti||0)+1;labFx('反踢','fanti',r)}
 const labL9=(lv,p)=>(1+lv*LABV.lay)*(lv<9?1:typeof L9B!=='undefined'?1.3*(1+(L9B[p]??LABV.l9o)):L9);
 const labFaD=(n,lv,el)=>n*(1+L('fa')*.03)*labL9(lv,el)*rmP(true,el)*labFaP();
 /* 一路的加成里去掉专属妖宝给的那一份 */
