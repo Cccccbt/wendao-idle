@@ -48,8 +48,13 @@ const labLk=sp=>{const l=C.ln;if(!LABV.lk||!l||sp.dz||sp.dodge||!l.r.length)retu
    法术炼法 80 级直接给满。灼烧只认整层，带小数的攒着，凑够一层再给。水法、木法招招都带寒气和毒，多的这一份在游戏里本来就不起作用 */
 const labK9=lv=>LABV.k9?Math.min(9,lv)/9:lv>=9?1:0,labK9f=(lv,x)=>{const g=faIdx()>=5?1:labK9(lv);if(x!=='burn'||g>=1||!g)return g;const t=(C.k9R||0)+g,i=Math.floor(t+1e-9);C.k9R=t-i;return i};
 /* 每招出手前后：记下是哪一招；碎冰另补一击；记大招打了多少 */
+/* 筑基首领的白骨甲（C 2026-12-28 定）：掌法照旧每掌八成几率碎一层，别的招、基础战法每打中 LABV.gj 次碎一层，0 是只有掌法能碎。
+   一次出手连着打几下只算一次；灼烧中毒跳伤、反震、反踢、冰爆、剑意斩、灵兽、战傀、符都不算 */
+function labGj(men){const b=C.bm;if(!LABV.gj||!b||!b.ar||men==='掌')return;b.gj=(b.gj||0)+1;if(b.gj>=LABV.gj){b.gj=0;b.ar--;ft('骨甲碎','#d8c8a8')}}
+{let hit=0;const h=hitMon,o=doBasic;hitMon=(d,src,kw)=>{if(HITBS)hit=1;return h(d,src,kw)};doBasic=(b,m)=>{hit=0;const r=o(b,m);if(hit&&C.mon===m&&C.mhp>0)labGj(menOf(b));return r}}
+for(const k in BOSSM)if(BOSSM[k].armor){const t=BOSSM[k].tip;Object.defineProperty(BOSSM[k],'tip',{get:()=>LABV.gj?`开场披两层白骨甲，每 4 秒再加一层（最多 5 层，每层减伤 10%）；掌法打中多半会击碎一层，其他招式每打中 ${LABV.gj} 次击碎一层`:t,enumerable:true})}
 /* 打中了（打在护盾上也算）：记下是哪一系、哪一门；大招打中就清掉重新数 */
-function LABHIT(sp,wu){if(sp.dz){labDzS(sp.dz).clear();return}const p=labPath(sp);if(wu&&labDao.has(p))labDzS('ww').add(p);if(!wu)labCold(sp)}
+function LABHIT(sp,wu){labGj(sp.men);if(sp.dz){labDzS(sp.dz).clear();return}const p=labPath(sp);if(wu&&labDao.has(p))labDzS('ww').add(p);if(!wu)labCold(sp)}
 {const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;if(wu)labLk(sp);const h0=C.mhp;/* 接链看出手，没打中也算接上，和元素链一样 */if(!wu&&!sp.dz&&FA5.includes(sp.el)&&!(sp.aux&&LABV.ax))labDzS('wx').add(sp.el);try{o(sid,sp,wu,cost,m)}finally{LABMV=null}if(sp.dz){/* 亲手打时，飘字写上乘到几倍 */if(typeof FX!=='undefined'){const f=FX.findLast(x=>x.id===sid);if(f&&f.n===sp.n)f.n+=` ×${+C.dzL[sp.dz].toFixed(1)}`}LABDZ.n++;LABDZ.d+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp}
  const sn=LABV.sui[labB()];if(sn>0&&fz>0&&!s0&&C.sui&&C.mhp>0){HITCAT='碎冰';const lv=splLv(sid);hitMon(labFaD(sn,lv,'水')*elMult('水',m),'fa',{});HITCAT=''}}}
 /* 水修新打法。寒意：LABV.hy 是每秒出手用时给几层，每一招水法打中都给，慢招给得多，取代原来「带寒意的招一次固定几层」；凑够整层再给。
