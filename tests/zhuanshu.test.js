@@ -34,7 +34,7 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  /* 伤害记账：另算一份，不混进法术 */
  z=on('zs_huo2');z.d=1000;C.burn=3;C.fd={};Math.random=()=>.999;zxPeck();Math.random=R;o.fd=Object.keys(C.fd).join();
  /* 文字 */
- o.txt=Object.entries(ZXID).map(([id,k])=>{on(id);const y=zxC();y.d=1000;C.burn=5;y.fox=[{i:1,t:1,n:3}];y.sun=4;return [k,fxText(GEAR[id].yb),TIPS.zx(k),JSON.stringify(zxFxMe())]});
+ o.txt=Object.entries(ZXID).filter(e=>zxP9(e[1])==='火').map(([id,k])=>{on(id);const y=zxC();y.d=1000;C.burn=5;y.fox=[{i:1,t:1,n:3}];y.sun=4;return [k,fxText(GEAR[id].yb),TIPS.zx(k),JSON.stringify(zxFxMe())]});
  return o});
 ck('狐火珠：最多三团，再多顶掉最早的；两秒各咬一口；换妖兽不散；咬满五口散去',r.fox[0]===3&&r.fox[1]==='3,4,5'&&Math.abs(r.foxHit[0]-r.foxHit[1])<=3&&r.foxN==='4,4,4'&&r.foxKeep&&r.foxEnd===0,r);
 ck('鸦火珠：按灼烧层数啄，没灼烧不啄，头一次点着也啄',Math.abs(r.crow[0]-r.crow[1])<=1&&r.crow[0]>0&&r.crow0===0&&r.crowLit===1,[r.crow,r.crow0,r.crowLit]);

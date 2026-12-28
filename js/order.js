@@ -82,17 +82,24 @@ function ordStyle(c){let h='';const f=lianEls(),w=wuMens(),A=lianAvg();
    返回每一次出手 {t 时刻,d 用时,a/b 灵力前后,za/zb 战意前后,n 名字,w 本该放的招,p 垫手原因,fl 满战意放的} */
 const MPT=60;
 const ordFoe=()=>{const l=(S.meta||{}).lastFoe;return keTgt()||(MONT[l]<=S.bt?MONM[l]:null)};/* 没在打就按上次打的那只；转世后境界还没到的不提 */
-function ordSim(T=MPT,m=dpPile()){/* 特殊装备要看链和交替，借战斗里那几样状态来推，算完放回去 */const sv=[C.ts,C.ln,C.lastFa,S.hp];C.ts=tsNew();C.ts.first=1;C.ln=lianNew();C.lastFa=null;try{return ordSim0(T,m)}finally{[C.ts,C.ln,C.lastFa,S.hp]=sv}}
+function ordSim(T=MPT,m=dpPile()){/* 特殊装备要看链和交替，借战斗里那几样状态来推，算完放回去 */const sv=[C.ts,C.ln,C.lastFa,S.hp,C.zx,C.chill,S.mp,C.zy];C.zx=zxNew();C.chill=0;C.ts=tsNew();C.ts.first=1;C.ln=lianNew();C.lastFa=null;try{return ordSim0(T,m)}finally{[C.ts,C.ln,C.lastFa,S.hp,C.zx,C.chill,S.mp,C.zy]=sv}}
+/* 会改灵力、战意、出手快慢的专属妖宝：花多少、多久直接问它们自己的规矩（zxCost、zxWait、zxTime），这里只推寒气、冰封、连击、剑意斩什么时候来，命中和几率取平均 */
+function ordZx(m){const z=zxC(),h=(sp,wu)=>m?hitCh(m,!wu,sp.el):1,arm=armed();let q=0,imm=0,mo=0,jy=0;const cut=n=>{if(!arm||!B.zx_star)return;jy+=n*(1+mkv('剑','rate'));if(jy>=20){jy=0;zxJyz()}};
+ return {cost(sp,c,mp,zy){S.mp=mp;C.zy=zy;return zxWait(sp,c)?Infinity:zxCost(sp,c)},
+  /* 一招放完 */cast(sp,t,wu){const p=h(sp,wu);if(!wu&&sp.el==='水'&&!sp.aux){if(B.zx_frost)C.chill=Math.min(stCap('水'),C.chill+(WUK.chillN+deepN('水'))*p);else if(B.zx_dew&&(q+=(WUK.chillN+deepN('水'))*p)>=stCap('水')&&t>=imm){q=0;imm=t+WUK.frz+(B.frzT||0)+WUK.frzImm;zxFrz()}}
+   if(B.zx_mo&&!wu&&sp.el==='金'&&!sp.aux){const c=((sp.kw||{}).combo||0)+(splLv(sp.id)>=9||faIdx()>=5?ELKW.金.combo:0);mo+=p*Math.min(1,(c*wk('comboP')+(B.comboUp||0))*(1+mkv('金','rate')+deepN('金')*WUK.deepJin));if(mo>=1){mo--;z.mo=1}}
+   if(sp.wq)cut(5*p);zxEnd(sp)},
+  pad(b){if(B.zx_mane)ZXH.mane.pad(z);if(b.jy)cut(b.jy*(m?hitCh(m,false,''):1))},gap:zxGap}}
 function ordSim0(T,m){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],full=(S.zyStrat||'now')==='full';
  const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)*tsZy()};
- const zMax=stCap('腿'),slo=Math.max(.25,1-wk('shiheng')*zMax);let xc=0,q=0,qv=0,t=0,mp=mx,zy=m&&m.boss?zx*.5:0,i=0,bur=false,dn=0,di=0,tf=0,sl=false;const bk=m&&m.boss?WUK.ccBoss:1,kd=(wk('down')+(B.downT||0)+mkv('腿','cap'))*bk,ki=WUK.downImm*(1-mkv('腿','rate'))+kd,fast=r5('腿')?1.3:1;
+ const ZQ=ordZx(m);const zMax=stCap('腿'),slo=Math.max(.25,1-wk('shiheng')*zMax);let xc=0,q=0,qv=0,t=0,mp=mx,zy=m&&m.boss?zx*.5:0,i=0,bur=false,dn=0,di=0,tf=0,sl=false;const bk=m&&m.boss?WUK.ccBoss:1,kd=(wk('down')+(B.downT||0)+mkv('腿','cap'))*bk,ki=WUK.downImm*(1-mkv('腿','rate'))+kd,fast=r5('腿')?1.3:1;
  while(t<T&&o.length<400){const e=l[i%l.length]||{i:'pad',k:''},no=!e.k,sp=no?null:SPLM[e.id];
   if(sp&&sp.cc&&ccSealed(sp.cc,2)){if(l.every(x=>SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
-  let c=e.k==='fa'?spPay(sp)*(q>0?1-qv:1)*tsCost('fa',sp):0,hx=0;/* 火灵心：灵力不够就扣气血放（推算里当气血够） */if(mp<c&&B.zx_blood&&zxFire(sp)&&t>=xc){c=mp;hx=1;xc=t+ZXV.blood.cd}const z=e.k==='wu'?zyPay(sp)*tsCost('wu',sp):0;let p='';
+  let c=e.k==='fa'?spPay(sp)*(q>0?1-qv:1)*tsCost('fa',sp):0,hx=0;/* 火灵心：灵力不够就扣气血放（推算里当气血够） */if(mp<c&&B.zx_blood&&zxFire(sp)&&t>=xc){c=mp;hx=1;xc=t+ZXV.blood.cd}let z=e.k==='wu'?zyPay(sp)*tsCost('wu',sp):0;if(e.k==='fa')c=ZQ.cost(sp,c,mp,zy);else if(e.k==='wu')z=ZQ.cost(sp,z,mp,zy);let p='';
   if(mp<c)p='mp';else if(e.k==='wu'){if(full&&!bur){if(zy>=zx)bur=true;else p='zy'}if(!p&&zy<z){bur=false;p='zy'}}
-  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d,pb=null;if(p||no){if(p==='mp')C.ts.pad=1;pb=padBs(p);d=bsIv(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;d=spT(e.id)*tsTime(e.k,sp);if(lianSp(e.id)&&lianStep(C.ln,sp.el).fin&&B.ts_hunyuan)mp=Math.min(mx,mp+mx*tv('ts_hunyuan'));tsAfter(e.k,sp);if(q>0){q--;d*=1-qv}if(sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
+  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d,pb=null;if(p||no){if(p==='mp')C.ts.pad=1;pb=padBs(p);d=bsIv(pb);ZQ.pad(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;d=zxTime(sp,spT(e.id)*tsTime(e.k,sp));ZQ.cast(sp,t,e.k==='wu');if(lianSp(e.id)&&lianStep(C.ln,sp.el).fin&&B.ts_hunyuan)mp=Math.min(mx,mp+mx*tv('ts_hunyuan'));tsAfter(e.k,sp);if(q>0){q--;d*=1-qv}if(sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
   if(t<dn)d/=fast;const r=t<dn?8/m.spd*tsZy():zr*(sl?slo:1);
-  o.push({i:e.i,t,d,r,a,b:mp,za,zb:zy,n:pb?pb.n:sp.n,w:p?sp.n:'',p,fl,hx});t+=d;mp=Math.min(mx,mp+rg*d);zy=Math.min(zx,zy+r*d);if(t>=di)sl=false}
+  o.push({i:e.i,t,d,r,a,b:mp,za,zb:zy,n:pb?pb.n:sp.n,w:p?sp.n:'',p,fl,hx});t+=d;ZQ.gap(d);mp=Math.min(mx,mp+rg*d);zy=Math.min(zx,zy+r*d);if(t>=di)sl=false}
  return {o,T,mx,rg,zx,zr,m}}
 /* 一张图：k 是 mp（灵力）或 zy（战意） */
 function ordCurve(k,R,last,old){const {o,T,m}=R,mp=k==='mp',mx=mp?R.mx:R.zx,A=mp?'a':'za',B=mp?'b':'zb',N=mp?'灵力':'战意',X=t=>(Math.min(T,t)/T*100).toFixed(2),Y=v=>((1-v/mx)*100).toFixed(2);

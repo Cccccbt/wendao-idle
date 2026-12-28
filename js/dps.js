@@ -41,7 +41,7 @@ function ordDpsChip(){const D=ordDpsNow(),o=dpOld(),x=D&&o&&o.d?D.d/o.d-1:0,show
 /* ---------- 伤害图 ----------
    和蓝量图、战意图同一条时间轴、同一串出手（ordSim）：每次出手一根柱，高是这一下平均打出多少。
    柱高取推算里这一格第几次出手的平均值，所以链接长了、状态叠起来了会看到柱子变高。金色一截是五行圆转。 */
-const DMK={fa:['法术','fa'],wu:['武技','wu'],pad:['战法','bs'],fin:['五行圆转','ring'],dot:['灼烧中毒','dot'],zx:['妖宝','zx']},zxOn=()=>Object.values(ZXID).find(zx),zxNm=()=>zxOn()?GEAR[ZXG[zxOn()]].n:'妖宝';
+const DMK={fa:['法术','fa'],wu:['武技','wu'],pad:['战法','bs'],fin:['五行圆转','ring'],dot:['灼烧中毒','dot'],zx:['妖宝','zx']},zxOn=()=>zxWorn()[0],zxNm=()=>zxWorn().map(k=>GEAR[ZXG[k]].n).join('、')||'妖宝';
 function ordDmg(R,last){const D=ordDpsNow(),{o,T}=R,X=t=>(Math.min(T,t)/T*100).toFixed(2),K={},n={},pl=ordPlan(),kd=k=>k==='pad'||k==='fin'||k==='dot'||k==='zx'?k:(pl.find(e=>e.i===+k)||{}).k||'pad';
  let L=[],mx=1;if(D){for(const k in D.by){const z=kd(k);K[z]=(K[z]||0)+D.by[k]/D.d}
   L=o.map(c=>{const k=c.p?'pad':c.i,j=n[k]=(n[k]||0)+1,q=(D.cs[k]||[]).filter(Boolean),z=q[Math.min(j,q.length)-1];return z?[z[0]/z[2],z[1]/z[2]]:[0,0]});mx=Math.max(1,...L.map(v=>v[0]+v[1]))}

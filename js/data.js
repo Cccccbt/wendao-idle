@@ -1321,7 +1321,7 @@ yb_mozun:{n:'天魔尊冠',slot:'head',def:32,hp:360,tier:5,from:'tianmozun',p:.
 /* 九路专属妖宝（规格 38）：每境界九路各一件，法修五件在法器位（本系伤害）、武修四件在护手位（本门伤害）；同境界里基础数值一样，只差管哪一路。
    狐火珠、火灵心占炼气火、金丹火两格，其余 43 件由 ZSN 列名生成，编号 zs_<路><阶>；ZSG[境界][路] 查这一格是哪件。
    来路是妖宝碎片（zsp1～zsp5）：普通妖兽按气血比例掉，首领 3 片、妖王 10 片，炼器 ZSNEED 片加三块锭合一件；锭用同阶白板法宝那种（筑基、金丹寒晶锭，元婴玄黄锭，化神陨星锭），换成更高一段的，照主线走的人要专门去练挖矿，合了反而慢 */
-const ZSPC=[.15,.18,.22,.26,.3],ZSNEED=20,ZSF=[8,12,3,3,3],ZSK={火:'huo',水:'shui',木:'mu',土:'tu',金:'jin',拳:'quan',掌:'zhang',腿:'tui',剑:'jian'};
+const ZSNEED=20,ZSF=[8,12,3,3,3],ZSK={火:'huo',水:'shui',木:'mu',土:'tu',金:'jin',拳:'quan',掌:'zhang',腿:'tui',剑:'jian'};
 const ZSN={火:[0,'鸦火珠',0,'幽泉火珠','金乌炎珠'],水:['石龟寒珠','蛟涎珠','赤蚁露珠','冰魄水珠','虚空水珠'],木:['竹影青珠','碧鳞珠','蝎尾青珠','冰蝶青珠','噬星青珠'],土:['山魈石心','幽壤珠','熔岩核','阴魂土珠','星核土珠'],金:['狼瞳金珠','骨金珠','鹰瞳金珠','雪獒金珠','天魔金珠'],
 拳:['铁背拳扣','灰鬃拳扣','炎魔拳扣','冰甲拳扣','影魔拳扣'],掌:['龟纹掌托','寒蟾掌托','石蜥掌托','玄龟掌托','魔将掌托'],腿:['豹筋缠带','雷豹缠带','赤雀缠带','寒蛟缠带','魇蹄缠带'],剑:['青翎剑穗','骨刃剑穗','雷翎剑穗','冰棱剑穗','星陨剑穗']};
 /* 基础数值：法器照狐火珠、火灵心，中间几阶按同阶白板的比例补齐；护手的武技强度和法器的法术强度一样多 */
@@ -1329,14 +1329,72 @@ const ZSOFF=[{sp:.08,mp:15},{sp:.13,mp:28},{sp:.2,mp:50},{sp:.3,mp:88},{sp:.5,mp
 const ZSG=[0,1,2,3,4].map(t=>Object.fromEntries(Object.keys(ZSN).map(p=>[p,ZSN[p][t]?'zs_'+ZSK[p]+(t+1):t?'yb_huoxin':'yb_huzhu']))),ZSB={};
 ZSG.forEach((g,t)=>{for(const p in g){const fa='火水木土金'.includes(p),id=g[p];ZSB[id]=[p,t];if(ZSN[p][t])YB[id]={n:ZSN[p][t],slot:fa?'off':'hand',...(fa?ZSOFF:ZSHAND)[t],tier:t+1,yb:{}};else{delete YB[id].from;delete YB[id].p;Object.assign(YB[id],ZSOFF[t])}}});
 ['一','二','三','四','五'].forEach((n,t)=>{ITEMS['zsp'+(t+1)]={n:n+'阶妖宝碎片',ic:'zsp'+(t+1),c:['#c89a68','#5aa884','#d8502a','#7ab8f0','#9a5ae0'][t],v:[4,12,40,100,250][t],d:`本阶妖兽身上掉的碎片，每只普通妖兽头一回斩掉多给 ${ZSF[t]} 片。攒够 ${ZSNEED} 片，炼器里可以合一件九路专属的妖宝`}});
-/* 换了新打法的专属妖宝（规格 53）：ZXID 件 → 打法，独门效果键是 zx_<打法>；还没换的照旧加本路伤害（ZSPC）。规矩在 js/zhuanshu.js，画面在 js/zsfx.js。
-   v 都是「几成上一招火法」（blood 是这一招多打几成），就是悬停里写的那个数，不另乘别的系数（C：不要用暗系数平衡）；上一招火法里别处的火系加成先除掉，所以只和它们相加，不相乘，悬停里写明 */
-const ZXID={yb_huzhu:'fox',zs_huo2:'crow',yb_huoxin:'blood',zs_huo4:'ghost',zs_huo5:'sun'},ZXV={
+/* 专属妖宝的打法（规格 53）：ZXID 件 → 打法，独门效果键是 zx_<打法>。规矩在 js/zhuanshu.js（共用、火修）、js/zsfa.js（水木土金）、js/zswu.js（拳掌腿剑），说明在 js/zstip.js，画面在 js/zsfx.js。
+   要调强弱只改 ZXV：里面每个数都原样写进悬停，写多少生效多少，不另乘系数（C：不要用暗系数平衡）。
+   v 没另说明的都是「打触发那一招的几成」；同一路别处的伤害加成（铭刻、宗门、功法）和它相加、不相乘，算法只在 zxV 一处，悬停里写明 */
+const ZXID={yb_huzhu:'fox',zs_huo2:'crow',yb_huoxin:'blood',zs_huo4:'ghost',zs_huo5:'sun',
+zs_shui1:'ice',zs_shui2:'wave',zs_shui3:'dew',zs_shui4:'frost',zs_shui5:'tide',
+zs_mu1:'bamboo',zs_mu2:'snake',zs_mu3:'scorp',zs_mu4:'moth',zs_mu5:'seed',
+zs_tu1:'stone',zs_tu2:'debt',zs_tu3:'lava',zs_tu4:'soul',zs_tu5:'core',
+zs_jin1:'fang',zs_jin2:'bone',zs_jin3:'eagle',zs_jin4:'ao',zs_jin5:'mo',
+zs_quan1:'iron',zs_quan2:'mane',zs_quan3:'quake',zs_quan4:'armor',zs_quan5:'shade',
+zs_zhang1:'tear',zs_zhang2:'palm',zs_zhang3:'gecko',zs_zhang4:'taiji',zs_zhang5:'deep',
+zs_tui1:'sweep',zs_tui2:'dodge',zs_tui3:'stomp',zs_tui4:'swift',zs_tui5:'ghosts',
+zs_jian1:'shadow',zs_jian2:'fly',zs_jian3:'draw',zs_jian4:'bleed',zs_jian5:'star'},ZXV={
+/* ---- 火 ---- */
 /* 狐火：每 t 秒咬一口，咬 n 口散，最多 max 团 */fox:{v:.156,t:2,n:5,max:3},
 /* 火鸦：每层灼烧一口 */crow:{v:.0456},
 /* 火灵心：扣 hp 气血，气血要高于 lo，间隔 cd 秒 */blood:{v:.78,hp:.06,lo:.6,cd:7},
 /* 幽火：灼烧上限多 cap 层，攒到 n 层才炸，伤害乘层数的平方 */ghost:{v:.0564,cap:3,n:8},
-/* 日头：最多 n 格，放别的招落 dn 格，满格后每 t 秒扑一次 */sun:{v:3.6,n:4,dn:3,t:8}};
+/* 日头：最多 n 格，放别的招落 dn 格，满格后每 t 秒扑一次 */sun:{v:3.6,n:4,dn:3,t:8},
+/* ---- 水 ---- */
+/* 冰棱：每冰封一次留 n 枚，最多存 max 枚 */ice:{v:.4,n:3,max:6},
+/* 寒浪：冻不住那几秒，每层寒气打 v */wave:{v:.13},
+/* 露珠：最多 max 滴，灵力不够时白放一招且多打 v，cd 秒一次 */dew:{v:.42,max:3,cd:8},
+/* 寒霜：每层寒气让水法出手快 v */frost:{v:.14},
+/* 潮水：n 招攒满，涨潮 t 秒 */tide:{v:.54,n:3,t:5},
+/* ---- 木 ---- */
+/* 竹节：每节打 v，最多 max 节 */bamboo:{v:.019,max:10},
+/* 蛇影：毒跳另加 crit 暴击率，暴击时咬 v */snake:{v:.36,crit:.2},
+/* 蝎毒：木法分 t 秒毒完，总数多 v */scorp:{v:.43,t:3},
+/* 冰蝶：每层毒回 hp 气血；满血攒够 n 层扑一次 */moth:{v:.24,hp:.008,n:10},
+/* 种子：记下 v，每第 n 招全放 */seed:{v:.5,n:3},
+/* ---- 土 ---- */
+/* 石盾：盾有 lo 满就砸出去，满盾打 v */stone:{v:1.38,lo:.5},
+/* 还力：每挡下气血上限的 per，下一招多打 v，最多 max 份 */debt:{v:.36,per:.1,max:3},
+/* 岩浆：盾每秒化掉气血上限的 hp */lava:{v:.084,hp:.02},
+/* 石魂：盾破后替挨一次，还拳 v */soul:{v:.12},
+/* 星石：满盾时土法多 v，按厚薄折算 */core:{v:.54},
+/* ---- 金 ---- */
+/* 狼牙：n 颗咬一口，一招最多攒 max 颗 */fang:{v:2.4,n:5,max:2},
+/* 骨针：上一招没连上，这一招必多一下，这一下多 v */bone:{v:.54},
+/* 鹰瞳：连击第几下就多几个 v，最多 max 个 */eagle:{v:.36,max:2},
+/* 雪獒：连击暴击率多 v，暴击就多追一下，一招最多 max 下 */ao:{v:.3,max:1},
+/* 天魔：打出连击，下一招用时、灵耗少 v */mo:{v:.7},
+/* ---- 拳 ---- */
+/* 铁臂：挨打还一拳 */iron:{v:.6},
+/* 狼鬃：每连一拳快 v、战意省 v，最多 max 层 */mane:{v:.07,max:5},
+/* 余震：崩解后每秒一次共 n 次，第几次就打几个 v（按崩解伤害） */quake:{v:.23,n:3},
+/* 冰甲：攒 n 拳的战意并成一拳，多打 v */armor:{v:.67,n:2},
+/* 影子：每个陪打 n 拳，最多 max 个 */shade:{v:.32,n:5,max:3},
+/* ---- 掌 ---- */
+/* 撕甲：破甲叠满后撕，破甲留 keep */tear:{v:1.1,keep:.5},
+/* 暗劲：t 秒后发作 */palm:{v:.28,t:3},
+/* 石纹：每垫一秒战法多 v，最多 max 秒 */gecko:{v:.42,max:5},
+/* 太极圆：n 掌成圆，化掉一次挨打，推回 v */taiji:{v:1.4,n:4},
+/* 裂纹：破甲叠满后每掌深一层，每层多 v，最多 max 层；t 秒没打中，每秒掉 dn 层 */deep:{v:.2,max:5,t:2,dn:2},
+/* ---- 腿 ---- */
+/* 扫尾：每 n 招一腿 */sweep:{v:.9,n:3},
+/* 雷影：闪开一次反踢一脚 */dodge:{v:1.1},
+/* 踏下：踢倒时，之前每踢过一招算 v，最多 max 招 */stomp:{v:.27,max:8},
+/* 寒蛟：出手比妖兽每快一倍多 v，最多算 max 倍 */swift:{v:.2,max:3},
+/* 残影：最多 max 道，垫战法时踢出一道 */ghosts:{v:.8,max:4},
+/* ---- 剑 ---- */
+/* 剑影：每第 n 道剑意斩多打 v */shadow:{v:.6,n:3},
+/* 飞剑：每 t 秒刺一下，剑意每 per 点再快一倍 */fly:{v:.17,t:3,per:10},
+/* 拔剑：每只妖兽第一剑、之后每 t 秒一次 */draw:{v:.45,t:5},
+/* 渗血：剑痕每层每秒打 v */bleed:{v:.035},
+/* 星光：剑意斩后 t 秒剑法不耗战意、多打 v */star:{v:.03,t:4}};
 /* 炼器配方：时间、经验照同等级的法器 */
 [[5,3.5,27,'yinding'],[25,5.5,159,'handing'],[45,6.5,356,'handing'],[65,7.5,1780,'xhding'],[85,8,7831,'yxding']].forEach(([lv,t,xp,d],i)=>{for(const p in ZSG[i])ACT.forge.push({id:'fzs_'+ZSK[p]+(i+1),sk:'forge',lv,t,xp,in:{['zsp'+(i+1)]:ZSNEED,[d]:3},gear:ZSG[i][p],zs:1})});
 const YWYB=[
@@ -2360,7 +2418,7 @@ const FXSWAP={longlin:{red:.06},yulei:{dmg:.03,trib:.03},xuanwudun:{red:.08},yb_
 /* 老 19 件流派装：炼器下架，换成通用效果，标旧 */
 const OLD19=['qingteng','langyaren','huanyue','biluo','xuewen','zhanyao','longlin','fentian','leiyu','zhenyue','yulei','hanpo','pomo','lingshu','xuanwudun','changsheng','zhanjie','jinwujian','mogujian'];
 Object.assign(FXSWAP,{qingteng:{dmg:.05},langyaren:{dmg:.05},biluo:{bossDmg:.08},fentian:{dmg:.05,el_火:.08},leiyu:{crit:.03,dmg:.03},hanpo:{red:.04},jinwujian:{dmg:.05,el_火:.12},gj_duanshui:{red:.03},gj_baigu:{soul:.1,bossDmg:.04},gj_fentian:{dmg:.08},gj_hanyuan:{red:.07},rw_taigu:{bossDmg:.08,crit:.05}});
-for(const id in ZSB){const [p,t]=ZSB[id];FXSWAP[id]=ZXID[id]?{['zx_'+ZXID[id]]:1}:{[(FA5.includes(p)?'el_':'men_')+p]:ZSPC[t]}}
+for(const id in ZSB)FXSWAP[id]={['zx_'+ZXID[id]]:1};
 for(const k in FXSWAP){const g=GEAR[k];if(!g)continue;if(g.yb)g.yb=FXSWAP[k];else g.fx=FXSWAP[k]}
 OLD19.forEach(k=>{GEAR[k].old=1;const i=ACT.forge.findIndex(a=>a.gear===k);if(i>=0){delete ALLACT[ACT.forge[i].id];ACT.forge.splice(i,1)}});
 /* 高级兵器成形后的名字：末字剑、刀、刺、刃换成兵器种类 */

@@ -1,6 +1,7 @@
-/* ===================== 专属妖宝：战斗画面、状态标签、悬停（规格 53） =====================
-   规矩在 js/zhuanshu.js。这里只看 C.zx、C.burn 有几团几层几格来画，再接 FX 里 k:'zx' 的事件补上扑咬、炸开那几下；页面藏着时 frame() 不跑，也就不画。
+/* ===================== 专属妖宝：战斗画面（规格 53） =====================
+   规矩在 js/zhuanshu.js，说明在 js/zstip.js。这里只看 C.zx、C.burn 有几团几层几格来画，再接 FX 里 k:'zx' 的事件补上扑咬、炸开那几下；页面藏着时 frame() 不跑，也就不画。
    四层画布在 stage.js 的斗法场景里：zxb 人身后，zxm 妖兽身后，zxf 最前，zxh 头顶血条上。
+   还没画的那些，打中时只飘一行带图标的数（ON.hit）。
    一样东西一个 key，每帧用 put() 摆一次；这一帧没摆到的自己淡掉。新做一路的画面照着 DRAW、ON 两张表加。 */
 const {zxFrame,zxEvent}=(()=>{
 const TAU=Math.PI*2,E2=f=>1-(1-f)*(1-f),hump=f=>Math.sin(Math.PI*clamp(f,0,1)),mix=(a,b,f)=>a+(b-a)*f;
@@ -47,8 +48,9 @@ const SPOT=[[-28,-80],[26,-90],[-2,-106],[36,-58],[-38,-52],[12,-48],[-14,-32],[
 const V={k:'',mon:null,burn:0,wait:0,fox:new Map(),peck:null,gh:null,sun:null,jw:null,heart:0,hx:200};let Q=[];
 const K={hy:134,sx:152};
 /* ---------- 事件 ---------- */
-/* 要等这一招打到才演的 */const LATE={foxin:1,lit:1,relit:1};
+/* 要等这一招打到才演的 */const LATE={foxin:1,lit:1,relit:1,hit:1};
 const ON={
+hit:e=>{say(e.w,e.v);flashMon(false)},
 foxin:e=>{V.fox.set(e.i,{born:NOW});const x=V.mx,a=Array.from({length:10},()=>[rnd(0,TAU),rnd(24,46)]);bits(260,dots(10,['#8fe0ff','#fff','#ffb04a']),(i,f)=>[x+Math.cos(a[i][0])*a[i][1]*(1-f),MY-6+Math.sin(a[i][0])*a[i][1]*(1-f),0,1,.4+.6*f])},
 fox:e=>{const o=V.fox.get(e.i)||{};V.fox.set(e.i,Object.assign(o,{bite:NOW,hit:0,v:e.v,last:!e.n,n:e.n}))},
 lit:e=>{V.peck={at:NOW,out:1,n:e.n,v:e.v};V.burn=C.burn||e.n},peck:e=>{V.peck={at:NOW,n:e.n,v:e.v}},
@@ -87,32 +89,12 @@ sun(t,still){const z=zxC().sun,v=ZXV.sun,tg={y:z?168-z/v.n*84:182,s:z?.6+z/v.n*.
 /* 拖尾：往回退几步各留一团 */
 function trail(key,art,pt,s,o=1){for(let r=1;r<=8;r++){const p=pt(r*.62);if(p&&o)put('zxf',key+'t'+r,art,p[0],p[1],0,s*(1.05-r*.095),o*(.7-r*.075))}}
 /* ---------- 每帧 ---------- */
-function zxFrame(now,t,still,hx,mx){const k=Object.values(ZXID).find(zx)||'';NOW=now;DT=Math.min(.1,(now-LAST)/1000);LAST=now;V.mx=mx;V.hx=mix(V.hx,200+hx,still?1:Math.min(1,DT*9));
+function zxFrame(now,t,still,hx,mx){const k=zxWorn().find(k=>DRAW[k])||'';NOW=now;DT=Math.min(.1,(now-LAST)/1000);LAST=now;V.mx=mx;V.hx=mix(V.hx,200+hx,still?1:Math.min(1,DT*9));
  if(k!==V.k){Q=[];Object.assign(V,{k,burn:C.burn||0,peck:null,gh:null,sun:null,jw:null,cut:null,heart:0});V.fox.clear()}
  if(k&&fxFight()){if(V.mon!==C.mon){V.mon=C.mon;V.burn=C.burn||0;V.wait=0}
   if(V.burn!==(C.burn||0)){if(!V.wait)V.wait=now;if(now>=(C.land||0)||now-V.wait>700){V.burn=C.burn||0;V.wait=0}}else V.wait=0}
  else V.burn=0;
- if(k){Q=Q.filter(e=>{if(LATE[e.e]&&now<(C.land||0)&&now-e.at<700)return true;ON[e.e](e);return false});DRAW[k](t,still)}
+ Q=Q.filter(e=>{if(LATE[e.e]&&now<(C.land||0)&&now-e.at<700)return true;ON[e.e](e);return false});if(k)DRAW[k](t,still);
  sweep()}
-const zxEvent=(e,now)=>{if(V.k&&ON[e.e])Q.push(Object.assign(e,{at:now}))};
+const zxEvent=(e,now)=>{if(ON[e.e]&&(V.k||e.e==='hit'))Q.push(Object.assign(e,{at:now}))};
 return {zxFrame,zxEvent}})();
-
-/* ===================== 状态标签与悬停 ===================== */
-/* 一句话之外的细节：悬停里一行一个图标 */
-const zxRow=(ic,c,k,v)=>tpR(mvi(ic,c)+k,v,'fxe');
-const zxNow=(k,x=1)=>{const z=zxC();return zx(k)&&z.d>0?`（现在约 ${fmt(Math.round(z.d*zxV(k)*x))}）`:''};
-const ZXRW={fox:v=>[['ball','#ff8a3a','多一团','灼爆或引爆一次'],['circle','#8fdcff','最多',v.max+' 团，再多顶掉最早的'],['claw','#8fdcff','每口',zxP('fox')+zxNow('fox')],['step','#cdeefc','多久一口',`${v.t} 秒，咬 ${v.n} 口散去`]],
-crow:()=>[['ball','#ff8a3a','什么时候啄','头一次点着、妖兽每次出手'],['claw','#ffb05a','每层灼烧啄',zxP('crow')+zxNow('crow')]],
-blood:v=>[['blood','#ff5a4a','每次扣',pct(v.hp)+' 气血'],['ball','#ff5a3a','这一招火系加成','多 '+zxP('blood')],['step','#cdeefc','间隔',v.cd+' 秒'],['ring','#ffb0a0','气血要高于',pct(v.lo)]],
-ghost:v=>[['ball','#5a9aff','灼烧上限',`+${v.cap} 层，不会自己炸`],['circle','#8fc8ff','攒到',v.n+' 层才能引爆'],['fan','#5a9aff',v.n+' 层炸开',zxP('ghost',v.n*v.n)+zxNow('ghost',v.n*v.n)],['fan','#8fc8ff',v.n+2+' 层炸开',zxP('ghost',(v.n+2)**2)]],
-sun:v=>[['ball','#ffc23a','打中一招火法','升一格，最多 '+v.n+' 格'],['step','#cdeefc','打中一招别的',`落 ${v.dn} 格`],['ball','#ff8a3a','灼烧','不少于日头格数'],['claw','#ffd76a',`满格每 ${v.t} 秒扑一次`,zxP('sun')+zxNow('sun')]]};
-const ZXHT={fox:'换了妖兽，狐火不散',crow:'灼烧层数越多，一轮啄得越狠',blood:'没打中气血也照扣。拿气血换伤害，比别的妖宝更费丹。只放火法、灵力常常见底的人用着最顺',ghost:`炸开的伤害是 层数 × 层数 × ${zxP('ghost')}。层数不够时放别的招，不炸也不掉。基础战法不算`,sun:'没打中不升也不落，辅助招和基础战法不算。换了妖兽日头不落，但要对它放出头一招才点着，扑击重新数'};
-TIPS.zx=k=>{const id=ZXG[k];if(!id)return '';return tpH(`${gArtIc(id)} ${GEAR[id].n}`,'独门效果')+ZXRW[k](ZXV[k]).map(r=>zxRow(...r)).join('')+tpP(k==='blood'?'这份加成和铭刻、宗门、功法给的火系加成相加，不相乘':'百分数按上一招打中的火法算，不算里面的火系伤害加成；会暴击','dim')+tpP(ZXHT[k],'hint')};
-/* 战斗里的状态标签 */
-function zxFxMe(){const o=[],z=zxC(),n=v=>fmt(Math.round(v)),A=(k,x)=>o.push({k:'zx_'+k,g:ZXG[k],good:true,from:GEAR[ZXG[k]].n,...x}),V=ZXV,hit=(k,x=1)=>n(z.d*zxV(k)*x);
- if(zx('fox')&&z.fox.length){const f=z.fox.reduce((a,b)=>b.t<a.t?b:a);A('fox',{n:'狐火',v:z.fox.length+' 团',bar:[z.fox.length,V.fox.max],u:'团',keep:`每团咬满 ${V.fox.n} 口`,rows:[['每口',hit('fox')],['下一口',fxSec(f.t)+'后'],['各还剩',z.fox.map(f=>f.n+' 口').join('、')]],d:'换了妖兽不散'})}
- if(zx('crow')&&C.burn&&z.d)A('crow',{n:'火鸦',v:C.burn+' 只',bar:[C.burn,stCap('火')],u:'只',keep:'跟着灼烧层数',rows:[['妖兽出手时一齐啄',hit('crow',C.burn)]],d:'灼烧几层就有几只'});
- if(zx('blood')){const lo=S.hp<=maxHp()*V.blood.lo;A('blood',z.cd>0?{n:'火灵心',left:z.cd,dur:V.blood.cd,when:1,rows:[['再能扣气血放火法',fxSec(z.cd)+'后']]}:{n:'火灵心',v:lo?'气血不够':'备着',good:!lo,keep:'灵力不够放火法时用掉',rows:[['扣气血',n(maxHp()*V.blood.hp)],['这一招伤害','+'+pct(zxV('blood'))]],d:lo?`气血要高于 ${pct(V.blood.lo)}`:''})}
- if(zx('ghost')&&C.burn){const v=V.ghost,ok=C.burn>=v.n;A('ghost',{n:'幽火',v:C.burn+' / '+v.n,bar:[Math.min(C.burn,v.n),v.n],keep:'放一招别的才炸',rows:ok&&z.d?[['现在放别的招',hit('ghost',C.burn*C.burn)]]:[['还差',v.n-C.burn+' 层']],d:'别系法术、武技、辅助招都能引爆，基础战法不算'})}
- if(zx('sun')&&z.sun){const v=V.sun,full=z.sun>=v.n;A('sun',{n:'日头',v:z.sun+' / '+v.n+' 格',bar:[z.sun,v.n],u:'格',keep:`打中一招别的落 ${v.dn} 格`,rows:[['妖兽灼烧',C.burn>=z.sun?'不少于 '+z.sun+' 层':'放出头一招就点着'],...(full?[['金乌扑下',fxSec(v.t-z.st)+'后'],['扑一次',hit('sun')]]:[])],d:full?'':`满 ${v.n} 格金乌才出来`})}
- return o}

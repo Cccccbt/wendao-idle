@@ -15,12 +15,12 @@ const add=x=>o.push(x),n=v=>fmt(Math.round(v));
 if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,stCap('腿')],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 ${stCap('腿')} 层踢倒 ${n2(wk('down')*(m.boss?WUK.ccBoss:1))} 秒`});
 if(W.拳){const mx=stFull('拳',WUK.beng0,C.bjN);add({k:'zhen',n:'震伤',v:W.拳,bar:[W.拳,mx],keep:wx,rows:[['受武技伤害','+'+pct(wk('zhen')*W.拳)]],d:`满 ${mx} 层崩解，补一击当次伤害的 ${pct((wk('beng')+(B.bengUp||0))*(1+mkv('拳','cap')))}`})}
 if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,stCap('掌')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});
-if(W.剑)add({k:'jianhen',n:'剑痕',v:W.剑,bar:[W.剑,stCap('剑')],keep:'斩出剑意斩时消耗',rows:[['下一次剑意斩','+'+pct(wk('jianhen')*W.剑)]]});
+if(W.剑)add({k:'jianhen',n:'剑痕',v:W.剑,bar:[W.剑,stCap('剑')],...(zxScar()?{keep:wx,rows:[],d:'戴着冰棱剑穗，剑痕往外渗血，剑意斩不吃它也不用掉'}:{keep:'斩出剑意斩时消耗',rows:[['下一次剑意斩','+'+pct(wk('jianhen')*W.剑)]]})});
 if(C.down>0)add({k:'down',n:'倒地',left:C.down,rows:[['出手','停住']],d:'倒地时你照常攒战意'});
 if(C.burn){const c=stCap('火'),q=1+mkv('火','cap');add({k:'burn',n:'灼烧',v:C.burn,bar:[C.burn,c],keep:wx,rows:[['每秒烧掉',n(base*.15*C.burn*wk('burnK'))]],d:zx('ghost')?'戴着幽泉火珠，满了也不会自己炸':`满 ${c} 层灼爆，一次烧掉约 ${n(base*.3*c*4*wk('burnK')*q)}`+(zxFloor()?`。日头照着，不会少于 ${zxFloor()} 层`:'')})}
 if(C.poison)add({k:'poison',n:'中毒',v:C.poison,bar:[C.poison,stCap('木')],keep:wx,rows:[['每秒毒伤',n(base*.09*C.poison*wk('poisK')*rmP(true,'木'))],['受木法伤害','+'+pct(wk('dushi')*C.poison)]],d:M.shell?'5 层以上时，它缩进玄甲回血减半':''});
 if(C.shock)add({k:'shock',n:'感电',v:C.shock,bar:[C.shock,5+(B.shockCap||0)],keep:wx,rows:[['你的暴击几率','+'+pct(.04*C.shock)]]});
-if(C.chill){const x=stCap('水'),c=stFull('水',WUK.chill0,C.frN);add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,x),x],keep:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
+if(C.chill){const x=stCap('水'),c=stFull('水',WUK.chill0,C.frN);add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,x),x],keep:zxNoFrz()?wx:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:zxNoFrz()?'戴着冰魄水珠，满了也不会冰封':C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
 if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:C.sui?'这次冰封已经碎过冰':`下一次水系法术打中会碎冰，伤害 ×${WUK.sui.toFixed(2)}`});
 if(C.stun>0)add({k:'stun',n:'震魂',left:C.stun,rows:[['出手','停住']]});
 if(C.thaw>0)add({k:'thaw',n:'解冻迟缓',left:C.thaw,from:'水系五件共鸣',rows:[['出手变慢',pct(WUK.thaw)]]});
