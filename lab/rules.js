@@ -16,11 +16,10 @@ const labDzS=q=>{if(C.dzO!==C.wm){C.dzO=C.wm;C.dzS={}}return C.dzS[q]=C.dzS[q]||
 function labDzD(sp,lv){const q=sp.dz,n=LABV.dz[q][labB()],E=q==='wx'?lianEls():wuMens(),k=labDzS(q).size,x=labDzX(q,k);LABDZ.f+=k;LABDZ.x+=x;C.dzL={...C.dzL,[q]:x};if(!E.length||!k)return 0;
  return (q==='wx'?labAvg(E,e=>labFaD(n,lv,e)*(1+labOwn('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1))*(1+lianSum(C.ln.r))*(1+(k>4?resoF().fin:0))*lianF()
   :labAvg(E,p=>n*(1+L('ti')*.03)*labL9(lv,p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+labOwn('men_',p)))*(1+pozM(pozN()))*wuF())*x}
-/* 元素链每环、破绽：每个境界一张表，写法和九路统一那一版一样。线上现在是不分境界的一个数，先铺成一样的 */
-if(typeof LIAN.ring==='number'){const r=LIAN.ring,s=LIAN.sheng,R=LABV.ring=Array.from({length:5},()=>[r,r,r,r]);LIAN.shX=s/r;
- const v=()=>R[labB()][Math.min(5,Math.max(2,lianEls().length))-2];Object.defineProperty(LIAN,'ring',{get:v});Object.defineProperty(LIAN,'sheng',{get:()=>v()*LIAN.shX})}
-else LABV.ring=LIAN.ring;
-if(typeof LIAN.poz[2]==='number'){const p=LIAN.poz,T=LABV.poz=Array.from({length:5},()=>[...p]);Object.defineProperty(LIAN,'poz',{get:()=>T[labB()]})}else LABV.poz=LIAN.poz;
+/* 元素链每环、破绽每多一门：各一个固定的数，不分境界、不分几系几门（C 2026-12-28 定）。0 是照游戏里原来那张表 */
+if(typeof LIAN.ring==='number'){LABV.rg=LIAN.ring;LIAN.shX=LIAN.sheng/LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg});Object.defineProperty(LIAN,'sheng',{get:()=>LABV.rg*LIAN.shX})}
+else{const R=LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg?Array.from({length:5},()=>Array(4).fill(LABV.rg)):R})}
+{const P=LIAN.poz,by=Array.isArray(P[0]);Object.defineProperty(LIAN,'poz',{get:()=>{const v=LABV.pz,L=v?[0,0,v,v*2,v*3]:null;return by?L?Array(5).fill(L):P:L||P}})}
 /* 本境界的底：五个数，九路共用。写了就取代「各路各境界的底子」那 45 个暗系数 */
 if(!labNo('本境界的底')){const o=rmP;rmP=(fa,key)=>{const d=LABV.di[labB()];return d>0?d*duF():o(fa,key)}}
 /* 高级法宝升阶的新算法（九路统一那一版）：新阶白板，加上原件比原阶白板多出的那一点；线上是整件按白板的新旧之比放大，多出的那一点也跟着翻倍 */
