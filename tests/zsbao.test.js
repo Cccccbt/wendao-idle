@@ -22,7 +22,7 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  const y=YW[0];S.kills[y.id]=2;const z0=S.bank.zsp1;ywWin(MONM[y.id]);o.yw=S.bank.zsp1-z0;
  /* 斩妖双倍不翻碎片 */B.dbl_kill=1;o.dbl=[killD('zsp1'),killD('yaopi')];recalc();
  /* 合一件 */S.xp.forge=XPT[10];S.bank={zsp1:20,yinding:3};S.gear=[];S.eq={};recalc();const a=ACT.forge.find(x=>x.gear==='zs_quan1');o.can=canDo(a);start(a.id);for(let i=0;i<200&&!S.gear.length;i++)tick(.1);o.made=[S.gear.map(g=>g.b),S.bank.zsp1||0,S.bank.yinding||0];stop();
- /* 同一路只算最高 */const wear=l=>{S.gear=[];S.eq={};for(const [b,q] of l){const u=S.uid++;S.gear.push({u,b,q,af:[]});S.eq[GEAR[b].slot]=u}recalc();return S.gear};const base=()=>{wear([]);return [B.el_火||0,B.men_掌||0]};const z=base();
+ /* 同一路只算最高。开局的灵根、根骨是随机的，抽到火、掌时自带铭刻会多算一份，这里固定成没有 */S.root=[];S.gu=[];const wear=l=>{S.gear=[];S.eq={};for(const [b,q] of l){const u=S.uid++;S.gear.push({u,b,q,af:[]});S.eq[GEAR[b].slot]=u}recalc();return S.gear};const base=()=>{wear([]);return [B.el_火||0,B.men_掌||0]};const z=base();
  let g=wear([['yb_wuyu',1],['yb_yw5',1]]);o.top=[+(B.el_火-z[0]).toFixed(3),pathOff(g[0],'el_火'),pathOff(g[1],'el_火'),/fxoff/.test(fxOff(g[1],GEAR.yb_yw5.yb)),/fxoff/.test(fxOff(g[0],GEAR.yb_wuyu.yb))];
  g=wear([['zc_xuehe',3],['sw_xh',1]]);o.top2=[+(B.men_掌-z[1]).toFixed(3),B.steal>0,pathOff(g[0],'men_掌'),pathOff(g[0],'steal')];
  g=wear([['yb_yw5',1],['zc_xuehe',1]]);o.top3=[+(B.el_火-z[0]).toFixed(3),pathOff(g[0],'el_火'),pathOff(g[1],'men_掌')];

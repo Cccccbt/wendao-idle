@@ -18,8 +18,6 @@ let ZXW={b:null,l:[]};const zxWorn=()=>ZXW.b===B?ZXW.l:(ZXW={b:B,l:Object.values
    腿：lc 第几招，kc 踢倒前踢了几招，dn 刚踢倒，im 残影　剑：sh 第几道剑意斩，ft 飞剑走了几秒，dr 拔剑还要等几秒，star 星光还剩几秒 */
 const zxNew=()=>({d:0,dp:'',w:0,wp:'',fox:[],fi:0,sun:0,st:0,cd:0,pay:0,ice:0,icn:0,dew:0,dcd:0,dw:0,tl:0,tide:0,bam:0,sc:[],bf:0,seed:0,sn:0,ab:0,soul:0,fang:0,bone:0,mo:0,
  mane:0,qk:[],first:1,shade:[],shn:0,tear:0,palm:[],wt:0,tj:0,cir:0,deep:0,idle:0,dd:0,lc:0,kc:0,dn:0,im:0,sh:0,ft:0,dr:0,star:0}),zxC=()=>C.zx=C.zx||zxNew();
-/* 和别处的本路伤害加成相加、不相乘：「上一招」里已经乘过 1+本路加成，这里除掉。只有这一处在算 */
-const zxAdd=p=>FA5.includes(p)?B['el_'+p]||0:(B.wuElDmg||0)+(B['men_'+p]||0),zxV=k=>ZXV[k].v/(1+zxAdd(zxP9(k)));
 /* 这件的「上一招」。中途换成别路的妖宝，先前记的不算 */
 const zxD=k=>{const z=zxC(),p=zxP9(k);return zxWu(k)?z.wp&&z.wp!==p?0:z.w:z.dp&&z.dp!==p?0:z.d};
 /* 一招是不是这件管的那一路 */
@@ -34,7 +32,7 @@ function zxBlowD(k,d){if(!C.mon||C.mhp<=0||!(d>0))return 0;const o=[HITSP,HITMEN
 /* 妖兽还站着。攒够了却正好把它打死的，留到下一只再用，不白费 */
 const zxUp=()=>!!C.mon&&C.mhp>0;
 /* 上一招的几成，再乘 x 份 */
-const zxBlow=(k,x=1)=>zxBlowD(k,zxD(k)*zxV(k)*x);
+const zxBlow=(k,x=1)=>zxBlowD(k,zxD(k)*ZXV[k].v*x);
 /* 打完带上飘字 */
 const zxSay=(k,v)=>{if(v>0)zxFx('hit',{w:k,v});return v},zxHit=(k,x)=>zxSay(k,zxBlow(k,x)),zxHitD=(k,d)=>zxSay(k,zxBlowD(k,d));
 /* 直接扣气血的：数已经是打出去之后的（崩解、种子），不再过一遍加成，也不会暴击 */
@@ -64,6 +62,8 @@ function zxJin(sp){for(const k of zxWorn())if(ZXH[k]&&ZXH[k].combo&&zxMine(k,sp)
 /* ===================== 火修五件 ===================== */
 /* 灼烧上限多几层 */
 const zxCap=()=>zx('ghost')?ZXV.ghost.cap:0;
+/* 幽火 n 层炸开，是攒满那一下的几倍：按层数的平方 */
+const zxGh=n=>(n/ZXV.ghost.n)**2;
 const zxFire=sp=>sp.k==='fa'&&sp.el==='火'&&!sp.aux;
 /* ---------- 狐火珠 ---------- */
 /* 灼爆、引爆一次多一团，满了顶掉最早的那团 */
@@ -75,10 +75,10 @@ const zxLit=()=>zxCrow('lit'),zxPeck=()=>{if(!zx('crow'))return false;zxCrow('pe
 /* 灵力不够这一招火法、气血又够，就扣气血照放。返回真表示扣了 */
 const zxHeart=()=>zx('blood')&&!(zxC().cd>0)&&S.hp>maxHp()*ZXV.blood.lo;
 function zxPay(sp,cost){if(!zxFire(sp)||S.mp>=cost||!zxHeart())return false;const z=zxC(),v=ZXV.blood;z.cd=v.cd;z.pay=1;const n=maxHp()*v.hp;S.hp-=n;zxFx('blood',{v:n});return true}
-const zxMul=sp=>zxC().pay&&zxFire(sp)?1+zxV('blood'):1;
+const zxMul=sp=>zxC().pay&&zxFire(sp)?1+ZXV.blood.v:1;
 /* ---------- 幽泉火珠、金乌炎珠：看放的是火法还是别的 ---------- */
 /* 一出手：放别的（别系法术、武技、任何辅助招）就把攒够的幽火炸掉 */
-function zxCast(sp){const n=C.burn||0;if(!zx('ghost')||zxFire(sp)||n<ZXV.ghost.n||!(zxC().d>0))return;C.burn=0;const v=zxBlow('ghost',n*n);S.st.det=(S.st.det||0)+1;mkHeal('火');zxFx('ghost',{n,v})}
+function zxCast(sp){const n=C.burn||0;if(!zx('ghost')||zxFire(sp)||n<ZXV.ghost.n||!(zxC().d>0))return;C.burn=0;const v=zxBlow('ghost',zxGh(n));S.st.det=(S.st.det||0)+1;mkHeal('火');zxFx('ghost',{n,v})}
 /* 妖兽身上的灼烧不少于日头格数。新妖兽要等对它放出头一招才点着，开场不白送 */
 const zxFloor=()=>zx('sun')?zxC().sun:0;
 /* 一招放完，返回它是不是扣气血放的。没打中的（miss）日头不升也不落，但照样点着 */
