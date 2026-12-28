@@ -3,9 +3,9 @@
    游戏改了写法、一处都对不上时，LABV.miss 记下名字，对应的数不出现在左边；tests/lab.test.js 会报出来。
    LABV 里的数全是「线上没有、或线上写死」的，开头的值就是线上现在的规矩；怎么用见 rules.js */
 const L5=()=>[0,0,0,0,0];
-var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},rg:0,pz:0,za:0,zf:1,zw:1,sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
+var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},rg:0,pz:0,za:0,zf:1,zw:1,zf2:1,zw2:1,lk:0,pn:[4,4,4,4,4],k9:0,sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
 const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['法武齐鸣',[/^const RESG=/m,'let RESG=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
-'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']]],
+'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']],['破绽最多算几门',['pozM=n=>(LIAN.poz','pozM=n=>(n=Math.min(n,LABV.pn[labB()]),LIAN.poz']]],
 'order.js':[['专精的小签',['else if(f.length===1)h+=','else if(f.length===1&&deepOn(f[0]))h+='],['else if(w.length===1)h+=','else if(w.length===1&&deepOn(w[0]))h+=']]],
 'core.js':[['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['持剑给法术加成',['wAtk()*.004*(1+jzB().sp)','wAtk()*LABV.jf*(1+jzB().sp)']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],
  ['加成上限',['d*=gearPen(m).out','d*=gearPen(m).out*LABV.cut']],['加成上限（持续伤害）',['function mDir(e){','function mDir(e){e*=LABV.cut;']],
@@ -15,6 +15,7 @@ const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根�
  ['武技附带气血',["if(wu&&L('ti')>=40)","if(!LABV.own&&wu&&L('ti')>=40)"]],['剑意斩的兵器攻击',['(180+wAtk()*3)',"(LABV.own?180*labL9(labLv('剑',true),'剑'):180+wAtk()*3)"]],
  ['每招几点剑意',["(C.jy||0)+5*(1+mkv('剑','rate'));jyCheck()}{","(C.jy||0)+(LABV.jy[sid]??5)*(1+mkv('剑','rate'));jyCheck()}{"]],
  ['每招的连击几率',['const kw={...(sp.kw||{})};if(ln','const kw={...(sp.kw||{})};if(LABV.lc[sid])kw.combo=(kw.combo||0)+LABV.lc[sid];if(ln']],
+ ['九层才给的那两样',['if(!wu&&(lv>=9||faIdx()>=5))for(const x in ELKW[sp.el])kw[x]=(kw[x]||0)+ELKW[sp.el][x];','if(!wu)for(const x in ELKW[sp.el]){const g=labK9f(lv,x);if(g)kw[x]=(kw[x]||0)+ELKW[sp.el][x]*g}']],['九层才给的暴击',['if(wu&&lv>=9)kw.crit=(kw.crit||0)+.1;','if(wu&&labK9(lv))kw.crit=(kw.crit||0)+.1*labK9(lv);']],
  ['辅助不接环',["if(lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)","if(!LABV.ax&&lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)"],["if(sp.aux){sgDo('aux');fxQ();"]],
  ['冰封结束',['if(C.frozen<=0){C.ccImm=WUK.frzImm;','if(C.frozen<=0){LABTHAW(m);C.ccImm=WUK.frzImm;']],['闪开妖兽',["(C.zy||0)+12*tsZy());gwAwk('木')","(C.zy||0)+12*tsZy());LABKICK(m);gwAwk('木')"]],
  ['震山掌附带',["if(sid==='zhenshan')d+=maxHp()*.05","if(sid==='zhenshan')d+=maxHp()*LABV.zs"]],['符火燎原附带',["if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02","if(sid==='fuhuo')d*=1+((B.fu||0)+L('fu')*.02)*LABV.fh"]],
