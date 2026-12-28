@@ -55,7 +55,7 @@ function labCold(sp){const m=C.mon;if(!m||C.mhp<=0||!labHy(sp))return;const t=(C
 function LABTHAW(m){const n=LABV.bz[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!lianEls().includes('水'))return;HITCAT='冰爆';const r=hitMon(labFaD(n,labLv('水',false),'水')*labZj('水')*elMult('水',m),'fa',{});HITCAT='';S.st.bingbao=(S.st.bingbao||0)+1;labFx('冰爆','bingbao',r)}
 /* 腿修反踢：排了腿法的人每闪开妖兽一击，立刻追加一脚，威力是 LABV.tk。必中，不占出手时间、不耗战意，照样给妖兽叠失衡 */
 function LABKICK(m){const n=LABV.tk[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!wuMens().includes('腿'))return;
- HITMEN='腿';HITCAT='反踢';const r=hitMon(n*labZj('腿')*(1+L('ti')*.03)*labL9(labLv('腿',true),'腿')*rmP(false,'腿')*wuP()*guMen('腿')*(1+(B.wuElDmg||0)+(B.men_腿||0)),'ti',{});HITMEN='';HITCAT='';S.st.fanti=(S.st.fanti||0)+1;labFx('反踢','fanti',r)}
+ HITMEN='腿';HITCAT='反踢';const tks=self.TKS?(()=>{let a=0,b=0;ordPlan().forEach(x=>{const y=SPLM[x.id];if(!x.on||y.aux||y.dz)return;b+=x.n||1;if(x.k==='wu'&&y.men==='腿')a+=x.n||1});return b?a/b:1})():1;const r=hitMon(n*tks*labZj('腿')*(1+L('ti')*.03)*labL9(labLv('腿',true),'腿')*rmP(false,'腿')*wuP()*guMen('腿')*(1+(B.wuElDmg||0)+(B.men_腿||0)),'ti',{});HITMEN='';HITCAT='';S.st.fanti=(S.st.fanti||0)+1;labFx('反踢','fanti',r)}
 const labL9=(lv,p)=>(1+lv*LABV.lay)*(lv<9?1:typeof L9B!=='undefined'?1.3*(1+(L9B[p]??LABV.l9o)):L9);
 const labFaD=(n,lv,el)=>n*(1+L('fa')*.03)*labL9(lv,el)*rmP(true,el)*labFaP();
 /* 一路的加成里去掉专属妖宝给的那一份 */
