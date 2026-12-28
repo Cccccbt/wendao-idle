@@ -1177,7 +1177,7 @@ ${S.queue.map((q,i)=>row({id:q.id,...q.g},i,false)).join('')}
 /* ---------- 属性面板 ---------- */
 const SRCNAME={melee:'近战增伤',spell:'法术增伤',soul:'神魂增伤',dmg:'全伤害',red:'减伤',eva:'身法',hpp:'气血%',bossDmg:'首领增伤',fu:'符箓增伤',beast:'灵兽增伤',war:'战傀增伤',steal:'吸血',cdr:'出手用时缩短'};
 /* ---------- 伤害统计与妖兽信息 ---------- */
-const CATC={普攻:'#cfe7e0',法术:'#ff8a3a',武技:'#ffe07a',符箓:'#f2d36b',灵兽:'#ffb03a',战傀:'#d9b07a',持续伤害:'#e2483a',狐火:'#8fdcff',火鸦:'#ff9a4a',幽火:'#5a8cff',金乌:'#ffd23a',其他:'#999'};
+const CATC={普攻:'#cfe7e0',法术:'#ff8a3a',武技:'#ffe07a',符箓:'#f2d36b',灵兽:'#ffb03a',战傀:'#d9b07a',持续伤害:'#e2483a',狐火:'#8fdcff',火鸦:'#ff9a4a',幽火:'#8fc8ff',金乌:'#ffd23a',其他:'#999'};
 /* 专属妖宝打出的那几样，明细里带上它的图 */
 const catIc=k=>{const z=Object.keys(ZXN).find(x=>ZXN[x]===k);return z?`<span class="cti">${gArtIc(ZXG[z])}</span>`:''};
 /* 各项百分比取整后合计正好 100（最大余数法） */
