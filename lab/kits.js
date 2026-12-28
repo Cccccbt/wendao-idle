@@ -206,7 +206,7 @@ const LABK={
 "4|土":{"wp":"土","o":"shanbeng*7","lays":{"shanbeng":9},"bs":"pugong","bl":9,"lvs":[70,79,99],"stg":{"ti":5,"fa":7,"shen":7}},
 "4|拳":{"wp":"拳","o":"pojun*7","lays":{"pojun":9},"bs":"hanshan","bl":9,"lvs":[80,59,99],"stg":{"ti":7,"fa":5,"shen":7}},
 "4|掌":{"wp":"掌","o":"fantian*7","lays":{"fantian":9},"bs":"guiyuan","bl":9,"lvs":[80,59,99],"stg":{"ti":7,"fa":5,"shen":7}},
-"4|腿":{"wp":"腿","o":"saotang*7","lays":{"saotang":9},"bs":"guiyuan","bl":6,"lvs":[80,59,99],"stg":{"ti":7,"fa":5,"shen":7}},
+"4|腿":{"wp":"腿","o":"saotang*7","lays":{"saotang":9,"xuanfeng":9,"tatian":9,"lianhuan":9},"bs":"guiyuan","bl":6,"lvs":[80,59,99],"stg":{"ti":7,"fa":5,"shen":7}},
 "4|剑":{"wp":"剑","o":"tianhe*7","lays":{"tianhe":9},"bs":"jifeng","bl":9,"lvs":[80,59,99],"stg":{"ti":7,"fa":5,"shen":7}}},
 /* 毕业配装：装备、宗门、大道、战丹、战法、排法 */grad:{
 "1|du":[{"gear":{"head":"yb_yw2","neck":"ts_shouyi","weapon":"yb_gubang","off":"zs_shui1","hand":"zs_quan1","feet":"ts_xianshou"},"sect":["ql","jian"],"o":"bingpo*4 pojun"}],
