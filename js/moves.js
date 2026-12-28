@@ -1,7 +1,7 @@
 /* v0.122.0 法术与武技的图标和出手画面：每一招单独画，不共用。
    MVI[id]=图标（法术圆底、武技方底，底色看五系或门派）；MVA[id]=出手画面 {h 人物动作, t 打中的时刻毫秒, pre 起手到打中, on 打中时, sk 震屏}。
    新增法术、武技、基础战法时这两张表都要补，tests/moves.test.js 会查 */
-const {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL}=(()=>{
+const {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL,MVP}=(()=>{
 /* ===== 配色：[底, 主, 亮, 白] ===== */
 const PAL={火:['#3f120b','#ff6a2a','#ffc24a','#fff3c0'],水:['#0d2746','#58a6f0','#a8dcff','#ffffff'],木:['#10311e','#4fae5a','#a8e27c','#f2ffdc'],土:['#36260f','#b8864e','#e8c78e','#fff3d6'],金:['#3c2e08','#e6b432','#ffe68a','#fffbe0'],
 通:['#212350','#8a88f0','#cdcfff','#ffffff'],魂:['#2c1344','#a868f0','#deb9ff','#ffffff'],拳:['#3e1d10','#e0854a','#ffc890','#fff0dc'],掌:['#3b2710','#dca04c','#ffdf9c','#fff7de'],腿:['#103238','#3fb0a8','#a0ecdc','#f2fffb'],剑:['#17283e','#86aed6','#dcecfa','#ffffff'],身法:['#1b2b46','#6fa8e4','#c8e6ff','#ffffff'],兽:['#34240f','#d99a4a','#ffd28a','#fff2d4'],血:['#33070f','#d42c3c','#ff8a80','#ffe2da']};
@@ -342,7 +342,8 @@ if(now-HM.at>HM.dur*.85){const d=Math.max(340,t?t*1.9:620)*K;HM.at=now;HM.mo=M.h
 if(t)C.land=Math.max(C.land||0,now+t*K);if(M.pre)M.pre();if(o.miss){later(t,()=>P(380,['<path d="M-20 0Q0 -9 20 0" stroke="#9fb8b0" stroke-width="3" fill="none" stroke-linecap="round"/>'],(i,f)=>[MX+20+40*f,MY-10,-8,1,.8*(1-f)]));return t*K}
 if(M.on)later(t,()=>{M.on();mFlash();if(o.crit)P(420,[star(8,64,12,'#ffd23a')],(i,f)=>[MX,MY,f*24,.3+E3(f)*.85,.9*(1-f)]);const st=document.getElementById('stage'),p=(M.sk||0)+(o.crit?3:0);if(st&&p)shake(st,p)});
 return t*K}
-return {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL:palOf}})();
+/* MVP：零件，专属妖宝的画面（zsfxfa.js、zsfxwu.js）也用 */
+return {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL:palOf,MVP:{PAL,at,L,crys,rock,leaf,fist,palm,leg,foot,drop,star,flake,taiji,cres,cresB,drag,orb,blade,ice,hand,heroG}}})();
 /* 图标：法术圆底，武技方底；进阶招（由别的招升上来）描金边 */
 const MVUP=(()=>{let s=null;return id=>{if(!s){s=new Set();SPL.forEach(x=>x.evo&&s.add(x.evo));Object.values(BSM).forEach(b=>b.evo&&s.add(b.evo))}return s.has(id)}})();
 function moveIcon(x){const [d,a,b,w]=MVPAL(x),wu=(x.k||x.ty)==='wu',up=MVUP(x.id),rim=up?'#e8c25a':a,f=MVI[x.id]||MVI.lingdan;

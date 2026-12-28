@@ -34,7 +34,7 @@ const zxUp=()=>!!C.mon&&C.mhp>0;
 /* 上一招的几成，再乘 x 份 */
 const zxBlow=(k,x=1)=>zxBlowD(k,zxD(k)*ZXV[k].v*x);
 /* 打完带上飘字 */
-const zxSay=(k,v)=>{if(v>0)zxFx('hit',{w:k,v});return v},zxHit=(k,x)=>zxSay(k,zxBlow(k,x)),zxHitD=(k,d)=>zxSay(k,zxBlowD(k,d));
+const zxSay=(k,v,n)=>{if(v>0)zxFx('hit',{w:k,v,n});return v},zxHit=(k,x)=>zxSay(k,zxBlow(k,x),x),zxHitD=(k,d)=>zxSay(k,zxBlowD(k,d));
 /* 直接扣气血的：数已经是打出去之后的（崩解、种子），不再过一遍加成，也不会暴击 */
 function zxRaw(k,e){e=mDir(Math.round(e));if(!C.mon||C.mhp<=0||!(e>0))return 0;C.mhp-=e;const s=zxWu(k)?'ti':'fa';C.dmgBy[s]=(C.dmgBy[s]||0)+e;C.fd[ZXN[k]]=(C.fd[ZXN[k]]||0)+e;return zxSay(k,e)}
 /* 护在你身上的那几下，头顶飘一句 */
