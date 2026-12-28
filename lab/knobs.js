@@ -15,12 +15,12 @@ const KB=(id,o,k,m)=>{if(!o||typeof o[k]!=='number'||!isFinite(o[k]))return;cons
 /* v0.199 起九路共用一个数 */if(ex(()=>L9))K('l9',{get v(){return L9},set v(x){L9=x}},'v',{g:'mv',s:'九层圆满的伤害倍数',n:'九层圆满（九路一样）',p:'',ic:ori('ring'),u:'x',lo:1,hi:10,st:.1,tip:'任何一路的招练到九层圆满，伤害另乘这么多。没练满的招不受影响'});
 if(ex(()=>L9B))N9.forEach(p=>K('l9.'+p,L9B,p,{g:'mv',s:'九层圆满的伤害倍数',all:'l9',n:p,p:'',ic:pathIc(p),u:'x',to:x=>1.3*(1+x),fr:x=>x/1.3-1,lo:1,hi:12,st:.1,tip:`${p}的招练到九层圆满，伤害另乘这么多。没练满的招不受影响`}));
 if(!LABV.miss.includes('不分路的招九层'))K('l9.o',LABV,'l9o',{g:'mv',s:'九层圆满的伤害倍数',n:'不分路的招',p:'',ic:ori('fa'),u:'x',to:x=>1.3*(1+x),fr:x=>x/1.3-1,lo:1,hi:12,st:.1,tip:'不属于哪一路的那几招练到九层圆满，伤害另乘这么多'});
-if(!LABV.miss.includes('本境界的底'))LABV.di.forEach((_,b)=>K('di.'+b,LABV.di,b,{g:'mv',s:'招式的底',p:'',bt:b,n:'本境界的底',ic:asi('dmg'),u:'x',lo:0,hi:20,st:.05,z:'不用',tip:'每一招写着的威力都乘这一个数，九路共用。写了它，「暗系数」里各路各境界的底子就不再起作用。0 是不用，照线上的来'}));
+if(!LABV.miss.includes('本境界的底'))LABV.di.forEach((_,b)=>K('di.'+b,LABV.di,b,{g:'mv',s:'招式的底',p:'',bt:b,n:'本境界的底',ic:asi('dmg'),u:'x',lo:0,hi:20,st:.05,z:'不用',tip:'每一招的实际威力 = 招上写的威力 × 这个数，九路共用。下面每一招都标出了乘好的实际威力，不用自己再乘。写了它，「暗系数」里各路各境界的底子、不分路的招就不再起作用。0 是不用，照线上的来'}));
 if(!LABV.miss.includes('武技只算写的威力')){K('own',LABV,'own',{g:'mv',s:'招式的底',p:'',n:'武技只算招上写的威力',ic:ori('wu'),u:'sw',lo:0,hi:1,st:1,tip:'开了以后，武技不再另加拳脚攻击和兵器攻击，和法术一样只算招上写的数；兵器改成给百分比。战法、灼烧、中毒、剑意斩也不再看兵器，和招式用同一个单位：战法 100 分乘倍率，灼烧每层每秒 15 分乘倍率，中毒 9 分，剑意斩 360 分，都一样吃熟练和九层。线上是关'});
  K('wq',LABV,'wq',{g:'mv',s:'招式的底',p:'',n:'兵器给武技加',ic:slotSafe('weapon'),u:'%',hi:.02,st:.0005,tip:'兵器每点攻击给武技加百分之几。上面那条开了才起作用。0.63% 时，一把兵器和同阶的法器给法术的差不多'})}
 SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong).forEach(x=>{const p=x.k==='wu'?x.men:x.el,b=rSpl(x.id);if(!N9.includes(p))return;const m={g:'mv',s:x.n,mv:x.id,p,rq:b,ic:moveIcon(x)},mp=()=>{if(x.k==='fa'&&x.cost&&ex(()=>MPB.c0))KB(`mv.${x.id}.cost`,x,'cost',{...m,n:'灵力消耗',to:(v,b)=>MPB.u[b]*Math.pow(v/MPB.c0[b],.3)*((MPB.el[x.el]||{})[b]||1),fr:(v,b)=>MPB.c0[b]*Math.pow(v/MPB.u[b]/((MPB.el[x.el]||{})[b]||1),1/.3),lo:1,st:5,tip:'放一次花多少灵力（炼法满级时，没算省灵力的加成）'})};
  if(x.aux){(x.v||[]).forEach((_,i)=>K(`mv.${x.id}.v${i}`,x.v,i,{...m,n:'效果',bt:i+1,u:'%',tip:auxTip(x)}));if(x.n2)K(`mv.${x.id}.n2`,x,'n2',{...m,n:'管几招',st:1,hi:8,tip:'接下来几招吃到这个效果'});K(`mv.${x.id}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});mp();return}
- KB(`mv.${x.id}.dmg`,x,'dmg',{...m,n:'威力',hi:Math.max(100,Math.round(x.dmg*3/10)*10),tip:'这一招自己写着的威力，兵器和等级的加成另算。这里每个境界各改各的'});
+ KB(`mv.${x.id}.dmg`,x,'dmg',{...m,n:'威力',hi:Math.max(100,Math.round(x.dmg*3/10)*10),tip:'这一招自己写着的威力，下面标的「实际威力」是乘过本境界的底以后的数。练层、修行等级和装备的加成另算。这里每个境界各改各的'});
  K(`mv.${x.id}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});
  {const T={火:['灼烧','',Math.max(1,Math.floor(((x.kw||{}).burn||0)+1))],木:['中毒','',1],水:['寒气','',WUK.chillN],土:['护盾','份',1],拳:['震伤','',1],掌:['破甲','',1],腿:['失衡','',WUK.tuiN],剑:['剑痕','',1]}[p];
   if(T&&!LABV.miss.includes('一次叠几层')){LABV.sn[x.id]=0;const q=p==='腿'?WUK.tuiN:1;K(`mv.${x.id}.st`,LABV.sn,x.id,{...m,n:'一次叠几层',u:'n',to:v=>T[2]+v*q,fr:v=>(v-T[2])/q,lo:0,hi:Math.max(6,T[2]*3),st:.1,tip:p==='土'?'打中一次凝几份护盾，一份多厚看「各路机制」':`打中一次给妖兽叠几层${T[0]}。带小数的会攒着，凑够一层再给。专精、第一次多叠的另算`})}
@@ -30,7 +30,7 @@ SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong).forEach(x=>{const p=x.k==='w
   if(p==='金'&&!LABV.miss.includes('每招的连击几率')){LABV.lc[x.id]=0;const v0=.2+((x.kw||{}).combo||0);K(`mv.${x.id}.lc`,LABV.lc,x.id,{...m,n:'连击几率',u:'%',to:v=>v0+v,fr:v=>v-v0,lo:0,hi:1,st:.01,tip:'打完再补一下的几率，还要乘「各路机制」里的连击几率倍率'})}}
  if(x.k==='wu')K(`mv.${x.id}.zy`,x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});mp()});
 /* 两个大招：五系都看得到五行灭绝，四门都看得到万武归宗 */if(!labNo('一招打中','大招的威力'))[['wx','法','五行','接上'],['ww','武','武道','打中']].forEach(([q,p,w,vb])=>{const x=SPLM['dz_'+q],N=LDZN[q],m={g:'mv',s:x.n,mv:x.id,dz:1,p,rq:2,ic:LABIC[q]};
- LABV.dz[q].forEach((_,b)=>K(`dz.${q}.${b}`,LABV.dz[q],b,{...m,rq:b,bt:b,n:'底威力',hi:q==='wx'?200:400,st:1,z:'没有',tip:`${vb}第一${q==='wx'?'种':'门'}${w}时的威力，和招式的威力同一个单位。再每多一${q==='wx'?'种':'门'}就乘一次下面的倍数，放完重新数。0 是没有这一招`}));K(`dz.${q}.m`,LABV.dzm,q,{...m,ic:ori('sheng'),n:`每多一${q==='wx'?'系':'门'}乘`,u:'x',lo:1,hi:4,st:.05,tip:`上一次放完以后，每多${vb}一${q==='wx'?'种':'门'}${w}，威力就再乘一次。乘 2 时 ${N} ${q==='wx'?'种':'门'}齐是 ${2**(N-1)} 倍`});
+ LABV.dz[q].forEach((_,b)=>K(`dz.${q}.${b}`,LABV.dz[q],b,{...m,rq:b,bt:b,n:'底威力',hi:q==='wx'?200:400,st:1,z:'没有',tip:`${vb}第一${q==='wx'?'种':'门'}${w}时的威力，和招式的威力同一个单位。再每多一${q==='wx'?'种':'门'}就乘一次下面的倍数，放完重新数。和别的招一样能合并招位，每多占一位再 +10%。0 是没有这一招`}));K(`dz.${q}.m`,LABV.dzm,q,{...m,ic:ori('sheng'),n:`每多一${q==='wx'?'系':'门'}乘`,u:'x',lo:1,hi:4,st:.05,tip:`上一次放完以后，每多${vb}一${q==='wx'?'种':'门'}${w}，威力就再乘一次。乘 2 时 ${N} ${q==='wx'?'种':'门'}齐是 ${2**(N-1)} 倍`});
  K(`dz.${q}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});
  if(q==='ww')K('dz.ww.zy',x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});
  else if(ex(()=>MPB.c0))KB('dz.wx.cost',x,'cost',{...m,n:'灵力消耗',to:(v,b)=>MPB.u[b]*Math.pow(v/MPB.c0[b],.3),fr:(v,b)=>MPB.c0[b]*Math.pow(v/MPB.u[b],1/.3),lo:1,st:5,tip:'放一次花多少灵力（炼法满级时，没算省灵力的加成）'})});
@@ -99,9 +99,9 @@ const D=(id,o,k,s,n,ic,tip,x={})=>K(id,o,k,{g:'dark',s,n,ic,tip,u:'x',off:1,hi:o
 if(ex(()=>RMK9))for(let b=0;b<5;b++){const md=r4(N9.map(p=>RMK9[p][b]).sort((x,y)=>x-y)[4]);N9.forEach(p=>D(`rm.${p}.${b}`,RMK9[p],b,'各路各境界的底子',p,pathIc(p),`${BN[b]}的${p}，所有伤害暗地里乘这么多。以前主要靠它拉平九路。关掉就是九路都用同一个数 ×${md}（现在九个数的中位）`,{bt:b,off:md,hi:12}))}
 if(ORD.bsF)ORD.bsF.forEach((_,b)=>D('bsf.'+b,ORD.bsF,b,'法术类战法的折扣','法术战法',moveIcon(BSM.lingdan),'火弹术、冰针术这类基础战法暗地里乘这么多',{bt:b}));
 if(ex(()=>RMK.fa))for(let b=0;b<5;b++)Object.entries({fa:['不分系的法术',ori('ring')],quan:['不分门的空手招',ori('wu')],jian:['不分门的兵器招',ori('wu')]}).forEach(([k,[n,ic]])=>D(`rmk.${k}.${b}`,RMK[k],b,'不分路的招',n,ic,'不属于哪一路的招（含普通攻击）暗地里乘这么多',{bt:b}));
-if(!LABV.miss.includes('弱招补底'))K('weak',LABV,'weak',{g:'dark',s:'弱招补底',n:'威力低的招多补',ic:asi('dmg'),off:0,hi:80,st:1,tip:'筑基以后，写着的威力越低的招暗地里补得越多，招式页上看不到。关掉就是写多少打多少'});
+if(!LABV.miss.includes('弱招补底'))K('weak',LABV,'weak',{g:'dark',s:'弱招补底',n:'补多少',ic:asi('dmg'),off:0,hi:80,st:1,tip:'筑基以后，写着的威力越低的招暗地里补得越多，招式页上看不到。关掉就是写多少打多少'});
 for(let b=0;b<5;b++){
- (LIAN.f||[]).forEach((a,i)=>D(`lf.${i}.${b}`,a,b,'多系折扣',`排${'两三四五'[i]}系`,ori('ring'),'同时排几系法术，法术伤害暗地里乘这么多',{bt:b}));D(`ke2.${b}`,LIAN.ke2,b,'多系折扣','两系又相克',ori('ring'),'只排两系、又正好相克时乘这么多',{bt:b});
+ (LIAN.f||[]).forEach((a,i)=>D(`lf.${i}.${b}`,a,b,'多系折扣',`排${'两三四五'[i]}系`,ori('ring'),'同时排几系法术，法术伤害暗地里乘这么多',{bt:b}));D(`ke2.${b}`,LIAN.ke2,b,'多系折扣','两系相克',ori('ring'),'只排两系、又正好相克时乘这么多',{bt:b});
  (LIAN.w||[]).forEach((a,i)=>D(`lw.${i}.${b}`,a,b,'多门系数',`排${'两三四'[i]}门`,ori('poz'),'同时排几门武技，武技伤害暗地里乘这么多',{bt:b}));
  if(ex(()=>RMKE))LFA.forEach(p=>D(`ke.${p}.${b}`,RMKE[p],b,'兼修 · 法术那边',p,pathIc(p),`法术武技都排时，按${p}法占的时间，全部伤害乘这么多`,{bt:b}));
  if(ex(()=>RMKD))['拳','掌','腿','剑'].forEach(p=>D(`kd.${p}.${b}`,RMKD[p],b,'兼修 · 武技那边',p,pathIc(p),`法术武技都排时，按${p}占的时间，全部伤害乘这么多`,{bt:b}));
