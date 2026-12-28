@@ -16,7 +16,9 @@ const labBs0=(k,bt,wp)=>{const [f,w]=labRoots(k);return f.length&&!w.length?BASI
 /* 这个人用得了哪几种（先摆好人再叫）：灵根根骨、兵器对得上，本境的等级够领悟 */const LBSQ={pojunj:25,b_yujian:30,hanshan:20,lingdan:15},labBsL=()=>BASIC.filter(b=>bsOk(b)&&(LBSQ[b.adv||b.id]||0)<=LVCAP[S.bt]).map(b=>b.id);
 /* 「兵器 招*占几位 … bs:战法」拆开 */const labKit=s=>{const [wp,...l]=s.split(' '),b=l.find(i=>i.startsWith('bs:'));return {wp,o:l.filter(i=>i!==b).join(' '),...(b?{bs:b.slice(3)}:{})}};
 /* 主线快照的那个人；招式还不许进化到那一式的，换成进化前的，占的位子并到一起 */
-const labMain=(bt,k)=>{const z=LABK.main[bt+'|'+k];if(!z)return null;const M=new Map(),lays={};labParse(z.o).forEach(([i,n])=>{const j=labDown(i,bt);M.set(j,(M.get(j)||0)+n);lays[j]=Math.max(lays[j]||0,z.lays[i])});return {...z,o:[...M].map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),lays}};
+/* 新规矩开着时，另备一套同一个人照新规矩重排的（新方案的 kits.main），两套取快的；线上一侧只用原来那套 */
+const labMain=(bt,k)=>{const z=LABK.main[bt+'|'+k];if(!z)return [];const re=LABV.own&&LABPLAN&&((LABPLAN.kits||{}).main||{})[bt+'|'+k]||[];
+ return [z,...re.map(s=>({...z,...labKit(s)}))].map(y=>{const M=new Map(),lays={};labParse(y.o).forEach(([i,n])=>{const j=labDown(i,bt);M.set(j,(M.get(j)||0)+n);lays[j]=Math.max(lays[j]||0,z.lays[i]||0)});return {...y,o:[...M].map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),lays}}).filter((y,i,A)=>A.findIndex(x=>x.o===y.o&&x.bs===y.bs)===i)};
 /* 这一格有哪几套排法可试。lay：9 是练满，0 是照主线快照（只有那一套，多系多门没有）；kit 装备档 */
 /* 不许用的招（页面上点灭的）：带着它的排法一律不试 */const labBan=(o,ban)=>(ban||[]).some(i=>labParse(o).some(x=>x[0]===i));
 /* 这一行能用哪个大招（这一组数里有、又凑得出两种以上才备） */const labDzQ=(k,bt)=>(/^fa\d/.test(k)?['wx']:/^wu\d/.test(k)?['ww']:k==='du'?['wx','ww']:[]).filter(q=>LABV.dz[q][bt]>0);
@@ -27,7 +29,7 @@ function labCarry(x,q,bt,k,kit,lay){const id='dz_'+q,l=labParse(x.o),str=l=>l.ma
 /* 大招只占一位。旧排法里写它多占的，多出来的位子轮流让给别的打伤害的招 */
 const labOne1=x=>{const l=labParse(x.o),j=l.findIndex(y=>SPLM[y[0]]&&SPLM[y[0]].dz&&y[1]>1);if(j<0)return [x];const more=l[j][1]-1;return l.map((y,i)=>i).filter(i=>i!==j&&!SPLM[l[i][0]].aux&&!SPLM[l[i][0]].dz).flatMap(i=>labOne1({...x,o:l.map(([id,n],z)=>{const m=z===j?1:z===i?n+more:n;return id+(m>1?'*'+m:'')}).join(' ')}))};
 /* 备好的排法：这一组数里没有大招就把它拿掉；有就把带的、不带的都备上 */
-function labCands(bt,k,kit,lay,m,ex,ban){if(!lay){const z=labMain(bt,k);return z&&!labBan(z.o,ban)?[z]:[]}
+function labCands(bt,k,kit,lay,m,ex,ban){if(!lay)return labMain(bt,k).filter(z=>!labBan(z.o,ban));
  const Q=labDzQ(k,bt),out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)};
  labCands0(bt,k,kit,lay,m,(ex||[]).map(s=>s.split(' ').filter(i=>!/^dz_/.test(i)||Q.some(q=>i.startsWith('dz_'+q))).join(' ')),ban).flatMap(labOne1).forEach(x=>{put(x);if(/5|4/.test(k))Q.forEach(q=>labCarry(x,q,bt,k,kit,lay).forEach(put))});/* 用的是哪种战法写明，页面好显示 */return out.map(x=>({...x,bs:x.bs||(x.P||{}).bs||labBs0(k,bt,x.wp)}))}
 function labCands0(bt,k,kit,lay,m,ex,ban){if(ban&&ban.length)return labCands0(bt,k,kit,lay,m,ex,null).filter(x=>!labBan(x.o,ban));const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=labKit;
