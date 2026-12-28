@@ -1,7 +1,7 @@
 /* 新方案：一组改过的数，页面顶上「线上 / 新方案」一键切换。没有就写 null。
    {n:'名字', d:'日期', hxg:10,hx:[替身首领五个境界各加厚几倍，打三十来秒], hxg:毕业的人打时加厚几倍, kn:{数的 id:值}, kits:{boss:{'4|火':['火 招*占位 …']},farm:{},low:{},grad:{}}}
    id 见 /mnt/project-files/lab/旋钮清单.json；kits 是在新数下重搜出来的排法，写法同 kits.js，和原有的合在一起挑最快的 */
-var LABPLAN={n:"新方案第四版",d:"2026-12-28",hxg:10,hx:[1.5, 2.57, 1.5, 2.02, 1.5],
+var LABPLAN={n:"新方案第四版",w:"验收量出来，第四版标的时候摆的人偏弱：只练自己那一门，别的低 20 级。现在改成四门修行都练满再量，所以有几格对不上目标。第五版在重标，出来就换上",d:"2026-12-28",hxg:10,hx:[1.5, 2.57, 1.5, 2.02, 1.5],
 kn:{
 "own":1,"tj":1,"ax":1,"jf":0,"fw":0,"weak":0,"l9.o":1,"lay":0.05,"l9.金":1,"l9.水":1,"l9.木":1,"l9.火":1,"l9.土":1,"l9.拳":1,"l9.掌":1,"l9.腿":1,"l9.剑":1,"mv.zhenshan.hp":0,"mv.fuhuo.fu":0,"di.0":0.3439,"evo.0":1,"hy.0":2,
 "tfh.0":0,"ke2.0":1,"bsf.0":1,"ke.金.0":1,"ke.水.0":1,"ke.木.0":1,"ke.火.0":1,"ke.土.0":1,"kd.拳.0":1,"kd.掌.0":1,"kd.腿.0":1,"kd.剑.0":1,"duf.0.0":1,"lf.0.0":1,"lw.0.0":1,"lw.1.0":1,"lw.2.0":1,"mv.huoqiu.dmg.0":63.37,
@@ -15,7 +15,7 @@ kn:{
 "mv.xuehedj.zy":38.2,"bs.pugong.mul.0":0.72,"bs.jifeng.mul.0":0.48,"bs.pojunj.mul.0":1.08,"bs.cangfeng.mul.0":0.9,"bs.b_yujian.mul.0":0.6,"bs.hanshan.mul.0":0.6,"bs.lingdan.mul.0":0.66,"bs.huodan.mul.0":0.75,
 "bs.bingzhen.mul.0":0.69,"bs.b_leiji.mul.0":0.9,"bs.qingmu.mul.0":0.72,"bs.yanqiang.mul.0":0.96,"bs.guiyuan.mul.0":0.72,"bs.liuguang.mul.0":0.39,"bs.zhanyue.mul.0":1.2,"bs.guizang.mul.0":0.9,"bs.fenguang.mul.0":0.6,
 "bs.bengyue.mul.0":0.66,"bs.lingbaozhu.mul.0":0.78,"bs.yanbao.mul.0":0.84,"bs.hanpozhen.mul.0":0.6,"bs.jiuxiao.mul.0":0.96,"bs.wanmuci.mul.0":0.78,"bs.shanyue.mul.0":1.08,"wk.comboP.0":0.8636,"bz.0":160,
-"wk.poisK.0":1.082,"wk.dushi.0":0.101,"wk.burnK.0":0.2545,"wk.det.0":0.1018,"wk.tuRf.0":0.9694,"wk.zhen.0":0.03547,"wk.beng.0":1.774,"wk.pojia.0":0.04992,"tk.0":426.5,"wk.jyzK.0":0.2108,"di.1":2.43,"evo.1":2,"hy.1":2,
+"wk.poisK.0":0.3721,"wk.dushi.0":0.101,"wk.burnK.0":0.2545,"wk.det.0":0.1018,"wk.tuRf.0":0.9694,"wk.zhen.0":0.03547,"wk.beng.0":1.774,"wk.pojia.0":0.04992,"tk.0":426.5,"wk.jyzK.0":0.2108,"di.1":2.43,"evo.1":2,"hy.1":2,
 "tfh.1":0,"ke2.1":1,"bsf.1":1,"ke.金.1":1,"ke.水.1":1,"ke.木.1":1,"ke.火.1":1,"ke.土.1":1,"kd.拳.1":1,"kd.掌.1":1,"kd.腿.1":1,"kd.剑.1":1,"duf.0.1":1,"lf.0.1":1,"lf.1.1":1,"lf.2.1":1,"lw.0.1":1,"duw.1.1":1,"lw.1.1":1,"duw.2.1":1,
 "lw.2.1":1,"mv.huoqiu.dmg.1":58.27,"mv.huoqiu.cost.1":167,"mv.lieyan.dmg.1":75.75,"mv.lieyan.cost.1":218,"mv.fentianhuo.dmg.1":120.1,"mv.fentianhuo.cost.1":330,"mv.bingzhui.dmg.1":64.42,"mv.bingzhui.cost.1":167,
 "mv.hanbing.dmg.1":83.74,"mv.hanbing.cost.1":218,"mv.bingpo.dmg.1":132.8,"mv.bingpo.cost.1":330,"mv.tengfu.dmg.1":46.73,"mv.tengfu.cost.1":195,"mv.chanling.dmg.1":60.75,"mv.chanling.cost.1":254,"mv.wanmu.dmg.1":94.18,
@@ -27,7 +27,7 @@ kn:{
 "mv.fuhuo.cost.1":254,"mv.zhenshan.dmg.1":113.6,"bs.pugong.mul.1":0.72,"bs.jifeng.mul.1":0.48,"bs.pojunj.mul.1":1.08,"bs.cangfeng.mul.1":0.9,"bs.b_yujian.mul.1":0.6,"bs.hanshan.mul.1":0.6,"bs.lingdan.mul.1":0.66,
 "bs.huodan.mul.1":0.75,"bs.bingzhen.mul.1":0.69,"bs.b_leiji.mul.1":0.9,"bs.qingmu.mul.1":0.72,"bs.yanqiang.mul.1":0.96,"bs.guiyuan.mul.1":0.72,"bs.liuguang.mul.1":0.39,"bs.zhanyue.mul.1":1.2,"bs.guizang.mul.1":0.9,
 "bs.fenguang.mul.1":0.6,"bs.bengyue.mul.1":0.66,"bs.lingbaozhu.mul.1":0.78,"bs.yanbao.mul.1":0.84,"bs.hanpozhen.mul.1":0.6,"bs.jiuxiao.mul.1":0.96,"bs.wanmuci.mul.1":0.78,"bs.shanyue.mul.1":1.08,"wk.comboP.1":0.4931,
-"bz.1":185.7,"wk.poisK.1":0.413,"wk.dushi.1":0.03855,"wk.burnK.1":0.2712,"wk.det.1":0.1085,"wk.tuRf.1":0.7624,"wk.zhen.1":0.0335,"wk.beng.1":1.675,"wk.pojia.1":0.0515,"tk.1":560.6,"wk.jyzK.1":0.371,"di.2":5.374,"hy.2":2,
+"bz.1":185.7,"wk.poisK.1":1.0036,"wk.dushi.1":0.03855,"wk.burnK.1":0.2712,"wk.det.1":0.1085,"wk.tuRf.1":0.7624,"wk.zhen.1":0.0335,"wk.beng.1":1.675,"wk.pojia.1":0.0515,"tk.1":560.6,"wk.jyzK.1":0.371,"di.2":5.374,"hy.2":2,
 "tfh.2":0,"ke2.2":1,"bsf.2":1,"ke.金.2":1,"ke.水.2":1,"ke.木.2":1,"ke.火.2":1,"ke.土.2":1,"kd.拳.2":1,"kd.掌.2":1,"kd.腿.2":1,"kd.剑.2":1,"duf.0.2":1,"lf.0.2":1,"duf.1.2":1,"lf.1.2":1,"duf.2.2":1,"lf.2.2":1,"duf.3.2":1,"lf.3.2":1,
 "duw.0.2":1,"lw.0.2":1,"duw.1.2":1,"lw.1.2":1,"duw.2.2":1,"lw.2.2":1,"mv.huoqiu.dmg.2":53.47,"mv.huoqiu.cost.2":253,"mv.lieyan.dmg.2":69.51,"mv.lieyan.cost.2":328,"mv.fentianhuo.dmg.2":110.2,"mv.fentianhuo.cost.2":498,
 "mv.bingzhui.dmg.2":58.01,"mv.bingzhui.cost.2":253,"mv.hanbing.dmg.2":75.42,"mv.hanbing.cost.2":328,"mv.bingpo.dmg.2":119.6,"mv.bingpo.cost.2":498,"mv.tengfu.dmg.2":44.98,"mv.tengfu.cost.2":295,"mv.chanling.dmg.2":58.47,
@@ -41,7 +41,7 @@ kn:{
 "mv.yuling.cost.2":628,"bs.pugong.mul.2":0.72,"bs.jifeng.mul.2":0.48,"bs.pojunj.mul.2":1.08,"bs.cangfeng.mul.2":0.9,"bs.b_yujian.mul.2":0.6,"bs.hanshan.mul.2":0.6,"bs.lingdan.mul.2":0.66,"bs.huodan.mul.2":0.75,
 "bs.bingzhen.mul.2":0.69,"bs.b_leiji.mul.2":0.9,"bs.qingmu.mul.2":0.72,"bs.yanqiang.mul.2":0.96,"bs.guiyuan.mul.2":0.72,"bs.liuguang.mul.2":0.39,"bs.zhanyue.mul.2":1.2,"bs.guizang.mul.2":0.9,"bs.fenguang.mul.2":0.6,
 "bs.bengyue.mul.2":0.66,"bs.lingbaozhu.mul.2":0.78,"bs.yanbao.mul.2":0.84,"bs.hanpozhen.mul.2":0.6,"bs.jiuxiao.mul.2":0.96,"bs.wanmuci.mul.2":0.78,"bs.shanyue.mul.2":1.08,"wk.comboP.2":0.4725,"bz.2":269.2,
-"wk.poisK.2":0.2812,"wk.dushi.2":0.02624,"wk.burnK.2":0.3437,"wk.det.2":0.1375,"wk.tuRf.2":0.7461,"wk.zhen.2":0.0315,"wk.beng.2":1.575,"wk.pojia.2":0.04927,"tk.2":566.5,"wk.jyzK.2":0.4708,"dz.ww.2":59.63,
+"wk.poisK.2":1.5112,"wk.dushi.2":0.02624,"wk.burnK.2":0.3437,"wk.det.2":0.1375,"wk.tuRf.2":0.7461,"wk.zhen.2":0.0315,"wk.beng.2":1.575,"wk.pojia.2":0.04927,"tk.2":566.5,"wk.jyzK.2":0.4708,"dz.ww.2":59.63,
 "dz.wx.cost.2":712,"di.3":12.39,"hy.3":2,"tfh.3":0,"ke2.3":1,"bsf.3":1,"ke.金.3":1,"ke.水.3":1,"ke.木.3":1,"ke.火.3":1,"ke.土.3":1,"kd.拳.3":1,"kd.掌.3":1,"kd.腿.3":1,"duf.0.3":1,"lf.0.3":1,"duf.1.3":1,"lf.1.3":1,"duf.2.3":1,
 "lf.2.3":1,"duf.3.3":1,"lf.3.3":1,"duw.0.3":1,"lw.0.3":1,"duw.1.3":1,"lw.1.3":1,"duw.2.3":1,"lw.2.3":1,"mv.huoqiu.dmg.3":39.95,"mv.huoqiu.cost.3":448,"mv.lieyan.dmg.3":51.94,"mv.lieyan.cost.3":583,
 "mv.fentianhuo.dmg.3":82.36,"mv.fentianhuo.cost.3":884,"mv.bingzhui.dmg.3":52.52,"mv.bingzhui.cost.3":448,"mv.hanbing.dmg.3":68.28,"mv.hanbing.cost.3":583,"mv.bingpo.dmg.3":108.3,"mv.bingpo.cost.3":884,
@@ -56,7 +56,7 @@ kn:{
 "mv.yuling.dmg.3":147.2,"mv.yuling.cost.3":1423,"mv.fuhai.dmg.3":167.8,"mv.fuhai.cost.3":1423,"mv.wanjian.dmg.3":135,"bs.pugong.mul.3":0.72,"bs.jifeng.mul.3":0.48,"bs.pojunj.mul.3":1.08,"bs.cangfeng.mul.3":0.9,
 "bs.b_yujian.mul.3":0.6,"bs.hanshan.mul.3":0.6,"bs.lingdan.mul.3":0.66,"bs.huodan.mul.3":0.75,"bs.bingzhen.mul.3":0.69,"bs.b_leiji.mul.3":0.9,"bs.qingmu.mul.3":0.72,"bs.yanqiang.mul.3":0.96,"bs.guiyuan.mul.3":0.72,
 "bs.liuguang.mul.3":0.39,"bs.zhanyue.mul.3":1.2,"bs.guizang.mul.3":0.9,"bs.fenguang.mul.3":0.6,"bs.bengyue.mul.3":0.66,"bs.lingbaozhu.mul.3":0.78,"bs.yanbao.mul.3":0.84,"bs.hanpozhen.mul.3":0.6,"bs.jiuxiao.mul.3":0.96,
-"bs.wanmuci.mul.3":0.78,"bs.shanyue.mul.3":1.08,"wk.comboP.3":0.4622,"bz.3":291.2,"wk.poisK.3":0.143,"wk.dushi.3":0.01334,"wk.burnK.3":0.4326,"wk.det.3":0.173,"wk.tuRf.3":0.7588,"wk.zhen.3":0.03067,"wk.beng.3":1.533,
+"bs.wanmuci.mul.3":0.78,"bs.shanyue.mul.3":1.08,"wk.comboP.3":0.4622,"bz.3":291.2,"wk.poisK.3":1.7718,"wk.dushi.3":0.01334,"wk.burnK.3":0.4326,"wk.det.3":0.173,"wk.tuRf.3":0.7588,"wk.zhen.3":0.03067,"wk.beng.3":1.533,
 "wk.pojia.3":0.04975,"tk.3":475.6,"wk.jyzK.3":0.5856,"dz.wx.3":26.74,"dz.ww.3":116.9,"dz.wx.cost.3":1263,"di.4":18.67,"hy.4":2,"tfh.4":0,"ke2.4":1,"ke.金.4":1,"ke.水.4":1,"ke.木.4":1,"ke.火.4":1,"ke.土.4":1,"kd.拳.4":1,
 "kd.掌.4":1,"kd.腿.4":1,"kd.剑.4":1,"duf.0.4":1,"lf.0.4":1,"duf.1.4":1,"duf.2.4":1,"duf.3.4":1,"lf.3.4":1,"duw.0.4":1,"lw.0.4":1,"duw.1.4":1,"lw.1.4":1,"duw.2.4":1,"lw.2.4":1,"mv.huoqiu.dmg.4":51.04,"mv.huoqiu.cost.4":898,
 "mv.lieyan.dmg.4":66.35,"mv.lieyan.cost.4":1167,"mv.fentianhuo.dmg.4":105.2,"mv.fentianhuo.cost.4":1770,"mv.bingzhui.dmg.4":56.76,"mv.bingzhui.cost.4":898,"mv.hanbing.dmg.4":73.79,"mv.hanbing.cost.4":1167,
@@ -72,7 +72,7 @@ kn:{
 "mv.xuehedj.dmg.4":233.8,"bs.pugong.mul.4":0.72,"bs.jifeng.mul.4":0.48,"bs.pojunj.mul.4":1.08,"bs.cangfeng.mul.4":0.9,"bs.b_yujian.mul.4":0.6,"bs.hanshan.mul.4":0.6,"bs.lingdan.mul.4":0.66,"bs.huodan.mul.4":0.75,
 "bs.bingzhen.mul.4":0.69,"bs.b_leiji.mul.4":0.9,"bs.qingmu.mul.4":0.72,"bs.yanqiang.mul.4":0.96,"bs.guiyuan.mul.4":0.72,"bs.liuguang.mul.4":0.39,"bs.zhanyue.mul.4":1.2,"bs.guizang.mul.4":0.9,"bs.fenguang.mul.4":0.6,
 "bs.bengyue.mul.4":0.66,"bs.lingbaozhu.mul.4":0.78,"bs.yanbao.mul.4":0.84,"bs.hanpozhen.mul.4":0.6,"bs.jiuxiao.mul.4":0.96,"bs.wanmuci.mul.4":0.78,"bs.shanyue.mul.4":1.08,"wk.comboP.4":0.4659,"bz.4":318.3,
-"wk.poisK.4":0.1083,"wk.dushi.4":0.01011,"wk.burnK.4":0.4356,"wk.det.4":0.1742,"wk.tuRf.4":0.3947,"wk.zhen.4":0.03242,"wk.beng.4":1.621,"wk.pojia.4":0.04979,"tk.4":344.4,"wk.jyzK.4":0.5847,"dz.wx.4":35.02,"dz.ww.4":123.1,
+"wk.poisK.4":2.022,"wk.dushi.4":0.01011,"wk.burnK.4":0.4356,"wk.det.4":0.1742,"wk.tuRf.4":0.3947,"wk.zhen.4":0.03242,"wk.beng.4":1.621,"wk.pojia.4":0.04979,"tk.4":344.4,"wk.jyzK.4":0.5847,"dz.wx.4":35.02,"dz.ww.4":123.1,
 "dz.wx.cost.4":1931,"zj.all":1,"zj.f":0.2,"zj.w":0.3,"ring":0.2,"poz":0.3,"dz.wx.cd":1,"dz.ww.cd":1,"zj.f2":0.5,"zj.w2":0.5,"kw9":1,"dz.ww.zy":30,"gujia":3},
 kits:{boss:{
 "0|金":["金 gengjin*3"],

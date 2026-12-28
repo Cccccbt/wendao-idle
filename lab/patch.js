@@ -12,7 +12,7 @@ const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根�
  ['不分路的招九层',[/\(L9B\[(sp\.el|menOf\(sp\))\]\|\|0\)/g,'(L9B[$1]??LABV.l9o)'],['?L9:1.3:1','?L9:1.3*(1+LABV.l9o):1']],
  ['本境界的底',['const rmP=','let rmP=']],['武技加成',['const wuP=','let wuP=']],['持续伤害的底',['const meleeMax=','let meleeMax=']],
  ['武技只算写的威力',['(spBase(sp)+(sp.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!sp.wq&&!armed()?1.25:1)','(spBase(sp)+(LABV.own?0:sp.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!LABV.own&&!sp.wq&&!armed()?1.25:1)']],
- ['武技附带气血',["if(wu&&L('ti')>=40)","if(!LABV.own&&wu&&L('ti')>=40)"]],['剑意斩的兵器攻击',['(180+wAtk()*3)',"(LABV.own?180*labL9(labLv('剑',true),'剑'):180+wAtk()*3)"]],
+ ['毒只算一遍底',["wk('poisK')*rmP(true,'木')","wk('poisK')*(LABV.own?1:rmP(true,'木'))"]],['武技附带气血',["if(wu&&L('ti')>=40)","if(!LABV.own&&wu&&L('ti')>=40)"]],['剑意斩的兵器攻击',['(180+wAtk()*3)',"(LABV.own?180*labL9(labLv('剑',true),'剑'):180+wAtk()*3)"]],
  ['每招几点剑意',["(C.jy||0)+5*(1+mkv('剑','rate'));jyCheck()}{","(C.jy||0)+(LABV.jy[sid]??5)*(1+mkv('剑','rate'));jyCheck()}{"]],
  ['每招的连击几率',['const kw={...(sp.kw||{})};if(ln','const kw={...(sp.kw||{})};if(LABV.lc[sid])kw.combo=(kw.combo||0)+LABV.lc[sid];if(ln']],
  ['九层才给的那两样',['if(!wu&&(lv>=9||faIdx()>=5))for(const x in ELKW[sp.el])kw[x]=(kw[x]||0)+ELKW[sp.el][x];','if(!wu)for(const x in ELKW[sp.el]){const g=labK9f(lv,x);if(g)kw[x]=(kw[x]||0)+ELKW[sp.el][x]*g}']],['九层才给的暴击',['if(wu&&lv>=9)kw.crit=(kw.crit||0)+.1;','if(wu&&labK9(lv))kw.crit=(kw.crit||0)+.1*labK9(lv);']],
