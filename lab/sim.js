@@ -14,17 +14,21 @@ const labDep=id=>{let d=0,p;while(p=SPL.find(y=>y.evo===id)){d++;id=p.id}return 
 const labDown=(id,bt,lay=0)=>{const mx=labEvo(bt,lay);while(labDep(id)>mx)id=SPL.find(y=>y.evo===id).id;return id};
 /* 这一格有哪几套排法可试。lay 层数，kit 装备档 */
 /* 不许用的招（页面上点灭的）：带着它的排法一律不试 */const labBan=(o,ban)=>(ban||[]).some(i=>labParse(o).some(x=>x[0]===i));
-function labCands(bt,k,kit,lay,m,ex,ban){if(ban&&ban.length)return labCands(bt,k,kit,lay,m,ex,null).filter(x=>!labBan(x.o,ban));const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=s=>{const [wp,...o]=s.split(' ');return {wp,o:o.join(' ')}};
+/* 这一行能用哪个大招（这一组数里有、又凑得出两种以上才备） */const labDzQ=(k,bt)=>(/^fa\d/.test(k)?['wx']:/^wu\d/.test(k)?['ww']:k==='du'?['wx','ww']:[]).filter(q=>LABV.dz[q][bt]>0);
+/* 给一套排法带上大招：招位有空就放在最后，没空就让出一格——多占的招少占一位，或拿掉一招（那一系、那一门还得剩着别的招）。一套变成好几套，打了再比 */
+function labCarry(x,q,bt,k,kit,lay){const id='dz_'+q,l=labParse(x.o),str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),path=i=>{const y=SPLM[i];return y.aux||y.dz?'':y.k==='wu'?y.men:y.el},fits=l=>{labSet({bt,k,kit,lay,...x,o:str([...l,[id,1]])});return ordPlan().every((y,j)=>y.on&&(y.n||1)>=(l[j]||[0,1])[1])};
+ if(l.some(y=>y[0]===id))return [];if(fits(l))return [{...x,o:str([...l,[id,1]])}];const out=[],cut=l=>l.flatMap(([i,n],j)=>n>1?[l.map((y,z)=>z===j?[i,n-1]:y)]:l.some((y,z)=>z!==j&&path(y[0])===path(i))||!path(i)?[l.filter((_,z)=>z!==j)]:[]);
+ let L=cut(l);for(let d=0;d<2&&!out.length;d++){L.forEach(y=>{if(out.length<4&&fits(y))out.push({...x,o:str([...y,[id,1]])})});if(!out.length)L=L.flatMap(cut).slice(0,12)}return out}
+/* 备好的排法：这一组数里没有大招就把它拿掉；有就把带的、不带的都备上 */
+function labCands(bt,k,kit,lay,m,ex,ban){const Q=labDzQ(k,bt),out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)};
+ labCands0(bt,k,kit,lay,m,(ex||[]).map(s=>s.split(' ').filter(i=>!/^dz_/.test(i)||Q.some(q=>i.startsWith('dz_'+q))).join(' ')),ban).forEach(x=>{put(x);if(/5|4/.test(k))Q.forEach(q=>labCarry(x,q,bt,k,kit,lay).forEach(put))});return out}
+function labCands0(bt,k,kit,lay,m,ex,ban){if(ban&&ban.length)return labCands0(bt,k,kit,lay,m,ex,null).filter(x=>!labBan(x.o,ban));const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=s=>{const [wp,...o]=s.split(' ');return {wp,o:o.join(' ')}};
  /* ex：页面上现搜出来的排法，排在最前面 */
  const g0=(LABK.grad[key]||[])[0];(ex||[]).forEach(s=>put(kit==='grad'?{...P(s),P:g0}:P(s)));if(kit==='grad'){(LABK.grad[key]||[]).forEach(p=>put({wp:LF.includes(k)||LW.includes(k)?k:(P((LABK.boss[key]||['土'])[0]).wp),o:p.o,P:p}));(LABK.boss[key]||[]).slice(0,2).forEach(s=>{const g=LABK.grad[key];if(g&&g[0])put({...P(s),P:g[0]})});return out}
  if(lay<9&&bt<3||lay<7)(LABK.low[key]||[]).forEach(s=>put(P(s)));
  const L=m==='boss'?LABK.boss[key]:[...(LABK.farm[key]||[]),...(LABK.boss[key]||[]).slice(0,2)];
  (L||[]).forEach(s=>{const x=P(s);x.o=labParse(x.o).map(([i,n])=>labDown(i,bt,lay)+(n>1?'*'+n:'')).join(' ');put(x)});
  return out.slice(0,9+(ex||[]).length)}
-/* 五系的排法为什么放不出大招：顺着出手顺序转圈，看相生最多连着接几环、断在哪。接得满五环就返回空 */
-function labWhy(k){if(k!=='fa5')return '';const F=[];ordOn().forEach(e=>{const x=SPLM[e.id];if(e.k==='fa'&&FA5.includes(x.el)&&!(x.aux&&(LABV.ax||typeof lianSp!=='undefined'))&&F[F.length-1]!==x.el)F.push(x.el)});if(F.length>1&&F[0]===F[F.length-1])F.pop();
- const no=FA5.filter(e=>!F.includes(e)),n=F.length;if(no.length)return `少了${no.join('、')}系的伤害法术（辅助不算一环）`;let r=0,mx=0,at=0;for(let i=0;i<n*3;i++){if(SHENG[F[i%n]]===F[(i+1)%n]){r++;if(r>mx){mx=r;at=(i+1)%n}}else r=0}
- return mx>=5?'':`相生要连着接满 5 环，这套最多接到第 ${mx} 环：${F[at]}后面出了${F[(at+1)%n]}，要出${SHENG[F[at]]}才接得上`}
 let LSP={s:{},b:{},e:{}},LS0=null,LC0=null,LT0=0;
 /* 摆人。c：{bt 境界, k 哪一路, kit 装备档 std|bare|full|ming|grad（std 是量基准的人：普通装，不带专属妖宝）, lay 层数, wp 兵器, o 排法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
 function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),has=n=>c.st==null||c.st>=n,G=kit==='grad',gr=G&&has(1),full=!['std','bare'].includes(kit)&&has(1),g3=G&&has(3);
@@ -38,7 +42,7 @@ function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt
   if(has(4)){S.root=[...ELS];S.gu=[...MENS];const m=Math.min(3,bt);ELS.forEach(e=>S.rootP[e]=m);MENS.forEach(e=>S.guP[e]=m);if(bt>=2){ELS.forEach(e=>g.ry[e]=1);MENS.forEach(e=>g.gy[e]=1)}if(bt>=4){S.hd=1;g.dt=1}}
   if(has(6)){S.gf=GF.filter(x=>!x.gone&&!x.demon&&rGf(x)<=bt).map(x=>x.id);S.gf.forEach(i=>S.gfm[i]=LAYERXP[9])}}
  const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all?SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&rSpl(x.id)<=bt&&labDep(x.id)<=labEvo(bt,lay)&&(x.k==='wu'?(G?LW:w).includes(x.men):(G?LF:f).includes(x.el))).map(x=>x.id):[];
- S.spl=[...new Set([...ids,...mine])];/* 九层的招早就进化过了，进阶后的也算学会，不然一出手就当场换成零层的新招 */
+ S.spl=[...new Set([...ids,...mine,...(c.all?labDzQ(k,bt).map(q=>'dz_'+q):[])])];/* 九层的招早就进化过了，进阶后的也算学会，不然一出手就当场换成零层的新招 */
  if(lay>=9)for(let i=0;i<S.spl.length;i++){const e=(SPLM[S.spl[i]]||{}).evo;if(e&&!S.spl.includes(e))S.spl.push(e)}
  S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[lay]);S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[lay]);
  S.bs=P.bs||(f.length&&!w.length?BASIC.find(x=>x.el===f[0]).id:wp==='剑'?(bt?'pojunj':'jifeng'):f.length?'pugong':bt?'hanshan':'pugong');S.bs2='pugong';S.spells=ids;S.spn=l.map(x=>x[1]);
@@ -58,19 +62,19 @@ function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt
    从备好的几套和随手排的几十套起步，好的留下，换一招、换个先后、多占少占一位，再打，时间到了把最好的几套多打几场。
    几个后台线程各用一个种子同时搜，页面把结果合起来。c：{bt,k,kit,lay,m,X,seed,ms} */
 function labPool(c){const [f,w]=labRoots(c.k),dp=labEvo(c.bt,c.lay),up=x=>rSpl(x.id)<=c.bt&&labDep(x.id)<=dp&&!(c.ban||[]).includes(x.id);
- return SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&(x.aux||x.dmg>0)&&(x.k==='wu'?w.includes(x.men):f.includes(x.el))&&up(x)&&!(x.evo&&SPLM[x.evo]&&up(SPLM[x.evo]))).map(x=>({id:x.id,p:x.k==='wu'?x.men:x.el,wu:x.k==='wu',aux:!!x.aux}))}
+ return SPL.filter(x=>!x.gone&&!x.dz&&!x.dodge&&!x.demon&&!x.tong&&(x.aux||x.dmg>0)&&(x.k==='wu'?w.includes(x.men):f.includes(x.el))&&up(x)&&!(x.evo&&SPLM[x.evo]&&up(SPLM[x.evo]))).map(x=>({id:x.id,p:x.k==='wu'?x.men:x.el,wu:x.k==='wu',aux:!!x.aux})).concat(labDzQ(c.k,c.bt).map(q=>({id:'dz_'+q,p:'',wu:q==='ww',aux:false,dz:1})).filter(x=>!(c.ban||[]).includes(x.id)))}
 function labSearch(c){const {bt,k,kit,lay,m,X}=c,P=labPool(c),PM=Object.fromEntries(P.map(x=>[x.id,x])),S1=labCands(bt,k,kit,lay,m),S0=S1.filter(x=>!labBan(x.o,c.ban)),base=kit==='grad'?(S1[0]||{}).P:null;let a=c.seed*7919+13|0;
- const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=n=>Math.floor(rnd()*n),pick=l=>l[ri(l.length)],multi=/^(fa|wu)(\d)$/.exec(k),wps=multi?multi[1]==='fa'?['土']:LW:k==='du'?[...LW,...LF]:[k],hit=P.filter(x=>!x.aux);if(!hit.length)return [];
+ const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=n=>Math.floor(rnd()*n),pick=l=>l[ri(l.length)],multi=/^(fa|wu)(\d)$/.exec(k),wps=multi?multi[1]==='fa'?['土']:LW:k==='du'?[...LW,...LF]:[k],hit=P.filter(x=>!x.aux&&!x.dz);if(!hit.length)return [];
  /* 辅助法术算不算一系，看现在的规矩 */const axN=!LABV.ax&&typeof lianSp==='undefined';
- const okRow=l=>{const q=new Set(l.map(x=>PM[x[0]]).filter(x=>x&&(axN||!x.aux)).map(x=>x.p)),L=l.map(x=>PM[x[0]]);if(L.some(x=>!x)||!q.size)return false;return multi?q.size===+multi[2]&&L.some(x=>!x.aux):k==='du'?L.some(x=>x.wu&&!x.aux)&&L.some(x=>!x.wu&&!x.aux):true};
- const str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),seen=new Map(),put=(wp,l)=>{const o=str(l),key=wp+' '+o;if(l.length&&l.length<9&&okRow(l)&&!seen.has(key)){const x={wp,o,l,n:0,s:0,w:0,v:0};seen.set(key,x);return x}return null};
+ const okRow=l=>{const q=new Set(l.map(x=>PM[x[0]]).filter(x=>x&&!x.dz&&(axN||!x.aux)).map(x=>x.p)),L=l.map(x=>PM[x[0]]);if(L.some(x=>!x)||!q.size)return false;return multi?q.size===+multi[2]&&L.some(x=>!x.aux&&!x.dz):k==='du'?L.some(x=>x.wu&&!x.aux&&!x.dz)&&L.some(x=>!x.wu&&!x.aux&&!x.dz):true};
+ const str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),seen=new Map(),DZ=P.filter(x=>x.dz),put=(wp,l)=>{const o=str(l),key=wp+' '+o;if(l.length&&l.length<9&&okRow(l)&&!seen.has(key)){const x={wp,o,l,n:0,s:0,w:0,v:0};seen.set(key,x);return x}return null};
  const go=(x,n)=>{labSet({bt,k,kit,lay,wp:x.wp,o:x.o,P:base});const pl=ordPlan();if(pl.some(y=>!y.on)){x.v=1e9;return}/* 多占的位子放不下会被压掉，照真排上的写 */if(!x.n){x.o=str(x.l=pl.map(y=>[y.id,y.n||1]));const q=x.wp+' '+x.o;if(seen.has(q)&&seen.get(q)!==x){x.v=1e9;return}seen.set(q,x)}for(let i=0;i<n;i++){if(m==='farm'){const l=labFarm(700+x.n,20);x.s-=l.reduce((p,q)=>p+q,0)/l.length}else{const [w,t]=labBoss(61000+c.seed*97+x.n,X);x.w+=w;if(w)x.s+=t}x.n++}x.v=m==='farm'?x.s/x.n:x.w?x.s/x.w/Math.max(.2,x.w/x.n):1e6};
  const one=()=>{let l;if(multi){const E=multi[1]==='fa'?['木','火','土','金','水']:[...LW],n=+multi[2],st=ri(E.length),ps=rnd()<.7?Array.from({length:n},(_,i)=>E[(st+i)%E.length]):E.map(e=>[rnd(),e]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]);l=ps.map(p=>{const h=hit.filter(x=>x.p===p);return h.length?[pick(h).id,1+ri(2)]:null}).filter(Boolean)}
   else if(k==='du'){const F=hit.filter(x=>!x.wu),W=hit.filter(x=>x.wu);l=[[pick(F).id,1+ri(4)],[pick(W).id,1+ri(4)]];if(rnd()<.4)l.push([pick(hit).id,1+ri(2)])}else l=Array.from({length:1+ri(3)},()=>[pick(hit).id,1+ri(4)]);return l};
- const mut=l=>{l=l.map(x=>[...x]);for(let z=1+ri(2);z--;){const i=ri(l.length),q=rnd();if(q<.3){const same=P.filter(x=>x.p===PM[l[i][0]].p);l[i][0]=pick(rnd()<.6?same:P).id}else if(q<.5)l[i][1]=Math.max(1,l[i][1]+(rnd()<.5?1:-1));else if(q<.65&&l.length>1){const j=ri(l.length);[l[i],l[j]]=[l[j],l[i]]}else if(q<.8)l.splice(ri(l.length+1),0,[pick(P).id,1+ri(2)]);else if(q<.9&&l.length>1)l.splice(i,1);else if(l.length>1){const j=ri(l.length);l[i][1]++;if(l[j][1]>1)l[j][1]--;else if(i!==j)l.splice(j,1)}}return l};
+ const mut=l=>{l=l.map(x=>[...x]);if(DZ.length&&rnd()<.15){/* 大招：没带就插进去一个，带了就换个位置或拿掉 */const d=pick(DZ),i=l.findIndex(x=>x[0]===d.id);if(i>=0)l.splice(i,1);if(i<0||rnd()<.6)l.splice(ri(l.length+1),0,[d.id,1]);if(rnd()<.5||!l.length)return l}for(let z=1+ri(2);z--;){const i=ri(l.length),q=rnd();if(q<.3){const same=P.filter(x=>x.p===PM[l[i][0]].p);l[i][0]=pick(rnd()<.6?same:P).id}else if(q<.5)l[i][1]=Math.max(1,l[i][1]+(rnd()<.5?1:-1));else if(q<.65&&l.length>1){const j=ri(l.length);[l[i],l[j]]=[l[j],l[i]]}else if(q<.8)l.splice(ri(l.length+1),0,[pick(P).id,1+ri(2)]);else if(q<.9&&l.length>1)l.splice(i,1);else if(l.length>1){const j=ri(l.length);l[i][1]++;if(l[j][1]>1)l[j][1]--;else if(i!==j)l.splice(j,1)}}return l};
  const T0=performance.now(),left=()=>c.ms-(performance.now()-T0),n1=m==='farm'?1:3;let L=[];const add=x=>{if(!x)return;go(x,n1);if(x.v<1e6)L.push(x)};
  S0.forEach(q=>add(put(q.wp,labParse(q.o))));for(let i=0;i<40&&left()>c.ms*.7;i++)add(put(pick(wps),one()));
- while(left()>c.ms*.15){L.sort((x,y)=>x.v-y.v);L.length=Math.min(L.length,14);/* 前几名多打几场，免得留下的是运气好的 */L.slice(0,4).forEach(x=>{if(x.n<n1*4)go(x,n1)});L.sort((x,y)=>x.v-y.v);let g=0;for(let z=0;z<24&&left()>c.ms*.15;z++){const x=L.length&&rnd()<.93?L[Math.min(L.length-1,Math.floor(rnd()*rnd()*8))]:null,y=put(x&&rnd()<.85?x.wp:pick(wps),x?mut(x.l):one());if(y){g++;add(y)}}if(!g&&seen.size>4000)break}
+ while(left()>c.ms*.15){L.sort((x,y)=>x.v-y.v);L.length=Math.min(L.length,14);/* 前几名多打几场，免得留下的是运气好的 */L.slice(0,4).forEach(x=>{if(x.n<n1*4)go(x,n1)});L.sort((x,y)=>x.v-y.v);let g=0;for(let z=0;z<24&&left()>c.ms*.15;z++){const x=L.length&&rnd()<.93?L[Math.min(L.length-1,Math.floor(rnd()*rnd()*8))]:null,y=put(x&&rnd()<.85?x.wp:pick(wps),x?mut(x.l):[...one(),...(DZ.length&&rnd()<.6?[[pick(DZ).id,1]]:[])]);if(y){g++;add(y)}}if(!g&&seen.size>4000)break}
  L.sort((x,y)=>x.v-y.v);L=L.slice(0,5);while(L.length&&left()>0){L.forEach(x=>{if(left()>0)go(x,n1)});if(L[0].n>60)break}
  return L.sort((x,y)=>x.v-y.v).slice(0,3).map(x=>({o:x.wp+' '+x.o,v:x.v,n:x.n,tried:seen.size}))}
 /* 只在后台线程里用：关掉和战斗无关的副作用，记下起点 */
