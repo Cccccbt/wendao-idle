@@ -88,7 +88,7 @@ function chestChips(d){const l=[],seen=id=>(S.pity||{})[id]||0,c=(key,ic,txt,cls
  const pu=(key,id,p)=>{if(!has(id)&&rOk('i:'+id))c(key+':'+d.id,ci(id),`${pct(p)} · 保底 ${Math.max(1,pityN(p)-seen(id))}`,'y')};
  if(PUDG[d.id])pu('pudg','pu_taigu',PUDG[d.id]);
  if(ZCDG[d.id]&&!S.gear.some(x=>x.b===ZCDG[d.id]))pu('zcdg','pu_'+ZCDG[d.id],ZCP);
- const h=chestHalf();return l.length||h?`<div class="vchips">${h}${l.join('')}</div>`:''}
+ const h=chestHalf();return l.length||h?`<div class="vchips chst">${h}${l.join('')}</div>`:''}
 SV.relic=did=>{const id=DGRELIC[did];return tpH(ITEMS[id].n,'宝箱深处')+tpP(itemUse(id))+tpR('每趟',pct(RELIC.p))+tpP(`最多再 ${Math.max(1,RELIC.pity-((S.pity||{})[id]||0))} 趟必出`)};
 SV.cub=did=>{const d=DGS.find(x=>x.id===did),m=MONM[d.beast];return tpH(`${m.n}幼崽`,'宝箱后')+tpR('每趟',pct(CUBP))+tpP(`身上要有${ITEMS[tameNeed(m)].n}，灵兽栏还要有空位。`)};
 const svPu=(id,p,title)=>tpH(title||ITEMS[id].n,'宝箱里')+tpR('每趟',pct(p))+tpP(`最多再 ${Math.max(1,pityN(p)-((S.pity||{})[id]||0))} 趟必出`);
@@ -151,3 +151,69 @@ SV.gf=id=>tpH(`《${GFM[id].n}》涨满还要`,'')+tpP(`学会以后自己慢慢
 const dfrollLeft=()=>L('alch')>=15&&DFROLL.some(x=>!has(x)&&rOk('i:'+x)),dfPity=()=>Math.max(1,pityN(BYPD.dfroll)-((S.pity||{}).dfroll||0));
 const dfrollChip=()=>dfrollLeft()?' '+xch('dfroll',icon('slip','#c890ff'),`丹方 ${pct(BYPD.dfroll)} · 保底 ${dfPity()}`):'';
 SV.dfroll=()=>tpH('丹方','开炉时偶得')+tpP('还没得过的丹方里随一张。')+tpR('每次',pct(BYPD.dfroll))+tpP(`最多再 ${dfPity()} 次必出`);
+
+/* ========== 自建宗门 ========== */
+const hasHelper=()=>S.pups.some(p=>p.kind!=='war');
+/* 帮手做的这件事，会不会给宗门专属玩法攒点 */
+const helpSect=a=>!!a&&((a.sk==='yushou'&&sOn('yl'))||(sOn('ql')&&['alch','herb','forge','zhen','fu','shen'].includes(a.sk))||(a.sk==='fu'&&a.out&&sOn('wf'))||(a.sk==='alch'&&sOn('dd')));
+const sectwChip=()=>xch('sectw',icon('puppet','#d9b34a'),`宗门修行 ×${n2(HELPPT)}`,'dim');
+const sectwOwn=id=>sOn(id)&&hasHelper()?' '+sectwChip():'';
+SV.sectw=()=>tpH('帮手与宗门专属玩法','')+tpP(`帮手替你做事，给宗门专属玩法攒的点只算${HELPPT===.5?'一半':' ×'+n2(HELPPT)}。`);
+const xpAidOn=()=>AIDKS.some(k=>{const id=aidOn(k),g=id&&ITEMS[id].aid;return g&&(g.xm||g.k==='xp')});
+const selfOnly=()=>hasHelper()&&xpAidOn()?xch('selfonly',icon('body','#e6c7a0'),'只本体','dim'):'';
+SV.selfonly=()=>tpH('加成格','')+tpP('加成格里的经验用品只对你自己做的事起效，帮手不吃。');
+
+/* 天时、库银、气运、战力、外敌 */
+const skyChip=t=>{const v=tsOf(t),left=TSN-t.tick%TSN;return `<em class="tsx">×${n2(v)} · 余 ${left} 次</em>`};
+SV.inc=()=>{const t=S.meta.town;if(!t)return '';const ts=tsOf(t),cities=Object.keys(t.regions).filter(r=>(REGIONS.find(x=>x.id===r)||{}).t==='city').length,q=t.qy>=TINC.qyAt?1:TINC.qyK,va=vassalInc(t);
+ let h=tpH('每次结算的收入',fmt(townFlow(t).inc))+tpR('底',TINC.base)+tpR(`弟子 ${t.disc} × ${n2(TINC.disc)} × 天时 ${n2(ts)}${q<1?` × 气运 ${n2(q)}`:''}`,n2(t.disc*TINC.disc*ts*q));
+ if(cities)h+=tpR(`城池 ${cities} × ${TINC.city}`,n2(cities*TINC.city));if(t.sw)h+=tpR(`声望 ${fmt(t.sw)} × ${n2(TINC.sw)}`,n2(t.sw*TINC.sw));
+ const mul=[];if(t.rk)mul.push(['品阶',t.rk*TINC.rk]);if(allyN(t))mul.push([`盟友 ${allyN(t)} 家`,allyN(t)*TINC.ally]);if(tIdea(t)==='shang')mul.push(['道统',TINC.shang]);if(dtOn(t,'shang',3))mul.push(['传承节点',TINC.dt]);
+ if(mul.length)h+=mul.map(([n,v])=>tpR(n,'+'+pct(v))).join('')+tpR('以上合计再 ×',n2(townMul(t)));
+ if(va)h+=tpR('附庸上缴','+'+fmt(va));return h};
+const qyWarnChips=t=>t.qy>=TINC.qyAt?'':`<div class="vchips">${xch('qylow',icon('coin','#f2b632'),`上缴 ×${n2(TINC.qyK)}`,'r')}${xch('qylow',icon('body','#ff8a7a'),`弟子 -${pct(TINC.qyLeave)}`,'r')}</div>`;
+SV.qylow=()=>tpH('气运偏低','')+tpP(`气运不到 ${TINC.qyAt}：弟子上缴打${n2(TINC.qyK*10)}折，每次结算还会走掉 ${pct(TINC.qyLeave)} 的弟子。`);
+SV.tpow=()=>{const t=S.meta.town;if(!t)return '';const g=S.beasts.filter(x=>x.role==='guard').length,L2=[];const put=(n,v)=>{if(v)L2.push(tpR(n,n2(v)))};
+ put(`演武场 ${t.b.yanwu} 级`,t.b.yanwu*TWPW.yanwu*(dtOn(t,'jian',3)?TWPW.dtJian:1));put(`护山大阵 ${t.b.hushan} 级`,t.b.hushan*TWPW.hushan);put(`弟子 ${t.disc} × ${TWPW.disc}`,t.disc*TWPW.disc);put('核心弟子',dzPower(t));
+ put(`守山灵兽 ${g} 只`,g*TWPW.beast*(tSite(t)==='shou'?TWPW.site:1)*(tIdea(t)==='shou'?TWPW.shou:1));put('宗主亲自出手',t.pfight?power():0);
+ const mul=[];if(tIdea(t)==='jian')mul.push(['道统',TWPW.jian]);if(t.rk)mul.push(['品阶',t.rk*TWPW.rk]);if(zzOn(t,'jian'))mul.push(['镇宗神剑',TWPW.zz]);
+ return tpH('宗门战力',fmt(townPower(t)))+L2.join('')+(mul.length?mul.map(([n,v])=>tpR(n,'+'+pct(v))).join('')+tpR('以上合计再 ×',n2(townPowMul(t))):'')};
+const foeChips=t=>`<div class="vchips">${xch('foe',icon('sword','#c890ff'),`第 ${t.ev+1} 次`)}${xch('foelose',icon('fruit','#ff8a7a'),`守不住：气运 -${FOE.qy}，库银丢${n2(FOE.gold*10)}成`,'r')}</div>`;
+SV.foe=()=>tpH('外敌','')+tpP(`外敌每来一次强 ${pct(FOE.up-1)}，涨到本境界的上限为止。一半的机会来的是妖兽攻山。`);
+SV.foelose=()=>tpH('守不住','')+tpP(`气运 -${FOE.qy}，库银丢${n2(FOE.gold*10)}成。`);
+const raidChip=(t,id)=>{const n=(t.raided||{})[id]||0;return n?xch('raid:'+id,icon('sword','#ff8a7a'),`已胜 ${n} 次 · 战力 ×${n2(1+n*WARK.raid)}`,'r'):''};
+SV.raid=()=>tpH('被打过的宗门','')+tpP(`每掠夺它一次，它下次强 ${pct(WARK.raid)}（按原本的战力加）。`);
+SV.morale=()=>tpH('胜率','')+tpP(`开战时双方各掷一次士气，×${n2(MORALE[0])} 到 ×${n2(MORALE[1])}，所以胜率不是十成十。`);
+SV.wfu=()=>tpH('攻击符','')+tpP(`出征时烧 ${WARK.fuN} 张攻击符，弟子兵力 ×${n2(WARK.fu)}。`);
+SV.wpup=()=>tpH('战傀随军','')+tpP(`出战的战傀一起上阵，兵力 ×${n2(WARK.pup)}。`);
+
+/* ========== 坊市 ========== */
+const ordOdds=ti=>{const c=[0,...MKTI,1];return c[ti+1]-c[ti]};
+const bidMore=o=>{const v=o.items.reduce((a,[id,n])=>a+sellP(id)*n,0);return v>0?mkPay(o)/v-1:0};
+const ordChips=o=>`<span class="ordx">${xch('ordq:'+o.ti,icon('coin','#f2b632'),`×${n2(OTIER[o.ti][1])} · ${pct(ordOdds(o.ti))}`)}${bidMore(o)>0?xch('ordm:'+o.s,icon('coin','#8fe0b0'),`比直接卖多 ${Math.round(bidMore(o)*100)}%`,'g'):''}</span>`;
+SV.ordq=()=>tpH('收购单品质','')+OTIER.map((x,i)=>tpR(x[0],`${pct(ordOdds(i))} · 报酬 ×${n2(x[1])}`)).join('');
+SV.ordm=s=>{const o=mk().ord.find(x=>x.s===+s);if(!o)return '';return tpH('比直接卖多','')+tpR('这单给',fmt(mkPay(o)))+tpR('直接卖掉',fmt(o.items.reduce((a,[id,n])=>a+sellP(id)*n,0)))};
+const ordPayTip=o=>{const base=Math.round(o.g/OTIER[o.ti][1]);return `底价 ${fmt(base)}（随你的修为等级涨）× 品质 ×${n2(OTIER[o.ti][1])} ＝ ${fmt(o.g)}${mkPay(o)>o.g?`\n声望等级和别的加成多给 ${pct(mkPay(o)/o.g-1)}`:''}`};
+
+/* 聚灵阵、祭炼按境界另算 */
+const lszChip=()=>{const m=LSZM[Math.min(S.bt,4)]||1;return m!==1?xch('lszm',icon('gem','#7fd8ff'),`${REALMS[S.bt].n} ×${n2(m)}`,'y'):''};
+SV.lszm=()=>tpH('聚灵阵的价','')+tpP(`耗费随境界提高；${REALMS[S.bt].n}期再 ×${n2(LSZM[Math.min(S.bt,4)]||1)}。`);
+const jxHalf=g=>(gT(g)||1)<=2;
+
+/* ========== 渡劫 ========== */
+const trk=(key,ic,c,txt,cls)=>' '+xch(key,icon(ic,c),txt,cls);
+const trkZ=()=>trk('trz','pan','#c890ff',`每道最多 ${pct(TRK.zhen)}`);
+const trkD=()=>trk('trd','robe','#7fb8f0',`每道最多 ${pct(TRK.def)}`);
+const trkF=()=>trk('trf','fu','#f2d36b',`每道最多 ${pct(TRK.fu)}`);
+const trkS=()=>shenRed()>=TRK.shen?trk('trs','seal','#f2b632',`到顶 ${pct(TRK.shen)}`):trk('trs','eye','#c890ff',`最多 ${pct(TRK.shen)}`);
+SV.trz=()=>tpH('护法阵盘','')+tpP(`阵法每道雷最多吸掉 ${pct(TRK.zhen)}，破甲雷只有 ${pct(TRK.zhenP)}。`);
+SV.trd=()=>tpH('法衣','')+tpP(`法衣每道雷最多挡 ${pct(TRK.def)}；破甲雷下防御只算${TRK.defP===.5?'一半':' ×'+n2(TRK.defP)}。`);
+SV.trf=()=>tpH('护身符','')+tpP(`护身符的护盾每道雷最多挡 ${pct(TRK.fu)}。`);
+SV.trs=()=>tpH('神识','')+tpP(`神识减免心魔，最多 ${pct(TRK.shen)}。`);
+/* 打赢宗门战可能带回的藏宝 */
+function warLoot(t){const l=[],seen=id=>(S.pity||{})[id]||0,z=ZZM.jian;
+ if(!zzOn(t,z.id)&&!has(z.k)){const [p,pity]=ZZR.war;l.push(xch('wjian',icon(ITEMS[z.k].ic,ITEMS[z.k].c),`${ITEMS[z.k].n} ${pct(p)} · 保底 ${Math.max(1,pity-seen(z.k))}`,'y'))}
+ if(!has('pu_tiangang')&&rOk('i:pu_tiangang'))l.push(xch('wtg',icon(ITEMS.pu_tiangang.ic,ITEMS.pu_tiangang.c),`${ITEMS.pu_tiangang.n} ${pct(TGP)}`,'y'));
+ return l.length?`<div class="vchips">${l.join('')}</div>`:''}
+SV.wjian=()=>tpH(ITEMS[ZZM.jian.k].n,'打赢宗门战时')+tpR('几率',pct(ZZR.war[0]))+tpP(`最多再胜 ${Math.max(1,ZZR.war[1]-((S.pity||{})[ZZM.jian.k]||0))} 次必得。`);
+SV.wtg=()=>tpH(ITEMS.pu_tiangang.n,'打赢宗门战时')+tpR('几率',pct(TGP));

@@ -22,6 +22,7 @@ function mkXch(id,k=1){const m=mk(),x=xchSee().find(x=>x.id===id);if(!x||xchOwn(
 /* ---------- 收购单：六家势力各守一个摊位 ---------- */
 const FACS=[{n:'丹鼎谷',sk:['herb','alch','farm'],t:'门中丹会将至，急收灵草丹药'},{n:'天剑阁',sk:['mine','forge'],t:'剑阁整修兵库，收矿料与法宝坯料'},{n:'万符门',sk:['fu','zhen','wood'],t:'符阵大比在即，收符箓阵材'},{n:'御灵山',sk:['yushou','kui'],t:'山门扩建，收兽粮妖材'},{n:'散修联盟',sk:['alch','fu'],t:'前线吃紧，收疗伤丹与护身符'},{n:'青岚宗',sk:['cult','shen','herb'],t:'弟子闭关，收修炼用的丹材'}];
 /* 品质：名字、报酬倍数、颜色、声望 */
+const MKTI=[.5,.8,.95];/* 收购单品质的累计几率分界 */
 const OTIER=[['普通',.8,'#cfd7e0',2],['良品',1,'#7fd0a0',4],['上品',1.3,'#6fb8ff',8],['极品',2,'#f2b632',15]];
 /* 一单基准报酬按修为等级走，中间等比插值；一单的活炼气 3 分钟、筑基 5 分钟、往后 10 分钟 */
 const MKPAY=[[1,200],[20,1900],[40,6800],[60,9000],[80,10000],[99,26000]],MKWK=[3,5,10,10,10];
@@ -44,7 +45,7 @@ const mkPillTop=()=>['taiyidan','dahuan','shengsheng','huiyuan','huichun'].find(
 function mkPool(f){const p=[];f.sk.forEach(k=>(ACT[k]||[]).forEach(a=>{if(a.out&&!canDo(a,1)&&a.lv<=L(k)+5)p.push(...Object.keys(a.out))}));
  if(f.n==='御灵山')p.push(...Object.keys(mkYaoL()));if(f.n==='散修联盟'&&mkPillTop())p.push(mkPillTop());
  return [...new Set(p)].filter(id=>ITEMS[id]&&ITEMS[id].v>0&&!noTrade(id)&&S.meta.codex.items[id]&&(!isYao(id)||yaoBest(id)))}
-function mkOrderGen(s=0){const bt=Math.min(4,S.bt),m=mk(),f=FACS[s],r=Math.random(),ti=r<.5?0:r<.8?1:r<.95?2:3,g=mkPayLv(L('cult'))*OTIER[ti][1],wk=MKWK[bt]*60;
+function mkOrderGen(s=0){const bt=Math.min(4,S.bt),m=mk(),f=FACS[s],r=Math.random(),ti=r<MKTI[0]?0:r<MKTI[1]?1:r<MKTI[2]?2:3,g=mkPayLv(L('cult'))*OTIER[ti][1],wk=MKWK[bt]*60;
  /* 一样要多少：用时、市价各平分；一件都放不下的不收。市价按能直接卖到的价，交单至少多两成 */
  const val=id=>Math.max(ITEMS[id].v,sellP(id)),qOf=(id,n)=>Math.floor(Math.min(wk/n/mkSecs(id),g/n/val(id)/1.2)),fit=(l,n)=>l.filter(id=>qOf(id,n)>=1);
  let pool=mkPool(f);let n=1+Math.floor(Math.random()*3);while(n>1&&fit(pool,n).length<n)n--;pool=fit(pool,n);
