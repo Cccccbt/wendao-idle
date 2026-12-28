@@ -162,7 +162,7 @@ function statsPanel(){const T=(k,ic,n,v,z)=>`<div class="gdt${z?' z':''}" data-t
  return `<div class="cfg gd"><div class="cfgh"><b>根底</b>${stv('power','战力 '+power())}</div>
 ${G('护身',[A('hp'),A('red'),A('def'),T('eva',asi('eva'),'身法',hN(myEva())),A('dodge'),A('steal')])}
 ${G('出手',[A('dmg'),A('tf'),A('melee'),A('wu'),A('spell'),T('acc:fa',asi('hitfa'),'法术准头',hN(hitAcc(true))),T('acc:wu',asi('hitwu'),'武技准头',hN(hitAcc(false))),A('crit'),A('critDmg'),A('bossDmg'),A('mobDmg','斩妖增伤')])}
-${G('运转',[A('mp'),A('flow'),A('mpSave'),A('zy'),A('cdr'),...(gateOk('shen')?[A('shen')]:[]),A('trib'),A('drop'),...(B.dbl_kill?[T('dblk',bfi('d'),'斩妖双倍',pct(B.dbl_kill))]:[])])}
+${G('运转',[A('mp'),A('flow'),A('mpSave'),A('zy'),A('cdr'),...(gateOk('shen')?[A('shen')]:[]),A('trib'),A('drop'),dunTile(),...(B.dbl_kill?[T('dblk',bfi('d'),'斩妖双倍',pct(B.dbl_kill))]:[])])}
 ${G('五行与武门',[...els,...men])}${kws.length?G('附带效果',kws):''}</div>`}
 const KWG={burn:['ball','#ff8a3a'],freeze:['shard','#bfe6ff'],thunder:['bolt','#ffe07a'],poison:['vine','#7fcf7a'],reflect:['ring','#7fb8f0'],combo:['thread','#f2d36b'],stun:['soul','#c890ff'],devour:['blood','#e2483a'],pierce:['palm','#d9b07a']};
 const mvi=(k,c)=>`<svg viewBox="0 0 32 32" class="msi" aria-hidden="true">${MVG[k](c)}</svg>`;
