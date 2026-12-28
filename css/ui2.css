@@ -544,3 +544,5 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 /* 规格 59：写出来的数（shown.js） */
 .vch.xch{gap:3px;padding:1px 7px;font-size:11.5px;cursor:default;flex:0 0 auto}.vch.xch svg{width:14px;height:14px}
 .vchips:empty{display:none}.fdc{justify-content:flex-start}.dch em .ic,.dch em svg{width:11px;height:11px}
+.byps{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:100%}.xch.stv{border-bottom:1px solid var(--line)}
+.bsp .xch{margin-left:auto}.hpl.byf{display:inline-block;width:24px;flex:none}

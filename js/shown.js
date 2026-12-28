@@ -97,3 +97,51 @@ SV.helpkill=()=>tpH('帮手斩妖','')+tpP('帮手斩妖，不算妖兽研究给
 const qyChip=q=>qyLvOk(q)?xch('qy:'+q.id,icon('compass','#c890ff'),'机缘'):'';
 SV.qy=id=>{const q=QYCM[id];if(!q)return '';const n=(S.pity||{})['qy_'+q.id]||0;
  return tpH('机缘','')+tpP(`做相关的事时有机会遇上奇缘。越久没遇上，机会越高：每多一次，机会多底数的${QYRAMP===200?'二百分之一':' 1/'+QYRAMP}，到顶必出。`)+tpR('现在每次',pct(Math.min(1,q.p*(1+(n+1)/QYRAMP))))+tpR('最迟再',`${Math.max(1,QYMAX-n)} 次`)};
+
+/* ---------- 做一次动作可能额外得到的东西（副产物、藏宝） ---------- */
+function bypList(a){const l=[],seen=id=>(S.pity||{})[id]||0,add2=(id,p,o)=>{if(ITEMS[id]&&rOk('i:'+id))l.push({id,p,...(o||{})})};
+ const k=a.sk;
+ if(k==='alch'&&a.out&&ITEMS.yaozha)add2('yaozha',BYPD.yaozha,{note:'开炉就有机会得，炸没炸都算。'});
+ if(a.seed)add2(a.seed,BYPD.seed);
+ if(k==='wood')l.push({id:'seed',p:BYPD.wood,n:'灵种',ic:'seed',c:'#8fe0b0',note:'从你种得了的灵种里随一种。'});
+ if(k==='mine'){add2('zhusha',BYPD.zhusha);add2('lingjing',ljP(a),{ljf:true})}
+ if(k==='shen'&&L('shen')>=30&&!a.stg)add2('lingmai',BYPD.lingmai);
+ if(k==='herb'&&!S.meta.lg&&!has('lg_seed')&&L('herb')>=LGS.lv)add2('lg_seed',LGS.p,{pity:Math.max(1,LGS.pity-seen('lg_seed'))});
+ const z=ZBAO.find(z=>z.isk===k);if(z&&!has(z.pu)&&!has(z.id)&&L(k)>=ZBS.lv&&(S.st.acts[k]||0)>=z.need)add2(z.pu,ZBS.p,{pity:Math.max(1,ZBS.pity-seen(z.pu))});
+ const t=S.meta.town;if(t){const [p,pity]=ZZR.skill;ZZB.filter(z=>(z.sk||[]).includes(k)&&L(k)>=ZZR.lv&&!zzOn(t,z.id)&&!has(z.k)).forEach(z=>add2(z.k,p,{pity:Math.max(1,pity-seen(z.k))}))}
+ if(a.gear&&GEAR[a.gear].slot==='weapon'&&k==='forge'&&L('forge')>=60&&!a.gin&&!has('pu_hongchen'))add2('pu_hongchen',HONGP,{pity:Math.max(1,pityN(HONGP)-seen('pu_hongchen'))});
+ return l}
+const bypN=o=>o.n||ITEMS[o.id].n,bypIc=o=>o.ic?icon(o.ic,o.c):icon(ITEMS[o.id].ic,ITEMS[o.id].c);
+const bypChips=a=>{const l=bypList(a);return l.length?`<span class="byps">${l.map(o=>`<span class="vch xch stv" data-tipk="sv:byp:${a.id}:${o.id}" aria-label="${bypN(o)} ${pct(o.p)}">${bypIc(o)}${pct(o.p)}${o.pity?` · 保底 ${o.pity}`:''}</span>`).join('')}</span>`:''};
+SV.byp=(aid,id)=>{const a=ALLACT[aid],o=a&&bypList(a).find(x=>x.id===id);if(!o)return '';
+ let h=tpH(bypN(o),'做一次可能另得')+tpR('几率',pct(o.p));
+ if(o.ljf)h+=tpP(`${pct(BYPD.lingjing)} ×（1＋等级 ${a.lv} × ${pct(BYPD.ljLv)}）${B.lingjing?`×（1＋灵晶加成 ${pct(B.lingjing)}）`:''}＝${pct(o.p)}`,'dim');
+ if(o.pity)h+=tpP(`最多再 ${o.pity} 次必出`);
+ return h+tpP(o.note||'')};
+
+/* ---------- 熟练度带来的减时、减炸炉 ---------- */
+function mastRows(a){const M=mastP(a.id),f=a.sk==='alch';
+ return tpP(`前 ${MLK} 级每级用时 -${pct(MSP.a)}${f?`、炸炉 -${pct(MSP.ba)}`:''}；${MLK} 级以后每级 -${pct(MSP.b)}${f?`、-${pct(MSP.bb)}`:''}`,'dim')+(M.lv?tpR('现在合计',`用时 -${pct(mSpd(M.lv))}${f?`，炸炉 -${pct(1-mBurn(a))}`:''}`):'')}
+
+/* ---------- 到顶以后、各种上限 ---------- */
+const movkChip=k=>atCap(k)?xch('movk:'+k,icon(SK[k].ic,SK[k].c),`溢出 → 熟练度 ${pct(MOVK)}`,'y'):'';
+SV.movk=()=>tpH('等级到顶以后','')+tpP(`等级到顶后，多出来的经验${MOVK===.5?'一半':' ×'+n2(MOVK)}记进正在做的这个动作的熟练度。`);
+const svChip=sk=>{const v=B['sv_'+sk]||0;return v>=SVMAX?xch('svmax',icon('seal','#f2b632'),`不耗材 ${pct(SVMAX)}`,'stv'):''};
+SV.svmax=()=>tpH('不耗材料','')+[['alch','炼丹'],['forge','炼器'],['fu','制符']].filter(([k])=>B['sv_'+k]>0).map(([k,n])=>tpR(n,pct(Math.min(SVMAX,B['sv_'+k]))+(B['sv_'+k]>=SVMAX?' 到顶':''))).join('')+tpP(`合计最多 ${pct(SVMAX)}，再加也不涨。`);
+function burnCapChip(a){if(a.sk!=='alch')return '';const cut=B.burnRed||0;
+ return cut>=BURN.redMax?xch('burncap:'+a.id,icon('seal','#f2b632'),'','stv'):''}
+SV.burncap=id=>{const a=ALLACT[id];return tpH('炸炉率','到顶')+tpR('底',pct(burnBase(a)))+tpR('各种减免',pct(B.burnRed||0)+((B.burnRed||0)>=BURN.redMax?' 到顶':''))+tpP(`炸炉率的底最多 ${pct(BURN.max)}；各种减免合计最多减掉 ${pct(BURN.redMax)}。`)};
+/* 根底里的不耗材料：有才摆 */
+const svTile=()=>{const l=[['alch','炼丹'],['forge','炼器'],['fu','制符']].filter(([k])=>B['sv_'+k]>0);if(!l.length)return '';const cap=l.some(([k])=>B['sv_'+k]>=SVMAX);
+ return `<div class="gdt" data-tipk="sv:svmax">${icon(cap?'seal':'bag','#f2b632')}<span>不耗材料</span><b>${l.map(([k,n])=>n+' '+pct(Math.min(SVMAX,B['sv_'+k]))).join(' ')}</b></div>`};
+/* 灵兽副产物：产量几成 */
+const byfChip=b=>{const f=bypF(b);return `<span class="vch xch" data-tipk="sv:byf:${b.u}">${n2(f*10)} 成<i class="hpl g byf"><u style="width:${f*100}%"></u></i></span>`};
+SV.byf=u=>{const b=S.beasts.find(x=>x.u===+u);if(!b)return '';const w=(1-BYPK.min)/2*10,lv=clamp((b.lv-1)/BYPK.lv,0,1),ql=clamp(ylqLv(b.sp)/BYPK.ylq,0,1);
+ return tpH('副产物产量',`${n2(bypF(b)*10)} 成`)+tpP(`产量从${BYPK.min===.1?'一成':n2(BYPK.min*10)+' 成'}涨到十成：一半看灵兽等级，一半看契约层数。`)+tpR('起步',`${n2(BYPK.min*10)} 成`)+tpR(`等级 ${b.lv}`,`+${n2(w*lv)} 成`)+tpR(`契约 ${ylqLv(b.sp)} 层`,`+${n2(w*ql)} 成`)};
+/* 功法自己涨：还要多久涨满 */
+const gfEta=id=>{const h=Math.max(0,LAYERXP[9]-(S.gfm[id]||0))/LAYERXP[9]*GFHOUR/mstM();return ' '+xch('gf:'+id,icon('book','#e8c56a'),`约 ${n2(h)} 小时`)};
+SV.gf=id=>tpH(`《${GFM[id].n}》涨满还要`,'')+tpP(`学会以后自己慢慢涨，做事就在涨，大约 ${GFHOUR} 小时从零涨满。`)+(mstM()>1?tpP(`悟道台让它快了 ${pct(mstM()-1)}。`,'dim'):'');
+/* 炼丹时偶得的丹方：整门技艺共用一条，摆在页头 */
+const dfrollLeft=()=>L('alch')>=15&&DFROLL.some(x=>!has(x)&&rOk('i:'+x)),dfPity=()=>Math.max(1,pityN(BYPD.dfroll)-((S.pity||{}).dfroll||0));
+const dfrollChip=()=>dfrollLeft()?' '+xch('dfroll',icon('slip','#c890ff'),`丹方 ${pct(BYPD.dfroll)} · 保底 ${dfPity()}`):'';
+SV.dfroll=()=>tpH('丹方','开炉时偶得')+tpP('还没得过的丹方里随一张。')+tpR('每次',pct(BYPD.dfroll))+tpP(`最多再 ${dfPity()} 次必出`);

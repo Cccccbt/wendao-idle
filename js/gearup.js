@@ -14,7 +14,7 @@ const qlTx=v=>`升品时磨石效力 +${pct(v*QLK)}`;
 const qlLadder=()=>`<div class="qll" data-tipk="ql:">${QN.map((n,q)=>`${q?`<i class="qla">${tuI}</i>`:''}<span class="vch" style="color:${QC[q]}">${qIc(q)}${n}<small>${q?'+'+q*10+'%':'炼成'}</small></span>`).join('')}</div>`;
 /* 动作卡：只有炼出来不是凡品的才写 */
 const qlChip=a=>{const q=qlFix(a);return q==null?'':`<span class="stv qlc" data-tipk="ql:${a.id}" style="color:${QC[q]}">${qIc(q)}炼出${QN[q]}</span>`};
-const qlSrc=()=>{const src=sRows('quality',v=>`+${pct(v*QLK)}`);return src.length?stSec('磨石效力',src,v=>`+${pct(v*QLK)}`)+tpP(`合计 +${pct(qlDiv()-1)}：升品要的磨石 ÷ ${n2(qlDiv())}，进一，最少一颗`,'dim'):''};
+const qlSrc=()=>{const src=sRows('quality',v=>`+${pct(v*QLK)}`);return src.length?stSec('磨石效力',src,v=>`+${pct(v*QLK)}`)+tpP(`合计 +${pct(qlDiv()-1)}：升品要的磨石 ÷ ${n2(qlDiv())}，进一，最少一颗`,'dim')+tpP(`炼器品质每 1% 折成磨石效力 ${pct(QLK*.01)}`,'dim'):''};
 TIPS.ql=id=>{const a=id&&ALLACT[id];
  if(a&&qlFix(a)!=null)return tpH(`${qIc(qlFix(a))} 炼出${QN[qlFix(a)]}`,actName(a))+tpP(a.gin?'合铸出来的都是极品。':'这件一世只炼一件，炼成就是上品；想要极品，用磨石升。');
  return tpH(`${qIc(3)} 法宝品质`,'')+tpP('炼出来都是凡品，在法宝囊里用磨石升品，必定成功。每升一品全部属性再加一成，特效照旧。')+tpP('珍藏例外，出炉就是上品。','hint')+tpP('同一件多炼一件，升品时融掉它，磨石减半。','hint')+qlSrc()};

@@ -264,7 +264,8 @@ const mGain=a=>a.tool||a.pup||a.stg?0:Math.max(1,Math.round(a.t*4*(1+a.lv/100)))
 /* 技艺到本境界上限后多出来的经验转成熟练度：多出「这个动作一次的基础经验」那么多，就多得一次熟练度的 MOVK */
 const MOVK=.5,mOver=(a,ov)=>ov>0&&axp(a)>0?ov/axp(a)*mGain(a)*MOVK:0;
 /* 好处：前 30 级每级用时 -0.5%、炸炉 -1.5%；之后每级用时 -0.07%、炸炉 -0.15%，满级用时约 -19.8%、炸炉约 -55% */
-const mCut=(l,a,b)=>Math.min(l,MLK)*a+Math.max(0,l-MLK)*b,mSpd=l=>mCut(l,.005,.0007),mBurnCut=l=>mCut(l,.015,.0015);
+const MSP={a:.005,b:.0007,ba:.015,bb:.0015};/* 熟练度：前 MLK 级每级减时、减炸炉 a、ba，之后 b、bb */
+const mCut=(l,a,b)=>Math.min(l,MLK)*a+Math.max(0,l-MLK)*b,mSpd=l=>mCut(l,MSP.a,MSP.b),mBurnCut=l=>mCut(l,MSP.ba,MSP.bb);
 /* 本级进度：lv 等级，cur 本级已得，need 本级共需，p 百分比 */
 const mastP=id=>{const x=S.mxp[id]||0,lv=mlvOf(x),full=lv>=MLMAX,need=full?0:MXT[lv+1]-MXT[lv],cur=full?0:x-MXT[lv];return {x,lv,full,cur,need,p:full?100:cur/need*100}};
 const mastTxt=id=>{const m=mastP(id);return `熟练度 ${m.lv} 级 · ${m.full?'已满级':`${n2(m.cur)}/${fmt(m.need)}`}`};
