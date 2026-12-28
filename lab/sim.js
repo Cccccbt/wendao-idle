@@ -1,0 +1,78 @@
+/* 平衡实验室：摆一个人、真打。后台线程和「亲手打」共用摆人那一半（labSet）。
+   口径照验证线程的尺子（项目文件 sim/verify/page.js）：打的就是游戏里的 combat()，这里不另写任何伤害公式。 */
+const LF=['金','水','木','火','土'],LW=['拳','掌','腿','剑'];
+const LROWS=[...LF,...LW,'fa2','fa3','fa4','fa5','wu2','wu3','wu4','du'];
+/* 没练满时每境界练到第几层；五行亲和按第一世的累计斩妖数 */
+const LLAY=[2,3,5,6,7],LAFF=[200,1100,4000,7000,14000],LFOOD=['huichun','peiyuan','huanhun','dahuan','taiyidan'];
+/* 耐打的首领：气血倍数取到单修中位三十秒上下 */
+const LHX=[60,25,10,5,5],LHXG=50;
+const labRoots=k=>k==='du'?[LF,LW]:k.slice(0,2)==='fa'?[LF,[]]:k.slice(0,2)==='wu'?[[],LW]:[LF.includes(k)?[k]:[],LW.includes(k)?[k]:[]];
+const labParse=o=>o.split(' ').filter(Boolean).map(x=>{const [i,n]=x.split('*');return [i,+n||1]});
+const labDep=id=>{let d=0,p;while(p=SPL.find(y=>y.evo===id)){d++;id=p.id}return d};
+/* 层数不到九层的人还没进化到这一式，换成它进化前的那一式 */
+const labDown=(id,bt)=>{const mx=[0,1,1,2,2][bt];while(labDep(id)>mx)id=SPL.find(y=>y.evo===id).id;return id};
+/* 这一格有哪几套排法可试。lay 层数，kit 装备档 */
+function labCands(bt,k,kit,lay,m){const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=s=>{const [wp,...o]=s.split(' ');return {wp,o:o.join(' ')}};
+ if(kit==='grad'){(LABK.grad[key]||[]).forEach(p=>put({wp:LF.includes(k)||LW.includes(k)?k:(P((LABK.boss[key]||['土'])[0]).wp),o:p.o,P:p}));(LABK.boss[key]||[]).slice(0,2).forEach(s=>{const g=LABK.grad[key];if(g&&g[0])put({...P(s),P:g[0]})});return out}
+ if(lay<9&&bt<3||lay<7)(LABK.low[key]||[]).forEach(s=>put(P(s)));
+ const L=m==='boss'?LABK.boss[key]:[...(LABK.farm[key]||[]),...(LABK.boss[key]||[]).slice(0,2)];
+ (L||[]).forEach(s=>{const x=P(s);if(lay<9)x.o=labParse(x.o).map(([i,n])=>labDown(i,bt)+(n>1?'*'+n:'')).join(' ');put(x)});
+ return out.slice(0,7)}
+let LSP={s:{},b:{},e:{}},LS0=null,LC0=null,LT0=0;
+/* 摆人。c：{bt 境界, k 哪一路, kit 装备档 bare|full|ming|grad, lay 层数, wp 兵器, o 排法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
+function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),gr=kit==='grad',full=kit!=='bare';
+ if(LS0){S=JSON.parse(LS0);S.time=LT0}for(const x in C)delete C[x];Object.assign(C,JSON.parse(LC0));
+ Object.assign(S,{tested:3,bt,jie:{},root:f.length?[...f]:['土'],gu:[...w],mut:{},rootP:{},guP:{},body:null,body2:null,bodies:[],gear:[],eq:{},gf:[],gfm:{},gfe:{main:[null],aux:[null,null],move:[null]},beasts:[],pups:[],fuA:null,fuD:null,food:null,pot:{hp:40,hk:0,out:'hard'},retreat:0,zo:{0:3,1:3,2:3,3:3,4:3},queue:[],goal:null,ocv:0});
+ for(let i=0;i<bt;i++)S.jie[i]=2;const X=(s,l)=>S.xp[s]=l>0?XPT[l-1]:0;for(const s in SK)S.xp[s]=gr?(xpT(s)[cap-1]||0):0;
+ X('cult',cap);X('ti',full||w.length?cap:low);X('fa',full||f.length?cap:low);X('shen',full?cap:bt?cap-10:0);
+ S.stg={ti:BODY.filter(x=>L('ti')>=x.lv).length-1,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};
+ const P=c.P||{};if(gr){const n=q=>STG[q].filter(g=>g.lv<=cap&&!(g.bt>bt)).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')};S.hd=0;S.gw=null;const g=gwS();
+  S.root=[...ELS];S.gu=[...MENS];const m=Math.min(3,bt);ELS.forEach(e=>S.rootP[e]=m);MENS.forEach(e=>S.guP[e]=m);if(bt>=2){ELS.forEach(e=>g.ry[e]=1);MENS.forEach(e=>g.gy[e]=1)}if(bt>=4){S.hd=1;g.dt=1}
+  S.gf=GF.filter(x=>!x.gone&&!x.demon&&rGf(x)<=bt).map(x=>x.id);S.gf.forEach(i=>S.gfm[i]=LAYERXP[9])}
+ const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all?SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&rSpl(x.id)<=bt&&(lay>=9||labDep(x.id)<=[0,1,1,2,2][bt])&&(x.k==='wu'?(gr?LW:w).includes(x.men):(gr?LF:f).includes(x.el))).map(x=>x.id):[];
+ S.spl=[...new Set([...ids,...mine])];/* 九层的招早就进化过了，进阶后的也算学会，不然一出手就当场换成零层的新招 */
+ if(lay>=9)for(let i=0;i<S.spl.length;i++){const e=(SPLM[S.spl[i]]||{}).evo;if(e&&!S.spl.includes(e))S.spl.push(e)}
+ S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[lay]);S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[lay]);
+ S.bs=P.bs||(f.length&&!w.length?BASIC.find(x=>x.el===f[0]).id:wp==='剑'?(bt?'pojunj':'jifeng'):f.length?'pugong':bt?'hanshan':'pugong');S.bs2='pugong';S.spells=ids;S.spn=l.map(x=>x[1]);
+ /* 排了哪几路（辅助不算），铭刻轮着铭 */
+ const U=[...new Set(ids.map(i=>SPLM[i]).filter(x=>x&&!x.aux).map(x=>x.k==='wu'?x.men:x.el))].filter(Boolean),mkOf=i=>kit==='ming'||gr?U.length?U[i%U.length]:null:null;
+ if(gr){SLOTS.forEach((sl,i)=>{const b=(P.gear||{})[sl]||BLKID(sl,bt+1,wp);if(!b)return;tMkGear(b,{q:3,jx:bt>=2?10:0,mk:mkOf(i),eq:0});const g=S.gear[S.gear.length-1];if(GEAR[b].tier<bt+1)g.t=bt+1;S.eq[sl]=g.u});
+  if(P.sect){S.sect=Object.assign({},S.sect,{id:P.sect[0],rank:3,master:P.sect[1],left:false,own:false});S.qlf={dan:1e6,jian:1e6,zhen:1e6};S.wfr=S.dhz=S.xhz=1e6}
+  if(P.law&&bt>=2)S.law=P.law;S.buffs=S.buffs||{};if(P.pill)S.buffs[P.pill]=1e9}
+ else{SLOTS.forEach((sl,i)=>{const b=BLKID(sl,bt+1,wp);if(!b)return;const g={u:S.uid++,b,q:full?3:1,af:[]};if(full&&bt>1)g.jx=5;const mq=mkOf(i);if(mq){g.mk=mq;g.mks=[mq]}S.gear.push(g);S.eq[sl]=g.u});
+  /* 本路专属妖宝：法术、武技两边各戴出手最多那一路的一件 */
+  if(typeof ZSG!=='undefined'){const W={fa:{},wu:{}};l.forEach(([i,n])=>{const x=SPLM[i];if(!x||x.aux||!(x.dmg>0))return;const p=x.k==='wu'?x.men:x.el;if(p&&ZSG[bt][p])W[x.k][p]=(W[x.k][p]||0)+n+x.dmg/1e4});
+   for(const q of ['fa','wu']){const e=Object.entries(W[q]).sort((a,b)=>b[1]-a[1])[0];if(!e)continue;const b=ZSG[bt][e[0]],sl=GEAR[b].slot,o=S.gear.find(g=>g.u===S.eq[sl]),g={...(o||{q:full?3:1,af:[]}),u:S.uid++,b};delete g.t;S.gear.push(g);S.eq[sl]=g.u}}}
+ const el={},Q=ids.map(x=>SPLM[x]),al=Q.reduce((s,x)=>s+x.cd,0)||1;Q.forEach(x=>{if(x.k==='fa'&&x.el)el[x.el]=(el[x.el]||0)+LAFF[bt]*x.cd/al});for(const e in el)el[e]=Math.round(el[e]);S.st.elKills={...el};
+ S.act={sk:'combat',id:MAPS[bt].mons[0]};/* 战丹只在斩妖时起效，先站到妖兽面前再算属性 */recalc();recalc();
+ LSP={s:{...S.shm},b:{...S.bsm},e:el}}
+/* 只在后台线程里用：关掉和战斗无关的副作用，记下起点 */
+function labInit(){NOSAVE=true;ywWin=checkAch=log=bodyCheck=learnSpell=bsCheck=render=gainXp=resKill=function(){};loseGear=()=>null;LS0=JSON.stringify(S);LC0=JSON.stringify(C);LT0=S.time}
+let LA=1;const labSeed=x=>{LA=(x*2654435761)|0};
+function labRnd(){Math.random=()=>{LA=LA+0x6D2B79F5|0;let t=Math.imul(LA^LA>>>15,1|LA);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const labTick=lock=>{S.time+=.1;Object.assign(S.shm,LSP.s);Object.assign(S.bsm,LSP.b);S.st.elKills={...LSP.e};if(lock)S.hp=maxHp();combat(.1);FX.length=0};
+const labStand=id=>{resetC();C.heal=0;C.fl=0;S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id}};
+/* 打首领一场，返回 [赢没赢, 几秒, 吃几颗丹]。X>1 是耐打的首领：气血乘 X，不计五行克制，人不会死；X=1 是现在的真首领 */
+function labBoss(sd,X){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,e=m.el,fd=LFOOD[bt];if(X>1){m.hp=h*X;m.el=''}
+ try{labSeed(sd+300007);stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[bt]:3};S.food=fd;S.bank={[fd]:20};labStand(m.id);const k=S.st.kills,t0=S.time;
+  for(let q=0;q<300&&S.act&&S.st.kills===k;q+=.1){if(X>1&&S.hp<maxHp()*.7)S.hp=maxHp();labTick(0);if(C.heal>0)break}
+  return [S.st.kills>k?1:0,S.time-t0,20-(S.bank[fd]||0)]}finally{m.hp=h;m.el=e}}
+const labLast=()=>{const z=MAPS[S.bt].zs;return [...z[2].mons,...z[3].mons]};
+/* 刷怪：本境最后两处各种妖兽轮着刷，气血锁满。返回每种的 ln(每小时斩妖数) */
+function labFarm(sd,T=100){return labLast().map((id,z)=>{labSeed(sd*10+z+100001);labStand(id);const k0=S.st.kills;for(let t=0;t<T;t+=.1){labTick(1);if(!S.act||S.act.id!==id)S.act={sk:'combat',id}}
+ return Math.log(Math.max(.01,S.st.kills-k0+(C.mon?Math.max(0,1-C.mhp/MONM[id].hp):0))*3600/T)})}
+/* 掉血：气血不锁、真吃丹，每斩一只平均掉气血上限的几成（吃掉的丹加上最后少掉的那点气血）。返回 [掉了几管气血, 斩了几只, 倒下几次] */
+function labLoss(sd,T=100){const bt=S.bt,fd=LFOOD[bt],rec=[90,250,450,800,2000][bt];let hurt=0,kills=0,dn=0;const mx=maxHp();labLast().forEach((id,z)=>{labSeed(sd*10+z+200003);labStand(id);S.food=fd;S.bank={[fd]:99999};let k=S.st.kills;
+ for(let t=0;t<T;t+=.1){labTick(0);if(C.heal>0||!S.act){hurt+=1;dn++;kills+=S.st.kills-k;labStand(id);k=S.st.kills;continue}if(S.act.id!==id)S.act={sk:'combat',id}}
+ kills+=S.st.kills-k;hurt+=((99999-(S.bank[fd]||0))*rec+Math.max(0,mx-S.hp))/mx});return [hurt,kills,dn]}
+/* ---------- 亲手打（play.html）：在真页面里摆好人、换上改过的数，站到首领面前 ---------- */
+function labPre(){/* 免得一开局就弹测灵、更新日志 */Object.assign(S,{tested:3,root:['火'],last:Date.now(),v193:1});S.meta.lastVer=VERSION;S.meta.hg={i:0,off:true,done:true};S.meta.sg=Object.assign(S.meta.sg||{},{off:true})}
+/* 首领倒了马上再来一只，不掉首胜宝物、不弹窗；每场用时记在 labStat 里给外面的页面看。th 是首领气血加厚几倍（1 是现在的首领） */
+let LTH=1,LFT=0;
+const labThick=x=>{const m=MONM[MAPS[LABP.who.bt].boss];m.hp=m.hp/LTH*x;LTH=x};
+function labGo(){LC0=JSON.stringify(C);labApply(LABP.kn);const w=LABP.who,fd=LFOOD[w.bt],boss=MAPS[w.bt].boss;labSet(w);S.bank=Object.assign(S.bank||{},{[fd]:9999});S.food=fd;S.gold=1e6;S.hp=maxHp();S.mp=maxMp();S.zo={0:3,1:3,2:3,3:3,4:3};S.view='combat';labThick(LABP.th||1);
+ window.labStat={t:[],k:0,down:0};LFT=S.time;const again=()=>{const l=labStat;l.k++;l.t.unshift(S.time-LFT);l.t.length=Math.min(l.t.length,5);LFT=S.time};
+ bossKill=()=>{again()};const bc=bossCount;bossCount=m=>{if(LABP.mob)labStat.k++;else bc(m)};
+ S.act={sk:'combat',id:LABP.mob?labLast()[Math.min(1,labLast().length-1)]:boss};resetC();C.fl=0;
+ setInterval(()=>{if(C.heal>0)labStat.down=1;labStat.el=S.time-LFT;labStat.on=!!(S.act&&S.act.sk==='combat')},300);
+ window.labLive=o=>{const x=LTH;labThick(1);labApply(o);labThick(x);recalc();force=dirty=true};force=dirty=true;render()}
