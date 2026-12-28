@@ -20,13 +20,13 @@ function whoRoot(){const gw=S.gw||{},hd=isHundun();
  return `<div class="whrs">${hd?`<span class="whr">${rootHtml(1)}<b>混沌灵根</b></span>`:el||'<span class="whr">未测灵</span>'}</div><div class="whrs">${gu}${tz}</div>`}
 
 /* 总览 */
-function whoAll(){const p=whoP('cult'),lp=mainPath(),sc=inSect()?curSect():null,a=S.act&&ALLACT[S.act.id],age=lifespan();
+function whoAll(){const p=whoP('cult'),lp=mainPath(),sc=inSect()?curSect():null,a=S.act&&ALLACT[S.act.id];
  const doing=S.act&&S.act.sk==='combat'?[icon('cross','#e2786a'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:MONM[S.act.id]?`斩妖 · ${MONM[S.act.id].n}`:'斩妖']:a?[icon(SK[a.sk].ic,SK[a.sk].c),actName(a)]:[icon('wheel','#7fd0b8'),'静候中'];
  const tile=(ic,c,l,v,tip,k)=>`<div class="whc"${k?` data-tipk="${k}"`:tipA(tip)}>${icon(ic,c)}<small>${l}</small><b>${v}</b></div>`;
  return `<div class="whtop"><div class="whpic">${whoPic('-52 -100 104 106','whm')}</div><div class="whid">
 <div class="whn"><b>${S.daohao?esc(S.daohao):'无名修士'}</b>${S.meta.title?`<span class="vch y">${icon('seal','#f2b632')}${S.meta.title}</span>`:''}</div>
 <div class="whrl"><b class="jc${jieCurT()}">${realmName()}</b><span>${L('cult')} / ${lvCap('cult')} 级</span></div>${whoBar(p,'#c9a6ff')}<div class="whbs">${asi('hp')}${whoBar(S.hp/maxHp(),'#e2483a')}<span data-tipk="st:hp">${fmt(Math.ceil(S.hp))} / ${fmt(maxHp())}</span>${asi('mp')}${whoBar(S.mp/maxMp(),'#5aa9f0')}<span data-tipk="st:mp">${fmt(Math.floor(S.mp))} / ${fmt(maxMp())}</span></div>${whoRoot()}</div></div>
-<div class="whcs">${tile('sword','#ffb03a','战力',fmt(power()),'','st:power')}${tile('lotus','#e98aa8','主修',lp?`${sigIc(lp)}${lp}`:'—','铭刻或招式最多的一路')}${tile('hetu','#9fd0ff','寿元',`${fmt(age)} 岁`,'','st:life')}${!navVis('sect')?'':tile('flag','#2f8f7a',sc?sc.n:'宗门',S.sect.own?'宗主':sc?RANKS[S.sect.rank].n:'散修','宗门与身份')}${tile('coin','#f2b632','灵石',fmt(S.gold),'')}${!rLife()?'':tile('wheel','#c890ff','轮回',`第 ${S.meta.lives} 世`,`道心 ${S.meta.daoxin}`)}</div>
+<div class="whcs">${tile('sword','#ffb03a','战力',fmt(power()),'','st:power')}${tile('lotus','#e98aa8','主修',lp?`${sigIc(lp)}${lp}`:'—','铭刻或招式最多的一路')}${!navVis('sect')?'':tile('flag','#2f8f7a',sc?sc.n:'宗门',S.sect.own?'宗主':sc?RANKS[S.sect.rank].n:'散修','宗门与身份')}${tile('coin','#f2b632','灵石',fmt(S.gold),'')}${!rLife()?'':tile('wheel','#c890ff','轮回',`第 ${S.meta.lives} 世`,`道心 ${S.meta.daoxin}`)}</div>
 <div class="whdo">${doing[0]}<span>${doing[1]}</span></div>
 ${whoH('身上法宝','',resoTxt())}<button class="whg" data-who="gear" aria-label="看装备">${SLOTS.map(sl=>`<span class="${eqG(sl)?'':'emp'}">${gIc(eqG(sl),sl)}</span>`).join('')}</button>
 ${whoH('要紧属性')}${whoTs([['dmg'],['spell'],['wu'],['crit'],['red'],['def'],['eva'],['dodge'],['acc:fa','法术准头'],['acc:wu','武技准头'],['bossDmg']])}

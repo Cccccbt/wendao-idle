@@ -20,7 +20,7 @@ farm:[],beasts:[],pups:[],uid:1,tame:false,stg:{ti:0,shen:0},
 gf:[],gfe:{main:[null],aux:[null,null],move:[null]},gfm:{},dao:[],daoe:[],
 dong:{g:0,b:{jingshi:0,danfang:0,qishi:0,fushi:0,zhentai:0,tian:0,shouyuan:0,kuifang:0,lingquan:0,chuwu:0}},
 sect:{id:null,ex:[],cd:0,rank:0,contrib:0,ctotal:0,master:null,q:[],left:false,own:false,mission:0,passiveT:0,bijiT:0,faction:0},
-age:16,yanshou:0,dun:0,clue:false,dead:false,lhSet:null,lost:null,
+age:16,dun:0,clue:false,dead:false,lhSet:null,lost:null,
 dgc:{clears:{},firsts:{}},dgRun:null,orders:[],time:0,
 st:{chalV:1,kills:0,burns:0,forged:0,tamed:0,pups:0,harvest:0,fuUsed:0,zhenPlaced:0,acts:{},elKills:{},tribLow:0,bigFight:0,refused:0},
 warned:{},last:Date.now()};
@@ -80,7 +80,6 @@ const wxmMul=()=>.4+.12*new Set(spSet().map(id=>SPLM[id]).filter(x=>x&&x.k==='fa
 const aDef=()=>gSum('def');
 const aHp=()=>gSum('hp');
 const wEl=()=>eqG('weapon')?gStat(eqG('weapon')).el:null;
-const lifespan=()=>Math.round((REALMS[S.bt].life+bodyIdx()*15+S.yanshou*10)*(1+(B.lifep||0)));
 const cultCap=()=>REALMS[S.bt].cap>=99?XPC[98]:XPC[REALMS[S.bt].cap]-1;
 const shenCap=()=>10+L('shen')+S.bt*5+(B.shenCap||0);
 const shenUsed=()=>S.pups.filter(p=>p.fight).reduce((a,p)=>a+(p.corpse?15:p.tier*5),0)+S.zc.length*5;
@@ -152,7 +151,7 @@ const dongMax=()=>(S.dong.g+1)*3;
 const gearSeenN=()=>Object.keys(S.meta.codex.items).filter(k=>k.startsWith('g_')&&GEAR[k.slice(2)]).length;
 const mstM=()=>1+(S.dong.b.wudaotai||0)*.05;
 /* 洞天灵根：种下后随时间生长（离线也长），跨世保留；静室、灵泉越高长得越快 */
-const LGT=[7200,28800,86400,259200,720000],LGN=['灵种','幼苗','灵株','灵树','千年灵根','万年灵根'],LGB=[{xp_cult:.03},{hpp:.05},{},{xp_all:.03},{lifep:.05,bt:.02}],LGD=['修炼经验 +3%','气血 +5%','每 6 小时结一枚悟道茶','全部经验 +3%','寿元 +5%、渡劫雷威 -2%，每 6 小时另结灵晶 ×3'];
+const LGT=[7200,28800,86400,259200,720000],LGN=['灵种','幼苗','灵株','灵树','千年灵根','万年灵根'],LGB=[{xp_cult:.03},{hpp:.05},{},{xp_all:.03},{bt:.02}],LGD=['修炼经验 +3%','气血 +5%','每 6 小时结一枚悟道茶','全部经验 +3%','渡劫雷威 -2%，每 6 小时另结灵晶 ×3'];
 const lgRate=()=>1+((S.dong.b.jingshi||0)+(S.dong.b.lingquan||0))*.1;
 const lgLv=()=>{const g=S.meta.lg;if(!g)return -1;let l=0;while(l<5&&g.p>=LGT[l])l++;return l};
 function lgTick(){const g=S.meta.lg;if(!g)return;if(g.last==null||g.last>S.time)g.last=S.time;const dt=S.time-g.last;if(dt<=0)return;g.last=S.time;const l0=lgLv();g.p+=dt*lgRate();const l=lgLv();if(l>l0){recalc();log(`洞天灵根长成「${LGN[l]}」：${LGD[l-1]}`,'good');if(!gains)FX.push({k:'insight',t:`灵根长成 ${LGN[l]}`})}
@@ -338,7 +337,7 @@ function cxSee(k){const m=S.meta,c=m.codex.items;if(!c[k]){(m.itf=m.itf||{})[k]=
 const GOTQ=[],GOTL={},GOTMAX=80,GOTGAP=600e3;let GOTM=true,GOTOF=null,GSRC='';
 /* 物品的分量：3 一世难得一件、2 每次都提、1 只在头一回得到时提、0 普通材料不提 */
 let GITR=null;
-function gotRank(id){if(!GITR){GITR={lingjing:1,leijie:1,xilingguo:2,yanshou:2,lingmai:2,lg_seed:3,tongling_egg:3,xuehe_clue:3};Object.values(SPMAT).forEach(x=>GITR[x[0]]=2)}
+function gotRank(id){if(!GITR){GITR={lingjing:1,leijie:1,xilingguo:2,lingmai:2,lg_seed:3,tongling_egg:3,xuehe_clue:3};Object.values(SPMAT).forEach(x=>GITR[x[0]]=2)}
  if(GITR[id])return GITR[id];if(/^(mj|df|ccf|cb|k|by)_/.test(id)||/_jp$/.test(id)||ITEMS[id]&&ITEMS[id].use==='mutate')return 2;return /^(pu|zt|zb|zk)_/.test(id)?3:0}
 /* 从哪来：点按钮得到的写所在页面，其余写当时在做的事 */
 function gotFrom(){const e=typeof event==='undefined'?null:event;if(e&&/click|change/.test(e.type)){const n=NAV.find(x=>x[0]===S.view);return n&&n[1]||(SK[S.view]&&SK[S.view].n)||''}return GSRC}
@@ -613,7 +612,6 @@ if(it.use==='elaff'){add(id,-1);S.st.elKills=S.st.elKills||{};S.st.elKills[it.el
 if(it.use==='aid'){aidSet(it.aid.k,id);return}
 if(it.use==='buff'){add(id,-1);S.buffs[it.bf]=(S.buffs[it.bf]||0)+it.uses;recalc();log(`使用了${it.n}`,'good')}
 else if(it.use==='egg'){eggPick(id);return}
-else if(it.use==='yanshou'){if(S.yanshou>=5){log('延寿丹已服满五颗，再服无效','warn');return}add(id,-1);S.yanshou++;log(`寿元 +10 年，现为 ${lifespan()} 年`,'good')}
 else if(it.use==='xisui'){log('洗髓丹如今不再重测灵根，只用于「易筋」换一门根骨（金丹起，在「根骨灵根」页）。','warn');return}
 else if(it.use==='xiling'){if(S.root.length<=1||isHundun()){log('灵根已经精纯到极致。','warn');return}modal(`<h3>洗灵果</h3><p>去掉哪一系灵根？</p><div class="acts">${S.root.map(e=>`<button class="btn" data-xiling="${e}">去掉${S.mut[e]?MUT[e].n:e}灵根</button>`).join('')}</div>`);return}
 else if(it.use==='jingpo'){gwOpen('root');return}
@@ -1855,7 +1853,7 @@ return [['wp','物品',Object.keys(c.items).filter(k=>ITEMS[k]||(k.startsWith('g
 ['hz','后天体质',n(c.hz),Object.keys(HOUTZ).length,1,(S.bodies||[]).length],['rw','合铸料',swN,25,1,null],['ach','成就',ACH.filter(a=>!ACHX.has(a[1])&&S.meta.ach[a[1]]).length,ACH.filter(a=>!ACHX.has(a[1])).length,1,null],
 ['qy','奇缘',n(c.qy),QYC.length,1,QYC.filter(q=>S.qy&&S.qy[q.id]&&S.qy[q.id].done).length],['dgt','主题秘境首破',n(c.dgt),DGS.filter(d=>d.theme).length,1,DGS.filter(d=>d.theme&&S.dgc.firsts[d.id]).length]]}
 const colPart=r=>Math.min(1,r[2]/Math.max(1,Math.ceil(r[3]*r[4])));
-const COLM=[{p:.25,n:'初窥人界',dx:50,b:{}},{p:.5,n:'博闻广识',dx:100,b:{xp_all:.02}},{p:.75,n:'阅尽沧桑',dx:150,b:{dmg:.03,hpp:.03}},{p:1,n:'万象归藏',dx:300,b:{lifep:.1,xp_all:.03,dmg:.05}}];
+const COLM=[{p:.25,n:'初窥人界',dx:50,b:{}},{p:.5,n:'博闻广识',dx:100,b:{xp_all:.02}},{p:.75,n:'阅尽沧桑',dx:150,b:{dmg:.03,hpp:.03}},{p:1,n:'万象归藏',dx:300,b:{xp_all:.03,dmg:.05}}];
 function colCheck(){colRec();const m=S.meta;m.colc=m.colc||{};const rows=colRows();let g=false;
 rows.forEach(r=>{if(m.colc[r[0]]||colPart(r)<1)return;const x=COLG[r[0]];m.colc[r[0]]=Date.now();m.daoxin+=x.dx;g=true;log(`人界收集 · ${r[1]}圆满：道心 +${x.dx}，永久 ${fxText(x.b)}`,'good');if(!gains)FX.push({k:'insight',t:`${r[1]}圆满 · ${fxText(x.b)}`})});
 const tot=rows.reduce((a,r)=>a+colPart(r),0)/rows.length;if(Math.abs(tot-(m.colTot||0))>1e-4){m.colTot=tot;g=true}

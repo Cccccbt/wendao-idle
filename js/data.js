@@ -28,7 +28,7 @@ huichun:{n:'回春丹',ic:'pill',c:'#f28aa0',v:2,heal:90},peiyuan:{n:'培元丹'
 juqi:{n:'聚气丹',ic:'pill',c:'#8fe0b0',v:24,d:'服聚气丹修炼时消耗'},yaoyu:{n:'药浴丹',ic:'pill',c:'#e6a23a',v:14,d:'药浴淬体时消耗'},
 qingxin:{n:'清心丹',ic:'pill',c:'#cfe8ff',v:30,d:'神识修行时服用'},anxiang:{n:'安神香',ic:'pill',c:'#b8a0e0',v:23,d:'点香观想，涨神识'},
 shoudan:{n:'兽丹',ic:'pill',c:'#d9b07a',v:62,d:'喂给灵兽大涨经验，也是灵兽进化材料'},
-yanshou:{n:'延寿丹',ic:'pill',c:'#7fcf7a',v:305,use:'yanshou',d:'服用后寿元 +10 年（每颗丹药一生最多服 5 颗）'},
+yanshou:{n:'延寿丹',ic:'pill',c:'#7fcf7a',v:305,d:'从前添寿元的旧丹，如今用不上了，可以卖掉'},
 xisui:{n:'洗髓丹',ic:'pill',c:'#e4f4ff',v:250,use:'xisui',d:'易筋换一门根骨时用（金丹起，在「根骨灵根」页）；不再重测灵根'},
 wudao:{n:'悟道茶',ic:'tea',c:'#8fc46a',v:81,use:'buff',bf:'wudao',uses:150,d:'所有经验 ×1.50，管 150 次'},
 zhuji:{n:'筑基丹',ic:'pill',c:'#f2b632',v:128,bv:150,d:'渡筑基小劫时自动服用，雷伤 -15%'},jinyuan:{n:'金元丹',ic:'pill',c:'#ffd23a',v:500,d:'渡金丹小劫时自动服用，雷伤 -15%'},ningying:{n:'凝婴丹',ic:'pill',c:'#c890ff',v:1100,bv:1500,d:'渡元婴劫时自动服用，天雷伤害 -15%'},huashen:{n:'化神丹',ic:'pill',c:'#f4fbff',v:2180,bv:5000,d:'渡化神天劫{4|、圆满劫}时自动服用，天雷伤害 -15%'},
@@ -638,7 +638,6 @@ alch:[
 {id:'pt30',lv:30,t:5,xp:39,in:{xuelian:1,hanzhu:1},out:{qiangjindan:1}},
 {id:'ay2',lv:35,t:5.4,xp:79,in:{yd2:2,lingzhi:2},out:{yy2:1}},
 {id:'b13',lv:35,t:5.4,xp:58,in:{lingzhi:2,jianmu:1},out:{lianhundan:1}},
-{id:'ays',lv:35,t:8,xp:102,in:{lingzhi:3,yd2:2},out:{yanshou:1},ex:1},
 {id:'pf35',lv:35,t:5.4,xp:74,in:{lingzhi:2,jianmu:1,yd2:1},out:{yinleidan:1}},
 {id:'pt35',lv:35,t:5.4,xp:68,in:{lingzhi:1,yd2:2},out:{jiaolindan:1}},
 {id:'a10',lv:40,t:7.5,xp:130,in:{yuehua:3,yd2:3},out:{jinyuan:1}},
@@ -1519,7 +1518,7 @@ const COMBATK=['melee','spell','red','eva','hpp','soul','beast','steal','cdr','b
 
 /* ---- 灵田作物：生长秒数 ---- */
 /* 规格 31 退场的旧物：不再产出，手里有的能用能卖；图鉴里没得过就不列、不计收集 */
-for(const k of ['s_anshen','s_lingzhi','zixiadan','huanhun','yaoyu','fu_xw','yangling','langya','df_lingshou',/* 31B */'fu_bingpo','fu_sanmei','kq_qu','kq_jie',/* 31C */'zhenwen',/* v0.143 */'huiling','xuanling','lingquanlu','taiqingye','qiongjiang'])ITEMS[k].old=1;
+for(const k of ['s_anshen','s_lingzhi','zixiadan','huanhun','yaoyu','fu_xw','yangling','langya','df_lingshou',/* 31B */'fu_bingpo','fu_sanmei','kq_qu','kq_jie',/* 31C */'zhenwen',/* v0.143 */'huiling','xuanling','lingquanlu','taiqingye','qiongjiang',/* v0.200 */'yanshou'])ITEMS[k].old=1;
 const CROPS={s_jingxinlan:{out:'jingxinlan',lv:1,t:120,xp:12},s_linggu:{out:'linggu',lv:5,t:180,xp:18},s_ningl:{out:'ningl',lv:10,t:210,xp:24},s_qingye:{out:'qingye',lv:15,t:240,xp:30},s_chiyan:{out:'chiyan',lv:20,t:300,xp:42},s_youtan:{out:'youtan',lv:21,t:330,xp:48},s_yulumi:{out:'yulumi',lv:25,t:420,xp:64},s_xuanbing:{out:'xuanbing',lv:30,t:480,xp:78},s_ziyun:{out:'ziyun',lv:35,t:600,xp:98},s_xuelian:{out:'xuelian',lv:40,t:720,xp:120},
 s_ningxiang:{out:'ningxiang',lv:41,t:780,xp:230},s_chidao:{out:'chidao',lv:45,t:840,xp:270},s_longxian:{out:'longxian',lv:50,t:960,xp:350},s_xueputi:{out:'xueputi',lv:55,t:1080,xp:430},s_qicai:{out:'qicai',lv:60,t:1200,xp:530},s_chenhunlan:{out:'chenhunlan',lv:61,t:1260,xp:1380},s_yusuimi:{out:'yusuimi',lv:65,t:1380,xp:1670},s_tianxin:{out:'tianxin',lv:70,t:1500,xp:2010},s_wannian:{out:'wannian',lv:75,t:1620,xp:2400},s_youming:{out:'youming',lv:80,t:1800,xp:2960},
 s_wangyoulan:{out:'wangyoulan',lv:81,t:1920,xp:7610},s_xianlingdao:{out:'xianlingdao',lv:85,t:2040,xp:8940},s_daocao:{out:'daocao',lv:90,t:2160,xp:10480},s_xianling:{out:'xianling',lv:95,t:2340,xp:12550},s_hundunlian:{out:'hundunlian',lv:99,t:2520,xp:14960}};
@@ -1528,7 +1527,7 @@ s_wangyoulan:{out:'wangyoulan',lv:81,t:1920,xp:7610},s_xianlingdao:{out:'xianlin
 const BODY=[{n:'凡体',lv:1},{n:'淬皮',lv:10},{n:'锻骨',lv:25},{n:'易筋',lv:40},{n:'洗髓',lv:55},{n:'换血',lv:70},{n:'金身',lv:85}];
 
 /* ---- 境界 ---- */
-const REALMS=[{n:'炼气',cap:20,life:100},{n:'筑基',cap:40,life:220},{n:'金丹',cap:60,life:500},{n:'元婴',cap:80,life:1000},{n:'化神',cap:99,life:2000}];
+const REALMS=[{n:'炼气',cap:20},{n:'筑基',cap:40},{n:'金丹',cap:60},{n:'元婴',cap:80},{n:'化神',cap:99}];
 
 /* ---- 妖兽 ---- */
 const MON=[
@@ -1833,8 +1832,9 @@ const RMKD={拳:[.968,1.055,1.079,1.04,1.053],掌:[1.091,1.073,1.01,1.076,1.184]
 const RMK9={火:[.785,3.39,2.48,2.76,4.54],水:[1.26,3.09,5.01,4.29,6.72],木:[1.44,2.9,5.72,5.56,7.3],土:[1.2,3.42,3.34,4.26,6.45],金:[.669,2.09,3.53,4.12,5.7],拳:[.372,.863,.943,.895,.988],掌:[.991,1.05,.965,1.28,1.44],腿:[1.57,1.59,1.45,1.71,2.12],剑:[.28,.923,1.7,3,3.94]};/* 九路境界系数（炼气到化神）。v0.193 合并招位加大（规格 49）后，每路除以自己合并后的涨幅，临时数，终标时重定。v0.185 控制改弱（规格 37），水、腿抬高补回。v0.184 战法不耗灵力、不上状态后重标，九路强弱守在改前。v0.177 重标（规格 34），只抬不收：圆满、关隘全过、五行亲和按第一世斩妖数、辅助招可排、每路取最好的排法，首领与刷怪分开看；各境界最强的一路不动，其余抬上来。拳掌腿共用的普攻与撼山拳按拳那一行算。量法与已知偏差见 BALANCE.md，守线的测试是 tests/routes.test.js */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.199.0',VDATE='2026-12-28';
+const VERSION='0.200.0',VDATE='2026-12-28';
 const CHANGELOG=[
+  ['0.200.0','2026-12-28',['寿元去掉了：它从来不影响任何东西，修炼页、角色面板、肉身关隘、万年灵根和图鉴收集满的奖励里都不再写它','延寿丹停产：丹方撤下，手里的可以卖掉']],
   ['0.199.0','2026-12-28',['战斗以外原来看不见的数全部写到界面上：掉落几率和保底、首领和第二处起妖兽的修为倍数、副产物几率、各种上限、宗门收入和战力怎么算出来的、收购单品质、渡劫各样东西每道最多挡几成。一处一个小签或图标，停在上面看说明','妖兽卡和图鉴里的掉落几率改成算上掉落加成和妖兽研究后的实际几率（以前皮骨血魂写得偏低）。实际掉落没有变']],
   ['0.198.0','2026-12-27',['合专属妖宝要的矿换成早就炼得出的锭，不用再为它专门去练挖矿：金丹改成寒晶锭 3 块（原来火灵石 6 块），元婴改成玄黄锭 3 块（原来陨星锭），化神改成陨星锭 3 块（原来太阴玄砂 6 块）。碎片还是 20 片，合好的不受影响']],
   ['0.197.0','2026-12-27',['坊市换成一条夜市街：什么都不卖，六家势力各守一个摊位收你采的、做的东西。报酬按修为走，一单几分钟的活，备齐了摊位亮灯；没备齐，一个按钮把缺的连采带做排进队列，妖材排成去斩妖','六张收购单每两小时换一批，锁着的留下，交完的等下一批。品质越高给得越多：普通 ×0.8、良品 ×1、上品 ×1.3、极品 ×2','坊市声望能花了：换护法阵盘、灵晶、灵脉图、洗灵果和几本秘籍，不限量；花掉的不掉等级，等级越高收购单给得越多','商铺、限量货、珍宝、拍卖会和自动补货都取消。自动卖出留着，收在页面底下的抽屉里','疗伤丹一炉出多颗：回春丹 5、回元丹 12、生生造化丹 15、大还丹 8、太乙回春丹 5、九转回春丹 15；用料、用时、经验和一炉的卖价不变。手里的、保留颗数、差事要的都按同样倍数折算','斩妖页加「备药」：选挂几小时，按最近吃丹的快慢算要几颗，把采药和炼丹排进队列','合剑的料都拿得到了：五行剑改用星芒轮、星纹杖、星辰珠、星羽扇、星辰印，万妖剑里的雷羽剑、金乌剑换成雷鹰羽冠、金乌羽衣；手里的旧剑照样能投，得到过的旧剑也算数。天罡剑的五柄镇派兵器，金丹起能用坊市声望换，每柄 60。下架的旧法宝没得到过的，图鉴里不再列出']],
