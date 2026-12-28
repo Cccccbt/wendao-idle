@@ -1,0 +1,20 @@
+// 平衡实验室：能打开不报错、每个能改的数都指得到、改了结果真变、改回来和原来一模一样、亲手打用的是改过的数、正式存档不受影响
+const {chromium}=require('playwright'),path=require('path'),http=require('http'),fs=require('fs');
+const root=path.join(__dirname,'..'),mt={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});r.end(d)})});
+let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'  ok  ':'  FAIL',n,c?'':JSON.stringify(x))};
+(async()=>{await new Promise(r=>srv.listen(0,r));const url=`http://localhost:${srv.address().port}/lab/`,b=await chromium.launch(),cx=await b.newContext({viewport:{width:1500,height:950}}),p=await cx.newPage(),er=[];
+p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&!/favicon|404/.test(m.text())&&er.push(m.text()));
+await p.goto(url+'lab.css');await p.evaluate(()=>localStorage.setItem('wendao-full-v5','正式存档'));await p.goto(url);
+const done=async()=>{await p.waitForTimeout(400);await p.waitForFunction(()=>/打完了|出错/.test(document.querySelector('#run').textContent),null,{timeout:90000})},now=()=>p.$$eval('#out .rw .now',l=>l.map(x=>x.textContent)),df=()=>p.$$eval('#out .rw .df',l=>l.map(x=>x.textContent));
+await done();const a=await now();
+ok('化神十七行都打出来了',a.length===17&&a.every(x=>/^[\d.]+ 秒$/.test(x)),a);ok('没改时全部不变',(await df()).every(x=>x==='不变'),await df());
+let r=await p.evaluate(async()=>{const w=new Worker('worker.js?v=t');const m=await new Promise(r=>{w.onmessage=e=>r(e.data);w.postMessage({t:'meta',id:1})});w.terminate();const K=m.r.knobs,n={};K.forEach(k=>n[k.g]=(n[k.g]||0)+1);return {n,bad:K.filter(k=>!k.n||!k.ic||!k.tip||!isFinite(k.v)||k.g==='dark'&&!isFinite(k.off)).map(k=>k.id),l9:K.filter(k=>/^l9/.test(k.id)).length}});
+ok('六大类都有数可改，个个有名字、图标、说明',['mv','path','mix','gear','mon','dark'].every(g=>r.n[g]>0)&&!r.bad.length,r);ok('九层倍数找得到',r.l9===1||r.l9===9,r.l9);
+const one=await p.$$eval('#list [data-k^="l9"] [type=number]',l=>l.length);for(let i=0;i<one;i++)await p.locator('#list [data-k^="l9"] [type=number]').nth(i).fill('9.5');await done();
+r=await df();ok('九层倍数全抬到 9.5，多数变强',r.filter(x=>x.includes('▲')).length>=15,r);
+await p.click('#tb [data-v=play]');await p.waitForFunction(()=>{const f=document.querySelector('#fr');return f&&f.contentWindow.labStat&&f.contentWindow.labStat.el>1},null,{timeout:20000});
+const fr=p.frames().find(f=>/play\.html/.test(f.url()));r=await fr.evaluate(()=>({l9:LK.l9?LK.l9.get():LK['l9.火'].get(),boss:!!(C.mon&&C.mon.boss),modal:!$('#modal').hidden}));ok('亲手打用的是改过的数，站在首领面前，没有弹窗挡着',Math.abs(r.l9-9.5)<.01&&r.boss&&!r.modal,r);
+await p.click('#tb [data-v=one]');await p.click('[data-a=reset]');await done();ok('全部恢复后和一开始一模一样',JSON.stringify(await now())===JSON.stringify(a),[a,await now()]);
+r=await p.evaluate(()=>[localStorage.getItem('wendao-full-v5'),Object.keys(localStorage).filter(k=>k.startsWith('wendao-')).sort().join()]);ok('正式存档没动，只多了实验室自己那一格',r[0]==='正式存档'&&r[1]==='wendao-full-v5,wendao-lab',r);
+ok('没有报错',!er.length,er.slice(0,5));await b.close();srv.close();console.log(bad?`${bad} 项没过`:'全过');process.exit(bad?1:0)})();
