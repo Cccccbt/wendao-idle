@@ -13,9 +13,7 @@ if(!labNo('本境界的底')){const o=rmP;rmP=(fa,key)=>{const d=LABV.di[labB()]
 /* 高级法宝升阶的新算法（九路统一那一版）：新阶白板，加上原件比原阶白板多出的那一点；线上是整件按白板的新旧之比放大，多出的那一点也跟着翻倍 */
 if(typeof TJWAS==='undefined'){const o=tierBase;tierBase=g=>{const b=GEAR[g.b];if(!LABV.tj||!g.t||g.t===b.tier||mkBlank(g.b)&&!b.from&&!b.zc)return o(g);const sl=b.slot,p=sl==='weapon'?(b.wt||(FA5.includes(wtOf(g))?wtOf(g):'剑')):null,nb=GEAR[BLKID(sl,g.t,b.atk?'剑':p)],ob=GEAR[BLKID(sl,b.tier,b.atk?'剑':p)];if(!nb||!ob)return b;
  const r=Object.assign({},b,{tier:g.t});['atk','def','hp','mp','sp','wsp','crit','dodge'].forEach(k=>{if(b[k]&&nb[k])r[k]=Math.max(0,+(nb[k]+b[k]-(ob[k]||0)).toFixed(4))});return r}}
-/* 法武同修：法术武技都排时全部伤害加多少，出手时间对半时吃满（和兼修系数同一套平滑） */
-if(!labNo('法武同修')){const o=duF;duF=()=>o()*(1+(LABV.tx[labB()]||0)*duMix())}
-/* 武技只算招上写的威力：不再另加拳脚攻击、兵器攻击。兵器改成给百分比（每点攻击加多少，和法器给法术的一样）；
+/* 武技只算招上写的威力：不再另加拳脚攻击、兵器攻击。兵器改成给百分比（每点攻击加多少；0.63% 时一把兵器和同阶法器给法术的差不多）；
    战法、灼烧、中毒的底子也不再看兵器和等级，一律当作 100 分再乘倍率，和招式一样吃等级、熟练、九层和本境界的底（剑意斩是 360 分乘倍率） */
 if(!labNo('武技加成')){const o=wuP;wuP=()=>LABV.own?1+(B.melee||0)+aff('atkp')+gSum('wsp')+wAtk()*LABV.wq:o()}
 const labFaP=()=>1+(B.spell||0)+gSum('sp')+swordSp();

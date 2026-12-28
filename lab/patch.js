@@ -3,10 +3,10 @@
    游戏改了写法、一处都对不上时，LABV.miss 记下名字，对应的数不出现在左边；tests/lab.test.js 会报出来。
    LABV 里的数全是「线上没有、或线上写死」的，开头的值就是线上现在的规矩；怎么用见 rules.js */
 const L5=()=>[0,0,0,0,0];
-var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,wq:.004,tx:L5(),cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},sui:L5(),sn:{},jy:{},lc:{},miss:[]};
-const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
+var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},sui:L5(),sn:{},jy:{},lc:{},miss:[]};
+const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['法武齐鸣',[/^const RESG=/m,'let RESG=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
 'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']]],
-'core.js':[['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],['法武同修',['const duF=','let duF=']],
+'core.js':[['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['持剑给法术加成',['wAtk()*.004*(1+jzB().sp)','wAtk()*LABV.jf*(1+jzB().sp)']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],
  ['加成上限',['d*=gearPen(m).out','d*=gearPen(m).out*LABV.cut']],['加成上限（持续伤害）',['function mDir(e){','function mDir(e){e*=LABV.cut;']],
  ['不分路的招九层',[/\(L9B\[(sp\.el|menOf\(sp\))\]\|\|0\)/g,'(L9B[$1]??LABV.l9o)'],['?L9:1.3:1','?L9:1.3*(1+LABV.l9o):1']],
  ['本境界的底',['const rmP=','let rmP=']],['武技加成',['const wuP=','let wuP=']],['持续伤害的底',['const meleeMax=','let meleeMax=']],
