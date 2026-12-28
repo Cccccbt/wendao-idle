@@ -19,12 +19,12 @@ function labDzD(sp,lv){const q=sp.dz,n=LABV.dz[q][labB()],E=q==='wx'?lianEls():w
 /* 元素链每环、破绽每多一门：各一个固定的数，不分境界、不分几系几门（C 2026-12-28 定）。0 是照游戏里原来那张表 */
 if(typeof LIAN.ring==='number'){LABV.rg=LIAN.ring;LIAN.shX=LIAN.sheng/LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg});Object.defineProperty(LIAN,'sheng',{get:()=>LABV.rg*LIAN.shX})}
 else{const R=LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg?Array.from({length:5},()=>Array(4).fill(LABV.rg)):R})}
-{const P=LIAN.poz,by=Array.isArray(P[0]);Object.defineProperty(LIAN,'poz',{get:()=>{const v=LABV.pz,L=v?[0,0,v,v*2,v*3]:null;return by?L?Array(5).fill(L):P:L||P}})}
+{const P=LIAN.poz,by=Array.isArray(P[0]);Object.defineProperty(LIAN,'poz',{get:()=>{const v=LABV.pz,cp=self.PZC?self.PZC[Math.min(4,Math.max(0,S.bt))]:4,L=v?[0,0,v,v*Math.min(2,cp-1),v*Math.min(3,cp-1)]:null;return by?L?Array(5).fill(L):P:L||P}})}
 /* 专精新规则（C 2026-12-28 定）：LABV.za 开了，整个顺序只排一路才算专精，辅助招、基础战法、大招和不入系不入门的招不算一路；
    没专精的人用到各路招牌效果时只拿 LABV.zf（法术）、LABV.zw（武技）那么多。za 关着时照线上：法术只排一系、武技只排一门，各算各的 */
 let LZP={};const labPaths=()=>{const o=ordPlan();if(LZP.o===o)return LZP.s;const s=new Set();o.forEach(x=>{const y=SPLM[x.id],p=x.k==='wu'?y.men:y.el;if(x.on&&!y.aux&&!y.dz&&(x.k==='wu'?labDao.has(p):FA5.includes(p)))s.add(p)});LZP={o,s};return s};
 const labDeep=fa=>LABV.za?labPaths().size<=1:(fa?lianEls():wuMens()).length<=1;
-const LZJ=['burnK','det','comboP','pojia','zhen','beng','poisK','dushi','tuRf','jyzK'],labZj=p=>{const fa=FA5.includes(p),r=fa?LABV.zf:LABV.zw;return r===1||labDeep(fa)?1:r};
+const LZJ=['burnK','det','comboP','pojia','zhen','beng','poisK','dushi','tuRf','jyzK'],labZj=p=>{const fa=FA5.includes(p),r=fa?LABV.zf:LABV.zw;if(r===1||labDeep(fa))return 1;const T=self.ZJT&&self.ZJT[fa?'f':'w'];return T?T[Math.min(T.length-1,Math.max(0,labPaths().size-2))]:r};
 if(!labNo('一次叠几层')){const o=deepOn;deepOn=p=>LABV.za?labPaths().size===1&&labPaths().has(p):o(p)}
 if(!labNo('招牌效果')){const o=wk;wk=k=>LZJ.includes(k)?o(k)*labZj(SGK[k]):o(k)}
 /* 本境界的底：五个数，九路共用。写了就取代「各路各境界的底子」那 45 个暗系数 */
