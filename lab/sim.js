@@ -10,15 +10,16 @@ const labRoots=k=>k==='du'?[LF,LW]:k.slice(0,2)==='fa'?[LF,[]]:k.slice(0,2)==='w
 const labParse=o=>o.split(' ').filter(Boolean).map(x=>{const [i,n]=x.split('*');return [i,+n||1]});
 const labDep=id=>{let d=0,p;while(p=SPL.find(y=>y.evo===id)){d++;id=p.id}return d};
 /* 层数不到九层的人还没进化到这一式，换成它进化前的那一式 */
-const labDown=(id,bt)=>{const mx=[0,1,1,2,2][bt];while(labDep(id)>mx)id=SPL.find(y=>y.evo===id).id;return id};
+/* 九层的人能用到第几式，看「招式进化」那一格（线上不限） */const labEvo=(bt,lay)=>Math.min(LABV.evo[bt]-1,lay>=9?9:[0,1,1,2,2][bt]);
+const labDown=(id,bt,lay=0)=>{const mx=labEvo(bt,lay);while(labDep(id)>mx)id=SPL.find(y=>y.evo===id).id;return id};
 /* 这一格有哪几套排法可试。lay 层数，kit 装备档 */
 function labCands(bt,k,kit,lay,m,ex){const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=s=>{const [wp,...o]=s.split(' ');return {wp,o:o.join(' ')}};
  /* ex：页面上现搜出来的排法，排在最前面 */
  const g0=(LABK.grad[key]||[])[0];(ex||[]).forEach(s=>put(kit==='grad'?{...P(s),P:g0}:P(s)));if(kit==='grad'){(LABK.grad[key]||[]).forEach(p=>put({wp:LF.includes(k)||LW.includes(k)?k:(P((LABK.boss[key]||['土'])[0]).wp),o:p.o,P:p}));(LABK.boss[key]||[]).slice(0,2).forEach(s=>{const g=LABK.grad[key];if(g&&g[0])put({...P(s),P:g[0]})});return out}
  if(lay<9&&bt<3||lay<7)(LABK.low[key]||[]).forEach(s=>put(P(s)));
  const L=m==='boss'?LABK.boss[key]:[...(LABK.farm[key]||[]),...(LABK.boss[key]||[]).slice(0,2)];
- (L||[]).forEach(s=>{const x=P(s);if(lay<9)x.o=labParse(x.o).map(([i,n])=>labDown(i,bt)+(n>1?'*'+n:'')).join(' ');put(x)});
- return out.slice(0,7+(ex||[]).length)}
+ (L||[]).forEach(s=>{const x=P(s);x.o=labParse(x.o).map(([i,n])=>labDown(i,bt,lay)+(n>1?'*'+n:'')).join(' ');put(x)});
+ return out.slice(0,9+(ex||[]).length)}
 let LSP={s:{},b:{},e:{}},LS0=null,LC0=null,LT0=0;
 /* 摆人。c：{bt 境界, k 哪一路, kit 装备档 std|bare|full|ming|grad（std 是量基准的人：普通装，不带专属妖宝）, lay 层数, wp 兵器, o 排法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
 function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),has=n=>c.st==null||c.st>=n,G=kit==='grad',gr=G&&has(1),full=!['std','bare'].includes(kit)&&has(1),g3=G&&has(3);
@@ -31,7 +32,7 @@ function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt
  const P=c.P||{};if(gr){const n=q=>STG[q].filter(g=>g.lv<=cap&&!(g.bt>bt)).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')};S.hd=0;S.gw=null;const g=gwS();
   if(has(4)){S.root=[...ELS];S.gu=[...MENS];const m=Math.min(3,bt);ELS.forEach(e=>S.rootP[e]=m);MENS.forEach(e=>S.guP[e]=m);if(bt>=2){ELS.forEach(e=>g.ry[e]=1);MENS.forEach(e=>g.gy[e]=1)}if(bt>=4){S.hd=1;g.dt=1}}
   if(has(6)){S.gf=GF.filter(x=>!x.gone&&!x.demon&&rGf(x)<=bt).map(x=>x.id);S.gf.forEach(i=>S.gfm[i]=LAYERXP[9])}}
- const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all?SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&rSpl(x.id)<=bt&&(lay>=9||labDep(x.id)<=[0,1,1,2,2][bt])&&(x.k==='wu'?(G?LW:w).includes(x.men):(G?LF:f).includes(x.el))).map(x=>x.id):[];
+ const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all?SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&rSpl(x.id)<=bt&&labDep(x.id)<=labEvo(bt,lay)&&(x.k==='wu'?(G?LW:w).includes(x.men):(G?LF:f).includes(x.el))).map(x=>x.id):[];
  S.spl=[...new Set([...ids,...mine])];/* 九层的招早就进化过了，进阶后的也算学会，不然一出手就当场换成零层的新招 */
  if(lay>=9)for(let i=0;i<S.spl.length;i++){const e=(SPLM[S.spl[i]]||{}).evo;if(e&&!S.spl.includes(e))S.spl.push(e)}
  S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[lay]);S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[lay]);
@@ -51,7 +52,7 @@ function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt
 /* ---------- 搜排法：在现在这组数上找这一格最好的排法 ----------
    从备好的几套和随手排的几十套起步，好的留下，换一招、换个先后、多占少占一位，再打，时间到了把最好的几套多打几场。
    几个后台线程各用一个种子同时搜，页面把结果合起来。c：{bt,k,kit,lay,m,X,seed,ms} */
-function labPool(c){const [f,w]=labRoots(c.k),dp=c.lay>=9?9:[0,1,1,2,2][c.bt],up=x=>rSpl(x.id)<=c.bt&&labDep(x.id)<=dp;
+function labPool(c){const [f,w]=labRoots(c.k),dp=labEvo(c.bt,c.lay),up=x=>rSpl(x.id)<=c.bt&&labDep(x.id)<=dp;
  return SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&(x.aux||x.dmg>0)&&(x.k==='wu'?w.includes(x.men):f.includes(x.el))&&up(x)&&!(x.evo&&SPLM[x.evo]&&up(SPLM[x.evo]))).map(x=>({id:x.id,p:x.k==='wu'?x.men:x.el,wu:x.k==='wu',aux:!!x.aux}))}
 function labSearch(c){const {bt,k,kit,lay,m,X}=c,P=labPool(c),PM=Object.fromEntries(P.map(x=>[x.id,x])),S0=labCands(bt,k,kit,lay,m),base=kit==='grad'?(S0[0]||{}).P:null;let a=c.seed*7919+13|0;
  const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=n=>Math.floor(rnd()*n),pick=l=>l[ri(l.length)],multi=/^(fa|wu)(\d)$/.exec(k),wps=multi?multi[1]==='fa'?['土']:LW:k==='du'?[...LW,...LF]:[k],hit=P.filter(x=>!x.aux);if(!hit.length)return [];

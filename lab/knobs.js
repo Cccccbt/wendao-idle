@@ -27,6 +27,7 @@ SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong).forEach(x=>{const p=x.k==='w
   if(p==='金'&&!LABV.miss.includes('每招的连击几率')){LABV.lc[x.id]=0;const v0=.2+((x.kw||{}).combo||0);K(`mv.${x.id}.lc`,LABV.lc,x.id,{...m,n:'连击几率',u:'%',to:v=>v0+v,fr:v=>v-v0,lo:0,hi:1,st:.01,tip:'打完再补一下的几率，还要乘「各路机制」里的连击几率倍率'})}}
  if(x.k==='wu')K(`mv.${x.id}.zy`,x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});mp()});
 /* 基础战法：不属于哪一路的拳脚，四门武修都看得到 */BASIC.forEach(x=>{const p=x.el||(x.ty==='fa'?'法':x.wq?'剑':'武'),m={g:'mv',s:x.n,mv:x.id,bs:1,p,rq:0,ic:moveIcon(x)};KB(`bs.${x.id}.mul`,x,'mul',{...m,n:'威力倍率',u:'x',hi:Math.max(4,x.mul*4),st:.05,tip:'灵力战意不够、或轮到基础战法时打这一下，是普通一击的几倍'});K(`bs.${x.id}.iv`,x,'iv',{...m,n:'出手用时',u:'s',to:v=>v*ORD.bs,fr:v=>v/ORD.bs,lo:.2,hi:4,st:.05,tip:'打完这一下要等多久才轮到下一招'})});
+LABV.evo.forEach((_,b)=>K('evo.'+b,LABV.evo,b,{g:'mv',s:'招式的底',p:'',bt:b,n:'最多用到第几式',ic:ori('sheng'),u:'n',lo:1,hi:3,st:1,tip:'这个境界的人最多能用进化到第几式的招。线上不限，练到九层就能进化；改小以后，排法里更高的招换成进化前的那一式'}));
 const Y=(id,o,k,m)=>K(id,o,k,{g:'mv',s:'练度',ic:ori('ring'),...m});if(!LABV.miss.includes('每层熟练'))Y('lay',LABV,'lay',{n:'每练一层加伤',u:'%',hi:.6,tip:'招式每练一层，伤害多几成（一到九层都算）'});
 function auxTip(x){return ex(()=>auxTxt(x))||'辅助法术的效果'}
 if(ex(()=>MPB))MPB.u.forEach((_,i)=>K('mpu.'+i,MPB.u,i,{g:'mv',s:'法术灵耗',n:'一招法术花多少灵力',bt:i,ic:asi('mp'),hi:MPB.u[i]*3,tip:'本境界一招普通法术的灵力价，贵的招按比例更贵'}));
