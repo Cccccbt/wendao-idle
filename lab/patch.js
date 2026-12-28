@@ -17,6 +17,7 @@ const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根�
  ['辅助不接环',["if(lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)","if(!LABV.ax&&lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)"],["if(sp.aux){sgDo('aux');fxQ();"]],
  ['冰封结束',['if(C.frozen<=0){C.ccImm=WUK.frzImm;','if(C.frozen<=0){LABTHAW(m);C.ccImm=WUK.frzImm;']],['闪开妖兽',["(C.zy||0)+12*tsZy());gwAwk('木')","(C.zy||0)+12*tsZy());LABKICK(m);gwAwk('木')"]],
  ['震山掌附带',["if(sid==='zhenshan')d+=maxHp()*.05","if(sid==='zhenshan')d+=maxHp()*LABV.zs"]],['符火燎原附带',["if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02","if(sid==='fuhuo')d*=1+((B.fu||0)+L('fu')*.02)*LABV.fh"]],
+ ['大招的威力',['else d=spRaw(sp)*elMult(sp.el,m);','else d=spRaw(sp)*elMult(sp.el,m);if(sp.dz)d=labDzD(sp,lv);']],
  ['一招打中',["HITSP=null;if(sid==='yuling'","HITSP=null;LABHIT(sp,wu);if(sid==='yuling'"]]]};
 function labPatch(url,s){for(const f in LABPS)if(url.includes('/'+f))for(const [n,...P] of LABPS[f]){let hit=0;for(const [a,b] of P){const y=typeof a==='string';if(!(y?s.includes(a):s.search(a)>=0))continue;hit=1;if(b!=null)s=y?s.split(a).join(b):s.replace(a,b)}if(!hit)LABV.miss.push(n)}return s}
 const labPatched=url=>Object.keys(LABPS).some(f=>url.includes('/'+f));

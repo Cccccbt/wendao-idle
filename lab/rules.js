@@ -1,9 +1,20 @@
 /* 平衡实验室：新方案里、线上还没有的规矩（规格 57）。每一条都由 LABV 里的一个数开关，那个数是 0（或线上原来的数）时和线上一模一样。
    装在游戏脚本后面、sim.js 前面，后台线程和「亲手打」共用。两个大招写进游戏以后，这里对应的那几条就可以拿掉。 */
 const labB=()=>Math.min(4,Math.max(0,S.bt));
-let LABMV=null,LABFIN=0;const LABSET={o:null,s:null};
-/* 大招（线上是五行圆转）放了几次、占首领气血几成：labDz 记账，worker.js 每场取走 */let LABDZ={n:0,d:0};const labDz=r=>{LABDZ.n++;if(C.mon)LABDZ.d+=Math.max(0,r)/C.mon.hp};
+let LABMV=null;
+/* 大招放了几次、占首领气血几成、每次凑了几种：worker.js 每场取走 */let LABDZ={n:0,d:0,f:0};
 const labNo=(...n)=>n.some(x=>LABV.miss.includes(x));
+/* 两个大招是单独的技能（C 2026-12-28 定）：和别的招一样排进顺序、占一格、轮到才出手，有自己的威力、出手用时、消耗，也能多占招位。
+   五行灭绝按前面接上过几种五行（出过手就算）算威力，五种齐才是全力；万武归宗按打中过几门武道算，四门齐才是全力。打中以后都重新数。五行灭绝照样吃手上元素链的加成，自己不接环也不断链。
+   威力是 LABV.dz，每个境界各写各的；0 是这一组数里没有这一招。各系各门的练度、灵根根骨、铭刻取平均，万武归宗照样吃破绽的加成 */
+const LDZN={wx:5,ww:4};
+SPL.push({id:'dz_wx',n:'五行灭绝',k:'fa',el:'',dz:'wx',cost:40,cd:9,kw:{}},{id:'dz_ww',n:'万武归宗',k:'wu',men:'',dz:'ww',zy:50,cd:9,kw:{}});SPL.slice(-2).forEach(x=>{SPLM[x.id]=x;Object.defineProperty(x,'dmg',{get:()=>LABV.dz[x.dz][labB()],enumerable:true})});
+MVI.dz_wx=MVI.lian_fin;MVI.dz_ww=()=>`<g transform="scale(1.333)">${TSUI.sm[2]}</g>`;MVA.dz_wx=MVA.lian_fin;MVA.dz_ww=MVA.wanjian||MVA.pojun;
+/* 上一次大招以后接上过哪几系、打中过哪几门；换一只妖兽重新数 */
+const labDzS=q=>{if(C.dzO!==C.wm){C.dzO=C.wm;C.dzS={}}return C.dzS[q]=C.dzS[q]||new Set()};
+function labDzD(sp,lv){const q=sp.dz,n=LABV.dz[q][labB()],E=q==='wx'?lianEls():wuMens(),k=labDzS(q).size;LABDZ.f+=k;if(!E.length||!k)return 0;
+ return (q==='wx'?labAvg(E,e=>labFaD(n,lv,e)*(1+labOwn('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1))*(1+lianSum(C.ln.r))*(1+(k>4?resoF().fin:0))*lianF()
+  :labAvg(E,p=>n*(1+L('ti')*.03)*labL9(lv,p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+labOwn('men_',p)))*(1+pozM(pozN()))*wuF())*k/LDZN[q]}
 /* 元素链每环、破绽：每个境界一张表，写法和九路统一那一版一样。线上现在是不分境界的一个数，先铺成一样的 */
 if(typeof LIAN.ring==='number'){const r=LIAN.ring,s=LIAN.sheng,R=LABV.ring=Array.from({length:5},()=>[r,r,r,r]);LIAN.shX=s/r;
  const v=()=>R[labB()][Math.min(5,Math.max(2,lianEls().length))-2];Object.defineProperty(LIAN,'ring',{get:v});Object.defineProperty(LIAN,'sheng',{get:()=>v()*LIAN.shX})}
@@ -23,13 +34,12 @@ if(!labNo('持续伤害的底')){const o=meleeMax;meleeMax=()=>LABV.own?100*(1+L
 /* 每招一次叠几层：LABV.sn[招] 是比线上多几层。带小数的攒着，凑够一层再给，不掷骰子 */
 const labPath=sp=>sp.k==='wu'?sp.men:sp.el;
 if(!labNo('一次叠几层')){const o=deepN;deepN=p=>{let n=o(p);const x=LABMV&&LABV.sn[LABMV.id];if(x&&labPath(LABMV)===p){const R=C.snR=C.snR||{},t=(R[p]||0)+x,i=Math.floor(t+1e-9);R[p]=t-i;n+=i}return n}}
-/* 每招出手前后：记下是哪一招；碎冰另补一击；四门凑齐放万武归宗 */
+/* 每招出手前后：记下是哪一招；碎冰另补一击；记大招打了多少 */
 const labDao=new Set(['拳','掌','腿','剑']);
-/* 打中了（打在护盾上也算）。四门各中过一次就记下来，等这一招收完再放 */
-function LABHIT(sp,wu){if(!wu){labCold(sp);return}if(!labDao.has(sp.men)||!(LABV.dz.ww[labB()]>0)||wuMens().length<4)return;if(LABSET.o!==C.wm||!LABSET.s){LABSET.o=C.wm;LABSET.s=new Set()}LABSET.s.add(sp.men);if(LABSET.s.size>=4){LABSET.s=new Set();LABSET.go=1}}
-{const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;try{o(sid,sp,wu,cost,m)}finally{LABMV=null}
- const sn=LABV.sui[labB()];if(sn>0&&fz>0&&!s0&&C.sui&&C.mhp>0){HITCAT='碎冰';const lv=splLv(sid);hitMon(labFaD(sn,lv,'水')*elMult('水',m),'fa',{});HITCAT=''}
- if(LABSET.go){LABSET.go=0;labWan(m)}}}
+/* 打中了（打在护盾上也算）：记下是哪一系、哪一门；大招打中就清掉重新数 */
+function LABHIT(sp,wu){if(sp.dz){labDzS(sp.dz).clear();return}const p=labPath(sp);if(wu&&labDao.has(p))labDzS('ww').add(p);if(!wu)labCold(sp)}
+{const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;const h0=C.mhp;/* 接链看出手，没打中也算接上，和元素链一样 */if(!wu&&!sp.dz&&FA5.includes(sp.el)&&!(sp.aux&&LABV.ax))labDzS('wx').add(sp.el);try{o(sid,sp,wu,cost,m)}finally{LABMV=null}if(sp.dz){LABDZ.n++;LABDZ.d+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp}
+ const sn=LABV.sui[labB()];if(sn>0&&fz>0&&!s0&&C.sui&&C.mhp>0){HITCAT='碎冰';const lv=splLv(sid);hitMon(labFaD(sn,lv,'水')*elMult('水',m),'fa',{});HITCAT=''}}}
 /* 水修新打法。寒意：LABV.hy 是每秒出手用时给几层，每一招水法打中都给，慢招给得多，取代原来「带寒意的招一次固定几层」；凑够整层再给。
    冰爆：LABV.bz 是冰封结束那一刻炸一下的威力，写了它就取代碎冰（冰封时多挨的那一下不再加重，也不另补一击） */
 const labCh0=chillAdd,labHy=sp=>LABV.hy[labB()]>0&&sp&&sp.k==='fa'&&sp.el==='水'&&!sp.aux;
@@ -46,12 +56,5 @@ const labFaD=(n,lv,el)=>n*(1+L('fa')*.03)*labL9(lv,el)*rmP(true,el)*labFaP();
 const labOwn=(k,e)=>{let v=B[k+e]||0;if(typeof ZSG!=='undefined'){const Z=new Set(ZSG.map(z=>z[e]));for(const sl of SLOTS){const g=eqG(sl);if(g&&Z.has(g.b))v-=((GEAR[g.b].yb||{})[k+e]||0)+((GEAR[g.b].fx||{})[k+e]||0)}}return Math.max(0,v)};
 const labLv=(p,wu)=>{let l=9;ordOn().forEach(e=>{const x=SPLM[e.id];if(!x.aux&&(e.k==='wu')===wu&&labPath(x)===p)l=Math.min(l,splLv(e.id))});return l},labAvg=(l,f)=>l.reduce((a,x)=>a+f(x),0)/l.length;
 const labFx=(n,id,v)=>{if(!gains)FX.push({k:'spell',v,n,el:'',id,wu:0,crit:C.wc})};
-/* 五行灭绝：顺着相生接满五环的那一刻自动放出，取代五行圆转那一击。五系的练度、灵根、铭刻取平均，乘上这一刻链上五环的全部加成；不吃五行克制和专属妖宝 */
-{const o=lianStep;lianStep=(ln,el)=>{const r=o(ln,el);if(r.fin&&ln===C.ln)LABFIN=r.m;return r}}
-{const o=lianFin;lianFin=m=>{const n=LABV.dz.wx[labB()];if(!(n>0)){const h=C.mhp;o(m);labDz(h-C.mhp);return}if(!C.mon||C.mhp<=0)return;
- const E=lianEls(),d=labAvg(E,e=>labFaD(n,labLv(e,false),e)*(1+labOwn('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1))*(1+LABFIN)*(1+resoF().fin)*lianF();
- HITCAT='五行灭绝';let r=hitMon(d,'fa',{});if(B.ts_wuxinglun&&C.mhp>0)r+=hitMon(d*tv('ts_wuxinglun'),'fa',{});HITCAT='';if(B.ts_hunyuan)S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'));labDz(r);S.st.lianFin=(S.st.lianFin||0)+1;labFx('五行灭绝','lian_fin',r)}}
-/* 万武归宗：四门武技各打中过一次的那一刻自动追加一击，然后重新数。按这一刻妖兽身上几门的伤算破绽，不上状态 */
-function labWan(m){const n=LABV.dz.ww[labB()];if(!C.mon||C.mhp<=0)return;
- const d=labAvg(wuMens(),p=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+labOwn('men_',p)))*(1+pozM(pozN()))*wuF();
- HITCAT='万武归宗';const r=hitMon(d,'ti',{});HITCAT='';labDz(r);S.st.wanwu=(S.st.wanwu||0)+1;labFx('万武归宗','wanwu',r)}
+/* 有五行灭绝这一招的境界，五行圆转就不再有 */
+{const o=lianFin;lianFin=m=>{if(!(LABV.dz.wx[labB()]>0))o(m)}}

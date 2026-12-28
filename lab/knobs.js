@@ -1,7 +1,7 @@
 /* 平衡实验室：能改的数。每一个都直接指到游戏数据里那一格，改了就是真改，后台线程和「亲手打」用同一份。
    LK[id] = {id, g 大类, s 小组, p 哪一路, bt 哪个境界（-1 全境界通用）, n 名字, ic 图标, tip 悬停说明, u 单位, get, set, lo, hi, st 步长, off 暗系数关掉时的值}
    游戏改了数据结构、某一格找不到，那一个就不出现，不会报错。 */
-/* 两个大招的图标 */const LABIC={wx:moveIcon({id:'lian_fin',k:'fa',el:''}),ww:tsi('sm')};
+/* 两个大招的图标 */const LABIC={wx:moveIcon({id:'lian_fin',k:'fa',el:''}),ww:moveIcon(SPLM.dz_ww)};
 const LKB=[],labRealm=b=>LKB.forEach(([o,k,t])=>{o[k]=t[b]}),LK={},LKG=[['mv','招式','sword'],['path','各路机制','flame'],['mix','搭配','ring'],['gear','装备丹药','robe'],['mon','妖兽首领','horn'],['dark','暗系数','eye']];
 (()=>{const N9=['金','水','木','火','土','拳','掌','腿','剑'],BN=['炼气','筑基','金丹','元婴','化神'],ex=f=>{try{return f()}catch(e){return undefined}};
 const pathIc=p=>LFA.includes(p)?elDot(p):mvi(MENIC[p],SIGN[p][1]),LFA=['金','水','木','火','土'];
@@ -29,6 +29,11 @@ SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong).forEach(x=>{const p=x.k==='w
   if(p==='剑'&&!LABV.miss.includes('每招几点剑意')){LABV.jy[x.id]=5;K(`mv.${x.id}.jy`,LABV.jy,x.id,{...m,n:'几点剑意',u:'n',lo:0,hi:20,st:.5,tip:'打中一次攒几点剑意，满二十点斩出剑意斩'})}
   if(p==='金'&&!LABV.miss.includes('每招的连击几率')){LABV.lc[x.id]=0;const v0=.2+((x.kw||{}).combo||0);K(`mv.${x.id}.lc`,LABV.lc,x.id,{...m,n:'连击几率',u:'%',to:v=>v0+v,fr:v=>v-v0,lo:0,hi:1,st:.01,tip:'打完再补一下的几率，还要乘「各路机制」里的连击几率倍率'})}}
  if(x.k==='wu')K(`mv.${x.id}.zy`,x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});mp()});
+/* 两个大招：五系都看得到五行灭绝，四门都看得到万武归宗 */if(!labNo('一招打中','大招的威力'))[['wx','法','五行','接上'],['ww','武','武道','打中']].forEach(([q,p,w,vb])=>{const x=SPLM['dz_'+q],N=LDZN[q],m={g:'mv',s:x.n,mv:x.id,dz:1,p,rq:2,ic:LABIC[q]};
+ LABV.dz[q].forEach((_,b)=>K(`dz.${q}.${b}`,LABV.dz[q],b,{...m,rq:b,bt:b,n:'威力',hi:1500,st:10,z:'没有',tip:`${N}种${w}齐了的全力威力，和招式的威力同一个单位。上一次放完以后${vb}过几种${w}，就有${N}分之几；放完重新数。0 是没有这一招`}));
+ K(`dz.${q}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});
+ if(q==='ww')K('dz.ww.zy',x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});
+ else if(ex(()=>MPB.c0))KB('dz.wx.cost',x,'cost',{...m,n:'灵力消耗',to:(v,b)=>MPB.u[b]*Math.pow(v/MPB.c0[b],.3),fr:(v,b)=>MPB.c0[b]*Math.pow(v/MPB.u[b],1/.3),lo:1,st:5,tip:'放一次花多少灵力（炼法满级时，没算省灵力的加成）'})});
 /* 基础战法：不属于哪一路的拳脚，四门武修都看得到 */BASIC.forEach(x=>{const p=x.el||(x.ty==='fa'?'法':x.wq?'剑':'武'),m={g:'mv',s:x.n,mv:x.id,bs:1,p,rq:0,ic:moveIcon(x)};KB(`bs.${x.id}.mul`,x,'mul',{...m,n:'威力倍率',u:'x',hi:Math.max(4,x.mul*4),st:.05,tip:'灵力战意不够、或轮到基础战法时打这一下，是普通一击的几倍'});K(`bs.${x.id}.iv`,x,'iv',{...m,n:'出手用时',u:'s',to:v=>v*ORD.bs,fr:v=>v/ORD.bs,lo:.2,hi:4,st:.05,tip:'打完这一下要等多久才轮到下一招'})});
 LABV.evo.forEach((_,b)=>K('evo.'+b,LABV.evo,b,{g:'mv',s:'招式的底',p:'',bt:b,n:'最多用到第几式',ic:ori('sheng'),u:'n',lo:1,hi:3,st:1,tip:'这个境界的人最多能用进化到第几式的招。线上不限，练到九层就能进化；改小以后，排法里更高的招换成进化前的那一式'}));
 const Y=(id,o,k,m)=>K(id,o,k,{g:'mv',s:'练度',ic:ori('ring'),...m});if(!LABV.miss.includes('每层熟练'))Y('lay',LABV,'lay',{n:'每练一层加伤',u:'%',hi:.6,tip:'招式每练一层，伤害多几成（一到九层都算）'});
@@ -53,7 +58,7 @@ W('拳','zyFull','满战意加伤','%','战意满着出手，这一招多痛多�
 const M=(id,o,k,s,ic,n,u,tip,x={})=>K(id,o,k,{g:'mix',s,ic,n,u,tip,...x}),MB=(id,o,k,s,ic,n,u,tip,x={})=>KB(id,o,k,{g:'mix',s,ic,n,u,tip,...x});
 M('hb',ORD,'hb','合并招位',ori('deep'),'每多占一位加伤','%','一招多占一个招位，伤害加多少');
 MB('deepN',LIAN,'deepN','专精（只排一路）',ori('deep'),'招牌每次多叠','n','只排一系法术或一门武技时，招牌每次多叠几层',{st:1,hi:5});MB('deepC',LIAN,'deepC','专精（只排一路）',ori('deep'),'招牌上限多几层','n','只排一系法术或一门武技时，招牌层数上限高几层',{st:1,hi:8});
-/* 大招：两个都是凑齐一轮自动放，写在 rules.js */if(!LABV.miss.includes('一招打中')){[['wx','大招 · 五行灭绝（五系）',LABIC.wx,'顺着木火土金水接满五环的那一刻自动放出，取代五行圆转。不占出手时间、不耗灵力、必中，乘上链上五环的全部加成；不吃五行克制和专属妖宝'],['ww','大招 · 万武归宗（四门）',LABIC.ww,'四门武技各打中一次的那一刻自动追加一击，然后重新数。不占出手时间、不耗战意、必中，按妖兽身上几门的伤算破绽']].forEach(([q,s,ic,t])=>LABV.dz[q].forEach((_,b)=>M(`dz.${q}.${b}`,LABV.dz[q],b,s,ic,'威力','',t+'。这里填写着的威力，和招式的威力同一个单位。0 是没有这个大招',{bt:b,hi:6000,st:10,z:'没有'})))}
+
 if(typeof lianSp==='undefined'&&!labNo('辅助不算系','辅助不接环'))M('ax',LABV,'ax','元素链（多系法术）',ori('ring'),'辅助法术不算一系','sw','开了以后，辅助法术不接环也不断链，只排一系伤害法术再带别系辅助仍是专精。线上是关：辅助也算一系',{hi:1,st:1});
 LABV.ring.forEach((r,b)=>r.forEach((_,i)=>M(`ring.${b}.${i}`,r,i,'元素链（多系法术）',ori('ring'),`排${'两三四五'[i]}系，每接一环`,'%','换一系出手接一环，每环法术多痛多少。排的系越多可以给得越多',{bt:b,hi:.8})));MB('shX',LIAN,'shX','元素链（多系法术）',ori('ring'),'相生一环几倍','x','顺着五行相生接上的一环，按普通一环的几倍算',{hi:5});
 M('keCr',LIAN,'keCr','元素链（多系法术）',ori('ring'),'相克必暴击加伤','%','相克的两系挨着出手，后一招必定暴击，加伤多少',{hi:1.5});M('fin',LIAN,'fin','元素链（多系法术）',ori('ring'),'五行圆转一击','x','五系顺着相生转满一圈补一下，是最重那招的几倍',{hi:5});
