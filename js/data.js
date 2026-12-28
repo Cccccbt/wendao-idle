@@ -1330,13 +1330,13 @@ const ZSG=[0,1,2,3,4].map(t=>Object.fromEntries(Object.keys(ZSN).map(p=>[p,ZSN[p
 ZSG.forEach((g,t)=>{for(const p in g){const fa='火水木土金'.includes(p),id=g[p];ZSB[id]=[p,t];if(ZSN[p][t])YB[id]={n:ZSN[p][t],slot:fa?'off':'hand',...(fa?ZSOFF:ZSHAND)[t],tier:t+1,yb:{}};else{delete YB[id].from;delete YB[id].p;Object.assign(YB[id],ZSOFF[t])}}});
 ['一','二','三','四','五'].forEach((n,t)=>{ITEMS['zsp'+(t+1)]={n:n+'阶妖宝碎片',ic:'zsp'+(t+1),c:['#c89a68','#5aa884','#d8502a','#7ab8f0','#9a5ae0'][t],v:[4,12,40,100,250][t],d:`本阶妖兽身上掉的碎片，每只普通妖兽头一回斩掉多给 ${ZSF[t]} 片。攒够 ${ZSNEED} 片，炼器里可以合一件九路专属的妖宝`}});
 /* 换了新打法的专属妖宝（规格 53）：ZXID 件 → 打法，独门效果键是 zx_<打法>；还没换的照旧加本路伤害（ZSPC）。规矩在 js/zhuanshu.js，画面在 js/zsfx.js。
-   v 都是「几成上一招火法」（blood 是这一招多打几成），按别处的本路加成合计 ZXB-1 来定；算的时候把别处的加成除掉，所以只和它们相加，不相乘 */
-const ZXB=1.2,ZXID={yb_huzhu:'fox',zs_huo2:'crow',yb_huoxin:'blood',zs_huo4:'ghost',zs_huo5:'sun'},ZXV={
-/* 狐火：每 t 秒咬一口，咬 n 口散，最多 max 团 */fox:{v:.13,t:2,n:5,max:3},
-/* 火鸦：每层灼烧一口 */crow:{v:.038},
-/* 火灵心：扣 hp 气血，气血要高于 lo，间隔 cd 秒 */blood:{v:.65,hp:.06,lo:.6,cd:7},
-/* 幽火：灼烧上限多 cap 层，攒到 n 层才炸，伤害乘层数的平方 */ghost:{v:.047,cap:3,n:8},
-/* 日头：最多 n 格，放别的招落 dn 格，满格后每 t 秒扑一次 */sun:{v:3,n:4,dn:3,t:8}};
+   v 都是「几成上一招火法」（blood 是这一招多打几成），就是悬停里写的那个数，不另乘别的系数（C：不要用暗系数平衡）；上一招火法里别处的火系加成先除掉，所以只和它们相加，不相乘，悬停里写明 */
+const ZXID={yb_huzhu:'fox',zs_huo2:'crow',yb_huoxin:'blood',zs_huo4:'ghost',zs_huo5:'sun'},ZXV={
+/* 狐火：每 t 秒咬一口，咬 n 口散，最多 max 团 */fox:{v:.156,t:2,n:5,max:3},
+/* 火鸦：每层灼烧一口 */crow:{v:.0456},
+/* 火灵心：扣 hp 气血，气血要高于 lo，间隔 cd 秒 */blood:{v:.78,hp:.06,lo:.6,cd:7},
+/* 幽火：灼烧上限多 cap 层，攒到 n 层才炸，伤害乘层数的平方 */ghost:{v:.0564,cap:3,n:8},
+/* 日头：最多 n 格，放别的招落 dn 格，满格后每 t 秒扑一次 */sun:{v:3.6,n:4,dn:3,t:8}};
 /* 炼器配方：时间、经验照同等级的法器 */
 [[5,3.5,27,'yinding'],[25,5.5,159,'handing'],[45,6.5,356,'handing'],[65,7.5,1780,'xhding'],[85,8,7831,'yxding']].forEach(([lv,t,xp,d],i)=>{for(const p in ZSG[i])ACT.forge.push({id:'fzs_'+ZSK[p]+(i+1),sk:'forge',lv,t,xp,in:{['zsp'+(i+1)]:ZSNEED,[d]:3},gear:ZSG[i][p],zs:1})});
 const YWYB=[

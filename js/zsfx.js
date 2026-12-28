@@ -106,7 +106,7 @@ crow:()=>[['ball','#ff8a3a','什么时候啄','头一次点着、妖兽每次出
 blood:v=>[['blood','#ff5a4a','每次扣',pct(v.hp)+' 气血'],['ball','#ff5a3a','这一招火系加成','多 '+zxP('blood')],['step','#cdeefc','间隔',v.cd+' 秒'],['ring','#ffb0a0','气血要高于',pct(v.lo)]],
 ghost:v=>[['ball','#5a9aff','灼烧上限',`+${v.cap} 层，不会自己炸`],['circle','#8fc8ff','攒到',v.n+' 层才能引爆'],['fan','#5a9aff',v.n+' 层炸开',zxP('ghost',v.n*v.n)+zxNow('ghost',v.n*v.n)],['fan','#8fc8ff',v.n+2+' 层炸开',zxP('ghost',(v.n+2)**2)]],
 sun:v=>[['ball','#ffc23a','打中一招火法','升一格，最多 '+v.n+' 格'],['step','#cdeefc','打中一招别的',`落 ${v.dn} 格`],['ball','#ff8a3a','灼烧','不少于日头格数'],['claw','#ffd76a',`满格每 ${v.t} 秒扑一次`,zxP('sun')+zxNow('sun')]]};
-const ZXHT={fox:'换了妖兽，狐火不散',crow:'灼烧层数越多，一轮啄得越狠',blood:'没打中气血也照扣。拿气血换伤害，比别的妖宝更费丹。只放火法、灵力常常见底的人用着最顺',ghost:'层数不够时放别的招，不炸也不掉。基础战法不算',sun:'没打中不升也不落，辅助招和基础战法不算。换了妖兽日头不落，但要对它放出头一招才点着，扑击重新数'};
+const ZXHT={fox:'换了妖兽，狐火不散',crow:'灼烧层数越多，一轮啄得越狠',blood:'没打中气血也照扣。拿气血换伤害，比别的妖宝更费丹。只放火法、灵力常常见底的人用着最顺',ghost:`炸开的伤害是 层数 × 层数 × ${zxP('ghost')}。层数不够时放别的招，不炸也不掉。基础战法不算`,sun:'没打中不升也不落，辅助招和基础战法不算。换了妖兽日头不落，但要对它放出头一招才点着，扑击重新数'};
 TIPS.zx=k=>{const id=ZXG[k];if(!id)return '';return tpH(`${gArtIc(id)} ${GEAR[id].n}`,'独门效果')+ZXRW[k](ZXV[k]).map(r=>zxRow(...r)).join('')+tpP(k==='blood'?'这份加成和铭刻、宗门、功法给的火系加成相加，不相乘':'百分数按上一招打中的火法算，不算里面的火系伤害加成；会暴击','dim')+tpP(ZXHT[k],'hint')};
 /* 战斗里的状态标签 */
 function zxFxMe(){const o=[],z=zxC(),n=v=>fmt(Math.round(v)),A=(k,x)=>o.push({k:'zx_'+k,g:ZXG[k],good:true,from:GEAR[ZXG[k]].n,...x}),V=ZXV,hit=(k,x=1)=>n(z.d*zxV(k)*x);

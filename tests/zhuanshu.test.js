@@ -11,8 +11,8 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  const on=(id,...more)=>{S.gear=[];S.eq={};for(const b of [id,...more].filter(Boolean)){const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[GEAR[b].slot]=u}S.spells=['huoqiu'];S.spn=null;recalc();S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id:M.id};resetC();C.mon=M;C.mhp=1e12;C.bm={t:0,ar:0,sh:0,cast:null,ph:1,nc:0,ns:0};C.wm={};FX.length=0;GAINS0=null;return zxC()};
  let GAINS0;const lost=f=>{const h=C.mhp;Math.random=()=>.999;f();Math.random=R;return h-C.mhp};
  const ev=k=>FX.filter(e=>e.k==='zx'&&e.e===k);
- /* 一下打多少：上一招 1000，没有火系加成时就是 v×1.2 */
- const pure=k=>1000*ZXV[k].v*ZXB/(1+(B.el_火||0));
+ /* 一下打多少：上一招 1000，没有火系加成时就是 v */
+ const pure=k=>1000*ZXV[k].v/(1+(B.el_火||0));
  /* 狐火珠 */
  let z=on('yb_huzhu');z.d=1000;for(let i=0;i<5;i++)zxBoom();o.fox=[z.fox.length,z.fox.map(f=>f.i).join()];zxTick(1.9);const f0=C.mhp;const fl=lost(()=>zxTick(.2));o.foxHit=[fl,3*hitOf(pure('fox'))];o.foxN=z.fox.map(f=>f.n).join();C.mon=null;const n0=JSON.stringify(z.fox);zxTick(5);o.foxKeep=n0===JSON.stringify(z.fox);C.mon=M;for(let i=0;i<60;i++)zxTick(.2);o.foxEnd=z.fox.length;
  function hitOf(d){const h=C.mhp,q=[HITSP,HITMEN,HITCAT];HITSP=null;HITMEN='';HITCAT='量';Math.random=()=>.999;hitMon(d,'fa',{});Math.random=R;[HITSP,HITMEN,HITCAT]=q;const x=h-C.mhp;C.mhp=h;return x}
@@ -20,7 +20,7 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  z=on('zs_huo2');z.d=1000;C.burn=4;C.burnN=1;o.crow=[lost(()=>zxPeck()),hitOf(pure('crow')*4)];C.burn=0;o.crow0=lost(()=>zxPeck());C.burnN=0;FX.length=0;lost(()=>{HITSP=null;hitMon(1,'fa',{burn:1})});o.crowLit=ev('lit').length||(Math.random=()=>0,hitMon(1,'fa',{burn:1}),Math.random=R,ev('lit').length);
  C.mhp=1;C.burn=5;Math.random=()=>.999;const hp0=S.hp;monHit(M,1);Math.random=R;o.crowKill=[C.mhp<=0,S.hp===hp0];
  /* 火灵心 */
- z=on('yb_huoxin');const sp=SPLM.huoqiu;S.mp=0;const h0=S.hp;o.pay=[zxPay(sp,10),near(h0-S.hp,maxHp()*.06,1e-6),z.cd,near(zxMul(sp),1+.65*1.2/(1+(B.el_火||0)),1e-9),zxPay(sp,10)];zxDone(sp);o.payEnd=[zxMul(sp),z.pay];zxGap(99);S.hp=maxHp()*.6;o.payLow=zxPay(sp,10);S.hp=maxHp();S.mp=99;o.payRich=zxPay(sp,10);
+ z=on('yb_huoxin');const sp=SPLM.huoqiu;S.mp=0;const h0=S.hp;o.pay=[zxPay(sp,10),near(h0-S.hp,maxHp()*.06,1e-6),z.cd,near(zxMul(sp),1+.78/(1+(B.el_火||0)),1e-9),zxPay(sp,10)];zxDone(sp);o.payEnd=[zxMul(sp),z.pay];zxGap(99);S.hp=maxHp()*.6;o.payLow=zxPay(sp,10);S.hp=maxHp();S.mp=99;o.payRich=zxPay(sp,10);
  S.mp=0;z.cd=0;C.oi=0;FX.length=0;for(let i=0;i<200&&!ev('blood').length;i++)ordGo({mon:M}.mon);o.payReal=ev('blood').length;
  /* 幽泉火珠 */
  on('');const cap0=stCap('火');z=on('zs_huo4');z.d=1000;o.cap=stCap('火')-cap0;C.burn=7;zxCast(SPLM.aux_huo);o.g7=C.burn;C.burn=8;zxCast(sp);o.gFire=C.burn;const e8=hitOf(pure('ghost')*64);o.ghost=[lost(()=>zxCast(SPLM.aux_huo)),e8,C.burn];C.burn=cap0+2;C.burnN=1;FX.length=0;Math.random=()=>0;hitMon(1,'fa',{burn:3});Math.random=R;o.gNoPop=[C.burn>=cap0+2,FX.some(e=>/灼爆/.test(e.v))];
@@ -28,7 +28,7 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  z=on('zs_huo5');z.d=1000;for(let i=0;i<6;i++)zxDone(sp);o.sun=[z.sun,C.burn];o.sunHit=[lost(()=>{for(let i=0;i<81;i++)zxTick(.1)}),hitOf(pure('sun'))];zxDone(SPLM.aux_huo);o.sunAux=z.sun;const wu=Object.values(SPLM).find(x=>x.k==='wu'&&!x.aux);zxDone(wu);o.sunDn=z.sun;zxDone(wu);o.sunLo=z.sun;zxDone(sp);zxDone(sp);const s2=z.sun;zxDone(sp,1);zxDone(wu,1);o.sunMiss=[s2,z.sun];
  /* 换一只：日头不落，灼烧要等头一招出手 */{const c0=C.mon;C.mon=null;C.mhp=0;C.resp=0;C.ow=0;for(let i=0;i<60&&!C.mon;i++)combat(.1);o.sunNew=[z.sun,C.burn];zxDone(sp,1);o.sunNew.push(C.burn);C.mon=c0;C.mhp=1e12}
  /* 相加不相乘：再戴一件 +30% 火，妖宝打出的不变 */
- on('yb_huzhu');const a=B.el_火||0,va=zxV('fox')*(1+a);on('yb_huzhu','yb_wuyu');const b=B.el_火||0,vb=zxV('fox')*(1+b);o.add=[b>a,near(va,vb,1e-9),near(va,.13*1.2,1e-9)];
+ on('yb_huzhu');const a=B.el_火||0,va=zxV('fox')*(1+a);on('yb_huzhu','yb_wuyu');const b=B.el_火||0,vb=zxV('fox')*(1+b);o.add=[b>a,near(va,vb,1e-9),near(va,.156,1e-9)];
  /* 不戴：什么都不发生 */
  z=on('');z.d=1000;C.burn=9;FX.length=0;zxBoom();zxPeck();zxLit();zxCast(SPLM.aux_huo);zxDone(sp);zxTick(9);o.off=[C.burn,FX.length,z.sun,z.fox.length,zxPay(sp,1e9),zxMul(sp)];
  /* 伤害记账：另算一份，不混进法术 */

@@ -7,7 +7,7 @@ const zx=k=>!!B['zx_'+k];
 /* d 上一招火法，fox 每团狐火 {i 编号, t 还有几秒咬, n 还剩几口}，fi 编到几号，sun 日头几格，st 满格后数到几秒，cd 火灵心还要等几秒，pay 这一招是扣气血放的 */
 const zxNew=()=>({d:0,fox:[],fi:0,sun:0,st:0,cd:0,pay:0}),zxC=()=>C.zx=C.zx||zxNew();
 /* 和别处的火系加成相加：上一招火法里已经乘过 1+B.el_火，这里除掉 */
-const zxV=k=>ZXV[k].v*ZXB/(1+(B.el_火||0));
+const zxV=k=>ZXV[k].v/(1+(B.el_火||0));
 /* 妖宝自己打出的一下：不叠状态、不算哪一招打的，也不用掉裂隙 */
 const ZXN={fox:'狐火',crow:'火鸦',ghost:'幽火',sun:'金乌'};
 function zxBlow(k,x=1){const z=zxC(),d=z.d*zxV(k)*x;if(!C.mon||C.mhp<=0||!(d>0))return 0;const o=[HITSP,HITMEN,HITCAT,C.wc,C.rift];HITSP=null;HITMEN='';HITCAT=ZXN[k];C.rift=0;
@@ -46,7 +46,7 @@ function zxTick(dt){const z=zxC();zxGap(dt);if(!C.mon||C.mhp<=0)return;
 /* ---------- 一句话的说明（悬停和状态标签在 js/zsfx.js） ---------- */
 const ZXG=Object.fromEntries(Object.entries(ZXID).map(([id,k])=>[k,id]));
 /* 按「上一招火法去掉火系加成」报数，这样写出来的数戴什么都不变 */
-const zxP=(k,x=1)=>pct(ZXV[k].v*ZXB*x);
+const zxP=(k,x=1)=>pct(ZXV[k].v*x);
 const ZXTX={fox:v=>`灼烧每炸一次（灼爆或引爆）多一团狐火绕身，最多 ${v.max} 团，每团每 ${v.t} 秒咬妖兽一口，每口打上一招火法的 ${zxP('fox')}，咬满 ${v.n} 口散去`,
 crow:()=>`妖兽头一次被点着时、它每次出手时，身上每层灼烧都化作火鸦啄它一口，每口打上一招火法的 ${zxP('crow')}`,
 blood:v=>`灵力不够放火法时，扣 ${pct(v.hp)} 气血照样放出，这一招的火系伤害加成多 ${zxP('blood')}，每 ${v.cd} 秒最多一次，气血不高于 ${pct(v.lo)} 时不扣`,
