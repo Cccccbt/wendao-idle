@@ -41,9 +41,6 @@ if(!labNo('持续伤害的底')){const o=meleeMax;meleeMax=()=>LABV.own?100*(1+L
 /* 每招一次叠几层：LABV.sn[招] 是比线上多几层。带小数的攒着，凑够一层再给，不掷骰子 */
 const labPath=sp=>sp.k==='wu'?sp.men:sp.el;
 if(!labNo('一次叠几层')){const o=deepN;deepN=p=>{let n=o(p);const x=LABMV&&LABV.sn[LABMV.id];if(x&&labPath(LABMV)===p){const R=C.snR=C.snR||{},t=(R[p]||0)+x,i=Math.floor(t+1e-9);R[p]=t-i;n+=i}return n}}
-/* 每放一次武技，元素链从最早的一环起掉 LABV.lk 环（C 2026-12-28 定）；上一系是什么照旧记着。身法招、万武归宗、基础战法不掉。
-   圆满要真有五环，所以接了几次也跟着退回剩下的环数 */
-const labLk=sp=>{const l=C.ln;if(!LABV.lk||!l||sp.dz||sp.dodge||!l.r.length)return;l.r.splice(0,LABV.lk);l.c=Math.min(l.c||0,l.r.length)};
 /* 招式九层才给的那几样（火法多叠一层灼烧、金法连击几率 +20%、武技暴击 +10%）给几成：LABV.k9 开了每练一层给九分之一，关着是九层一次给。
    法术炼法 80 级直接给满。灼烧只认整层，带小数的攒着，凑够一层再给。水法、木法招招都带寒气和毒，多的这一份在游戏里本来就不起作用 */
 const labK9=lv=>LABV.k9?Math.min(9,lv)/9:lv>=9?1:0,labK9f=(lv,x)=>{const g=faIdx()>=5?1:labK9(lv);if(x!=='burn'||g>=1||!g)return g;const t=(C.k9R||0)+g,i=Math.floor(t+1e-9);C.k9R=t-i;return i};
@@ -55,7 +52,7 @@ function labGj(men){const b=C.bm;if(!LABV.gj||!b||!b.ar||men==='掌')return;b.gj
 for(const k in BOSSM)if(BOSSM[k].armor){const t=BOSSM[k].tip;Object.defineProperty(BOSSM[k],'tip',{get:()=>LABV.gj?`开场披两层白骨甲，每 4 秒再加一层（最多 5 层，每层减伤 10%）；掌法打中多半会击碎一层，其他招式每打中 ${LABV.gj} 次击碎一层`:t,enumerable:true})}
 /* 打中了（打在护盾上也算）：记下是哪一系、哪一门；大招打中就清掉重新数 */
 function LABHIT(sp,wu){labGj(sp.men);if(sp.dz){labDzS(sp.dz).clear();return}const p=labPath(sp);if(wu&&labDao.has(p))labDzS('ww').add(p);if(!wu)labCold(sp)}
-{const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;if(wu)labLk(sp);const h0=C.mhp;/* 接链看出手，没打中也算接上，和元素链一样 */if(!wu&&!sp.dz&&FA5.includes(sp.el)&&!(sp.aux&&LABV.ax))labDzS('wx').add(sp.el);try{o(sid,sp,wu,cost,m)}finally{LABMV=null}if(sp.dz){/* 亲手打时，飘字写上乘到几倍 */if(typeof FX!=='undefined'){const f=FX.findLast(x=>x.id===sid);if(f&&f.n===sp.n)f.n+=` ×${+C.dzL[sp.dz].toFixed(1)}`}LABDZ.n++;LABDZ.d+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp}
+{const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;const h0=C.mhp;/* 接链看出手，没打中也算接上，和元素链一样 */if(!wu&&!sp.dz&&FA5.includes(sp.el)&&!(sp.aux&&LABV.ax))labDzS('wx').add(sp.el);try{o(sid,sp,wu,cost,m)}finally{LABMV=null}if(sp.dz){/* 亲手打时，飘字写上乘到几倍 */if(typeof FX!=='undefined'){const f=FX.findLast(x=>x.id===sid);if(f&&f.n===sp.n)f.n+=` ×${+C.dzL[sp.dz].toFixed(1)}`}LABDZ.n++;LABDZ.d+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp}
  const sn=LABV.sui[labB()];if(sn>0&&fz>0&&!s0&&C.sui&&C.mhp>0){HITCAT='碎冰';const lv=splLv(sid);hitMon(labFaD(sn,lv,'水')*elMult('水',m),'fa',{});HITCAT=''}}}
 /* 水修新打法。寒意：LABV.hy 是每秒出手用时给几层，每一招水法打中都给，慢招给得多，取代原来「带寒意的招一次固定几层」；凑够整层再给。
    冰爆：LABV.bz 是冰封结束那一刻炸一下的威力，写了它就取代碎冰（冰封时多挨的那一下不再加重，也不另补一击） */
