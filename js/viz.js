@@ -7,7 +7,7 @@ const crossI='<svg class="ichev" viewBox="0 0 16 16" aria-hidden="true"><path d=
 const tipA=s=>s?` data-tip="${String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}"`:'';
 /* 数值卡：图标 + 小标题 + 大数字，可带一条细进度条或若干格 */
 function vTile(o){const p=o.bar!=null?clamp(o.bar,0,1):null;
-return `<div class="vt ${o.cls||''}"${tipA(o.tip)}><span class="vti">${icon(o.ic,o.c)}</span><span class="vtb"><small>${o.l}</small><b>${o.v}</b>${o.sub?`<em>${o.sub}</em>`:''}${p!=null?`<i class="vbar"><i style="width:${(p*100).toFixed(1)}%;${o.bc?`background:${o.bc}`:''}"></i></i>`:''}${o.pips?vPips(o.pips[0],o.pips[1],o.bc):''}</span></div>`}
+return `<div class="vt ${o.cls||''}"${o.tipk?` data-tipk="${o.tipk}"`:tipA(o.tip)}><span class="vti">${icon(o.ic,o.c)}</span><span class="vtb"><small>${o.l}</small><b>${o.v}</b>${o.sub?`<em>${o.sub}</em>`:''}${p!=null?`<i class="vbar"><i style="width:${(p*100).toFixed(1)}%;${o.bc?`background:${o.bc}`:''}"></i></i>`:''}${o.pips?vPips(o.pips[0],o.pips[1],o.bc):''}</span></div>`}
 /* 格子：n/max，已有的点亮 */
 function vPips(n,max,c){return `<i class="vpip">${Array.from({length:max},(_,i)=>`<i class="${i<n?'on':''}"${i<n&&c?` style="background:${c}"`:''}></i>`).join('')}</i>`}
 /* 效果标签：[图标, 文字, 提示, 类名] */
@@ -44,12 +44,12 @@ const tiles=`<div class="vtiles">${[
  vTile({ic:'flag',c:'#f2b632',l:'声望',v:fmt(t.sw),tip:'每点声望每次结算带来 0.20 灵石香火。\n击退外敌、宗门战、吞并都涨声望；晋升品阶也看声望。'}),
  vTile({ic:'gem',c:'#7fd8ff',l:'灵脉',v:`${t.lm}<small> 阶</small>`,pips:[t.lm,6],bc:'#7fd8ff',tip:`灵脉阶数 ×3 是建筑等级上限（现 ${t.lm*3}）。\n占领灵脉、吞并宗门各 +1 阶。`}),
  vTile({ic:'book',c:'#c890ff',l:'传承',v:fmt(t.b.cangjing*5),tip:'藏经阁每级 +5。'}),
- vTile({ic:'sword',c:'#bfe8ff',l:'宗门战力',v:fmt(townPower(t)),tip:`演武场、弟子、核心弟子、守山灵兽合计，再乘理念、品阶、镇宗之宝加成${t.pfight?'；含宗主亲自出手':''}。\n占领疆域、宗门战、守山都看它。`}),
- `<div class="vt"${tipA(`天时三相轮转，每相 15 次结算。\n弟子上缴：平常 ×1，灵潮 ×1.50，灵气枯竭 ×0.70。\n${15-t.tick%15} 次结算后转入「${PH[(ph+1)%3]}」。`)}><span class="vti">${icon('wheel',PHC[ph])}</span><span class="vtb"><small>天时</small><b style="color:${PHC[ph]}">${phase}</b><i class="vpip">${PH.map((n,i)=>`<i class="${i===ph?'on':''}" style="${i===ph?`background:${PHC[i]}`:''}"></i>`).join('')}</i></span></div>`
-].join('')}</div>`;
+ vTile({ic:'sword',c:'#bfe8ff',l:'宗门战力',v:fmt(townPower(t)),tipk:'sv:tpow'}),
+ `<div class="vt"${tipA(`天时三相轮转，每相 15 次结算。\n弟子上缴：平常 ×1，灵潮 ×1.50，灵气枯竭 ×0.70。\n${TSN-t.tick%TSN} 次结算后转入「${PH[(ph+1)%3]}」。`)}><span class="vti">${icon('wheel',PHC[ph])}</span><span class="vtb"><small>天时</small><b style="color:${PHC[ph]}">${phase}</b>${skyChip(t)}<i class="vpip">${PH.map((n,i)=>`<i class="${i===ph?'on':''}" style="${i===ph?`background:${PHC[i]}`:''}"></i>`).join('')}</i></span></div>`
+].join('')}</div>${qyWarnChips(t)}`;
 /* 库银 */
 const gold=vCard('coin','#f2b632','库银',`<span${tipA(f.net<0?`照这样可维持约 ${tFmt(g/(-f.net)*60)}`:'')}>约 ${h>=0?'+':''}${fmt(h)} / 小时</span>`,
- `<div class="vbig">${fmt(g)}</div>${vFlow(f.inc,f.out,'每次结算')}${t.owe?vChips([['seal','欠发俸禄','库银见底：气运每次 -3，暂停招募','r','#ff8a7a']]):g<f.out*10?vChips([['seal','暂停招新','库银不足 10 次俸禄，暂停招新弟子','y','#ffd76a']]):''}<div class="acts"><button class="btn sm" data-tgive="1000">拨款 1,000</button><button class="btn sm" data-tgive="10000">拨款 1 万</button><button class="btn sm" data-ttake="1">提取一半</button></div>`,
+ `<div class="vbig">${fmt(g)}</div><div data-tipk="sv:inc">${vFlow(f.inc,f.out,'每次结算')}</div>${t.owe?vChips([['seal','欠发俸禄','库银见底：气运每次 -3，暂停招募','r','#ff8a7a']]):g<f.out*10?vChips([['seal','暂停招新','库银不足 10 次俸禄，暂停招新弟子','y','#ffd76a']]):''}<div class="acts"><button class="btn sm" data-tgive="1000">拨款 1,000</button><button class="btn sm" data-tgive="10000">拨款 1 万</button><button class="btn sm" data-ttake="1">提取一半</button></div>`,
  `每 60 秒结算一次，产出进储物袋，灵石进宗门库银。\n弟子干活上缴灵石，每人每次领 1 灵石俸禄；升级建筑先用库银。\n入：弟子上缴、城池赋税、声望香火、附庸上缴。出：俸禄。`);
 /* 供养 */
 const gl=gyLv(t),gy=S.bt>=2?vCard('pill','#e98aa8','供养',gl?`每小时 ${fmt(gyCost(gl))}`:'',
@@ -57,10 +57,10 @@ const gl=gyLv(t),gy=S.bt>=2?vCard('pill','#e98aa8','供养',gl?`每小时 ${fmt(
  '供养弟子提高产出、守宗和代劳效率。\n每次结算先扣库银，不够用你的灵石补，都不够自动降档。不供养时不耗灵石。')
  :vCard('pill','#e98aa8','供养','金丹起',`${vChips([['body','产出','金丹起可供养','dim','#e6c7a0'],['pan','守宗','','dim','#c890ff'],['gear','代劳','','dim','#9fb8b0']])}`,'金丹起可供养弟子，提高产出、守宗和代劳效率。','dim');
 /* 守山：外敌 + 被夺之宗来犯 */
-const left=20-t.tick%20,ep=foePow(t,t.ev+1),mp=townDef(t),I=S.ccInv,held=ccHeld();
+const left=FOE.every-t.tick%FOE.every,ep=foePow(t,t.ev+1),mp=townDef(t),I=S.ccInv,held=ccHeld();
 let cc='';if(held){if(I){const ip=ccInvPow(I.v),rem=I.at-S.time;cc=`<div class="vsep"></div><div class="vrow">${vRing(rem<=0?1:1-rem/86400,rem<=0?'临门':rem<3600?Math.ceil(rem/60)+'分':Math.round(rem/3600)+'时',`${SECTM[I.v].n}来犯${rem<=0?'：已兵临山门':`：${tFmt(rem)}后`}\n守不住：封存一份这家的传承，被劫两成库银。`,'#e2483a')}<div class="grow">${vVs(mp,ip,'防守',SECTM[I.v].n,`你握有 ${held} 份夺来的传承，来犯战力随之提高`)}</div></div>`}else cc=`<div class="vsep"></div>${vChips([['seal','暂无宗门来犯',`握有 ${held} 份夺来的传承`,'g','#8fe0b0']])}`}
 const def=vCard('pan','#c890ff','守山','',
- `<div class="vrow">${vRing(1-left/20,`${left}次`,`外敌每 20 次结算来一次，还有 ${left} 次（约 ${tFmt(left*60)}）。\n击退：声望 +5，得库银；失利：气运 -15，库银被劫两成。`)}<div class="grow">${vVs(mp,ep,'防守','外敌',`下一次外敌战力 ${fmt(ep)}${foePow(t,t.ev+2)>ep?'，每来一次强两成五':'，已到上限'}\n上限看宗主境界和宗门品阶，现在是 ${fmt(foePow(t,99))}`)}</div></div>${cc}<label class="vrow" style="font-size:13px"><span>外敌来犯时</span><select id="pfSel"><option value="0" ${t.pfight?'':'selected'}>交给守宗弟子</option><option value="1" ${t.pfight?'selected':''}>亲自出手</option></select></label>`,
+ `<div class="vrow">${vRing(1-left/20,`${left}次`,`外敌每 20 次结算来一次，还有 ${left} 次（约 ${tFmt(left*60)}）。\n击退：声望 +5，得库银；失利：气运 -15，库银被劫两成。`)}<div class="grow">${vVs(mp,ep,'防守','外敌',`下一次外敌战力 ${fmt(ep)}${foePow(t,t.ev+2)>ep?'，每来一次强两成五':'，已到上限'}\n上限看宗主境界和宗门品阶，现在是 ${fmt(foePow(t,99))}`)}</div></div>${foeChips(t)}${cc}<label class="vrow" style="font-size:13px"><span>外敌来犯时</span><select id="pfSel"><option value="0" ${t.pfight?'':'selected'}>交给守宗弟子</option><option value="1" ${t.pfight?'selected':''}>亲自出手</option></select></label>`,
  '防守 = 宗门战力 × 加成 + 护山大阵 + 盟友助战。\n亲自出手时你的战力计入宗门战力。');
 return `<h4>${esc(t.name)}</h4>${rank}${tiles}<div class="vgrid">${gold}${gy}${def}</div>`}
 

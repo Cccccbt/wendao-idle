@@ -1690,7 +1690,7 @@ const warCost=V=>V.pow;
 /* 敌宗出战之人：弟子 ×3、长老 ×2、宗主 */
 const WARSEQ=['d','d','d','z','z','b'],WARKN={d:'弟子',z:'长老',b:'宗主'},WARHIT={d:.08,z:.12};
 const warMonId=(vid,k)=>`w_${vid}_${k}`;
-function warScale(t,V){const f=1+((t.raided||{})[V.id]||0)*.3;['d','z','b'].forEach(k=>{const m=MONM[warMonId(V.id,k)];if(!m._b)m._b=[m.hp,m.atk,m.def];m.hp=Math.round(m._b[0]*f);m.atk=Math.round(m._b[1]*f);m.def=Math.round(m._b[2]*f)})}
+function warScale(t,V){const f=1+((t.raided||{})[V.id]||0)*WARK.raid;['d','z','b'].forEach(k=>{const m=MONM[warMonId(V.id,k)];if(!m._b)m._b=[m.hp,m.atk,m.def];m.hp=Math.round(m._b[0]*f);m.atk=Math.round(m._b[1]*f);m.def=Math.round(m._b[2]*f)})}
 const selfMarch=()=>{const t=S.meta&&S.meta.town;return !!(t&&t.march&&t.march.mode==='self'&&!t.march.out)};
 const warFighting=()=>selfMarch()&&S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].war;
 function warGo(vid,mode,fu){const t=S.meta.town,V=RIVALS.find(x=>x.id===vid);if(!t||!V||relOf(t,vid))return null;if(t.march){log('已有一支队伍在外征战','warn');return null}if(t.warWin){log('先处置上一个战败的宗门','warn');return null}if((t.warCd||0)>S.time){log(`宗门元气未复，${tFmt(t.warCd-S.time)}后才能再战`,'warn');return null}
