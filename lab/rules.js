@@ -1,7 +1,7 @@
 /* 平衡实验室：新方案里、线上还没有的规矩（规格 57）。每一条都由 LABV 里的一个数开关，那个数是 0（或线上原来的数）时和线上一模一样。
    装在游戏脚本后面、sim.js 前面，后台线程和「亲手打」共用。两个大招写进游戏以后，这里对应的那几条就可以拿掉。 */
 const labB=()=>Math.min(4,Math.max(0,S.bt));
-let LABMV=null;
+let LABMV=null;const labDao=new Set(['拳','掌','腿','剑']);
 /* 大招放了几次、占首领气血几成、每次凑了几种、乘到几倍：worker.js 每场取走 */let LABDZ={n:0,d:0,f:0,x:0};
 const labNo=(...n)=>n.some(x=>LABV.miss.includes(x));
 /* 两个大招是单独的技能（C 2026-12-28 定）：和别的招一样排进顺序、占一格、轮到才出手，有自己的威力、出手用时、消耗，也能多占招位。
@@ -20,6 +20,13 @@ function labDzD(sp,lv){const q=sp.dz,n=LABV.dz[q][labB()],E=q==='wx'?lianEls():w
 if(typeof LIAN.ring==='number'){LABV.rg=LIAN.ring;LIAN.shX=LIAN.sheng/LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg});Object.defineProperty(LIAN,'sheng',{get:()=>LABV.rg*LIAN.shX})}
 else{const R=LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg?Array.from({length:5},()=>Array(4).fill(LABV.rg)):R})}
 {const P=LIAN.poz,by=Array.isArray(P[0]);Object.defineProperty(LIAN,'poz',{get:()=>{const v=LABV.pz,L=v?[0,0,v,v*2,v*3]:null;return by?L?Array(5).fill(L):P:L||P}})}
+/* 专精新规则（C 2026-12-28 定）：LABV.za 开了，整个顺序只排一路才算专精，辅助招、基础战法、大招和不入系不入门的招不算一路；
+   没专精的人用到各路招牌效果时只拿 LABV.zf（法术）、LABV.zw（武技）那么多。za 关着时照线上：法术只排一系、武技只排一门，各算各的 */
+let LZP={};const labPaths=()=>{const o=ordPlan();if(LZP.o===o)return LZP.s;const s=new Set();o.forEach(x=>{const y=SPLM[x.id],p=x.k==='wu'?y.men:y.el;if(x.on&&!y.aux&&!y.dz&&(x.k==='wu'?labDao.has(p):FA5.includes(p)))s.add(p)});LZP={o,s};return s};
+const labDeep=fa=>LABV.za?labPaths().size<=1:(fa?lianEls():wuMens()).length<=1;
+const LZJ=['burnK','det','comboP','pojia','zhen','beng','poisK','dushi','tuRf','jyzK'],labZj=p=>{const fa=FA5.includes(p),r=fa?LABV.zf:LABV.zw;return r===1||labDeep(fa)?1:r};
+if(!labNo('一次叠几层')){const o=deepOn;deepOn=p=>LABV.za?labPaths().size===1&&labPaths().has(p):o(p)}
+if(!labNo('招牌效果')){const o=wk;wk=k=>LZJ.includes(k)?o(k)*labZj(SGK[k]):o(k)}
 /* 本境界的底：五个数，九路共用。写了就取代「各路各境界的底子」那 45 个暗系数 */
 if(!labNo('本境界的底')){const o=rmP;rmP=(fa,key)=>{const d=LABV.di[labB()];return d>0?d*duF():o(fa,key)}}
 /* 高级法宝升阶的新算法（九路统一那一版）：新阶白板，加上原件比原阶白板多出的那一点；线上是整件按白板的新旧之比放大，多出的那一点也跟着翻倍 */
@@ -35,7 +42,6 @@ if(!labNo('持续伤害的底')){const o=meleeMax;meleeMax=()=>LABV.own?100*(1+L
 const labPath=sp=>sp.k==='wu'?sp.men:sp.el;
 if(!labNo('一次叠几层')){const o=deepN;deepN=p=>{let n=o(p);const x=LABMV&&LABV.sn[LABMV.id];if(x&&labPath(LABMV)===p){const R=C.snR=C.snR||{},t=(R[p]||0)+x,i=Math.floor(t+1e-9);R[p]=t-i;n+=i}return n}}
 /* 每招出手前后：记下是哪一招；碎冰另补一击；记大招打了多少 */
-const labDao=new Set(['拳','掌','腿','剑']);
 /* 打中了（打在护盾上也算）：记下是哪一系、哪一门；大招打中就清掉重新数 */
 function LABHIT(sp,wu){if(sp.dz){labDzS(sp.dz).clear();return}const p=labPath(sp);if(wu&&labDao.has(p))labDzS('ww').add(p);if(!wu)labCold(sp)}
 {const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;const h0=C.mhp;/* 接链看出手，没打中也算接上，和元素链一样 */if(!wu&&!sp.dz&&FA5.includes(sp.el)&&!(sp.aux&&LABV.ax))labDzS('wx').add(sp.el);try{o(sid,sp,wu,cost,m)}finally{LABMV=null}if(sp.dz){/* 亲手打时，飘字写上乘到几倍 */if(typeof FX!=='undefined'){const f=FX.findLast(x=>x.id===sid);if(f&&f.n===sp.n)f.n+=` ×${+C.dzL[sp.dz].toFixed(1)}`}LABDZ.n++;LABDZ.d+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp}
@@ -46,10 +52,10 @@ const labCh0=chillAdd,labHy=sp=>LABV.hy[labB()]>0&&sp&&sp.k==='fa'&&sp.el==='水
 chillAdd=(n,m)=>{if(labHy(LABMV))return;labChill(n,m)};
 function labChill(n,m){const f=C.frozen;labCh0(n,m);if(LABV.bz[labB()]>0&&f<=0&&C.frozen>0)C.sui=1}
 function labCold(sp){const m=C.mon;if(!m||C.mhp<=0||!labHy(sp))return;const t=(C.hyR||0)+LABV.hy[labB()]*sp.cd/ORD.d,i=Math.floor(t+1e-9);C.hyR=t-i;if(i>0)labChill(i,m)}
-function LABTHAW(m){const n=LABV.bz[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!lianEls().includes('水'))return;HITCAT='冰爆';const r=hitMon(labFaD(n,labLv('水',false),'水')*elMult('水',m),'fa',{});HITCAT='';S.st.bingbao=(S.st.bingbao||0)+1;labFx('冰爆','bingbao',r)}
+function LABTHAW(m){const n=LABV.bz[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!lianEls().includes('水'))return;HITCAT='冰爆';const r=hitMon(labFaD(n,labLv('水',false),'水')*labZj('水')*elMult('水',m),'fa',{});HITCAT='';S.st.bingbao=(S.st.bingbao||0)+1;labFx('冰爆','bingbao',r)}
 /* 腿修反踢：排了腿法的人每闪开妖兽一击，立刻追加一脚，威力是 LABV.tk。必中，不占出手时间、不耗战意，照样给妖兽叠失衡 */
 function LABKICK(m){const n=LABV.tk[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!wuMens().includes('腿'))return;
- HITMEN='腿';HITCAT='反踢';const r=hitMon(n*(1+L('ti')*.03)*labL9(labLv('腿',true),'腿')*rmP(false,'腿')*wuP()*guMen('腿')*(1+(B.wuElDmg||0)+(B.men_腿||0)),'ti',{});HITMEN='';HITCAT='';S.st.fanti=(S.st.fanti||0)+1;labFx('反踢','fanti',r)}
+ HITMEN='腿';HITCAT='反踢';const r=hitMon(n*labZj('腿')*(1+L('ti')*.03)*labL9(labLv('腿',true),'腿')*rmP(false,'腿')*wuP()*guMen('腿')*(1+(B.wuElDmg||0)+(B.men_腿||0)),'ti',{});HITMEN='';HITCAT='';S.st.fanti=(S.st.fanti||0)+1;labFx('反踢','fanti',r)}
 const labL9=(lv,p)=>(1+lv*LABV.lay)*(lv<9?1:typeof L9B!=='undefined'?1.3*(1+(L9B[p]??LABV.l9o)):L9);
 const labFaD=(n,lv,el)=>n*(1+L('fa')*.03)*labL9(lv,el)*rmP(true,el)*labFaP();
 /* 一路的加成里去掉专属妖宝给的那一份 */
