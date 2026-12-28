@@ -1,50 +1,67 @@
 /* 平衡实验室：能改的数。每一个都直接指到游戏数据里那一格，改了就是真改，后台线程和「亲手打」用同一份。
    LK[id] = {id, g 大类, s 小组, p 哪一路, bt 哪个境界（-1 全境界通用）, n 名字, ic 图标, tip 悬停说明, u 单位, get, set, lo, hi, st 步长, off 暗系数关掉时的值}
    游戏改了数据结构、某一格找不到，那一个就不出现，不会报错。 */
-const LK={},LKG=[['mv','招式','sword'],['path','各路机制','flame'],['mix','搭配','ring'],['gear','装备丹药','robe'],['mon','妖兽首领','horn'],['dark','暗系数','eye']];
+const LKB=[],labRealm=b=>LKB.forEach(([o,k,t])=>{o[k]=t[b]}),LK={},LKG=[['mv','招式','sword'],['path','各路机制','flame'],['mix','搭配','ring'],['gear','装备丹药','robe'],['mon','妖兽首领','horn'],['dark','暗系数','eye']];
 (()=>{const N9=['金','水','木','火','土','拳','掌','腿','剑'],BN=['炼气','筑基','金丹','元婴','化神'],ex=f=>{try{return f()}catch(e){return undefined}};
 const pathIc=p=>LFA.includes(p)?elDot(p):mvi(MENIC[p],SIGN[p][1]),LFA=['金','水','木','火','土'];
 const r4=x=>+x.toFixed(4);
 /* 登记一格：o[k] 是原数。to/fr 把原数换成界面上的数、再换回去 */
 const K=(id,o,k,m)=>{if(!o||typeof o[k]!=='number'||!isFinite(o[k]))return;const to=m.to||(x=>x),fr=m.fr||(x=>x),v=r4(to(o[k])),pc=m.u==='%';
  LK[id]={bt:-1,p:'',s:'',tip:'',u:'',...m,id,v,get:()=>to(o[k]),set:x=>{o[k]=fr(x)},lo:m.lo??0,hi:m.hi??Math.max(pc?.1:v<1?1:2,+(v*3).toPrecision(2)),st:m.st??(pc?(v<.02?.0005:v<.2?.005:.01):v>=200?10:v>=20?1:v>=3?.1:.05),org:o[k]};return LK[id]};
+/* 每个境界各写各的数：摆人时按境界把那一格换上（labRealm）。游戏里现在五个境界共用一个数，所以开头五个都一样 */
+const KB=(id,o,k,m)=>{if(!o||typeof o[k]!=='number'||!isFinite(o[k]))return;const t=Array(5).fill(o[k]),to=m.to||((x,b)=>x),fr=m.fr||((x,b)=>x);LKB.push([o,k,t]);for(let b=m.rq||0;b<5;b++)K(id+'.'+b,t,b,{...m,bt:b,to:x=>to(x,b),fr:x=>fr(x,b)})};
 /* ---------- 招式 ---------- */
 /* v0.199 起九路共用一个数 */if(ex(()=>L9))K('l9',{get v(){return L9},set v(x){L9=x}},'v',{g:'mv',s:'九层圆满的伤害倍数',n:'九层圆满（九路一样）',p:'',ic:ori('ring'),u:'x',lo:1,hi:10,st:.1,tip:'任何一路的招练到九层圆满，伤害另乘这么多。没练满的招不受影响'});
 if(ex(()=>L9B))N9.forEach(p=>K('l9.'+p,L9B,p,{g:'mv',s:'九层圆满的伤害倍数',all:'l9',n:p,p:'',ic:pathIc(p),u:'x',to:x=>1.3*(1+x),fr:x=>x/1.3-1,lo:1,hi:12,st:.1,tip:`${p}的招练到九层圆满，伤害另乘这么多。没练满的招不受影响`}));
-SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong).forEach(x=>{const p=x.k==='wu'?x.men:x.el,b=rSpl(x.id);if(!N9.includes(p))return;const m={g:'mv',s:x.n,mv:x.id,p,rq:b,ic:moveIcon(x)};
- if(x.aux){(x.v||[]).forEach((_,i)=>K(`mv.${x.id}.v${i}`,x.v,i,{...m,n:'效果',bt:i+1,u:'%',tip:auxTip(x)}));if(x.n2)K(`mv.${x.id}.n2`,x,'n2',{...m,n:'管几招',st:1,hi:8,tip:'接下来几招吃到这个效果'});K(`mv.${x.id}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});return}
- K(`mv.${x.id}.dmg`,x,'dmg',{...m,n:'伤害底数',hi:Math.max(100,Math.round(x.dmg*2.5/10)*10),tip:'这一招自己的威力，兵器和等级的加成另算'});
+if(!LABV.miss.includes('不分路的招九层'))K('l9.o',LABV,'l9o',{g:'mv',s:'九层圆满的伤害倍数',n:'不分路的招',p:'',ic:ori('fa'),u:'x',to:x=>1.3*(1+x),fr:x=>x/1.3-1,lo:1,hi:12,st:.1,tip:'不属于哪一路的那几招练到九层圆满，伤害另乘这么多'});
+if(!LABV.miss.includes('本境界的底'))LABV.di.forEach((_,b)=>K('di.'+b,LABV.di,b,{g:'mv',s:'招式的底',p:'',bt:b,n:'本境界的底',ic:asi('dmg'),u:'x',lo:0,hi:20,st:.05,z:'不用',tip:'每一招写着的威力都乘这一个数，九路共用。写了它，「暗系数」里各路各境界的底子就不再起作用。0 是不用，照线上的来'}));
+if(!LABV.miss.includes('武技只算写的威力')){K('own',LABV,'own',{g:'mv',s:'招式的底',p:'',n:'武技只算招上写的威力',ic:ori('wu'),u:'sw',lo:0,hi:1,st:1,tip:'开了以后，武技不再另加拳脚攻击和兵器攻击，和法术一样只算招上写的数；兵器改成给百分比。战法、灼烧、中毒、剑意斩也不再看兵器，和招式用同一个单位：战法 100 分乘倍率，灼烧每层每秒 15 分乘倍率，中毒 9 分，剑意斩 360 分，都一样吃熟练和九层。线上是关'});
+ K('wq',LABV,'wq',{g:'mv',s:'招式的底',p:'',n:'兵器给武技加',ic:slotSafe('weapon'),u:'%',hi:.02,st:.0005,tip:'兵器每点攻击给武技加百分之几。上面那条开了才起作用。线上法修的法器也是每点攻击给法术加 0.4%'})}
+SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong).forEach(x=>{const p=x.k==='wu'?x.men:x.el,b=rSpl(x.id);if(!N9.includes(p))return;const m={g:'mv',s:x.n,mv:x.id,p,rq:b,ic:moveIcon(x)},mp=()=>{if(x.k==='fa'&&x.cost&&ex(()=>MPB.c0))KB(`mv.${x.id}.cost`,x,'cost',{...m,n:'灵力消耗',to:(v,b)=>MPB.u[b]*Math.pow(v/MPB.c0[b],.3)*((MPB.el[x.el]||{})[b]||1),fr:(v,b)=>MPB.c0[b]*Math.pow(v/MPB.u[b]/((MPB.el[x.el]||{})[b]||1),1/.3),lo:1,st:5,tip:'放一次花多少灵力（炼法满级时，没算省灵力的加成）'})};
+ if(x.aux){(x.v||[]).forEach((_,i)=>K(`mv.${x.id}.v${i}`,x.v,i,{...m,n:'效果',bt:i+1,u:'%',tip:auxTip(x)}));if(x.n2)K(`mv.${x.id}.n2`,x,'n2',{...m,n:'管几招',st:1,hi:8,tip:'接下来几招吃到这个效果'});K(`mv.${x.id}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});mp();return}
+ KB(`mv.${x.id}.dmg`,x,'dmg',{...m,n:'威力',hi:Math.max(100,Math.round(x.dmg*3/10)*10),tip:'这一招自己写着的威力，兵器和等级的加成另算。这里每个境界各改各的'});
  K(`mv.${x.id}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});
- if(x.k==='wu')K(`mv.${x.id}.zy`,x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});});
+ {const T={火:['灼烧','',Math.max(1,Math.floor(((x.kw||{}).burn||0)+1))],木:['中毒','',1],水:['寒气','',WUK.chillN],土:['护盾','份',1],拳:['震伤','',1],掌:['破甲','',1],腿:['失衡','',WUK.tuiN],剑:['剑痕','',1]}[p];
+  if(T&&!LABV.miss.includes('一次叠几层')){LABV.sn[x.id]=0;const q=p==='腿'?WUK.tuiN:1;K(`mv.${x.id}.st`,LABV.sn,x.id,{...m,n:'一次叠几层',u:'n',to:v=>T[2]+v*q,fr:v=>(v-T[2])/q,lo:0,hi:Math.max(6,T[2]*3),st:.1,tip:p==='土'?'打中一次凝几份护盾，一份多厚看「各路机制」':`打中一次给妖兽叠几层${T[0]}。带小数的会攒着，凑够一层再给。专精、第一次多叠的另算`})}
+  if(p==='剑'&&!LABV.miss.includes('每招几点剑意')){LABV.jy[x.id]=5;K(`mv.${x.id}.jy`,LABV.jy,x.id,{...m,n:'几点剑意',u:'n',lo:0,hi:20,st:.5,tip:'打中一次攒几点剑意，满二十点斩出剑意斩'})}
+  if(p==='金'&&!LABV.miss.includes('每招的连击几率')){LABV.lc[x.id]=0;const v0=.2+((x.kw||{}).combo||0);K(`mv.${x.id}.lc`,LABV.lc,x.id,{...m,n:'连击几率',u:'%',to:v=>v0+v,fr:v=>v-v0,lo:0,hi:1,st:.01,tip:'打完再补一下的几率，还要乘「各路机制」里的连击几率倍率'})}}
+ if(x.k==='wu')K(`mv.${x.id}.zy`,x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});mp()});
+/* 基础战法：不属于哪一路的拳脚，四门武修都看得到 */BASIC.forEach(x=>{const p=x.el||(x.ty==='fa'?'法':x.wq?'剑':'武'),m={g:'mv',s:x.n,mv:x.id,bs:1,p,rq:0,ic:moveIcon(x)};KB(`bs.${x.id}.mul`,x,'mul',{...m,n:'威力倍率',u:'x',hi:Math.max(4,x.mul*4),st:.05,tip:'灵力战意不够、或轮到基础战法时打这一下，是普通一击的几倍'});K(`bs.${x.id}.iv`,x,'iv',{...m,n:'出手用时',u:'s',to:v=>v*ORD.bs,fr:v=>v/ORD.bs,lo:.2,hi:4,st:.05,tip:'打完这一下要等多久才轮到下一招'})});
+const Y=(id,o,k,m)=>K(id,o,k,{g:'mv',s:'练度',ic:ori('ring'),...m});if(!LABV.miss.includes('每层熟练'))Y('lay',LABV,'lay',{n:'每练一层加伤',u:'%',hi:.6,tip:'招式每练一层，伤害多几成（一到九层都算）'});
 function auxTip(x){return ex(()=>auxTxt(x))||'辅助法术的效果'}
 if(ex(()=>MPB))MPB.u.forEach((_,i)=>K('mpu.'+i,MPB.u,i,{g:'mv',s:'法术灵耗',n:'一招法术花多少灵力',bt:i,ic:asi('mp'),hi:MPB.u[i]*3,tip:'本境界一招普通法术的灵力价，贵的招按比例更贵'}));
 /* ---------- 各路机制 ---------- */
-const W=(p,k,n,u,tip,o={})=>K('wk.'+k,WUK,k,{g:'path',s:p+' · '+SIGN[p][0],p,n,u,tip,ic:pathIc(p),...o});
+const W=(p,k,n,u,tip,o={})=>KB('wk.'+k,WUK,k,{g:'path',s:p+' · '+SIGN[p][0],p,n,u,tip,ic:pathIc(p),...o});
 W('火','burnK','灼烧每秒伤害','x','灼烧每层每秒烧多少的倍率，灼爆也按它算');W('火','det','引爆每层加伤','%','引爆招打在灼烧上，每层多痛这么多');W('火','burn0','第一次多叠几层','n','每场第一次上灼烧多叠几层',{st:1,hi:5});
-W('水','frz','冰封几秒','s','寒气叠满后冻住妖兽几秒',{hi:5});W('水','frzImm','冰封后抗性','s','冰封结束后妖兽多少秒冻不住',{hi:12,st:.5});W('水','chill','寒气每层减速','%','每层寒气让妖兽出手慢多少');W('水','sui','碎冰倍率','x','水法打中冰封的妖兽，这一下乘多少',{hi:5});W('水','chillN','每招叠几层寒气','n','水法命中叠几层寒气',{st:1,hi:5});
+W('水','frz','冰封几秒','s','寒气叠满后冻住妖兽几秒',{hi:5});W('水','frzImm','冰封后抗性','s','冰封结束后妖兽多少秒冻不住',{hi:12,st:.5});W('水','chill','寒气每层减速','%','每层寒气让妖兽出手慢多少');W('水','sui','碎冰倍率','x','水法打中冰封的妖兽，这一下乘多少',{hi:12});if(!LABV.miss.includes('一招打中'))LABV.sui.forEach((_,b)=>K('sui.'+b,LABV.sui,b,{g:'path',s:'水 · '+SIGN.水[0],p:'水',bt:b,n:'碎冰另补一击',ic:pathIc('水'),hi:3000,st:10,z:'没有',tip:'碎冰的那一下之外再补一击，写着的威力是这么多，和招式的威力同一个单位。线上没有这一击'}));W('水','chillN','每招叠几层寒气','n','水法命中叠几层寒气',{st:1,hi:5});
 W('木','poisK','中毒每秒伤害','x','毒每层每秒伤害的倍率');W('木','poisCap','最多几层毒','n','毒叠到几层封顶',{st:1,hi:20});W('木','dushi','每层毒加木法伤害','%','身上每层毒让木法多痛多少');
 W('土','shK','每次凝多厚的盾','%','土法命中一次，凝气血上限的几成护盾');W('土','shMax','护盾上限','%','护盾最厚到气血上限的几成');W('土','tuRf','反震伤害','%','护盾挡下一击时，按上一招土法伤害的几成打回去');
 W('金','comboP','连击几率','x','金法打完再补一下的几率倍率');W('金','comboR','连击每下伤害','%','补的那一下是本招伤害的几成');W('金','comboRamp','几秒内攒满几率','s','开战后连击几率从零涨到满要几秒',{hi:15,st:.5});W('金','deepJin','金系专精加几率','%','只排金法时连击几率再乘多少');
 W('拳','zhen','震伤每层加伤','%','每层震伤让武技多痛多少');W('拳','beng','崩解一击','x','震伤叠满时补一下，是这一招伤害的几倍',{hi:6});W('拳','beng0','第一次几层就崩','n','每场第一次崩解要几层震伤',{st:1,hi:8});
 W('掌','pojia','破甲每层加伤','%','每层破甲让武技多痛多少');W('掌','pojia0','第一掌多叠几层','n','每场第一掌额外叠几层破甲',{st:1,hi:5});W('掌','zhangPc','掌法无视护甲','%','掌法打穿几成护甲和护体',{hi:1});
 W('腿','shiheng','失衡每层减速','%','每层失衡让妖兽出手慢多少');W('腿','down','踢倒几秒','s','失衡叠满后倒地几秒',{hi:5});W('腿','downImm','倒地后抗性','s','起身后多少秒踢不倒',{hi:12,st:.5});W('腿','tuiN','每招叠几层失衡','n','一招腿法叠几层失衡',{st:1,hi:8});
-W('剑','jyzK','剑意斩威力','x','攒满剑意斩出的那一下乘多少',{hi:5});W('剑','jianhen','剑痕每层加伤','%','每层剑痕让剑意斩多痛多少');
+W('剑','jyzK','剑意斩威力','x','攒满剑意斩出的那一下乘多少',{hi:15});W('剑','jianhen','剑痕每层加伤','%','每层剑痕让剑意斩多痛多少');
 W('拳','zyFull','满战意加伤','%','战意满着出手，这一招多痛多少（四门武技都吃）',{s:'武技共用',p:'',ic:ori('wu')});W('拳','tfh','体法合一','%','炼体、炼法取低的那个，每十级全部伤害加多少（法武都练才有）',{s:'武技共用',p:'',ic:ori('wu')});
 /* ---------- 搭配 ---------- */
-const M=(id,o,k,s,ic,n,u,tip,x={})=>K(id,o,k,{g:'mix',s,ic,n,u,tip,...x});
+const M=(id,o,k,s,ic,n,u,tip,x={})=>K(id,o,k,{g:'mix',s,ic,n,u,tip,...x}),MB=(id,o,k,s,ic,n,u,tip,x={})=>KB(id,o,k,{g:'mix',s,ic,n,u,tip,...x});
 M('hb',ORD,'hb','合并招位',ori('deep'),'每多占一位加伤','%','一招多占一个招位，伤害加多少');
-M('deepN',LIAN,'deepN','专精（只排一路）',ori('deep'),'招牌每次多叠','n','只排一系法术或一门武技时，招牌每次多叠几层',{st:1,hi:5});M('deepC',LIAN,'deepC','专精（只排一路）',ori('deep'),'招牌上限多几层','n','只排一系法术或一门武技时，招牌层数上限高几层',{st:1,hi:8});
-if(typeof LIAN.ring==='number'){M('ring',LIAN,'ring','元素链（多系法术）',ori('ring'),'每接一环','%','换一系出手接一环，每环法术多痛多少',{hi:.6});M('sheng',LIAN,'sheng','元素链（多系法术）',ori('ring'),'顺着相生的一环','%','顺着五行相生接上的一环加多少',{hi:1})}
-else if(Array.isArray(LIAN.ring)){LIAN.ring.forEach((r,b)=>r.forEach((_,i)=>M(`ring.${b}.${i}`,r,i,'元素链（多系法术）',ori('ring'),`排${'两三四五'[i]}系，每接一环`,'%','换一系出手接一环，每环法术多痛多少。排的系越多可以给得越多',{bt:b,hi:.8})));M('shX',LIAN,'shX','元素链（多系法术）',ori('ring'),'顺着相生的一环是几倍','x','顺着五行相生接上的一环，按普通一环的几倍算',{hi:5})}
+MB('deepN',LIAN,'deepN','专精（只排一路）',ori('deep'),'招牌每次多叠','n','只排一系法术或一门武技时，招牌每次多叠几层',{st:1,hi:5});MB('deepC',LIAN,'deepC','专精（只排一路）',ori('deep'),'招牌上限多几层','n','只排一系法术或一门武技时，招牌层数上限高几层',{st:1,hi:8});
+/* 大招：两个都是凑齐一轮自动放，写在 rules.js */if(!LABV.miss.includes('一招打中')){[['wx','大招 · 五行灭绝（五系）',ori('ring'),'顺着木火土金水接满五环的那一刻自动放出，取代五行圆转。不占出手时间、不耗灵力、必中，乘上链上五环的全部加成；不吃五行克制和专属妖宝'],['ww','大招 · 万武归宗（四门）',ori('poz'),'四门武技各打中一次的那一刻自动追加一击，然后重新数。不占出手时间、不耗战意、必中，按妖兽身上几门的伤算破绽']].forEach(([q,s,ic,t])=>LABV.dz[q].forEach((_,b)=>M(`dz.${q}.${b}`,LABV.dz[q],b,s,ic,'威力','',t+'。这里填写着的威力，和招式的威力同一个单位。0 是没有这个大招',{bt:b,hi:6000,st:10,z:'没有'})))}
+if(typeof lianSp==='undefined'&&!labNo('辅助不算系','辅助不接环'))M('ax',LABV,'ax','元素链（多系法术）',ori('ring'),'辅助法术不算一系','sw','开了以后，辅助法术不接环也不断链，只排一系伤害法术再带别系辅助仍是专精。线上是关：辅助也算一系',{hi:1,st:1});
+LABV.ring.forEach((r,b)=>r.forEach((_,i)=>M(`ring.${b}.${i}`,r,i,'元素链（多系法术）',ori('ring'),`排${'两三四五'[i]}系，每接一环`,'%','换一系出手接一环，每环法术多痛多少。排的系越多可以给得越多',{bt:b,hi:.8})));MB('shX',LIAN,'shX','元素链（多系法术）',ori('ring'),'相生一环几倍','x','顺着五行相生接上的一环，按普通一环的几倍算',{hi:5});
 M('keCr',LIAN,'keCr','元素链（多系法术）',ori('ring'),'相克必暴击加伤','%','相克的两系挨着出手，后一招必定暴击，加伤多少',{hi:1.5});M('fin',LIAN,'fin','元素链（多系法术）',ori('ring'),'五行圆转一击','x','五系顺着相生转满一圈补一下，是最重那招的几倍',{hi:5});
-if(typeof LIAN.poz[2]==='number')[2,3,4].forEach(i=>M('poz.'+i,LIAN.poz,i,'破绽（多门武技）',ori('poz'),`${' 　两三四'[i]}门齐上`,'%','十来秒里挨过几门武技，武技就多痛几成',{hi:3}));
-else LIAN.poz.forEach((r,b)=>[2,3,4].forEach(i=>M(`poz.${b}.${i}`,r,i,'破绽（多门武技）',ori('poz'),`${' 　两三四'[i]}门齐上`,'%','十来秒里挨过几门武技，武技就多痛几成',{bt:b,hi:3})));
+LABV.poz.forEach((r,b)=>[2,3,4].forEach(i=>M(`poz.${b}.${i}`,r,i,'破绽（多门武技）',ori('poz'),`${' 　两三四'[i]}门齐上`,'%','十来秒里挨过几门武技，武技就多痛几成',{bt:b,hi:3})));
 M('pozT',LIAN,'pozT','破绽（多门武技）',ori('poz'),'破绽留几秒','s','每门武技打中后，这么多秒内都算挨过',{hi:40,st:1});
+/* 法武同修：写在明处的一条加成。只排一路时没有，法术武技出手时间对半时吃满（和现在兼修系数的平滑规矩一样） */
+if(!LABV.miss.includes('法武同修')){LABV.tx.forEach((_,b)=>M('tx.'+b,LABV.tx,b,'法武同修',tsi('jian'),'全部伤害加','%','顺序里法术、武技都有时，全部伤害加多少。另一路出手越多加得越满，对半时吃满。线上没有这一条，是新方案里的',{bt:b,hi:1.5}))}
 const E5=ex(()=>RES5E.v),W4=ex(()=>RES4M.v);
 if(E5)[3,4,5].forEach(i=>M('r5e.'+i,E5[i],'ring','五行共鸣（铭刻）',tsi('wx'),`铭${i}系：每环再加`,'%','法宝铭了几系不同的五行、又排了多系时，元素链每环再加多少。只有铭满和毕业的人吃得到',{hi:.6}));if(E5)M('r5e.fin',E5[5],'fin','五行共鸣（铭刻）',tsi('wx'),'铭五系：圆转再加','%','五行圆转那一下再加多少',{hi:3});
 if(W4)[3,4].forEach(i=>M('r4m.'+i,W4[i],'m','四门共鸣（铭刻）',tsi('sm'),`铭${i}门：每门破绽再加`,'%','法宝铭了几门不同的武道、又排了多门时，破绽每多一门再加多少',{hi:.8}));
 /* ---------- 装备丹药 ---------- */
 const G=(id,o,k,s,ic,n,u,tip,x={})=>K(id,o,k,{g:'gear',s,ic,n,u,tip,...x});
+if(!LABV.miss.some(x=>x.startsWith('加成上限')))[['装备本身',slotSafe('weapon'),'兵器防具的数值、升品、升阶、祭炼'],['灵根根骨',icon('seed','#7fd08a')||ori('ring'),'灵根提纯、根骨淬炼、圆满、体质'],['铭刻共鸣',tsi('all'),'铭刻和它凑出来的共鸣'],['独特效果',gArtIc(ex(()=>ZSG[4].火)),'专属妖宝、特殊装备'],['功法宗门丹药',icon('book','#c890ff'),'功法、宗门、大道、斗法丹']].forEach(([n,ic,t],i)=>G('cap.'+i,LABV.cap,i,'五类加成的上限（比普通装）',ic,n,'x',t+'，这一类合起来最多把伤害乘到几倍。九路同一个上限，超出的部分不算。0 是不设上限',{hi:4,st:.05,cap:1}));
+if(typeof TJWAS==='undefined')G('tj',LABV,'tj','升阶',slotSafe('armor'),'高级法宝升阶只换白板那一份','sw','开了以后，高级法宝升阶时换成新阶白板，再加上它原来比白板多出的那一点。线上是关：多出的那一点也跟着翻倍',{hi:1,st:1});
+if(!LABV.miss.includes('灵根同系'))G('rt',{get v(){return RTB},set v(x){RTB=x}},'v','灵根根骨',ori('ring'),'有这系灵根','%','有这一系的灵根，这一系法术多痛多少',{hi:1});if(!LABV.miss.includes('根骨同门'))G('gu',{get v(){return GUB},set v(x){GUB=x}},'v','灵根根骨',ori('wu'),'有这门根骨','%','有这一门的根骨，这一门武技多痛多少',{hi:1});if(ex(()=>GROW.per))G('grow',GROW,'per','灵根根骨',ori('ring'),'每提纯、淬骨一次','%','灵根提纯一次、根骨淬炼一次，那一路再多痛多少',{hi:.4});
 if(ex(()=>ZSG))ZSG.forEach((z,b)=>N9.forEach(p=>{const g=z[p],e=GEAR[g];if(!e)return;[e.yb,e.fx].forEach((o,q)=>{for(const k in o||{})G(`zs.${b}.${p}.${q}${k}`,o,k,'专属妖宝',gArtIc(g),e.n+(k==='el_'+p||k==='men_'+p?'':' · '+(ex(()=>fxText({[k]:o[k]}).replace(/[ +\-−]*[\d.]+.*$/,''))||'效果')),k==='eva'?'n':'%',`${p}修本境的专属妖宝：${p}系伤害加多少。同一路只算身上最高的一件`.replace(LFA.includes(p)?'__':'系伤害',LFA.includes(p)?'':'法伤害'),{bt:b,p,hi:1.2})})}));
 G('mk.dmg',MKV,'dmg','铭刻（每件）',slotSafe('weapon'),'兵器：本路伤害','%','兵器上铭一路，这一路伤害加多少');G('mk.cd',MKV,'cd','铭刻（每件）',slotSafe('back'),'披风：出手更快','%','披风上铭一路，这一路的招出手用时少多少');
 ['rate','cap','pre','heal'].forEach(c=>N9.forEach(p=>{const o=MKV[c];if(!o)return;const s={rate:'铭刻 · 招牌上得更快',cap:'铭刻 · 招牌上限更高',pre:'铭刻 · 出场自带招牌',heal:'铭刻 · 招牌触发回血'}[c],sl={rate:'off',cap:'head',pre:'feet',heal:'armor'}[c],t=v=>ex(()=>mkDesc(c,p,v))||'';if(Array.isArray(o[p]))o[p].forEach((v,b)=>G(`mk.${c}.${p}.${b}`,o[p],b,s,slotSafe(sl),t(v).replace(/[ +\-−×]*[\d.]+%?.*$/,'')||p,'%',t(v),{bt:b,p,hi:.1,st:.0005}));else G(`mk.${c}.${p}`,o,p,s,slotSafe(sl),p+(o[p]>=1?'：几层':''),o[p]>=1?'n':'%',t(o[p]),{p})}));
@@ -54,12 +71,16 @@ if(ex(()=>BUFFB))['leiming','hanpo','qingmu','lieyang','houtu','chihe'].forEach(
 function slotSafe(s){return ex(()=>slotIc(s))||asi('dmg')}
 /* ---------- 妖兽首领 ---------- */
 MAPS.forEach((mp,b)=>{if(b>4)return;const B=MONM[mp.boss],l=[...mp.zs[2].mons,...mp.zs[3].mons].map(i=>MONM[i]),R=(o,k,n,u,ic,tip,x)=>K(`mon.${b}.b.${k}`,o,k,{g:'mon',s:'首领 · '+B.n,bt:b,ic,n,u,tip,...x});
- R(B,'hp','气血','',asi('hp'),'首领有多少气血。「耐打的首领」也跟着按倍数变');R(B,'atk','攻击','',asi('atk'),'首领一下打多痛');R(B,'def','护甲','',asi('def'),'护甲越高，伤害打折越多',{hi:Math.max(100,B.def*4)});R(B,'spd','几秒出一次手','s',asi('spd'),'数越大出手越慢',{lo:.3,hi:8,st:.1});R(B,'acc','准头','',ori('foe'),'准头越高越打得中你',{hi:(B.acc||100)*3});R(B,'eva','身法','',ori('foe'),'身法越高你越打不中它',{hi:Math.max(40,(B.eva||10)*4)});
+ R(B,'hp','气血','',asi('hp'),'首领有多少气血。「耐打的首领」也跟着按倍数变');R(B,'atk','攻击','',asi('atk'),'首领一下打多痛');R(B,'def','护甲','',asi('def'),'护甲越高，伤害打折越多',{hi:Math.max(100,B.def*4)});R(B,'spd','几秒出一次手','s',asi('spd'),'数越大出手越慢',{lo:.3,hi:8,st:.1});R(B,'acc','准头','',asi('hit'),'准头越高越打得中你',{hi:(B.acc||100)*3});R(B,'eva','身法','',asi('eva'),'身法越高你越打不中它',{hi:Math.max(40,(B.eva||10)*4)});
+ {const y=YW.find(y=>y.map===b),Y=y&&MONM[y.id],T=(k,n,u,ic,tip,x)=>K(`mon.${b}.y.${k}`,Y,k,{g:'mon',s:'妖王 · '+y.n,bt:b,ic,n,u,tip,...x});if(Y){T('hp','气血','',asi('hp'),'妖王有多少气血');T('atk','攻击','',asi('atk'),'妖王一下打多痛');T('def','护甲','',asi('def'),'护甲越高，伤害打折越多',{hi:Math.max(100,Y.def*4)})}}
  /* 小怪按倍数一起改：最后两处的四种 */const O=l.map(m=>({hp:m.hp,atk:m.atk,def:m.def,spd:m.spd})),V={hp:1,atk:1,def:1,spd:1},X=(k,n,ic,tip)=>{const id=`mon.${b}.m.${k}`;LK[id]={id,g:'mon',s:'小怪 · '+l.map(m=>m.n).join('、'),p:'',bt:b,n,ic,tip,u:'x',v:1,org:1,lo:.1,hi:5,st:.05,get:()=>V[k],set:x=>{V[k]=x;l.forEach((m,i)=>m[k]=x===1?O[i][k]:O[i][k]*x)}}};
  X('hp','气血',asi('hp'),'这四种妖兽的气血一起乘多少');X('atk','攻击',asi('atk'),'这四种妖兽的攻击一起乘多少');X('def','护甲',asi('def'),'这四种妖兽的护甲一起乘多少');X('spd','出手间隔',asi('spd'),'这四种妖兽几秒出一次手一起乘多少，越大越慢')});
 /* ---------- 暗系数：玩家看不见的 ---------- */
 const D=(id,o,k,s,n,ic,tip,x={})=>K(id,o,k,{g:'dark',s,n,ic,tip,u:'x',off:1,hi:o&&o[k]>3?12:4,...x});
 if(ex(()=>RMK9))for(let b=0;b<5;b++){const md=r4(N9.map(p=>RMK9[p][b]).sort((x,y)=>x-y)[4]);N9.forEach(p=>D(`rm.${p}.${b}`,RMK9[p],b,'各路各境界的底子',p,pathIc(p),`${BN[b]}的${p}，所有伤害暗地里乘这么多。以前主要靠它拉平九路。关掉就是九路都用同一个数 ×${md}（现在九个数的中位）`,{bt:b,off:md,hi:12}))}
+if(ORD.bsF)ORD.bsF.forEach((_,b)=>D('bsf.'+b,ORD.bsF,b,'法术类战法的折扣','法术战法',moveIcon(BSM.lingdan),'火弹术、冰针术这类基础战法暗地里乘这么多',{bt:b}));
+if(ex(()=>RMK.fa))for(let b=0;b<5;b++)Object.entries({fa:['不分系的法术',ori('ring')],quan:['不分门的空手招',ori('wu')],jian:['不分门的兵器招',ori('wu')]}).forEach(([k,[n,ic]])=>D(`rmk.${k}.${b}`,RMK[k],b,'不分路的招',n,ic,'不属于哪一路的招（含普通攻击）暗地里乘这么多',{bt:b}));
+if(!LABV.miss.includes('弱招补底'))K('weak',LABV,'weak',{g:'dark',s:'弱招补底',n:'威力低的招多补',ic:asi('dmg'),off:0,hi:80,st:1,tip:'筑基以后，写着的威力越低的招暗地里补得越多，招式页上看不到。关掉就是写多少打多少'});
 for(let b=0;b<5;b++){
  (LIAN.f||[]).forEach((a,i)=>D(`lf.${i}.${b}`,a,b,'多系折扣',`排${'两三四五'[i]}系`,ori('ring'),'同时排几系法术，法术伤害暗地里乘这么多',{bt:b}));D(`ke2.${b}`,LIAN.ke2,b,'多系折扣','两系又相克',ori('ring'),'只排两系、又正好相克时乘这么多',{bt:b});
  (LIAN.w||[]).forEach((a,i)=>D(`lw.${i}.${b}`,a,b,'多门系数',`排${'两三四'[i]}门`,ori('poz'),'同时排几门武技，武技伤害暗地里乘这么多',{bt:b}));
@@ -69,4 +90,4 @@ for(let b=0;b<5;b++){
 })();
 /* 改过的一组数 {id:值} 套上去；上一次改过、这次没有的还原 */
 let LKNOW={};
-function labApply(o){for(const id in LKNOW)if(!(id in o)&&LK[id])LK[id].set(LK[id].v);for(const id in o)if(LK[id])LK[id].set(o[id]);LKNOW={...o};if(typeof DPM==='object')for(const k in DPM)delete DPM[k]}
+function labApply(o){for(const id in LKNOW)if(!(id in o)&&LK[id])LK[id].set(LK[id].v);for(const id in o)if(LK[id])LK[id].set(o[id]);LKNOW={...o};labRealm(Math.min(4,S.bt));LNC.o=null;ORDC.k='';if(typeof DPM==='object')for(const k in DPM)delete DPM[k]}

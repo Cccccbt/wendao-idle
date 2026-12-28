@@ -12,40 +12,61 @@ const labDep=id=>{let d=0,p;while(p=SPL.find(y=>y.evo===id)){d++;id=p.id}return 
 /* 层数不到九层的人还没进化到这一式，换成它进化前的那一式 */
 const labDown=(id,bt)=>{const mx=[0,1,1,2,2][bt];while(labDep(id)>mx)id=SPL.find(y=>y.evo===id).id;return id};
 /* 这一格有哪几套排法可试。lay 层数，kit 装备档 */
-function labCands(bt,k,kit,lay,m){const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=s=>{const [wp,...o]=s.split(' ');return {wp,o:o.join(' ')}};
- if(kit==='grad'){(LABK.grad[key]||[]).forEach(p=>put({wp:LF.includes(k)||LW.includes(k)?k:(P((LABK.boss[key]||['土'])[0]).wp),o:p.o,P:p}));(LABK.boss[key]||[]).slice(0,2).forEach(s=>{const g=LABK.grad[key];if(g&&g[0])put({...P(s),P:g[0]})});return out}
+function labCands(bt,k,kit,lay,m,ex){const key=bt+'|'+k,out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)},P=s=>{const [wp,...o]=s.split(' ');return {wp,o:o.join(' ')}};
+ /* ex：页面上现搜出来的排法，排在最前面 */
+ const g0=(LABK.grad[key]||[])[0];(ex||[]).forEach(s=>put(kit==='grad'?{...P(s),P:g0}:P(s)));if(kit==='grad'){(LABK.grad[key]||[]).forEach(p=>put({wp:LF.includes(k)||LW.includes(k)?k:(P((LABK.boss[key]||['土'])[0]).wp),o:p.o,P:p}));(LABK.boss[key]||[]).slice(0,2).forEach(s=>{const g=LABK.grad[key];if(g&&g[0])put({...P(s),P:g[0]})});return out}
  if(lay<9&&bt<3||lay<7)(LABK.low[key]||[]).forEach(s=>put(P(s)));
  const L=m==='boss'?LABK.boss[key]:[...(LABK.farm[key]||[]),...(LABK.boss[key]||[]).slice(0,2)];
  (L||[]).forEach(s=>{const x=P(s);if(lay<9)x.o=labParse(x.o).map(([i,n])=>labDown(i,bt)+(n>1?'*'+n:'')).join(' ');put(x)});
- return out.slice(0,7)}
+ return out.slice(0,7+(ex||[]).length)}
 let LSP={s:{},b:{},e:{}},LS0=null,LC0=null,LT0=0;
-/* 摆人。c：{bt 境界, k 哪一路, kit 装备档 bare|full|ming|grad, lay 层数, wp 兵器, o 排法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
-function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),gr=kit==='grad',full=kit!=='bare';
+/* 摆人。c：{bt 境界, k 哪一路, kit 装备档 std|bare|full|ming|grad（std 是量基准的人：普通装，不带专属妖宝）, lay 层数, wp 兵器, o 排法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
+function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),has=n=>c.st==null||c.st>=n,G=kit==='grad',gr=G&&has(1),full=!['std','bare'].includes(kit)&&has(1),g3=G&&has(3);
+ /* c.st：量每类加成时，从普通装一类一类往上加，加到第几类为止：1 四门修行 2 装备本身 3 独特效果 4 灵根根骨 5 铭刻共鸣 6 功法宗门丹药 */
  if(LS0){S=JSON.parse(LS0);S.time=LT0}for(const x in C)delete C[x];Object.assign(C,JSON.parse(LC0));
- Object.assign(S,{tested:3,bt,jie:{},root:f.length?[...f]:['土'],gu:[...w],mut:{},rootP:{},guP:{},body:null,body2:null,bodies:[],gear:[],eq:{},gf:[],gfm:{},gfe:{main:[null],aux:[null,null],move:[null]},beasts:[],pups:[],fuA:null,fuD:null,food:null,pot:{hp:40,hk:0,out:'hard'},retreat:0,zo:{0:3,1:3,2:3,3:3,4:3},queue:[],goal:null,ocv:0});
+ labRealm(bt);Object.assign(S,{tested:3,bt,jie:{},root:f.length?[...f]:['土'],gu:[...w],mut:{},rootP:{},guP:{},body:null,body2:null,bodies:[],gear:[],eq:{},gf:[],gfm:{},gfe:{main:[null],aux:[null,null],move:[null]},beasts:[],pups:[],fuA:null,fuD:null,food:null,pot:{hp:40,hk:0,out:'hard'},retreat:0,zo:{0:3,1:3,2:3,3:3,4:3},queue:[],goal:null,ocv:0});
  for(let i=0;i<bt;i++)S.jie[i]=2;const X=(s,l)=>S.xp[s]=l>0?XPT[l-1]:0;for(const s in SK)S.xp[s]=gr?(xpT(s)[cap-1]||0):0;
  X('cult',cap);X('ti',full||w.length?cap:low);X('fa',full||f.length?cap:low);X('shen',full?cap:bt?cap-10:0);
  S.stg={ti:BODY.filter(x=>L('ti')>=x.lv).length-1,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};
  const P=c.P||{};if(gr){const n=q=>STG[q].filter(g=>g.lv<=cap&&!(g.bt>bt)).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')};S.hd=0;S.gw=null;const g=gwS();
-  S.root=[...ELS];S.gu=[...MENS];const m=Math.min(3,bt);ELS.forEach(e=>S.rootP[e]=m);MENS.forEach(e=>S.guP[e]=m);if(bt>=2){ELS.forEach(e=>g.ry[e]=1);MENS.forEach(e=>g.gy[e]=1)}if(bt>=4){S.hd=1;g.dt=1}
-  S.gf=GF.filter(x=>!x.gone&&!x.demon&&rGf(x)<=bt).map(x=>x.id);S.gf.forEach(i=>S.gfm[i]=LAYERXP[9])}
- const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all?SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&rSpl(x.id)<=bt&&(lay>=9||labDep(x.id)<=[0,1,1,2,2][bt])&&(x.k==='wu'?(gr?LW:w).includes(x.men):(gr?LF:f).includes(x.el))).map(x=>x.id):[];
+  if(has(4)){S.root=[...ELS];S.gu=[...MENS];const m=Math.min(3,bt);ELS.forEach(e=>S.rootP[e]=m);MENS.forEach(e=>S.guP[e]=m);if(bt>=2){ELS.forEach(e=>g.ry[e]=1);MENS.forEach(e=>g.gy[e]=1)}if(bt>=4){S.hd=1;g.dt=1}}
+  if(has(6)){S.gf=GF.filter(x=>!x.gone&&!x.demon&&rGf(x)<=bt).map(x=>x.id);S.gf.forEach(i=>S.gfm[i]=LAYERXP[9])}}
+ const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all?SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&rSpl(x.id)<=bt&&(lay>=9||labDep(x.id)<=[0,1,1,2,2][bt])&&(x.k==='wu'?(G?LW:w).includes(x.men):(G?LF:f).includes(x.el))).map(x=>x.id):[];
  S.spl=[...new Set([...ids,...mine])];/* 九层的招早就进化过了，进阶后的也算学会，不然一出手就当场换成零层的新招 */
  if(lay>=9)for(let i=0;i<S.spl.length;i++){const e=(SPLM[S.spl[i]]||{}).evo;if(e&&!S.spl.includes(e))S.spl.push(e)}
  S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[lay]);S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[lay]);
  S.bs=P.bs||(f.length&&!w.length?BASIC.find(x=>x.el===f[0]).id:wp==='剑'?(bt?'pojunj':'jifeng'):f.length?'pugong':bt?'hanshan':'pugong');S.bs2='pugong';S.spells=ids;S.spn=l.map(x=>x[1]);
  /* 排了哪几路（辅助不算），铭刻轮着铭 */
- const U=[...new Set(ids.map(i=>SPLM[i]).filter(x=>x&&!x.aux).map(x=>x.k==='wu'?x.men:x.el))].filter(Boolean),mkOf=i=>kit==='ming'||gr?U.length?U[i%U.length]:null:null;
- if(gr){SLOTS.forEach((sl,i)=>{const b=(P.gear||{})[sl]||BLKID(sl,bt+1,wp);if(!b)return;tMkGear(b,{q:3,jx:bt>=2?10:0,mk:mkOf(i),eq:0});const g=S.gear[S.gear.length-1];if(GEAR[b].tier<bt+1)g.t=bt+1;S.eq[sl]=g.u});
-  if(P.sect){S.sect=Object.assign({},S.sect,{id:P.sect[0],rank:3,master:P.sect[1],left:false,own:false});S.qlf={dan:1e6,jian:1e6,zhen:1e6};S.wfr=S.dhz=S.xhz=1e6}
-  if(P.law&&bt>=2)S.law=P.law;S.buffs=S.buffs||{};if(P.pill)S.buffs[P.pill]=1e9}
- else{SLOTS.forEach((sl,i)=>{const b=BLKID(sl,bt+1,wp);if(!b)return;const g={u:S.uid++,b,q:full?3:1,af:[]};if(full&&bt>1)g.jx=5;const mq=mkOf(i);if(mq){g.mk=mq;g.mks=[mq]}S.gear.push(g);S.eq[sl]=g.u});
+ const U=[...new Set(ids.map(i=>SPLM[i]).filter(x=>x&&!x.aux).map(x=>x.k==='wu'?x.men:x.el))].filter(Boolean),mkOf=i=>(kit==='ming'||G)&&has(5)?U.length?U[i%U.length]:null:null;
+ if(g3){SLOTS.forEach((sl,i)=>{const b=(P.gear||{})[sl]||BLKID(sl,bt+1,wp);if(!b)return;tMkGear(b,{q:3,jx:bt>=2?10:0,mk:mkOf(i),eq:0});const g=S.gear[S.gear.length-1];if(GEAR[b].tier<bt+1)g.t=bt+1;S.eq[sl]=g.u});
+  if(P.sect&&has(6)){S.sect=Object.assign({},S.sect,{id:P.sect[0],rank:3,master:P.sect[1],left:false,own:false});S.qlf={dan:1e6,jian:1e6,zhen:1e6};S.wfr=S.dhz=S.xhz=1e6}
+  if(P.law&&bt>=2&&has(6))S.law=P.law;S.buffs=S.buffs||{};if(P.pill&&has(6))S.buffs[P.pill]=1e9}
+ else{SLOTS.forEach((sl,i)=>{const b=BLKID(sl,bt+1,wp);if(!b)return;const g={u:S.uid++,b,q:full&&has(2)?3:1,af:[]};if(full&&has(2)&&bt>1)g.jx=G?10:5;const mq=mkOf(i);if(mq){g.mk=mq;g.mks=[mq]}S.gear.push(g);S.eq[sl]=g.u});
   /* 本路专属妖宝：法术、武技两边各戴出手最多那一路的一件 */
-  if(typeof ZSG!=='undefined'){const W={fa:{},wu:{}};l.forEach(([i,n])=>{const x=SPLM[i];if(!x||x.aux||!(x.dmg>0))return;const p=x.k==='wu'?x.men:x.el;if(p&&ZSG[bt][p])W[x.k][p]=(W[x.k][p]||0)+n+x.dmg/1e4});
-   for(const q of ['fa','wu']){const e=Object.entries(W[q]).sort((a,b)=>b[1]-a[1])[0];if(!e)continue;const b=ZSG[bt][e[0]],sl=GEAR[b].slot,o=S.gear.find(g=>g.u===S.eq[sl]),g={...(o||{q:full?3:1,af:[]}),u:S.uid++,b};delete g.t;S.gear.push(g);S.eq[sl]=g.u}}}
+  if(typeof ZSG!=='undefined'&&kit!=='std'&&has(3)){const W={fa:{},wu:{}};l.forEach(([i,n])=>{const x=SPLM[i];if(!x||x.aux||!(x.dmg>0))return;const p=x.k==='wu'?x.men:x.el;if(p&&ZSG[bt][p])W[x.k][p]=(W[x.k][p]||0)+n+x.dmg/1e4});
+   for(const q of ['fa','wu']){const e=Object.entries(W[q]).sort((a,b)=>b[1]-a[1])[0];if(!e)continue;const b=ZSG[bt][e[0]],sl=GEAR[b].slot,o=S.gear.find(g=>g.u===S.eq[sl]),g={...(o||{q:full&&has(2)?3:1,af:[]}),u:S.uid++,b};delete g.t;S.gear.push(g);S.eq[sl]=g.u}}}
  const el={},Q=ids.map(x=>SPLM[x]),al=Q.reduce((s,x)=>s+x.cd,0)||1;Q.forEach(x=>{if(x.k==='fa'&&x.el)el[x.el]=(el[x.el]||0)+LAFF[bt]*x.cd/al});for(const e in el)el[e]=Math.round(el[e]);S.st.elKills={...el};
  S.act={sk:'combat',id:MAPS[bt].mons[0]};/* 战丹只在斩妖时起效，先站到妖兽面前再算属性 */recalc();recalc();
  LSP={s:{...S.shm},b:{...S.bsm},e:el}}
+/* ---------- 搜排法：在现在这组数上找这一格最好的排法 ----------
+   从备好的几套和随手排的几十套起步，好的留下，换一招、换个先后、多占少占一位，再打，时间到了把最好的几套多打几场。
+   几个后台线程各用一个种子同时搜，页面把结果合起来。c：{bt,k,kit,lay,m,X,seed,ms} */
+function labPool(c){const [f,w]=labRoots(c.k),dp=c.lay>=9?9:[0,1,1,2,2][c.bt],up=x=>rSpl(x.id)<=c.bt&&labDep(x.id)<=dp;
+ return SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong&&(x.aux||x.dmg>0)&&(x.k==='wu'?w.includes(x.men):f.includes(x.el))&&up(x)&&!(x.evo&&SPLM[x.evo]&&up(SPLM[x.evo]))).map(x=>({id:x.id,p:x.k==='wu'?x.men:x.el,wu:x.k==='wu',aux:!!x.aux}))}
+function labSearch(c){const {bt,k,kit,lay,m,X}=c,P=labPool(c),PM=Object.fromEntries(P.map(x=>[x.id,x])),S0=labCands(bt,k,kit,lay,m),base=kit==='grad'?(S0[0]||{}).P:null;let a=c.seed*7919+13|0;
+ const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=n=>Math.floor(rnd()*n),pick=l=>l[ri(l.length)],multi=/^(fa|wu)(\d)$/.exec(k),wps=multi?multi[1]==='fa'?['土']:LW:k==='du'?[...LW,...LF]:[k],hit=P.filter(x=>!x.aux);if(!hit.length)return [];
+ /* 辅助法术算不算一系，看现在的规矩 */const axN=!LABV.ax&&typeof lianSp==='undefined';
+ const okRow=l=>{const q=new Set(l.map(x=>PM[x[0]]).filter(x=>x&&(axN||!x.aux)).map(x=>x.p)),L=l.map(x=>PM[x[0]]);if(L.some(x=>!x)||!q.size)return false;return multi?q.size===+multi[2]&&L.some(x=>!x.aux):k==='du'?L.some(x=>x.wu&&!x.aux)&&L.some(x=>!x.wu&&!x.aux):true};
+ const str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),seen=new Map(),put=(wp,l)=>{const o=str(l),key=wp+' '+o;if(l.length&&l.length<9&&okRow(l)&&!seen.has(key)){const x={wp,o,l,n:0,s:0,w:0,v:0};seen.set(key,x);return x}return null};
+ const go=(x,n)=>{labSet({bt,k,kit,lay,wp:x.wp,o:x.o,P:base});const pl=ordPlan();if(pl.some(y=>!y.on)){x.v=1e9;return}/* 多占的位子放不下会被压掉，照真排上的写 */if(!x.n){x.o=str(x.l=pl.map(y=>[y.id,y.n||1]));const q=x.wp+' '+x.o;if(seen.has(q)&&seen.get(q)!==x){x.v=1e9;return}seen.set(q,x)}for(let i=0;i<n;i++){if(m==='farm'){const l=labFarm(700+x.n,20);x.s-=l.reduce((p,q)=>p+q,0)/l.length}else{const [w,t]=labBoss(61000+c.seed*97+x.n,X);x.w+=w;if(w)x.s+=t}x.n++}x.v=m==='farm'?x.s/x.n:x.w?x.s/x.w/Math.max(.2,x.w/x.n):1e6};
+ const one=()=>{let l;if(multi){const E=multi[1]==='fa'?['木','火','土','金','水']:[...LW],n=+multi[2],st=ri(E.length),ps=rnd()<.7?Array.from({length:n},(_,i)=>E[(st+i)%E.length]):E.map(e=>[rnd(),e]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]);l=ps.map(p=>{const h=hit.filter(x=>x.p===p);return h.length?[pick(h).id,1+ri(2)]:null}).filter(Boolean)}
+  else if(k==='du'){const F=hit.filter(x=>!x.wu),W=hit.filter(x=>x.wu);l=[[pick(F).id,1+ri(4)],[pick(W).id,1+ri(4)]];if(rnd()<.4)l.push([pick(hit).id,1+ri(2)])}else l=Array.from({length:1+ri(3)},()=>[pick(hit).id,1+ri(4)]);return l};
+ const mut=l=>{l=l.map(x=>[...x]);for(let z=1+ri(2);z--;){const i=ri(l.length),q=rnd();if(q<.3){const same=P.filter(x=>x.p===PM[l[i][0]].p);l[i][0]=pick(rnd()<.6?same:P).id}else if(q<.5)l[i][1]=Math.max(1,l[i][1]+(rnd()<.5?1:-1));else if(q<.65&&l.length>1){const j=ri(l.length);[l[i],l[j]]=[l[j],l[i]]}else if(q<.8)l.splice(ri(l.length+1),0,[pick(P).id,1+ri(2)]);else if(q<.9&&l.length>1)l.splice(i,1);else if(l.length>1){const j=ri(l.length);l[i][1]++;if(l[j][1]>1)l[j][1]--;else if(i!==j)l.splice(j,1)}}return l};
+ const T0=performance.now(),left=()=>c.ms-(performance.now()-T0),n1=m==='farm'?1:3;let L=[];const add=x=>{if(!x)return;go(x,n1);if(x.v<1e6)L.push(x)};
+ S0.forEach(q=>add(put(q.wp,labParse(q.o))));for(let i=0;i<40&&left()>c.ms*.7;i++)add(put(pick(wps),one()));
+ while(left()>c.ms*.15){L.sort((x,y)=>x.v-y.v);L.length=Math.min(L.length,14);/* 前几名多打几场，免得留下的是运气好的 */L.slice(0,4).forEach(x=>{if(x.n<n1*4)go(x,n1)});L.sort((x,y)=>x.v-y.v);let g=0;for(let z=0;z<24&&left()>c.ms*.15;z++){const x=L.length&&rnd()<.93?L[Math.min(L.length-1,Math.floor(rnd()*rnd()*8))]:null,y=put(x&&rnd()<.85?x.wp:pick(wps),x?mut(x.l):one());if(y){g++;add(y)}}if(!g&&seen.size>4000)break}
+ L.sort((x,y)=>x.v-y.v);L=L.slice(0,5);while(L.length&&left()>0){L.forEach(x=>{if(left()>0)go(x,n1)});if(L[0].n>60)break}
+ return L.sort((x,y)=>x.v-y.v).slice(0,3).map(x=>({o:x.wp+' '+x.o,v:x.v,n:x.n,tried:seen.size}))}
 /* 只在后台线程里用：关掉和战斗无关的副作用，记下起点 */
 function labInit(){NOSAVE=true;ywWin=checkAch=log=bodyCheck=learnSpell=bsCheck=render=gainXp=resKill=function(){};loseGear=()=>null;LS0=JSON.stringify(S);LC0=JSON.stringify(C);LT0=S.time}
 let LA=1;const labSeed=x=>{LA=(x*2654435761)|0};
@@ -57,6 +78,18 @@ function labBoss(sd,X){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,e=m.el,fd=LFOO
  try{labSeed(sd+300007);stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[bt]:3};S.food=fd;S.bank={[fd]:20};labStand(m.id);const k=S.st.kills,t0=S.time;
   for(let q=0;q<300&&S.act&&S.st.kills===k;q+=.1){if(X>1&&S.hp<maxHp()*.7)S.hp=maxHp();labTick(0);if(C.heal>0)break}
   return [S.st.kills>k?1:0,S.time-t0,20-(S.bank[fd]||0)]}finally{m.hp=h;m.el=e}}
+/* 每类加成各乘了多少：同一套排法，从普通装起一类一类加上去，打不倒的木桩（血厚一百万倍、不计五行克制）各打八场，每秒伤害两两相除 */
+function labDps(sd,T=40){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,e=m.el,bm=BOSSM[m.id],mc=m.mech;m.hp=h*1e6;m.el=m.mech='';delete BOSSM[m.id];/* 首领的本事先拿掉：玄武缩壳回血、开场护盾都按气血算 */
+ try{labSeed(sd+700001);stop();S.goal=null;S.queue=[];S.retreat=0;S.zo={[bt]:3};const fd=LFOOD[bt];S.food=fd;S.bank={[fd]:99};labStand(m.id);let d=0;for(let q=0;q<T;q+=.1){if(S.hp<maxHp()*.7)S.hp=maxHp();labTick(0);if(!S.act)break;if(C.heal>0){C.heal=0}}
+  if(C.mon)d=m.hp-C.mhp;return d/T}finally{m.hp=h;m.el=e;m.mech=mc;if(bm)BOSSM[m.id]=bm}}
+function labCaps(c){const out=[];let p=0;LABV.cut=1;for(let st=0;st<=6;st++){labSet({...c,st});let d=0;for(let i=0;i<8;i++)d+=labDps(i);if(st)out.push(p>0?+(d/p).toFixed(4):1);p=d}return out}
+/* 妖王：照验证线程的量法，考什么就带什么（符、阵、灵兽战傀），十颗丹 */
+function labYwSet(){const bt=S.bt,y=YW.find(y=>y.map===bt),c=LVCAP[bt];S.xp.shen=XPT[c-1];['fu','zhen','yushou','kui'].forEach(k=>S.xp[k]=XPT[c-1]);S.zc=[];S.food=LFOOD[bt];S.bank={};S.beasts=[];S.pups=[];
+ if(y.kao==='符'){S.fuA=['fu_lei','fu_wl','fu_jiutian','fu_taishang','fu_zhanxian'][bt];S.fuD=['fu_jin','fu_xw','fu_taiyi','fu_mingwang','fu_jingang'][bt];S.bank[S.fuA]=S.bank[S.fuD]=999}
+ if(y.kao==='阵')for(const z of [[null,null,'z_liangyi','z_liangyi','z_hunyuan'][bt],[null,'z_sha','z_wanjian','z_dutian','z_zhuxian'][bt]])if(z)S.zc.push({id:z,ch:999});
+ if(y.kao==='灵兽与傀儡'){for(let i=0;i<1+Math.floor(c/25);i++){const x={u:S.uid++,sp:['wolf','jiao','leiying','haishou','jinwu'][bt],lv:(bt+1)*10,xp:0,tier:bt,br:null,hp:0,inj:0,role:'fight'};S.beasts.push(x);x.hp=bMaxHp(x)}for(let i=0;i<2;i++)S.pups.push({u:S.uid++,kind:'war',tier:Math.min(4,Math.max(1,Math.floor(c/20))),corpse:0,dur:100,job:null,prog:0,fight:true})}
+ recalc();recalc()}
+function labYw(sd){const y=YW.find(y=>y.map===S.bt);labSeed(sd+500009);stop();S.goal=null;S.queue=[];S.retreat=0;S.dgRun=null;S.bank[S.food]=10;labStand(y.id);const k=S.kills[y.id]||0;let t=0;while(t<400){t+=.1;labTick(0);if((S.kills[y.id]||0)>k)return [1,t];if(!S.act||C.heal>0)break}return [0,t]}
 const labLast=()=>{const z=MAPS[S.bt].zs;return [...z[2].mons,...z[3].mons]};
 /* 刷怪：本境最后两处各种妖兽轮着刷，气血锁满。返回每种的 ln(每小时斩妖数) */
 function labFarm(sd,T=100){return labLast().map((id,z)=>{labSeed(sd*10+z+100001);labStand(id);const k0=S.st.kills;for(let t=0;t<T;t+=.1){labTick(1);if(!S.act||S.act.id!==id)S.act={sk:'combat',id}}
@@ -75,4 +108,4 @@ function labGo(){LC0=JSON.stringify(C);labApply(LABP.kn);const w=LABP.who,fd=LFO
  bossKill=()=>{again()};const bc=bossCount;bossCount=m=>{if(LABP.mob)labStat.k++;else bc(m)};
  S.act={sk:'combat',id:LABP.mob?labLast()[Math.min(1,labLast().length-1)]:boss};resetC();C.fl=0;
  setInterval(()=>{if(C.heal>0)labStat.down=1;labStat.el=S.time-LFT;labStat.on=!!(S.act&&S.act.sk==='combat')},300);
- window.labLive=o=>{const x=LTH;labThick(1);labApply(o);labThick(x);recalc();force=dirty=true};force=dirty=true;render()}
+ LABV.cut=LABP.cut||1;window.labLive=(o,cut,th)=>{const x=th&&!LABP.mob&&LABP.th>1?th:LTH;LABV.cut=cut||1;labThick(1);labApply(o);labThick(x);recalc();force=dirty=true};force=dirty=true;render()}

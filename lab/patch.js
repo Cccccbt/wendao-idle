@@ -1,0 +1,20 @@
+/* 装进实验室之前，把游戏里写死的几个数和函数放开（只改实验室这一份，游戏文件不动）。worker.js 和 play.html 都用它。
+   LABPS：文件 → [叫什么, [原来的写法, 换成什么], …]，后面几对是同一处在别的版本里的写法，有一对对上就行；只写一半的，是那个版本已经照新规矩写了，不用换。
+   游戏改了写法、一处都对不上时，LABV.miss 记下名字，对应的数不出现在左边；tests/lab.test.js 会报出来。
+   LABV 里的数全是「线上没有、或线上写死」的，开头的值就是线上现在的规矩；怎么用见 rules.js */
+const L5=()=>[0,0,0,0,0];
+var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,wq:.004,tx:L5(),cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},sui:L5(),sn:{},jy:{},lc:{},miss:[]};
+const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
+'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']]],
+'core.js':[['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],['法武同修',['const duF=','let duF=']],
+ ['加成上限',['d*=gearPen(m).out','d*=gearPen(m).out*LABV.cut']],['加成上限（持续伤害）',['function mDir(e){','function mDir(e){e*=LABV.cut;']],
+ ['不分路的招九层',[/\(L9B\[(sp\.el|menOf\(sp\))\]\|\|0\)/g,'(L9B[$1]??LABV.l9o)'],['?L9:1.3:1','?L9:1.3*(1+LABV.l9o):1']],
+ ['本境界的底',['const rmP=','let rmP=']],['武技加成',['const wuP=','let wuP=']],['持续伤害的底',['const meleeMax=','let meleeMax=']],
+ ['武技只算写的威力',['(spBase(sp)+(sp.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!sp.wq&&!armed()?1.25:1)','(spBase(sp)+(LABV.own?0:sp.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!LABV.own&&!sp.wq&&!armed()?1.25:1)']],
+ ['武技附带气血',["if(wu&&L('ti')>=40)","if(!LABV.own&&wu&&L('ti')>=40)"]],['剑意斩的兵器攻击',['(180+wAtk()*3)',"(LABV.own?180*labL9(labLv('剑',true),'剑'):180+wAtk()*3)"]],
+ ['每招几点剑意',["(C.jy||0)+5*(1+mkv('剑','rate'));jyCheck()}{","(C.jy||0)+(LABV.jy[sid]??5)*(1+mkv('剑','rate'));jyCheck()}{"]],
+ ['每招的连击几率',['const kw={...(sp.kw||{})};if(ln','const kw={...(sp.kw||{})};if(LABV.lc[sid])kw.combo=(kw.combo||0)+LABV.lc[sid];if(ln']],
+ ['辅助不接环',["if(lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)","if(!LABV.ax&&lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)"],["if(sp.aux){sgDo('aux');fxQ();"]],
+ ['一招打中',["HITSP=null;if(sid==='yuling'","HITSP=null;LABHIT(sp,wu);if(sid==='yuling'"]]]};
+function labPatch(url,s){for(const f in LABPS)if(url.includes('/'+f))for(const [n,...P] of LABPS[f]){let hit=0;for(const [a,b] of P){const y=typeof a==='string';if(!(y?s.includes(a):s.search(a)>=0))continue;hit=1;if(b!=null)s=y?s.split(a).join(b):s.replace(a,b)}if(!hit)LABV.miss.push(n)}return s}
+const labPatched=url=>Object.keys(LABPS).some(f=>url.includes('/'+f));
