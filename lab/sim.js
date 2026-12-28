@@ -21,6 +21,10 @@ function labCands(bt,k,kit,lay,m,ex,ban){if(ban&&ban.length)return labCands(bt,k
  const L=m==='boss'?LABK.boss[key]:[...(LABK.farm[key]||[]),...(LABK.boss[key]||[]).slice(0,2)];
  (L||[]).forEach(s=>{const x=P(s);x.o=labParse(x.o).map(([i,n])=>labDown(i,bt,lay)+(n>1?'*'+n:'')).join(' ');put(x)});
  return out.slice(0,9+(ex||[]).length)}
+/* 五系的排法为什么放不出大招：顺着出手顺序转圈，看相生最多连着接几环、断在哪。接得满五环就返回空 */
+function labWhy(k){if(k!=='fa5')return '';const F=[];ordOn().forEach(e=>{const x=SPLM[e.id];if(e.k==='fa'&&FA5.includes(x.el)&&!(x.aux&&(LABV.ax||typeof lianSp!=='undefined'))&&F[F.length-1]!==x.el)F.push(x.el)});if(F.length>1&&F[0]===F[F.length-1])F.pop();
+ const no=FA5.filter(e=>!F.includes(e)),n=F.length;if(no.length)return `少了${no.join('、')}系的伤害法术（辅助不算一环）`;let r=0,mx=0,at=0;for(let i=0;i<n*3;i++){if(SHENG[F[i%n]]===F[(i+1)%n]){r++;if(r>mx){mx=r;at=(i+1)%n}}else r=0}
+ return mx>=5?'':`相生要连着接满 5 环，这套最多接到第 ${mx} 环：${F[at]}后面出了${F[(at+1)%n]}，要出${SHENG[F[at]]}才接得上`}
 let LSP={s:{},b:{},e:{}},LS0=null,LC0=null,LT0=0;
 /* 摆人。c：{bt 境界, k 哪一路, kit 装备档 std|bare|full|ming|grad（std 是量基准的人：普通装，不带专属妖宝）, lay 层数, wp 兵器, o 排法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
 function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),has=n=>c.st==null||c.st>=n,G=kit==='grad',gr=G&&has(1),full=!['std','bare'].includes(kit)&&has(1),g3=G&&has(3);

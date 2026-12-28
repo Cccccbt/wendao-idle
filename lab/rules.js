@@ -2,6 +2,7 @@
    装在游戏脚本后面、sim.js 前面，后台线程和「亲手打」共用。两个大招写进游戏以后，这里对应的那几条就可以拿掉。 */
 const labB=()=>Math.min(4,Math.max(0,S.bt));
 let LABMV=null,LABFIN=0;const LABSET={o:null,s:null};
+/* 大招（线上是五行圆转）放了几次、占首领气血几成：labDz 记账，worker.js 每场取走 */let LABDZ={n:0,d:0};const labDz=r=>{LABDZ.n++;if(C.mon)LABDZ.d+=Math.max(0,r)/C.mon.hp};
 const labNo=(...n)=>n.some(x=>LABV.miss.includes(x));
 /* 元素链每环、破绽：每个境界一张表，写法和九路统一那一版一样。线上现在是不分境界的一个数，先铺成一样的 */
 if(typeof LIAN.ring==='number'){const r=LIAN.ring,s=LIAN.sheng,R=LABV.ring=Array.from({length:5},()=>[r,r,r,r]);LIAN.shX=s/r;
@@ -47,10 +48,10 @@ const labLv=(p,wu)=>{let l=9;ordOn().forEach(e=>{const x=SPLM[e.id];if(!x.aux&&(
 const labFx=(n,id,v)=>{if(!gains)FX.push({k:'spell',v,n,el:'',id,wu:0,crit:C.wc})};
 /* 五行灭绝：顺着相生接满五环的那一刻自动放出，取代五行圆转那一击。五系的练度、灵根、铭刻取平均，乘上这一刻链上五环的全部加成；不吃五行克制和专属妖宝 */
 {const o=lianStep;lianStep=(ln,el)=>{const r=o(ln,el);if(r.fin&&ln===C.ln)LABFIN=r.m;return r}}
-{const o=lianFin;lianFin=m=>{const n=LABV.dz.wx[labB()];if(!(n>0))return o(m);if(!C.mon||C.mhp<=0)return;
+{const o=lianFin;lianFin=m=>{const n=LABV.dz.wx[labB()];if(!(n>0)){const h=C.mhp;o(m);labDz(h-C.mhp);return}if(!C.mon||C.mhp<=0)return;
  const E=lianEls(),d=labAvg(E,e=>labFaD(n,labLv(e,false),e)*(1+labOwn('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1))*(1+LABFIN)*(1+resoF().fin)*lianF();
- HITCAT='五行灭绝';let r=hitMon(d,'fa',{});if(B.ts_wuxinglun&&C.mhp>0)r+=hitMon(d*tv('ts_wuxinglun'),'fa',{});HITCAT='';if(B.ts_hunyuan)S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'));S.st.lianFin=(S.st.lianFin||0)+1;labFx('五行灭绝','lian_fin',r)}}
+ HITCAT='五行灭绝';let r=hitMon(d,'fa',{});if(B.ts_wuxinglun&&C.mhp>0)r+=hitMon(d*tv('ts_wuxinglun'),'fa',{});HITCAT='';if(B.ts_hunyuan)S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'));labDz(r);S.st.lianFin=(S.st.lianFin||0)+1;labFx('五行灭绝','lian_fin',r)}}
 /* 万武归宗：四门武技各打中过一次的那一刻自动追加一击，然后重新数。按这一刻妖兽身上几门的伤算破绽，不上状态 */
 function labWan(m){const n=LABV.dz.ww[labB()];if(!C.mon||C.mhp<=0)return;
  const d=labAvg(wuMens(),p=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+labOwn('men_',p)))*(1+pozM(pozN()))*wuF();
- HITCAT='万武归宗';const r=hitMon(d,'ti',{});HITCAT='';S.st.wanwu=(S.st.wanwu||0)+1;labFx('万武归宗','wanwu',r)}
+ HITCAT='万武归宗';const r=hitMon(d,'ti',{});HITCAT='';labDz(r);S.st.wanwu=(S.st.wanwu||0)+1;labFx('万武归宗','wanwu',r)}
