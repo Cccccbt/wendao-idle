@@ -1211,7 +1211,7 @@ const big=wildBig(m),cn=big&&!!tag&&!!BOSSM[m.id]&&tag===BOSSM[m.id].cn;if(cn)mu
 const ch=monCh(m);
 if(C.weak)mult*=1-C.weak;/* 天魔噬元 */const tk=bTaker();
 if(tk){const b=tk;if(Math.random()<ch){const d=Math.max(1,Math.round(monRoll(m)*mult*(wildMon(m)?.5:.8)));bHurt(b,m,d);if(b.hp<=0){b.hp=bMaxHp(b);b.inj=S.time+600/(1+S.dong.b.lingquan*.2)*(ylqOn(b.sp,4)?.5:1);log(`${bName(b)}重伤，回灵兽园休养`,'warn');force=true}}else if(!gains){C.mAt=performance.now();FX.push({k:'bhurt',u:b.u,miss:1})}return}
-let d=0;/* 闪没闪开只掷一次：闪开得 12 战意，挨打得 8 */if(Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12*tsZy());gwAwk('木');zxDodge()}
+let d=0;/* 闪没闪开只掷一次：闪开得 12 战意，挨打得 8 */if(zxSure()||Math.random()>=ch){C.zy=Math.min(zyMax(),(C.zy||0)+12*tsZy());gwAwk('木')}
 else{C.zy=Math.min(zyMax(),(C.zy||0)+8*tsZy());if(zxGuard()){if(!gains)C.mAt=performance.now();return}d=Math.max(1,Math.round((cn?m.atk:monRoll(m))*mult*defR(monBt(m))*ywAtkM()*gearPen(m).inn*(1-redT())*tsRed()*(1-resB(m).red)*(1-dzCut(m))*(1-guiCut())*(1-aoCut())*(1-dustCut())));
 if(C.sh<=0&&C.fsh<=0&&S.fuD&&has(S.fuD)){const it=ITEMS[S.fuD];fuUse(S.fuD);fxQ();C.fsh=Math.round(it.pw*(1+L('fu')*.02)*(1+(B.fu||0)));C.fshM=C.fsh;C.fshN=it.n;fxBy(it.n)}
 if(C.sh>0||C.fsh>0){const a=shTake(d);d=Math.round(d-a);if(a>0&&C.tuLast&&wk('tuRf')&&C.mon){HITCAT='反震';const e=hitMon(C.tuLast*wk('tuRf')*(C.sh<=0&&r5('土')?2:1),'fa',{});HITCAT='';ft((C.sh<=0&&r5('土')?'盾碎反震 ':'反震 ')+fmt(e),'#d9b07a')}}

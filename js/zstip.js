@@ -46,7 +46,7 @@ taiji:v=>`每打中 ${v.n} 掌画成一圆，完全化掉妖兽下一次出手�
 deep:v=>`破甲叠满后每打中一掌再深一层，每层掌法伤害多 ${zxP('deep')}，最多 ${v.max} 层，${v.t} 秒没打中就每秒掉 ${v.dn} 层`,
 /* 腿 */
 sweep:v=>`每打中 ${v.n} 招腿法，白送一记扫尾，打这一招的 ${zxP('sweep')}`,
-dodge:()=>`每闪开妖兽一次，立刻反踢一脚，打上一招腿法的 ${zxP('dodge')}`,
+dodge:v=>`每出 ${v.n} 次腿法，妖兽下一次出手必定闪开，闪开就反踢`,
 stomp:v=>`踢倒妖兽的那一下从天上踏下来，倒地之前每踢中一招算这一招的 ${zxP('stomp')}，最多算 ${v.max} 招`,
 swift:v=>`你的出手比妖兽每快一倍，腿法伤害多 ${zxP('swift')}，最多多 ${zxP('swift',v.max)}`,
 ghosts:v=>`每打中一招腿法留下一道残影，最多 ${v.max} 道，垫基础战法时踢出一道，打上一招腿法的 ${zxP('ghosts')}`,
@@ -99,7 +99,7 @@ gecko:v=>[['palm',PLM,'每垫一秒伤害','+'+zxP('gecko')],['step',CLK,'最多
 taiji:v=>[['circle',PLM,'打中',v.n+' 掌成一圆'],['guard','#9fe0c8','化掉','妖兽下一次出手，不掉气血'],['palm',PLM,'推回去',zxP('taiji')+zxNow('taiji')]],
 deep:v=>[['palm',PLM,'每层掌法伤害','+'+zxP('deep')],['circle',PLM,'最多',`${v.max} 层，多 ${zxP('deep',v.max)}`],['step',CLK,`${v.t} 秒没打中`,`每秒掉 ${v.dn} 层`]],
 sweep:v=>[['kick',LEG,'每打中',v.n+' 招腿法'],['kick','#ffe0a0','扫尾一腿',zxP('sweep')+zxNow('sweep')]],
-dodge:()=>[['step',CLK,'什么时候','闪开妖兽一次'],['bolt',LEG,'反踢一脚',zxP('dodge')+zxNow('dodge')]],
+dodge:v=>[['kick',LEG,'每出腿法',`${v.n} 次，没打中也算`],['step',CLK,'必定闪开','妖兽下一次出手'],['circle',LEG,'最多存','1 次'],['bolt','#ffe84a','闪开以后','腿修招牌反踢一脚']],
 stomp:v=>[['kick',LEG,'什么时候','踢倒妖兽的那一下'],['kick','#ff9a5a','之前每踢中一招',zxP('stomp')+zxNow('stomp')],['circle',LEG,'最多算',`${v.max} 招，${zxP('stomp',v.max)}`]],
 swift:v=>[['step',CLK,'比妖兽每快一倍',`腿法伤害 +${zxP('swift')}`],['circle',LEG,`最多算快 ${v.max} 倍`,`+${zxP('swift',v.max)}`]],
 ghosts:v=>[['soul',LEG,'打中一招腿法','留一道残影'],['circle',LEG,'最多',v.max+' 道'],['kick',LEG,'垫基础战法时','踢出一道'],['kick','#ffe0a0','每道',zxP('ghosts')+zxNow('ghosts')]],
@@ -115,10 +115,10 @@ stone:'盾砸出去以后，这一招又会凝一层新的',debt:'不足一份�
 fang:'没用掉的狼牙留到下一只',bone:'没打中的那一招不算',eagle:'五件金铭刻连击次数更多，越往后越值',ao:'追的这一下照样吃这份暴击率',mo:'辅助金法也能吃到',
 iron:'灵兽替你挨打时不还手',mane:'法术、辅助招、别门武技都算别的招',quake:'余震不会暴击。妖兽倒了就不震了',armor:'头一拳没打中就还算头一拳。一拳顶两拳，战意攒得慢的人省出手',shade:'崩解的那一拳不算，从下一拳开始陪。没用掉的影子留到下一只',
 tear:'撕掉一半甲后接着叠，叠满再撕',palm:'妖兽先倒，没发作的就没了',gecko:'没打中不会用掉',taiji:'圆成了先留着，等妖兽出手。没用掉的留到下一只',deep:'换了妖兽裂纹重新来',
-sweep:'换了妖兽接着数，没用掉的留到下一只',dodge:'身法越高越赚',stomp:'没用掉的招数留到下一只。首领倒地后有抗性，攒满再踏最划算',swift:'妖兽被失衡、寒气拖慢，你也算更快。按这一招的出手用时比',ghosts:'没用掉的残影留到下一只',
+sweep:'换了妖兽接着数，没用掉的留到下一只',dodge:'合并的一招算一次。首领蓄力的那一下也能闪开。灵兽替你挨打时不用掉，没用掉的留到下一只',stomp:'没用掉的招数留到下一只。首领倒地后有抗性，攒满再踏最划算',swift:'妖兽被失衡、寒气拖慢，你也算更快。按这一招的出手用时比',ghosts:'没用掉的残影留到下一只',
 shadow:'换了妖兽接着数',fly:'剑意斩把剑意用光，飞剑也跟着慢回来。要持剑才有',draw:'没打中的那一剑不算，留给下一剑',bleed:'剑痕换了妖兽就没了',star:'换了妖兽，星光照样亮着'};
 /* 这一件的百分数怎么算：hit 自己打一下，raw 不再暴击，add 加在一招上，其余写多少就是多少 */
-const ZXKD={blood:'add',dew:'add',tide:'add',scorp:'add',core:'add',bone:'add',eagle:'add',armor:'add',gecko:'add',deep:'add',swift:'add',shadow:'add',seed:'raw',quake:'raw',frost:'flat',ao:'flat',mo:'flat',mane:'flat',star:'flat'};
+const ZXKD={blood:'add',dew:'add',tide:'add',scorp:'add',core:'add',bone:'add',eagle:'add',armor:'add',gecko:'add',deep:'add',swift:'add',shadow:'add',seed:'raw',quake:'raw',frost:'flat',ao:'flat',mo:'flat',mane:'flat',star:'flat',dodge:'flat'};
 const zxHow=k=>({add:'单独算一份，和别处的伤害加成相乘',raw:'百分数按打出的伤害算',flat:'写多少就是多少，别处的加成不影响它',hit:`百分数按打中的那招${zxP9(k)}法算，会暴击`})[ZXKD[k]||'hit'];
 TIPS.zx=k=>{const id=ZXG[k];if(!id)return '';return tpH(`${gArtIc(id)} ${GEAR[id].n}`,'独门效果')+ZXRW[k](ZXV[k]).map(r=>zxRow(...r)).join('')+tpP(zxHow(k),'dim')+tpP(ZXHT[k],'hint')};
 
@@ -159,7 +159,7 @@ gecko:(z,v)=>z.wt?{n:'石纹',v:n2(z.wt)+' 秒',bar:[z.wt,v.max],keep:'下一掌
 taiji:(z,v,hit)=>z.cir?{n:'太极圆',v:'圆成',keep:'妖兽出手时用掉',rows:[['化掉','下一次出手'],['推回去',hit()]]}:z.tj?{n:'太极圆',v:z.tj+' / '+v.n+' 掌',bar:[z.tj,v.n],u:'掌',keep:'画满成圆',rows:[['还差',v.n-z.tj+' 掌']]}:null,
 deep:(z,v)=>z.deep?{n:'裂纹',v:z.deep+' 层',bar:[z.deep,v.max],keep:`${v.t} 秒没打中就往下掉`,rows:[['掌法伤害','+'+pct(ZXV.deep.v*z.deep)]]}:null,
 sweep:(z,v,hit)=>z.lc?{n:'豹尾',v:Math.min(z.lc,v.n)+' / '+v.n+' 招',bar:[Math.min(z.lc,v.n),v.n],u:'招',keep:'满了扫一腿',rows:[['扫尾',hit()]]}:null,
-dodge:(z,v,hit)=>z.w?{n:'雷影',v:'备着',keep:'闪开就反踢',rows:[['反踢',hit()]]}:null,
+dodge:(z,v)=>z.dg?{n:'雷影',v:z.dg+' / '+v.n,bar:[z.dg,v.n],u:'次',keep:z.dg<v.n?'攒满必定闪开一次':'妖兽出手时用掉',rows:z.dg<v.n?[['还差',v.n-z.dg+' 次腿法']]:[['妖兽下一次出手','必定闪开']]}:null,
 stomp:(z,v,hit)=>z.kc?{n:'踏雀',v:z.kc+' 招',bar:[z.kc,v.max],u:'招',keep:'踢倒时踏下去',rows:[['现在踏下',hit(z.kc)]]}:null,
 swift:(z,v)=>{const l=ordOn().filter(e=>zxMine('swift',SPLM[e.id]));if(!l.length)return;const n=Math.max(...l.map(e=>zxSwift(v,SPLM[e.id])));return {n:'寒蛟',v:'+'+pct(ZXV.swift.v*n),bar:[n,v.max],keep:'跟着两边的出手快慢',rows:[['最快的一招腿法',`快 ${n2(n)} 倍`],['腿法伤害','+'+pct(ZXV.swift.v*n)]]}},
 ghosts:(z,v,hit)=>z.im?{n:'残影',v:z.im+' 道',bar:[z.im,v.max],u:'道',keep:'垫基础战法时踢出',rows:[['每道',hit()]]}:null,

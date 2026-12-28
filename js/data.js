@@ -1385,7 +1385,7 @@ zs_jian1:'shadow',zs_jian2:'fly',zs_jian3:'draw',zs_jian4:'bleed',zs_jian5:'star
 /* 裂纹：破甲叠满后每掌深一层，每层多 v，最多 max 层；t 秒没打中，每秒掉 dn 层 */deep:{v:.12,max:5,t:2,dn:2},
 /* ---- 腿 ---- */
 /* 扫尾：每 n 招一腿 */sweep:{v:.48,n:3},
-/* 雷影：闪开一次反踢一脚 */dodge:{v:.49},
+/* 雷影：每出 n 次腿法，妖兽下一次出手必定闪开 */dodge:{n:6},
 /* 踏下：踢倒时，之前每踢过一招算 v，最多 max 招 */stomp:{v:.16,max:8},
 /* 寒蛟：出手比妖兽每快一倍多 v，最多算 max 倍 */swift:{v:.1,max:3},
 /* 残影：最多 max 道，垫战法时踢出一道 */ghosts:{v:.57,max:4},

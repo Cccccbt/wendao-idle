@@ -29,8 +29,9 @@ ZXH.deep={mon(z){z.deep=z.idle=z.dd=0},pre:(z,v,d)=>d*(1+ZXV.deep.v*z.deep),afte
 /* ---------- 腿 ---------- */
 /* 豹筋缠带：每三招腿法白送一记扫尾 */
 ZXH.sweep={after(z,v){if(++z.lc>=v.n&&zxUp()){z.lc=0;zxHit('sweep')}}};
-/* 雷豹缠带：闪开一次反踢一脚 */
-ZXH.dodge={dodge(){zxHit('dodge')}};
+/* 雷豹缠带：每出六次腿法（没打中也算），妖兽下一次出手必定闪开；最多存一次，没用掉的留到下一只。
+   闪开之后的反踢由腿修招牌打（新平衡大版本加的那条），这里只管闪开，和播「化成雷绕到侧面踢」的画面 */
+ZXH.dodge={end(z,v,sp){if(zxMine('dodge',sp))z.dg=Math.min(v.n,z.dg+1)},sure(z,v){if(z.dg<v.n)return false;z.dg=0;zxFx('act',{w:'dodge'});return true}};
 /* 赤雀缠带：踢倒的那一下踏下来，之前踢得越多越重；换妖兽不清 */
 ZXH.stomp={down(z){z.dn=1},after(z,v){z.kc=Math.min(v.max,z.kc+1);if(!z.dn)return;z.dn=0;if(!zxUp())return;const n=z.kc;z.kc=0;zxHit('stomp',n)}};
 /* 寒蛟缠带：出手比妖兽快多少，腿法就痛多少 */

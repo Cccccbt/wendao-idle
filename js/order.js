@@ -88,7 +88,7 @@ function ordZx(m){const z=zxC(),h=(sp,wu)=>m?hitCh(m,!wu,sp.el):1,arm=armed();le
  return {cost(sp,c,mp,zy){S.mp=mp;C.zy=zy;return zxWait(sp,c)?Infinity:zxCost(sp,c)},
   /* 一招放完 */cast(sp,t,wu){const p=h(sp,wu);if(!wu&&sp.el==='水'&&!sp.aux){if(B.zx_frost)C.chill=Math.min(stCap('水'),C.chill+(WUK.chillN+deepN('水'))*p);else if(B.zx_dew&&(q+=(WUK.chillN+deepN('水'))*p)>=stCap('水')&&t>=imm){q=0;imm=t+WUK.frz+(B.frzT||0)+WUK.frzImm;zxFrz()}}
    if(B.zx_mo&&!wu&&sp.el==='金'&&!sp.aux){const c=((sp.kw||{}).combo||0)+(splLv(sp.id)>=9||faIdx()>=5?ELKW.金.combo:0);mo+=p*Math.min(1,(c*wk('comboP')+(B.comboUp||0))*(1+mkv('金','rate')+deepN('金')*WUK.deepJin));if(mo>=1){mo--;z.mo=1}}
-   if(sp.wq)cut(5*p);zxEnd(sp)},
+   if(sp.wq)cut(5*p);zxEnd(sp);/* 雷豹：攒满就必闪一次，闪开比挨打多得的战意按原来会挨打的几率补上 */if(B.zx_dodge&&m&&z.dg>=ZXV.dodge.n){z.dg=0;return 4*monCh(m)*tsZy()}return 0},
   pad(b){if(B.zx_mane)ZXH.mane.pad(z);if(b.jy)cut(b.jy*(m?hitCh(m,false,''):1))},gap:zxGap}}
 function ordSim0(T,m){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],full=(S.zyStrat||'now')==='full';
  const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)*tsZy()};
@@ -97,7 +97,7 @@ function ordSim0(T,m){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx=zyMax(),ch=
   if(sp&&sp.cc&&ccSealed(sp.cc,2)){if(l.every(x=>SPLM[x.id].cc&&ccSealed(SPLM[x.id].cc,2)))break;i++;continue}
   let c=e.k==='fa'?spPay(sp)*(q>0?1-qv:1)*tsCost('fa',sp):0,hx=0;/* 火灵心：灵力不够就扣气血放（推算里当气血够） */if(mp<c&&B.zx_blood&&zxFire(sp)&&t>=xc){c=mp;hx=1;xc=t+ZXV.blood.cd}let z=e.k==='wu'?zyPay(sp)*tsCost('wu',sp):0;if(e.k==='fa')c=ZQ.cost(sp,c,mp,zy);else if(e.k==='wu')z=ZQ.cost(sp,z,mp,zy);let p='';
   if(mp<c)p='mp';else if(e.k==='wu'){if(full&&!bur){if(zy>=zx)bur=true;else p='zy'}if(!p&&zy<z){bur=false;p='zy'}}
-  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d,pb=null;if(p||no){if(p==='mp')C.ts.pad=1;pb=padBs(p);d=bsIv(pb);ZQ.pad(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;d=zxTime(sp,spT(e.id)*tsTime(e.k,sp));ZQ.cast(sp,t,e.k==='wu');if(lianSp(e.id)&&lianStep(C.ln,sp.el).fin&&B.ts_hunyuan)mp=Math.min(mx,mp+mx*tv('ts_hunyuan'));tsAfter(e.k,sp);if(q>0){q--;d*=1-qv}if(sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
+  const a=mp,za=zy,fl=!p&&e.k==='wu'&&zy>=zx;let d,pb=null;if(p||no){if(p==='mp')C.ts.pad=1;pb=padBs(p);d=bsIv(pb);ZQ.pad(pb);zy=Math.min(zx,zy+zg(pb))}else{mp-=c;zy-=z;d=zxTime(sp,spT(e.id)*tsTime(e.k,sp));zy=Math.min(zx,zy+ZQ.cast(sp,t,e.k==='wu'));if(lianSp(e.id)&&lianStep(C.ln,sp.el).fin&&B.ts_hunyuan)mp=Math.min(mx,mp+mx*tv('ts_hunyuan'));tsAfter(e.k,sp);if(q>0){q--;d*=1-qv}if(sp.aux==='mp')mp=Math.min(mx,mp+mx*auxV(sp));if(sp.aux==='cd'){q=sp.n2;qv=auxV(sp)}i++;if(m&&sp.men==='腿'){if(t>=di&&wk('down')){dn=t+kd+(tf++?0:mkv('腿','pre')*bk);di=t+ki}else if(t>=dn)sl=true}}
   if(t<dn)d/=fast;const r=t<dn?8/m.spd*tsZy():zr*(sl?slo:1);
   o.push({i:e.i,t,d,r,a,b:mp,za,zb:zy,n:pb?pb.n:sp.n,w:p?sp.n:'',p,fl,hx});t+=d;ZQ.gap(d);mp=Math.min(mx,mp+rg*d);zy=Math.min(zx,zy+r*d);if(t>=di)sl=false}
  return {o,T,mx,rg,zx,zr,m}}
