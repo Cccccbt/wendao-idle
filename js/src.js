@@ -62,7 +62,6 @@ drop:()=>sPct('掉落加成',sRows('drop'),{real:B.drop||0,note:'掉落几率按
 mpSave:()=>sPct('灵耗减免',sRows('mpSave'),{cap:.5,real:Math.min(.5,B.mpSave||0)}),
 mprg:()=>({n:'战斗中回灵',v:`${mpRegen(true).toFixed(2)}/秒`,base:[{n:`灵力上限的 ${pct(MPB.rg)}`,v:maxMp()*MPB.rg}],add:sRows('mpRegen'),real:mpRegen(true)}),
 trib:()=>sPct('天劫减伤',sRows('trib'),{cap:.5,real:Math.min(.5,B.trib||0)}),
-life:()=>({n:'寿元',v:`${fmt(lifespan())} 岁`,round:1,real:lifespan(),base:[...sR('境界',REALMS[S.bt].life,REALMS[S.bt].n),...sR('肉身',bodyIdx()*15,`${bodyIdx()} 重，每重 15`),...sR('延寿丹',S.yanshou*10,`${S.yanshou} 颗`)],add:sRows('lifep')}),
 shen:()=>sPt('神识上限',[{n:'本底',v:10},...sLv('shen',1,'每级 1'),...sRealm(S.bt*5),...sRows('shenCap',sn1)],{real:shenCap(),note:`已占用 ${shenUsed()}：${S.bt>2?'战傀与':''}战斗阵。`}),
 power:()=>{const spl=S.spl.reduce((a,id)=>a+splLv(id)*3,0),bs=S.beasts.filter(b=>b.role==='fight').length;return sPt('战力',[...sLv('cult',2),...sLv('ti',2),...sLv('fa',2),...sR('招式熟练度',spl,`共 ${spl/3} 层，每层 3`),...sR('攻击',wAtk()*3,'每点 3'),...sR('防御',aDef()*2,'每点 2'),...sRealm(S.bt*30),...sR('出战灵兽',bs*15,`${bs} 只`)],{v:fmt(power()),round:1,real:power()})},
 el:e=>sPct(`${e}系伤害`,[...sRows('el_'+e)],{real:B['el_'+e]||0,note:hasEl(e)?`身有${e}灵根，这一系另乘 ×${(1+RTB*(B.elx?2:1)).toFixed(2)}。`:''}),

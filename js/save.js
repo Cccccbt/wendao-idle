@@ -175,6 +175,12 @@ function migHl(S,note){if(S.vhl)return;S.vhl=1;const X=S.mxp||{},it=id=>ITHL.inc
  if(S.orders)S.orders=S.orders.filter(o=>o&&!it(o.id));if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&it(q.id))q.id='huichun'});
  const m=S.mk;if(m){for(const k of ['buy','stock'])if(m[k])ITHL.forEach(i=>delete m[k][i]);if(m.ord)m.ord=m.ord.filter(o=>!(o.items||[]).some(x=>it(x[0])))}
  if(st)note('正在炼或排队的回灵丹已撤下，请重新安排。')}
+/* v0.200 去掉寿元，延寿丹停产：配方的熟练度转给同级的二阶妖元丹，正在炼、排队、差遣的停掉，师门任务和坊市收购单里清掉；手里的丹留着能卖 */
+function migYs(S,note){if(S.vys)return;S.vys=1;const X=S.mxp||{},pups=(S.pups||[]).filter(p=>p&&p.job==='ays');pups.forEach(p=>{p.job=null;p.prog=0});
+ const {st}=reAct(S,{ays:'ay2'});if(X.ays){X.ay2=(X.ay2||0)+X.ays;delete X.ays}
+ if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&q.id==='yanshou')q.id='huichun'});
+ if(S.mk&&S.mk.ord)S.mk.ord=S.mk.ord.filter(o=>!(o.items||[]).some(x=>x[0]==='yanshou'));
+ if(st||pups.length)note('正在炼、排队或差遣去炼的延寿丹已撤下，请重新安排。')}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -263,6 +269,7 @@ const MIGS=[
 ['0.130.0',mig31],
 ['0.131.0',mig31B],
 ['0.132.0',mig31C],
+['0.200.0',migYs],/* 同下，要排在 0.135.0 前面 */
 ['0.143.0',migHl],/* 要排在 0.135.0 前面：那一步会丢掉没有动作的旧熟练度 */
 ['0.135.0',migMxp],
 ['0.140.0',S=>{/* 妖兽研究降次数，每种圆满的全局加成 1% 改 0.4%：按旧门槛已圆满的种数留底，加成不低于从前 */
@@ -318,6 +325,8 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.200.0',o=>((o.bank||{}).yanshou>0)||!!((o.mxp||o.mast||{}).ays),'寿元去掉了（它本来就不影响任何东西），延寿丹随之停产：手里的可以卖掉，炼它的熟练度已转给二阶妖元丹。',1],
+['0.200.0',o=>played(o)&&!(((o.bank||{}).yanshou>0)||!!((o.mxp||o.mast||{}).ays)),'寿元去掉了（它本来就不影响任何东西），延寿丹停产。'],
 ['0.197.0',played,'坊市换成一条夜市街：什么都不卖了，六家势力收你采的、做的东西，给灵石和声望，声望换护法阵盘、秘籍、灵晶等几样，不限量。以前买过、学会的都留着；攒下的声望直接能用。',1],
 ['0.197.0',o=>Object.keys((o.mk||{}).buy||{}).length>0,'坊市不再卖货，你设的自动补货已清掉。',1],
 ['0.197.0',played,'斩妖页「疗伤」旁边多了「备药」：选挂几小时，按最近吃丹的快慢把采药和炼丹排进队列。'],
