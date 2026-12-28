@@ -5,7 +5,7 @@ const zxShX=()=>Math.min(1,(C.sh||0)/tuCap());
 
 /* ---------- 水 ---------- */
 /* 石龟寒珠：冰封一次留三枚冰棱，之后每打中一招水法射一枚；刚冰封的那一招不射 */
-ZXH.ice={frz(z,v){z.ice=Math.min(v.max,z.ice+v.n);z.icn=1},pre(z,v,d){z.icn=0;return d},after(z){if(z.ice>0&&!z.icn){z.ice--;zxHit('ice')}}};
+ZXH.ice={frz(z,v){z.ice=Math.min(v.max,z.ice+v.n);z.icn=1},pre(z,v,d){z.icn=0;return d},after(z){if(z.ice>0&&!z.icn&&zxUp()){z.ice--;zxHit('ice')}}};
 /* 蛟涎珠：抗控那几秒里，水法把寒气全化成浪 */
 ZXH.wave={after(){const n=C.chill||0;if(n>0&&C.ccImm>0&&C.frozen<=0){C.chill=0;zxHit('wave',n)}}};
 /* 赤蚁露珠：冰封一次一滴；灵力不够时用一滴白放一招，这一招更痛 */
@@ -26,13 +26,13 @@ ZXH.scorp={mon(z){z.sc=[]},pre(z,v,d){z.sc.push({d:d*(1+zxV('scorp'))/v.t,n:v.t}
 /* 冰蝶青珠：毒每跳按层数回气血；满血时攒成蝶群，攒够扑一次 */
 ZXH.moth={pois(z,v){const mx=maxHp();if(S.hp<mx){S.hp=Math.min(mx,S.hp+mx*v.hp*C.poison);return}z.bf+=C.poison;if(z.bf>=v.n){z.bf-=v.n;zxHit('moth')}}};
 /* 噬星青珠：种子记下木法打出的伤害，每第三招全放；换妖兽不丢 */
-ZXH.seed={after(z,v,r){z.seed+=r*zxV('seed');if(++z.sn<v.n)return;const e=z.seed;z.sn=0;z.seed=0;zxRaw('seed',e)}};
+ZXH.seed={after(z,v,r){z.seed+=r*zxV('seed');if(++z.sn<v.n||!zxUp())return;const e=z.seed;z.sn=0;z.seed=0;zxRaw('seed',e)}};
 
 /* ---------- 土 ---------- */
 /* 山魈石心：盾有一半厚，下一招土法就把整面盾砸出去 */
 ZXH.stone={pre(z,v,d){const f=zxShX();if(f>=v.lo){C.sh=0;zxHit('stone',f)}return d}};
 /* 幽壤珠：盾挡下的伤害记着，下一招土法还回去，按挡了几份气血上限算 */
-ZXH.debt={sh(z,v,a){z.ab+=a},after(z,v){const n=Math.min(v.max,z.ab/(maxHp()*v.per));z.ab=0;if(n>0)zxHit('debt',n)}};
+ZXH.debt={sh(z,v,a){z.ab+=a},after(z,v){if(!zxUp())return;const n=Math.min(v.max,z.ab/(maxHp()*v.per));z.ab=0;if(n>0)zxHit('debt',n)}};
 /* 熔岩核：盾每秒化掉一点，烫一下；剩得不够就按剩多少算 */
 ZXH.lava={sec(z,v){const f=maxHp()*v.hp,x=Math.min(C.sh||0,f);if(x>0){C.sh-=x;zxHit('lava',x/f)}}};
 /* 阴魂土珠：盾被打破，石魂替你挨下一次出手，再还一拳 */
@@ -42,7 +42,7 @@ ZXH.core={pre:(z,v,d)=>d*(1+zxV('core')*zxShX())};
 
 /* ---------- 金：都在连击里做文章 ---------- */
 /* 狼瞳金珠：连击每多一下攒一颗，满五颗咬一口 */
-ZXH.fang={combo:(z,v)=>({on(n){if(n>v.max||C.mhp<=0)return;if(++z.fang>=v.n){z.fang-=v.n;zxHit('fang')}}})};
+ZXH.fang={combo:(z,v)=>({on(n){if(n>v.max)return;if(++z.fang>=v.n&&zxUp()){z.fang-=v.n;zxHit('fang')}}})};
 /* 骨金珠：一招没连上，下一招必定多打一下，这一下更重 */
 ZXH.bone={combo(z){const s=z.bone;return {go:(n,mx,hit)=>s&&!n||n<mx&&hit(),x:n=>s&&!n?1+zxV('bone'):1,end(n){z.bone=n?0:1}}}};
 /* 鹰瞳金珠：连击一下比一下重 */

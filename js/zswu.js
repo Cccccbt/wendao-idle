@@ -8,11 +8,11 @@ ZXH.iron={hurt(){zxHit('iron')}};
 ZXH.mane={cost:(z,v,c)=>c*(1-v.v*z.mane),time:(z,v,t)=>t/(1+v.v*z.mane),end(z,v,sp){z.mane=zxMine('mane',sp)?Math.min(v.max,z.mane+1):0},pad(z){z.mane=Math.floor(z.mane/2)}};
 /* 炎魔拳扣：崩解之后每秒再震一次，一次比一次重；又崩解就从头震，没震完的作废 */
 ZXH.quake={mon(z){z.qk=[]},beng(z,v,e){z.qk=Array.from({length:v.n},(_,i)=>({t:i+1,d:e*zxV('quake')*(i+1)}))},tick(z,v,dt){if(!z.qk.length)return;for(const x of z.qk){x.t-=dt;if(x.t<=0)zxRaw('quake',x.d)}z.qk=z.qk.filter(x=>x.t>0)}};
-/* 冰甲拳扣：攒够两拳的战意并成一拳；每只妖兽头一拳有多少战意花多少 */
+/* 冰甲拳扣：攒够两拳的战意并成一拳；每只妖兽打中头一拳之前不用攒，有多少战意花多少 */
 const zxArm=(v,c)=>Math.min(zyMax()-.01,v.n*c);
-ZXH.armor={mon(z){z.first=1},wait:(z,v,c)=>!z.first&&(C.zy||0)<zxArm(v,c),cost:(z,v,c)=>Math.min(C.zy||0,v.n*c),pre:(z,v,d)=>d*(1+zxV('armor')),end(z,v,sp){if(zxMine('armor',sp))z.first=0}};
+ZXH.armor={mon(z){z.first=1},wait:(z,v,c)=>!z.first&&(C.zy||0)<zxArm(v,c),cost:(z,v,c)=>Math.min(C.zy||0,v.n*c),pre:(z,v,d)=>d*(1+zxV('armor')),after(z){z.first=0}};
 /* 影魔拳扣：崩解一次多一个影子，陪你打接下来五拳；崩解的那一拳不算 */
-ZXH.shade={beng(z){z.shn++},after(z,v){const n=z.shade.length;if(n){z.shade=z.shade.map(x=>x-1).filter(x=>x>0);zxHit('shade',n)}while(z.shn>0){z.shn--;z.shade.push(v.n);if(z.shade.length>v.max)z.shade.shift()}}};
+ZXH.shade={beng(z){z.shn++},after(z,v){const n=z.shade.length;if(n&&zxUp()){z.shade=z.shade.map(x=>x-1).filter(x=>x>0);zxHit('shade',n)}while(z.shn>0){z.shn--;z.shade.push(v.n);if(z.shade.length>v.max)z.shade.shift()}}};
 
 /* ---------- 掌 ---------- */
 /* 龟纹掌托：破甲叠满后，下一掌撕下一半甲，多打一记重的 */
@@ -28,11 +28,11 @@ ZXH.deep={mon(z){z.deep=z.idle=z.dd=0},pre:(z,v,d)=>d*(1+zxV('deep')*z.deep),aft
 
 /* ---------- 腿 ---------- */
 /* 豹筋缠带：每三招腿法白送一记扫尾 */
-ZXH.sweep={after(z,v){if(++z.lc>=v.n){z.lc=0;zxHit('sweep')}}};
+ZXH.sweep={after(z,v){if(++z.lc>=v.n&&zxUp()){z.lc=0;zxHit('sweep')}}};
 /* 雷豹缠带：闪开一次反踢一脚 */
 ZXH.dodge={dodge(){zxHit('dodge')}};
 /* 赤雀缠带：踢倒的那一下踏下来，之前踢得越多越重；换妖兽不清 */
-ZXH.stomp={down(z){z.dn=1},after(z,v){z.kc=Math.min(v.max,z.kc+1);if(!z.dn)return;z.dn=0;const n=z.kc;z.kc=0;zxHit('stomp',n)}};
+ZXH.stomp={down(z){z.dn=1},after(z,v){z.kc=Math.min(v.max,z.kc+1);if(!z.dn)return;z.dn=0;if(!zxUp())return;const n=z.kc;z.kc=0;zxHit('stomp',n)}};
 /* 寒蛟缠带：出手比妖兽快多少，腿法就痛多少 */
 const zxSwift=(v,sp,m=C.mon)=>clamp(m.spd/monRate(m)/spT(sp.id)-1,0,v.max);
 ZXH.swift={pre:(z,v,d,sp)=>d*(1+zxV('swift')*zxSwift(v,sp))};

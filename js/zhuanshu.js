@@ -14,7 +14,7 @@ let ZXW={b:null,l:[]};const zxWorn=()=>ZXW.b===B?ZXW.l:(ZXW={b:B,l:Object.values
 /* 每件自己的计数。火：fox 每团狐火 {i 编号, t 还有几秒咬, n 还剩几口}，fi 编到几号，sun 日头几格，st 满格后数到几秒，cd 火灵心还要等几秒，pay 这一招是扣气血放的
    水：ice 冰棱几枚，icn 这一招刚冰封，dew 露珠几滴，dcd 露珠还要等几秒，dw 这一招用了露珠，tl 水位几格，tide 潮水还剩几秒　木：bam 竹节，sc 没毒完的 [{d 每秒, n 还有几秒}]，bf 冰蝶，seed 种子里存了多少，sn 第几招
    土：ab 盾挡下多少，soul 石魂在不在　金：fang 狼牙，bone 骨针亮着，mo 天魔替你抢一步
-   拳：mane 连了几拳，qk 余震 [{t,d}]，first 这只妖兽还没挨过拳，shade 每个影子还陪几拳，shn 刚崩解出来的　掌：tear 这一掌撕甲，palm 暗劲 [{t,d}]，wt 垫了几秒，tj 画了几掌，cir 圆成了，deep 裂纹，idle 几秒没打中，dd 往下掉的计时
+   拳：mane 连了几拳，qk 余震 [{t,d}]，first 这只妖兽还没挨过这一拳，shade 每个影子还陪几拳，shn 刚崩解出来的　掌：tear 这一掌撕甲，palm 暗劲 [{t,d}]，wt 垫了几秒，tj 画了几掌，cir 圆成了，deep 裂纹，idle 几秒没打中，dd 往下掉的计时
    腿：lc 第几招，kc 踢倒前踢了几招，dn 刚踢倒，im 残影　剑：sh 第几道剑意斩，ft 飞剑走了几秒，dr 拔剑还要等几秒，star 星光还剩几秒 */
 const zxNew=()=>({d:0,dp:'',w:0,wp:'',fox:[],fi:0,sun:0,st:0,cd:0,pay:0,ice:0,icn:0,dew:0,dcd:0,dw:0,tl:0,tide:0,bam:0,sc:[],bf:0,seed:0,sn:0,ab:0,soul:0,fang:0,bone:0,mo:0,
  mane:0,qk:[],first:1,shade:[],shn:0,tear:0,palm:[],wt:0,tj:0,cir:0,deep:0,idle:0,dd:0,lc:0,kc:0,dn:0,im:0,sh:0,ft:0,dr:0,star:0}),zxC=()=>C.zx=C.zx||zxNew();
@@ -31,6 +31,8 @@ const zxFx=(e,o)=>{if(!gains)FX.push({k:'zx',e,...o})};
 /* 打出 d 这么多：不叠状态、不算哪一招打的，也不用掉裂隙。会暴击 */
 function zxBlowD(k,d){if(!C.mon||C.mhp<=0||!(d>0))return 0;const o=[HITSP,HITMEN,HITCAT,C.wc,C.rift,WUEXTRA];HITSP=null;HITMEN='';HITCAT=ZXN[k];C.rift=0;WUEXTRA=0;
  const r=hitMon(d,zxWu(k)?'ti':'fa',{});[HITSP,HITMEN,HITCAT,C.wc,C.rift,WUEXTRA]=o;return r}
+/* 妖兽还站着。攒够了却正好把它打死的，留到下一只再用，不白费 */
+const zxUp=()=>!!C.mon&&C.mhp>0;
 /* 上一招的几成，再乘 x 份 */
 const zxBlow=(k,x=1)=>zxBlowD(k,zxD(k)*zxV(k)*x);
 /* 打完带上飘字 */
