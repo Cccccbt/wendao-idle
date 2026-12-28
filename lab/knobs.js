@@ -30,7 +30,7 @@ SPL.filter(x=>!x.gone&&!x.dodge&&!x.demon&&!x.tong).forEach(x=>{const p=x.k==='w
   if(p==='金'&&!LABV.miss.includes('每招的连击几率')){LABV.lc[x.id]=0;const v0=.2+((x.kw||{}).combo||0);K(`mv.${x.id}.lc`,LABV.lc,x.id,{...m,n:'连击几率',u:'%',to:v=>v0+v,fr:v=>v-v0,lo:0,hi:1,st:.01,tip:'打完再补一下的几率，还要乘「各路机制」里的连击几率倍率'})}}
  if(x.k==='wu')K(`mv.${x.id}.zy`,x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});mp()});
 /* 两个大招：五系都看得到五行灭绝，四门都看得到万武归宗 */if(!labNo('一招打中','大招的威力'))[['wx','法','五行','接上'],['ww','武','武道','打中']].forEach(([q,p,w,vb])=>{const x=SPLM['dz_'+q],N=LDZN[q],m={g:'mv',s:x.n,mv:x.id,dz:1,p,rq:2,ic:LABIC[q]};
- LABV.dz[q].forEach((_,b)=>K(`dz.${q}.${b}`,LABV.dz[q],b,{...m,rq:b,bt:b,n:'威力',hi:1500,st:10,z:'没有',tip:`${N}种${w}齐了的全力威力，和招式的威力同一个单位。上一次放完以后${vb}过几种${w}，就有${N}分之几；放完重新数。0 是没有这一招`}));
+ LABV.dz[q].forEach((_,b)=>K(`dz.${q}.${b}`,LABV.dz[q],b,{...m,rq:b,bt:b,n:'底威力',hi:q==='wx'?200:400,st:1,z:'没有',tip:`${vb}第一${q==='wx'?'种':'门'}${w}时的威力，和招式的威力同一个单位。再每多一${q==='wx'?'种':'门'}就乘一次下面的倍数，放完重新数。0 是没有这一招`}));K(`dz.${q}.m`,LABV.dzm,q,{...m,ic:ori('sheng'),n:`每多一${q==='wx'?'系':'门'}乘`,u:'x',lo:1,hi:4,st:.05,tip:`上一次放完以后，每多${vb}一${q==='wx'?'种':'门'}${w}，威力就再乘一次。乘 2 时 ${N} ${q==='wx'?'种':'门'}齐是 ${2**(N-1)} 倍`});
  K(`dz.${q}.cd`,x,'cd',{...m,n:'出手用时',u:'s',to:v=>v/ORD.d,fr:v=>v*ORD.d,lo:.2,hi:4,st:.05,tip:'放完这一招要等多久才轮到下一招（没算加成）'});
  if(q==='ww')K('dz.ww.zy',x,'zy',{...m,n:'战意消耗',to:v=>v*ORD.zy,fr:v=>v/ORD.zy,hi:60,st:1,tip:'放一次花多少战意，不够就先打基础战法'});
  else if(ex(()=>MPB.c0))KB('dz.wx.cost',x,'cost',{...m,n:'灵力消耗',to:(v,b)=>MPB.u[b]*Math.pow(v/MPB.c0[b],.3),fr:(v,b)=>MPB.c0[b]*Math.pow(v/MPB.u[b],1/.3),lo:1,st:5,tip:'放一次花多少灵力（炼法满级时，没算省灵力的加成）'})});
