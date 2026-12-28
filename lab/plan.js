@@ -73,7 +73,7 @@ kn:{
 "bs.huodan.mul.4":0.75,"bs.bingzhen.mul.4":0.69,"bs.b_leiji.mul.4":0.9,"bs.qingmu.mul.4":0.72,"bs.yanqiang.mul.4":0.96,"bs.guiyuan.mul.4":0.72,"bs.liuguang.mul.4":0.39,"bs.zhanyue.mul.4":1.2,"bs.guizang.mul.4":0.9,
 "bs.fenguang.mul.4":0.6,"bs.bengyue.mul.4":0.66,"bs.lingbaozhu.mul.4":0.78,"bs.yanbao.mul.4":0.84,"bs.hanpozhen.mul.4":0.6,"bs.jiuxiao.mul.4":0.96,"bs.wanmuci.mul.4":0.78,"bs.shanyue.mul.4":1.08,"wk.comboP.4":0.4636,
 "bz.4":352.3,"wk.poisK.4":0.1126,"wk.dushi.4":0.01051,"wk.burnK.4":0.4269,"wk.det.4":0.1707,"wk.tuRf.4":0.3126,"wk.zhen.4":0.03098,"wk.beng.4":1.549,"wk.pojia.4":0.04437,"tk.4":222.1,"wk.jyzK.4":0.5403,"dz.wx.4":44.24,
-"dz.ww.4":124.9,"dz.wx.cost.4":1931,"zj.all":1,"zj.f":0.2,"zj.w":0.3,"ring":0.2,"poz":0.3,"dz.wx.cd":1,"dz.ww.cd":1,"zj.f2":0.5,"zj.w2":0.5,"lk":2,"pzn.1":3,"kw9":1,"dz.ww.zy":30},
+"dz.ww.4":124.9,"dz.wx.cost.4":1931,"zj.all":1,"zj.f":0.2,"zj.w":0.3,"ring":0.2,"poz":0.3,"dz.wx.cd":1,"dz.ww.cd":1,"zj.f2":0.5,"zj.w2":0.5,"lk":2,"kw9":1,"dz.ww.zy":30},
 kits:{boss:{
 "0|金":["金 gengjin*3"],
 "0|水":["水 bingzhui*3"],
