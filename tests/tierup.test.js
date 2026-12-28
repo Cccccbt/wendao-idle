@@ -16,8 +16,8 @@ ck(`高级法宝逐件逐阶（${r.n} 种升法）：没有一项超过白板加
 ck('每一项正好是白板加原来多出的量，不低于 0',!r.diff.length&&!r.neg.length,[r.diff.slice(0,5),r.neg.slice(0,5)]);
 ck('原件没有的属性不加，新阶白板没有的属性留原值',!r.lost.length,r.lost.slice(0,5));
 ck('白板升阶还是换成新阶白板',!r.blank.length,r.blank.slice(0,5));
-const [a,c,k9,k8,k0]=r.nine;ck('九层圆满：显示的单次伤害、伤害来源和结算同一个倍数',Math.abs(a[0]-a[1])<=1&&Math.abs(c[0]-c[1])<=1&&Math.abs(r.src-k9)<1e-6&&k8===1&&Math.abs(k0-1.3)<1e-9,[r.nine,r.src]);
-ck('招式页问号写的九层倍数是现在的',/九层伤害再乘 ×[\d.]+～×[\d.]+/.test(r.hlp),r.hlp.slice(-300));
+const [a,c,k9,k8,k0]=r.nine;ck('九层圆满：显示的单次伤害、伤害来源和结算同一个倍数',Math.abs(a[0]-a[1])<=1&&Math.abs(c[0]-c[1])<=1&&Math.abs(r.src-k9)<1e-6&&k8===1&&k9===3&&Math.abs(k0-1.3)<1e-9,[r.nine,r.src]);
+ck('招式页问号写的九层倍数是现在的',/九层伤害再乘 3；/.test(r.hlp),r.hlp.slice(-300));
 /* 从 localStorage 真读一份 v0.198 的旧档：升过阶的妖宝有说明，存档不用改 */
 const old=await pg.evaluate(()=>{const id=Object.keys(GEAR).find(k=>GEAR[k].yb&&GEAR[k].tier===1);S=freshLife(freshMeta());S.tested=3;S.bt=2;S.gear=[{u:1,b:id,q:3,af:[],t:3,jx:4}];S.eq={[GEAR[id].slot]:1};S.spl=['huhuo'];S.shm={huhuo:MOVEXP[9]};S.st.kills=50;S.last=Date.now();S.sv='0.198.0';return {k:KEY,v:JSON.stringify(S),id}});
 const p2=await br.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.addInitScript(o=>{if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem(o.k,o.v)}},old);await p2.goto(URL);await p2.waitForTimeout(800);
