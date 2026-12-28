@@ -12,7 +12,12 @@ function dropList(x){const R=resB(x),d=B.drop||0,seen=id=>(S.pity||{})[id]||0,L2
  const push=o=>{o.p=Math.min(1,o.p);L2.push(o)};
  if(SPMAT[x.id]){const [id,base]=SPMAT[x.id];push({k:'mat',id,base,p:matP(x),add:[['掉落加成',d],['妖兽研究',R.sp]],pity:pityLeft(x.id),cls:'spd'})}
  if(x.gd){const [g,base]=x.gd;push({k:'yb',id:g,base,p:ybP(x),add:[['掉落加成',d]],pity:Math.max(1,ybNeed(x)-seen('yb:'+g)),cls:'ybd'})}
- dropSee(x).forEach(([id,base,q])=>push({k:'d',id,q,base,p:dropP(x,base),add:[['掉落加成',d],['妖兽研究',R.drop]]}));
+ const G=x.boss&&x.cls===3&&!x.war&&!x.jz&&!x.qy?gwS():null;
+ dropSee(x).forEach(([id,base,q])=>{const o={k:'d',id,q,base,p:dropP(x,base),add:[['掉落加成',d],['妖兽研究',R.drop]]};
+  /* 首领的精魄、灵髓另有保底（growWin） */
+  if(G&&BOSSJP[x.id]===id){o.pity=S.kills[x.id]?Math.max(1,GROW.jpPity-(G.jp[x.id]||0)):1;o.note=`首领第一次斩必掉，之后每 ${GROW.jpPity} 次必掉一枚。`}
+  if(G&&Object.values(SUIOF).includes(id)){const nx=suiNext(x),left=Math.max(1,GROW.suiPity-(G.sui||0));if(nx===id)o.pity=left;o.note=`每斩 ${GROW.suiPity} 次首领必掉一枚灵髓（各首领一起算，掉过任意一种就重新数）。再斩 ${left} 只还没掉，给${ITEMS[nx].n}。`}
+  push(o)});
  const rare=(k,id,base)=>{const p=Math.min(1,base*R.rare);push({k,id,base,p,x2:R.rare>1,pity:Math.max(1,pityN(p)-seen(id))})};
  if(KEYDROP[x.id]){const [id,base]=KEYDROP[x.id];if(!has(id)&&rOk('i:'+id))push({k:'key',id,base,p:base,pity:Math.max(1,pityN(base)-seen(id))})}
  if(DFDROP[x.id]){const [id,base]=DFDROP[x.id];if(!has(id)&&rOk('i:'+id))rare('df',id,base)}
@@ -34,6 +39,7 @@ SV.dp=(mid,k,id)=>{const x=MONM[mid],o=x&&dropList(x).find(y=>y.k===k&&y.id===id
   if(add.length)h+=tpP(`底 ${pct(o.base)} ×（1＋${add.map(([n,v])=>n+pct(v)).join('＋')}）＝${pct(o.p)}`,'dim')}
  if(o.pity)h+=tpP(`最多再 ${o.pity} ${k==='zz'?'只首领':'只'}必出`);
  if(k==='df'||k==='pu')h+=tpP('妖兽研究四级，几率翻倍','hint');
+ if(o.note)h+=tpP(o.note,'hint');
  return h};
 
 /* ---------- 斩一只得多少修为、神识 ---------- */
