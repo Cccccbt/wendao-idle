@@ -2,9 +2,9 @@
    {n:'名字', d:'日期', hxg:10,hx:[耐打的首领五个境界各加厚几倍，打三十来秒], hxg:毕业的人打时加厚几倍, kn:{数的 id:值}, kits:{boss:{'4|火':['火 招*占位 …']},farm:{},low:{},grad:{}}}
    id 见 /mnt/project-files/lab/旋钮清单.json；kits 是在新数下重搜出来的排法，写法同 kits.js，和原有的合在一起挑最快的 */
 var LABPLAN={n:"新方案第一版",d:"2026-12-27",hxg:10,hx:[1.5, 1.64, 1.5, 1.5, 1.5],
-w:"元素链每环 20%、破绽每多一门 30% 已经换成新定的固定数，各招的威力还没跟着重标。多系、多门的得分现在不准，先别当准",
+w:"元素链每环 20%、破绽每多一门 30%、没专精的人招牌只拿一小份，都已经换成新定的数，各招的威力还没跟着重标。多系、多门的得分现在不准，先别当准",
 kn:{
-"ring":0.2,"shX":2,"poz":0.3,"evo.0":1,"own":1,"tj":1,"ax":1,"jf":0,"fw":0,"weak":0,"l9.o":1,"lay":0.05,"l9.金":1,"l9.水":1,"l9.木":1,"l9.火":1,"l9.土":1,"l9.拳":1,"l9.掌":1,"l9.腿":1,"l9.剑":1,"di.0":0.3288,"tfh.0":0,"ke2.0":1,"bsf.0":1,"ke.金.0":1,"ke.水.0":1,"ke.木.0":1,
+"ring":0.2,"shX":2,"poz":0.3,"zj.all":1,"zj.f":0.25,"zj.w":0.4,"evo.0":1,"own":1,"tj":1,"ax":1,"jf":0,"fw":0,"weak":0,"l9.o":1,"lay":0.05,"l9.金":1,"l9.水":1,"l9.木":1,"l9.火":1,"l9.土":1,"l9.拳":1,"l9.掌":1,"l9.腿":1,"l9.剑":1,"di.0":0.3288,"tfh.0":0,"ke2.0":1,"bsf.0":1,"ke.金.0":1,"ke.水.0":1,"ke.木.0":1,
 "ke.火.0":1,"ke.土.0":1,"kd.拳.0":1,"kd.掌.0":1,"kd.腿.0":1,"kd.剑.0":1,"duf.0.0":1,"lf.0.0":1,"lw.0.0":1,"lw.1.0":1,"lw.2.0":1,"mv.huoqiu.dmg.0":63.4,"mv.huoqiu.cost.0":53,"mv.lieyan.dmg.0":82.42,"mv.lieyan.cost.0":69,
 "mv.fentianhuo.dmg.0":130.7,"mv.fentianhuo.cost.0":105,"mv.bingzhui.dmg.0":68.69,"mv.bingzhui.cost.0":53,"mv.hanbing.dmg.0":89.29,"mv.hanbing.cost.0":69,"mv.bingpo.dmg.0":141.6,"mv.bingpo.cost.0":105,"mv.tengfu.dmg.0":54.04,
 "mv.tengfu.cost.0":62,"mv.chanling.dmg.0":70.25,"mv.chanling.cost.0":81,"mv.wanmu.dmg.0":108.9,"mv.wanmu.cost.0":120,"mv.luoshi.dmg.0":83.61,"mv.luoshi.cost.0":71,"mv.feiyan.dmg.0":108.7,"mv.feiyan.cost.0":93,
