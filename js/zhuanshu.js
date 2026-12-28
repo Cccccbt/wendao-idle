@@ -32,10 +32,10 @@ const zxMul=sp=>zxC().pay&&zxFire(sp)?1+zxV('blood'):1;
 function zxCast(sp){const n=C.burn||0;if(!zx('ghost')||zxFire(sp)||n<ZXV.ghost.n||!(zxC().d>0))return;C.burn=0;const v=zxBlow('ghost',n*n);S.st.det=(S.st.det||0)+1;mkHeal('火');zxFx('ghost',{n,v})}
 /* 打中了：记下这一招火法 */
 function zxHold(sp,d){if(zxFire(sp))zxC().d=d}
-/* 妖兽身上的灼烧不少于日头格数 */
+/* 妖兽身上的灼烧不少于日头格数。新妖兽要等对它放出头一招才点着，开场不白送 */
 const zxFloor=()=>zx('sun')?zxC().sun:0;
-/* 一招放完，返回它是不是扣气血放的 */
-function zxDone(sp){const z=zxC(),p=z.pay;z.pay=0;if(zx('sun')&&!sp.aux){const v=ZXV.sun;z.sun=zxFire(sp)?Math.min(v.n,z.sun+1):Math.max(0,z.sun-v.dn);if(C.mon&&C.mhp>0&&C.burn<z.sun){C.burn=z.sun;zxFx('relit',{n:z.sun})}}return p}
+/* 一招放完，返回它是不是扣气血放的。没打中的（miss）日头不升也不落，但照样点着 */
+function zxDone(sp,miss){const z=zxC(),p=z.pay;z.pay=0;if(zx('sun')&&!sp.aux){const v=ZXV.sun;if(!miss)z.sun=zxFire(sp)?Math.min(v.n,z.sun+1):Math.max(0,z.sun-v.dn);if(C.mon&&C.mhp>0&&C.burn<z.sun){C.burn=z.sun;zxFx('relit',{n:z.sun})}}return p}
 /* ---------- 每一刻 ---------- */
 /* 两只妖兽之间只走火灵心的间隔 */
 const zxGap=dt=>{const z=zxC();if(z.cd>0)z.cd=Math.max(0,z.cd-dt)};
@@ -51,5 +51,5 @@ const ZXTX={fox:v=>`灼烧每炸一次（灼爆或引爆）多一团狐火绕身
 crow:()=>`妖兽头一次被点着时、它每次出手时，身上每层灼烧都化作火鸦啄它一口，每口打上一招火法的 ${zxP('crow')}`,
 blood:v=>`灵力不够放火法时，扣 ${pct(v.hp)} 气血照样放出，这一招的火系伤害加成多 ${zxP('blood')}，每 ${v.cd} 秒最多一次，气血不高于 ${pct(v.lo)} 时不扣`,
 ghost:v=>`灼烧上限多 ${v.cap} 层，不再灼爆、引爆，攒到 ${v.n} 层后放一招别的（别系法术、武技、辅助招），幽火全炸，${v.n} 层打上一招火法的 ${zxP('ghost',v.n*v.n)}，层数越多炸得越狠`,
-sun:v=>`每放一招火法日头升一格，最多 ${v.n} 格，妖兽身上的灼烧不少于日头格数，放一招别的落 ${v.dn} 格，满格时金乌每 ${v.t} 秒扑下来一次，打上一招火法的 ${zxP('sun')}`};
+sun:v=>`每打中一招火法日头升一格，最多 ${v.n} 格，出招后妖兽身上的灼烧不少于日头格数，打中一招别的落 ${v.dn} 格，满格时金乌每 ${v.t} 秒扑下来一次，打上一招火法的 ${zxP('sun')}`};
 const zxTxt=k=>ZXTX[k](ZXV[k]).replace(/，/g,'，\u2060');

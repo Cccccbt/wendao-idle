@@ -105,8 +105,8 @@ const ZXRW={fox:v=>[['ball','#ff8a3a','多一团','灼爆或引爆一次'],['cir
 crow:()=>[['ball','#ff8a3a','什么时候啄','头一次点着、妖兽每次出手'],['claw','#ffb05a','每层灼烧啄',zxP('crow')+zxNow('crow')]],
 blood:v=>[['blood','#ff5a4a','每次扣',pct(v.hp)+' 气血'],['ball','#ff5a3a','这一招火系加成','多 '+zxP('blood')],['step','#cdeefc','间隔',v.cd+' 秒'],['ring','#ffb0a0','气血要高于',pct(v.lo)]],
 ghost:v=>[['ball','#5a9aff','灼烧上限',`+${v.cap} 层，不会自己炸`],['circle','#8fc8ff','攒到',v.n+' 层才能引爆'],['fan','#5a9aff',v.n+' 层炸开',zxP('ghost',v.n*v.n)+zxNow('ghost',v.n*v.n)],['fan','#8fc8ff',v.n+2+' 层炸开',zxP('ghost',(v.n+2)**2)]],
-sun:v=>[['ball','#ffc23a','一招火法','升一格，最多 '+v.n+' 格'],['step','#cdeefc','放一招别的',`落 ${v.dn} 格`],['ball','#ff8a3a','灼烧','不少于日头格数'],['claw','#ffd76a',`满格每 ${v.t} 秒扑一次`,zxP('sun')+zxNow('sun')]]};
-const ZXHT={fox:'换了妖兽，狐火不散',crow:'灼烧层数越多，一轮啄得越狠',blood:'拿气血换伤害，比别的妖宝更费丹。只放火法、灵力常常见底的人用着最顺',ghost:'层数不够时放别的招，不炸也不掉。基础战法不算',sun:'辅助招和基础战法不算，不会让日头落。换了妖兽日头不落，扑击重新数'};
+sun:v=>[['ball','#ffc23a','打中一招火法','升一格，最多 '+v.n+' 格'],['step','#cdeefc','打中一招别的',`落 ${v.dn} 格`],['ball','#ff8a3a','灼烧','不少于日头格数'],['claw','#ffd76a',`满格每 ${v.t} 秒扑一次`,zxP('sun')+zxNow('sun')]]};
+const ZXHT={fox:'换了妖兽，狐火不散',crow:'灼烧层数越多，一轮啄得越狠',blood:'没打中气血也照扣。拿气血换伤害，比别的妖宝更费丹。只放火法、灵力常常见底的人用着最顺',ghost:'层数不够时放别的招，不炸也不掉。基础战法不算',sun:'没打中不升也不落，辅助招和基础战法不算。换了妖兽日头不落，但要对它放出头一招才点着，扑击重新数'};
 TIPS.zx=k=>{const id=ZXG[k];if(!id)return '';return tpH(`${gArtIc(id)} ${GEAR[id].n}`,'独门效果')+ZXRW[k](ZXV[k]).map(r=>zxRow(...r)).join('')+tpP(k==='blood'?'这份加成和铭刻、宗门、功法给的火系加成相加，不相乘':'百分数按上一招打中的火法算，不算里面的火系伤害加成；会暴击','dim')+tpP(ZXHT[k],'hint')};
 /* 战斗里的状态标签 */
 function zxFxMe(){const o=[],z=zxC(),n=v=>fmt(Math.round(v)),A=(k,x)=>o.push({k:'zx_'+k,g:ZXG[k],good:true,from:GEAR[ZXG[k]].n,...x}),V=ZXV,hit=(k,x=1)=>n(z.d*zxV(k)*x);
@@ -114,5 +114,5 @@ function zxFxMe(){const o=[],z=zxC(),n=v=>fmt(Math.round(v)),A=(k,x)=>o.push({k:
  if(zx('crow')&&C.burn&&z.d)A('crow',{n:'火鸦',v:C.burn+' 只',bar:[C.burn,stCap('火')],u:'只',keep:'跟着灼烧层数',rows:[['妖兽出手时一齐啄',hit('crow',C.burn)]],d:'灼烧几层就有几只'});
  if(zx('blood')){const lo=S.hp<=maxHp()*V.blood.lo;A('blood',z.cd>0?{n:'火灵心',left:z.cd,dur:V.blood.cd,when:1,rows:[['再能扣气血放火法',fxSec(z.cd)+'后']]}:{n:'火灵心',v:lo?'气血不够':'备着',good:!lo,keep:'灵力不够放火法时用掉',rows:[['扣气血',n(maxHp()*V.blood.hp)],['这一招伤害','+'+pct(zxV('blood'))]],d:lo?`气血要高于 ${pct(V.blood.lo)}`:''})}
  if(zx('ghost')&&C.burn){const v=V.ghost,ok=C.burn>=v.n;A('ghost',{n:'幽火',v:C.burn+' / '+v.n,bar:[Math.min(C.burn,v.n),v.n],keep:'放一招别的才炸',rows:ok&&z.d?[['现在放别的招',hit('ghost',C.burn*C.burn)]]:[['还差',v.n-C.burn+' 层']],d:'别系法术、武技、辅助招都能引爆，基础战法不算'})}
- if(zx('sun')&&z.sun){const v=V.sun,full=z.sun>=v.n;A('sun',{n:'日头',v:z.sun+' / '+v.n+' 格',bar:[z.sun,v.n],u:'格',keep:`放一招别的落 ${v.dn} 格`,rows:[['妖兽灼烧','不少于 '+z.sun+' 层'],...(full?[['金乌扑下',fxSec(v.t-z.st)+'后'],['扑一次',hit('sun')]]:[])],d:full?'':`满 ${v.n} 格金乌才出来`})}
+ if(zx('sun')&&z.sun){const v=V.sun,full=z.sun>=v.n;A('sun',{n:'日头',v:z.sun+' / '+v.n+' 格',bar:[z.sun,v.n],u:'格',keep:`打中一招别的落 ${v.dn} 格`,rows:[['妖兽灼烧',C.burn>=z.sun?'不少于 '+z.sun+' 层':'放出头一招就点着'],...(full?[['金乌扑下',fxSec(v.t-z.st)+'后'],['扑一次',hit('sun')]]:[])],d:full?'':`满 ${v.n} 格金乌才出来`})}
  return o}

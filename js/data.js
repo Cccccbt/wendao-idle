@@ -1335,7 +1335,7 @@ const ZXB=1.2,ZXID={yb_huzhu:'fox',zs_huo2:'crow',yb_huoxin:'blood',zs_huo4:'gho
 /* 狐火：每 t 秒咬一口，咬 n 口散，最多 max 团 */fox:{v:.13,t:2,n:5,max:3},
 /* 火鸦：每层灼烧一口 */crow:{v:.038},
 /* 火灵心：扣 hp 气血，气血要高于 lo，间隔 cd 秒 */blood:{v:.65,hp:.06,lo:.6,cd:7},
-/* 幽火：灼烧上限多 cap 层，攒到 n 层才炸，伤害乘层数的平方 */ghost:{v:.05,cap:3,n:8},
+/* 幽火：灼烧上限多 cap 层，攒到 n 层才炸，伤害乘层数的平方 */ghost:{v:.047,cap:3,n:8},
 /* 日头：最多 n 格，放别的招落 dn 格，满格后每 t 秒扑一次 */sun:{v:3,n:4,dn:3,t:8}};
 /* 炼器配方：时间、经验照同等级的法器 */
 [[5,3.5,27,'yinding'],[25,5.5,159,'handing'],[45,6.5,356,'handing'],[65,7.5,1780,'xhding'],[85,8,7831,'yxding']].forEach(([lv,t,xp,d],i)=>{for(const p in ZSG[i])ACT.forge.push({id:'fzs_'+ZSK[p]+(i+1),sk:'forge',lv,t,xp,in:{['zsp'+(i+1)]:ZSNEED,[d]:3},gear:ZSG[i][p],zs:1})});

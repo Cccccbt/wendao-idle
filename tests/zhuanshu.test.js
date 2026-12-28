@@ -25,7 +25,8 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  /* 幽泉火珠 */
  on('');const cap0=stCap('火');z=on('zs_huo4');z.d=1000;o.cap=stCap('火')-cap0;C.burn=7;zxCast(SPLM.aux_huo);o.g7=C.burn;C.burn=8;zxCast(sp);o.gFire=C.burn;const e8=hitOf(pure('ghost')*64);o.ghost=[lost(()=>zxCast(SPLM.aux_huo)),e8,C.burn];C.burn=cap0+2;C.burnN=1;FX.length=0;Math.random=()=>0;hitMon(1,'fa',{burn:3});Math.random=R;o.gNoPop=[C.burn>=cap0+2,FX.some(e=>/灼爆/.test(e.v))];
  /* 金乌炎珠 */
- z=on('zs_huo5');z.d=1000;for(let i=0;i<6;i++)zxDone(sp);o.sun=[z.sun,C.burn];o.sunHit=[lost(()=>{for(let i=0;i<81;i++)zxTick(.1)}),hitOf(pure('sun'))];zxDone(SPLM.aux_huo);o.sunAux=z.sun;const wu=Object.values(SPLM).find(x=>x.k==='wu'&&!x.aux);zxDone(wu);o.sunDn=z.sun;zxDone(wu);o.sunLo=z.sun;
+ z=on('zs_huo5');z.d=1000;for(let i=0;i<6;i++)zxDone(sp);o.sun=[z.sun,C.burn];o.sunHit=[lost(()=>{for(let i=0;i<81;i++)zxTick(.1)}),hitOf(pure('sun'))];zxDone(SPLM.aux_huo);o.sunAux=z.sun;const wu=Object.values(SPLM).find(x=>x.k==='wu'&&!x.aux);zxDone(wu);o.sunDn=z.sun;zxDone(wu);o.sunLo=z.sun;zxDone(sp);zxDone(sp);const s2=z.sun;zxDone(sp,1);zxDone(wu,1);o.sunMiss=[s2,z.sun];
+ /* 换一只：日头不落，灼烧要等头一招出手 */{const c0=C.mon;C.mon=null;C.mhp=0;C.resp=0;C.ow=0;for(let i=0;i<60&&!C.mon;i++)combat(.1);o.sunNew=[z.sun,C.burn];zxDone(sp,1);o.sunNew.push(C.burn);C.mon=c0;C.mhp=1e12}
  /* 相加不相乘：再戴一件 +30% 火，妖宝打出的不变 */
  on('yb_huzhu');const a=B.el_火||0,va=zxV('fox')*(1+a);on('yb_huzhu','yb_wuyu');const b=B.el_火||0,vb=zxV('fox')*(1+b);o.add=[b>a,near(va,vb,1e-9),near(va,.13*1.2,1e-9)];
  /* 不戴：什么都不发生 */
@@ -42,6 +43,7 @@ ck('火灵心：灵力不够扣 6% 气血，伤害加成对，七秒一次',r.pa
 ck('火灵心：气血不高于六成不扣，灵力够不扣，真出招时会触发',!r.payLow&&!r.payRich&&r.payReal===1,[r.payLow,r.payRich,r.payReal]);
 ck('幽泉火珠：上限多三层，八层前不炸，放火法不炸，放别的全炸，满了不灼爆',r.cap===3&&r.g7===7&&r.gFire===8&&Math.abs(r.ghost[0]-r.ghost[1])<=1&&r.ghost[2]===0&&r.gNoPop[0]&&!r.gNoPop[1],r);
 ck('金乌炎珠：四格封顶，灼烧不少于格数，八秒扑一次，辅助招不落，武技落三格',r.sun[0]===4&&r.sun[1]>=4&&Math.abs(r.sunHit[0]-r.sunHit[1])<=1&&r.sunAux===4&&r.sunDn===1&&r.sunLo===0,r);
+ck('金乌炎珠：没打中不升也不落；换妖兽日头不落，放出头一招才点着',r.sunMiss.join()==='2,2'&&r.sunNew.join()==='2,0,2',[r.sunMiss,r.sunNew]);
 ck('和别处的火系加成相加，不相乘',r.add.every(Boolean),r.add);
 ck('不戴时什么都不变',JSON.stringify(r.off)==='[9,0,0,0,false,1]',r.off);
 ck('伤害单独记一份',r.fd==='火鸦',r.fd);
