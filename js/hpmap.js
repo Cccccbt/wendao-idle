@@ -6,14 +6,15 @@
 const HPN=6;let HPC={k:'',r:null},HPJ=null;
 const hpLeft=(id,keep)=>{const n=id?Math.max(0,(S.bank[id]||0)-keep):0;return n>60?60:n>10?Math.floor(n/5)*5:n};/* 战斗中一直在吃，数量变一颗不必重算 */
 const hpKey=()=>[dpKey(),dpFoe().id,Math.round(maxHp()),Math.round(aDef()),redT().toFixed(3),S.food,hpLeft(S.food,potC().hk),potC().hp,S.fuD,hpLeft(S.fuD,0),S.fuA,hpLeft(S.fuA,0),S.beasts.filter(b=>b.role==='fight').map(b=>[b.u,b.lv,b.tier].join('.')).join(),S.pups.filter(p=>p.fight).map(p=>p.u).join(),(S.zc||[]).map(z=>z.id).join()].join('|');
-/* 打一场：p 气血折线 [秒,气血]，ev 服丹 [秒,几颗]，low 最低，end 倒下或打赢的时刻 */
-function hpFight(seed,T=MPT){return dpBox(seed,m=>{const oE=eat,wild=wildMon(m),p=[],ev=[],put=v=>{const l=p[p.length-1];if(!l||l[1]!==v)p.push([t,v])};let t=0,low=1/0,dead=0,won=0,hurt=0;
+/* 打一场：p 气血折线 [秒,气血]，ev 服丹 [秒,几颗]，low 最低，end 倒下或打赢的时刻，left 对手还剩几成
+   自动排招照首领排时也用它：m 打哪只，pre 开打前改复制存档上的顺序、战法，dt 每步多少秒 */
+function hpFight(seed,T=MPT,{m:foe,pre,dt=.1}={}){return dpBox(seed,m=>{if(pre)pre();const oE=eat,wild=wildMon(m),p=[],ev=[],put=v=>{const l=p[p.length-1];if(!l||l[1]!==v)p.push([t,v])};let t=0,low=1/0,dead=0,won=0,hurt=0,lf=0;
  S.retreat=0;S.beasts.forEach(b=>{b.inj=0;b.hp=bMaxHp(b)});if(!dpIn())return null;
- loseAt=()=>{dead=1};win=x=>{if(!wild){won=1;return}S.hp=Math.min(maxHp(),S.hp+maxHp()*TIAOXI);if(r5('木')||r5('掌'))C.carry={p:r5('木')?Math.floor((C.poison||0)/2):0,z:r5('掌')?Math.floor(wsOf('掌')/2):0};C.mon=null;C.resp=1.2;C.gx=1};
+ loseAt=()=>{dead=1;lf=clamp(C.mhp/m.hp,0,1)/* 倒下后这一场就清掉了，先记下它还剩几成 */};win=x=>{if(!wild){won=1;return}S.hp=Math.min(maxHp(),S.hp+maxHp()*TIAOXI);if(r5('木')||r5('掌'))C.carry={p:r5('木')?Math.floor((C.poison||0)/2):0,z:r5('掌')?Math.floor(wsOf('掌')/2):0};C.mon=null;C.resp=1.2;C.gx=1};
  eat=()=>{const n=S.bank[S.food]||0,h=S.hp;low=Math.min(low,h);put(h);oE();const k=n-(S.bank[S.food]||0);if(k>0){ev.push([t,k]);put(S.hp)}};
  const mx=maxHp();put(S.hp);
- while(t<T&&!dead&&!won){t+=.1;const k=C.taken;combat(.1);hurt+=C.taken<k?C.taken:C.taken-k;if(!dead){low=Math.min(low,S.hp);put(S.hp)}}
- if(dead){low=0;put(0)}t=Math.min(T,t);return {p,ev,low:Math.max(0,low),mx,dead,won,end:t,hurt:hurt/t,pill:ev.reduce((a,e)=>a+e[1],0),left:won||!C.mon?0:clamp(C.mhp/m.hp,0,1)}})}
+ while(t<T&&!dead&&!won){t+=dt;const k=C.taken;combat(dt);hurt+=C.taken<k?C.taken:C.taken-k;if(!dead){low=Math.min(low,S.hp);put(S.hp)}}
+ if(dead){low=0;put(0)}t=Math.min(T,t);return {p,ev,low:Math.max(0,low),mx,dead,won,end:t,hurt:hurt/t,pill:ev.reduce((a,e)=>a+e[1],0),left:won?0:dead?lf:C.mon?clamp(C.mhp/m.hp,0,1):0}},foe)}
 /* 某一刻的气血；倒下或打赢以后没有 */
 const hpAt=(r,t)=>{if(t>r.end+1e-6)return null;let v=r.p[0][1];for(const q of r.p){if(q[0]>t+1e-6)break;v=q[1]}return v};
 /* 两刻之间的最高最低，服丹前那一下也算 */
