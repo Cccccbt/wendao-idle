@@ -548,3 +548,4 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 .bsp .xch{margin-left:auto}.hpl.byf{display:inline-block;width:24px;flex:none}
 .tsx{display:block;font-style:normal;font-size:11px;color:var(--mut)}.ordx{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0}.jxh{font-style:normal;font-size:10px;color:var(--gold,#f2b632);margin-left:2px}
 .dgk>.vchips.chst{flex-wrap:wrap;min-height:0}
+.tno .xch,.tok .xch{color:var(--mut)}

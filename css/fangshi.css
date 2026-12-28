@@ -61,4 +61,4 @@ body[data-sg] #stage[data-sc=fair]:not(#x){position:relative!important;top:auto;
 /* 合铸前的确认 */
 .gnl{display:grid;gap:6px;margin:8px 0}.gnl>div{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.gnl span:last-child{color:var(--mut);font-size:13px}
 .pvw{display:flex;align-items:center;gap:6px;margin:8px 0;color:var(--mut)}.pvw svg{width:16px;height:16px}
-.mA .py .ordx{flex-basis:100%;justify-content:flex-start;font-size:11px}.mA .py .ordx .vch{font-size:11px;gap:3px}.mA .py .ordx svg{width:13px;height:13px}
+.mA .oc>.ordx{grid-column:1/-1;justify-content:flex-start;margin:0}.mA .ordx .vch{font-size:11.5px;gap:3px}.mA .ordx svg{width:13px;height:13px}
