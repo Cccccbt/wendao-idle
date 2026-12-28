@@ -443,7 +443,7 @@ const rwN=()=>Math.min(25,Object.keys(S.meta.codex.items).filter(k=>k.startsWith
 /* v0.115 升阶：吃一件高一阶、同部位（兵器同种）的白板，最高六阶；人王不能升 */
 const jxCum=(t,l)=>{let c=0;for(let i=0;i<l;i++)c+=JXBASE[Math.min(6,t)]*1.6**i;return Math.round(c)};
 /* 祭炼一层要的灵晶（t 阶位，l 现在几层）：二阶及以下减半，筑基挖得少；从 a 层到 b 层合计 */
-const jxLj=(t,l)=>t<=2?Math.max(1,l+1>>1):l+1,jxLjs=(t,a,b)=>{let n=0;for(let i=a;i<b;i++)n+=jxLj(t,i);return n};
+const JXLOW=2,JXK=.5,jxLj=(t,l)=>t<=JXLOW?Math.max(1,Math.floor((l+1)*JXK)):l+1,jxLjs=(t,a,b)=>{let n=0;for(let i=a;i<b;i++)n+=jxLj(t,i);return n};
 /* 取回祭炼：灵石按标价退八成（不看当时有没有用淬锋石），灵晶全退 */
 const JXBK=.8,jxBack=g=>{const l=g.jx||0;return {gold:Math.floor(jxCum(gT(g),l)*JXBK+1e-6),lj:jxLjs(gT(g),0,l)}};
 /* 法宝离手（卖掉、融掉、当胚子、合铸、送人）都走这里：身上的祭炼自动取回 */

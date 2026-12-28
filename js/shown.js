@@ -70,7 +70,7 @@ function shareChips(){const l=Object.keys(SHK).filter(k=>LASTSH[k]>=.005);if(!l.
 SV.sh=k=>tpH(`上一场分给${SHK[k][2]}`,Math.round((LASTSH[k]||0)*100)+'%')+tpP('这一场的经验，按灵兽、符、战傀各自打出的伤害占比分给驭兽、制符、傀儡术。');
 
 /* ---------- 收服几率 ---------- */
-function tameChip(){const x=S.act&&S.act.sk==='combat'?MONM[S.act.id]:MONM[S.meta.lastFoe];if(!x||x.boss||x.yw||x.qy||x.war||x.cc||x.jz)return '';const p=tameCh(x);
+function tameChip(){const x=S.act&&S.act.sk==='combat'?MONM[S.act.id]:MONM[S.meta.lastFoe];if(!x||x.boss||x.nt||x.yw||x.qy||x.war||x.cc||x.jz)return '';const p=tameCh(x);
  return xch('tame:'+x.id,icon('beastbook','#c9a46a'),svAt(p>=TAME.max)+pct(p),'g')}
 SV.tame=id=>{const x=MONM[id];if(!x)return '';const r=resB(x).tame,lv=L('yushou');
  return tpH('收服几率',x.n)+tpR('底',pct(TAME.base))+tpR(`驭兽 ${lv} 级`,'+'+pct(lv*TAME.lv))+(r?tpR('妖兽研究满了','+'+pct(r)):'')+tpR('现在',pct(tameCh(x)))
@@ -107,7 +107,7 @@ SV.qy=id=>{const q=QYCM[id];if(!q)return '';const n=(S.pity||{})['qy_'+q.id]||0;
 /* ---------- 做一次动作可能额外得到的东西（副产物、藏宝） ---------- */
 function bypList(a){const l=[],seen=id=>(S.pity||{})[id]||0,add2=(id,p,o)=>{if(ITEMS[id]&&rOk('i:'+id))l.push({id,p,...(o||{})})};
  const k=a.sk;
- if(k==='alch'&&a.out&&ITEMS.yaozha)add2('yaozha',BYPD.yaozha,{note:'开炉就有机会得，炸没炸都算。'});
+ if(k==='alch'&&a.out&&ITEMS.yaozha)add2('yaozha',BYPD.yaozha*(1-burnP(a)),{note:burnP(a)>0?`炼成才有机会得（${pct(BYPD.yaozha)}），炸炉不给；这里写的是算上炸炉（现在 ${pct(burnP(a))}）以后的几率。`:'炼成才有机会得。'});
  if(a.seed)add2(a.seed,BYPD.seed);
  if(k==='wood')l.push({id:'seed',p:BYPD.wood,n:'灵种',ic:'seed',c:'#8fe0b0',note:'从你种得了的灵种里随一种。'});
  if(k==='mine'){add2('zhusha',BYPD.zhusha);add2('lingjing',ljP(a),{ljf:true})}
@@ -146,7 +146,7 @@ SV.byf=u=>{const b=S.beasts.find(x=>x.u===+u);if(!b)return '';const w=(1-BYPK.mi
  return tpH('副产物产量',`${n2(bypF(b)*10)} 成`)+tpP(`产量从${BYPK.min===.1?'一成':n2(BYPK.min*10)+' 成'}涨到十成：一半看灵兽等级，一半看契约层数。`)+tpR('起步',`${n2(BYPK.min*10)} 成`)+tpR(`等级 ${b.lv}`,`+${n2(w*lv)} 成`)+tpR(`契约 ${ylqLv(b.sp)} 层`,`+${n2(w*ql)} 成`)};
 /* 功法自己涨：还要多久涨满 */
 const gfEta=id=>{const h=Math.max(0,LAYERXP[9]-(S.gfm[id]||0))/LAYERXP[9]*GFHOUR/mstM();return ' '+xch('gf:'+id,icon('book','#e8c56a'),`约 ${n2(h)} 小时`)};
-SV.gf=id=>tpH(`《${GFM[id].n}》涨满还要`,'')+tpP(`学会以后自己慢慢涨，做事就在涨，大约 ${GFHOUR} 小时从零涨满。`)+(mstM()>1?tpP(`悟道台让它快了 ${pct(mstM()-1)}。`,'dim'):'');
+SV.gf=id=>tpH(`《${GFM[id].n}》涨满还要`,'')+tpP(`学会以后自己慢慢涨，做事就在涨，大约 ${GFHOUR} 小时从零涨满。做事越快涨得越快。`)+(mstM()>1?tpP(`悟道台让它快了 ${pct(mstM()-1)}。`,'dim'):'');
 /* 炼丹时偶得的丹方：整门技艺共用一条，摆在页头 */
 const dfrollLeft=()=>L('alch')>=15&&DFROLL.some(x=>!has(x)&&rOk('i:'+x)),dfPity=()=>Math.max(1,pityN(BYPD.dfroll)-((S.pity||{}).dfroll||0));
 const dfrollChip=()=>dfrollLeft()?' '+xch('dfroll',icon('slip','#c890ff'),`丹方 ${pct(BYPD.dfroll)} · 保底 ${dfPity()}`):'';
@@ -181,7 +181,7 @@ SV.tpow=()=>{const t=S.meta.town;if(!t)return '';const g=S.beasts.filter(x=>x.ro
 const foeChips=t=>`<div class="vchips">${xch('foe',icon('sword','#c890ff'),`第 ${t.ev+1} 次`)}${xch('foelose',icon('fruit','#ff8a7a'),`守不住：气运 -${FOE.qy}，库银丢${n2(FOE.gold*10)}成`,'r')}</div>`;
 SV.foe=()=>tpH('外敌','')+tpP(`外敌每来一次强 ${pct(FOE.up-1)}，涨到本境界的上限为止。一半的机会来的是妖兽攻山。`);
 SV.foelose=()=>tpH('守不住','')+tpP(`气运 -${FOE.qy}，库银丢${n2(FOE.gold*10)}成。`);
-const raidChip=(t,id)=>{const n=(t.raided||{})[id]||0;return n?xch('raid:'+id,icon('sword','#ff8a7a'),`已胜 ${n} 次 · 战力 ×${n2(1+n*WARK.raid)}`,'r'):''};
+const raidChip=(t,id)=>{const n=(t.raided||{})[id]||0;return n?xch('raid:'+id,icon('sword','#ff8a7a'),`掠夺 ${n} 次 · 战力 ×${n2(1+n*WARK.raid)}`,'r'):''};
 SV.raid=()=>tpH('被打过的宗门','')+tpP(`每掠夺它一次，它下次强 ${pct(WARK.raid)}（按原本的战力加）。`);
 SV.morale=()=>tpH('胜率','')+tpP(`开战时双方各掷一次士气，×${n2(MORALE[0])} 到 ×${n2(MORALE[1])}，所以胜率不是十成十。`);
 SV.wfu=()=>tpH('攻击符','')+tpP(`出征时烧 ${WARK.fuN} 张攻击符，弟子兵力 ×${n2(WARK.fu)}。`);
@@ -198,7 +198,7 @@ const ordPayTip=o=>{const base=Math.round(o.g/OTIER[o.ti][1]);return `底价 ${f
 /* 聚灵阵、祭炼按境界另算 */
 const lszChip=()=>{const m=LSZM[Math.min(S.bt,4)]||1;return m!==1?xch('lszm',icon('gem','#7fd8ff'),`${REALMS[S.bt].n} ×${n2(m)}`,'y'):''};
 SV.lszm=()=>tpH('聚灵阵的价','')+tpP(`耗费随境界提高；${REALMS[S.bt].n}期再 ×${n2(LSZM[Math.min(S.bt,4)]||1)}。`);
-const jxHalf=g=>(gT(g)||1)<=2;
+const jxHalf=g=>(gT(g)||1)<=JXLOW;
 
 /* ========== 渡劫 ========== */
 const trk=(key,ic,c,txt,cls)=>' '+xch(key,icon(ic,c),txt,cls);
