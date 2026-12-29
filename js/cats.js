@@ -15,7 +15,7 @@ const RLMIC=[
 const CK=k=>icon(SK[k].ic,SK[k].c);
 /* 名字 → [图标, 悬停说明] */
 const DANC={修炼:[()=>CK('cult'),'修炼时服的丹，涨修为'],炼体:[()=>CK('ti'),'炼体时服的丹，和直接涨炼体经验的丹'],炼法:[()=>CK('fa'),'炼法时服的丹'],神识:[()=>CK('shen'),'练神识用的丹和香'],疗伤:[()=>icon('pill','#ff7a7a'),'斩妖时自动服用，回复气血'],破境:[()=>icon('lotus','#f2b632'),'渡劫时用的破境丹'],战斗:[()=>icon('cross','#ff9a7a'),'一段时间内加战斗收获、伤害，或涨五行亲和'],灵兽:[()=>icon('paw','#d9b07a'),'喂养、温养灵兽用'],奇丹:[()=>icon('tea','#8fe0b0'),'感悟、换根骨等特殊用处，和炼丹用的宝物']};
-const FPART={兵器:[()=>icon('sword','#9fd0ff'),'各路兵器'],防具:[()=>icon('robe','#8fc0a0'),'发冠、法衣、披风、护腕、云靴'],饰物:[()=>csvg('<circle cx="16" cy="20" r="8.500" fill="none" stroke="#e8c56a" stroke-width="3.400"/><path d="M11 4h10l2 4-7 6-7-6z" fill="#7fd0f0"/>'),'玉佩、灵戒、法器'],器具:[()=>icon('sandbag','#c99a6a'),'分三种，看图标角上的小标\n炼体：加炼体经验的，和过关隘用的\n神识：魂灯，加神识经验\n斩妖：寻材的加掉落，猎妖的加双倍'],工具:[()=>icon('pick','#b9c4cc'),'采集用的工具，加采集速度'],锭石:[()=>icon('ingot','#d98a5a'),'各种锭和升品用的磨石'],至宝:[()=>icon('furnace','#f2b632'),'百艺至宝，留在储物袋里就生效']};
+const FPART={兵器:[()=>icon('sword','#9fd0ff'),'各路兵器'],防具:[()=>icon('robe','#8fc0a0'),'发冠、法衣、披风、护腕、云靴'],饰物:[()=>csvg('<circle cx="16" cy="20" r="8.500" fill="none" stroke="#e8c56a" stroke-width="3.400"/><path d="M11 4h10l2 4-7 6-7-6z" fill="#7fd0f0"/>'),'玉佩、灵戒、法器'],器具:[()=>icon('sandbag','#c99a6a'),'分三种，看图标角上的小标\n炼体：加炼体经验的，和过关隘用的\n神识：魂灯，加神识经验\n斩妖：寻材的加掉落，猎妖的加双倍'],工具:[()=>icon('pick','#b9c4cc'),'采集用的工具，加采集速度'],锭石:[()=>icon('ingot','#d98a5a'),'各种锭和升品用的磨石'],至宝:[()=>icon('furnace','#f2b632'),'百艺至宝，留在储物袋里就生效'],碎片:[()=>icon('zsp'+(Math.min(4,S.bt)+1)),'通用碎片合成专用碎片，用不上的妖兽碎片换成通用碎片']};
 const BAGC={灵草:[()=>CK('herb'),'入药的草木花果'],灵木:[()=>CK('wood'),'取灵木得来'],矿石:[()=>CK('mine'),'掘灵矿得来'],妖材:[()=>icon('bone','#e6dcc0'),'斩妖得来的皮骨血魂和妖丹'],灵田:[()=>icon('seed','#8fe0b0'),'灵种、灵谷、药渣'],锭石:FPART.锭石,纸墨:[()=>icon('ink','#8a90b8'),'制符用的纸和墨'],器具:FPART.器具,丹药:[()=>icon('pill','#e98aa8'),'丹、香、茶'],符箓:[()=>icon('fu','#e8c56a'),'画好的各种符和令符'],阵盘:[()=>icon('pan','#c890ff'),'布阵用'],培养:[()=>icon('root','#7fd0b8'),'培养灵根、根骨、体质的材料'],秘籍:[()=>icon('book','#7fb8f0'),'参悟后学会招式'],图谱:[()=>icon('slip','#c890ff'),'丹方、器谱、至宝图谱和线索'],剑谱:[()=>icon('sword','#cfe8ff'),'剑谱和待修复的残剑'],珍宝:[()=>icon('gem','#7fd8ff'),'灵晶、百艺至宝和奇物']};
 const GFBIG={攻伐:[()=>icon('sword','#ff9a7a'),'法术、武技、暴击，和对首领、对妖兽的伤害'],护体:[()=>icon('robe','#8fc0ff'),'气血、减伤、闪避和省灵力'],修行:[()=>CK('cult'),'修炼、炼体、炼法、神识和全部经验'],百艺:[()=>icon('ding','#d98a5a'),'百艺和采集的经验、速度、间隔'],渡劫:[()=>csvg('<path d="M18 3L7 18h7l-3 11 14-17h-8l4-9z" fill="#ffe07a"/>'),'降低天劫的雷威']};
 const PTHS=['火','水','木','土','金','拳','掌','腿','剑'];
@@ -51,7 +51,7 @@ function danCat(o){const it=ITEMS[o];if(!it)return '奇丹';if(it.heal)return '�
  const c=consOf(o).find(x=>['cult','ti','fa','shen'].includes(x.sk));if(c)return {cult:'修炼',ti:'炼体',fa:'炼法',shen:'神识'}[c.sk];
  if(it.use==='beastxp'||o==='tonglingdan'||consOf(o).some(x=>x.sk==='yushou'))return '灵兽';
  if(it.use==='elaff'||it.use==='buff'&&/只妖兽/.test(it.d||''))return '战斗';return '奇丹'}
-const forgePart=a=>{forgeMat(a);return {0:'锭石',1:'兵器',2:'防具',3:'饰物',4:'器具',5:'工具',6:'锭石',7:'至宝'}[forgeOrd(a)]};
+const forgePart=a=>{if(a.sp)return '碎片';forgeMat(a);return {0:'锭石',1:'兵器',2:'防具',3:'饰物',4:'器具',5:'工具',6:'锭石',7:'至宝'}[forgeOrd(a)]};
 /* 炼丹页「炼法」「神识」两组：过关隘才用的丹和香排在同境界平时服的后面，和两门修行页关隘排最后一致 */
 const gateUse=a=>{const o=Object.keys(a.out||{})[0];return a.sk==='alch'&&['炼法','神识'].includes(danCat(o))&&consOf(o).every(x=>x.stg)?1:0};
 const actSort=l=>[...l].sort((a,b)=>rSeg(a.lv)-rSeg(b.lv)||gateUse(a)-gateUse(b)||a.lv-b.lv);
@@ -61,7 +61,7 @@ function catActs(k,acts){const forge=k==='forge';if(forge){forgeMat(acts[0]);act
  const matI=c=>Object.keys(FMLV).find(i=>ITEMS[i].n===c+'锭'),zsI=()=>icon('zsp'+(Math.min(4,S.bt)+1),ITEMS['zsp'+(Math.min(4,S.bt)+1)].c),cic=c=>forge?c==='专属妖宝'?zsI():(m=>m?icon(ITEMS[m].ic,ITEMS[m].c):'')(matI(c)):T[c][0]();
  const k2=k+'2',parts=forge?Object.keys(FPART).filter(p=>acts.some(a=>forgePart(a)===p)):[],s=forge?cfGet(k2,parts):rlmCur(k2),of2=forge?forgePart:a=>Math.min(S.bt,rSeg(a.lv)),v2=forge?s:+s;
  const A1=s==='all'?acts:acts.filter(a=>of2(a)===v2),A2=f==='all'?acts:acts.filter(a=>catOf(a)===f),A=A1.filter(a=>f==='all'||catOf(a)===f);
- const r1=catRow(f,A1.length,cats.map(c=>[c,c,cic(c),A1.filter(a=>catOf(a)===c).length,forge?c==='专属妖宝'?`用妖宝碎片合的，不看炼器等级`:`主要用${c}锭的方子`:T[c][1]]),v=>`data-actf="${k}:${v}"`,forge?'按材质筛选':'按用途筛选');
+ const r1=catRow(f,A1.length,cats.map(c=>[c,c,cic(c),A1.filter(a=>catOf(a)===c).length,forge?c==='专属妖宝'?`用妖宝碎片合的，和碎片互换的方子，都不看炼器等级`:`主要用${c}锭的方子`:T[c][1]]),v=>`data-actf="${k}:${v}"`,forge?'按材质筛选':'按用途筛选');
  const r2=forge?catRow(s,A2.length,parts.map(p=>[p,p,FPART[p][0](),A2.filter(a=>forgePart(a)===p).length,FPART[p][1]]),cfAttr(k2),'按部位筛选','catb2'):rlmRow(k2,s,A2,of2,acts,n=>`${n}那一段等级的`);
  return `<div class="cbars">${r1}${r2}</div>`+(cats.map(c=>{const l=A.filter(a=>catOf(a)===c);return l.length?`${f==='all'?catH(cic(c),c):''}<div class="grid">${l.map(actCard).join('')}</div>`:''}).join('')||noHit)}
 

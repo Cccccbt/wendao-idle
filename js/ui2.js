@@ -27,7 +27,7 @@ function navTip(k){const fresh=!(S.meta.seen||{})[k],ln=SYSLINE[k]?tpP(sysLine(k
  const lv=L(k),cap=lvCap(k),xp=S.xp[k],nx=xpT(k)[lv],c=k==='cult',cx=c?cultCap():XPT[cap]-1;
  const left=c?Math.max(0,cx-xp):atCap(k)?0:Math.max(0,(lv>=cap?cx:nx)-xp);
  const bon=[];const xm=xpMul(k)*aidXk(k);if(xm!==1)bon.push(`${bfi('x')}经验 ×${xm.toFixed(2)}`);if(B['spd_'+k]||B.spd_all)bon.push(`${bfi('t')}速度 +${pct((B['spd_'+k]||0)+(B.spd_all||0))}`);if(bfDbl(k))bon.push(`${bfi('d')}双倍 ${pct(bfDbl(k))}`);if(cutS(k)||cutF(k)<1)bon.push(`${bfi('t')}间隔 ${[cutS(k)?`-${n2(cutS(k))} 秒`:'',cutF(k)<1?'-'+pct(1-cutF(k)):''].filter(Boolean).join(' ')}`);if(bfYld(k))bon.push(`${bfi('y')}收获量 +${pct(bfYld(k))}`);if(TOOLN[k]&&S.tools[k])bon.push(`${TOOLN[k][S.tools[k]]} +${S.tools[k]*10}%`);
- const nxu=(ACT[k]||[]).filter(a=>!a.zs&&a.lv>lv&&rAct(a)&&(!a.pu||has(a.pu))).sort((a,b)=>a.lv-b.lv)[0];
+ const nxu=(ACT[k]||[]).filter(a=>!a.zs&&!a.sp&&a.lv>lv&&rAct(a)&&(!a.pu||has(a.pu))).sort((a,b)=>a.lv-b.lv)[0];
  return tpH(SK[k].n,`${lv} / ${cap}`)+ln+tpR(c?'离大圆满':'离下一级',left>0?`${n2(left)} ${c?'修为':'经验'}`:'已到本境上限')+tpR('现在的加成',bon.length?bon.join(' · '):'暂无')+stBrief(k)+(nxu?tpR('下一个解锁',`${actName(nxu)}（${nxu.lv} 级）`):'');
 }
 
@@ -45,7 +45,7 @@ TIPS.act=id=>{const a=ALLACT[id];if(!a)return '';const o=a.out&&Object.keys(a.ou
  if(lack)h+=tpP(`还差 ${lack} 级`,'bad')+tpP(`多做「${SK[a.sk].n}」里低级的动作，积累经验升级`,'hint');else if(why&&!/缺少|不足/.test(why))h+=tpP(why,'bad');
  const ins=Object.entries(a.in||{});if(ins.length||(a.gin||[]).length){h+='<div class="tts">材料</div>';
   (a.gin||[]).forEach(b=>{const n=rwHave(b).length;h+=tpR(GEAR[b].n,n?`闲置 ${n}`:'未有',n?'':'bad')});
-  ins.forEach(([i,n])=>{const have=bk(i);h+=tpR(tpI(i,n,have>=n),fmt(have),have>=n?'':'bad')})}
+  ins.forEach(([i,n])=>{const have=S.bank[i]||0;h+=tpR(tpI(i,n,have>=n),fmt(have),have>=n?'':'bad')})}
  const f=a.sk==='alch'?burnP(a):0;if(f>0)h+=tpR('炸炉率',pct(f));
  h+=tpR('每次',`${bfi('t')}${dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'} ${bfi('x')}${n2(xpGain(a))+(a.sk==='cult'?' 修为':' 经验')}${mGain(a)&&mEach(a)?` ${bfi('m')}${n2(mEach(a))} 熟练度`:''}`);
  if(a.gear){const q=qlFix(a)||0;h+=tpR('炼出',`<b style="color:${QC[q]}">${qIc(q)} ${QN[q]}</b>`)}
@@ -55,7 +55,7 @@ if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+
 return h};
 
 /* 物品：用途简介、持有数；完整的来处去处看脉络 */
-TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemUse(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+(fx?tpP(fx):'')+(isZspM(id)?tpR(`加上${ITEMS[zspGen(id)].n}`,`${fmt(bk(id))} 片`):'')+(I.aid?tpP(aidTag(id)):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
+TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemUse(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+(fx?tpP(fx):'')+(I.aid?tpP(aidTag(id)):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
 
 /* 招式：层数、伤害、出手用时、联动 */
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')+(SPLM[id]&&SPLM[id].dmg?`<div class="tts srh"><span>单次伤害</span><b>约 ${fmt(splDmg(SPLM[id]))}</b></div>`+stHtml(SX.mv(id)).replace(/^<div class="tth">.*?<\/div>/,''):'')};
@@ -85,16 +85,16 @@ const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.too
 const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
-const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=rwHave(b).length;return `<span class="${n?'':'no'}" data-mai="g:${b}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(bk(i))}</em></span>`).join('')}</span>`:'';
+const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=rwHave(b).length;return `<span class="${n?'':'no'}" data-mai="g:${b}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
 /* 剩余可做次数写进熟练度那一行（不另起一行，卡片高度不跳） */
 const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
-const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor(bk(i)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
+const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
 const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':aLv(a)>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${it.h||icon(it.ic,it.c)}${o?aidMark(o,1):''}</span><b>${it.n}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
-${req}<span class="meta">${stv('at:'+a.id,bfi('t')+(dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'))} ${stv('ax:'+a.id,`${bfi('x')}${n2(effXpEach(a))} ${unit}`)}${mGain(a)&&!lvLk&&mEach(a)?` <span class="mpl">${bfi('m')}${n2(mEach(a))} 熟练度</span>`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&bfDbl(k)?` ${stv('dbl:'+k,`${bfi('d')}双倍 ${pct(bfDbl(k))}`)}`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&(bfYld(k)||a.out&&lowAct(a)&&B['low_'+k])?` ${stv('yn:'+a.id,`${bfi('y')}${n2(a.out?outN(a,Object.keys(a.out)[0]):1+bfYld(k))} 件`)}`:''}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${lvLk||hardLk?'':burnCapChip(a)+(a.in?svChip(k):'')}${a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
-${a.gear&&!lvLk&&!hardLk?qlChip(a):''}${fxl?`<span class="afx">${fxl}</span>`:''}${lvLk||hardLk?'':bypChips(a)}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
+${req}<span class="meta">${stv('at:'+a.id,bfi('t')+(dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'))} ${a.sp?'':stv('ax:'+a.id,`${bfi('x')}${n2(effXpEach(a))} ${unit}`)}${mGain(a)&&!lvLk&&mEach(a)?` <span class="mpl">${bfi('m')}${n2(mEach(a))} 熟练度</span>`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&bfDbl(k)?` ${stv('dbl:'+k,`${bfi('d')}双倍 ${pct(bfDbl(k))}`)}`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&(bfYld(k)||a.out&&lowAct(a)&&B['low_'+k])?` ${stv('yn:'+a.id,`${bfi('y')}${n2(a.out?outN(a,Object.keys(a.out)[0]):1+bfYld(k))} 件`)}`:''}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${lvLk||hardLk?'':burnCapChip(a)+(a.in&&!a.sp?svChip(k):'')}${a.tool||a.stg||a.pup||a.sp?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
+${a.gear&&!lvLk&&!hardLk?qlChip(a):''}${fxl?`<span class="afx">${fxl}</span>`:''}${lvLk||hardLk?'':bypChips(a)}${mats}${a.tool||a.pup||lvLk?'':a.sp?`<span class="mast">${cnd.replace(' · ','')}</span>`:`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
-<span class="cta">${lvLk?'继续修炼':hardLk?(got?(/已圆满/.test(why)?'已圆满':/此关/.test(why)?'已过':'已有'):'未解锁'):short?zsAlt(a)||'材料不足':on?(S.goal&&S.goal.id===a.id?`${goalTxt(S.goal)}（${fmt(S.goal.done||0)} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
+<span class="cta">${lvLk?'继续修炼':hardLk?(got?(/已圆满/.test(why)?'已圆满':/此关/.test(why)?'已过':'已有'):'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`${goalTxt(S.goal)}（${fmt(S.goal.done||0)} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
 const QB=`<button class="qbtn" data-goal="${a.id}" aria-label="设目标或加入队列"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 7v4l3 2M8 2h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>`;
 if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk">${body}</div>${lvShort(a.id)?QB:''}${maiActSeen(a)?maiBtn(a.id):''}</div>`;/* 只差等级的可以先排进队列 */

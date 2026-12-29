@@ -10,7 +10,7 @@ const useEnd=s=>s&&!/[。…！？]$/.test(s)?s+'。':s||'';
 /* 这件东西是什么：看它从哪门技艺来 */
 let USEK=null;
 function useKind(id){if(!USEK){USEK={};const N={herb:'灵草',wood:'灵木',mine:'灵矿',alch:'丹药',forge:'器物',fu:'符箓',zhen:'阵盘'};
-  for(const a of Object.values(ALLACT))for(const o in a.out||{})if(!USEK[o]&&N[a.sk])USEK[o]=N[a.sk];
+  for(const a of Object.values(ALLACT))if(!a.sp)for(const o in a.out||{})if(!USEK[o]&&N[a.sk])USEK[o]=N[a.sk];
   for(const s in CROPS){USEK[s]='灵种';USEK[CROPS[s].out]=USEK[CROPS[s].out]||'灵草'}}
  const I=ITEMS[id];if(/^yd\d/.test(id))return '妖丹';if(I.ic==='incense')return '香';if(/锭$/.test(I.n))return '炼好的锭';if(/纸$/.test(I.n))return '画符的纸';if(/墨$/.test(I.n))return '画符的墨';if(I.ic==='fu')return '符箓';return USEK[id]||'材料'}
 const USEU={丹药:'颗',妖丹:'颗',香:'支',符箓:'张'};
@@ -35,7 +35,9 @@ function itemUse(id){const I=ITEMS[id];if(!I)return '';const k=useKind(id),tr=us
  if(d)return useEnd(d);
  const m=useMake(id);return m?`${k}，${m}`:`${k}，眼下还用不上，先留着。`}
 /* 动作卡：做出东西的说那样东西，修行的说涨什么 */
-function actUse(a){const o=a.out&&Object.keys(a.out)[0];if(o)return itemUse(o);
+/* 碎片互换：通用合成专用，专用换通用 */
+const spUse=a=>{const i=Object.keys(a.in)[0];return isZspM(i)?`用不上的${ITEMS[i].n}，${a.in[i]} 片换 1 片通用碎片。`:'1 片通用碎片合成 1 片专用碎片。'};
+function actUse(a){if(a.sp)return spUse(a);const o=a.out&&Object.keys(a.out)[0];if(o)return itemUse(o);
  if(a.gear)return `${GSLOTN[GEAR[a.gear].slot]}，炼成后在「法宝囊」穿上生效。`;
  if(a.tool)return `${SK[a.tool.sk].n}的工具，造好就一直生效。`;
  if(a.pup)return a.pup.kind==='war'?'战傀，占神识，随你一起斩妖。':a.pup.kind==='hufa'?`护法傀，${pupDuty(a.pup)}。`:a.pup.kind==='avatar'?'身外化身，替你去斩妖、重复打秘境。':`干活的傀儡，${pupDuty(a.pup)}。`;
