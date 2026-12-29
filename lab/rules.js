@@ -2,7 +2,7 @@
    装在游戏脚本后面、sim.js 前面，后台线程和「亲手打」共用。两个大招写进游戏以后，这里对应的那几条就可以拿掉。 */
 const labB=()=>Math.min(4,Math.max(0,S.bt));
 let LABMV=null;const labDao=new Set(['拳','掌','腿','剑']);
-/* 大招放了几次、占首领气血几成、每次凑了几种、乘到几倍：worker.js 每场取走 */let LABDZ={n:0,d:0,f:0,x:0};
+/* 大招放了几次、占首领气血几成、每次凑了几种、乘到几倍：worker.js 每场取走 */let LABDZ={n:0,d:0,f:0,x:0,n9:0,d9:0};
 const labNo=(...n)=>n.some(x=>LABV.miss.includes(x));
 /* 两个大招是单独的技能（C 2026-12-28 定）：和别的招一样排进顺序、占一格、轮到才出手，有自己的威力、出手用时、消耗，也能合并招位，每多占一位 +10%（C 2026-12-28 18:43 定）。
    五行灭绝看前面接上过几种五行（出过手就算），万武归宗看打中过几门武道，多一种就多乘一次。打中以后都重新数。五行灭绝照样吃手上元素链的加成，自己不接环也不断链。
@@ -14,7 +14,7 @@ MVI.dz_wx=MVI.lian_fin;MVI.dz_ww=()=>`<g transform="scale(1.333)">${TSUI.sm[2]}<
 const labDzS=q=>{if(C.dzO!==C.wm){C.dzO=C.wm;C.dzS={}}return C.dzS[q]=C.dzS[q]||new Set()};
 /* 多一种就多乘一次（C 2026-12-28 定）：底 × 倍数的（种数减一）次方 */const labDzX=(q,k)=>Math.pow(LABV.dzm[q],Math.max(0,k-1));
 function labDzD(sp,lv){const q=sp.dz,n=LABV.dz[q][labB()],E=q==='wx'?lianEls():wuMens(),k=labDzS(q).size,x=labDzX(q,k);LABDZ.f+=k;LABDZ.x+=x;C.dzL={...C.dzL,[q]:x};if(!E.length||!k)return 0;
- return (q==='wx'?labAvg(E,e=>labFaD(n,lv,e)*(1+labOwn('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1))*(1+lianSum(C.ln.r))*(1+(k>4?resoF().fin:0))*lianF()
+ return (q==='wx'?labAvg(E,e=>labFaD(n,lv,e)*(1+labOwn('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1))*(1+(k>4?resoF().fin:0))*(LABV.dza?1/* 算系以后和别的法术一样在 spCast 里吃链，这里不再乘一遍 */:(1+lianSum(C.ln.r))*lianF())
   :labAvg(E,p=>n*(1+L('ti')*.03)*labL9(lv,p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+labOwn('men_',p)))*(1+pozM(pozN()))*wuF())*x}
 /* 元素链每环、破绽每多一门：各一个固定的数，不分境界、不分几系几门（C 2026-12-28 定）。0 是照游戏里原来那张表 */
 if(typeof LIAN.ring==='number'){LABV.rg=LIAN.ring;LIAN.shX=LIAN.sheng/LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg});Object.defineProperty(LIAN,'sheng',{get:()=>LABV.rg*LIAN.shX})}

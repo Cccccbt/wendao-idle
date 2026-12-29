@@ -70,3 +70,4 @@ dialog{background:var(--pan);color:var(--ink);border:1px solid #3a5a56;border-ra
 
 .dzp{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:3px 10px;border:1px solid var(--gold);border-radius:8px;cursor:help;vertical-align:middle}.dzp svg{width:18px;height:18px}.dzp b{color:var(--gold);min-width:2.6em}.dzp i{font-style:normal;letter-spacing:1px;color:var(--gold);font-size:11px}.dzp small{color:var(--mut)}
 .w4{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border:1px solid var(--gold);border-radius:8px;color:var(--gold);cursor:help}.w4 svg{width:16px;height:16px}
+.dzp.of{border-color:var(--line);opacity:.75}

@@ -3,7 +3,7 @@
    游戏改了写法、一处都对不上时，LABV.miss 记下名字，对应的数不出现在左边；tests/lab.test.js 会报出来。
    LABV 里的数全是「线上没有、或线上写死」的，开头的值就是线上现在的规矩；怎么用见 rules.js */
 const L5=()=>[0,0,0,0,0];
-var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},rg:-1,pz:-1,mq:.35,mq0:1,csl:0,za:0,zf:1,zw:1,zf2:1,zw2:1,k9:0,gj:0,sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
+var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},dza:0,tg:0,jin:0,d9:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9b:{金:L5(),水:L5(),木:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9c:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9p:{cd:1,火near:1,水t:8,木t:4,木feed:2,土t:6,土thick:1,土tight:1,金n:3,拳t:6,拳ext:1,掌n:2,腿t:6,腿kick:2,剑n:3},rg:-1,pz:-1,mq:.35,mq0:1,csl:0,za:0,zf:1,zw:1,zf2:1,zw2:1,k9:0,gj:0,sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
 const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['法武齐鸣',[/^const RESG=/m,'let RESG=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
 'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']]],
 'order.js':[['专精的小签',['else if(f.length===1)h+=','else if(f.length===1&&deepOn(f[0]))h+='],['else if(w.length===1)h+=','else if(w.length===1&&deepOn(w[0]))h+=']]],
@@ -19,7 +19,9 @@ const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根�
  ['辅助不接环',["if(lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)","if(!LABV.ax&&lianStep(C.ln,sp.el).fin)C.finQ=1;fxQ();auxDo(sp)"],["if(sp.aux){sgDo('aux');fxQ();"]],
  ['冰封结束',['if(C.frozen<=0){C.ccImm=WUK.frzImm;','if(C.frozen<=0){LABTHAW(m);C.ccImm=WUK.frzImm;']],['闪开妖兽',["(C.zy||0)+12*tsZy());gwAwk('木')","(C.zy||0)+12*tsZy());LABKICK(m);gwAwk('木')"]],
  ['震山掌附带',["if(sid==='zhenshan')d+=maxHp()*.05","if(sid==='zhenshan')d+=maxHp()*LABV.zs"]],['符火燎原附带',["if(sid==='fuhuo')d*=1+(B.fu||0)+L('fu')*.02","if(sid==='fuhuo')d*=1+((B.fu||0)+L('fu')*.02)*LABV.fh"]],
- ['招牌效果',['const wk=k=>','let wk=k=>']],['灵耗起步几成',['(.35+.65*t)','(LABV.mq+(1-LABV.mq)*t)']],['炼气灵耗起步',['if(!b)return u[0];','if(!b)return u[0]*(LABV.mq0+(1-LABV.mq0)*Math.min(1,Math.max(0,(L(\'fa\')-1)/(LVCAP[0]-1))));']],['每层省几成',['(splLv(x.id)>=6?.75:1)','(LABV.csl>0?1-LABV.csl*Math.min(9,splLv(x.id)):splLv(x.id)>=6?.75:1)']],['大招的威力',['else d=spRaw(sp)*elMult(sp.el,m);','else d=spRaw(sp)*elMult(sp.el,m);if(sp.dz)d=labDzD(sp,lv);']],
+ ['招牌效果',['const wk=k=>','let wk=k=>']],['灵耗起步几成',['(.35+.65*t)','(LABV.mq+(1-LABV.mq)*t)']],['炼气灵耗起步',['if(!b)return u[0];','if(!b)return u[0]*(LABV.mq0+(1-LABV.mq0)*Math.min(1,Math.max(0,(L(\'fa\')-1)/(LVCAP[0]-1))));']],['每层省几成',['(splLv(x.id)>=6?.75:1)','(LABV.csl>0?1-LABV.csl*Math.min(9,splLv(x.id)):splLv(x.id)>=6?.75:1)']],['大招的威力',['else d=spRaw(sp)*elMult(sp.el,m);','else d=spRaw(sp)*elMult(sp.el,m);if(sp.dz)d=labDzD(sp,lv);if(sp.d9)d*=LD9X;']],
+ ['战意消耗',['const zyPay=','let zyPay=']],['妖兽准头',['const monCh=','let monCh=']],['出手用时',['const spT=','let spT=']],['护盾挡下多少',['const shTake=','let shTake=']],['妖兽出手快慢',['const monRate=','let monRate=']],
+ ['武技自带的连击',["((kw.combo||0)*wk('comboP')+(!wu","((kw.combo||0)*(wu&&LABV.tg?1:wk('comboP'))+LABV.jin+(!wu"]],
  ['一招打中',["HITSP=null;if(sid==='yuling'","HITSP=null;LABHIT(sp,wu);if(sid==='yuling'"]]]};
 function labPatch(url,s){for(const f in LABPS)if(url.includes('/'+f))for(const [n,...P] of LABPS[f]){let hit=0;for(const [a,b] of P){const y=typeof a==='string';if(!(y?s.includes(a):s.search(a)>=0))continue;hit=1;if(b!=null)s=y?s.split(a).join(b):s.replace(a,b)}if(!hit)LABV.miss.push(n)}return s}
 const labPatched=url=>Object.keys(LABPS).some(f=>url.includes('/'+f));
