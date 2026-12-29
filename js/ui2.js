@@ -55,7 +55,7 @@ if(typeof effA==='function'&&!a.tool&&!a.stg)h+='<div class="tts">效率</div>'+
 return h};
 
 /* 物品：用途简介、持有数；完整的来处去处看脉络 */
-TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemUse(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+(fx?tpP(fx):'')+(I.aid?tpP(aidTag(id)):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
+TIPS.item=id0=>{const [id,from]=id0.split(':'),I=ITEMS[id];if(!I)return '';const fx=itemUse(id);return tpH(`${icon(I.ic,I.c)} ${I.n}`,`持有 ${fmt(S.bank[id]||0)}`)+(fx?tpP(fx):'')+(isZspM(id)?tpR(`加上${ITEMS[zspGen(id)].n}`,`${fmt(bk(id))} 片`):'')+(I.aid?tpP(aidTag(id)):'')+(typeof effItemTip==='function'?effItemTip(id):'')+(typeof maiTip==='function'?maiTip('i:'+id,0,from):'')};
 
 /* 招式：层数、伤害、出手用时、联动 */
 TIPS.mv=id=>{const o=SPLM[id]?spCardO(id):BSM[id]?bsCardO(id):null;if(!o)return '';return tpH(o.n,o.tag)+(o.lv?tpR('层数',o.lv):'')+(o.st&&o.st.length?tpP(o.st.join(' · ')):'')+tpP(o.d||'')+(SPLM[id]&&SPLM[id].dmg?`<div class="tts srh"><span>单次伤害</span><b>约 ${fmt(splDmg(SPLM[id]))}</b></div>`+stHtml(SX.mv(id)).replace(/^<div class="tth">.*?<\/div>/,''):'')};
@@ -85,16 +85,14 @@ const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.too
 const owned=a.pup&&a.pup.kind==='avatar'?`持有 ${avN()} / ${avCap()} 具`:a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 const lvLk=!!lack,hardLk=!!why&&!lvLk&&!/缺少|不足/.test(why),short=!!why&&!lvLk&&!hardLk;
 const fxl=lvLk||hardLk?'':actFx(a,o),unit=k==='cult'?'修为':'经验';
-const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=rwHave(b).length;return `<span class="${n?'':'no'}" data-mai="g:${b}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).filter(([i])=>!(a.zs&&isZsp(i))).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
-/* 专属妖宝：左边是掉它碎片的妖兽，点了跳过去；碎片攒了几片画成一条（zsbao.js） */
-const zsb=a.zs?zsRow(a):'';
+const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{const n=rwHave(b).length;return `<span class="${n?'':'no'}" data-mai="g:${b}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in||{}).map(([i,n])=>`<span class="${has(i,n)?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>${fmt(bk(i))}</em></span>`).join('')}</span>`:'';
 /* 剩余可做次数写进熟练度那一行（不另起一行，卡片高度不跳） */
 const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor(bk(i)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
 const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':aLv(a)>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${it.h||icon(it.ic,it.c)}${o?aidMark(o,1):''}</span><b>${it.n}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
 ${req}<span class="meta">${stv('at:'+a.id,bfi('t')+(dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'))} ${stv('ax:'+a.id,`${bfi('x')}${n2(effXpEach(a))} ${unit}`)}${mGain(a)&&!lvLk&&mEach(a)?` <span class="mpl">${bfi('m')}${n2(mEach(a))} 熟练度</span>`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&bfDbl(k)?` ${stv('dbl:'+k,`${bfi('d')}双倍 ${pct(bfDbl(k))}`)}`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&(bfYld(k)||a.out&&lowAct(a)&&B['low_'+k])?` ${stv('yn:'+a.id,`${bfi('y')}${n2(a.out?outN(a,Object.keys(a.out)[0]):1+bfYld(k))} 件`)}`:''}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${lvLk||hardLk?'':burnCapChip(a)+(a.in?svChip(k):'')}${a.tool||a.stg||a.pup?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
-${a.gear&&!lvLk&&!hardLk?qlChip(a):''}${fxl?`<span class="afx">${fxl}</span>`:''}${lvLk||hardLk?'':bypChips(a)}${zsb}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
+${a.gear&&!lvLk&&!hardLk?qlChip(a):''}${fxl?`<span class="afx">${fxl}</span>`:''}${lvLk||hardLk?'':bypChips(a)}${mats}${a.tool||a.pup||lvLk?'':`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
 ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?'继续修炼':hardLk?(got?(/已圆满/.test(why)?'已圆满':/此关/.test(why)?'已过':'已有'):'未解锁'):short?zsAlt(a)||'材料不足':on?(S.goal&&S.goal.id===a.id?`${goalTxt(S.goal)}（${fmt(S.goal.done||0)} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
@@ -129,7 +127,7 @@ const mxTip=x=>tpR('最大一击',fmt(mxHit(x)))+tpR('你的吃丹线',`${fmt(hp
 /* 最近实测：时钟是几秒一只，丹瓶是每小时耗丹（打过几只才有） */
 const mSt=x=>{const t=!x.boss&&(mstat(x.id)||((r=>r&&{sec:r.s,ph:r.ph})(mrec(x.id))));return t?`<span class="mst2"><span${tipA('最近实测，平均几秒一只')} aria-label="约 ${n2(t.sec)} 秒一只">${msi('clock')}${n2(t.sec)}</span>${t.ph>0?`<span${tipA('最近实测，每小时服多少颗疗伤丹')} aria-label="每小时耗丹约 ${n2(t.ph)} 颗">${msi('pill')}${fmt(Math.round(t.ph))}</span>`:''}</span>`:''};
 function monBtn(x,lock,inC){
- return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${x.boss?bossI():''}${loseTag(x.id)}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small>${MONT[x.id]!=null?mxBar(x):''}${mSt(x)}${zsMon(x)}</span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}<span>排队</span></button>`}</div>`}
+ return `<div class="mbw" data-aid="m:${x.id}"><button class="mbtn ${x.boss?'boss':''} ${inC&&!S.dgRun&&S.act.id===x.id?'on':''}" data-fight="${x.id}" data-tipk="mon:${x.id}" ${lock?'disabled':''}>${sprite(x)}<span><b>${x.n}</b>${x.boss?bossI():''}${loseTag(x.id)}${ELS.includes(x.el)?`<span class="mel">${elDot(x.el)}${keArr(x.el)}</span>`:''}<small>已斩 ${fmt(S.kills[x.id]||0)}</small>${MONT[x.id]!=null?mxBar(x):''}${mSt(x)}</span></button>${fightWhy(x.id)?'':`<button class="qbtn" data-qf="${x.id}" aria-label="${x.n}：设目标、排队" data-tip="设目标、排队">${clockI}<span>排队</span></button>`}</div>`}
 /* 地图里的四处地方：一处一张小景，两只妖兽；没打开的蒙着，悬停说怎么打开 */
 const ZNART={
 焦土原:'<circle cx="74" cy="13" r="7" fill="#ffb03a"/><path d="M0 34l16-8 14 6 18-10 20 9 28-7v32H0z" fill="#6a3226"/><path d="M0 44q24-8 48-2t48-3v17H0z" fill="#3a1f1c"/><path d="M10 50l10-6 8 5 12-7 9 6 13-5 10 5 14-6" stroke="#ff7a2a" stroke-width="2.2" fill="none"/><path d="M22 34V20M22 26l-6-5M22 24l5-6M66 36V24M66 29l6-5" stroke="#2a1614" stroke-width="2.4"/>',
@@ -218,7 +216,7 @@ function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
  const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${n2(n)} 只，灵石约 ${n2(g)}${killXpS(cm)?`，修为约 ${n2(killXpS(cm)*n)}`:''}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}
 function skillBar(){return `<div class="skb"><b>出招顺序</b><button class="btn sm skcfg" data-cs="cfg">招式配置 ›</button>${ordBar()}${aoBtn()}</div>`}
-function dropsRow(mp){const ids=[...mp.mons,mp.boss],seen=new Set(),chips=[];ids.forEach(id=>{dropSee(MONM[id]).forEach(d=>{if(seen.has(d[0])||isZspM(d[0]))return;/* 妖兽碎片画在各自的妖兽卡上 */seen.add(d[0]);chips.push(`<span class="cell" data-tipk="item:${d[0]}">${icon(ITEMS[d[0]].ic,ITEMS[d[0]].c)}<i>${ITEMS[d[0]].n}</i></span>`)})});
+function dropsRow(mp){const ids=[...mp.mons,mp.boss],seen=new Set(),chips=[];ids.forEach(id=>{dropSee(MONM[id]).forEach(d=>{if(seen.has(d[0]))return;seen.add(d[0]);chips.push(`<span class="cell" data-tipk="item:${d[0]}">${icon(ITEMS[d[0]].ic,ITEMS[d[0]].c)}<i>${ITEMS[d[0]].n}</i></span>`)})});
  return `<div class="cfg dr"><b>${mp.n}掉落一览</b><div class="lootl">${chips.join('')||'<span class="tool">暂无</span>'}</div></div>`}
 VIEWS.combat=vCombat;
 /* 秘境、妖王、宗门战、斗法都用同一套三栏 */

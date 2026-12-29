@@ -38,7 +38,7 @@ function catRow(cur,all,it,attr,label,cls=''){
  return `<div class="${cls||'catbar'}" role="group" aria-label="${label}">${chip('all','全部',ALLIC,all,'')}${it.map(x=>chip(...x)).join('')}</div>`}
 const cfAttr=k=>v=>`data-cf="${k}:${v}"`;
 /* 境界一排：只到当前境界；炼气只有一格就不摆 */
-const rlmRow=(k,cur,L,of,all=L,tip=n=>`${n}起能得到的`,cnt=l=>l.length)=>S.bt<1?'':catRow(cur,cnt(L),REALMS.slice(0,S.bt+1).map((r,i)=>[String(i),r.n,RLMIC[i],cnt(L.filter(x=>of(x)===i)),tip(r.n),i]).filter(x=>cur===x[0]||all.some(y=>of(y)===x[5])).map(x=>x.slice(0,5)),cfAttr(k),'按境界筛选','catb2');
+const rlmRow=(k,cur,L,of,all=L,tip=n=>`${n}起能得到的`)=>S.bt<1?'':catRow(cur,L.length,REALMS.slice(0,S.bt+1).map((r,i)=>[String(i),r.n,RLMIC[i],L.filter(x=>of(x)===i).length,tip(r.n),i]).filter(x=>cur===x[0]||all.some(y=>of(y)===x[5])).map(x=>x.slice(0,5)),cfAttr(k),'按境界筛选','catb2');
 const rlmCur=k=>S.bt<1?'all':cfGet(k,REALMS.slice(0,S.bt+1).map((_,i)=>String(i)));
 const rlmOf=id=>Math.min(S.bt,rOf(id));
 const catH=(ic,n,ex='')=>`<h4 class="cath">${ic}${n}${ex}</h4>`;
@@ -75,11 +75,11 @@ function bagCat(i){const it=ITEMS[i],c=itemCat(i);if(i==='yanshou')return '丹�
 /* 筛选条加格子；slot(id) 画一格 */
 function bagHtml(ks,slot){const L=[...ks].sort((a,b)=>ITEMS[a].v-ITEMS[b].v),of=i=>rlmOf('i:'+i),cats=Object.keys(BAGC).filter(c=>L.some(i=>bagCat(i)===c)),f=cats.includes(bankF)?bankF:'all',s=rlmCur('bank2');
  const L1=s==='all'?L:L.filter(i=>of(i)===+s),L2=f==='all'?L:L.filter(i=>bagCat(i)===f),A=L1.filter(i=>f==='all'||bagCat(i)===f);
- const cnt=l=>zsFold(l).length/* 碎片收成一格，件数也按一格数 */,val=l=>`<span class="tool"> · ${cnt(l)} 种 · 值 ${fmt(l.reduce((a,k)=>a+ITEMS[k].v*S.bank[k],0))} 灵石</span>`,grid=l=>`<div class="bank">${zsFold(l).map(slot).join('')}</div>`;
+ const val=l=>`<span class="tool"> · ${l.length} 种 · 值 ${fmt(l.reduce((a,k)=>a+ITEMS[k].v*S.bank[k],0))} 灵石</span>`,grid=l=>`<div class="bank">${l.map(slot).join('')}</div>`;
  const body=cats.map(c=>{const l=A.filter(i=>bagCat(i)===c);if(!l.length)return '';
   /* 只看丹药时再按炼丹页的分类分小段 */
   return catH(BAGC[c][0](),c,val(l))+(f==='丹药'?Object.keys(DANC).map(d=>{const m=l.filter(i=>danCat(i)===d);return m.length?`<h5 class="cath5">${DANC[d][0]()}${d} <small>${m.length}</small></h5>${grid(m)}`:''}).join(''):grid(l))}).join('');
- return `<div class="cbars">${catRow(f,cnt(L1),cats.map(c=>[c,c,BAGC[c][0](),cnt(L1.filter(i=>bagCat(i)===c)),BAGC[c][1]]),v=>`data-bankf="${v}"`,'按种类筛选')}${rlmRow('bank2',s,L2,of,L,undefined,cnt)}</div>${body||noHit}`}
+ return `<div class="cbars">${catRow(f,L1.length,cats.map(c=>[c,c,BAGC[c][0](),L1.filter(i=>bagCat(i)===c).length,BAGC[c][1]]),v=>`data-bankf="${v}"`,'按种类筛选')}${rlmRow('bank2',s,L2,of,L)}</div>${body||noHit}`}
 
 /* ---------- 功法、招式 ---------- */
 function gfBig(k){if(['fa','melee','bossDmg','mobDmg','critDmg'].includes(k))return '攻伐';if(k==='bt')return '渡劫';if(/^(xp|spd|cuts?|low|dbl|yld)_/.test(k)){const t=k.replace(/^[a-z]+_/,'');return ['cult','all','ti','fa','shen'].includes(t)?'修行':'百艺'}return '护体'}
