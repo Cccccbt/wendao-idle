@@ -71,7 +71,7 @@ const GROWI=['leijing','jiaozhu','hunjing','jinyan','yingu','shisui','xuanjia','
 function bagCat(i){const it=ITEMS[i],c=itemCat(i);if(i==='yanshou')return '丹药';
  if(/^(cb_|pu_(hongchen|wuxing|wanyao|tiangang|taigu|renwang)$)/.test(i))return '剑谱';if(i==='xuehe_clue'||/^(pu|df|zt|ccf|k)_/.test(i))return '图谱';
  if(['xiling','jingpo','mutate'].includes(it.use)||GROWI.includes(i)||/^by_/.test(i))return '培养';if(BOSSI.includes(i))return '妖材';
- if(c==='炼材')return ['paper','ink'].includes(it.ic)?'纸墨':/锭$|磨石$|石$|砂$/.test(it.n)&&['ingot','whet','sand','ore'].includes(it.ic)?'锭石':'器具';return BAGC[c]?c:'珍宝'}
+ if(c==='炼材')return ['paper','ink'].includes(it.ic)?'纸墨':/锭$|磨石$|石$|砂$/.test(it.n)&&['ingot','whet','sand','ore','leiwen'].includes(it.ic)?'锭石':'器具';return BAGC[c]?c:'珍宝'}
 /* 筛选条加格子；slot(id) 画一格 */
 function bagHtml(ks,slot){const L=[...ks].sort((a,b)=>ITEMS[a].v-ITEMS[b].v),of=i=>rlmOf('i:'+i),cats=Object.keys(BAGC).filter(c=>L.some(i=>bagCat(i)===c)),f=cats.includes(bankF)?bankF:'all',s=rlmCur('bank2');
  const L1=s==='all'?L:L.filter(i=>of(i)===+s),L2=f==='all'?L:L.filter(i=>bagCat(i)===f),A=L1.filter(i=>f==='all'||bagCat(i)===f);
