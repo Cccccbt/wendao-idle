@@ -76,7 +76,7 @@ function labSearch(c){if(!c.lay)return [];const {bt,k,kit,lay,m,X}=c,P=labPool(c
  /* 辅助法术算不算一系，看现在的规矩 */const axN=!LABV.ax&&typeof lianSp==='undefined';
  const okRow=l=>{const q=new Set(l.map(x=>PM[x[0]]).filter(x=>x&&!x.dz&&(axN||!x.aux)).map(x=>x.p)),L=l.map(x=>PM[x[0]]);if(L.some(x=>!x)||!q.size)return false;return multi?q.size===+multi[2]&&L.some(x=>!x.aux&&!x.dz):k==='du'?L.some(x=>x.wu&&!x.aux&&!x.dz)&&L.some(x=>!x.wu&&!x.aux&&!x.dz):true};
  const str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),seen=new Map(),DZ=P.filter(x=>x.dz),BS={},/* 每种兵器下能用的战法 */bsL=wp=>BS[wp]||(labSet({bt,k,kit,lay,wp,o:hit[0].id,P:base}),BS[wp]=labBsL()),kOf=(wp,o,bs)=>wp+' '+o+' bs:'+bs,put=(wp,l,bs)=>{const o=str(l),L=bsL(wp);if(!L.includes(bs))bs=L.includes(labBs0(k,bt,wp))?labBs0(k,bt,wp):L[0];const key=kOf(wp,o,bs);if(l.length&&l.length<9&&okRow(l)&&!seen.has(key)){const x={wp,o,bs,l,n:0,s:0,w:0,v:0};seen.set(key,x);return x}return null};
- const go=(x,n)=>{labSet({bt,k,kit,lay,wp:x.wp,o:x.o,bs:x.bs,P:base});const pl=ordPlan();if(pl.some(y=>!y.on)){x.v=1e9;return}/* 多占的位子放不下会被压掉，照真排上的写 */if(!x.n){x.o=str(x.l=pl.map(y=>[y.id,y.n||1]));const q=kOf(x.wp,x.o,x.bs);if(seen.has(q)&&seen.get(q)!==x){x.v=1e9;return}seen.set(q,x)}for(let i=0;i<n;i++){if(m==='farm'){const l=labFarm(700+x.n,20);x.s-=l.reduce((p,q)=>p+q,0)/l.length}else{const [w,t]=labBoss(61000+c.seed*97+x.n,X);x.w+=w;if(w)x.s+=t}x.n++}x.v=m==='farm'?x.s/x.n:x.w?x.s/x.w/Math.max(.2,x.w/x.n):1e6};
+ const go=(x,n)=>{labSet({bt,k,kit,lay,wp:x.wp,o:x.o,bs:x.bs,P:base});const pl=ordPlan();if(pl.some(y=>!y.on)){x.v=1e9;return}/* 多占的位子放不下会被压掉，照真排上的写 */if(!x.n){x.o=str(x.l=pl.map(y=>[y.id,y.n||1]));const q=kOf(x.wp,x.o,x.bs);if(seen.has(q)&&seen.get(q)!==x){x.v=1e9;return}seen.set(q,x)}for(let i=0;i<n;i++){if(m==='farm'){const l=labFarm(700+x.n,20);x.s-=l.reduce((p,q)=>p+q,0)/l.length}else{const [w,t]=labBoss(61000+c.seed*97+x.n,X,c.A);x.w+=w;if(w)x.s+=t}x.n++}x.v=m==='farm'?x.s/x.n:x.w?x.s/x.w/Math.max(.2,x.w/x.n):1e6};
  const one=()=>{let l;if(multi){const E=multi[1]==='fa'?['木','火','土','金','水']:[...LW],n=+multi[2],st=ri(E.length),ps=rnd()<.7?Array.from({length:n},(_,i)=>E[(st+i)%E.length]):E.map(e=>[rnd(),e]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]);l=ps.map(p=>{const h=hit.filter(x=>x.p===p);return h.length?[pick(h).id,1+ri(2)]:null}).filter(Boolean)}
   else if(k==='du'){const F=hit.filter(x=>!x.wu),W=hit.filter(x=>x.wu);l=[[pick(F).id,1+ri(4)],[pick(W).id,1+ri(4)]];if(rnd()<.4)l.push([pick(hit).id,1+ri(2)])}else l=Array.from({length:1+ri(3)},()=>[pick(hit).id,1+ri(4)]);return l};
  const mut=l=>{l=l.map(x=>[...x]);if(DZ.length&&rnd()<.15){/* 大招：没带就插进去一个，带了就换个位置或拿掉 */const d=pick(DZ),i=l.findIndex(x=>x[0]===d.id);let n=1;if(i>=0)n=l.splice(i,1)[0][1];if(i<0||rnd()<.6)l.splice(ri(l.length+1),0,[d.id,n]);if(rnd()<.5||!l.length)return l}for(let z=1+ri(2);z--;){const i=ri(l.length),q=rnd();if(q<.3){const same=P.filter(x=>x.p===PM[l[i][0]].p);l[i][0]=pick(rnd()<.6?same:P).id}else if(q<.5)l[i][1]=Math.max(1,l[i][1]+(rnd()<.5?1:-1));else if(q<.65&&l.length>1){const j=ri(l.length);[l[i],l[j]]=[l[j],l[i]]}else if(q<.8)l.splice(ri(l.length+1),0,[pick(P).id,1+ri(2)]);else if(q<.9&&l.length>1)l.splice(i,1);else if(l.length>1){const j=ri(l.length);l[i][1]++;if(l[j][1]>1)l[j][1]--;else if(i!==j)l.splice(j,1)}}return l};
@@ -92,18 +92,20 @@ function labRnd(){Math.random=()=>{LA=LA+0x6D2B79F5|0;let t=Math.imul(LA^LA>>>15
 const labTick=lock=>{S.time+=.1;Object.assign(S.shm,LSP.s);Object.assign(S.bsm,LSP.b);S.st.elKills={...LSP.e};if(lock)S.hp=maxHp();combat(.1);FX.length=0};
 const labStand=id=>{resetC();C.heal=0;C.fl=0;S.hp=maxHp();S.mp=maxMp();S.act={sk:'combat',id}};
 /* 替身首领（C 2026-12-28 定，九路对档、多系多门、搜排法都用它）：照旧还手，出手带的灼烧、冰冻这些也留着，但没有首领自己的本事
-   （狐火、白骨甲、龙息、玄甲、天魔焰、护盾、召唤），也不计五行克制。不然只有某一路破得了的本事会让那一路标小、别的路标大。返回一个函数，叫它就变回真首领 */
-const labStrip=m=>{const {el,mech}=m,b=BOSSM[m.id];m.el=m.mech='';delete BOSSM[m.id];return ()=>{m.el=el;m.mech=mech;if(b)BOSSM[m.id]=b}};
+   （狐火、白骨甲、龙息、玄甲、天魔焰、护盾、召唤），也不计五行克制。攻击和几秒出一次手是冻结的一组数（总设计 2026-12-28 定）：首领调凶调快时替身不跟着变，不然腿修、土修靠挨打和闪开出的伤害会跟着涨，九路对比就歪了。
+   数在 LABPLAN.ha、hs，没写就用这里的；页面两边都是线上时传线上首领自己的（A）。不然只有某一路破得了的本事会让那一路标小、别的路标大。返回一个函数，叫它就变回真首领 */
+const LABSUB={ha:[91,274,593,1525,2296],hs:[2.2,2,2.2,2.4,2]},labSub=bt=>['ha','hs'].map(q=>((LABPLAN||{})[q]||LABSUB[q])[bt]);
+const labStrip=(m,A)=>{const {el,mech,atk,spd}=m,b=BOSSM[m.id];[m.atk,m.spd]=A||labSub(S.bt);m.el=m.mech='';delete BOSSM[m.id];return ()=>{m.el=el;m.mech=mech;m.atk=atk;m.spd=spd;if(b)BOSSM[m.id]=b}};
 /* 打首领一场，返回 [赢没赢, 几秒, 吃几颗丹]。X>1 是替身首领：气血乘 X，人不会死；X=1 是游戏里的真首领 */
-function labBoss(sd,X){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,fd=LFOOD[bt],bk=X>1?labStrip(m):null;if(bk)m.hp=h*X;
+function labBoss(sd,X,A){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,fd=LFOOD[bt],bk=X>1?labStrip(m,A):null;if(bk)m.hp=h*X;
  try{labSeed(sd+300007);stop();S.goal=null;S.queue=[];S.bossC={};S.retreat=0;S.zo={[bt]:3};S.food=fd;S.bank={[fd]:20};labStand(m.id);const k=S.st.kills,t0=S.time;
   for(let q=0;q<300&&S.act&&S.st.kills===k;q+=.1){if(X>1&&S.hp<maxHp()*.7)S.hp=maxHp();labTick(0);if(C.heal>0)break}
   return [S.st.kills>k?1:0,S.time-t0,20-(S.bank[fd]||0)]}finally{m.hp=h;if(bk)bk()}}
 /* 每类加成各乘了多少：同一套排法，从普通装起一类一类加上去，打不倒的替身首领（血厚一百万倍）各打八场，每秒伤害两两相除 */
-function labDps(sd,T=40){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,bk=labStrip(m);m.hp=h*1e6;
+function labDps(sd,A,T=40){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,bk=labStrip(m,A);m.hp=h*1e6;
  try{labSeed(sd+700001);stop();S.goal=null;S.queue=[];S.retreat=0;S.zo={[bt]:3};const fd=LFOOD[bt];S.food=fd;S.bank={[fd]:99};labStand(m.id);let d=0;for(let q=0;q<T;q+=.1){if(S.hp<maxHp()*.7)S.hp=maxHp();labTick(0);if(!S.act)break;if(C.heal>0){C.heal=0}}
   if(C.mon)d=m.hp-C.mhp;return d/T}finally{m.hp=h;bk()}}
-function labCaps(c){const out=[];let p=0;LABV.cut=1;for(let st=0;st<=6;st++){labSet({...c,st});let d=0;for(let i=0;i<8;i++)d+=labDps(i);if(st)out.push(p>0?+(d/p).toFixed(4):1);p=d}return out}
+function labCaps(c,A){const out=[];let p=0;LABV.cut=1;for(let st=0;st<=6;st++){labSet({...c,st});let d=0;for(let i=0;i<8;i++)d+=labDps(i,A);if(st)out.push(p>0?+(d/p).toFixed(4):1);p=d}return out}
 /* 妖王：照验证线程的量法，考什么就带什么（符、阵、灵兽战傀），十颗丹 */
 function labYwSet(){const bt=S.bt,y=YW.find(y=>y.map===bt),c=LVCAP[bt];S.xp.shen=XPT[c-1];['fu','zhen','yushou','kui'].forEach(k=>S.xp[k]=XPT[c-1]);S.zc=[];S.food=LFOOD[bt];S.bank={};S.beasts=[];S.pups=[];
  if(y.kao==='符'){S.fuA=['fu_lei','fu_wl','fu_jiutian','fu_taishang','fu_zhanxian'][bt];S.fuD=['fu_jin','fu_xw','fu_taiyi','fu_mingwang','fu_jingang'][bt];S.bank[S.fuA]=S.bank[S.fuD]=999}
@@ -124,9 +126,9 @@ function labPre(){/* 免得一开局就弹测灵、更新日志 */Object.assign(
 /* 首领倒了马上再来一只，不掉首胜宝物、不弹窗；每场用时记在 labStat 里给外面的页面看。th 是首领气血加厚几倍，大于 1 就是替身首领（没有本事、不计五行克制），1 是真首领 */
 let LTH=1,LFT=0;
 const labThick=x=>{const m=MONM[MAPS[LABP.who.bt].boss];m.hp=m.hp/LTH*x;LTH=x};
-function labGo(){LC0=JSON.stringify(C);labApply(LABP.kn);const w=LABP.who,fd=LFOOD[w.bt],boss=MAPS[w.bt].boss;labSet(w);S.bank=Object.assign(S.bank||{},{[fd]:9999});S.food=fd;S.gold=1e6;S.hp=maxHp();S.mp=maxMp();S.zo={0:3,1:3,2:3,3:3,4:3};S.view='combat';labThick(LABP.th||1);if(LABP.th>1)labStrip(MONM[boss]);
+function labGo(){LC0=JSON.stringify(C);labApply(LABP.kn);const w=LABP.who,fd=LFOOD[w.bt],boss=MAPS[w.bt].boss;labSet(w);S.bank=Object.assign(S.bank||{},{[fd]:9999});S.food=fd;S.gold=1e6;S.hp=maxHp();S.mp=maxMp();S.zo={0:3,1:3,2:3,3:3,4:3};S.view='combat';labThick(LABP.th||1);if(LABP.th>1)labStrip(MONM[boss],LABP.A);
  window.labStat={t:[],k:0,down:0};LFT=S.time;const again=()=>{const l=labStat;l.k++;l.t.unshift(S.time-LFT);l.t.length=Math.min(l.t.length,5);LFT=S.time};
  bossKill=()=>{again()};const bc=bossCount;bossCount=m=>{if(LABP.mob)labStat.k++;else bc(m)};
  S.act={sk:'combat',id:LABP.mob?labLast()[Math.min(1,labLast().length-1)]:boss};resetC();C.fl=0;
  setInterval(()=>{if(C.heal>0)labStat.down=1;labStat.el=S.time-LFT;labStat.zj=LABV.za||LABV.zf!==1||LABV.zw!==1||LABV.zf2!==1||LABV.zw2!==1?{p:[...labPaths()],f:labZj('火'),w:labZj('拳'),a:LABV.za}:null;labStat.dz=S.spells.filter(i=>SPLM[i]&&SPLM[i].dz).map(i=>{const q=SPLM[i].dz,k=C.mon?labDzS(q).size:0;return {q,k,x:labDzX(q,k),l:(C.dzL||{})[q]||0}});labStat.on=!!(S.act&&S.act.sk==='combat')},300);
- LABV.cut=LABP.cut||1;window.labLive=(o,cut,th)=>{const x=th&&!LABP.mob&&LABP.th>1?th:LTH;LABV.cut=cut||1;labThick(1);labApply(o);labThick(x);recalc();force=dirty=true};force=dirty=true;render()}
+ LABV.cut=LABP.cut||1;window.labLive=(o,cut,th,A)=>{const x=th&&!LABP.mob&&LABP.th>1?th:LTH;LABV.cut=cut||1;labThick(1);labApply(o);labThick(x);if(LABP.th>1)[MONM[boss].atk,MONM[boss].spd]=A||labSub(w.bt);recalc();force=dirty=true};force=dirty=true;render()}
