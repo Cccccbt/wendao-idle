@@ -1,4 +1,4 @@
-/* 物品编号不许重。后写的同号物品会悄悄盖掉前一个（雷晶矿就是这么变成灵材的，v0.208.1）。
+/* 物品编号不许重。后写的同号物品会悄悄盖掉前一个（雷晶矿就是这么变成灵材的，v0.208.3）。
    两道查法：① 读源码，查 ITEMS 的字面量和 Object.assign(ITEMS,{…})、ITEMS.x= 里写死的编号；② 开页面盯着 ITEMS，循环里拼出来的编号也查。
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/itemid.test.js（要全局装的 typescript、playwright） */
 const fs=require('fs'),path=require('path'),ts=require('typescript'),{chromium}=require('playwright');
