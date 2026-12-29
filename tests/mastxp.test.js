@@ -7,7 +7,7 @@ const r=await p.evaluate(()=>{NOSAVE=true;const hi=setInterval(()=>{},1e9);for(l
 const o={},a=ACT.alch[0],G=mGain(a);o.lv=[0,9,10,39,40,MXT[30]-1,MXT[30],MXT[99]-1,MXT[99],1e9].map(x=>{S.mxp[a.id]=x;const m=mastP(a.id);return [mlv(a.id),m.cur,m.need,m.full]});
 o.mono=MXT.every((v,l)=>!l||v>MXT[l-1]&&mSpd(l)>mSpd(l-1)&&mBurnCut(l)>mBurnCut(l-1))&&MXT.slice(2).every((v,i)=>v-MXT[i+1]>=MXT[i+1]-MXT[i]);o.top=[mSpd(30),mSpd(99),mBurnCut(30),mBurnCut(99),MXT[99]].map(x=>+x.toFixed(4));
 // 每次给多少：同一门里等级和用时都更高的，给得更多；工具、傀儡、关隘不给
-o.gain=[];for(const k in ACT)for(const x of ACT[k]){if(x.tool||x.pup||x.stg){if(mGain(x))o.gain.push(x.id);continue}if(!(mGain(x)>0))o.gain.push(x.id);for(const y of ACT[k])if(!(y.tool||y.pup||y.stg)&&y.lv>=x.lv+20&&y.t>=x.t&&mGain(y)<=mGain(x))o.gain.push(x.id+'>'+y.id)}
+o.gain=[];for(const k in ACT)for(const x of ACT[k]){if(x.tool||x.pup||x.stg||x.sp){if(mGain(x))o.gain.push(x.id);continue}if(!(mGain(x)>0))o.gain.push(x.id);for(const y of ACT[k])if(!(y.tool||y.pup||y.stg||y.sp)&&y.lv>=x.lv+20&&y.t>=x.t&&mGain(y)<=mGain(x))o.gain.push(x.id+'>'+y.id)}
 // 老存档：次数换成经验值，等级不降，次数还在
 o.mig=[];for(const x of Object.values(ALLACT)){if(!mGain(x))continue;for(const n of [1,37,899,900,5000]){const O={mast:{[x.id]:n,f_x:3},st:{}};migMxp(O);if(mlvOf(O.mxp[x.id])<Math.min(30,Math.floor(Math.sqrt(n)))||O.mast||O.st.acts[x.id]!==n||'f_x' in O.mxp)o.mig.push(x.id+n)}}
 for(const i in a.in)S.bank[i]=1e6;const L0=log,seen=[];log=(t,c)=>{seen.push(t);L0(t,c)};const up=()=>seen.filter(t=>/熟练度升到/.test(t)).length;
