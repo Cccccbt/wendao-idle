@@ -39,7 +39,7 @@ function labCands0(bt,k,kit,lay,m,ex,ban){if(ban&&ban.length)return labCands0(bt
  return out.slice(0,9+(ex||[]).length)}
 let LSP={s:{},b:{},e:{}},LS0=null,LC0=null,LT0=0;
 /* 摆人。c：{bt 境界, k 哪一路, kit 装备档 std|bare|full|ming|grad（std 是量基准的人：普通装，不带专属妖宝）, lay 层数（主线快照的人另带 lays、bs、bl、lvs、stg，见 kits.js）, wp 兵器, o 排法, bs 战法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
-function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),has=n=>c.st==null||c.st>=n,G=kit==='grad',gr=G&&has(1),full=!['std','bare'].includes(kit)&&has(1),g3=G&&has(3),/* 基准人、养满、毕业：四门修行都到本境满级、关隘全过；主线的人照快照 */std=kit==='std'&&!c.lvs,ma=full||std;
+function labSet(c){LABZ=c.z||0;const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt],low=Math.max(1,cap-20),has=n=>c.st==null||c.st>=n,G=kit==='grad',gr=G&&has(1),full=!['std','bare'].includes(kit)&&has(1),g3=G&&has(3),/* 基准人、养满、毕业：四门修行都到本境满级、关隘全过；主线的人照快照 */std=kit==='std'&&!c.lvs,ma=full||std;
  /* c.st：量每类加成时，从普通装一类一类往上加，加到第几类为止：1 四门修行 2 装备本身 3 独特效果 4 灵根根骨 5 铭刻共鸣 6 功法宗门丹药 */
  if(LS0){S=JSON.parse(LS0);S.time=LT0}for(const x in C)delete C[x];Object.assign(C,JSON.parse(LC0));
  labRealm(bt);Object.assign(S,{tested:3,bt,jie:{},root:f.length?[...f]:['土'],gu:[...w],mut:{},rootP:{},guP:{},body:null,body2:null,bodies:[],gear:[],eq:{},gf:[],gfm:{},gfe:{main:[null],aux:[null,null],move:[null]},beasts:[],pups:[],fuA:null,fuD:null,food:null,pot:{hp:40,hk:0,out:'hard'},retreat:0,zo:{0:3,1:3,2:3,3:3,4:3},queue:[],goal:null,ocv:0});
@@ -114,8 +114,8 @@ function labYwSet(){const bt=S.bt,y=YW.find(y=>y.map===bt),c=LVCAP[bt];S.xp.shen
  if(y.kao==='灵兽与傀儡'){for(let i=0;i<1+Math.floor(c/25);i++){const x={u:S.uid++,sp:['wolf','jiao','leiying','haishou','jinwu'][bt],lv:(bt+1)*10,xp:0,tier:bt,br:null,hp:0,inj:0,role:'fight'};S.beasts.push(x);x.hp=bMaxHp(x)}for(let i=0;i<2;i++)S.pups.push({u:S.uid++,kind:'war',tier:Math.min(4,Math.max(1,Math.floor(c/20))),corpse:0,dur:100,job:null,prog:0,fight:true})}
  recalc();recalc()}
 function labYw(sd){const y=YW.find(y=>y.map===S.bt);labSeed(sd+500009);stop();S.goal=null;S.queue=[];S.retreat=0;S.dgRun=null;S.bank[S.food]=10;labStand(y.id);const k=S.kills[y.id]||0;let t=0;while(t<400){t+=.1;labTick(0);if((S.kills[y.id]||0)>k)return [1,t];if(!S.act||C.heal>0)break}return [0,t]}
-const labLast=()=>{const z=MAPS[S.bt].zs;return [...z[2].mons,...z[3].mons]};
-/* 刷怪：本境最后两处各种妖兽轮着刷，气血锁满。返回每种的 ln(每小时斩妖数) */
+/* 刷哪一处：0 是最后两处，1 到 4 是第几处 */let LABZ=0;const labLast=()=>{const z=MAPS[S.bt].zs;return LABZ?z[LABZ-1].mons:[...z[2].mons,...z[3].mons]};
+/* 刷怪：本境最后两处（或选中那一处）各种妖兽轮着刷，气血锁满。返回每种的 ln(每小时斩妖数) */
 function labFarm(sd,T=100){return labLast().map((id,z)=>{labSeed(sd*10+z+100001);labStand(id);const k0=S.st.kills;for(let t=0;t<T;t+=.1){labTick(1);if(!S.act||S.act.id!==id)S.act={sk:'combat',id}}
  return Math.log(Math.max(.01,S.st.kills-k0+(C.mon?Math.max(0,1-C.mhp/MONM[id].hp):0))*3600/T)})}
 /* 掉血：气血不锁、真吃丹，每斩一只平均掉气血上限的几成（吃掉的丹加上最后少掉的那点气血）。返回 [掉了几管气血, 斩了几只, 倒下几次] */
