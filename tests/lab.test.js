@@ -48,6 +48,9 @@ ok('各路底子和不分路的招在新方案里翻三倍，打出来一点不�
 /* 替身首领的攻击、出手快慢是冻结的：把首领调凶调快，替身那边一点不变，真首领变；两组数带进去的替身能另写 */
 r=await p.evaluate(async()=>{const w=new Worker('worker.js?v=t5');let id=0;const ask=d=>new Promise(r=>{w.onmessage=e=>r(e.data);w.postMessage({...d,id:++id})}),go=async(kn,X,A)=>JSON.stringify((await ask({t:'go',kn,who:{bt:4,k:'腿',kit:'std',lay:9,wp:'腿',o:'tatian*8'},m:'boss',a:0,n:4,X,A})).r),q={'tk.4':300},h={...q,'mon.4.b.atk':9000,'mon.4.b.spd':.8};return {sub:[await go(q,3),await go(h,3)],real:[await go(q,1),await go(h,1)],own:await go(q,3,[2296,.8])}});
 ok('改首领的攻击和快慢，替身首领不变，真首领变',r.sub[0]===r.sub[1]&&r.real[0]!==r.real[1]&&r.own!==r.sub[0],r);
+/* 放不下大招的五系、四门按 95 到 131 判，带得上的仍按 125 */
+if(await p.$('#base [data-v=plan].on')){r={};for(const [b,k] of [[1,'四门'],[2,'五系'],[2,'四门'],[4,'五系']]){await p.click(`#bt [data-v="${b}"]`);await done();r[b+k]=await p.$$eval('#out .rw:not(.hd)',(l,k)=>l.find(x=>x.querySelector('.nm').textContent.includes(k)).querySelector('.mk').textContent,k)}
+ok('金丹五系、筑基四门没有大招，按 95 到 131 判，别的仍按 125',['1四门','2五系'].every(k=>/95～131.*对上/.test(r[k]))&&['2四门','4五系'].every(k=>/\/ 125/.test(r[k])),r);await done()}
 /* 照主线的人、基准人、战法、毒 */
 r=await p.evaluate(async()=>{const w=new Worker('worker.js?v=t3');let id=0;const ask=d=>new Promise(r=>{w.onmessage=e=>r(e.data);w.postMessage({...d,id:++id})}),go=async(kn,u,X=2)=>{const r=await ask({t:'go',kn,who:u,m:'boss',a:0,n:6,X});return r.err||+(r.r.t/r.r.w).toFixed(3)},one=async(bt,k,kn={})=>(await ask({t:'cands',kn,bt,k,kit:'std',lay:0,m:'boss'})).r,o={n:0};
  for(let b=0;b<5;b++)for(const k of '金水木火土拳掌腿剑')if((await one(b,k)).length===1)o.n++;o.multi=(await one(4,'fa5')).length;o.re=[(await one(2,'土')).length,(await one(2,'土',{own:1})).length];const z=(await one(4,'剑'))[0],y=(await one(4,'剑',{'evo.4':2}))[0];o.lv=[z.lays,z.lvs,z.bs];o.dn=y.o!==z.o&&Object.keys(y.lays).length>0;const U={bt:4,k:'剑',kit:'std',lay:0,...z};
