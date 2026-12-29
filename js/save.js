@@ -181,6 +181,14 @@ function migYs(S,note){if(S.vys)return;S.vys=1;const X=S.mxp||{},pups=(S.pups||[
  if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&q.id==='yanshou')q.id='huichun'});
  if(S.mk&&S.mk.ord)S.mk.ord=S.mk.ord.filter(o=>!(o.items||[]).some(x=>x[0]==='yanshou'));
  if(st||pups.length)note('正在炼、排队或差遣去炼的延寿丹已撤下，请重新安排。')}
+/* v0.208.1 掘矿 50 级的矿和雷鹰掉的灵材共用过编号 leijing，挖出来的就是灵材。矿改叫雷纹石（leiwenshi）。手里的分不清来路，全留作灵材；
+   指着这种矿的目标、队列、师门任务改指雷纹石（打雷鹰的斩妖目标仍指灵材） */
+function migLw(S,note){if(S.vlw)return;S.vlw=1;const mined=((S.mxp||{}).mx6>0)||(((S.st||{}).acts||{}).mx6>0),have=(S.bank||{}).leijing||0;
+ const to=g=>{if(g&&g.item==='leijing'){g.item='leiwenshi';if(g.b0)g.b0=0}};
+ if(S.goal&&!S.goal.f)to(S.goal);for(const k of ['queue','pend'])(S[k]||[]).forEach(q=>{if(q&&!q.f)to(q.g)});
+ if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&q.id==='leijing'){const v=ITEMS.leiwenshi.v;q.id='leiwenshi';q.c=Math.ceil(v*q.n*.6)+5;q.g=Math.ceil(v*q.n*.8)}});
+ const c=S.meta.codex;if(mined&&c&&c.items)c.items.leiwenshi=1;
+ if(mined||have>0||(S.bank||{}).ljding>0)note(`掘灵矿挖的那种矿原来和雷鹰掉的灵材「雷晶」混成了一样，现在分开：矿改叫「雷纹石」，「雷晶锭」改叫「雷纹锭」。${have>0?`你手里的雷晶 ×${Math.floor(have).toLocaleString('en-US')} 全部按灵材保留。`:''}雷鸣丹、雷纹锭、五雷正法符、雷池等改用雷纹石，要掘矿另挖。`)}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -316,7 +324,8 @@ const MIGS=[
   ((m.auc||{}).lots||[]).forEach(L=>{if(L&&!L.done&&L.my>0)back+=L.my});if(back>0)S.gold=(S.gold||0)+back;m.rp=m.rep||0;for(const k of ['auc','buy','stock','tre','minG','rsAt','trAt'])delete m[k]}
  S.orders=[];delete S.ordT;
  if(got.length)note(`疗伤丹一炉改出多颗，手里的按同样倍数折算：${got.join('、')}。保留颗数、差事和目标也一起折了。`);
- if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}]
+ if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}],
+['0.208.1',migLw]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
