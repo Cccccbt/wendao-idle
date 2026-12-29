@@ -74,7 +74,8 @@ kn:{
 "wk.comboP.4":0.5281,"bz.4":277.7,"wk.poisK.4":1.091,"wk.dushi.4":0.1019,"wk.burnK.4":0.4358,"wk.det.4":0.1743,"wk.tuRf.4":0.6155,"wk.zhen.4":0.03434,"wk.beng.4":1.717,"wk.pojia.4":0.05374,"tk.4":226.1,"wk.jyzK.4":0.3819,
 "dz.wx.4":25.83,"dz.ww.4":86.41,"dz.wx.cost.4":1793,"mon.0.b.hp":2663,"mon.0.b.atk":91,"mon.0.b.spd":1.05,"mon.1.b.hp":29250,"mon.1.b.atk":252,"mon.1.b.spd":0.84,"mon.2.b.hp":430000,"mon.2.b.atk":568,"mon.2.b.spd":1.24,
 "mon.3.b.hp":1226720,"mon.3.b.atk":1345,"mon.3.b.spd":1.13,"mon.4.b.hp":6088800,"mon.4.b.atk":2100,"mon.4.b.spd":0.63,"gujia":3,"zj.all":1,"zj.f":0.2,"zj.w":0.3,"ring":0.2,"poz":0.3,"dz.wx.cd":1,"dz.ww.cd":1,"zj.f2":0.5,
-"zj.w2":0.5,"kw9":1,"dz.ww.zy":30},
+"zj.w2":0.5,"kw9":1,"dz.ww.zy":30,"mv.hunbao.dmg.2":146.25,"mv.hunbao.cost.2":750,"mv.hunbao.dmg.3":146.25,"mv.hunbao.cost.3":1364,"mv.hunbao.dmg.4":146.25,"mv.hunbao.cost.4":1614,"mv.shehun.dmg.0":61.9,
+"mv.shehun.cost.0":95,"mv.shehun.dmg.1":61.9,"mv.shehun.cost.1":219,"mv.shehun.dmg.2":61.9,"mv.shehun.cost.2":345,"mv.shehun.dmg.3":61.9,"mv.shehun.cost.3":628,"mv.shehun.dmg.4":61.9,"mv.shehun.cost.4":743},
 kits:{boss:{
 "0|金":["金 gengjin*3 bs:b_leiji", "金 gengjin*3"],
 "0|水":["水 bingzhui*3 bs:bingzhen", "水 bingzhui*3"],
