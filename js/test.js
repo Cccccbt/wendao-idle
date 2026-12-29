@@ -195,6 +195,7 @@ function setStep(){const R=SETTLE,busy=S.queue.length||(S.pend||[]).length;
  if(!k){const h=S.queue[0],w=h&&!h.f&&h.id!==FQID&&lvShort(h.id);if(w){const x=setSeg({o:h.g,h:h.id});x.t=0;setRow(x,false,w);return `停在「${goalName(h)}」：${w}`}
   if(!setFight()){if(busy){S.goal=null;nextInQueue()}if(!S.act)return '队列做完了'}k=setNow();if(!k)return '队列做完了'}
  if(k.fq){R.fqRan=1;if(R.looped.has(k.o))return '队列做完了（战斗队列设的是从头再来，只算一轮）'}
+ if(k.free&&qLocked()){const h=S.queue[0],a=ALLACT[h.id],need=L(a.sk)<aLv(a)?a.sk:'shen';if(!S.act||S.act.sk!==need){const w=lvShort(h.id),x=setSeg({o:h.g,h:h.id});x.t=0;setRow(x,false,w);return `停在「${goalName(h)}」：${w}`}}/* 手上这件不限的事练的正是差的那门：接着练，够级了自动转过去 */
  if(k.free&&!(S.queue.length||(S.pend||[]).length))return `队列做完了；之后是不限次数的「${setSeg(k).n}」，不结算`;
  if(!R.seg){R.seg=setSeg(k);R.warn=''}
  const s=R.seg;tick(STEP);sideTick();goalTick();s.t+=STEP;R.t+=STEP;

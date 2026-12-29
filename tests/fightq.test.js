@@ -42,18 +42,18 @@ await T('队列跑到一半进秘境：出来（用完令符或战败）都接�
 await T('打妖王时点开始：不打断；打完就开始',()=>{R();const y=Object.values(MONM).find(m=>m.yw);S.act={sk:'combat',id:y.id};resetC();K(X,2);fqStart();goalTick();if(S.act.id!==y.id)return '被打断';halt();goalTick();return S.act&&S.act.id===X||S.act});
 await T('最多八项；满了不收',()=>{R();for(let i=0;i<9;i++)K(X,3);return S.fq.l.length===8||S.fq.l.length});
 /* ---- 挂机队列里的「斩妖」：连到战斗队列 ---- */
-await pg.evaluate(()=>{window.H=v=>({id:HB.id,g:{type:'n',v}});window.LK=()=>({id:FQID,g:{type:'fq'}});window.PUT=(id,v)=>S.fq.l.push({id,g:{type:'kill',v},dn:0})});
+await pg.evaluate(()=>{window.H=v=>({id:HB.id,g:{type:'n',v}});window.LK=()=>({id:FQID,g:{type:'fq'}});window.FQPUT=(id,v)=>S.fq.l.push({id,g:{type:'kill',v},dn:0})});
 for(const off of [0,1]){const w='连挂机队列 '+(off?'离线':'在线');
-await T(w+' 采药 → 斩妖（X 5 只、Y 3 只）→ 采药：按顺序做完',off=>{R();PUT(X,5);PUT(Y,3);qAdd(H(2));qAdd(LK());qAdd(H(2));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,5],[Y,3]])&&S.st.acts[HB.id]===4&&!S.act&&!S.fq.l.length||[s,S.st.acts,S.act]},off);
-await T(w+' 从头再来：只斩一轮就接下一项，单子留着',off=>{R();S.fq.end='loop';PUT(X,2);PUT(Y,2);qAdd(LK());qAdd(H(1));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,2],[Y,2]])&&S.st.acts[HB.id]===1&&IDS()===[X,Y].join()&&S.fq.l.every(q=>!q.r&&!q.dn)||[s,S.fq]},off);
-await T(w+' 先打首领也照样，斩完接下一项',off=>{R();S.fq.bf=1;S.bossC={0:28};PUT(X,4);qAdd(LK());qAdd(H(1));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,2],[BO,1],[X,2]])&&S.st.acts[HB.id]===1||s},off)}
+await T(w+' 采药 → 斩妖（X 5 只、Y 3 只）→ 采药：按顺序做完',off=>{R();FQPUT(X,5);FQPUT(Y,3);qAdd(H(2));qAdd(LK());qAdd(H(2));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,5],[Y,3]])&&S.st.acts[HB.id]===4&&!S.act&&!S.fq.l.length||[s,S.st.acts,S.act]},off);
+await T(w+' 从头再来：只斩一轮就接下一项，单子留着',off=>{R();S.fq.end='loop';FQPUT(X,2);FQPUT(Y,2);qAdd(LK());qAdd(H(1));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,2],[Y,2]])&&S.st.acts[HB.id]===1&&IDS()===[X,Y].join()&&S.fq.l.every(q=>!q.r&&!q.dn)||[s,S.fq]},off);
+await T(w+' 先打首领也照样，斩完接下一项',off=>{R();S.fq.bf=1;S.bossC={0:28};FQPUT(X,4);qAdd(LK());qAdd(H(1));const s=RUN(6000,off);return JSON.stringify(s)===JSON.stringify([[X,2],[BO,1],[X,2]])&&S.st.acts[HB.id]===1||s},off)}
 await T('连挂机队列 战斗队列是空的：跳过，不停住',()=>{R();qAdd(LK());qAdd(H(1));RUN(300);return S.st.acts[HB.id]===1||[S.act,S.queue]});
-await T('连挂机队列 全打不过：接下一项，不来回空转',()=>{R();S.qEnd='cult';PUT(HARD,9);qAdd(LK());qAdd(H(1));LOSE1();goalTick();if(!S.act||S.act.id!==HB.id||!S.fq.l[0].x)return [S.act,S.fq];RUN(600);return S.act&&S.act.id==='x1'&&!S.queue.length||S.act});
-await T('连挂机队列 做完回到排队之前的事，不是最后斩的妖兽',()=>{R();S.qEnd='back';start(HB.id);PUT(X,2);qAdd(LK());for(let i=0;i<3000&&(S.fq.l.length||S.act.sk==='combat');i++)RUN(1);return S.act&&S.act.id===HB.id&&!S.queue.length||[S.act,S.qBack]});
-await T('连挂机队列 战斗队列自己先开跑：斩完照常做挂机队列，空的「斩妖」跳过',()=>{R();start('x1');PUT(X,2);qAdd(LK());qAdd(H(2));S.fq.l.length&&fqStart();const s=RUN(6000);return JSON.stringify(s)===JSON.stringify([[X,2]])&&S.st.acts[HB.id]===2||[s,S.st.acts]});
-await T('连挂机队列 中途自己撤离：停下，不会又被拉起来，单子还在',()=>{R();PUT(X,5);qAdd(LK());qAdd(H(1));RUN(2);stop();RUN(5);goalTick();return !S.act&&!S.fq.on&&!S.fq.lk&&S.fq.l.length===1||[S.act,S.fq]});
-await T('连挂机队列 占一格，满五项不再收',()=>{R();PUT(X,5);qAdd(LK());for(let i=0;i<6;i++)qAdd(H(1));return S.fq.lk===1&&qSlots()===5&&S.queue.length===4||[S.fq,S.queue.length]});
-await T('连挂机队列 存档读回后接着跑',()=>{R();PUT(X,3);qAdd(LK());qAdd(H(1));S=JSON.parse(JSON.stringify(S));normalize(S);const s=RUN(6000);return s.length===1&&s[0][1]===3&&S.st.acts[HB.id]===1||[s,S.st.acts]});
+await T('连挂机队列 全打不过：接下一项，不来回空转',()=>{R();S.qEnd='cult';FQPUT(HARD,9);qAdd(LK());qAdd(H(1));LOSE1();goalTick();if(!S.act||S.act.id!==HB.id||!S.fq.l[0].x)return [S.act,S.fq];RUN(600);return S.act&&S.act.id==='x1'&&!S.queue.length||S.act});
+await T('连挂机队列 做完回到排队之前的事，不是最后斩的妖兽',()=>{R();S.qEnd='back';start(HB.id);FQPUT(X,2);qAdd(LK());for(let i=0;i<3000&&(S.fq.l.length||S.act.sk==='combat');i++)RUN(1);return S.act&&S.act.id===HB.id&&!S.queue.length||[S.act,S.qBack]});
+await T('连挂机队列 战斗队列自己先开跑：斩完照常做挂机队列，空的「斩妖」跳过',()=>{R();start('x1');FQPUT(X,2);qAdd(LK());qAdd(H(2));S.fq.l.length&&fqStart();const s=RUN(6000);return JSON.stringify(s)===JSON.stringify([[X,2]])&&S.st.acts[HB.id]===2||[s,S.st.acts]});
+await T('连挂机队列 中途自己撤离：停下，不会又被拉起来，单子还在',()=>{R();FQPUT(X,5);qAdd(LK());qAdd(H(1));RUN(2);stop();RUN(5);goalTick();return !S.act&&!S.fq.on&&!S.fq.lk&&S.fq.l.length===1||[S.act,S.fq]});
+await T('连挂机队列 占一格，满五项不再收',()=>{R();FQPUT(X,5);qAdd(LK());for(let i=0;i<6;i++)qAdd(H(1));return S.fq.lk===1&&qSlots()===5&&S.queue.length===4||[S.fq,S.queue.length]});
+await T('连挂机队列 存档读回后接着跑',()=>{R();FQPUT(X,3);qAdd(LK());qAdd(H(1));S=JSON.parse(JSON.stringify(S));normalize(S);const s=RUN(6000);return s.length===1&&s[0][1]===3&&S.st.acts[HB.id]===1||[s,S.st.acts]});
 /* ---- 加到挂机队列：在跑时也能加 ---- */
 for(const off of [0,1])await T('在跑时加到挂机队列 '+(off?'离线':'在线')+'：斩完这一轮接着做下一项，斩过的不再斩',off=>{R();S.fq.end='loop';S.bossC={0:BOSSN};K(X,2);K(Y,2);K(BO,1);for(let i=0;i<900&&S.act.id!==Y;i++)RUN(1,off);if(S.act.id!==Y||S.fq.lk)return ['没斩到第二只',S.fq];S.queue.push(H(2));if(!fqLinkAdd()||!S.fq.lk||S.queue.length!==1||qSlots()!==2)return ['没加上',S.fq,S.queue];const s=RUN(9000,off);return !s.some(x=>x[0]===X&&x[1]===2)&&S.kills[BO]===1&&S.kills[Y]===2&&S.st.acts[HB.id]===2&&!S.act&&S.fq.l.length===3&&S.fq.l.every(q=>!q.r&&!q.rd)||[s,S.kills,S.st.acts,S.fq]},off);
 await T('没加进挂机队列：从头再来照旧一圈圈斩，记号会清',()=>{R();S.fq.end='loop';K(X,1);K(Y,1);const s=RUN(400);return s.length>=5&&s.slice(0,-1).every((x,i)=>x[0]===[X,Y][i%2])&&S.fq.l.filter(q=>q.rd).length<2||[s,S.fq]});
