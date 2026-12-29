@@ -29,4 +29,12 @@ for(const [nm,bodies,want] of [['两种旧的加一种百艺',['jiangu','leiti',
  await pg.reload();await pg.waitForTimeout(800);
  const d=await pg.evaluate(()=>{NOSAVE=true;colCheck();return {r:colRows().find(x=>x[0]==='hz').slice(2,4),n:S.bodies.length,done:!!S.meta.colc.hz}});
  ck('老存档'+nm+'：收集数不降也不超过总数',d.r.join()===want.join()&&d.n===want[0]&&d.done===(want[0]===want[1]),d)}
+/* 暗藏道号的线索：化神或轮回过才给，差哪样写哪句，不写出道号 */
+const h=await pg.evaluate(()=>{NOSAVE=true;$('#modal').hidden=true;const see=()=>{colRec();S.view='codex';CXPG='sum';force=dirty=true;render();return [...document.querySelectorAll('.cxhint')].map(e=>e.textContent.trim())};
+ S=freshLife(freshMeta());S.tested=3;S.root=['火'];S.gu=['拳'];S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=3;S.dao=['wanyao'];S.meta.ach.zhuji=1;const early=see();
+ S.bt=4;S.meta.ach.huashen=1;const late=see(),page=document.querySelector('#view').innerText;
+ S.bt=0;S.meta.lives=2;const again=see();S.dao=['nitian'];S.meta.ach.niming1=1;const one=see();S.meta.ach.niming2=1;return {early,late,again,one,none:see(),page:/天弃之人|身无长物/.test(late.join()+page)}});
+ck('元婴第一世没有线索',!h.early.length,h.early);
+ck('化神、轮回后三句，不写出道号',h.late.length===3&&h.again.length===3&&!h.page,h);
+ck('拿到的那句撤掉',h.one.length===1&&/白手问道/.test(h.one[0])&&!h.none.length,h);
 ck('无报错',!errs.length,errs);await br.close();console.log(bad?'有失败':'全部通过');process.exit(bad?1:0)})();
