@@ -61,7 +61,7 @@ ${sub}<div id="ago">${agOut()}</div>
 function agOut(){const a=ALLACT[AG.id],k=a.sk,t=AG.t;if(t==='none')return '';let P;
  if(t==='lv')P=lvPlan(a,lvPick(k));else{const E=effA(a),n=t==='n'?AG.n:t==='have'?(E.out[AG.out]>0?Math.ceil(Math.max(0,AG.q-(S.bank[AG.out]||0))/E.out[AG.out]):Infinity):(E.inp[AG.in]>0?Math.ceil(Math.max(0,(S.bank[AG.in]||0)-AG.left)/E.inp[AG.in]):Infinity);
   P={n,t:n*E.d,in:{},help:0};if(isFinite(n))for(const i in E.inp)P.in[i]=n*E.inp[i]}
- const mats=t==='item'?'':Object.entries(P.in).filter(([,n])=>n>0).map(([i,n])=>{const h=S.bank[i]||0,q=Math.ceil(n-1e-9);return `<span class="lgm ${h>=q?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)}<b>${fmt(h)} / ${fmt(q)}</b></span>`}).join('');
+ const mats=t==='item'?'':Object.entries(P.in).filter(([,n])=>n>0).map(([i,n])=>{const h=bk(i),q=Math.ceil(n-1e-9);return `<span class="lgm ${h>=q?'':'no'}" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)}<b>${fmt(h)} / ${fmt(q)}</b></span>`}).join('');
  return `<div class="lgo"><div${tipA('按现在的间隔和经验加成算；练等级时也算上熟练度涨上去后变快的部分')}>${LGI.n}<span><small>还要做</small><b>${isFinite(P.n)?fmt(P.n):'—'} 次</b></span></div><div>${bfi('t')}<span><small>大约</small><b>${effT(P.t)}</b></span></div>${P.help>0?`<div${tipA('帮手也在做这门技艺，它们添的经验已从次数里扣掉')}>${LGI.hp}<span><small>帮手分担</small><b>${pct(Math.min(1,P.help/(lvNeed(k,lvPick(k))-(S.xp[k]||0))))}</b></span></div>`:''}</div>${mats?`<div class="lgms"><span class="lgk"${tipA('现有 / 一共要用；红色是不够')}>${icon('bag','#c9a26a')}</span>${mats}</div>`:''}`}
 /* 等级变了只换数字，不重画滑块，拖着才不会断 */
 function agSync(){const e=$('#ago');if(!e||!AG)return;e.innerHTML=agOut();if(AG.t!=='lv')return;const k=ALLACT[AG.id].sk,v=lvPick(k),lv=L(k),cap=lvCap(k),val=v==='max'?cap+1:v,r=$('#agr');

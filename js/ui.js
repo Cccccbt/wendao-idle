@@ -9,7 +9,7 @@ const NAV=[['#','修行'],['cult'],['ti'],['fa'],['shen'],['gen','根骨灵根',
 
 /* ---------- 技艺页 ---------- */
 const BTPILL=['zhuji','jinyuan','ningying','huashen'];let CONS=null;
-function consOf(id){if(!CONS){CONS={};for(const k in ACT)ACT[k].forEach(a=>Object.keys(a.in||{}).forEach(i=>{(CONS[i]=CONS[i]||[]).push(a)}))}return CONS[id]||[]}
+function consOf(id){if(!CONS){CONS={};for(const k in ACT)ACT[k].forEach(a=>Object.keys(inAll(a)).forEach(i=>{(CONS[i]=CONS[i]||[]).push(a)}))}return CONS[id]||[]}
 /* 物品本身有什么效果；卡片上只写效果；悬浮窗的用途简介在 use.js */
 const useOnly=d=>/^[^，。；：]*(材料|核心部件)$/.test(d||'');
 function itemFx(o){const it=ITEMS[o],r=[];if(it.aid)return aidFxH(o);if(it.heal)r.push(`回复气血 ${it.heal}`);if(it.pw)r.push(`${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`);if(it.zb)r.push(fxText(it.zb));if(BTPILL.includes(o))r.push('渡劫时自动服用，雷伤 -15%');
@@ -37,7 +37,7 @@ function actCard(a){
 if(a.pu&&!has(a.pu)){const P=ITEMS[a.pu];return `<div class="fig pulock"><h3>${icon('slip',P.c)} ${actName(a)} <span class="rwtag">未得器谱</span></h3><p class="tool">需要「${P.n}」。${P.d.split('来源：')[1]?'来源：'+P.d.split('来源：')[1]:''}</p><p class="tool">合铸：${a.gin.map(b=>GEAR[b].n).join('、')}</p></div>`}
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0];
 const it=a.tool?{n:TOOLN[a.tool.sk][a.tool.t],ic:TOOLIC[a.tool.sk],c:TOOLC[a.tool.t]}:a.gear?{n:GEAR[a.gear].n,ic:GEAR[a.gear].slot==='weapon'?'sword':'robe',c:GEAR[a.gear].c}:a.pup?{n:a.pup.kind==='avatar'?'身外化身':(a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(PUPK[a.pup.kind]||'')),ic:'puppet',c:['#b9874a','#b9874a','#5c6470','#a8e4ff','#ffd76a','#f2b632'][a.pup.tier]}:o?ITEMS[o]:{n:a.n,ic:SK[k].ic,c:SK[k].c};
-const ins=a.in?`<span class="ins"><small class="insh">消耗 · 可做 ${fmt(Math.min(...Object.entries(a.in).map(([i,n])=>Math.floor((S.bank[i]||0)/n))))} 次</small>${(a.gin||[]).map(b=>{const n=rwHave(b).length;return `<span class="${n?'':'no'}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in).map(([i,n])=>`<span class="${has(i,n)?'':'no'}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>已有 ${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
+const ins=a.in?`<span class="ins"><small class="insh">消耗 · 可做 ${fmt(Math.min(...Object.entries(a.in).map(([i,n])=>Math.floor(bk(i)/n))))} 次</small>${(a.gin||[]).map(b=>{const n=rwHave(b).length;return `<span class="${n?'':'no'}">${gArtIc(b)} ${GEAR[b].n}<em>${n?'闲置 '+n:'未有'}</em></span>`}).join('')}${Object.entries(a.in).map(([i,n])=>`<span class="${has(i,n)?'':'no'}">${icon(ITEMS[i].ic,ITEMS[i].c)} ${ITEMS[i].n} ×${n}<em>已有 ${fmt(S.bank[i]||0)}</em></span>`).join('')}</span>`:'';
 const ex='',fxl=actFx(a,o);const owned=a.gear?(()=>{const n=S.gear.filter(g=>g.b===a.gear).length;return n?'已有 '+n+' 件':null})():a.tool?((S.tools[a.tool.sk]||0)>=a.tool.t?'已有':null):o&&ITEMS[o]?'已有 '+fmt(S.bank[o]||0):null;
 
 const unit=k==='cult'?'修为':'经验';
@@ -625,11 +625,11 @@ let ICAT=null,bankF='all';
 function itemCat(id){if(!ICAT){ICAT={};const P={};for(const k in ACT)ACT[k].forEach(a=>Object.keys(a.out||{}).forEach(o=>{if(!P[o])P[o]=k}));const D=new Set();MON.forEach(m=>(m.drops||[]).forEach(d=>D.add(d[0])));
 for(const i in ITEMS){const it=ITEMS[i],p=P[i];let c;if(i.startsWith('mj_'))c='秘籍';else if(it.zbao||it.zzk)c='珍宝';else if(it.seed||i==='lingu'||i==='yaozha'||it.n==='灵谷'||it.n==='药渣')c='灵田';else if(it.use&&['xiling','jingpo','mutate','lingmai'].includes(it.use))c='珍宝';else if(i==='lingjing'||i==='leijing')c='珍宝';else if(it.ic==='pill'&&!p)c='丹药';else if(it.ic==='fu'&&!p)c='符箓';else if(p==='herb'||['jingxinlan','youtan','yulumi','ningxiang','chidao','longxian','xueputi','qicai','chenhunlan','yusuimi','tianxin','wannian','youming','wangyoulan','xianlingdao'].includes(i))c='灵草';else if(p==='wood')c='灵木';else if(p==='mine')c='矿石';else if(p==='alch')c='丹药';else if(p==='forge')c='炼材';
 else if(p==='fu')c=(it.fk||it.use||!consOf(i).some(a=>a.sk==='fu'))?'符箓':'炼材';else if(p==='zhen')c=it.zl||!consOf(i).some(a=>a.sk==='zhen')?'阵盘':'炼材';else if(D.has(i))c='妖材';else c='珍宝';ICAT[i]=c}}return ICAT[id]||'珍宝'}
-function vBank(){const ks=Object.keys(ITEMS).filter(k=>S.bank[k]);if(sel&&!S.bank[sel])sel=null;const it=sel&&ITEMS[sel];
+function vBank(){const ks=Object.keys(ITEMS).filter(k=>S.bank[k]);if(sel&&!S.bank[sel]&&!(sel===ZSPK&&ks.some(isZsp)))sel=null;const it=sel&&ITEMS[sel],zp=sel&&(sel===ZSPK||isZsp(sel))?ks.filter(isZsp):[];
 return `<div class="sh"><span class="big">${icon('bag','#2f8f7a')}</span><div><h2>储物袋</h2><p>${ks.length} 种物品 · 共值 ${fmt(ks.reduce((s,k)=>s+ITEMS[k].v*S.bank[k],0))} 灵石</p></div></div>
-<div class="bankw"><div class="bmain">${(()=>{const slot=k=>`<button class="slot ${sel===k?'on':''}" data-sel="${k}" data-tipk="item:${k}:bank">${icon(ITEMS[k].ic,ITEMS[k].c)}${aidMark(k)}<em>${S.bank[k]>=1e4?Math.floor(S.bank[k]/1e3)+'k':S.bank[k]}</em></button>`;
-if(!ks.length)return '<p class="empty">储物袋空空如也。</p>';return bagHtml(ks,slot)})()}</div><aside class="bside ${it?'open':''}">${it?`<div class="det"><button class="mx bx" data-sel="-" aria-label="关闭">${crossI}</button>${icon(it.ic,it.c)}<div><b>${it.n}</b><p>持有 ${fmt(S.bank[sel])} · 单价 ${it.v} 灵石${it.heal?` · 回复 ${it.heal}`:''}${it.pw?` · ${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`:''}</p>${it.d?`<p>${it.d}</p>`:''}${it.zb?`<p>${fxText(it.zb)}</p>`:''}${it.zbao?`<p class="tool">${fxText(it.zbao.b)}</p>`:''}<button class="btn sm" data-mai="i:${sel}">${maiGlyph()} 完整脉络</button></div>
-${it.use?`<button class="btn gold" data-use="${sel}">使用</button>`:''}${sel.startsWith('mj_')?(()=>{const c=canwu(sel.slice(3));return c?`<button class="btn gold" data-canwu="${sel.slice(3)}" ${c==='ok'?'':'disabled'}>${c==='ok'?'参悟':c}</button>`:''})():''}${it.zl?`<button class="btn gold" data-zhen="${sel}">布阵</button>`:''}${noTrade(sel)?'':`<button class="btn" data-sell="${sel}:1">卖 1</button><button class="btn" data-sell="${sel}:all">全卖（${fmt(it.v*S.bank[sel])}）</button>`}</div>`:'<div class="det dnone"><p>点一件物品，在这里看效果、完整脉络和出售。</p></div>'}</aside></div>`}
+<div class="bankw"><div class="bmain">${(()=>{const slot=k=>k===ZSPK?zsSlot(ks.filter(isZsp)):`<button class="slot ${sel===k?'on':''}" data-sel="${k}" data-tipk="item:${k}:bank">${icon(ITEMS[k].ic,ITEMS[k].c)}${aidMark(k)}<em>${S.bank[k]>=1e4?Math.floor(S.bank[k]/1e3)+'k':S.bank[k]}</em></button>`;
+if(!ks.length)return '<p class="empty">储物袋空空如也。</p>';return bagHtml(ks,slot)})()}</div><aside class="bside ${it||zp.length?'open':''}">${zp.length?zsBag(zp,sel):''}${it?`<div class="det"><button class="mx bx" data-sel="-" aria-label="关闭">${crossI}</button>${icon(it.ic,it.c)}<div><b>${it.n}</b><p>持有 ${fmt(S.bank[sel])} · 单价 ${it.v} 灵石${it.heal?` · 回复 ${it.heal}`:''}${it.pw?` · ${it.fk==='atk'?'伤害':'护盾'} ${it.pw}`:''}</p>${it.d?`<p>${it.d}</p>`:''}${it.zb?`<p>${fxText(it.zb)}</p>`:''}${it.zbao?`<p class="tool">${fxText(it.zbao.b)}</p>`:''}<button class="btn sm" data-mai="i:${sel}">${maiGlyph()} 完整脉络</button></div>
+${it.use?`<button class="btn gold" data-use="${sel}">使用</button>`:''}${sel.startsWith('mj_')?(()=>{const c=canwu(sel.slice(3));return c?`<button class="btn gold" data-canwu="${sel.slice(3)}" ${c==='ok'?'':'disabled'}>${c==='ok'?'参悟':c}</button>`:''})():''}${it.zl?`<button class="btn gold" data-zhen="${sel}">布阵</button>`:''}${noTrade(sel)?'':`<button class="btn" data-sell="${sel}:1">卖 1</button><button class="btn" data-sell="${sel}:all">全卖（${fmt(it.v*S.bank[sel])}）</button>`}</div>`:zp.length?'':'<div class="det dnone"><p>点一件物品，在这里看效果、完整脉络和出售。</p></div>'}</aside></div>`}
 /* 法宝卡的操作格：每件都是同样的几格、同样的次序，做不了的格子留着写「已满」，上下各卡因此对得齐；说明与原价在悬停 */
 const gNum=n=>n>=1e6?fmt(n/1e4)+'万':n>=1e4?n2(n/1e4)+'万':fmt(n);/* 格子窄，过万缩写，确数在悬停 */
 const gCell=(n,sub,attr,cls)=>`<button class="gab${cls||''}" ${attr}>${n}${sub?`<small>${sub}</small>`:''}</button>`,gFull=(n,t)=>`<span class="gab off"${tipA(t)}><b>${n}</b><small>${t==='已满'?t:'—'}</small></span>`;
@@ -675,7 +675,7 @@ const cultVal=id=>{const a=ACT.cult.find(x=>x.in&&x.in[id]&&!canDo(x,1));return 
 function planAct(a){const d=dur(a),n=3600/d,f=a.sk==='alch'?burnP(a):0,r=[];
 r.push(['每次用时',`${d.toFixed(2)} 秒，每小时约 ${n2(n)} 次`]);
 r.push([`${SK[a.sk].n}${a.sk==='cult'?'修为':'经验'}`,`${ph(xpGain(a)*n)} / 小时`]);
-if(a.in){let lim=Infinity;for(const k in a.in){const q=a.in[k]*n,hv=S.bank[k]||0;lim=Math.min(lim,hv/q);r.push([`消耗 ${itN(k)}`,`-${n2(q)} / 小时（存 ${fmt(hv)}，够 ${hrs(hv/q)}）`])}r.push(['材料能撑',hrs(lim)])}
+if(a.in){let lim=Infinity;for(const k in a.in){const q=a.in[k]*n,hv=bk(k);lim=Math.min(lim,hv/q);r.push([`消耗 ${itN(k)}`,`-${n2(q)} / 小时（存 ${fmt(hv)}，够 ${hrs(hv/q)}）`])}r.push(['材料能撑',hrs(lim)])}
 if(a.out)for(const k in a.out)r.push([`产出 ${itN(k)}`,`+${n2(outE(a,k)*n*(1-f))} / 小时${f?`（炸炉 ${pct(f)}）`:''}`]);
 if(a.gear)r.push(['产出法宝',`约 ${n2(n)} 件 / 小时`]);
 if(a.sk==='cult'&&a.in&&capStop())r.push(['注意','修为已圆满，这个动作会自动停下']);return r}
@@ -697,7 +697,7 @@ return `<p class="tool">按现在的等级与加成，每种修炼方式挂一�
 /* 查动作：任选一门技艺，列出每个已解锁动作的每小时收益 */
 function ledLook(){const sks=Object.keys(ACT).filter(k=>k!=='cult'&&navVis(k)&&ACT[k].length);if(!LT.sk||!sks.includes(LT.sk))LT.sk=S.act&&sks.includes(S.act.sk)?S.act.sk:sks[0];const k=LT.sk;
 const list=ACT[k].filter(a=>!canDo(a,1)||canDo(a,1)==='已拥有').filter(a=>!a.tool).sort((a,b)=>b.lv-a.lv),nx=ACT[k].filter(a=>canDo(a,1)&&!a.tool&&rAct(a)).sort((a,b)=>a.lv-b.lv)[0];
-const row=a=>{const d=dur(a),n=3600/d,f=k==='alch'?burnP(a):0;let lim=Infinity;if(a.in)for(const q in a.in)lim=Math.min(lim,(S.bank[q]||0)/(a.in[q]*n));
+const row=a=>{const d=dur(a),n=3600/d,f=k==='alch'?burnP(a):0;let lim=Infinity;if(a.in)for(const q in a.in)lim=Math.min(lim,bk(q)/(a.in[q]*n));
 const out=a.out?Object.keys(a.out).map(o=>`${itN(o)} ${n2(outE(a,o)*n*(1-f))}`).join('、'):a.gear?`法宝 ${n2(n)} 件`:a.pup?'傀儡':'—';
 return `<div class="ldr ${S.act&&S.act.id===a.id?'on':''}"><span>${actName(a)}<small>${a.lv} 级 · ${d.toFixed(2)} 秒</small></span><span>${ph(xpGain(a)*n)}</span><span>${out}${f?`<small>炸炉 ${pct(f)}</small>`:''}</span><span>${a.in?(lim>0?'够 '+hrs2(lim):'<i class="tno">缺料</i>'):'不耗'}</span><span>${S.act&&S.act.id===a.id?'<span class="tok">进行中</span>':!canDo(a)?`<button class="chip" data-start="${a.id}">挂上</button>`:''}</span></div>`};
 return `<div class="catbar">${sks.map(x=>`<button class="zchip ${x===k?'on':''}" data-lsk="${x}">${sysIcon(x)}${SK[x].n}</button>`).join('')}</div>
@@ -1193,7 +1193,7 @@ const resPct=(x,t)=>resLv(x)>=2||RESX.has(x.id)?t:'?%';
 /* ---------- 物品去向 ---------- */
 let SRCIDX=null;
 function buildIdx(){const src={},use={};const P=(o,i,t)=>{(o[i]=o[i]||[]).push(t)};
-for(const k in ACT)ACT[k].forEach(a=>{const nm=`${SK[k].n} · ${actName(a)}`;if(a.out)for(const i in a.out)P(src,i,{t:nm,go:k});if(a.in)for(const i in a.in)P(use,i,{t:nm,go:k})});
+for(const k in ACT)ACT[k].forEach(a=>{const nm=`${SK[k].n} · ${actName(a)}`;if(a.out)for(const i in a.out)P(src,i,{t:nm,go:k});for(const i in inAll(a))P(use,i,{t:nm,go:k})});
 MON.forEach(m=>(m.drops||[]).forEach(d=>P(src,d[0],{t:`斩杀${m.n}掉落`,go:'combat'})));
 for(const c in CROPS){P(src,CROPS[c].out,{t:`灵田种植${ITEMS[c]?ITEMS[c].n:''}`,go:'farm'});P(use,c,{t:'灵田播种',go:'farm'})}
 XCH.forEach(x=>P(src,x.id,{t:`坊市声望 ${x.p} 点换${x.n>1?` ×${x.n}`:''}`,go:'shop'}));VAULT.forEach(x=>P(src,x[0],{t:`宗门宝库 ${x[1]} 贡献`,go:'sect'}));

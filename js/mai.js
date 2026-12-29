@@ -21,7 +21,7 @@ function maiBuild(){
  /* 1. 所有动作：in / gin → 动作 → out / gear / tool / pup / 效果 */
  for(const k in ACT)ACT[k].forEach(a=>{
   const A=maiN('a:'+a.id,{k:'a',x:a.id});
-  for(const i in a.in||{})maiE(mI(i),A.id,a.in[i]);
+  {const n=inAll(a);for(const i in n)maiE(mI(i),A.id,n[i])}
   (a.gin||[]).forEach(b=>{maiE(mG(b),A.id,1);if(RWALT[b])maiE(mG(RWALT[b]),A.id,1)});
   for(const i in a.out||{})maiE(A.id,mI(i),a.out[i]);
   if(a.gear)maiE(A.id,mG(a.gear),1);

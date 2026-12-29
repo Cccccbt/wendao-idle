@@ -66,7 +66,7 @@ function mkDeliver(i){const m=mk(),o=m.ord[i];if(!o||!mkReady(o))return;o.items.
 function planItems(list){const miss=[],plan=[],virt={...S.bank};
  const prod=id=>Object.values(ALLACT).filter(x=>x.out&&x.out[id]&&!canDo(x,1)&&!x.self).sort((p,q)=>q.lv-p.lv)[0];
  /* 递归：先把原料排在前面（最多三层） */
- const need=(id,n,dep)=>{const lack=n-(virt[id]||0);if(lack<=0){virt[id]-=n;return}virt[id]=0;const a=prod(id);if(!a){miss.push(ITEMS[id].n);return}const per=a.out[id]*(a.sk==='alch'?1-burnP(a):1),c=Math.ceil(lack/per);
+ const need=(id,n,dep)=>{if(isZspM(id)){for(const i of [id,zspGen(id)]){const u=Math.min(n,virt[i]||0);virt[i]=(virt[i]||0)-u;n-=u}if(n)miss.push(ITEMS[id].n);return}const lack=n-(virt[id]||0);if(lack<=0){virt[id]-=n;return}virt[id]=0;const a=prod(id);if(!a){miss.push(ITEMS[id].n);return}const per=a.out[id]*(a.sk==='alch'?1-burnP(a):1),c=Math.ceil(lack/per);
   if(a.in&&dep<3)for(const k in a.in)need(k,a.in[k]*c,dep+1);plan.push({id:a.id,g:{type:'n',v:c}})};
  list.forEach(([id,n])=>need(id,n,0));return {plan,miss}}
 /* 这一单缺的已经在队列里：正在做、排着、待排都算 */

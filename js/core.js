@@ -354,17 +354,33 @@ function gotIt(k,x,o={}){if(GOTM)return;const L=S.meta.got=S.meta.got||[],now=Da
 const gotShown=(k,x)=>{const i=GOTQ.findIndex(y=>y.k===k&&y.x===x);if(i>=0)GOTQ.splice(i,1)};
 /* 法宝：珍藏每件都提；妖宝头一件、或品质比手上的都高才提（刷久了一小时能掉二十来件）；自己打的特效法宝只提头一件；寻常法宝不提 */
 function gotGear(g){const G=GEAR[g.b],zc=isZC(g.b);if(!zc){if(!G.yb&&!G.fx)return;if(S.meta.codex.items['g_'+g.b]&&!(G.yb&&!S.gear.some(y=>y!==g&&y.b===g.b&&y.q>=g.q)))return}gotIt('g',g.b,{g,r:zc?3:2})}
-/* 本境界每只普通妖兽头一回斩掉，多给 ZSF[境界] 片：赶主线的人打到首领前也合得出一件。老存档没记过的，下一次斩掉时补 */
-function zspFirst(m){const s=mapOfMon(m.id);if(s<0||s>4||m.boss||m.war||m.jz||m.qy||S.dgRun||(S.zsf=S.zsf||{})[m.id])return;S.zsf[m.id]=1;add(zspOf(s),ZSF[s]);log(`头一回斩掉${m.n}，多得${ITEMS[zspOf(s)].n} ×${ZSF[s]}`,'good')}
-/* 妖宝碎片：头一回得到提一次，头一回攒够一件再提一次，之后不提 */
-function zspGot(id,n,nw){const z=S.meta.zsp=S.meta.zsp||{};if((S.bank[id]||0)>=ZSNEED){if(!z[id]){z[id]=1;gotIt('i',id,{n,r:2})}}else if(nw)gotIt('i',id,{n,r:2})}
+/* 本境界每只普通妖兽头一回斩掉，多给 ZSF[境界] 片它自己的碎片：赶主线的人打到首领前也合得出一件。老存档没记过的，下一次斩掉时补 */
+function zspFirst(m){const s=mapOfMon(m.id);if(s<0||s>4||m.boss||m.war||m.jz||m.qy||S.dgRun||(S.zsf=S.zsf||{})[m.id])return;S.zsf[m.id]=1;const i='zsp_'+m.id;add(i,ZSF[s]);log(`头一回斩掉${m.n}，多得${ITEMS[i].n} ×${ZSF[s]}`,'good')}
+/* 妖宝碎片：通用的，头一回得到、头一回攒够一件各提一次；妖兽的，每境界头一种提一次，加上通用的头一回够一件再提一次（通用的自己就够时不提，免得只只都弹） */
+function zspGot(id,n,nw){const z=S.meta.zsp=S.meta.zsp||{},tip=i=>gotIt('i',i,{n,r:2});
+ if(isZspM(id)){const g=zspGen(id),k='n'+g;if(bk(id)>=ZSNEED&&(S.bank[g]||0)<ZSNEED){if(!z[id]){z[id]=z[k]=1;tip(id)}}else if(nw&&!z[k]){z[k]=1;tip(id)}return}
+ if((S.bank[id]||0)>=ZSNEED){if(!z[id]){z[id]=1;tip(id)}return}
+ const l=Object.keys(ZSBY).map(m=>'zsp_'+m).filter(i=>zspGen(i)===id&&S.bank[i]>0&&bk(i)>=ZSNEED&&!z[i]);l.forEach(i=>z[i]=1);if(l.length)tip(l[0]);else if(nw)tip(id)}
+/* 合妖宝怎么扣碎片（规格 64）：先扣本只的，再扣通用的，最后才拿同境界别的妖兽的 ZSALT 片顶一片（多的先扣）；最后这种要 alt。
+   o 本只、g 通用、x 别的一共几片、k 能顶几片、ok 够不够、use 各扣几片 */
+function zsPlan(id,need=ZSNEED,alt){const G=zspGen(id),o=S.bank[id]||0,g=S.bank[G]||0,L=Object.keys(ZSBY).map(m=>'zsp_'+m).filter(i=>i!==id&&zspGen(i)===G&&S.bank[i]>0).sort((a,b)=>S.bank[b]-S.bank[a]),x=L.reduce((s,i)=>s+S.bank[i],0),k=Math.floor(x/ZSALT);
+ let r=need;const use=[],cut=(i,n)=>{if(n>0)use.push([i,n])};cut(id,Math.min(r,o));r-=Math.min(r,o);cut(G,Math.min(r,g));r-=Math.min(r,g);const lack=r;
+ if(alt&&r>0&&k>=r){let q=r*ZSALT;for(const i of L){const n=Math.min(q,S.bank[i]);cut(i,n);q-=n;if(!q)break}r=0}
+ return {o,g,x,k,lack,ok:!r,use}}
+/* S.zsAlt：玩家点过「用别的碎片补」的那个方子，只管这一次，做完、停下、换事都作废 */
+const matOk=(a,i,w)=>has(i,a.in[i])||!w&&S.zsAlt===a.id&&isZspM(i)&&zsPlan(i,a.in[i],1).ok;
+const matPay=(a,i,w)=>isZspM(i)?zsPlan(i,a.in[i],!w&&S.zsAlt===a.id).use.forEach(([k,n])=>add(k,-n)):add(i,-a.in[i]);
+/* 方子用得上的料：专属妖宝另算上通用碎片 */
+const inAll=a=>a.zs?{...a.in,[zspGen(Object.keys(a.in)[0])]:ZSNEED}:a.in||{};
 function add(id,n){
 const nw=n>0&&!S.meta.codex.items[id];
 
 S.bank[id]=(S.bank[id]||0)+n;if(S.bank[id]<=0)delete S.bank[id];
 if(n>0){if(isZsp(id))zspGot(id,n,nw);cxSee(id);const G=GN();if(G)G.items[id]=(G.items[id]||0)+n;const gr=gotRank(id);if(gr>1||gr&&nw)gotIt('i',id,{n,r:gr,rep:gr<3})}
 return true}
-const has=(id,n=1)=>(S.bank[id]||0)>=n;
+/* 当这样用的有几个：妖兽碎片算上能顶它的通用碎片 */
+const bk=id=>(S.bank[id]||0)+(isZspM(id)?S.bank[zspGen(id)]||0:0);
+const has=(id,n=1)=>bk(id)>=n;
 /* 一次动作的底数：不耗材料的练法随这一门的等级段涨（data.js 的 XPS），其余是定值 */
 const axp=a=>a.xps?a.xps[Math.max(0,LVCAP.findIndex(c=>L(a.sk)<=c))]:a.xp;
 const xpGain=a=>axp(a)*xpMul(a.sk)*aidX(a);
@@ -522,17 +538,17 @@ const affText=a=>AFFIX.find(x=>x.k===a.k).n.replace('{v}',a.v);
 const gNm=g=>GEAR[g.b].rw===2?RWN[wtOf(g)]:g.fm?fmName(GEAR[g.b].n,g.fm):GEAR[g.b].n;const gName=g=>`${QN[g.q]}·${gNm(g)}`;
 
 /* ---------- 动作 ---------- */
-function stop(){S.dgBack=null;if(S.ccDef){S.ccDef=null;S.act=null;ccInvGo(false)}if(typeof warFighting==='function'&&warFighting())warOut(false);S.act=null;S.prog=0;C.mon=null;S.dgRun=null;dirty=true;force=true}
+function stop(){S.dgBack=null;delete S.zsAlt;if(S.ccDef){S.ccDef=null;S.act=null;ccInvGo(false)}if(typeof warFighting==='function'&&warFighting())warOut(false);S.act=null;S.prog=0;C.mon=null;S.dgRun=null;dirty=true;force=true}
 /* 修为圆满时，耗材的修炼动作默认不再进行（玉简里可改） */
 const capStop=()=>S.xp.cult>=cultCap()&&!S.meta.capGo;
 /* 过了「神念分身」这道关，身外化身多一具 */
 const AVG=STG.shen.findIndex(g=>g.n==='神念分身');const avCap=()=>2+((S.stg||{}).shen>AVG?1:0);const avN=()=>S.pups.filter(p=>p.kind==='avatar').length;
 /* 做这件要几级：专属妖宝不看炼器等级，碎片只有本境界的妖兽掉，那就是门槛（a.lv 只用来排在哪一段） */
 const aLv=a=>a.zs?1:a.lv;
-function canDo(a,noMat){if(a.gear&&GEAR[a.gear]&&GEAR[a.gear].zc&&S.gear.some(x=>x.b===a.gear))return '已有一件';if(!noMat&&selfMarch())return '宗主亲征中';if(a.pup&&a.pup.kind==='avatar'&&avN()>=avCap())return `身外化身最多 ${avCap()} 具`;if(a.sk==='cult'&&a.in&&capStop())return '修为已圆满，不再耗材';if(!gateOk(a.sk))return `需${REALMS[GATE[a.sk]].n}境界`;if(a.shen&&L('shen')<a.shen)return `需神识 ${a.shen} 级感应`;if(SK[a.sk].req&&S.bt<SK[a.sk].req)return `需${REALMS[SK[a.sk].req].n}境界`;if(a.req&&S.bt<a.req)return `需${REALMS[a.req].n}境界`;if(L(a.sk)<aLv(a))return `需要${SK[a.sk].n} ${a.lv} 级`;if(a.tool&&S.tools[a.tool.sk]>=a.tool.t)return '已拥有';if(a.stg){const c=(S.stg||{})[a.stg.sk]||0;if(c>a.stg.i)return '已过此关';if(c<a.stg.i)return `先过「${STG[a.stg.sk][a.stg.i-1].n}」`;if(STG[a.stg.sk][a.stg.i].bt&&S.bt<STG[a.stg.sk][a.stg.i].bt)return `需渡过${REALMS[STG[a.stg.sk][a.stg.i].bt].n}劫`}if(a.zbao&&has(Object.keys(a.out)[0]))return '已炼成';if(a.sk==='yushou'&&!S.beasts.length)return '需要至少一只灵兽';if(a.dong&&!S.dong.b[a.dong])return '需要洞府灵泉';if(a.in&&!noMat)for(const k in a.in)if(!has(k,a.in[k]))return `缺少${ITEMS[k].n}`;if(a.pu&&!has(a.pu))return `需要${ITEMS[a.pu].n}`;if(a.cc&&!ccRec(a.cc))return `需得${SECTM[a.cc].n}秘方`;if(a.gin&&!noMat)for(const b of a.gin)if(!rwFree(b))return `缺少${GEAR[b].n}（闲置的）`;return ''}
+function canDo(a,noMat){if(a.gear&&GEAR[a.gear]&&GEAR[a.gear].zc&&S.gear.some(x=>x.b===a.gear))return '已有一件';if(!noMat&&selfMarch())return '宗主亲征中';if(a.pup&&a.pup.kind==='avatar'&&avN()>=avCap())return `身外化身最多 ${avCap()} 具`;if(a.sk==='cult'&&a.in&&capStop())return '修为已圆满，不再耗材';if(!gateOk(a.sk))return `需${REALMS[GATE[a.sk]].n}境界`;if(a.shen&&L('shen')<a.shen)return `需神识 ${a.shen} 级感应`;if(SK[a.sk].req&&S.bt<SK[a.sk].req)return `需${REALMS[SK[a.sk].req].n}境界`;if(a.req&&S.bt<a.req)return `需${REALMS[a.req].n}境界`;if(L(a.sk)<aLv(a))return `需要${SK[a.sk].n} ${a.lv} 级`;if(a.tool&&S.tools[a.tool.sk]>=a.tool.t)return '已拥有';if(a.stg){const c=(S.stg||{})[a.stg.sk]||0;if(c>a.stg.i)return '已过此关';if(c<a.stg.i)return `先过「${STG[a.stg.sk][a.stg.i-1].n}」`;if(STG[a.stg.sk][a.stg.i].bt&&S.bt<STG[a.stg.sk][a.stg.i].bt)return `需渡过${REALMS[STG[a.stg.sk][a.stg.i].bt].n}劫`}if(a.zbao&&has(Object.keys(a.out)[0]))return '已炼成';if(a.sk==='yushou'&&!S.beasts.length)return '需要至少一只灵兽';if(a.dong&&!S.dong.b[a.dong])return '需要洞府灵泉';if(a.in&&!noMat)for(const k in a.in)if(!matOk(a,k))return `缺少${ITEMS[k].n}`;if(a.pu&&!has(a.pu))return `需要${ITEMS[a.pu].n}`;if(a.cc&&!ccRec(a.cc))return `需得${SECTM[a.cc].n}秘方`;if(a.gin&&!noMat)for(const b of a.gin)if(!rwFree(b))return `缺少${GEAR[b].n}（闲置的）`;return ''}
 /* 自己停下（缺材料、撤离、战败、做完一次性的事）：排着队或在做队列里的一项时，不闲着，由 goalTick 接下一项。玩家自己点停止走 stop */
 function halt(){if(S.fq.on){C.fqd=oneShot()?2:1;stop();return}const q=S.queue.length||S.goal&&S.goal.type!=='none'&&goalAlive(S.goal);stop();if(q)C.qgo=1}
-function start(id){const a=ALLACT[id];if(a&&selfMarch()){log('宗主亲征中，无暇他顾','warn');return}if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
+function start(id){const a=ALLACT[id];if(a&&selfMarch()){log('宗主亲征中，无暇他顾','warn');return}if(!a||canDo(a))return;if(S.act&&S.act.id===id){stop();return}if(S.zsAlt!==id)delete S.zsAlt;S.act={sk:a.sk,id};S.prog=0;C.mon=null;S.dgRun=null;force=true}
 function useLife(){if(!S.zl.length)return;S.zl.forEach(z=>z.ch--);const gone=S.zl.filter(z=>z.ch<=0);if(gone.length){S.zl=S.zl.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽，阵法消散`,'warn'));recalc();force=true}}
 function useWar(){if(!S.zc.length)return;S.zc.forEach(z=>z.ch--);const gone=S.zc.filter(z=>z.ch<=0);if(gone.length){S.zc=S.zc.filter(z=>z.ch>0);gone.forEach(z=>log(`${ITEMS[z.id].n}灵力耗尽`,'warn'));recalc();force=true}}
 /* 神识：每级炼丹双倍几率；不管炸炉。再高元婴的卖丹收入会超过斩妖，见 tests/danjia.test.js */
@@ -573,8 +589,8 @@ const W=!!w;
 if(a.sk==='cult'&&a.in&&capStop()){if(!W){log(`修为已至${REALMS[S.bt].n}大圆满，「${actName(a)}」不再耗材，已停下${S.queue.length?'，转下一项':''}`,'warn');halt()}else w.job=null;return false}
 /* 法宝料先查，免得材料扣了才发现缺；只剩养过的就停下，等你自己点头 */
 if(a.gin){const b=a.gin.find(b=>!rwFree(b)),ask=!b&&rwAsk(a);if(b||ask){if(!W){log(b?`缺少闲置的${GEAR[b].n}，已停止${actName(a)}`:`${rwWorn(a).map(gName).join('、')}是养过的，已停止${actName(a)}；要用它，自己点一次开始`,'warn');halt()}else w.job=null;return false}}
-if(a.in){for(const i in a.in)if(!has(i,a.in[i])){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
-if(Math.random()<Math.min(SVMAX,B['sv_'+a.sk]||0)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)add(i,-a.in[i])}
+if(a.in){for(const i in a.in)if(!matOk(a,i,W)){if(!W){log(`缺少${ITEMS[i].n}，已停止${a.n||SK[a.sk].n}`,'warn');halt()}else w.job=null;return false}
+if(Math.random()<Math.min(SVMAX,B['sv_'+a.sk]||0)){S.st.dfSave=(S.st.dfSave||0)+1;if(!W&&!gains)FX.push({k:'txt',who:'p',v:'省料',c:'#f2d36b'})}else for(const i in a.in)matPay(a,i,W);if(!W&&S.zsAlt===a.id)delete S.zsAlt}
 if(a.gin){gearOut(a.gin.map(b=>rwFree(b)));C.ginOk=null}
 if(S.track&&S.track.includes(a.id)){S.track=S.track.filter(x=>x!==a.id);log(`追踪目标「${actName(a)}」已完成`,'good')}const gq=a.gear&&qlFix(a)||0;mastAdd(a,mGain(a),W||gains);if(!W)(S.sd=S.sd||{})[a.id]=1;{const MS=S.meta.st;MS.acts++;MS.by[a.sk]=(MS.by[a.sk]||0)+1}if(!W&&S.goal&&S.goal.id===a.id)S.goal.done=(S.goal.done||0)+1;/* 帮手做的不算进本体的次数 */S.pool[a.sk]=Math.min(poolMax(a.sk),(S.pool[a.sk]||0)+1);
 S.st.acts[a.id]=(S.st.acts[a.id]||0)+1;S.st.acts[a.sk]=(S.st.acts[a.sk]||0)+1;
@@ -1988,7 +2004,7 @@ const goalTxt=g=>!g||g.type==='none'?'不限':g.type==='fq'?'战斗队列':g.typ
 function goalMet(g){if(!g||g.type==='none')return false;if(g.type==='have')return (S.bank[g.item]||0)>=g.v;if(g.f){if(!MONM[g.id])return true;return g.type==='kill'&&(S.kills[g.id]||0)-(g.k0||0)>=g.v}const a=ALLACT[g.id];if(!a)return true;if(g.type==='n')return (g.done||0)>=g.v;if(g.type==='lv')return g.full?atCap(a.sk)||L(a.sk)>g.v:L(a.sk)>=g.v||L(a.sk)>=lvCap(a.sk);if(g.type==='item')return (S.bank[g.item]||0)<=g.v;return false}
 /* 目标追踪：最多 3 个方子，显示缺料与来源，可一键排产；做成一次后自动结束追踪 */
 function trackOn(id){S.track=S.track||[];const i=S.track.indexOf(id);if(i>=0)S.track.splice(i,1);else{if(S.track.length>=3)S.track.shift();S.track.push(id)}force=true}
-function trackInfo(a){const ins=Object.entries(a.in||{}).map(([id,n])=>({id,need:n,have:Math.min(S.bank[id]||0,n)})),gin=(a.gin||[]).map(b=>({b,ok:!!rwFree(b)}));
+function trackInfo(a){const ins=Object.entries(a.in||{}).map(([id,n])=>({id,need:n,have:Math.min(bk(id),n)})),gin=(a.gin||[]).map(b=>({b,ok:!!rwFree(b)}));
 const parts=ins.map(x=>x.have/x.need).concat(gin.map(x=>x.ok?1:0)),lvOk=L(a.sk)>=aLv(a);if(!lvOk)parts.push(L(a.sk)/a.lv);return {ins,gin,lvOk,p:parts.length?parts.reduce((s,x)=>s+x,0)/parts.length:1}}
 function trackPlan(id){const a=ALLACT[id];if(!a)return;const {plan,miss}=planItems(Object.entries(a.in||{}));(a.gin||[]).forEach(b=>{if(!rwFree(b))miss.push(GEAR[b].n)});
 if(!canDo(a,1))plan.push({id,g:{type:'n',v:1}});const qr=qAddBulk(plan);log(plan.length?`已为「${actName(a)}」排进队列 ${qr.q} 项${qr.p?`、待排 ${qr.p} 项`:''}${miss.length?`；${[...new Set(miss)].join('、')}要另外去找`:''}`:`「${actName(a)}」现在排不了：${[...new Set(miss)].join('、')||canDo(a,1)}`,'');if(!S.act&&plan.length)nextInQueue();force=true}

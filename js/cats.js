@@ -75,7 +75,7 @@ function bagCat(i){const it=ITEMS[i],c=itemCat(i);if(i==='yanshou')return '丹�
 /* 筛选条加格子；slot(id) 画一格 */
 function bagHtml(ks,slot){const L=[...ks].sort((a,b)=>ITEMS[a].v-ITEMS[b].v),of=i=>rlmOf('i:'+i),cats=Object.keys(BAGC).filter(c=>L.some(i=>bagCat(i)===c)),f=cats.includes(bankF)?bankF:'all',s=rlmCur('bank2');
  const L1=s==='all'?L:L.filter(i=>of(i)===+s),L2=f==='all'?L:L.filter(i=>bagCat(i)===f),A=L1.filter(i=>f==='all'||bagCat(i)===f);
- const val=l=>`<span class="tool"> · ${l.length} 种 · 值 ${fmt(l.reduce((a,k)=>a+ITEMS[k].v*S.bank[k],0))} 灵石</span>`,grid=l=>`<div class="bank">${l.map(slot).join('')}</div>`;
+ const val=l=>`<span class="tool"> · ${l.length} 种 · 值 ${fmt(l.reduce((a,k)=>a+ITEMS[k].v*S.bank[k],0))} 灵石</span>`,grid=l=>`<div class="bank">${zsFold(l).map(slot).join('')}</div>`;
  const body=cats.map(c=>{const l=A.filter(i=>bagCat(i)===c);if(!l.length)return '';
   /* 只看丹药时再按炼丹页的分类分小段 */
   return catH(BAGC[c][0](),c,val(l))+(f==='丹药'?Object.keys(DANC).map(d=>{const m=l.filter(i=>danCat(i)===d);return m.length?`<h5 class="cath5">${DANC[d][0]()}${d} <small>${m.length}</small></h5>${grid(m)}`:''}).join(''):grid(l))}).join('');
