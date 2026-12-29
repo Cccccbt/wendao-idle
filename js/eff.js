@@ -18,7 +18,7 @@ function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Mat
  if(k==='alch'&&a.out&&ITEMS.yaozha)out.yaozha=(out.yaozha||0)+.25*succ;
  if(a.seed)out[a.seed]=(out[a.seed]||0)+.03;
  if(k==='mine'){out.zhusha=(out.zhusha||0)+.06;out.lingjing=(out.lingjing||0)+.012*(1+a.lv*.18)*(1+(B.lingjing||0))}
- let left=Infinity;for(const i in a.in||{})left=Math.min(left,Math.floor((S.bank[i]||0)/a.in[i]));
+ let left=Infinity;for(const i in a.in||{})left=Math.min(left,Math.floor(bk(i)/a.in[i]));
  const xp=S.xp[k]||0,lv=L(k),cap=k==='cult'?cultCap():(lvCap(k)>=99?XPT[98]:XPT[lvCap(k)]-1),nx=k==='cult'?Math.min(XPC[lv]||Infinity,cap):(lv<lvCap(k)?XPT[lv]:cap);
  const toNx=Math.max(0,nx-xp),toCap=Math.max(0,cap-xp),per=Math.max(1e-9,xpE);
  const M=mastP(a.id),ml=M.lv,xg=xpMul(k)*effChong(k)*axp(a)*(w?.5:1)*(k==='alch'&&a.out?1-burnP(a):1),over=toCap>0?0:mOver(a,xg),mG=mGain(a),mNext=M.need-M.cur;

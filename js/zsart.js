@@ -81,5 +81,11 @@ const wear={zs_huo2:['#ff6a2a','#2c2540'],zs_huo4:['#2f7a9a','#7ff0ff'],zs_huo5:
 zs_quan1:['#5a4a40','#c0b09a'],zs_quan2:['#6a6a74','#d8dae2'],zs_quan3:['#5a1a14','#ff8a3a'],zs_quan4:['#3a6a9a','#c8ecff'],zs_quan5:['#241a34','#8a5ac8'],zs_zhang1:['#7a7458','#c8c090'],zs_zhang2:['#3a7a9a','#bfe8f0'],zs_zhang3:['#9a8662','#ddc898'],zs_zhang4:['#2a5a6a','#7ff0d0'],zs_zhang5:['#5a1a28','#ff3a5a'],zs_tui1:['#d8a04a','#5a3410'],zs_tui2:['#3a3a78','#ffe14a'],zs_tui3:['#a82a1a','#ffb03a'],zs_tui4:['#1f5a7a','#9fe0f4'],zs_tui5:['#2a1c3a','#8a4ab8'],zs_jian1:['#2f7a5a','#6fd0a0'],zs_jian2:['#8a7a60','#f6eedc'],zs_jian3:['#4a4ab0','#ffe14a'],zs_jian4:['#3a7ab0','#d0f0ff'],zs_jian5:['#4a3a9a','#ffe27a']};
 /* 碎片的图标（art.js icon 按 zsp1～zsp5 取） */
 const icon=t=>`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#0008" stroke-width=".7" stroke-linejoin="round" stroke-linecap="round">${shard[t-1]()}</g></svg>`;
-return {art,wear,shard,icon};
+/* 四十种妖兽碎片（规格 64）：每境界一种碎片形状，里面嵌那只妖兽（art.js 的立绘缩进去）。底色取和妖兽反差大的深色或浅色，小图也认得出 */
+const SHP=['M3.500 24L6 8 16 2l7 3.500 6.500 8.500-3 13L13 30.500z','M2.500 18L9 3.500l9 3L27 3l3 14-7 12.500L9 28z','M16 1l6.500 7.500L30.500 11 28 20.500l1 9L16 28 4 30.500l.500-10L1.500 11l8-3z','M16 .8l8.500 6.700L29.500 18l-7 13h-12L3 19.500 6 8z','M16 .5l5 5.500 8-1.500-1.500 8.500 4 6-6.500 4.500L22 30.500 15 28l-7 2.500-1.500-7.500-6-5L5 12 3.500 4.500l7.500 1z'];
+const SHC=[['#f0d0a0','#8a5c34'],['#a8f0cc','#2a7a5a'],['#ffb06a','#a02c12'],['#d8f2ff','#2f66b8'],['#e0a8ff','#6a2cae']],MIC={};
+const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)};
+function monIcon(id){if(MIC[id])return MIC[id];const t=ZSBY[id].t,[e,c]=SHC[t],m=MONM[id],dk=lum(m.col[0])<105;
+ return MIC[id]=`<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="${SHP[t]}" fill="${dk?e:'#17242a'}" stroke="${c}" stroke-width="2.200" stroke-linejoin="round"/><path d="${SHP[t]}" fill="${c}" opacity="${dk?.25:.38}"/><g transform="translate(5.600 5.600) scale(.325)">${sprBody(m)}</g><path d="${SHP[t]}" fill="none" stroke="${e}" stroke-width=".9" stroke-linejoin="round"/></svg>`}
+return {art,wear,shard,icon,monIcon};
 })();

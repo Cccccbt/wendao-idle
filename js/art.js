@@ -1,7 +1,7 @@
 /* 图标与妖兽立绘 */
 function icon(ic,c){
 c=c||'#7fd0b8';
-if(/^zsp\d$/.test(ic))return zsArt.icon(+ic[3]);
+if(/^zsp\d$/.test(ic))return zsArt.icon(+ic[3]);if(/^zsp_/.test(ic))return zsArt.monIcon(ic.slice(4));
 const s={
 herb:`<path d="M16 29V13" stroke="#3f8a63" stroke-width="2"/><path d="M16 23c-6 0-9-4-9-8 5 0 9 3 9 8zM16 19c6 0 9-4 9-8-5 0-9 3-9 8z" fill="#5fae6a"/><circle cx="16" cy="9" r="5.5" fill="${c}"/><circle cx="14.5" cy="7.5" r="1.8" fill="#fff9"/>`,
 seed:`<ellipse cx="16" cy="20" rx="7" ry="9" fill="#a8743f"/><path d="M16 11c0-5 4-7 8-7-1 4-4 7-8 7z" fill="${c}"/><path d="M13 18q3 3 6 0" stroke="#0003" stroke-width="1.5" fill="none"/>`,

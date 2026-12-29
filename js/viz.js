@@ -106,7 +106,7 @@ if(m){const fs=S.fights.filter(f=>f.n===m.n),use=fs.length?fs:S.fights,t=use.len
  return `<h4>正在斩${m.n}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'平均每场',v:`${t.toFixed(2)}<small> 秒</small>`,tip:`取最近 ${use.length} 场`})}${vTile({ic:'sword',c:'#ff9a7a',l:'只 / 小时',v:n2(kph)})}${vTile({ic:'coin',c:'#f2b632',l:'灵石 / 小时',v:ph(gold*kph)})}${cv?vTile({ic:'core',c:'#f2b632',l:'妖丹折修为',v:ph(cv),tip:'掉落的妖丹全部拿去炼化'}):''}</div>${vRates(rows,'掉落 · 每小时')}`}
 if(!a)return '<p class="tool">现在待命。开始任意动作后，这里会算出它每小时的收益。</p>';
 const d=dur(a),n=3600/d,f=a.sk==='alch'?burnP(a):0,rows=[];let lim=Infinity;
-if(a.in)for(const k in a.in){const q=a.in[k]*n,hv=S.bank[k]||0;lim=Math.min(lim,hv/q);rows.push({h:itH(k),n:itN(k),v:-q,tipk:'item:'+k,sub:`够 ${hrs2(hv/q)}`,bad:hv/q<1})}
+if(a.in)for(const k in a.in){const q=a.in[k]*n,hv=bk(k);lim=Math.min(lim,hv/q);rows.push({h:itH(k),n:itN(k),v:-q,tipk:'item:'+k,sub:`够 ${hrs2(hv/q)}`,bad:hv/q<1})}
 if(a.out)for(const k in a.out)rows.push({h:itH(k),n:itN(k),v:outE(a,k)*n*(1-f),tipk:'item:'+k,sub:f?`炸炉 ${pct(f)}`:''});
 return `<h4>正在${actName(a)}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'每次用时',v:`${d.toFixed(2)}<small> 秒</small>`})}${vTile({ic:'gear',c:'#9fb8b0',l:'次 / 小时',v:n2(n)})}<div class="vt"><span class="vti">${sysIcon(a.sk)}</span><span class="vtb"><small>${SK[a.sk].n}${a.sk==='cult'?'修为':'经验'} / 小时</small><b>${ph(xpGain(a)*n)}</b></span></div>${a.in?vTile({ic:'bag',c:'#c9a24a',l:'材料能撑',v:hrs2(lim),cls:lim<1?'warn':''}):''}${a.gear?vTile({ic:'robe',c:'#c890ff',l:'法宝 / 小时',v:n2(n)}):''}</div>${vRates(rows,'每小时')}${a.sk==='cult'&&a.in&&capStop()?vChips([['seal','修为已圆满，会自动停下','','y','#ffd76a']]):''}`}
 /* 几成：按现在的招式、灵力见底之后能放出多少 */
