@@ -59,7 +59,7 @@ function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt
  if(g3){SLOTS.forEach((sl,i)=>{const b=(P.gear||{})[sl]||BLKID(sl,bt+1,wp);if(!b)return;tMkGear(b,{q:3,jx:bt>=2?10:0,mk:mkOf(i),eq:0});const g=S.gear[S.gear.length-1];if(GEAR[b].tier<bt+1)g.t=bt+1;S.eq[sl]=g.u});
   if(P.sect&&has(6)){S.sect=Object.assign({},S.sect,{id:P.sect[0],rank:3,master:P.sect[1],left:false,own:false});S.qlf={dan:1e6,jian:1e6,zhen:1e6};S.wfr=S.dhz=S.xhz=1e6}
   if(P.law&&bt>=2&&has(6))S.law=P.law;S.buffs=S.buffs||{};if(P.pill&&has(6))S.buffs[P.pill]=1e9}
- else{SLOTS.forEach((sl,i)=>{const b=BLKID(sl,bt+1,wp);if(!b)return;const g={u:S.uid++,b,q:full&&has(2)?3:1,af:[]};if(full&&has(2)&&bt>1)g.jx=G?10:5;const mq=mkOf(i);if(mq){g.mk=mq;g.mks=[mq]}S.gear.push(g);S.eq[sl]=g.u});
+ else{SLOTS.forEach((sl,i)=>{const b=BLKID(sl,bt+1,wp);if(!b)return;const g={u:S.uid++,b,/* 照主线的人穿真存档里那身同一阶的凡品（总设计 2026-12-28 定），练满的人穿良品 */q:full&&has(2)?3:kit==='std'&&c.lvs?c.gq||0:1,af:[]};if(full&&has(2)&&bt>1)g.jx=G?10:5;const mq=mkOf(i);if(mq){g.mk=mq;g.mks=[mq]}S.gear.push(g);S.eq[sl]=g.u});
   /* 本路专属妖宝：法术、武技两边各戴出手最多那一路的一件 */
   if(typeof ZSG!=='undefined'&&kit!=='std'&&has(3)){const W={fa:{},wu:{}};l.forEach(([i,n])=>{const x=SPLM[i];if(!x||x.aux||!(x.dmg>0))return;const p=x.k==='wu'?x.men:x.el;if(p&&ZSG[bt][p])W[x.k][p]=(W[x.k][p]||0)+n+x.dmg/1e4});
    for(const q of ['fa','wu']){const e=Object.entries(W[q]).sort((a,b)=>b[1]-a[1])[0];if(!e)continue;const b=ZSG[bt][e[0]],sl=GEAR[b].slot,o=S.gear.find(g=>g.u===S.eq[sl]),g={...(o||{q:full&&has(2)?3:1,af:[]}),u:S.uid++,b};delete g.t;S.gear.push(g);S.eq[sl]=g.u}}}
