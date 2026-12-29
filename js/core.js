@@ -8,6 +8,8 @@ const n2=x=>{const v=Math.round(x*100)/100;return v%1?v.toLocaleString('zh-CN',{
 const pct=x=>n2(x*100)+'%';
 const TESTMODE=(()=>{try{return localStorage.getItem('wendao-mode')==='test'}catch(e){return false}})();
 const KEY=TESTMODE?'wendao-test-v5':'wendao-full-v5';let TSPD=1,NOSAVE=false;
+/* 测试模式要一口气排完整段流程，两条队列都放长 */
+if(TESTMODE){QMAX=50;FQMAX=50}
 const PSPD=2.4;
 
 function freshMeta(){return {guide:{i:0,off:true,done:true},hg:{i:0,off:false,done:false},sg:{d:{},p:{},cur:null,off:false},gc:{},seen:{},help:{},lit:{},lives:1,daoxin:0,perks:{},relic:null,codex:{items:{},mons:{},forms:{}},town:null,seed:null,home:false,ach:{},st:{kills:0,acts:0,by:{},trib:0,maxHit:0,dg:0,dmg:0,gain:0}}}
@@ -1768,8 +1770,11 @@ function dzRebirth(t){(t.dz||[]).forEach(d=>{for(let i=0;i<1440;i++)dzXp(d,dzGro
 /* 坊市（收购单、声望换货、行情、自动卖出）在 js/fangshi.js */
 
 /* ---------- 时间推进 ---------- */
+/* 累计挂机时长：手上有事在做才算，跨世累加；b 按境界分。old 是开始记之前就有的那段（没分境界），在测试页里看 */
+function tmOf(){return S.meta.tm||(S.meta.tm={t:S.time,old:S.time,b:[]})}
+function tmAdd(dt){const T=tmOf();T.t+=dt;T.b[S.bt]=(T.b[S.bt]||0)+dt}
 function tick(dt){GSRC='';
-S.time+=dt;if(S.dong&&S.dong.g>=2&&!S.meta.zcDong){S.dong.dtj=(S.dong.dtj||0)+dt;if(S.dong.dtj>=43200){S.meta.zcDong=1;zcGive('zc_dongtian','洞天灵气温养十二个时辰')}}
+if(S.act)tmAdd(dt);S.time+=dt;if(S.dong&&S.dong.g>=2&&!S.meta.zcDong){S.dong.dtj=(S.dong.dtj||0)+dt;if(S.dong.dtj>=43200){S.meta.zcDong=1;zcGive('zc_dongtian','洞天灵气温养十二个时辰')}}
 if(!S.act||S.act.sk!=='combat'){S.hp=Math.min(maxHp(),S.hp+dt*(3+S.dong.b.lingquan));S.mp=Math.min(maxMp(),S.mp+dt*mpRegen(false))}
 S.beasts.forEach(b=>{if(b.inj>S.time)return;if(b.hp<bMaxHp(b))b.hp=Math.min(bMaxHp(b),b.hp+dt*2)});bypTick(dt);
 syncPlots();S.farm.forEach((p,i)=>{if(p.seed){p.t+=dt;const sd=p.seed;if(CROPS[sd]&&p.t>=farmT(CROPS[sd])&&harvest(i)&&has(sd))plant(i,sd)}});
@@ -2027,7 +2032,9 @@ if(g.type==='n'){const dn=cur?(g.done||0):0;return [dn/g.v,`${dn} / ${g.v} 次`,
 if(g.type==='lv'){const cap=Math.min(g.v,lvCap(a.sk)),tx=g.full?lvFull(a.sk):xpT(a.sk)[cap-1]||0,P=lvPlan(a,g.full?'max':cap),xp=S.xp[a.sk]||0,x0=cur&&g.x0!=null?g.x0:xp;const p=tx<=x0?1:(xp-x0)/(tx-x0);return [Math.max(0,Math.min(1,p)),`${L(a.sk)} / ${g.full?lvEnd(a.sk):cap+' 级'} · 还要 ${fmt(P.n)} 次`,P.t]}
 if(g.type==='item'){const have=S.bank[g.item]||0,per=(a.in&&a.in[g.item])||1,b0=cur&&g.b0?g.b0:have;const p=b0<=g.v?1:(b0-have)/(b0-g.v);return [Math.max(0,Math.min(1,p)),`${ITEMS[g.item]?ITEMS[g.item].n:''} 剩 ${fmt(have)} → ${g.v}`,Math.max(0,have-g.v)/per*d]}
 return [0,'',0]}
-function nextInQueue(){qFill();while(S.queue.length){const q=S.queue.shift();if(q.id===FQID){if(fqLink()){qFill();return true}qFill();continue}if(q.f&&koSkip(q.id)){log(`队列：跳过「${MONM[q.id].n}」，刚打输过，自己点它才再去`,'warn');qFill();continue}if(startGoal(q.id,q.g,q.f)){log(`队列：开始「${goalName(S.goal)}」（${goalTxt(q.g)}）`,'');qFill();return true}const nm=goalName(q);if(nm)log(`队列：跳过「${nm}」，${q.f?fightWhy(q.id)||'现在打不了':canDo(ALLACT[q.id])||'现在做不了'}`,'warn');qFill()}
+/* 只差等级、别的都行的动作，差多少 */
+function lvShort(id){const a=ALLACT[id];if(!a||!/^需(要|神识)/.test(canDo(a)||''))return '';const k=L(a.sk)<aLv(a)?a.sk:'shen',v=k===a.sk?aLv(a):a.shen;return `${SK[k].n}要 ${v} 级，现在 ${L(k)} 级，还差 ${v-L(k)} 级`}
+function nextInQueue(){qFill();while(S.queue.length){const q=S.queue.shift();if(q.id===FQID){if(fqLink()){qFill();return true}qFill();continue}if(q.f&&koSkip(q.id)){log(`队列：跳过「${MONM[q.id].n}」，刚打输过，自己点它才再去`,'warn');qFill();continue}/* 测试模式能先排等级不够的：轮到它还不够就停在这儿，不跳过 */if(TESTMODE&&!q.f&&lvShort(q.id)){S.queue.unshift(q);log(`队列：停在「${goalName(q)}」，${lvShort(q.id)}`,'warn');S.goal=null;stop();return false}if(startGoal(q.id,q.g,q.f)){log(`队列：开始「${goalName(S.goal)}」（${goalTxt(q.g)}）`,'');qFill();return true}const nm=goalName(q);if(nm)log(`队列：跳过「${nm}」，${q.f?fightWhy(q.id)||'现在打不了':canDo(ALLACT[q.id])||'现在做不了'}`,'warn');qFill()}
 S.goal=null;qEndGo();return false}
 function goalTick(){if(fqTick())return;const ck=C.cycK;if(C.qgo){C.qgo=0;C.cyc=0;if(!S.act){S.goal=null;nextInQueue();force=true;return}}
 /* 没设目标地斩着妖：斩完手上这只就切到队列 */if(C.cycK){C.cycK=0;if(S.queue.length&&S.act&&S.act.sk==='combat'&&!S.dgRun&&(!S.goal||S.goal.type==='none'||!goalAlive(S.goal))){nextInQueue();force=true;return}}

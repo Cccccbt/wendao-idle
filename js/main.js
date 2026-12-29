@@ -19,7 +19,9 @@ let PDOWN=false;document.addEventListener('pointerdown',e=>{if(e.target.closest&
 ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>setTimeout(()=>PDOWN=false,0),true));
 let lastT=performance.now(),lastW=Date.now(),saveT=0;
 setInterval(()=>{
-const now=performance.now(),wall=Date.now();let dt=(now-lastT)/1000;const dw=(wall-lastW)/1000;lastT=now;lastW=wall;
+const now=performance.now(),wall=Date.now();
+if(typeof SETTLE!=='undefined'&&SETTLE){lastT=now;lastW=wall;return}/* 测试模式正在结算队列，钟停着 */
+let dt=(now-lastT)/1000;const dw=(wall-lastW)/1000;lastT=now;lastW=wall;
 /* 有的系统上电脑睡眠时 performance.now 不走，按钟表时间补上 */
 if(dw-dt>5)dt=dw;
 if(document.hidden&&!S.away)S.away=awayNew();
