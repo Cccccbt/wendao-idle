@@ -74,7 +74,7 @@ function tBeast(){const lv=b=>tNum('tbl',50,1,bLvCap(b));
 <h4>我的灵兽 ${S.beasts.length}</h4><div class="tgr">${S.beasts.map(b=>`<div class="fig tbx2"><h3><span class="tsp">${bSprite(b.sp,b.tier)}</span>${bName(b)}</h3><p class="tool">${BTN[b.tier]} · ${b.lv}/${bLvCap(b)} 级 · ${b.role==='fight'?'出战':b.role==='mount'?'坐骑':'待命'}</p>${tRow(...BTN.map((n,i)=>tB(`btier:${b.u}:${i}`,n,b.tier===i?'pri':'')))}${tRow(tB('blv:'+b.u,`设为 ${lv(b)} 级`),tB('bfight:'+b.u,b.role==='fight'?'收回':'出战'),tB('bdel:'+b.u,'放归'))}</div>`).join('')||'<p class="empty">还没有灵兽。</p>'}</div>`}
 
 /* ---------- 时间 ---------- */
-function tTime(){return `<div class="tgr">${tBox(['hetu','#9fd0ff'],'速度',tRow(...[1,10,50,100].map(n=>tB('spd:'+n,'×'+n,TSPD===n?'pri':''))),'在线加速，按真实规则一刻一刻走')}
+function tTime(){return `${tqCard()}<div class="tgr">${tBox(['hetu','#9fd0ff'],'速度',tRow(...[1,10,50,100].map(n=>tB('spd:'+n,'×'+n,TSPD===n?'pri':''))),'在线加速，按真实规则一刻一刻走')}
 ${tBox(['lotus','#c890ff'],'快进',tRow(tB('off:3600','1 小时'),tB('off:28800','8 小时'),tB('off:86400','24 小时'))+`<label>自定 ${tIn('toh',2,1,240)} 小时</label>`+tRow(tB('offh','快进')),'按离线规则结算一段时间，会受离线时长上限限制')}
 ${tBox(['field','#8fe0b0'],'马上好',tRow(tB('ripe','灵田成熟'),tB('heal','灵兽伤愈'),tB('orders','换一批收购单')))}</div>`}
 
@@ -110,6 +110,8 @@ function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  if(k==='undo'){const r=TUNDO.pop();if(r&&tLoad(r))log('测试：已撤销上一步','');force=dirty=true;save();return}
  if(k==='wipe'){modal('<h3>清空测试存档？</h3><p>只清空测试存档，正式存档和三个存档位不受影响。</p>',()=>{try{localStorage.removeItem(KEY)}catch(e){}NOSAVE=true;location.reload()});return}
  if(k==='exp'){const s=enc();(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>log('测试：存档码已复制','good')).catch(()=>modal(`<h3>存档码</h3><textarea readonly>${s}</textarea>`));return}
+ if(k==='settle'){settleStart();return}
+ if(k==='setlast'){settleShow();return}
  if(k==='tf'){TF[v]=TF[v]?0:1;if(v==='kill'&&TF.kill)TF.pile=0;if(v==='pile'&&TF.pile)TF.kill=0;force=dirty=true;return}
  if(k==='spd'){TSPD=num;force=dirty=true;return}
  if(k==='ssave'){const a=tSnaps();S.tst=1;a[num]={t:Date.now(),n:`${REALMS[S.bt].n} · 第 ${S.meta.lives||1} 世`,raw:JSON.stringify(S)};try{localStorage.setItem(TSNAP,JSON.stringify(a));log(`测试：已存到存档位 ${num+1}`,'good')}catch(e){log('浏览器存储满了，没存进去','warn')}force=dirty=true;return}
@@ -123,6 +125,7 @@ function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  else if(k==='ripe')S.farm.forEach(p=>{if(p.seed&&CROPS[p.seed])p.t=farmT(CROPS[p.seed])});
  else if(k==='heal')S.beasts.forEach(b=>{b.inj=0;b.hp=bMaxHp(b)});
  else if(k==='orders')mkOrdersFill()
+ else if(k==='tmclr'){S.meta.tm={t:0,old:0,b:[]};log('测试：总时长已清零','')}
  else if(k==='gold')S.gold+=num;else if(k==='dao')S.meta.daoxin=(S.meta.daoxin||0)+num;
  else if(k==='full'){S.hp=maxHp();S.mp=maxMp()}
  else if(k==='contrib'){if(inSect())addContrib(10000);else log('还没有拜入宗门。','warn')}
@@ -156,4 +159,69 @@ function testAct(t){if(!TESTMODE)return;const [k,v,v2]=t.split(':'),num=+v;
  else if(k[0]==='b'&&S.beasts.some(b=>b.u===num)){const b=S.beasts.find(x=>x.u===num);if(k==='btier'){b.tier=+v2;b.lv=Math.min(b.lv,bLvCap(b))}else if(k==='blv')b.lv=tNum('tbl',50,1,bLvCap(b));else if(k==='bfight')setRole(num,b.role==='fight'?'idle':'fight');else if(k==='bdel')S.beasts=S.beasts.filter(x=>x!==b);b.hp=bMaxHp(b)}
  if(k==='mon'||k==='yw'||k==='dg'){C.heal=0;C.resp=.2}/* 跳过疗伤和赶路，马上开打 */
  recalc();S.hp=Math.min(S.hp,maxHp());force=dirty=true;save()}
+
+/* ---------- 立刻结算队列、总时长（v0.204.0） ----------
+   照在线的主循环一步一步走（tick、sideTick、goalTick），结果和真挂一遍一样，只是不等。
+   离线结算那样设 gains，收获记在一处、不弹窗。一项一段，记下各用了多少游戏时间。 */
+let SETTLE=null;const SETCAP=10*86400;
+const tmTxt=s=>{s=Math.round(s);if(s<60)return `${s} 秒`;if(s<3600)return `${Math.floor(s/60)} 分 ${s%60} 秒`;const m=Math.round(s/60),h=Math.floor(m/60);return `${h} 小时 ${m%60} 分`};
+const setI=()=>icon('hetu','#9fd0ff');
+/* 右栏队列顶上那一条 */
+function tqBar(){const T=tmOf();return `<div class="tqb"><button class="btn sm pri" data-t="settle"${tipA('把队列里的事一口气做完，告诉你每项和一共要挂多久。收获、消耗、战败都照常结算，测试页可以撤销')}>${setI()}立刻结算</button><span${tipA('累计挂机时长：手上有事在做的游戏时间，跨世累加。点测试页「时间」看各境界')}>${clockI}${tmTxt(T.t)}</span></div>`}
+/* 测试页「时间」顶上那张卡 */
+function tqCard(){const T=tmOf(),max=Math.max(1,T.old||0,...T.b.map(x=>x||0)),row=(n,v)=>`<div class="tqr"><span>${n}</span><i class="fgbar"><i style="width:${(v/max*100).toFixed(1)}%"></i></i><b>${tmTxt(v)}</b></div>`;
+ return `<div class="fig tbx2 tqc"><h3${tipA('手上有事在做的游戏时间，在线、快进、立刻结算都算；闲着不算')}>${setI()}总时长 <em>${tmTxt(T.t)}</em></h3>${REALMS.map((r,i)=>T.b[i]?row(r.n,T.b[i]):'').join('')}${T.old>=1?row('开始记之前',T.old):''}${tRow(tB('settle',`${setI()}立刻结算队列`,'pri'),S.meta.tm.last?tB('setlast','上次结算'):'',tB('tmclr','总时长清零'))}</div>`}
+/* 现在手上是哪一项。o 用来认是不是换了项 */
+function setNow(){const Q=S.fq;if(oneShot())return {o:S.dgRun||S.act,one:1};
+ if(Q.on&&Q.l[0]&&!Q.l[0].x){const q=Q.l[0];return {o:q,fq:1}}
+ if(!S.act)return null;if(S.goal&&S.goal.type!=='none'&&goalAlive(S.goal))return {o:S.goal};return {o:S.act,free:1}}
+function setSeg(k){const o=k.o,s={k,t:0,dn:k.fq?o.dn||0:0,done0:S.st.acts||0};
+ if(k.fq){s.n=MONM[o.id].n;s.g=fqTxt(o);s.mon=o.id}
+ else if(k.one){s.n=actWhat();s.g='打完为止';s.ic=['portal','#c890ff']}
+ else{const id=k.h||(k.free?S.act.id:o.id),m=MONM[id],a=ALLACT[id];s.n=m?m.n:a?actName(a):SK[S.act.sk].n;s.g=k.free?'不限':goalTxt(o);if(m)s.mon=id;else{const x=a?actIt(a):null;s.ic=x?[x.ic,x.c]:[SK[S.act.sk].ic,SK[S.act.sk].c]}}
+ return s}
+const setRow=(s,ok,why)=>SETTLE.rows.push({n:s.n,g:s.g,t:Math.round(s.t),ok:ok?1:0,why:ok?'':why||'',mon:s.mon,ic:s.ic});
+/* 这一段完了：做到了没有、没做到是为什么 */
+function setClose(){const s=SETTLE.seg;if(!s)return;SETTLE.seg=null;const {o,fq,one,free}=s.k;
+ let ok;if(one)ok=!SETTLE.warn;else if(fq)ok=!o.x&&(!S.fq.l.includes(o)||fqMet(o)||!!(o.r||o.rd)||s.looped);else if(free)ok=true;else ok=goalMet(o);
+ setRow(s,ok,fq&&o.x?o.x:SETTLE.warn||'中途停下了')}
+/* 手上没事了，或只剩不限次数的事：战斗队列里还有没斩过的就接着斩 */
+function setFight(){if(SETTLE.fqRan||S.fq.on||!S.fq.l.some(q=>!q.x))return false;SETTLE.fqRan=1;fqStart();return !!S.fq.on}
+/* 走一步。返回停下的原因，null 是接着走 */
+function setStep(){const R=SETTLE,busy=S.queue.length||(S.pend||[]).length;
+ let k=setNow();
+ if(k&&k.free&&!busy&&setFight())k=setNow();
+ if(R.seg&&(!k||R.seg.k.o!==k.o))setClose();
+ if(!k){const h=S.queue[0],w=h&&!h.f&&h.id!==FQID&&lvShort(h.id);if(w){const x=setSeg({o:h.g,h:h.id});x.t=0;setRow(x,false,w);return `停在「${goalName(h)}」：${w}`}
+  if(!setFight()){if(busy){S.goal=null;nextInQueue()}if(!S.act)return '队列做完了'}k=setNow();if(!k)return '队列做完了'}
+ if(k.fq){R.fqRan=1;if(R.looped.has(k.o))return '队列做完了（战斗队列设的是从头再来，只算一轮）'}
+ if(k.free&&!(S.queue.length||(S.pend||[]).length))return `队列做完了；之后是不限次数的「${setSeg(k).n}」，不结算`;
+ if(!R.seg){R.seg=setSeg(k);R.warn=''}
+ const s=R.seg;tick(STEP);sideTick();goalTick();s.t+=STEP;R.t+=STEP;
+ /* 从头再来的一轮做满了：次数归零 */
+ if(k.fq){if((k.o.dn||0)<s.dn){s.looped=1;R.looped.add(k.o);setClose()}else s.dn=k.o.dn||0}
+ if(S.dead)return '寿尽身死，停在这里';
+ if(R.seg&&s.t>=SETCAP){setRow(s,false,'超过 10 天还没做完');R.seg=null;return '有一项超过 10 天还没做完，停在这里'}
+ return null}
+/* 借离线结算的记法跑一段代码：收获记进这次结算，不弹窗；顺手记下最后一句提醒 */
+function setWrap(fn){const R=SETTLE,oL=log;gains=R.gain;GOTOF=R.gl;log=(m,c)=>{if(c==='warn'){R.warn=m;if(/^队列：跳过/.test(m))R.rows.push({n:(m.match(/「(.+?)」/)||[])[1]||'',g:'',t:0,ok:0,why:m.replace(/^队列：/,'')})}oL(m,c)};try{return fn()}finally{gains=null;GOTOF=null;log=oL}}
+function settleStart(){if(!TESTMODE||SETTLE||S.dead)return;
+ TUNDO.push(JSON.stringify(S));if(TUNDO.length>10)TUNDO.shift();
+ SETTLE={rows:[],seg:null,t:0,warn:'',fqRan:0,looped:new Set(),gain:{items:{},xp:{},gold:0},gl:[],stop:0};
+ setWrap(()=>{if(!S.act){if(S.queue.length||(S.pend||[]).length){S.goal=null;nextInQueue()}else setFight()}});
+ setLoop()}
+function setLoop(){const R=SETTLE;if(!R)return;let end=R.stop?'你叫停了':null;
+ try{if(!end)setWrap(()=>{const t0=performance.now();while(!end&&performance.now()-t0<80)end=setStep()})}catch(e){console.error(e);end='结算出错：'+(e&&e.message||e)}
+ if(!end){const h=`<h3>${setI()} 正在结算</h3><p class="tqbig">${tmTxt(R.t)}</p><p class="tool">${R.seg?`${R.seg.n} · ${R.seg.g} · 这一项 ${tmTxt(R.seg.t)}`:''}</p><div class="acts"><button class="btn" data-tqstop="1">停在这里</button></div>`;
+  if($('#tqrun'))$('#tqrun').innerHTML=h;else modal(`<div id="tqrun">${h}</div>`,null,'','');$('#mx').hidden=true;$('#modal').hidden=false;setTimeout(setLoop,0);return}
+ setWrap(()=>{if(R.seg){const s=R.seg;if(R.stop){setRow(s,false,'你叫停了');R.seg=null}else setClose()}});
+ const g=R.gain;SETTLE=null;tmOf().last={rows:R.rows,t:Math.round(R.t),end};recalc();S.hp=Math.min(S.hp,maxHp());checkDao();force=dirty=true;save();settleShow(g,R.gl)}
+function settleShow(g,gl=[]){const L=S.meta.tm&&S.meta.tm.last;if(!L)return;
+ const ic=r=>r.mon&&MONM[r.mon]?sprite(MONM[r.mon]):r.ic?icon(...r.ic):icon('slip','#8a8a8a');
+ const list=o=>Object.entries(o).map(([k,n])=>`<li>${o===g.items?`${icon(ITEMS[k].ic,ITEMS[k].c)} ${ITEMS[k].n} ×`:`${icon(SK[k].ic,SK[k].c)} ${SK[k].n} +`}${fmt(n)}</li>`).join('');
+ modal(`<h3>${setI()} 结算结果</h3><p class="tool">${esc(L.end)}</p><div class="tql">${L.rows.map(r=>`<div class="tqi ${r.ok?'':'no'}"><span class="tqic">${ic(r)}</span><div><b>${r.n}</b><small>${r.g}${r.why?` · ${esc(r.why)}`:''}</small></div><em>${tmTxt(r.t)}</em><i>${r.ok?'✓':'!'}</i></div>`).join('')||'<p class="empty">队列是空的。</p>'}</div>
+<div class="tqs"><div>${clockI}<small>这次用时</small><b>${tmTxt(L.t)}</b></div><div>${setI()}<small>总时长</small><b>${tmTxt(S.meta.tm.t)}</b></div></div>
+${g?`${loseOffHtml(g.df,L.t)}${gotOff(gl)}${g.gold?`<p>得灵石 ${fmt(g.gold)}</p>`:''}${Object.keys(g.items).length?`<ul class="cols">${list(g.items)}</ul>`:''}${Object.keys(g.xp).length?`<ul class="cols">${list(g.xp)}</ul>`:''}`:''}`,null,'','关闭')}
+document.addEventListener('click',e=>{if(SETTLE&&e.target.closest&&e.target.closest('[data-tqstop]'))SETTLE.stop=1});
+
 if(TESTMODE)S.tst=1;

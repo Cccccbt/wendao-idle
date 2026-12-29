@@ -58,7 +58,7 @@ async function cell(kn,bt,k,m,put,gen,side){const lay=layOf(bt),base={kit:st.kit
  if(m==='loss'){const r=await go(b.c,'loss',0,2);put({v:value(m,r),c:b.c,r},1);return}
  put({v:value(m,b.r),c:b.c,r:{...b.r}},0);if(!fl)add(b.r,await go(b.c,pm,N[0]+N[1],N[2]));put({v:value(m,b.r),c:b.c,r:b.r},1)}
 const CANDS={};
-/* 能用的招：点灭的招两边都不许用，备好的排法里带着它的也不试 */const mvAll=bt=>{const o=new Map();M.knobs.forEach(k=>{if(k.mv&&!k.bs&&(k.dz?k.id.endsWith('.'+bt)&&val(k)>0:k.rq<=bt)&&!o.has(k.mv))o.set(k.mv,k)});return [...o.values()]},banOf=bt=>st.ban.length?mvAll(bt).map(k=>k.mv).filter(i=>st.ban.includes(i)).sort():[];
+/* 能用的招：点灭的招两边都不许用，备好的排法里带着它的也不试 */const mvAll=bt=>{const o=new Map();M.knobs.forEach(k=>{if(k.mv&&!k.bs&&!k.xl&&(k.dz?k.id.endsWith('.'+bt)&&val(k)>0:k.rq<=bt)&&!o.has(k.mv))o.set(k.mv,k)});return [...o.values()]},banOf=bt=>st.ban.length?mvAll(bt).map(k=>k.mv).filter(i=>st.ban.includes(i)).sort():[];
 /* ---------- 现搜排法：每个后台线程换一个种子搜八秒，合起来留最好的三套，记进 st.ords，以后和备好的一起比 ---------- */
 const ordK=(b,k,m)=>[b,k,st.kit==='grad'?'g':'n',m==='boss'||m==='gain'?'b':'f',...(banOf(b).length?[banOf(b).join()]:[])].join('|');let HUNT=null;
 async function hunt(ks){if(!layOf())return;if(HUNT){HUNT.stop=1;return}const h=HUNT={ks:[...ks],i:0,up:0},bt=st.bt,m=st.m==='farm'||st.m==='loss'?'farm':'boss',kn=knFor(noCap(st.kn),bt),kit=st.kit,lay=layOf(bt),X=thickX(bt,st.base),ban=banOf(bt);huntUI();
@@ -123,7 +123,7 @@ function left(){grp();const P=M.rows.slice(0,9);if(st.g==='mv'&&!st.p)st.p='火'
 $('#flt').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('p' in b.dataset){st.p=b.dataset.p;keep();left()}else if(b.dataset.off)dark(M.knobs.filter(k=>k.g==='dark'),b.dataset.off==='1')};
 $('#flt').oninput=e=>{Q=e.target.value.trim();list()};
 const dark=(L,off)=>{setK(L.filter(k=>!dead(k)).map(k=>k.id),k=>off?k.off:k.v);list()};
-/* 基础战法：拳脚的四门武修都看得到，持剑的只有剑修，法术的五系都看得到 */const onP=k=>k.bs||k.dz?k.p===st.p||k.p==='武'&&'拳掌腿剑'.includes(st.p)||k.p==='法'&&'金水木火土'.includes(st.p):k.p===st.p;
+/* 基础战法：拳脚的四门武修都看得到，持剑的只有剑修，法术的五系都看得到 */const onP=k=>k.bs||k.dz||k.xl?k.p===st.p||k.p==='武'&&'拳掌腿剑'.includes(st.p)||k.p==='法'&&'金水木火土'.includes(st.p):k.p===st.p;
 function shown(){let L=M.knobs.filter(k=>k.bt<0||k.bt===st.bt);if(Q)return L.filter(k=>(k.n+k.s+k.p).includes(Q));L=L.filter(k=>k.g===st.g);
  if(st.g==='mv')L=L.filter(k=>!k.mv||onP(k)&&k.rq<=st.bt);else if(PG[st.g]&&st.p)L=L.filter(k=>!k.p||k.p===st.p);if(st.g==='gear')L=L.filter(k=>k.rq==null||k.rq<=st.bt);return L}
 /* 这一路现在排法里用到的招排前面 */
