@@ -165,14 +165,20 @@ const cMapOn=()=>S.act&&S.act.sk==='combat'&&!S.dgRun?MAPS.findIndex(mp=>[...mp.
  cMap=()=>{const cur=cMapOn();return S.cmap!=null&&S.cmap>=0&&MAPS[S.cmap]&&MAPS[S.cmap].req<=S.bt?S.cmap:cur>=0?cur:Math.max(0,MAPS.reduce((a,mp,i)=>mp.req<=S.bt?i:a,0))};
 function vCombat(){
 const inC=S.act&&S.act.sk==='combat',m=inC?curMon():null,cm=C.mon,cur=cMapOn(),sel=cMap();
-const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cSec==='cfg'?'cfg':'fight';
-const T=[['fight','战况'],['cfg','招式配置']];
+const mp=MAPS[sel],lock=S.bt<mp.req,ok=bossOk(mp),cs=cTab3(inC);
+const T=[['map','地点','<path d="M8 1.500a4.500 4.500 0 0 1 4.500 4.500c0 3.200-4.500 8.500-4.500 8.500S3.500 9.200 3.500 6A4.500 4.500 0 0 1 8 1.500z" fill="#7fd0b8"/><circle cx="8" cy="6" r="1.700" fill="#10181a"/>'],['fight','战况','<path d="M3 2l8 8M13 2L5 10M2.500 11l2.500 2.500M13.500 11L11 13.500M4 9.500L6.500 12M12 9.500L9.500 12" stroke="#f2c063" stroke-width="1.700" stroke-linecap="round" fill="none"/>'],['cfg','招式配置','<path d="M3 2.500h8.500A1.500 1.500 0 0 1 13 4v9.500H4.500A1.500 1.500 0 0 1 3 12z" fill="#9cc8ff"/><path d="M5.500 5.500h5M5.500 8h5" stroke="#10181a" stroke-width="1.200" stroke-linecap="round"/>']];
 const bossN=bossC(mp);
 const zl=mp.zs||[{n:mp.n,mons:mp.mons}],bossB=monBtn(MONM[mp.boss],lock||!ok||!mOpen(mp.boss),inC)+(ok?'':`<span class="tool bn">首领：斩此地妖兽 ${bossN}/${BOSSN} 只后现身</span>`);
-return `${koBar()}${fqPanel(sel)}<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
-${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}
-<div class="ctabs">${T.map(([k,n])=>`<button class="${cs===k?'on':''}" data-cs="${k}">${n}</button>`).join('')}</div>
-${cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${blPanel()}${ordMaps()}${statsPanel()}${dpsPanel()}${dropsRow(mp)}`:battleCfg()}`}
+return `${koBar()}${fqPanel(sel)}<div class="ctabs czt" role="tablist">${T.map(([k,n,p])=>`<button class="${cs===k?'on':''}" data-cs="${k}" role="tab" aria-selected="${cs===k}"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">${p}</svg>${n}</button>`).join('')}</div>
+<div id="cbody">${cs==='map'?`<div class="mpks" role="group" aria-label="地点">${MAPS.map((x,i)=>x.req<=S.bt?mapCard(x,i,i===sel,i===cur):'').join('')}</div>
+${mp.zs?`<div class="zns">${zl.map((z,i)=>znCard(mp,sel,z,i,inC,i===zl.length-1?bossB:'')).join('')}</div>`:`<div class="mbtns">${mp.mons.map(id=>monBtn(MONM[id],lock,inC)).join('')}${bossB}</div>`}${dropsRow(mp)}`
+:cs==='fight'?`<div class="c3">${meCol(cm||m||foePick(mp))}${foeCol(m||foePick(mp),cm,inC)}${lootCol(cm)}</div>${skillBar()}${inC?'<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>':''}${blPanel()}${ordMaps()}${statsPanel()}${dpsPanel()}`:battleCfg()}</div>`}
+/* 斩妖页三签：从别处进来时，在打就看「战况」，没打就看「地点」；进来以后只跟着你点的走，排队开打、撤离、战败都不自己跳签 */
+let cAuto=null;
+function cTab3(inC){if(cSec)return cSec==='cfg'||cSec==='map'?cSec:'fight';return cAuto||(cAuto=inC?'fight':'map')}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-go="combat"]'))cSec=cAuto=null},true);
+/* 换签后这一签的开头要露出来：往下翻得深时拉回到签栏底下 */
+function cTabFit(){const t=$('#view .ctabs.czt'),b=$('#cbody');if(!t||!b)return;const top=(parseFloat(getComputedStyle(t).top)||0)+t.offsetHeight,y=b.getBoundingClientRect().top;if(y<top)window.scrollTo({top:scrollY+y-top})}
 /* 斩妖时自动用的三样：疗伤丹、攻击符、护身符。只摆真正会用的（别的护身符只在渡劫时用），点格子换 */
 function autoUse(){const p=potC(),cell=(k,n,why,how)=>{const id=S[k],I=id&&ITEMS[id],q=I?S.bank[id]||0:0;
 return `<button class="auc${I?q?'':' out':' emp'}" data-slot="${k}|0" aria-label="${n}：${I?I.n+'，剩 '+fmt(q):'没放'}"${tipA(I?`${n} · ${I.n}\n${how(I)}\n${why}${q?'':'\n已用完'}\n点一下换`:`${n}：没放\n${why}\n点一下选`)}>${I?icon(I.ic,I.c):'<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9v14M9 16h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'}<b>${I?fmt(q):'—'}</b><small>${n}</small></button>`};

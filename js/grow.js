@@ -167,4 +167,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(d.gwt){if(S.view==='gen'){GWT=d.gwt;force=dirty=true}else gwOpen(d.gwt)}
  else if(d.gwx){GWF[d.gwx]=!GWF[d.gwx];force=dirty=true}
  else if(d.gwyj){gwYijinModal(d.gwyj);return}
- else{S.cmap=+d.gwmap;S.view='combat';force=dirty=true;window.scrollTo({top:0})}render()},true);
+ else{S.cmap=+d.gwmap;cSec='map';S.view='combat';force=dirty=true;window.scrollTo({top:0})}render()},true);

@@ -74,7 +74,7 @@ ok(R.sort==='金水木火土','按相生排',R.sort);
  const tong=SPL.find(x=>x.k==='fa'&&!x.gone&&!x.aux&&!P9.includes(x.el)).id;o.put=[put([],['掌'],['kaishan'],tong),put(['火'],[],['huoqiu'],'danhuo'),put(['火','水'],[],['huoqiu'],'bingzhui')];
  /* 破绽：记着哪几门、各剩几秒 */
  S.root=[];S.gu=MENS;ordSet(['bengquan','kaishan','saotang']);S.act={sk:'combat',id:MAPS[4].mons[0]};for(let i=0;i<50&&!C.mon;i++)combat(.05);C.ft=100;C.wm={拳:99,掌:94,腿:80};const z=fxList('m').find(x=>x.k==='poz');o.poz=[z&&z.dr.map(([m,l])=>m+l).join(),(TIPS.fx('m.poz').match(/class="pzd"/g)||[]).length,(fxChip('m',z).match(/class="pzd"/g)||[]).length];st();
- S.root=ELS;S.gu=['拳'];ordSet(['huoqiu','aux_jin','bengquan']);o.aux=[(TIPS.oaux(1).match(/接下来 3 招/g)||[]).length,(TIPS.oaux(1).match(/<svg/g)||[]).length];S.view='combat';cSec=null;force=dirty=true;return o});
+ S.root=ELS;S.gu=['拳'];ordSet(['huoqiu','aux_jin','bengquan']);o.aux=[(TIPS.oaux(1).match(/接下来 3 招/g)||[]).length,(TIPS.oaux(1).match(/<svg/g)||[]).length];S.view='combat';cSec='fight';force=dirty=true;return o});
  ok(Q.bs[0]==='huoqiu','基础战法放不进出招顺序',Q.bs);ok(Q.pick.join()==='hanshan,hanshan','单独选一种',Q.pick);
  ok(Q.evo==='yanbao'&&Q.pre.join()==='huoqiu,yanbao','战法进阶、方案存取都跟着',[Q.evo,Q.pre]);
  ok(Q.plk[0]===2&&Q.plk[1]==='水掌','方案里没有灵根根骨的招标未通不出手，补上自己的开局招',Q.plk);ok(Q.put.join()==='false,true,false','新学的招不自动变兼修、不自动加一系',Q.put);
