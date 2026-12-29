@@ -7,6 +7,9 @@ const r=await p.evaluate(()=>{NOSAVE=true;for(let i=0;i<9999;i++)clearInterval(i
  const o=[],st=()=>document.querySelector('#stage>svg').innerHTML;let n=0,T=2e5;const see=(tag,act)=>{const h=st();if(/NaN|undefined|Infinity/.test(h))o.push([tag,h.match(/.{30}(NaN|undefined|Infinity).{10}/)?.[0]]);if(!/class="hd-side"/.test(h))o.push([tag,'没有人'])};
  const go=(sk,id)=>{S.view=sk;S.act=id?{sk,id}:null;S.prog=0;stKey='';stageSync()},draw=q=>{const a=S.act&&ALLACT[S.act.id];T+=33;lastTickAt=T;S.prog=a?q*dur(a):0;frame(T)};
  for(const rm of [0,1]){S.meta.rm=rm;for(const sk of ['wood','mine','alch','forge','fu','kui']){go(sk);draw(0);see(sk+' 待命');for(const a of ACT[sk]){go(sk,a.id);n++;for(const q of [0,.03,.2,.45,.6,.72,.8,.9,1]){draw(q);see(`${sk} ${a.id} ${q}`)}}}go('farm');for(let i=0;i<200;i+=20){T+=600;draw(0);see('灵田 '+i)}}S.meta.rm=0;
+ /* 主修九路 × 手里九类兵器和空手：伐木、炼丹都画得出 */
+ const wp={};for(const b in GEAR)if(GEAR[b].slot==='weapon'&&GEAR[b].tier===3)wp[GEAR[b].wt||'剑']=b;for(const m of P9){S.root=FA5.includes(m)?[m]:['木'];S.gu=WU4.includes(m)?[m]:[];const x=SPL.find(x=>(x.k==='wu'?x.men:x.el)===m&&!x.aux&&!x.gone&&mvOpen(x));S.spl=[x.id];S.spells=[x.id];if(fmPath()!==m)o.push([m,'主修不对',fmPath()]);
+ for(const w of [...P9,'']){S.gear=S.gear.filter(g=>g.u!==999);delete S.eq.weapon;if(w){S.gear.push({u:999,b:wp[w],q:2,af:[]});S.eq.weapon=999}for(const [sk,id] of [['wood','w2'],['alch','a4']]){go(sk,id);n++;for(const q of [0,.03,.2,.3,.36,.5,.6,.72,.8,.86,.92,1]){draw(q);see(`${m}修拿${w||'空手'} ${sk} ${q}`)}}}}
  /* 计时回退一点点：每轮的火花、碎屑次数和不回退时一样 */
  const cnt=(sk,id,j)=>{go(sk,id);ANIMS=[];let c=0;for(let k=0;k<240;k++){draw(Math.max(0,Math.min(1,k/240+(k%2?-j:j))));c+=ANIMS.filter(x=>!x.seen&&(x.seen=1)).length}return c};
  for(const [sk,id] of [['wood','w2'],['mine','m1'],['forge','f1'],['forge','f2'],['alch','a4'],['fu','u2'],['kui','k3']]){const a=cnt(sk,id,0),b=cnt(sk,id,.004);if(a!==b||!a)o.push([sk,id,'火花次数',a,b])}
