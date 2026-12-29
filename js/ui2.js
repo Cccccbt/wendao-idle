@@ -99,7 +99,7 @@ ${bar(on?S.prog/dur(a)*100:0,on?'ap':'')}
 <span class="cta">${lvLk?'继续修炼':hardLk?(got?(/已圆满/.test(why)?'已圆满':/此关/.test(why)?'已过':'已有'):'未解锁'):short?'材料不足':on?(S.goal&&S.goal.id===a.id?`${goalTxt(S.goal)}（${fmt(S.goal.done||0)} 次）`:'进行中 · 点击停止'):'开始'}</span>`;
 const tp=`data-tipk="act:${a.id}"`;
 const QB=`<button class="qbtn" data-goal="${a.id}" aria-label="设目标或加入队列"><svg viewBox="0 0 20 20" width="16" height="16"><circle cx="10" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 7v4l3 2M8 2h4" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></button>`;
-if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk">${body}</div>${TESTMODE&&lvShort(a.id)?QB:''}${maiActSeen(a)?maiBtn(a.id):''}</div>`;/* 测试模式：只差等级的可以先排进队列 */
+if(lvLk||hardLk)return `<div class="cardw" ${tp} data-aid="${a.id}"><div class="card lk">${body}</div>${lvShort(a.id)?QB:''}${maiActSeen(a)?maiBtn(a.id):''}</div>`;/* 只差等级的可以先排进队列 */
 const MB=maiBtn(a.id);
 return `<div class="cardw" ${tp} data-aid="${a.id}"><button class="card ${on?'on':''} ${short?'sh':''}" data-start="${a.id}" ${short&&!on?'aria-disabled="true"':''}>${body}</button>${QB}${MB}</div>`}
 
@@ -243,9 +243,9 @@ function qSubmit(id,f,go){const g=readGoal();
  if(qAdd({id,g,...(f?{f:1}:{})})){$('#modal').hidden=true;log(`已加入队列：${nm}（${goalTxt(g)}）`,'')}else{$('#modal').hidden=true}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b)return;const d=b.dataset;let hit=true;
  if(d.qgs)qSubmit(d.qgs,+d.f,true);else if(d.qgq)qSubmit(d.qgq,+d.f,false);
- else if(d.qrm!==undefined){S.queue.splice(+d.qrm,1);qFill()}
- else if(d.qup!==undefined){const i=+d.qup;if(i>0)[S.queue[i-1],S.queue[i]]=[S.queue[i],S.queue[i-1]]}
- else if(d.qdn!==undefined){const i=+d.qdn;if(i<S.queue.length-1)[S.queue[i+1],S.queue[i]]=[S.queue[i],S.queue[i+1]]}
+ else if(d.qrm!==undefined){S.queue.splice(+d.qrm,1);qFill();qResume()}
+ else if(d.qup!==undefined){const i=+d.qup;if(i>0)[S.queue[i-1],S.queue[i]]=[S.queue[i],S.queue[i-1]];qResume()}
+ else if(d.qdn!==undefined){const i=+d.qdn;if(i<S.queue.length-1)[S.queue[i+1],S.queue[i]]=[S.queue[i],S.queue[i+1]];qResume()}
  else if(d.qpdel!==undefined){S.pend.splice(+d.qpdel,1)}
  else if(d.qskip){S.goal=null;nextInQueue()}
  else if(d.qclr){S.queue=[];S.pend=[]}
@@ -261,7 +261,7 @@ document.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.c
 function qItem(q,i,cur){if(q&&q.id===FQID)return fqLinkItem(i,false);const g=cur?S.goal:{id:q.id,f:q.f,...q.g};
  const a=g.f?null:ALLACT[g.id],m=g.f?MONM[g.id]:null;if(!a&&!m)return '';
  const [p,tx,eta]=goalProg(g,cur),ic=g.f?sprite(m):sysIcon(a.sk);
- return `<div class="qi2 ${cur?'on':''}"><div class="qh2"><span class="qic2">${ic}</span><b>${goalName(g)}</b><span class="qtg">${goalTxt(g)}${!cur&&g.type==='lv'&&a?` · 还要 ${fmt(lvPlan(a,g.full?'max':Math.min(g.v,lvCap(a.sk))).n)} 次`:''}</span>
+ return `<div class="qi2 ${cur?'on':''}"><div class="qh2"><span class="qic2">${ic}</span><b>${goalName(g)}</b><span class="qtg">${goalTxt(g)}${!cur&&g.type==='lv'&&a?` · 还要 ${fmt(lvPlan(a,g.full?'max':Math.min(g.v,lvCap(a.sk))).n)} 次`:''}${!cur&&a&&lvShort(a.id)?`<span class="qlk"${tipA(`${lvShort(a.id)}\n可以先排着；轮到它时还不够就停在这儿`)}>${LGI.lv}还差 ${L(a.sk)<aLv(a)?aLv(a)-L(a.sk):a.shen-L('shen')} 级</span>`:''}</span>
 ${cur?`<button class="x" data-qskip="1" aria-label="结束这一项，转下一项" data-tip="结束这一项，转下一项">${crossI}</button>`:`<span class="qmv"><button data-qup="${i}" ${i===0?'disabled':''} aria-label="上移">${chev('up')}</button><button data-qdn="${i}" ${i===S.queue.length-1?'disabled':''} aria-label="下移">${chev('dn')}</button></span><button class="x" data-qrm="${i}" aria-label="移出队列">${crossI}</button>`}</div>
 ${cur?`<div class="qp2"><span class="qb"><i style="width:${Math.round((p||0)*100)}%"></i></span><span class="tool">${tx}${isFinite(eta)?' · 约 '+tFmt(eta):''}</span></div>`:''}</div>`}
 function queuePanel(){const cur=S.goal&&goalAlive(S.goal),lk=S.fq.on&&S.fq.lk,n=qSlots();if(!cur&&!lk&&!S.queue.length&&!(S.pend||[]).length&&!fqAddRow()&&!TESTMODE)return '';
@@ -305,7 +305,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 const HELPV={zs:2,gear:2},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
 const qHelpBtn=()=>`<button type="button" class="shq ${helpLit('queue')?'lit':''}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){helpSee('queue');document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
-const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「加到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。等级还没到的也能先排，轮到它时还不够就停下；前面是不限次数的事时，会一直做到够级再转过去。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「加到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
 
 /* ---- 战斗与装备的规则（v0.173）：招式页问号、招式配置问号、法宝囊问号、修行指南都从这里取，改规则只改这一处 ----
    每条 [图标, 名, 说明]；本境界碰不到的不写 */

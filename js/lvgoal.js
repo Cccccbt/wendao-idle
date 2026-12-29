@@ -56,7 +56,7 @@ function agHtml(){const a=ALLACT[AG.id],k=a.sk,cap=lvCap(k),lv=L(k),t=AG.t,I=act
  return `<div class="fgh"><span class="lgh">${a.gear?gArtIc(a.gear):icon(I.ic,I.c)}</span><h3>${actName(a)}</h3><span class="lgl">${icon(SK[k].ic,SK[k].c)}${SK[k].n} ${lv} / ${cap}</span></div>
 <div class="fgts">${agLv(a)?tile('lv',LGI.lv,'练到某级','练到选定的等级就转下一项'):''}${tile('n',LGI.n,'做几次','做满次数就转下一项')}${outs.length?tile('have',icon('bag','#d9b07a'),'凑材料','储物袋里凑够数就转下一项'):''}${ins.length?tile('item',LGI.left,'剩几个停','材料用到只剩这么多就转下一项'):''}${tile('none',LGI.inf,'不限','一直做下去；后面排了别的，做完手上这一次就转')}</div>
 ${sub}<div id="ago">${agOut()}</div>
-<div class="acts">${TESTMODE&&lvShort(AG.id)?`<span class="req">${lvShort(AG.id)}</span>`:`<button class="btn pri" data-qgs="${AG.id}" data-f="0">马上开始</button>`}<button class="btn" data-qgq="${AG.id}" data-f="0"${tipA(`队列最多 ${QMAX} 项（含正在做的），多的进「待排」`)}>加入队列 ${qSlots()} / ${QMAX}</button></div>`}
+<div class="acts">${lvShort(AG.id)?`<span class="req">${lvShort(AG.id)}</span>`:`<button class="btn pri" data-qgs="${AG.id}" data-f="0">马上开始</button>`}<button class="btn" data-qgq="${AG.id}" data-f="0"${tipA(`队列最多 ${QMAX} 项（含正在做的），多的进「待排」`)}>加入队列 ${qSlots()} / ${QMAX}</button></div>`}
 /* 次数、时间、帮手分担和材料 */
 function agOut(){const a=ALLACT[AG.id],k=a.sk,t=AG.t;if(t==='none')return '';let P;
  if(t==='lv')P=lvPlan(a,lvPick(k));else{const E=effA(a),n=t==='n'?AG.n:t==='have'?(E.out[AG.out]>0?Math.ceil(Math.max(0,AG.q-(S.bank[AG.out]||0))/E.out[AG.out]):Infinity):(E.inp[AG.in]>0?Math.ceil(Math.max(0,(S.bank[AG.in]||0)-AG.left)/E.inp[AG.in]):Infinity);

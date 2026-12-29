@@ -56,6 +56,16 @@ r=await run();ok('轮到它等级不够：停下并写明差几级，留在队�
 await p.evaluate(id=>{$('#modal').hidden=true;stop();S.goal=null;S.queue=[];const a=ALLACT[id];for(const i in a.in||{})S.bank[i]=99;qAdd({id:ACT.shen[0].id,g:{type:'lv',v:a.lv}});qAdd({id,g:{type:'n',v:2}})},lk);
 r=await run();ok('先练到等级再做排在后面的',r.L.rows.length===2&&r.L.rows.every(x=>x.ok),r.L);
 r=await p.evaluate(()=>{localStorage.removeItem('wendao-mode');return 1});await p.goto(url);await p.waitForTimeout(600);
-r=await p.evaluate(()=>{$('#modal').hidden=true;S.root=['火'];S.tested=3;S.bt=1;recalc();S.view='shen';force=dirty=true;render();return [document.querySelectorAll('.card.lk').length,document.querySelectorAll('.card.lk+.qbtn').length]});ok('正式模式等级没到的卡片不变',r[1]===0,r);
+r=await p.evaluate(()=>{$('#modal').hidden=true;stop();S.root=['火'];S.tested=3;S.bt=1;S.queue=[];S.goal=null;S.xp.shen=0;S.fq.l=[];recalc();S.view='shen';force=dirty=true;render();return {t:TESTMODE,n:document.querySelectorAll('.card.lk+.qbtn').length,over:[...document.querySelectorAll('.card.lk+.qbtn')].filter(b=>ALLACT[b.dataset.goal].lv>lvCap('shen')||!rAct(ALLACT[b.dataset.goal])).length}});ok('正式模式等级没到的卡片也能排，且不露出当前境界碰不到的',!r.t&&r.n>0&&r.over===0,r);
+const run2=(sec)=>p.evaluate(s=>{for(let t=0;t<s;t+=.1){tick(.1);goalTick()}},sec);
+await p.evaluate(id=>{const a=ALLACT[id];for(const i in a.in||{})S.bank[i]=999;S.xp.shen=xpT('shen')[a.lv-1]-3;start(ACT.shen[0].id);qAdd({id,g:{type:'n',v:2}})},lk);
+r=await p.evaluate(()=>({act:S.act&&S.act.id,q:S.queue.length,tag:(render(),document.querySelector('.qlk')&&document.querySelector('.qlk').innerText)}));
+ok('正做着不限的事时排进去：不打断，队列里标着差几级',!!r.act&&r.q===1&&/还差 1 级/.test(r.tag||''),r);
+await run2(60);r=await p.evaluate(id=>({lv:L('shen'),need:ALLACT[id].lv,act:S.act&&S.act.id,n:S.bank[Object.keys(ALLACT[id].in||{})[0]],q:S.queue.length}),lk);
+ok('练够级自动转过去做完',r.lv>=r.need&&r.q===0&&r.n<999,r);
+r=await p.evaluate(id=>{stop();S.goal=null;S.queue=[];S.xp.shen=0;S.qEnd='cult';qAdd({id:'w1',g:{type:'n',v:2}});qAdd({id,g:{type:'n',v:2}});qAdd({id:'h1',g:{type:'n',v:2}});return 1},lk);
+await run2(30);r=await p.evaluate(()=>({act:S.act&&S.act.id,q:S.queue.map(x=>x.id),log:LOG.slice(0,3).map(x=>x.m).join('|')}));
+ok('轮到它还不够：停下，留在队列里',!r.act&&r.q.length===2&&r.log.includes('还差'),r);
+r=await p.evaluate(()=>{render();document.querySelector('[data-qrm="0"]').click();return {act:S.act&&S.act.id,q:S.queue.length}});ok('移出挡路的那项，后面接着做',r.act==='h1'&&r.q===0,r);
 ok('无脚本报错',!er.length,er);
 await b.close();srv.close();console.log(bad?`${bad} 项失败`:'全部通过');process.exit(bad?1:0)})();
