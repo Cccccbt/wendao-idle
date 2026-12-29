@@ -21,7 +21,7 @@ function gotInfo(e){const x=e.x;try{switch(e.k){
   if(/^mj_/.test(x)){const s=SPLM[x.slice(3)];if(s){r.ic=moveIcon(s);r.n=`《${s.n}》`;if(S.spl.includes(s.id))r.fx=['已学会'];else{const nd=s.need||1,lv=bookReq(s);r.bar=[lv,nd,`${s.k==='wu'?'炼体':'炼法'} ${Math.min(lv,nd)}/${nd}`,lv>=nd]}}}
   else if(/^(pu|zt|df|ccf|cb)_/.test(x)){const a=Object.values(ALLACT).find(a=>a.pu===x||a.in&&a.in[x]&&a.gear);if(a){r.go=a.sk;delete r.sel;r.actf=1;const lv=L(a.sk);r.fx=[icon(SK[a.sk].ic,SK[a.sk].c)+actName(a)];if(lv<a.lv)r.bar=[lv,a.lv,`${SK[a.sk].n} ${lv}/${a.lv}`,false]}}
   else if(/^k_|_clue$/.test(x))r.go='dg';else if(/^zk_/.test(x))r.go='sect';
-  else if(isZsp(x)){const n=bk(x);r.go='forge';delete r.sel;r.actf=1;r.bar=[n,ZSNEED,`${Math.min(n,ZSNEED)}/${ZSNEED} 片`,n>=ZSNEED]}
+  else if(isZsp(x)){const n=zspTot(x);r.go='forge';delete r.sel;r.actf=1;r.bar=[n,ZSNEED,`${Math.min(n,ZSNEED)}/${ZSNEED} 片`,n>=ZSNEED]}
   if(!r.fx&&!r.bar)r.d=itemUse(x).split('。')[0];return r}
  case 'b':{const m=MONM[x];return m&&{ic:sprite(m),n:m.n,tag:m.el+'系',go:'yushou'}}
  case 'ach':{const a=gotAch(x);return a&&{ic:icon('seal','#f2b632'),n:a[2],d:a[3],go:'ach'}}

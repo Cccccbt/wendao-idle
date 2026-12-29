@@ -21,7 +21,7 @@ function maiBuild(){
  /* 1. 所有动作：in / gin → 动作 → out / gear / tool / pup / 效果 */
  for(const k in ACT)ACT[k].forEach(a=>{
   const A=maiN('a:'+a.id,{k:'a',x:a.id});
-  {const n=inAll(a);for(const i in n)maiE(mI(i),A.id,n[i])}
+  for(const i in a.in||{})maiE(mI(i),A.id,a.in[i]);
   (a.gin||[]).forEach(b=>{maiE(mG(b),A.id,1);if(RWALT[b])maiE(mG(RWALT[b]),A.id,1)});
   for(const i in a.out||{})maiE(A.id,mI(i),a.out[i]);
   if(a.gear)maiE(A.id,mG(a.gear),1);
@@ -175,7 +175,7 @@ function maiSeen(id){const N=MAI.n[id];if(!N)return false;if(MAIV&&MAIV.k===id)r
 const maiNm=id=>maiSeen(id)?maiName(id):'？？？';
 
 /* ---------- 主要来源、用途的排序 ---------- */
-function maiSrcRank(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return 100+a.lv}if(N.k==='c')return 200;if(N.k==='m')return 300+(MONM[N.x].boss?50:0);if(N.k==='b')return 380;if(N.k==='d')return 400;if(N.k==='y')return 450;if(N.k==='q')return 600;if(N.id==='s:shop')return 900;if(N.id==='s:vault')return 950;return 500}
+function maiSrcRank(id){const N=MAI.n[id];if(N.k==='a'){const a=ALLACT[N.x];return a.sp?700:100+a.lv}if(N.k==='c')return 200;if(N.k==='m')return 300+(MONM[N.x].boss?50:0);if(N.k==='b')return 380;if(N.k==='d')return 400;if(N.k==='y')return 450;if(N.k==='q')return 600;if(N.id==='s:shop')return 900;if(N.id==='s:vault')return 950;return 500}
 function maiMain(id){const p=maiIn(id);if(!p.length)return null;return p.map(e=>e.t).sort((a,b)=>(maiSeen(b)-maiSeen(a))||maiSrcRank(a)-maiSrcRank(b))[0]}
 /* 一个效果节点（叶子）或做完直接出效果的动作 */
 const maiDirect=id=>{const N=MAI.n[id];if(N.k==='e')return !N.nd;if(N.k!=='a'||maiOut(id).length!==1)return false;const F=MAI.n[maiOut(id)[0].t];return F.k==='e'&&!F.nd};
