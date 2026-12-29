@@ -8,7 +8,7 @@ const LRM={金:['gengjin','jinren','qianren'],水:['bingzhui','hanbing','bingpo'
 const labR=p=>{const x=SPLM[LRM[p][Math.min(2,labB())]],t=x.cd/ORD.d;return {r:x.dmg/t,t,c:x.k==='wu'?x.zy:x.cost,id:x.id}};
 /* 一句话说清怎么打：{m} 是主数，{m%} 写成百分数，别的是 LABV.d9p 里的名字。游戏里的说明和页面上的悬停都用它，数跟着左边改。{w} 是主数乘主力招一秒的威力，和招上写的威力同一个单位 */
 const LD9T={火:'把妖兽身上的灼烧全炸掉，每层炸出威力 {w}；叠满或只差 {火near} 层时炸两遍。炸完灼烧清零',
- 水:'之后 {水t} 秒不冻妖兽、寒气也不拖慢它，每一招水法按寒气层数加伤，每层 +{m%}',
+ 水:'之后 {水t} 秒不冻妖兽、寒气也不拖慢它，每一招水法（基础战法不算）按寒气层数加伤，每层 +{m%}',
  木:'种一根藤，活 {木t} 秒，每放一招木法多活 {木feed} 秒。每秒抽一下，妖兽中几层毒就抽几份，每份威力 {w}',
  土:'起势 {土t} 秒，护盾每挡下一击，下一招土法就加重 {m%}，盾越厚加得越多。别路的招一出手，势就散了',
  金:'紧接着 {金n} 招里的金法，连击几率加 {m%}。夹了别的招也占一招的名额',
@@ -18,7 +18,7 @@ const LD9T={火:'把妖兽身上的灼烧全炸掉，每层炸出威力 {w}；�
  剑:'妖兽身上几层剑痕就悬几把飞剑。之后每出一次剑意斩，飞剑齐射一轮，每把威力 {w}，射 {剑n} 轮散'};
 const labD9T=p=>LD9T[p].replace(/\{(m%?|w|.[a-z]+)\}/g,(_,k)=>k==='w'?+(labD9V(p)*labR(p).r).toFixed(1):k==='m'?+labD9V(p).toFixed(3):k==='m%'?+(labD9V(p)*100).toFixed(1)+'%':LABV.d9p[k]);
 /* 消耗：主力招一秒实际付的 × LABV.d9c[路][境界] × 出手秒数。灵力不是照招上的数一比一收（MPB 那条 0.3 次方的线），倒着算回去，真付的才正好是几倍 */
-for(const p in LD9){const wu=labDao.has(p),x={id:'d9_'+p,n:LD9[p],k:wu?'wu':'fa',el:wu?'':p,d9:p,kw:{},src:'start'},G=(k,f)=>Object.defineProperty(x,k,{get:f,enumerable:true});if(wu)x.men=p;if(p==='剑')x.wq=1;
+for(const p in LD9){const wu=labDao.has(p),x={id:'d9_'+p,n:LD9[p],k:wu?'wu':'fa',el:wu?'':p,d9:p,kw:{},src:'start'},G=(k,f)=>Object.defineProperty(x,k,{get:f,enumerable:true,configurable:true});if(wu)x.men=p;if(p==='剑')x.wq=1;
  G('cd',()=>LABV.d9p.cd*ORD.d);G('dmg',()=>labD9On(p)?Math.max(.01,(p==='火'?labD9V(p):LABV.d9b[p][labB()])*labR(p).r):0);G('d',()=>labD9T(p));
  const F=()=>LABV.d9c[p][labB()]*LABV.d9p.cd/labR(p).t;if(wu)G('zy',()=>labR(p).c*F());else G('cost',()=>labR(p).c*Math.pow(F(),1/.3));SPL.push(x);SPLM[x.id]=x}
 /* ---------- 打起来 ---------- */
@@ -28,7 +28,7 @@ let LD9X=1,LD9H=0,LD9K=0;
 const labWuD=(n,p)=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+(B['men_'+p]||0)),labD9Fx=(p,v)=>{LABDZ.d9+=v/(C.mon?C.mon.hp:1);labFx(LD9[p],'d9_'+p,v)};
 /* 每一下打出去之前 */
 {const o=hitMon;hitMon=(d,src,kw)=>{if(LD9H){/* 大手印：先不打，掌法那一下攒着，破甲照叠一层 */const z=labD9C().zhang;if(z&&HITMEN==='掌'&&src==='ti'){z.acc+=d;if(!HITBS&&HITCAT==='武技'&&!z.stk){z.stk=1;wuStack('掌',C.mon,1,0)}}return 0}
- if(src==='fa'&&HITSP&&HITSP.k==='fa'&&!HITSP.aux){if(HITSP.el==='水'&&labD9A('shui'))d*=1+labD9V('水')*(C.chill||0);if(HITSP.el==='土'&&!HITSP.d9&&labD9A('tu')&&C.d9.tuN>0){d*=1+C.d9.tuN;C.d9.tuUse=1}}
+ if(src==='fa'&&HITSP&&HITSP.k==='fa'&&!HITSP.aux&&!(HITBS&&LABV.d9bs)/* 基础战法不吃大招的效果，也不清磐石势攒的势 */){if(HITSP.el==='水'&&labD9A('shui'))d*=1+labD9V('水')*(C.chill||0);if(HITSP.el==='土'&&!HITSP.d9&&labD9A('tu')&&C.d9.tuN>0){d*=1+C.d9.tuN;C.d9.tuUse=1}}
  return o(d,src,kw)}}
 {const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const q=sp.d9,p=labPath(sp),P=LABV.d9p,z=labD9C(),h0=C.mhp;let jin=0,hold=0;
  if(!q){/* 磐石势只留给紧接着的土法 */if(P.土tight&&(wu||sp.el!=='土')&&(z.tuN>0||labD9A('tu')))z.tuN=z.tu=0;
@@ -56,8 +56,8 @@ const labD9S=p=>{const z=C.d9&&C.d9w===C.wm&&C.mon?C.d9:{},T=k=>Math.max(0,(z[k]
 /* ---------- 大招算系算门（LABV.dza，C 2026-12-29：「大招也算系。五行灭绝算全系」「万武算四门」） ----------
    排了五行灭绝就当五系都排了，排了万武归宗就当四门都排了；这两招自己「多一系、多一门多乘一次」数的还是别的招，不算这一条 */
 {const o=lianOf;lianOf=()=>{const r=o();if(!LABV.dza||r.dza)return r;r.dza=1;const q=new Set(r.o.filter(x=>x.on).map(x=>x.id));if(q.has('dz_wx'))r.f=[...FA5];if(q.has('dz_ww'))r.w=[...MENS];return r}}
-/* 五行灭绝出手时当成上一招所生的那一系，后面接哪一系都接得上；万武归宗出手时四门都算刚打过 */
-{const o=spCast;spCast=(sid,sp,wu,cost,m)=>{if(!LABV.dza||!sp.dz)return o(sid,sp,wu,cost,m);if(sp.dz==='ww'){C.wm=C.wm||{};MENS.forEach(x=>C.wm[x]=C.ft||0);return o(sid,sp,wu,cost,m)}
+/* 五行灭绝出手时当成上一招所生的那一系，后面接哪一系都接得上；万武归宗出手时四门破绽全开，这样开出来的只留 LABV.dzt 秒（0 是只管它自己这一下），真打中的那几门照旧记着 */
+{const o=spCast;spCast=(sid,sp,wu,cost,m)=>{if(!LABV.dza||!sp.dz)return o(sid,sp,wu,cost,m);if(sp.dz==='ww'){C.wm=C.wm||{};const w0=(C.ft||0)-Math.max(0,pozT()-Math.max(.001,LABV.dzt));MENS.forEach(x=>{if(!(C.wm[x]>w0))C.wm[x]=w0});return o(sid,sp,wu,cost,m)}
  const l=C.ln||{},r=l.r&&l.r.length?l.r[l.r.length-1].el:'';sp.el=SHENG[l.el]||SHENG[r]||'木';try{return o(sid,sp,wu,cost,m)}finally{sp.el='';if(C.ln)C.ln.el='全'}}}
 /* ---------- 图标和出手画面：图标每招单独画，画面先借本路已有的一招 ---------- */
 {const g=(x,y,r,s,h)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${h}</g>`,L=(d,c,w=1.6,o=1)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`,
