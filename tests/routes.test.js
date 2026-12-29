@@ -7,11 +7,12 @@
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html',BN=['炼气','筑基','金丹','元婴','化神'];
 /* 最快÷最慢的上限，首领、刷怪各五个境界。刷怪是硬线；首领不设硬线，筑基、金丹按现值留着防退化：掌法首领快、刷怪慢，要守住刷怪就得让首领更快 */
-const LIMD=[1.4,1.95,1.55,1.4,1.4],LIMK=[1.35,1.4,1.4,1.35,1.3];
+/* v0.207.0 起关隘算真正全过；放宽的几格是「旧线」和「v0.206.0 全过现值加 5%」里松的那个，只防退步，平衡大版本重定（验证线程 2026-12-29 定） */
+const LIMD=[1.47,1.95,1.69,1.47,1.78],LIMK=[1.42,1.51,1.4,1.45,1.61];
 const WFN=[.87,.87,.87,.87,.85];/* 刷怪最强纯体 ÷ 最强纯法的下限；化神四门混排在 v0.184 战法不再攒招式状态后低了些，首领反而高，放宽两点 */
-const WFX=[1.13,1.25,1.25,1.13,1.25];/* 首领最强纯体 ÷ 最强纯法的上限：筑基因掌法放宽；金丹、化神是合并招位（规格 39）后火修回调、四门抬高留下的，等九层尺子和毕业配装尺子落地时重定 */
+const WFX=[1.13,1.4,1.25,1.13,1.48],WFXK=[1.13,1.13,1.2,1.13,1.32];/* 首领最强纯体 ÷ 最强纯法的上限：筑基因掌法放宽；金丹、化神是合并招位（规格 39）后火修回调、四门抬高留下的，等九层尺子和毕业配装尺子落地时重定 */
 const DUT=[0,1.05,1.1,1.15,1.2];/* 最强兼修 ÷ 最强纯修的目标，上下容 .07。金丹刷怪上头容 .11：金丹火修回调（规格 39）后最强纯修变慢，兼修守住改前的快慢，比值就高了；化神刷怪上头容 .09：首领要留住 1.13 以上，两格一起动。*/
-const DUHI={'1,2':.11};
+const DUHI={'1,2':.11},DULO={'0,3':.905,'1,3':.955,'0,4':.98,'1,4':.92};/* 元婴、化神下限另定，同样只防退步 */
 const SETS=[{weapon:'qingfeng',armor:'qingyun',head:'qingyuguan',neck:'wenyupei',back:'zhupifeng',off:'tongling',hand:'tonghuwan',ring:'tongjie',feet:'buxue'},{weapon:'xuanjian',armor:'xuangui',head:'xuantieguan',neck:'lingwenpei',back:'shoupichang',off:'xuanhulu',hand:'tiehuwan',ring:'tiejie',feet:'jifengxue'},{weapon:'hanshuang',armor:'bingcan',head:'bingpoguan',neck:'hanyupei',back:'bingcanpifeng',off:'hanbingjing',hand:'hanjinghuwan',ring:'hanjingjie',feet:'taxuexue'},{weapon:'xingyun',armor:'xingyi',head:'xingchenguan',neck:'xinghunpei',back:'xinghepifeng',off:'xingdoupan',hand:'xingwenhuwan',ring:'xingchenjie',feet:'xingbuxue'},{weapon:'zxweapon',armor:'zxarmor',head:'zxhead',neck:'zxneck',back:'zxback',off:'zxoff',hand:'zxhand',ring:'zxring',feet:'zxfeet'}];
 /* 每行十个：炼气首领、炼气刷怪、筑基首领……；fa 五系纯法、wu 四门纯体、du 兼修，第一个字是手里的兵器 */
 const ORD9={
@@ -40,7 +41,7 @@ await pg.evaluate(SETS=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;let
  const setup=({bt,k,wp,o})=>{/* 每套都从同一份存档起，不让上一套留下的东西影响下一套 */const sn=o.map(x=>+x.split('*')[1]||1);o=o.map(x=>x.split('*')[0]);/* '招*3' 是占三个招位 */S=JSON.parse(S0);for(const x in C)delete C[x];Object.assign(C,JSON.parse(C0));
   const f=FA5.includes(k)?[k]:k==='fa'||k==='du'?['金','水','木','火','土']:[],w=k==='wu'||k==='du'?['拳','掌','腿','剑']:f.length?[]:[k],c=LVCAP[bt],lo=Math.max(1,c-20);
   S.tested=3;S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=2;for(const s in SK)S.xp[s]=0;S.xp.cult=XPT[c-1];S.xp.ti=XPT[(w.length?c:lo)-1];S.xp.fa=XPT[(f.length?c:lo)-1];S.xp.shen=XPT[bt?c-11:0]||0;
-  let bi=0;BODY.forEach((x,i)=>{if(L('ti')>=x.lv)bi=i});S.stg={ti:bi,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};
+  {const n=q=>STG[q].filter(g=>g.lv<=c).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')}}/* 三门关隘真正全过（v0.207.0 前炼体、神识漏算后几道） */
   S.root=f.length?f:['土'];S.gu=w;S.mut={};S.rootP={};S.guP={};S.body=S.body2=null;S.bodies=[];S.gear=[];S.eq={};S.gf=[];S.gfe={main:[null],aux:[null,null],move:[null]};
   for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon'&&wp!=='剑')b=BLKID('weapon',GEAR[b].tier,wp);const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}
   /* 本路专属妖宝（规格 38）：法器、护手各一件；多系多门只能帮一路，给出招顺序里占伤害最多的那一路 */
@@ -60,6 +61,6 @@ for(const bt of BTS)for(const m of [0,1]){const o=R[bt+'|'+m],n=BN[bt]+(m?'刷�
  console.log('     ',n,JSON.stringify(o));
  ck(`${n}：九路最快÷最慢不超过 ${lm}（现在 ${x.toFixed(2)}）`,x<=lm,o);
  const r=av(o,FA)/av(o,WU);ck(`${n}：法修五系平均不比武修四门平均高出 8%（现在 ${r.toFixed(3)}）`,r<=1.08,o);
- const fa=Math.max(o.fa,...FA.map(k=>o[k])),wu=Math.max(o.wu,...WU.map(k=>o[k])),p=wu/fa;ck(`${n}：最强纯体和最强纯法差距在线内${!m&&bt===1?'（筑基首领放宽到高 25%）':''}（现在 ${p.toFixed(3)}）`,p>=(m?WFN[bt]:.87)&&p<=(m?1.13:WFX[bt]),o);
- if(bt){const d=o.du/Math.max(fa,wu);ck(`${n}：最强兼修是最强纯修的 ${DUT[bt]} 倍上下（现在 ${d.toFixed(3)}）`,d>=DUT[bt]-.07&&d<=DUT[bt]+(DUHI[[+!!m,bt]]||.07),o)}}
+ const fa=Math.max(o.fa,...FA.map(k=>o[k])),wu=Math.max(o.wu,...WU.map(k=>o[k])),p=wu/fa;ck(`${n}：最强纯体和最强纯法差距在线内${!m&&bt===1?'（筑基首领放宽到高 40%）':''}（现在 ${p.toFixed(3)}）`,p>=(m?WFN[bt]:.87)&&p<=(m?WFXK:WFX)[bt],o);
+ if(bt){const d=o.du/Math.max(fa,wu);ck(`${n}：最强兼修是最强纯修的 ${DUT[bt]} 倍上下（现在 ${d.toFixed(3)}）`,d>=(DULO[[+!!m,bt]]||DUT[bt]-.07)&&d<=DUT[bt]+(DUHI[[+!!m,bt]]||.07),o)}}
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

@@ -33,7 +33,7 @@ await pg.evaluate(({SETS})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true
  /* 裸装，同 routes.test.js */
  const bare=({bt,k},{o,n},l9)=>{fresh();const f=isFa(k)?[k]:[],w=f.length?[]:[k],c=LVCAP[bt],lo=Math.max(1,c-20);
   S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=2;for(const s in SK)S.xp[s]=0;S.xp.cult=XPT[c-1];S.xp.ti=XPT[(w.length?c:lo)-1];S.xp.fa=XPT[(f.length?c:lo)-1];S.xp.shen=XPT[bt?c-11:0]||0;
-  let bi=0;BODY.forEach((x,i)=>{if(L('ti')>=x.lv)bi=i});S.stg={ti:bi,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};S.root=f.length?f:['土'];S.gu=w;
+  {const n=q=>STG[q].filter(g=>g.lv<=c).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')}}/* 三门关隘真正全过（v0.207.0 前炼体、神识漏算后几道） */S.root=f.length?f:['土'];S.gu=w;
   for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon'&&k!=='剑')b=BLKID('weapon',GEAR[b].tier,k);const u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[sl]=u}
   {const b=ZSG[bt][k],u=S.uid++;S.gear.push({u,b,q:1,af:[]});S.eq[GEAR[b].slot]=u}/* 本路专属妖宝（规格 38） */
   S.spl=[...new Set(o)];S.spells=[...o];S.spn=[...n];S.bs=bsOf(k,bt);done(bt,l9?9:LY[bt])};
