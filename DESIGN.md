@@ -218,7 +218,7 @@
 - 图鉴：人界总收集 = 各项完成率平均；人王剑合成树按 S.meta.codex.items['g_'+飞剑] 计，合剑名在得器谱前显示 ？？？剑。
 
 ## 神识与炼体阶段（v0.67）
-- data.js STG.ti/STG.shen 各六关（等级、材料、加成），动作 id stg_ti0..5 / stg_shen0..5（self:1，分类「关隘」）。S.stg={ti,shen}。
+- data.js STG.ti、STG.fa、STG.shen 各十关（每境界两道；三样料、加成，规格 63），动作 id stg_ti0..9、stg_fa0..9、stg_shen0..9（self:1，分类「关隘」）。S.stg={ti,shen}。
 - bodyIdx() 改为 S.stg.ti（气血 +30/关、战意 +20/关），BODY 名称同步为凡体+六关。旧存档在 recalc 里按旧阈值 10/25/40/60/80 补关。
 - 神念分身：avCap() = 2 + (S.stg.shen>=6)。UI：TOPS.ti / TOPS.shen 用 stgHead(k)。
 
