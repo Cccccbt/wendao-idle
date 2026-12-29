@@ -1004,7 +1004,10 @@ let HITCAT='',HITSP=null,HITBS=0;
 const bsLine=root=>{const o=[];let id=root;while(id){o.push(id);id=SPLM[id]&&SPLM[id].evo}return o};
 const elAffT=e=>ELAFF.filter(x=>((S.st.elKills||{})[e]||0)>=x).length;
 const houP=id=>{let p=0;try{p=HOUTZ[id].p(S)}catch(e){}return Math.min(1,p*((S.meta.bodyHad||[]).includes(id)?2:1)/(1-.15*((S.meta.perks||{}).xingti||0)))};/* 前世炼成过的体质，事迹减半 */
-function bodyCheck(){S.bodies=S.bodies||[];const g=gwS();g.tzN=g.tzN||{};for(const id in HOUTZ){if(S.bodies.includes(id)||id===S.body||g.tzN[id])continue;if(houP(id)>=1){g.tzN[id]=1;log(`「${TIZHIM[id].n}」的事迹已做满。金丹起备齐材料，可在「根骨灵根」页炼成。`,'good')}}}
+/* 事迹做满时报一次。体质只剩百艺三种能炼；四门原战斗体质的事迹现在是根骨圆满的条件；另外四种已没有用处，不报。两样都是金丹起 */
+function bodyCheck(){S.bodies=S.bodies||[];if(S.bt<2)return;const g=gwS();g.tzN=g.tzN||{};
+for(const id of TZBAIYI){if(S.bodies.includes(id)||id===S.body||g.tzN[id]||houP(id)<1)continue;g.tzN[id]=1;log(`「${TIZHIM[id].n}」的事迹已做满。备齐材料，可在「根骨灵根」页炼成。`,'good')}
+for(const m of MENS){const k='gy'+m;if(!guHas(m)||g.gy[m]||g.tzN[k]||gyyNeedP(m)<1)continue;g.tzN[k]=1;log(`${m}门根骨圆满的事迹已做满。${((S.guP||{})[m]||0)<GROW.tzCui?'淬骨两次并':''}备齐材料，可在「根骨灵根」页求圆满。`,'good')}}
 const mutOld=e=>!!(S.gw&&S.gw.old&&S.gw.old.mut&&S.gw.old.mut[e]),mutB=e=>mutOld(e)?MUT[e].b:MUTB2[e].b,mutD=e=>mutOld(e)?MUT[e].d:MUTB2[e].d;
 const tzOld=id=>!!(S.gw&&S.gw.old&&S.gw.old.body&&S.gw.old.body[id])||!TZB2[id],tzB=id=>tzOld(id)?TIZHIM[id].b:TZB2[id].b,tzD=id=>tzOld(id)?TIZHIM[id].d:TZB2[id].d;
 const body2On=()=>S.body2&&S.body2!==S.body&&(S.bodies||[]).includes(S.body2)&&TIZHIM[S.body2]?S.body2:null;
@@ -1868,7 +1871,7 @@ function colRows(){const c=S.meta.codex,n=o=>Object.keys(o||{}).length,ik=p=>Obj
 return [['wp','物品',Object.keys(c.items).filter(k=>ITEMS[k]||(k.startsWith('g_')&&GEAR[k.slice(2)])).length,Object.keys(ITEMS).filter(k=>!ITEMS[k].old||c.items[k]).length+Object.keys(GEAR).filter(b=>!GEAR[b].old||c.items['g_'+b]).length,1,null],['mon','妖兽',MON.filter(m=>!m.qy&&c.mons[m.id]).length,MON.filter(m=>!m.qy).length,1,null],['form','灵兽阶位',formN(),TAMEM().length*BTN.length,1,null],
 ['gf','功法',n(c.gf),GF.length,1,S.gf.length],['dao','道果',n(c.dao),DAO.length,1,S.dao.length],['pu','器谱',n(c.pu),ik('pu_').length,1,ik('pu_').filter(k=>has(k)).length],['df','丹方',n(c.df),ik('df_').length,1,ik('df_').filter(k=>has(k)).length],
 ['zb','百艺至宝',n(c.zb),ZBAO.length,1,ZBAO.filter(z=>has(z.id)).length],['res','妖兽研究圆满',RM.filter(m=>resLv(m)>=5).length,RM.length,1,null],['bs','基础战法',n(c.bs),BASIC.length,1,(S.bsl||[]).length],
-['hz','后天体质',n(c.hz),Object.keys(HOUTZ).length,1,(S.bodies||[]).length],['rw','合铸料',swN,25,1,null],['ach','成就',ACH.filter(a=>!ACHX.has(a[1])&&S.meta.ach[a[1]]).length,ACH.filter(a=>!ACHX.has(a[1])).length,1,null],
+['hz','后天体质',n(c.hz),new Set([...TZBAIYI,...Object.keys(c.hz||{})]).size,1,(S.bodies||[]).length],['rw','合铸料',swN,25,1,null],['ach','成就',ACH.filter(a=>!ACHX.has(a[1])&&S.meta.ach[a[1]]).length,ACH.filter(a=>!ACHX.has(a[1])).length,1,null],
 ['qy','奇缘',n(c.qy),QYC.length,1,QYC.filter(q=>S.qy&&S.qy[q.id]&&S.qy[q.id].done).length],['dgt','主题秘境首破',n(c.dgt),DGS.filter(d=>d.theme).length,1,DGS.filter(d=>d.theme&&S.dgc.firsts[d.id]).length]]}
 const colPart=r=>Math.min(1,r[2]/Math.max(1,Math.ceil(r[3]*r[4])));
 const COLM=[{p:.25,n:'初窥人界',dx:50,b:{}},{p:.5,n:'博闻广识',dx:100,b:{xp_all:.02}},{p:.75,n:'阅尽沧桑',dx:150,b:{dmg:.03,hpp:.03}},{p:1,n:'万象归藏',dx:300,b:{xp_all:.03,dmg:.05}}];
@@ -1895,7 +1898,7 @@ return o}
 function qcPrep(k){if(!k||!qcOpts().some(x=>x.k===k))return {};const t=k.slice(0,2),v=k.slice(3);
 if(t==='lg')return {fixRP:{e:v,n:S.rootP[v]}};if(t==='gg')return {fixGP:{m:v,n:S.guP[v]}};if(t==='tz')return {fixTi:v};return {}}
 /* v0.95 人界圆满：补齐各种「第一次」。全部按历世累计；本世一栏只是参考 */
-function yuanRows(){const m=S.meta,c=m.codex||{},cn=m.ccN||{},gs=new Set([...S.gf,...Object.keys(c.gf||{})]),mu=mutAll(),tz=tzAll().filter(id=>TZREQ[id]),TZN=Object.keys(TZREQ).length,J=[0,1,2,3,4];
+function yuanRows(){const m=S.meta,c=m.codex||{},cn=m.ccN||{},gs=new Set([...S.gf,...Object.keys(c.gf||{})]),mu=mutAll(),tz=tzAll(),J=[0,1,2,3,4];
 const dt=(m.bodyHad||[]).includes('daoti')||!!(S.gw&&S.gw.dt);
 return [
 {id:'jie',n:'五次突破皆渡第三档',x:J.filter(i=>(m.jie3||{})[i]).length,y:5,life:J.filter(i=>jieT(i)===2).length,d:J.map(i=>{const t=(m.jieMax||{})[i];return `${TRIB[i].n}：${t!=null&&t>=0?JIE[i].names[t]:'未渡'}${t===2?' ✓':''}`}).join(' · ')},
