@@ -18,8 +18,8 @@ function labDzD(sp,lv){const q=sp.dz,n=LABV.dz[q][labB()],E=q==='wx'?lianEls():w
   :labAvg(E,p=>n*(1+L('ti')*.03)*labL9(lv,p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+labOwn('men_',p)))*(1+pozM(pozN()))*wuF())*x}
 /* 元素链每环、破绽每多一门：各一个固定的数，不分境界、不分几系几门（C 2026-12-28 定）。0 是照游戏里原来那张表 */
 if(typeof LIAN.ring==='number'){LABV.rg=LIAN.ring;LIAN.shX=LIAN.sheng/LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg});Object.defineProperty(LIAN,'sheng',{get:()=>LABV.rg*LIAN.shX})}
-else{const R=LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg?Array.from({length:5},()=>Array(4).fill(LABV.rg)):R})}
-{const P=LIAN.poz,by=Array.isArray(P[0]);Object.defineProperty(LIAN,'poz',{get:()=>{const v=LABV.pz,L=v?[0,0,v,v*2,v*3]:null;return by?L?Array(5).fill(L):P:L||P}})}
+else{const R=LIAN.ring;Object.defineProperty(LIAN,'ring',{get:()=>LABV.rg>=0?Array.from({length:5},()=>Array(4).fill(LABV.rg)):R})}
+{const P=LIAN.poz,by=Array.isArray(P[0]);Object.defineProperty(LIAN,'poz',{get:()=>{const v=LABV.pz,L=v>=0?[0,0,v,v*2,v*3]:null/* 小于 0 是没改过，照游戏里的表；0 就是真关掉 */;return by?L?Array(5).fill(L):P:L||P}})}
 /* 专精新规则（C 2026-12-28 定）：LABV.za 开了，整个顺序只排一路才算专精，辅助招、基础战法、大招和不入系不入门的招不算一路；
    没专精的人用到各路招牌效果时只拿 LABV.zf（法术）、LABV.zw（武技）那么多；正好只排两路时另算，拿 zf2、zw2（C 2026-12-28 定）。za 关着时照线上：法术只排一系、武技只排一门，各算各的 */
 let LZP={};const labPaths=()=>{const o=ordPlan();if(LZP.o===o)return LZP.s;const s=new Set();o.forEach(x=>{const y=SPLM[x.id],p=x.k==='wu'?y.men:y.el;if(x.on&&!y.aux&&!y.dz&&(x.k==='wu'?labDao.has(p):FA5.includes(p)))s.add(p)});LZP={o,s};return s};
