@@ -29,10 +29,10 @@ const SGIC='<svg class="sgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12
 function sgNote(at){const n=sgNow();if(!n||sgV(n.x.at)!==at)return '';const ok=typeof n.x.ok==='function'?n.x.ok(n.p):n.x.ok;return `<div class="sgn">${SGIC}<span><b>${sgV(n.f[1],n.p)}</b>${sgV(n.f[2],n.p)}</span>${ok?'<button class="chip on" data-sgok="1">看懂了 ›</button>':''}</div>`}
 const sgAt=at=>{const n=sgNow();return !!n&&sgV(n.x.at)===at};
 /* 点「看懂了」：进下一步，下一步还在这一页就滚过去 */
-function sgSee(){/* 战斗图在「战况」、排招在「招式配置」：下一步在另一签就切过去 */const n=sgNow();if(n&&S.view==='combat'&&(n.f[5]||['tu','hpt'].includes(n.g.k))&&!document.querySelector('#view .sgn')){if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else cSec=null;force=dirty=true;render()}
+function sgSee(){/* 战斗图在「战况」、排招在「招式配置」：下一步在另一签就切过去 */const n=sgNow();if(n&&S.view==='combat'&&(n.f[5]||['tu','hpt'].includes(n.g.k))&&!document.querySelector('#view .sgn')){if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else cSec='fight';force=dirty=true;render()}
  const e=document.querySelector('#view .sgn');if(!e)return;const top=e.getBoundingClientRect().top,y=Math.max(150,innerHeight*.22);window.scrollTo({top:Math.max(0,scrollY+top-y),behavior:S.meta.rm?'auto':'smooth'})}
 function sgClick(d){if(d.sgok){const n=sgNow();if(n)n.p.ok=1;force=dirty=true;render();setTimeout(sgSee,60);return true}
- if(d.sgsee){const n=sgNow();if(!n)return true;const pg=sgV(n.f[0]);S.view=pg;if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else if(pg==='combat')cSec=null;force=dirty=true;render();setTimeout(sgSee,60);return true}return false}
+ if(d.sgsee){const n=sgNow();if(!n)return true;const pg=sgV(n.f[0]);S.view=pg;if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else if(pg==='combat')cSec='fight';force=dirty=true;render();setTimeout(sgSee,60);return true}return false}
 /* k 系统；nav 左栏哪一行亮光点；pg 打开哪些页时开始（cond 则条件一到就开始）；open 是否已开放；snap 起点计数；st 步骤 [页, 标题, 说明(≤40 字), f(b)→[已做,要做], 单位] */
 const SG=[
 {k:'shen',n:'神识',nav:'shen',pg:['shen'],open:()=>S.bt>=1||!gOn(),snap:()=>[S.st.acts.shen||0],st:[

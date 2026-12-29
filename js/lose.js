@@ -69,7 +69,7 @@ function loseOffHtml(d,sec){if(!d||!d.n)return '';const it=(L,c,t)=>L.slice(-6).
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lose]');if(!b||b.disabled)return;const k=b.dataset.lose;
  if(k==='x')loseClear();
  else if(k==='ko')S.ko=null;
- else if(k==='go'&&S.lost){const w=losePlace();S.view=w.v;if(w.i!=null)S.cmap=w.i;cSec='fight';scrollTo({top:0})}force=dirty=true});
+ else if(k==='go'&&S.lost){const w=losePlace();S.view=w.v;if(w.i!=null)S.cmap=w.i;cSec='map';scrollTo({top:0})}force=dirty=true});
 
 /* 自己再开打，停手的记录就不用挂着了 */
 /* 挂在 window 上：要赶在战斗队列处理「开始」之前把记号清掉 */

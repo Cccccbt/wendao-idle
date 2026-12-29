@@ -15,7 +15,7 @@ const check=()=>{const out=[],eq=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(
  return {n,named,out}};
 await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2}],['390',devices['iPhone 13']]].map(async([nm,o])=>{
  const mob=nm==='390',pg=await (await br.newContext({...o,defaultBrowserType:undefined})).newPage(),errs=[];pg.setDefaultTimeout(8000);pg.on('pageerror',e=>errs.push(e.message));
- const go=async v=>{await pg.evaluate(v=>{$('#modal').hidden=true;S.view=v;scrollTo(0,0);force=dirty=true},v);await pg.waitForTimeout(400)},shot=n=>SHOT?pg.screenshot({path:`${SHOT}/${n}-${nm}.png`}):null;
+ const go=async v=>{await pg.evaluate(v=>{$('#modal').hidden=true;S.view=v;cSec='fight';scrollTo(0,0);force=dirty=true},v);await pg.waitForTimeout(400)},shot=n=>SHOT?pg.screenshot({path:`${SHOT}/${n}-${nm}.png`}):null;
  /* 滚动停稳再按；手机上别让数字压在吸顶的场景画下面 */
  const still=()=>pg.evaluate(async()=>{let y=-1,n=0;while(n<4){await new Promise(r=>setTimeout(r,60));if(scrollY===y)n++;else{n=0;y=scrollY}}});
  const over=async l=>{await l.evaluate(e=>{e.scrollIntoView({block:'center'})});await still();await l.evaluate(e=>{const s=document.getElementById('stage').getBoundingClientRect(),r=e.getBoundingClientRect();if(r.top<s.bottom+8)scrollBy(0,r.top-s.bottom-60)});await still();if(!mob){await l.hover();await pg.waitForFunction(()=>!document.getElementById('tip').hidden,null,{timeout:1500}).catch(()=>{});await pg.waitForTimeout(100);return}const b=await l.boundingBox();await pg.evaluate(([x,y])=>{const t=document.elementFromPoint(x,y),T=new Touch({identifier:1,target:t,clientX:x,clientY:y});t.dispatchEvent(new TouchEvent('touchstart',{touches:[T],bubbles:true}))},[b.x+b.width/2,b.y+b.height/2]);await pg.waitForTimeout(650)};
@@ -29,11 +29,11 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
 
  /* 根底常驻在战况里，敌人信息没开打也在 */
  await go('combat');const c0=await pg.evaluate(()=>({tabs:[...document.querySelectorAll('#view .ctabs button')].map(b=>b.textContent),gd:document.querySelectorAll('#view .gdt').length,ic:[...document.querySelectorAll('#view .gdt')].every(e=>e.firstElementChild.matches('svg,.el')),uniq:new Set([...document.querySelectorAll('#view .gdt>svg.asi')].map(e=>e.innerHTML)).size===document.querySelectorAll('#view .gdt>svg.asi').length,foe:!!document.querySelector('#view .foe .fsts'),det:document.querySelectorAll('#view .gd details').length,ov:document.documentElement.scrollWidth>innerWidth}));
- ck(nm+' 战况含根底与敌人',c0.tabs.join()==='战况,招式配置'&&c0.gd>=30&&c0.ic&&c0.uniq&&c0.foe&&!c0.det&&!c0.ov,c0);await shot('战况');if(mob&&SHOT){await pg.locator('.gd').scrollIntoViewIfNeeded();await pg.waitForTimeout(300);await shot('根底')}
+ ck(nm+' 战况含根底与敌人',c0.tabs.join()==='地点,战况,招式配置'&&c0.gd>=30&&c0.ic&&c0.uniq&&c0.foe&&!c0.det&&!c0.ov,c0);await shot('战况');if(mob&&SHOT){await pg.locator('.gd').scrollIntoViewIfNeeded();await pg.waitForTimeout(300);await shot('根底')}
 
  /* 地点是卡片，弱的排前面；秘境卡同排各行对齐、按钮贴底 */
  ck(nm+' 每处弱的排前面',await pg.evaluate(()=>MAPS.every(m=>m.zs.every(z=>MONM[z.mons[0]].hp<=MONM[z.mons[1]].hp&&MONM[z.mons[0]].atk<=MONM[z.mons[1]].atk))));
- await pg.locator('#view [data-mapk="1"]').click();await pg.waitForTimeout(250);ck(nm+' 点地点卡换妖兽',await pg.evaluate(()=>S.cmap===1&&document.querySelectorAll('#view .mpk.on').length===1&&!!document.querySelector('#view [data-fight="snake"]')));
+ await pg.locator('#view [data-cs="map"]').click();await pg.waitForTimeout(250);await pg.locator('#view [data-mapk="1"]').click();await pg.waitForTimeout(250);ck(nm+' 点地点卡换妖兽',await pg.evaluate(()=>S.cmap===1&&document.querySelectorAll('#view .mpk.on').length===1&&!!document.querySelector('#view [data-fight="snake"]')));
  await go('dg');const al=await pg.evaluate(()=>{const R={};document.querySelectorAll('.dgk').forEach(c=>{const y=Math.round(c.getBoundingClientRect().top);(R[y]=R[y]||[]).push([...c.children].map(e=>Math.round(e.getBoundingClientRect().top-y)).join()+(c.scrollWidth>c.clientWidth?'溢出':''))});return Object.values(R).map(a=>[...new Set(a)])});ck(nm+' 秘境卡对齐',al.length&&al.every(a=>a.length===1&&!/溢出/.test(a[0])),al);
 
  /* 灵兽卡：同排行行对齐、喂养三等分、进化真的生效（data-evo 曾和奇遇选项撞名，点了没反应） */
