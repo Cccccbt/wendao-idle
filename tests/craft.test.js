@@ -15,6 +15,8 @@ const r=await p.evaluate(()=>{NOSAVE=true;for(let i=0;i<9999;i++)clearInterval(i
  /* 计时回退一点点：每轮的火花、碎屑次数和不回退时一样 */
  const cnt=(sk,id,j)=>{go(sk,id);ANIMS=[];let c=0;for(let k=0;k<240;k++){draw(Math.max(0,Math.min(1,k/240+(k%2?-j:j))));c+=ANIMS.filter(x=>!x.seen&&(x.seen=1)).length}return c};
  for(const [sk,id] of [['wood','w2'],['mine','m1'],['forge','f1'],['forge','f2'],['alch','a4'],['fu','u2'],['kui','k3'],['herb','h2'],['zhen','z4']]){const a=cnt(sk,id,0),b=cnt(sk,id,.004);if(a!==b||!a)o.push([sk,id,'火花次数',a,b])}
+ /* 炼丹的转速不随页面开了多久变：同一段进度，开十秒和开三小时，珠子每帧走的距离一样 */
+ {S.root=['水'];S.gu=[];const x=SPL.find(x=>x.el==='水'&&!x.aux&&!x.gone&&mvOpen(x));S.spl=[x.id];S.spells=[x.id];S.gear.push({u:999,b:wp.水,q:2,af:[]});S.eq.weapon=999;const far=T0=>{T=T0;go('alch','a4');let m=0,l=null;for(let k=0;k<100;k++){draw(.35+k*.004);const q=document.getElementById('crof').getAttribute('transform').match(/-?[\d.]+/g);if(l)m=Math.max(m,Math.hypot(q[0]-l[0],q[1]-l[1]));l=q}return m},a=far(1e4),b=far(1.08e7);if(b>a*1.3||b>6)o.push(['炼丹转速随时间变快',a,b])}
  return{o,n}});
 ck(`${r.n} 次动作的场景都有人、没有坏数字，火花次数固定`,!r.o.length,r.o.slice(0,8));ck('无报错',!er.length,er);
 console.log(bad?'有失败':'全部通过');await b.close();process.exit(bad?1:0)})();

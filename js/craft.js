@@ -76,7 +76,7 @@ const FAN='<path d="M-5 0H13" stroke="#8a5a34" stroke-width="3" stroke-linecap="
 /* 各路怎么催火：扇送火风（木修送枝叶添柴）、珠和轮绕炉、印镇在炉盖上、剑送剑气挑炉盖、拳掌腿隔空打炉腹 */
 const AK={火:'fan',木:'fan',水:'orb',金:'orb',土:'seal',剑:'sword',拳:'fist',掌:'fist',腿:'fist'};
 function alchSvg(){const a=actOf('alch'),fc=ALCHF(a?a.lv:1),o=a&&a.out?Object.keys(a.out)[0]:'',pc=o?ITEMS[o].c:'#ffd23a',ins=a&&a.in?Object.keys(a.in).filter(i=>ITEMS[i]).slice(0,4):[],np=o?clamp(a.out[o]|0,1,5):1;
-const kit=kitOf(1),P=kit.P,L=kit.L,C=kit.C,wc=kit.c,K=AK[P];crA={ins:ins.length,np,pc,fc,K,P,kit};
+const kit=kitOf(1),P=kit.P,L=kit.L,C=kit.C,wc=kit.c,K=AK[P];crA={no:0,lp:0,ins:ins.length,np,pc,fc,K,P,kit};
 const orbR=d=>`<path d="M${CAX-60} 142A60 15 0 0 ${d} ${CAX+60} 142" stroke="${C[1]}" stroke-width="3.4" fill="none" stroke-linecap="round" class="crrb" opacity="0"/>`,orbG=id=>`<g id="${id}" opacity="0">${flyArt(kit,.8)}</g>`;
 return `${scenery()}${softDefs(pc)}<defs><radialGradient id="crlt"><stop offset="0" stop-color="${fc[0]}" stop-opacity=".75"/><stop offset="1" stop-color="${fc[0]}" stop-opacity="0"/></radialGradient><linearGradient id="crb"><stop offset="0" stop-color="#8a6630"/><stop offset=".35" stop-color="#d0a558"/><stop offset="1" stop-color="#7a5626"/></linearGradient></defs>
 <ellipse id="crfl" cx="${CAX}" cy="178" rx="84" ry="13" fill="url(#crlt)"/><g id="crback" opacity="0"><path d="M${CAX-20} ${CAY}L${CAX-40} 14H${CAX+40}L${CAX+20} ${CAY}z" fill="url(#crbm)"/></g>
@@ -91,25 +91,30 @@ ${pool('cri',ins.length,(k,i)=>`<g id="${k}" opacity="0"><circle r="12" fill="${
 ${K==='fan'?pool('crg',4,k=>`<path id="${k}" d="${P==='木'?'M-12 -1.6H3L5 -5 7 -1.6H12V1.6H-3L-6 5 -7 1.6H-12z':'M-9 0Q-3 -6 9 0 -3 6 -9 0z'}" fill="${P==='木'?'#9a6a3a':C[0]}" opacity="0"/>`)+(P==='木'?pool('crv',3,k=>`<path id="${k}" d="M0 0Q3 -8 12 -8 11 1 0 0z" fill="${C[1]}" opacity="0"/>`):''):K==='orb'?orbR(0)+orbG('crof')+pool('crd',5,k=>`<path id="${k}" d="M0 -5Q3.4 0 3.4 2a3.4 3.4 0 0 1-6.8 0Q-3.4 0 0 -5z" fill="${C[1]}" opacity="0"/>`):K==='fist'?`<circle id="crsh" cx="${CAX-40}" cy="148" fill="none" stroke="${C[1]}" stroke-width="3.5" opacity="0"/><g id="crfs" opacity="0">${PROJ[P]}</g>`:K==='sword'?`<g id="crsw">${flyArt(kit)}</g>`:`<g id="crseal">${flyArt(kit,1)}</g>`}
 <g id="crray">${rays('crr',pc)}</g>${pool('crp',np,k=>`<g id="${k}" opacity="0"><circle r="9" fill="${pc}" opacity=".3"/><circle r="5.4" fill="${pc}"/><circle cx="-1.7" cy="-1.9" r="1.7" fill="#fff" opacity=".8"/></g>`)}
 <g id="fx"></g>`}
+/* 炼丹的节奏：投料到 PUT，炼到 OPEN，然后开炉。一炉不到四秒的丹，几次动作合演一炉，免得开炉合盖太赶 */
+const PUT=.32,OPEN=.78;
 function alchFrame(now,t,p,active,reduce){const A=crA;if(!A)return;
-const n=A.ins,put=.3,open=.84,cook=active?clamp((p-put)/(open-put),0,1):0,cooking=active&&p>put&&p<open;
+const D=active?dur(ALLACT[S.act.id]):5,M=Math.max(1,Math.round(5/D));if(active){if(p<A.lp-.2)A.no=(A.no+1)%M;A.lp=p;p=((A.no%M)+p)/M}
+const n=A.ins,put=PUT,open=OPEN,cook=active?clamp((p-put)/(open-put),0,1):0,cooking=active&&p>put&&p<open;
+/* 越炼越快的转动要按累计的角度算；直接写成 t×(快慢随火候变)，页面开得越久就转得越疯 */
+const turn=(w,dw)=>t*w+dw*cook*cook/2*(open-put)*D*M;
 /* 炉盖：投料时开着，合上后随火候越来越跳，成丹时掀开 */
-const o=!active?0:p<.25?1:p<put?1-ease((p-.25)/.05):p<open?0:ease((p-open)/.05),jig=cooking&&!reduce?Math.abs(Math.sin(t*17))*(.4+2.6*cook*cook):0;
-setA('crlid','transform',`translate(${(CAX+o*31).toFixed(1)} ${(CAY-o*15-jig).toFixed(1)}) rotate(${(o*38+(jig?Math.sin(t*23)*jig*.9:0)).toFixed(1)})`);
-setA('crpot','transform',cooking&&cook>.6&&!reduce?`translate(${(Math.sin(t*41)*(cook-.6)*1.8).toFixed(2)} 0)`:'');
+const o=!active?0:p<put-.06?1:p<put?1-ease((p-put+.06)/.06):p<open?0:ease((p-open)/.08),jig=cooking&&!reduce?Math.abs(Math.sin(t*9))*(.4+2.6*cook*cook):0;
+setA('crlid','transform',`translate(${(CAX+o*31).toFixed(1)} ${(CAY-o*15-jig).toFixed(1)}) rotate(${(o*38+(jig?Math.sin(t*12)*jig*.9:0)).toFixed(1)})`);
+setA('crpot','transform',cooking&&cook>.6&&!reduce?`translate(${(Math.sin(t*22)*(cook-.6)*1.8).toFixed(2)} 0)`:'');
 /* 投料：材料逐样从手边飞进炉口 */
-let fed=0;for(let i=0;i<n;i++){const w=.22/n,f=active?(p-.01-i*w)/(w+.03):-1,on=f>0&&f<1;if(f>=1)fed=Math.max(fed,1-(f-1)*1.6);const q=arc(306,146,CAX,CAY+3,54,ease(clamp(f,0,1)));setA('cri'+i,'transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(clamp(f,0,1)*200).toFixed(0)}) scale(${on?clamp((1-f)*5,.35,1).toFixed(2):1})`);setA('cri'+i,'opacity',on?clamp(f*6,0,1).toFixed(2):0)}
+let fed=0;for(let i=0;i<n;i++){const w=.23/n,f=active?(p-.01-i*w)/(w+.03):-1,on=f>0&&f<1;if(f>=1)fed=Math.max(fed,1-(f-1)*1.6);const q=arc(306,146,CAX,CAY+3,54,ease(clamp(f,0,1)));setA('cri'+i,'transform',`translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(clamp(f,0,1)*200).toFixed(0)}) scale(${on?clamp((1-f)*5,.35,1).toFixed(2):1})`);setA('cri'+i,'opacity',on?clamp(f*6,0,1).toFixed(2):0)}
 /* 火候 */
-const heat=!active?.34:p<put?.5:p<open?.6+.75*cook:1.35-.8*ease((p-open)/.1);const fu=A.K==='fist'&&cooking&&!reduce?fistU(t):-1;fireRun('crf',CAX,177,fu>=0?heat*(.92+(fu>.4?.42*(1-ease((fu-.4)/.6)):0)):A.K==='fan'&&cooking?heat*(1.08+(reduce?0:.12*Math.max(0,Math.sin(t*(7+3*cook)-.6)))):heat,reduce?0:t);
+const heat=!active?.34:p<put?.5:p<open?.6+.75*cook:1.35-.8*ease((p-open)/.1);const fu=A.K==='fist'&&cooking&&!reduce?fistU(t):-1;fireRun('crf',CAX,177,fu>=0?heat*(.92+(fu>.4?.42*(1-ease((fu-.4)/.6)):0)):A.K==='fan'&&cooking?heat*(1.08+(reduce?0:.12*Math.max(0,Math.sin(turn(4,1.5)-.6)))):heat,reduce?0:t);
 setA('crfl','opacity',(.3+heat*.5+(reduce?0:Math.sin(t*12)*.06)).toFixed(2));setA('crmo','opacity',(o*(.35+.5*Math.max(0,fed))).toFixed(2));
 setA('crwin','opacity',(.25+heat*.5+(reduce?0:.12*Math.sin(t*8))).toFixed(2));setA('crwin2','r',(cook*7.6*(reduce?1:1+.12*Math.sin(t*10))).toFixed(1));setA('crwin2','opacity',active&&p<open+.05?(.25+.75*cook).toFixed(2):0);
 /* 扇火：投料时停手，火候越足扇得越急 */
-const fp=t*(active?7+3*cook:2),fanning=!active||p>put-.02&&p<open,sw=fanning?Math.sin(fp):.3,own=A.K!=='fan';setHold(own?-24+(cooking?6+Math.sin(t*3)*3:p>open&&active?-12*ease((p-open)/.06):0):-22+sw*(active?25:8));
+const fp=active?turn(4,1.5):t*2,fanning=!active||p>put-.02&&p<open,sw=fanning?Math.sin(fp):.3,own=A.K!=='fan';setHold(own?-24+(cooking?6+Math.sin(t*3)*3:p>open&&active?-12*ease((p-open)/.06):0):-22+sw*(active?25:8));
 if(fu>=0)setHold(fu<.24?54+14*ease(fu/.24):fu<.4?68-56*ease((fu-.24)/.16):12+42*ease((fu-.5)/.5));else if(A.K==='fist')setHold(54+(reduce?0:Math.sin(t*2)*3));
 const fl=fu<0?0:fu<.24?-4*ease(fu/.24):fu<.4?-4+13*ease((fu-.24)/.16):9*(1-ease((fu-.5)/.5));
 setA('hero','transform',`translate(${(A.K==='fist'?300+fl*.9:290).toFixed(1)} 176) rotate(${(fu>=0?fl:own?(cooking?2.4:0):fanning&&active?1.6+sw*1.5:p>open&&active?-2*ease((p-open)/.06):0).toFixed(2)})`);
 for(let i=0;i<2;i++){const f=(fp/6.2832+i*.5)%1,y=150+i*9,x=328+f*18;setA('crw'+i,'d',`M${x.toFixed(1)} ${y}q7 -4 13 0t11 1`);setA('crw'+i,'opacity',cooking&&!reduce&&!own?(Math.sin(Math.PI*f)*.38).toFixed(2):0)}
-alchKit(A.K,t,p,cook,cooking,active,reduce,o,jig);
+alchKit(A.K,t,p,cook,cooking,active,reduce,o,jig,turn);
 /* 盖缝冒汽，火星上飘 */
 puffRun('crs',6,CAX,CAY-14,t,reduce?0:cooking?.25+.75*cook:active&&p>open?.8*(1-(p-open)/(1-open)):0,52,17,.7);
 for(let i=0;i<5;i++){const f=(t*.75+i*.2)%1;setA('cre'+i,'transform',`translate(${(CAX+(i-2)*15+Math.sin(t*3+i*2)*5).toFixed(1)} ${(168-f*46).toFixed(1)})`);setA('cre'+i,'opacity',reduce||!active?0:((1-f)*heat*.6).toFixed(2))}
@@ -119,16 +124,16 @@ for(let i=0;i<A.np;i++){const f=ease(clamp(out*1.7-i*.09,0,1)),dx=(i-(A.np-1)/2)
 /* 掀盖那一下喷一口汽 */
 if(p<crP-.2)crHit=-1;crP=p;if(active&&p>open&&crHit!==9){crHit=9;if(!reduce)smoke(CAX,CAY-6,'url(#crpw)',7,.8)}}
 
-/* 一拳约 0.75 秒 */
-const fistU=t=>(t/.75)%1;
+/* 一拳约 1.2 秒 */
+const fistU=t=>(t/1.2)%1;
 /* 自己的法宝怎么催火：扇送出一道道火风；珠绕炉而行，牵一圈水气压住火头，开炉时升到炉上洒露；剑悬在炉边往火里送剑气，成丹时挑开炉盖 */
-function alchKit(K,t,p,cook,cooking,active,reduce,o,jig){const open=.84;
+function alchKit(K,t,p,cook,cooking,active,reduce,o,jig,turn){const open=OPEN;
 if(K==='fist'){/* 拳：隔空一拳拳打在炉腹上，每一拳火头蹿一下 */const u=reduce?0:cooking?fistU(t):0,g=u>.4?(u-.4)/.6:0;setA('crsh','r',(8+26*ease(g*1.6)).toFixed(1));setA('crsh','opacity',g?(.95*(1-ease(g*1.5))).toFixed(2):0);const f=clamp((u-.28)/.12,0,1);setA('crfs','transform',`translate(${(318+18*f).toFixed(1)} ${crA.P==='腿'?158:150}) scale(.62)`);setA('crfs','opacity',u>.28&&g<.25?(.95*(1-g*4)).toFixed(2):0);return}
-if(K==='fan'){for(let i=0;i<4;i++){const f=(t*(1.5+cook*.6)+i/4)%1;setA('crg'+i,'transform',`translate(${(326+f*34).toFixed(1)} ${(146+f*24+Math.sin(i*2.1)*4).toFixed(1)}) rotate(32) scale(${(.5+.7*f).toFixed(2)})`);setA('crg'+i,'opacity',cooking&&!reduce?(Math.sin(Math.PI*f)*(.5+.4*cook)).toFixed(2):0)}
-if(crA.P==='木')for(let i=0;i<3;i++){const f=(t*1.1+i/3)%1;setA('crv'+i,'transform',`translate(${(322+f*30).toFixed(1)} ${(138+f*30+Math.sin(f*7+i)*5).toFixed(1)}) rotate(${(f*300+i*90).toFixed(0)}) scale(.8)`);setA('crv'+i,'opacity',cooking&&!reduce?(Math.sin(Math.PI*f)*.9).toFixed(2):0)}return}
+if(K==='fan'){for(let i=0;i<4;i++){const f=(turn(.9,.3)+i/4)%1;setA('crg'+i,'transform',`translate(${(326+f*34).toFixed(1)} ${(146+f*24+Math.sin(i*2.1)*4).toFixed(1)}) rotate(32) scale(${(.5+.7*f).toFixed(2)})`);setA('crg'+i,'opacity',cooking&&!reduce?(Math.sin(Math.PI*f)*(.5+.4*cook)).toFixed(2):0)}
+if(crA.P==='木')for(let i=0;i<3;i++){const f=(t*.7+i/3)%1;setA('crv'+i,'transform',`translate(${(322+f*30).toFixed(1)} ${(138+f*30+Math.sin(f*7+i)*5).toFixed(1)}) rotate(${(f*300+i*90).toFixed(0)}) scale(.8)`);setA('crv'+i,'opacity',cooking&&!reduce?(Math.sin(Math.PI*f)*.9).toFixed(2):0)}return}
 if(K==='seal'){/* 印：炼时压在炉盖上，盖子一跳它也一跳；开炉前先抬起 */const dn=active?ease((p-.29)/.05)*(1-ease((p-open+.05)/.045)):0,hx=322,hy=88+(reduce?0:Math.sin(t*2)*3),up=active&&p>open-.05?1-ease((p-.94)/.06):0,tx=CAX,ty=CAY-47-jig*1.6,x=hx+(tx-hx)*dn,y=hy+(ty-hy)*dn-Math.sin(Math.PI*dn)*24-up*18*(1-dn);
-setA('crseal','transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(jig*Math.sin(t*23)*1.2).toFixed(1)})`);return}
-if(K==='orb'){const up=active?ease((p-open)/.07)*(1-ease((p-.96)/.04)):0,go=active?ease((p-.24)/.08)*(1-up):0,th=reduce?.9:t*(1.5+cook*1.4),bk=Math.sin(th)<0&&go>.5;
+setA('crseal','transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(jig*Math.sin(t*12)*1.2).toFixed(1)})`);return}
+if(K==='orb'){const up=active?ease((p-open)/.1)*(1-ease((p-.94)/.06)):0,go=active?ease((p-.24)/.08)*(1-up):0,th=reduce?.9:turn(1.2,.5),bk=Math.sin(th)<0&&go>.5;
 const hx=326,hy=104+(reduce?0:Math.sin(t*2)*3),ox=CAX+60*Math.cos(th),oy=142+15*Math.sin(th),x=hx+(ox-hx)*go+(CAX-hx)*up,y=hy+(oy-hy)*go+(34-hy)*up;
 for(const [id,on] of [['crof',!bk],['crob',bk]]){setA(id,'transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1+.1*Math.sin(th)*go).toFixed(2)})`);setA(id,'opacity',on?1:0)}
 document.querySelectorAll('.crrb').forEach(e=>e.setAttribute('opacity',(go*(.5+.35*cook)).toFixed(2)));
@@ -139,7 +144,7 @@ const hx=298,hy=64+bob;let x=hx+(334-hx)*go,y=hy+(143-hy)*go,a=-12+48*go;
 const oa=o*.663,lx=CAX+o*31-31*Math.cos(oa),ly=CAY-o*15-jig-31*Math.sin(oa),sa=-6-22*o,ra=sa/57.3,tx=lx+9-34*Math.cos(ra),ty=ly+3-34*Math.sin(ra);
 x+=(tx-x)*li;y+=(ty-y)*li;a+=(sa-a)*li;x+=(hx-x)*bk;y+=(hy-y)*bk;a+=(-12-a)*bk;
 setA('crsw','transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`);
-const q=go*(1-ease((p-open+.05)/.02)),r=a/57.3,X=x+30*Math.cos(r),Y=y+30*Math.sin(r),w=reduce?0:Math.sin(t*22)*2.4;setA('crqi','d',`M${X.toFixed(1)} ${Y.toFixed(1)}Q${((X+CAX)/2).toFixed(1)} ${(Y+8+w).toFixed(1)} ${CAX-6} 171`);setA('crqi','opacity',(q*(.5+.4*cook)).toFixed(2))}
+const q=go*(1-ease((p-open+.05)/.02)),r=a/57.3,X=x+30*Math.cos(r),Y=y+30*Math.sin(r),w=reduce?0:Math.sin(t*11)*2.4;setA('crqi','d',`M${X.toFixed(1)} ${Y.toFixed(1)}Q${((X+CAX)/2).toFixed(1)} ${(Y+8+w).toFixed(1)} ${CAX-6} 171`);setA('crqi','opacity',(q*(.5+.4*cook)).toFixed(2))}
 
 /* ==== 炼器 ==== */
 const CHX=330,CVX=378,CVY=154,CBX=452;/* 人、砧上落锤处、砧面高度、水桶 */
