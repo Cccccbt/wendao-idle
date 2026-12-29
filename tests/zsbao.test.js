@@ -1,6 +1,6 @@
 /* 九路专属妖宝与妖宝碎片（规格 38，碎片按规格 64：打谁掉谁）
    四十五格齐全、同境界数值一致、自带本路铭刻；一件对一只妖兽、法修件五行和妖兽一致；掉率、秘境不掉、首领 3 片、妖王 10 片；
-   扣碎片先本只、再通用、点了才三片顶一片；同一路伤害只算最高一件；提示；炼器卡跳到妖兽；储物袋收一格；老存档真读
+   扣碎片先本只、再通用、点了才三片顶一片；同一路伤害只算最高一件；提示；碎片在炼器、储物袋里当普通材料；老存档真读
    用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/zsbao.test.js */
 const {chromium}=require('playwright');const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch(),pg=await br.newPage(),errs=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
@@ -48,16 +48,13 @@ ck('头一回斩掉多给它自己的碎片；提示不只只都弹，加上通�
 ck('排队补料认得通用碎片',r.plan.join()==='0,1',r.plan);
 ck('同一路只算最高：金乌羽衣压住元婴火珠，被压的置灰',r.top[0]===.3&&!r.top[1]&&r.top[2]&&r.top[3]&&!r.top[4],r.top);
 ck('只压同一路那一条，别的效果照算；不同路互不相干',r.top2[0]===.3&&r.top2[1]&&r.top2[2]&&!r.top2[3]&&r.top3[0]===.15&&!r.top3[1]&&!r.top3[2],[r.top2,r.top3]);
-/* 界面 */
+/* 界面：碎片当普通材料 */
 const u=await pg.evaluate(()=>{const o={};S.bt=0;S.zo={0:3};S.act=null;S.bank={zsp_boar:12,zsp1:3,zsp_fox:30,yinding:3};S.gear=[];S.xp.forge=XPT[12];recalc();S.view='forge';actF.forge='专属妖宝';force=dirty=true;render();
- const c=document.querySelector('[data-aid="fzs_quan1"]');o.bar=c.querySelector('.zsb em').textContent;o.w=[...c.querySelectorAll('.zsp3 u')].map(x=>x.style.width).join();o.btn=!!c.querySelector('[data-zsx]');o.no=!!document.querySelector('[data-aid="fzs_huo1"] [data-zsx]');
+ const c=document.querySelector('[data-aid="fzs_quan1"]');o.ins=[...c.querySelectorAll('.ins>span')].map(x=>x.textContent.trim().replace(/\s+/g,' ')).join('|');o.btn=!!c.querySelector('[data-zsx]');o.no=!!document.querySelector('[data-aid="fzs_huo1"] [data-zsx]');
  c.querySelector('[data-zsx]').click();o.ask=[$('#modal').hidden,$('#modal').textContent.includes('扣 15 片'),!!S.act];$('#modal').hidden=true;
- c.querySelector('[data-zsm]').click();o.go=[S.view,S.cmap,!!document.querySelector('.mbw [data-fight="boar"]'),S.act&&S.act.id];
- o.mon=document.querySelector('[data-fight="boar"] .zmn em').textContent;o.two=document.querySelectorAll('[data-fight="shigui"] .zmg').length;
- S.view='bank';sel=null;force=dirty=true;render();o.cells=[...document.querySelectorAll('.bmain [data-sel]')].map(b=>b.dataset.sel).filter(x=>/zsp/.test(x)).join();document.querySelector('.bmain [data-sel="@zsp"]').click();render();o.open=document.querySelectorAll('.zsdet .slot').length;return o});
-ck('炼器卡：进度算本只加通用，三色画对，够补才有「用别的补」；点了先弹窗写明扣几片',u.bar==='15 / 20'&&u.w==='60%,15%,25%'&&u.btn&&!u.no&&!u.ask[0]&&u.ask[1]&&!u.ask[2],u);
-ck('点妖兽头像跳到那只，不动手上的事；妖兽卡写着进度，管两件的画两件',u.go.join()==='combat,0,true,'&&u.mon==='15 / 20'&&u.two===2,[u.go,u.mon,u.two]);
-ck('储物袋里碎片收成一格，点开是三种',u.cells==='@zsp'&&u.open===3,[u.cells,u.open]);
+ S.view='bank';sel=null;force=dirty=true;render();o.cells=[...document.querySelectorAll('.bmain [data-sel]')].map(b=>b.dataset.sel).filter(x=>/zsp/.test(x)).sort().join();return o});
+ck('炼器卡：碎片和锭一样写在用料里，数算上通用的；够补才有「用别的补」，点了先弹窗写明扣几片',/铁背野猪碎片 ×20 ?15\|/.test(u.ins)&&u.btn&&!u.no&&!u.ask[0]&&u.ask[1]&&!u.ask[2],u);
+ck('储物袋里每种碎片各占一格',u.cells==='zsp1,zsp_boar,zsp_fox',u.cells);
 /* 老存档从 localStorage 真读 */
 await pg.evaluate(()=>{S.bank={zsp1:33,zsp2:5,yinding:3};S.gear=[{u:9001,b:'zs_tui5',q:2,af:[]},{u:9002,b:'zs_tu3',q:1,af:[]}];S.eq={hand:9001};S.zsf={fox:1};S.st.kills=99;S.act=null;S.queue=[];S.root=['火'];S.gu=['拳'];S.tested=3;S.sv='0.207.0';S.meta.lastVer='0.207.0';S.saved=Date.now();localStorage.clear();localStorage.setItem(KEY,JSON.stringify(S))});
 await pg.reload();await pg.waitForTimeout(800);
