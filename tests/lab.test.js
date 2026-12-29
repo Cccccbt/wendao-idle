@@ -53,6 +53,11 @@ r=await p.evaluate(async()=>{const w=new Worker('worker.js?v=t6');let id=0;const
 for(const [i,k,q] of [['hunbao','火','cost.2'],['shehun','水','cost.2'],['lingbao','土','cost.2'],['shouhou','拳','zy']]){const W={k,wp:k,o:i+'*4'},a=await go({},W);o.ch[i]=[a!==await go({[`mv.${i}.dmg.2`]:V(`mv.${i}.dmg.2`).v*3},W),a!==await go({[`mv.${i}.${q}`]:V(`mv.${i}.${q}`).v*(q==='zy'?3:.2)},W)]}
 const L={k:'火',wp:'火',o:'fentianhuo*4',lvs:[41,41,51]};o.q=(await go({},L))!==(await go({mpq:1},L));o.q9=(await go({},{...L,lvs:[60,60,80]}))===(await go({mpq:1},{...L,lvs:[60,60,80]}));w.terminate();return o});
 ok('神魂风暴、摄魂刺、灵气爆、驭兽吼能改伤害和消耗，改了真变',['hunbao','shehun','lingbao','shouhou'].every(i=>r.ids.includes(`mv.${i}.dmg`)&&r.ch[i][0]&&r.ch[i][1]),r);ok('灵耗起步几成：刚进境界的人变，练满的人不变',r.mq===.35&&r.q&&r.q9,r);
+/* 每练一层少耗几成、炼气灵耗起步：不填就和线上一样，填了照公式付 */
+r=await p.evaluate(async()=>{const w=new Worker('worker.js?v=t7');let id=0;const ask=d=>new Promise(r=>{w.onmessage=e=>r(e.data);w.postMessage({...d,id:++id})}),m=(await ask({t:'meta'})).r,V=id=>(m.knobs.find(k=>k.id===id)||{}).v,go=async(kn,who)=>JSON.stringify((await ask({t:'go',kn,who:{kit:'std',...who},m:'boss',a:0,n:6,X:3})).r),o={v:[V('csl'),V('mpq0')]};
+const F={bt:2,k:'火',wp:'火',o:'fentianhuo*4'},Q={bt:2,k:'拳',wp:'拳',o:'pojun*4'};o.f=[];o.w=[];for(const [W,t] of [[F,o.f],[Q,o.w]])for(const [lay,c] of [[5,0],[5,.05],[9,0],[9,.25/9],[9,.03]])t.push(await go(c?{csl:c}:{},{...W,lay}));
+const A={bt:0,k:'火',wp:'火',o:'huoqiu*3',lay:9,lvs:[1,5,1]},B={...A,lvs:[1,20,1]};o.a=[await go({},A)===await go({mpq0:1},A),await go({},A)!==await go({mpq0:.2},A),await go({},B)===await go({mpq0:.2},B)];w.terminate();return o});
+ok('每练一层少耗几成：0 照线上，九层省两成五和线上一样，别的数会变，灵力战意都管',r.v[0]===0&&[r.f,r.w].every(t=>t[0]!==t[1]&&t[2]===t[3]),[r.v,r.f,r.w]);ok('炼气灵耗起步：刚入门的人变，练到顶的不变',r.v[1]===1&&r.a.every(x=>x),r.a);
 /* 放不下大招的五系、四门按 95 到 131 判，带得上的仍按 125 */
 if(await p.$('#base [data-v=plan].on')){r={};for(const [b,k] of [[1,'四门'],[2,'五系'],[2,'四门'],[4,'五系']]){await p.click(`#bt [data-v="${b}"]`);await done();r[b+k]=await p.$$eval('#out .rw:not(.hd)',(l,k)=>l.find(x=>x.querySelector('.nm').textContent.includes(k)).querySelector('.mk').textContent,k)}
 ok('金丹五系、筑基四门没有大招，按 95 到 131 判，别的仍按 125',['1四门','2五系'].every(k=>/95～131/.test(r[k]))&&['2四门','4五系'].every(k=>/\/ 125/.test(r[k])),r);await done()}
