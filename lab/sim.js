@@ -42,7 +42,7 @@ function labSet(c){const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,cap=LVCAP[bt
  /* c.st：量每类加成时，从普通装一类一类往上加，加到第几类为止：1 四门修行 2 装备本身 3 独特效果 4 灵根根骨 5 铭刻共鸣 6 功法宗门丹药 */
  if(LS0){S=JSON.parse(LS0);S.time=LT0}for(const x in C)delete C[x];Object.assign(C,JSON.parse(LC0));
  labRealm(bt);Object.assign(S,{tested:3,bt,jie:{},root:f.length?[...f]:['土'],gu:[...w],mut:{},rootP:{},guP:{},body:null,body2:null,bodies:[],gear:[],eq:{},gf:[],gfm:{},gfe:{main:[null],aux:[null,null],move:[null]},beasts:[],pups:[],fuA:null,fuD:null,food:null,pot:{hp:40,hk:0,out:'hard'},retreat:0,zo:{0:3,1:3,2:3,3:3,4:3},queue:[],goal:null,ocv:0});
- for(let i=0;i<bt;i++)S.jie[i]=2;const X=(s,l)=>S.xp[s]=l>0?XPT[l-1]:0;for(const s in SK)S.xp[s]=gr?(xpT(s)[cap-1]||0):0;
+ for(let i=0;i<bt;i++)S.jie[i]=2;const X=(s,l)=>S.xp[s]=l>0?xpT(s)[l-1]:0;/* 修炼的经验表和别的不一样 */for(const s in SK)S.xp[s]=gr?(xpT(s)[cap-1]||0):0;
  X('cult',cap);X('ti',ma||w.length?cap:low);X('fa',ma||f.length?cap:low);X('shen',ma?cap:bt?cap-10:0);if(c.lvs&&!full)['ti','fa','shen'].forEach((q,i)=>X(q,c.lvs[i]));
  S.stg={ti:BODY.filter(x=>L('ti')>=x.lv).length-1,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};
  if(ma){const n=q=>STG[q].filter(g=>g.lv<=cap&&!(g.bt>bt)).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')}}else if(c.lvs)S.stg={...c.stg};
