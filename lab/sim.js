@@ -34,7 +34,8 @@ function labCands0(bt,k,kit,lay,m,ex,ban){if(ban&&ban.length)return labCands0(bt
  /* ex：页面上现搜出来的排法，排在最前面 */
  const g0=(LABK.grad[key]||[])[0];(ex||[]).forEach(s=>put(kit==='grad'?{...P(s),P:g0}:P(s)));if(kit==='grad'){(LABK.grad[key]||[]).forEach(p=>put({wp:LF.includes(k)||LW.includes(k)?k:(P((LABK.boss[key]||['土'])[0]).wp),o:p.o,P:p}));(LABK.boss[key]||[]).slice(0,2).forEach(s=>{const g=LABK.grad[key];if(g&&g[0])put({...P(s),P:g[0]})});return out}
  const L=m==='boss'?LABK.boss[key]:[...(LABK.farm[key]||[]),...(LABK.boss[key]||[]).slice(0,2)];
- (L||[]).forEach(s=>{const x=P(s);x.o=labParse(x.o).map(([i,n])=>labDown(i,bt)+(n>1?'*'+n:'')).join(' ');put(x)});
+ /* 兼修那一行只收法术、武技真混排的：五系带大招也能从兼修的招里排出来，那是五系，不算兼修 */const mix=o=>{const q=labParse(o).map(([i])=>SPLM[i]).filter(y=>y&&!y.aux&&!y.dz);return q.some(y=>y.k==='wu')&&q.some(y=>y.k!=='wu')};
+ (L||[]).forEach(s=>{const x=P(s);if(k==='du'&&!mix(x.o))return;x.o=labParse(x.o).map(([i,n])=>labDown(i,bt)+(n>1?'*'+n:'')).join(' ');put(x)});
  return out.slice(0,9+(ex||[]).length)}
 let LSP={s:{},b:{},e:{}},LS0=null,LC0=null,LT0=0;
 /* 摆人。c：{bt 境界, k 哪一路, kit 装备档 std|bare|full|ming|grad（std 是量基准的人：普通装，不带专属妖宝）, lay 层数（主线快照的人另带 lays、bs、bl、lvs、stg，见 kits.js）, wp 兵器, o 排法, bs 战法, P 毕业配装, all 顺带学会别的招（亲手打用）} */
