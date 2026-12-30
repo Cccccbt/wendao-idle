@@ -1744,8 +1744,6 @@ const DAO=[
    灵兽等级（1~50）与契约阶段（0~5）各占一半，线性长到满值，一级未结契是满值的一成；出战与否都产，离线也产，最多攒 24 小时 */
 const BYP={shanxiao:['yaopi',45],fox:['yaoxue',45],wolf:['yaogu',45],shigui:['shiguike',30],yaoqin:['lingyu',30],skel:['yingu',28],snake:['mangpi',45],chan:['chanzhu',30],hunya:['hunyu',30],jiao:['jiaozhu',20.3],huoling:['huojing',45],shixie:['shisui',20.5],huoweixie:['xieweizhen',30],leiying:['leiling',45],chiyanque:['queling',30],bingpo:['bingjing',45],xueao:['xueaosui',30],yinhun:['hunjing',20.3],haishou:['xuanjia',20],bingjingdie:['diefen',30],tianmo:['mopi',45],shixingchong:['xingmi',30],xingshou:['xinghe',23.1],jinwu:['jinyan',21.3],xukongyao:['xukonglin',30]};
 const BYPCAP=24;
-/* 灵兽与战傀伤害按境界重标（规格 10 D4）：标准配装、同阶同等投入的一只出战灵兽、一具战傀各占总伤害 10%~15% */
-const BEASTM=[1.6,2.55,2.2,3.37,3.7],PUPM=[1,1,1,4.3,8.1];
 /* ---- 妖兽对症（v0.94 规格 10 C；v0.161.0 起每只普通妖兽都有）----
    每只妖兽两样对症配件（分属不同系统），带着任一样受它的伤害降低，两样不叠加（取高的）。
    v0.98.1：本来就带着的配件（疗伤丹、防御符、战傀随行）-15%，要专门准备的（指定五行灵兽、迷踪/杀阵类战阵）-30%。

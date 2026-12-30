@@ -730,7 +730,7 @@ S.st.zhenPlaced++;recalc();log(`布下${it.n}（${ch} 次）`,'good');force=true
 /* ---------- 灵兽 ---------- */
 const bLvCap=b=>(b.tier+1)*10;
 const bName=b=>MONM[b.sp].n;
-/* 灵兽按妖兽原本的气血攻击算（v0.84 妖兽重标定不影响灵兽） */const bAtk=b=>BEASTM[Math.min(4,S.bt)]*(6+(MONM[b.sp].ba||MONM[b.sp].atk)*.3)*(1+b.lv*.08)*(1+b.tier*.6)*(1+(B.beast||0))*(b.old&&b.old.atk||1)*(1+(ylqOn(b.sp,1)?.1:0)+(ylqOn(b.sp,4)?.15:0));
+/* 灵兽按妖兽原本的气血攻击算（v0.84 妖兽重标定不影响灵兽） */const bAtk=b=>balV(BAL.beast)*(6+(MONM[b.sp].ba||MONM[b.sp].atk)*.3)*(1+b.lv*.08)*(1+b.tier*.6)*(1+(B.beast||0))*(b.old&&b.old.atk||1)*(1+(ylqOn(b.sp,1)?.1:0)+(ylqOn(b.sp,4)?.15:0));
 const bMaxHp=b=>Math.round((40+(MONM[b.sp].bh||MONM[b.sp].hp)*.15)*(1+b.lv*.1)*(1+b.tier*.6)*(ylqOn(b.sp,2)?1.15:1));
 /* b.old：v0.118 以前选过形态的灵兽，形态带来的特技和攻击照旧（新进化不再给） */
 /* 灵兽特技（v0.120.0 起每种一个，互不共用；与妖兽自己的 kw 无关）。kw 走通用命中效果，其余在 bStrike / bHurt / monHit 里结算；n、ic 给界面用 */
@@ -765,7 +765,7 @@ function bKw(b){return {...(bSk(b).kw||{}),...(b.old&&b.old.kw||{})}}
 /* 每只灵兽自己的计数：第几击、炉心层数；换首领或重新开战时清零 */
 const bCnt=b=>{C.bk=C.bk||{};return C.bk[b.u]=C.bk[b.u]||{n:0,h:0}};
 /* 灵兽打一下（平时出手与围攻共用） */
-function bStrike(b,m,mul){(C.bs=C.bs||{}).a=bAtk(b)*BAL.pet;const k=bKw(b),K=bSk(b),c=bCnt(b),d=bAtk(b)*mul*elMult(MONM[b.sp].el,m),big=K.every&&++c.n>=K.every;let x=1,trig=big,lv=c.h,say='',fz=0;if(big)c.n=0;/* trig、lv、say 只给场景动画用 */
+function bStrike(b,m,mul){(C.bs=C.bs||{}).a=bAtk(b)*balV(BAL.pet);const k=bKw(b),K=bSk(b),c=bCnt(b),d=bAtk(b)*mul*elMult(MONM[b.sp].el,m),big=K.every&&++c.n>=K.every;let x=1,trig=big,lv=c.h,say='',fz=0;if(big)c.n=0;/* trig、lv、say 只给场景动画用 */
 if(k.thunder){k.thunder=Math.random()<k.thunder?1:0;trig=trig||!!k.thunder}
 if(b.sp==='xingshou'&&big){x=K.m;say='坠星'}
 if(b.sp==='huoweixie'&&big){x=K.m;say='尾刺'}
@@ -1233,7 +1233,7 @@ if(C.mhp<=0){win(m);return}
 S.beasts.filter(b=>b.role==='fight'&&b.inj<=S.time).forEach(b=>{C.bt[b.u]=(C.bt[b.u]||0)+dt;if(C.bt[b.u]>=(ylqOn(b.sp,3)?2.5:3)&&S.mp>=2){C.bt[b.u]=0;S.mp-=2;if(C.mhp>0)bStrike(b,m,1);beastXp(b,1)}});
 if(C.mhp<=0){win(m);return}
 // 战傀
-const wp=S.pups.filter(p=>p.fight);if(wp.length){C.kt+=dt;if(C.kt>=3){C.kt=0;wp.forEach(p=>{const r=hitMon(p.tier*20*(1+L('kui')*.03)*rm()*PUPM[Math.min(4,S.bt)]*(p.corpse?1.5:1)*(1+(B.war||0)),'kui',{});if(!gains)FX.push({k:'pup',v:r,u:p.u,corpse:p.corpse})})}}
+const wp=S.pups.filter(p=>p.fight);if(wp.length){C.kt+=dt;if(C.kt>=3){C.kt=0;wp.forEach(p=>{const r=hitMon(p.tier*20*(1+L('kui')*.03)*rm()*balV(BAL.pup)*(p.corpse?1.5:1)*(1+(B.war||0)),'kui',{});if(!gains)FX.push({k:'pup',v:r,u:p.u,corpse:p.corpse})})}}
 if(C.mhp<=0){win(m);return}
 // 妖兽出手
 if(S.hp>0&&S.hp<hpLine())eat();/* 反震、自损、灼身掉到线下也先补 */

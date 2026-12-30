@@ -371,7 +371,7 @@ const PJSK={};/* 每具傀儡在「技艺」下拉里选中的技艺，只是界
 const pupFree=p=>['avatar','yy','dz'].includes(p.kind);
 const pupIc=p=>p.kind==='dz'?icon('flag','#7fd0b8'):p.kind==='yy'?icon('lotus','#c890ff'):p.kind==='avatar'?icon('body','#f2b632'):icon('puppet',p.corpse?'#b3261e':PUPC[p.tier]||'#d9b07a');
 const actIt=a=>{const o=a.out&&Object.keys(a.out)[0];return o&&ITEMS[o]?{ic:ITEMS[o].ic,c:ITEMS[o].c}:{ic:SK[a.sk].ic,c:SK[a.sk].c}};
-const pupHit=p=>p.tier*20*(1+L('kui')*.03)*rm()*PUPM[Math.min(4,S.bt)]*(p.corpse?1.5:1)*(1+(B.war||0));
+const pupHit=p=>p.tier*20*(1+L('kui')*.03)*rm()*balV(BAL.pup)*(p.corpse?1.5:1)*(1+(B.war||0));
 const pupShen=p=>p.corpse?15:p.tier*5;
 function pupCard(p){
  const tp=`data-tipk="pup:${p.u}"`;
@@ -418,9 +418,9 @@ shigui:K=>[`替你挡下 ${pct(K.cut)} 伤害`,[['你挨打时',`它替你挡下
 yaoqin:K=>[`残血追猎 +${pct(K.m-1)}`,[[`妖兽气血低于 ${pct(K.hp)}`,`每击 +${pct(K.m-1)}`]],'盘旋在天上，专挑快倒下的扑。'],
 chan:K=>[`每 ${K.every} 击给你回血`,[[`每第 ${K.every} 击`,`你回气血上限的 ${pct(K.heal)}`]],'口中寒珠能温养气血。'],
 hunya:K=>['每击给你回灵力',[['每击',`你回灵力上限的 ${pct(K.mp)}`],['同类','几只一起出战也只算一只']],'衔来的魂光都化作你的灵力。'],
-fox:K=>[`每击灼烧 ${K.kw.burn} 层`,[['每击',`灼烧 +${K.kw.burn} 层`],['满层',`${5+(B.burnCap||0)} 层，灼爆一次`],...(K.m?[['妖兽灼烧时',`每击伤害 +${pct(K.m-1)}`]]:[])],`妖兽身上有灼烧时每秒掉血，层数越多越疼。灵兽给的这几层，照它自己攻击的 ${pct(BAL.pet)} 算。`],
+fox:K=>[`每击灼烧 ${K.kw.burn} 层`,[['每击',`灼烧 +${K.kw.burn} 层`],['满层',`${5+(B.burnCap||0)} 层，灼爆一次`],...(K.m?[['妖兽灼烧时',`每击伤害 +${pct(K.m-1)}`]]:[])],`妖兽身上有灼烧时每秒掉血，层数越多越疼。灵兽给的这几层，照它自己攻击的 ${pct(balV(BAL.pet))} 算。`],
 wolf:K=>[`${pct(K.p)} 再咬一口`,[['几率',pct(K.p)],['再咬一口',`威力 ${pct(K.m)}`]],''],
-snake:K=>['每击中毒 1 层',[['每击','中毒 +1 层'],['最多',`${WUK.poisCap+(B.poisonCap||0)} 层`],['妖兽中毒时',`每击伤害 +${pct(K.m-1)}`]],`妖兽中毒时每秒掉血，层数越多越疼。灵兽给的这几层，照它自己攻击的 ${pct(BAL.pet)} 算。`],
+snake:K=>['每击中毒 1 层',[['每击','中毒 +1 层'],['最多',`${WUK.poisCap+(B.poisonCap||0)} 层`],['妖兽中毒时',`每击伤害 +${pct(K.m-1)}`]],`妖兽中毒时每秒掉血，层数越多越疼。灵兽给的这几层，照它自己攻击的 ${pct(balV(BAL.pet))} 算。`],
 skel:K=>['挨打时扎回去',[['弹回','所受的全部伤害'],['再加',`自身攻击的 ${pct(K.m)}`]],'妖兽打到白骨魔时触发。'],
 jiao:K=>[`每击推迟妖兽 ${n2(K.t)} 秒`,[['每击',`妖兽晚 ${n2(K.t)} 秒出手`],['打首领','减半']],'一浪接一浪，妖兽近不了身。'],
 huoling:K=>[`越打越旺，最多 +${pct(K.x*K.max)}`,[['每击后',`伤害 +${pct(K.x)}`],['最多',`${K.max} 层，+${pct(K.x*K.max)}`],['挨打','熄一层']],'换了普通对手，火也不会灭。'],
