@@ -5,8 +5,12 @@
 const L5=()=>[0,0,0,0,0];
 var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},dza:0,dzt:12,d9bs:0,tkn:0,tg:0,jin:0,d9:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9b:{金:L5(),水:L5(),木:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9c:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9p:{cd:1,火near:1,水t:8,木t:4,木feed:2,土t:6,土thick:1,土tight:1,金n:3,拳t:6,拳ext:1,掌n:2,腿t:6,腿kick:2,腿st:1,剑n:3},rg:-1,pz:-1,mq:.35,mq0:1,csl:0,za:0,zf:1,zw:1,zf2:1,zw2:1,k9:0,gj:0,sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
 const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['法武齐鸣',[/^const RESG=/m,'let RESG=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
-'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']]],
-'order.js':[['专精的小签',['else if(f.length===1)h+=','else if(f.length===1&&deepOn(f[0]))h+='],['else if(w.length===1)h+=','else if(w.length===1&&deepOn(w[0]))h+=']]],
+'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']],
+ /* 相克那一环：「相克必暴击加伤」填 0 就是整条去掉，规矩在 rules.js，这里收拾说明和五行环里面的线。打妖兽的五行克制不动 */
+ ['相克',['const lianRel=','let lianRel=']],['五行环的说明',["：两系相接必定暴击；$","：${LIAN.keCr>0?'两系相接必定暴击；':''}$"],["'五行环：外圈箭头是相生，里面的是相克。","'五行环：外圈箭头是相生'+(LIAN.keCr>0?'，里面的是相克':'')+'。"]],['五行环里面的线',["${SHO.map(e=>seg(e,KE[e],'ke')).join('')}","${LIAN.keCr>0?SHO.map(e=>seg(e,KE[e],'ke')).join(''):''}"]]],
+'ui2.js':[['战法页的相克',["[ori('ke'),'链里相克',","LIAN.keCr>0&&[ori('ke'),'链里相克',"]]],
+'guide.js':[['五行环的引导',["'亮着的是你排的几系。顺着外圈箭头接是相生，这一环加倍；沿里面的线接是相克，后一招必定暴击。拖动换先后就能改。'","()=>'亮着的是你排的几系。顺着外圈箭头接是相生，这一环加倍'+(LIAN.keCr>0?'；沿里面的线接是相克，后一招必定暴击':'')+'。拖动换先后就能改。'"]]],
+'order.js':[['元素链的小签',["\\n相克相接的那一招必定暴击${A.ke?`，一轮 ${n2(A.ke)} 次`:''}","${LIAN.keCr>0?`\\n相克相接的那一招必定暴击${A.ke?`，一轮 ${n2(A.ke)} 次`:''}`:''}"]],['专精的小签',['else if(f.length===1)h+=','else if(f.length===1&&deepOn(f[0]))h+='],['else if(w.length===1)h+=','else if(w.length===1&&deepOn(w[0]))h+=']]],
 'core.js':[['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['持剑给法术加成',['wAtk()*.004*(1+jzB().sp)','wAtk()*LABV.jf*(1+jzB().sp)']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],
  ['加成上限',['d*=gearPen(m).out','d*=gearPen(m).out*LABV.cut']],['加成上限（持续伤害）',['function mDir(e){','function mDir(e){e*=LABV.cut;']],
  ['不分路的招九层',[/\(L9B\[(sp\.el|menOf\(sp\))\]\|\|0\)/g,'(L9B[$1]??LABV.l9o)'],['?L9:1.3:1','?L9:1.3*(1+LABV.l9o):1']],
