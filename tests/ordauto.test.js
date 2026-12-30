@@ -52,7 +52,7 @@ for(const [w,h] of [[1600,1000],[390,844]]){const q=await open(w,h),shot=async n
  await q.evaluate(()=>{const l=S.spl.filter(i=>SPLM[i].k==='fa'&&!SPLM[i].aux&&mvOpen(SPLM[i])).sort((x,y)=>SPLM[y].dmg-SPLM[x].dmg).slice(0,faSlots());S.act=null;S.aow='pile';resetC();ordSet(l,'pugong');S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true});await q.waitForTimeout(500);const o0=await O();
  ok(await q.evaluate(()=>{const e=document.querySelector('[data-ao=go]'),t=document.querySelector('[data-obs]');return !!e.querySelector('svg')&&e.dataset.tip.length>20&&!!t.querySelector('svg')&&![...document.querySelectorAll('#ots .ot[data-oi]')].some(x=>x.classList.contains('o-bs'))}),w+' 有自动排招按钮，战法单独一格');
  await q.locator('[data-ao=go]').first().scrollIntoViewIfNeeded();await shot('1排之前');await q.locator('[data-ao=go]').first().click();await q.waitForTimeout(900);ok(await q.evaluate(()=>!!document.querySelector('[data-ao=stop] .aob i')),w+' 排的时候有进度条');await shot('2正在排');
- await q.waitForFunction(()=>!AOJ,null,{timeout:60000});await q.waitForTimeout(400);ok(await O()!==o0&&await q.evaluate(()=>AOR&&AOR.gain>0&&!!document.querySelector('[data-ao=undo]')),w+' 换上了，写明高多少',await O());await shot('3排好了');
+ await q.waitForFunction(()=>!AOJ,null,{timeout:60000});await q.waitForTimeout(400);ok(await O()!==o0&&await q.evaluate(()=>AOR&&AOR.w.gain>0&&/首领那套/.test(document.querySelector('.aor').innerText)&&!!document.querySelector('[data-ao=undo]')),w+' 换上了，写明高多少',await O());await shot('3排好了');
  ok(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),w+' 不横向溢出');
  await q.locator('[data-ao=undo]').first().click();await q.waitForTimeout(300);ok(await O()===o0,w+' 撤回到原来那套',await O());
  /* 中途换装备作废、点一下停 */

@@ -11,13 +11,13 @@
    大招（v0.210）：各路的大招配本路最强的一招起步，五行灭绝、万武归宗配齐五系、四门起步。
    打木桩时最后过一道「先把主线招练满」（aoMain），照首领排时不管这一条。
    分帧算，不卡界面；算到一半换了装备、境界就作废。
-   「打谁」（v0.202 起能选，v0.210 出招顺序存两套以后）：平时斩妖那套默认照当前妖兽排，首领那套默认照当前首领排，都能改成打木桩。各排各的，看着哪套就排哪套。
+   「打谁」（v0.202 起能选，v0.210 出招顺序存两套以后）：平时斩妖那套默认照当前妖兽排，首领那套默认照当前首领排，都能改成打木桩。点一次两套都排：先排眼下看着的那套，再排另一套，都算完了一起换上，撤回也一起撤（总设计 12-30）。
    照妖兽排：一只接一只连打 AOB.F 秒（连找下一只的空档），比每秒打掉几只；半路倒下的后面都算零，扛不住的自然排在后面。
    照首领排时不打木桩，用气血图那一套（hpmap.js hpFight）和那只首领从满气血打到分出胜负：
    首领自己的本事、五行克制、它的攻击、你带着的丹符和帮手都算。先比胜率，差不到 AOB.tol 算一样，再比打赢用时；一场都赢不了时比谁把它打得剩得少。
    搜的时候每场记一个分：赢了 AOB.win 加上快慢（快 1% 多 0.01），输了是打掉它几成，这样一路都打不赢也知道往哪边改。 */
 const AO={beam:8,near:40,rounds:9,dry:3,keep:3,last:12,top:6,fin:32,fin2:60,fin3:150,dt:.2,win:1.005};
-/* AOJ 正在算的；AOR 上次的结果 {k 换上后的顺序, gain, old 换之前的} */
+/* AOJ 正在算的 {ks 两套的先后, i 排到第几套, r 算好的}；AOR 上次的结果 {w 平时那套, b 首领那套}，每套 {k 换上后的顺序, gain, old 换之前的}；算到一半作废是 {bad:1} */
 let AOJ=null,AOR=null;
 /* 照首领排：一场最多打多少秒；胜率差多少以内算一样；用时、剩余气血好出多少才换；定稿再加打的几套；挨个插换最多几轮；起步时试几招主攻、每招留几个搭手；一直留着比的有几套（输赢看运气，留少了好的会被刷掉） */
 const AOB={F:60,T:240,win:5,tol:.03,win2:.015,none:.02,top:3,sweep:4,main:8,sup:4,beam:14};
@@ -114,17 +114,27 @@ function aoRun(seed,foe){const g=aoSearch(seed,foe);let r;do r=g.next();while(!r
 
 /* ---------- 按钮、分帧、撤回 ---------- */
 const aoSig=()=>dpKey()+'|'+S.spl.length;
-function aoStep(J){if(AOJ===J)ordWith(J.os,()=>aoStep0(J))}
-function aoStep0(J){if(J.k!==aoSig()){AOJ=null;AOR={bad:1};force=dirty=true;return}
+const aoOth=k=>k==='b'?'w':'b';
+function aoStep(J){if(AOJ===J)ordWith(J.ks[J.i],()=>aoStep0(J))}
+function aoStep0(J){if(J.k!==aoSig())return aoBad();
  const t=performance.now();let r;do r=J.g.next();while(!r.done&&performance.now()-t<22);
- if(!r.done){J.p=Math.max(J.p,r.value.p);J.n=r.value.n;document.querySelectorAll('.aob i').forEach(e=>e.style.width=(J.p*100).toFixed(1)+'%');setTimeout(aoStep,10,J);return}
- AOJ=null;aoPut(r.value);force=dirty=true}
-/* 换上算好的那一套，记下原来的好撤回 */
-function aoPut(v){const old={sp:[...S.spells],sn:[...spnL()],bs:S.bs};if(!v.same){ordMine();S.ocv=0;ordSet(v.l,v.b,v.s)}
- AOR={k:dpKey(),os:S.osc,mob:v.mob,d:v.d,cur:v.cur,same:v.same,lian:v.lian,gain:v.cur?v.d/v.cur-1:0,n:v.n,old,foe:v.foe,A:v.A,B:v.B}}
-function aoClick(k){if(k==='go'){if(AOJ)return;aoUpEnd();AOR=null;const m=aoFoe();AOJ={k:aoSig(),os:S.osc,g:aoSearch(1,m),p:0,n:0,foe:m&&m.id};setTimeout(aoStep,30,AOJ)}
+ if(!r.done){J.p=Math.max(J.p,r.value.p);J.n=r.value.n;document.querySelectorAll('.aob i').forEach(e=>e.style.width=aoPct(J));setTimeout(aoStep,10,J);return}
+ J.r[J.ks[J.i]]=[J.k,r.value];if(++J.i<J.ks.length){setTimeout(aoNext,10,J);return}setTimeout(aoDone,0,J)}
+const aoPct=J=>((J.i+Math.min(1,J.p))/J.ks.length*100).toFixed(1)+'%',aoBad=()=>{AOJ=null;AOR={bad:1};force=dirty=true};
+/* 开始排第 J.i 套 */
+function aoNext(J){if(AOJ!==J)return;ordWith(J.ks[J.i],()=>{const m=aoFoe();J.p=0;J.n=0;J.foe=m&&m.id;J.k=aoSig();J.g=aoSearch(1,m)});force=dirty=true;setTimeout(aoStep,20,J)}
+/* 两套都算完了：前一套这会儿没被动过才一起换上。首领那套原来跟着平时那套走、又不用换的，照原样单独存下，不跟着平时那套变 */
+function aoDone(J){if(AOJ!==J)return;if(J.ks.some(k=>ordWith(k,()=>aoSig()!==J.r[k][0])))return aoBad();AOJ=null;
+ const b0=S.os.b,ob=osGet('b'),R={};if(!b0&&!J.r.w[1].same)S.os.b={...ob,sp:[...ob.sp],sn:[...ob.sn]};R.b=ordWith('b',()=>aoPut(J.r.b[1]));R.b.fol=!b0;R.w=ordWith('w',()=>aoPut(J.r.w[1]));AOR=R;force=dirty=true}
+/* 换上算好的那一套（眼下摊开的），记下原来的好撤回 */
+function aoPut(v){const old=osNow();if(!v.same){ordMine();S.ocv=0;ordSet(v.l,v.b,v.s)}
+ return {k:dpKey(),now:osNow(),mob:v.mob,d:v.d,cur:v.cur,same:v.same,lian:v.lian,gain:v.cur?v.d/v.cur-1:0,n:v.n,old,foe:v.foe,A:v.A,B:v.B}}
+/* 撤回：排完以后没再改过的那几套换回去；首领那套原来跟着平时那套走的，还跟着走 */
+function aoUndo(){const R=AOR;AOR=null;if(!R||R.bad)return;for(const k of ['w','b']){const x=R[k];if(!osSame(osGet(k),x.now))continue;ordWith(k,()=>{S.ocv=x.old.ocv;ordSet(x.old.sp,x.old.bs,x.old.sn);S.ocv=x.old.ocv;recalc()})}
+ if(R.b.fol&&osSame(osGet('b'),osGet('w')))S.os.b=null}
+function aoClick(k){if(k==='go'){if(AOJ)return;aoUpEnd();AOR=null;AOJ={ks:[S.osc,aoOth(S.osc)],i:0,r:{},p:0,n:0};setTimeout(aoNext,20,AOJ)}
  else if(k==='stop')AOJ=null;
- else if(k==='undo'&&AOR&&AOR.old){const o=AOR.old;AOR=null;ordSet(o.sp,o.bs,o.sn)}force=dirty=true}
+ else if(k==='undo')aoUndo();force=dirty=true}
 /* 打谁：木桩、首领、妖王 */
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.aot===undefined)return;ordV(()=>{const k=S.osc==='b'?'aot':'aow';if(t.value)S[k]=t.value;else delete S[k]});AOJ=null;force=dirty=true});
 const aoFace=h=>h.replace(/"/g,'&quot;');
@@ -139,10 +149,15 @@ function aoBossRes(R){const m=MONM[R.foe],A=R.A,B=R.B,no=A.w<AOB.none,s=x=>`${n2
 /* 照妖兽排完：每只几秒，前后各是多少 */
 function aoMobRes(R){const m=MONM[R.mob],sec=d=>d>0?`${n2(1/d)} 秒`:'—',T=`试打了 ${R.n} 场，每场连打${m.n} ${AOB.F} 秒，找下一只的空档也算\n`;
  return (R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('auto')}已是最好</span>`:'')+`<span class="vch ${R.gain<0?'y':'g'}"${tipA(T+(R.same?'没找到更好的':`换之前每只 ${sec(R.cur)}`))}>${ori('clk')}<small>每只</small>${R.same?sec(R.d):`${sec(R.cur)} → ${sec(R.d)}`}${R.same||Math.abs(R.gain)<.005?'':`<i class="odl ${R.gain>0?'up':'dn'}">${R.gain>0?'▲':'▼'}${pct(Math.abs(R.gain))}</i>`}</span>`}
-function aoBtn(){if(AOJ)return `<span class="aor"><button class="chip aog" data-ao="stop"${tipA(`正在${AOJ.foe?`照${MONM[AOJ.foe].n}`:'对着木桩'}试排法，${S.osc==='b'&&AOJ.foe?'十几秒':'几秒'}就好，点一下停下\n战斗照常进行`)}>${ori('auto')}排招中<span class="aob"><i style="width:${(AOJ.p*100).toFixed(1)}%"></i></span>${ori('out')}</button></span>`;
- const R=AOR&&(AOR.bad||AOR.os===S.osc&&AOR.k===dpKey())?AOR:null,f=aoFoe(),undo=`<button class="chip" data-ao="undo"${tipA('换回刚才那一套')}>${ori('undo')}撤回</button>`,
-  res=!R?'':R.bad?`<span class="vch y"${tipA('算到一半换了装备、招式或境界，再点一次')}>${ori('off')}中途有变，没换</span>`:(R.foe?!f||f.id!==R.foe?'':aoBossRes(R):R.mob?!f||f.id!==R.mob?'':aoMobRes(R):f?'':R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('dps')}已是最好</span>`:`<span class="vch ${R.gain<0?'y':'g'}"${tipA(`试打了 ${R.n} 场，换上了${R.lian?'先把主线招练满的一套':'每秒伤害最高的一套'}`)}>${ori('dps')}${R.gain<0?'▼':'▲'}${pct(Math.abs(R.gain))}</span>`)+(R.lian?`<span class="vch y"${tipA(`「${SPLM[R.lian.id].n}」还没到九层，先多排它，练满了才能进化、才打得最狠\n眼下最快的那套比这套快 ${pct(R.lian.x-1)}\n它练满后再点一次，就只看哪套最快`)}>${moveIcon(SPLM[R.lian.id])}先练满${SPLM[R.lian.id].n}</span>`:'')+(R.same?'':undo);
- return `<span class="aor"><button class="chip aog" data-ao="go"${tipA(`在学会的招里找${f?S.osc==='b'?`打${f.n}最好的一套`:`斩${f.n}最快的一套`:'每秒伤害最高的一套'}，每招占几位、基础战法一起换上\n灵力、战意、命中、元素链、破绽都照真打算\n排的是眼下看着的这一套，另一套不动\n换了装备要再排一次，换上后可以撤回`)}>${ori('auto')}自动排招</button>${aoSel()}${res}</span>`}
+/* 另一套排得怎样：一个小标，悬停写前后 */
+function aoOther(k){const R=AOR[k],m=MONM[R.foe||R.mob],pc=x=>pct(x),sc=x=>`${n2(x)} 秒`,ar=(a,b)=>R.same||a===b?b:`${a} → ${b}`,who=k==='b'?'首领那套':'平时那套';
+ const t=R.foe?`照${m.n}排的\n胜率 ${ar(pc(R.B.w),pc(R.A.w))}`+(R.A.w<AOB.none?`\n还赢不了，平均剩 ${pc(R.A.left)} 气血没打掉`:`\n用时 ${ar(R.B.w?sc(R.B.t):'—',sc(R.A.t))}`):R.mob?`照${m.n}排的\n每只 ${ar(R.cur>0?sc(1/R.cur):'—',R.d>0?sc(1/R.d):'—')}`:`对着木桩排的\n每秒伤害 ${ar(fmt(Math.round(R.cur)),fmt(Math.round(R.d)))}`;
+ return `<span class="vch g"${tipA(`点一次两套都排\n${t}${R.same?'\n没找到更好的，没换':''}`)}>${ori(OSN[k][1])}${who}${R.same?'不用换':'也排好了'}</span>`}
+function aoBtn(){if(AOJ){const J=AOJ,f=k=>ordWith(k,()=>{const m=aoFoe();return m?`照${m.n}`:'对着木桩'});return `<span class="aor"><button class="chip aog" data-ao="stop"${tipA(`两套都在排：平时那套${f('w')}，首领那套${f('b')}\n正在排第 ${J.i+1} 套，十几秒就好，点一下停下\n战斗照常进行`)}>${ori('auto')}排招中<span class="aob"><i style="width:${aoPct(J)}"></i></span>${ori('out')}</button></span>`}
+ const k0=S.osc,R=AOR&&(AOR.bad?AOR:AOR[k0].k===dpKey()?AOR[k0]:null),oth=aoOth(k0),f=aoFoe(),sh=R&&!R.bad&&osSame(osGet(oth),AOR[oth].now),undo=`<button class="chip" data-ao="undo"${tipA('两套都换回刚才的样子')}>${ori('undo')}撤回</button>`,
+  res=!R?'':R.bad?`<span class="vch y"${tipA('算到一半换了装备、招式或境界，再点一次')}>${ori('off')}中途有变，没换</span>`:(R.foe?!f||f.id!==R.foe?'':aoBossRes(R):R.mob?!f||f.id!==R.mob?'':aoMobRes(R):f?'':R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('dps')}已是最好</span>`:`<span class="vch ${R.gain<0?'y':'g'}"${tipA(`试打了 ${R.n} 场，换上了${R.lian?'先把主线招练满的一套':'每秒伤害最高的一套'}`)}>${ori('dps')}${R.gain<0?'▼':'▲'}${pct(Math.abs(R.gain))}</span>`)+(R.lian?`<span class="vch y"${tipA(`「${SPLM[R.lian.id].n}」还没到九层，先多排它，练满了才能进化、才打得最狠\n眼下最快的那套比这套快 ${pct(R.lian.x-1)}\n它练满后再点一次，就只看哪套最快`)}>${moveIcon(SPLM[R.lian.id])}先练满${SPLM[R.lian.id].n}</span>`:'')+(sh?aoOther(oth):'')+(R.same&&!(sh&&!AOR[oth].same)?'':undo);
+ const g=ordWith(oth,()=>{const m=aoFoe();return m?`照${m.n}`:'对着木桩'}),h=f?`照${f.n}`:'对着木桩';
+ return `<span class="aor"><button class="chip aog" data-ao="go"${tipA(`在学会的招里给两套各找最好的一套：平时那套${k0==='w'?h:g}，首领那套${k0==='b'?h:g}\n每招占几位、基础战法一起换上，带不带大招也一起比\n灵力、战意、命中、元素链、破绽都照真打算\n换了装备要再排一次，换上后可以撤回`)}>${ori('auto')}自动排招</button>${aoSel()}${res}</span>`}
 
 /* ---------- 老存档升级时替他排一次（v0.193.0） ----------
    合并只帮得到有空位的人：把学会的招各摆一位、摆满了的，九路底数调低后会弱一两成。升级那一次读档后悄悄跑一遍自动排招（S.aoq），
@@ -155,7 +170,7 @@ function aoUpEnd(){delete S.aoq;if(AOU){AOU=null;aouSync()}}
 function aoUpStep(J){if(AOU!==J)return;/* 算到一半换了装备、涨了级，从头再比；老是在变就算了 */if(J.k!==aoSig()){AOU=null;if(J.t<5)aoUpGo(J.t+1);else aoUpEnd();return}
  const t=performance.now();let r;do r=J.g.next();while(!r.done&&performance.now()-t<22);
  if(!r.done){J.p=Math.max(J.p,r.value.p);document.querySelectorAll('#aou .aob i').forEach(e=>e.style.width=(J.p*100).toFixed(1)+'%');setTimeout(aoUpStep,10,J);return}
- const v=r.value;aoUpEnd();if(!v.same&&v.cur<v.d*AOUG){aoPut(v);S.aom={c:v.cur,d:v.d,o:AOR.old};
+ const v=r.value;aoUpEnd();if(!v.same&&v.cur<v.d*AOUG){/* 改平时那套；首领那套空着，跟着走 */const R=ordWith('w',()=>aoPut(v));S.aom={c:v.cur,d:v.d,o:R.old};
   /* 先前替他并空位的那一句已经不对了，拿掉 */const N=S.meta.migNote,h=document.querySelector('#aou');if(N)N.rows=N.rows.filter(r=>r[3]!=='hb');if(h&&N&&!$('#modal').hidden)modal(noteHtml(N));else log(`旧的出招顺序在新版里偏弱，已经替你重新排过：每秒伤害 ${fmt(Math.round(v.cur))} → ${fmt(Math.round(v.d))}。想换回去，到玉简页「存档保护」点「再看变更说明」，里面有「换回去」`,'good')}force=dirty=true}
 function aouSync(){const e=document.getElementById('aou');if(e)e.innerHTML=aouHtml()}
 /* 变更说明最上面那一块 */

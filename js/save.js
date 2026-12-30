@@ -300,7 +300,7 @@ const MIGS=[
  for(const k in S.aidT||{}){const x=S.aidT[k];if(x&&x.left>0){x.left=c(x.left);n=1}}
  if(n)note('正在起效的丹符、器具已按剩下的时间折成次数，只多不少。')}],
 ['0.169.0',(S,note)=>{/* 四到六个招位各走各的冷却 → 一条出招顺序：原来的招位照原样排在前面，基础战法补在最后（'@bs'）；配装方案同样处理 */
- if(S.v169)return;S.v169=1;const n=2+(S.bt||0),f=l=>{l=(Array.isArray(l)?l:[]).filter(x=>x!=='@bs').slice(0,n).filter(x=>x&&SPLM[x]&&!SPLM[x].gone);l.push('@bs');return l};
+ if(S.v169)return;S.v169=1;const n=2+(S.bt||0),f=l=>{l=(Array.isArray(l)?l:[]).map(x=>x==='wuxingmie'?'dz_wx':x/* 五行灭绝 v0.210 换了 id，不先换会当成没有的招删掉 */).filter(x=>x!=='@bs').slice(0,n).filter(x=>x&&SPLM[x]&&!SPLM[x].gone);l.push('@bs');return l};
  S.spells=f(S.spells);(S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=f(P.spells)})}],
 ['0.184.0',(S,note)=>{/* 基础战法移出出招顺序，只选一种：排得最多的那一招留下当选中的（一样多取排在前面的），其余从顺序和配装方案里删去，法术武技的先后不动 */
  const f=o=>{if(!Array.isArray(o.spells))return 0;const n={};let b='';o.spells.forEach(x=>{if(!String(x).startsWith('@bs'))return;const id=x==='@bs'?o.bs:x.slice(4);if(BSM[id])n[id]=(n[id]||0)+1});for(const id in n)if(!b||n[id]>n[b])b=id;
@@ -332,7 +332,7 @@ const MIGS=[
 /* 0.210：旧的五行灭绝换成大招「五行灭绝」，熟练照留；这一世打赢过的首领、妖王按只数补残卷；没学的五行灭绝秘籍换成五行灭绝残卷。只做一次 */
 function mig210(S,note){const O='wuxingmie',N='dz_wx',b=S.bank=S.bank||{},mv=a=>Array.isArray(a)?a.map(x=>x===O?N:x):a;
  if(Array.isArray(S.spl)&&S.spl.includes(O))S.spl=[...new Set(mv(S.spl))];if(S.shm&&S.shm[O]!=null){S.shm[N]=Math.max(S.shm[N]||0,S.shm[O]);delete S.shm[O]}
- S.spells=mv(S.spells);/* 首领那套照现有顺序抄一份 */{const l=(S.spells||[]).map((x,i)=>[x,(Array.isArray(S.spn)&&S.spn[i])||1]).filter(x=>x[0]&&SPLM[x[0]]);S.osc=S.osl='w';S.os={w:null,b:l.length?{sp:l.map(x=>x[0]),sn:l.map(x=>x[1]),bs:S.bs,ocv:S.ocv|0}:null}}(S.presets||[]).forEach(P=>{if(P)P.spells=mv(P.spells)});((S.meta||{}).got||[]).forEach(e=>{if(e.k==='sp'&&e.x===O)e.x=N;if(e.k==='i'&&e.x==='mj_'+O)e.x='cj_wx'});
+ S.spells=mv(S.spells);/* 首领那套照现有顺序抄一份。读档后还要替他并空位、重新排招的（hbq、aoq）先空着，跟着平时那套走，不然只改到一套 */{const l=(S.hbq||S.aoq?[]:S.spells||[]).map((x,i)=>[x,(Array.isArray(S.spn)&&S.spn[i])||1]).filter(x=>x[0]&&SPLM[x[0]]);S.osc=S.osl='w';S.os={w:null,b:l.length?{sp:l.map(x=>x[0]),sn:l.map(x=>x[1]),bs:S.bs,ocv:S.ocv|0}:null}}(S.presets||[]).forEach(P=>{if(P)P.spells=mv(P.spells)});((S.meta||{}).got||[]).forEach(e=>{if(e.k==='sp'&&e.x===O)e.x=N;if(e.k==='i'&&e.x==='mj_'+O)e.x='cj_wx'});
  const K=S.kills||{},own=(S.spl||[]).includes(N),g={};S.cj=S.cj||{};
  for(const m in CJM)if(K[m]>0&&!S.cj[m]){S.cj[m]=1;CJM[m].forEach(i=>{if(i==='cj_wx'&&own)return;g[i]=(g[i]||0)+1})}
  if(b['mj_'+O]>0){if(!own)g.cj_wx=1;delete b['mj_'+O]}
