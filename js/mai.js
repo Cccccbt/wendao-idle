@@ -48,6 +48,10 @@ function maiBuild(){
  /* 3. 妖王：引子 → 妖王 → 本源、灵髓、器谱 */
  YW.forEach(y=>{const Y=maiN('y:'+y.id,{k:'y',x:y.id});(y.yin||[]).forEach(([i,n])=>maiE(mI(i),Y.id,n));
   [y.sui,y.pu,'by_'+MAPS[y.map].boss].forEach(i=>maiE(Y.id,mI(i),1))});
+ /* 3b. 残卷：首领、妖王头一回打赢 → 残卷 → 参悟大招 */
+ for(const m in CJM)CJM[m].forEach(i=>maiE((ywOf(m)?'y:':'m:')+m,mI(i),1));
+ maiE('i:cj_jx',mFx('dz:jx',{sys:'zs',lab:()=>'参悟一路的大招'}),1);
+ ['wx','ww'].forEach(k=>maiE('i:cj_'+k,mFx('dz:'+k,{sys:'zs',lab:()=>`参悟学会「${SPLM['dz_'+k].n}」`}),1));
  /* 4. 秘境：令符、钥匙 → 秘境 → 宝箱、残兵 */
  DGS.forEach(d=>{const D=maiN('d:'+d.id,{k:'d',x:d.id});maiE(mI('lf'+(d.req+1)),D.id,1);if(d.key)maiE(mI(d.key),D.id,0);
   (d.loot||[]).forEach(l=>maiE(D.id,mI(l[0]||l),l[2]||1));((d.hidden||{}).loot||[]).forEach(l=>maiE(D.id,mI(l[0]),l[2]||1));

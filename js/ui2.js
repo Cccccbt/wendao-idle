@@ -70,7 +70,7 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':''}`);
  h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('防御',fmt(x.def))+tpR(asi('hit')+'准头',`${hN(foeAcc(x))}${x.acc==null?'<small>攻击 + 10</small>':''}`,'acr')+tpR(asi('eva')+'身法',`${hN(foeEva(x))}${x.eva==null?'<small>防御的七成</small>':''}`,'acr')+tpR('间隔',n2(x.spd)+' 秒');
  if(MONT[x.id]!=null)h+=mxTip(x);
- const dc=(TSBO[x.id]||[]).map((b,i)=>tsDch(b,i?'再胜，最迟第五次':'首胜')).join('')+dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`+(B.drop?tpP('几率已经算上你现在的掉落加成和妖兽研究。','dim'):'');
+ const dc=cjDch(x.id)+(TSBO[x.id]||[]).map((b,i)=>tsDch(b,i?'再胜，最迟第五次':'首胜')).join('')+dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`+(B.drop?tpP('几率已经算上你现在的掉落加成和妖兽研究。','dim'):'');
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
  if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
  const dz=dzTag(x);if(dz)h+=dz;const pn=penTag(x);if(pn)h+=pn;

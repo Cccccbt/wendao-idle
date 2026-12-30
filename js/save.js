@@ -327,8 +327,18 @@ const MIGS=[
  if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}],
 ['0.208.3',migLw],
 /* 升阶改算法（规格 54）：升过阶的法宝要写明气血、伤害从多少到多少，读档时还算不了，先记下来，main.js 启动时由 tjUp 去算 */
-['0.210.0',S=>{if(S.v210)return;S.v210=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
+['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
 ];
+/* 0.210：旧的五行灭绝换成大招「五行灭绝」，熟练照留；这一世打赢过的首领、妖王按只数补残卷；没学的五行灭绝秘籍换成五行灭绝残卷。只做一次 */
+function mig210(S,note){const O='wuxingmie',N='dz_wx',b=S.bank=S.bank||{},mv=a=>Array.isArray(a)?a.map(x=>x===O?N:x):a;
+ if(Array.isArray(S.spl)&&S.spl.includes(O))S.spl=[...new Set(mv(S.spl))];if(S.shm&&S.shm[O]!=null){S.shm[N]=Math.max(S.shm[N]||0,S.shm[O]);delete S.shm[O]}
+ S.spells=mv(S.spells);(S.presets||[]).forEach(P=>{if(P)P.spells=mv(P.spells)});((S.meta||{}).got||[]).forEach(e=>{if(e.k==='sp'&&e.x===O)e.x=N;if(e.k==='i'&&e.x==='mj_'+O)e.x='cj_wx'});
+ const K=S.kills||{},own=(S.spl||[]).includes(N),g={};S.cj=S.cj||{};
+ for(const m in CJM)if(K[m]>0&&!S.cj[m]){S.cj[m]=1;CJM[m].forEach(i=>{if(i==='cj_wx'&&own)return;g[i]=(g[i]||0)+1})}
+ if(b['mj_'+O]>0){if(!own)g.cj_wx=1;delete b['mj_'+O]}
+ {const c=S.meta&&S.meta.codex&&S.meta.codex.items;if(c&&c['mj_'+O])delete c['mj_'+O]}
+ for(const i in g){b[i]=(b[i]||0)+g[i];if(S.meta&&S.meta.codex&&S.meta.codex.items)S.meta.codex.items[i]=1}
+ if(own)note(`你学会的五行灭绝换成了新的大招「五行灭绝」，熟练照留。`);const l=Object.keys(g);if(l.length)note(`大招要用残卷参悟：这一世打赢过的首领、妖王，残卷补给你了：${l.map(i=>`${ITEMS[i].n} ×${g[i]}`).join('、')}。去招式页看哪几路能悟。`)}
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
 /* ---------- 只和这个存档有关的变更说明：按读档前的样子判断 ---------- */

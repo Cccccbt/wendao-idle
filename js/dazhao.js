@@ -75,6 +75,29 @@ function d9Teng(dt){if(!C.mon||C.mhp<=0||!d9A('teng'))return;const z=C.d9;z.tk+=
 /* 悬剑阵：每次剑意斩齐射一轮 */
 function d9Jian(m){const z=C.d9&&C.d9.jian;if(!z||!(z.left>0)||C.mon!==m||C.mhp<=0)return;z.left--;if(!z.n)return;HITCAT='悬剑阵';const r=hitMon(wuDmg(d9V('剑')*d9R('剑')*z.n,pathLv('剑',true))*guMen('剑')*(1+(B.wuElDmg||0)+(B.men_剑||0)),'ti',{});HITCAT='';fxHit('悬剑阵','d9t_剑',r)}
 
-/* ---------- 怎么得（规格 65 第七节） ---------- */
-/* 有过残卷以后，招式页才列出学得了的大招 */const dzSee=x=>false;
-const dzSrc=x=>'残卷参悟';
+/* ---------- 怎么得（规格 65 第七节）：残卷 + 参悟 ----------
+   残卷只从「这一世头一回打赢」来：五个首领、五只妖王各一份绝学残卷，金丹、元婴首领另给万武归宗、五行灭绝的专用残卷。
+   记在 S.cj[妖兽 id]=1（转世清零）。不能买卖。参悟：本路（或四门、五系各）有一招练到 BAL.cjLv 层，再耗一份残卷 */
+Object.assign(ITEMS,{
+cj_jx:{n:'绝学残卷',ic:'cj',c:'#ecd9ae',v:0,nt:1,cj:1,d:`九路绝学通用。一路里有一招练到 ${BAL.cjLv} 层，就能在招式页用它参悟这一路的大招。每一世头一回打赢各境界首领、妖王各得一份，不能买卖。`},
+cj_ww:{n:'万武归宗残卷',ic:'cjw',c:'#e6cdb0',v:0,nt:1,cj:1,d:`拳、掌、腿、剑四门各有一招练到 ${BAL.cjLv} 层，就能在招式页用它参悟万武归宗。每一世头一回打赢炎龙得一份，不能买卖。`},
+cj_wx:{n:'五行灭绝残卷',ic:'cjx',c:'#e2d6ef',v:0,nt:1,cj:1,d:`金、木、水、火、土五系各有一招练到 ${BAL.cjLv} 层，就能在招式页用它参悟五行灭绝。每一世头一回打赢玄武真灵得一份，不能买卖。`}});
+const CJM={huwang:['cj_jx'],gujiang:['cj_jx'],yanlong:['cj_jx','cj_ww'],xuanwu:['cj_jx','cj_wx'],tianmozun:['cj_jx']};YW.forEach(y=>CJM[y.id]=['cj_jx']);
+const isDz=x=>!!(x&&(x.d9||x.dz)),DZL=SPL.filter(isDz),cjOf=x=>x.d9?'cj_jx':'cj_'+x.dz;
+/* 这个大招要练的几路 */const dzPs=x=>x.d9?[x.d9]:x.dz==='wx'?FA5:MENS;
+/* 一路里练得最深的一招几层（辅助招、大招不算） */const dzLv=p=>{let l=0;for(const id of S.spl){const y=SPLM[id];if(y&&!y.aux&&!y.gone&&!isDz(y)&&(y.k==='wu'?y.men:y.el)===p)l=Math.max(l,splLv(id))}return l};
+/* 哪个境界才有：单修的炼气就有，万武归宗金丹，五行灭绝元婴 */const dzRm=x=>x.d9?0:balB0(BAL.dz[x.dz].v);
+/* 能练的那几路：单修看本路的灵根根骨；两个大合招有其中一路就列出来 */const dzPath=x=>dzPs(x).some(ownPath);
+/* 这一世得过残卷以后，招式页才列出学得了的大招 */const cjGot=()=>Object.keys(S.cj||{}).length>0||['cj_jx','cj_ww','cj_wx'].some(i=>has(i));
+const dzSee=x=>cjGot()&&S.bt>=dzRm(x)&&dzPath(x);
+/* 两行条件：[图标用的路, 说明, 有几, 要几] */const dzNeed=x=>{const n=BAL.cjLv,L=dzPs(x);return x.d9?[[x.d9,'本路一招',dzLv(x.d9),n]]:L.map(p=>[p,p+(FA5.includes(p)?'系':'门'),dzLv(p),n])};
+const dzOk=x=>dzNeed(x).every(r=>r[2]>=r[3])&&has(cjOf(x));
+function dzWu(id){const x=SPLM[id];if(!isDz(x)||S.spl.includes(id)||!dzSee(x)||!dzOk(x))return;add(cjOf(x),-1);learnSpell(id,`参悟${ITEMS[cjOf(x)].n}，悟出绝学「${x.n}」！`)}
+/* 头一回打赢：秘境里的、宗门请来的不算 */
+function cjWin(m){const L=CJM[m.id];if(!L||S.dgRun||m.war||m.jz||m.qy||m.cc||(S.cj=S.cj||{})[m.id])return;S.cj[m.id]=1;L.forEach(i=>add(i,1));log(`头一回打赢${m.n}，得${L.map(i=>ITEMS[i].n).join('、')}！凑齐条件，在招式页参悟`,'good');force=true}
+/* 首领、妖王卡上的首胜奖励 */const cjDch=id=>(CJM[id]||[]).map(i=>`<span class="dch ybd" data-tipk="item:${i}">${icon(ITEMS[i].ic,ITEMS[i].c)}<i>${ITEMS[i].n}</i><em>${(S.cj||{})[id]?'已得':'首胜'}</em></span>`).join('');
+const dzPIc=p=>ZSC[p][0]();
+const dzSrc=x=>`参悟${ITEMS[cjOf(x)].n}`;
+/* 招式卡上的条件：本路几层、残卷几份，齐了亮起参悟 */
+const dzNeedH=x=>{const ok=(b,ic,t,tip)=>`<span class="vch dzq ${b?'g':''}"${tipA(tip)}>${ic}${t}${b?ori('ok'):''}</span>`,c=cjOf(x),h=S.bank[c]||0,go=dzOk(x);
+ return `<div class="vchips">${dzNeed(x).map(([p,t,a,b])=>ok(a>=b,dzPIc(p),`${t} ${Math.min(a,b)}/${b} 层`,x.d9?`${p}${FA5.includes(p)?'系':'门'}任意一招练到 ${b} 层，辅助招不算`:`${t}任意一招练到 ${b} 层，辅助招不算`)).join('')}${ok(h>0,icon(ITEMS[c].ic,ITEMS[c].c),`${ITEMS[c].n} ${Math.min(h,1)}/1`,ITEMS[c].d)}</div><div class="acts"><button class="btn pri" data-dzwu="${x.id}" ${go?'':'disabled'}>${ori('canwu')}参悟</button></div>`};
