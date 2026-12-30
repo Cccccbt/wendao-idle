@@ -4,6 +4,8 @@
    rows [名, 值] 效果数字、d 一句规则、hint 只在汇总里列出的（不占标签位）、from 固定来源、good 对你有利。
    来源由 core.js 的 fxQ / fxBy 在出招前后比对层数记下，只留在内存里。 */
 Object.assign(STI,{lian:['lian','#9fd8c8'],poz:['poz','#e0a890'],zhu:['fan','#ff7a3a'],fast:['haste','#ffe68a'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],rift:['rift','#5ad0e0'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
+/* 首领的本事：每样一个，键是 bal.js 里的 k */
+Object.assign(STI,{abhu:['abhu','#6fb8ff'],abgu:['abgu','#e8dcc0'],ablong:['ablong','#ff8a3a'],abzhao:['abzhao','#ff9a5a'],abhan:['abhan','#bfe8ff'],abmo:['abmo','#b05aff'],abying:['abying','#8a6ad0']});
 const fxIc=(k,g)=>{if(g)return gArtIc(g);const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
 const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(2)} 秒`;
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
@@ -32,9 +34,7 @@ if(C.downImm>0&&!(C.down>0))add({k:'dimm',i:'imm',n:'倒地抗性',left:C.downIm
 if(C.msh>0)add({k:'msh',n:'护体',v:n(C.msh),bar:[C.msh,m.hp*.2],bad:1,keep:'打破为止',from:m.n+'自带',rows:[['还能挡',n(C.msh)]],d:'破防招式能穿透大半'});
 if(b.ar)add({k:'armor',n:'白骨甲',v:b.ar,bar:[b.ar,5],bad:1,keep:`掌法打中多半碎一层，别的招每打中 ${BAL.gj} 次碎一层`,from:m.n,rows:[['受到伤害','-'+pct(.1*b.ar)],...(b.ar<5&&M.armor?[['下一层',fxSec(M.armor-b.t)+'后']]:[])]});
 if(b.sh>0)add({k:'shell',n:'玄甲',left:b.sh,dur:4,bad:1,from:m.n,rows:[['受到伤害','-70%'],['每秒回血',n(m.hp*.01*(C.poison>=5?.5:1))]],d:'灼烧和中毒照常掉血'});
-if(b.cast)add({k:'cast',n:'蓄力 · '+M.cn,left:M.cast-b.cast.t,dur:M.cast,bad:1,hint:1,from:m.n,rows:[['放出时伤害','×'+M.mult],['打断进度',Math.min(100,Math.round(b.cast.d/m.hp/.06*100))+'%']],d:'冰封、震魂、倒地也能打断'});
-if(M.enrage&&C.mhp/m.hp<=M.enrage)add({k:'rage',n:'狂暴',bad:1,keep:'直到打倒',from:`气血低于 ${pct(M.enrage)}`,rows:[['出手','快 30%'],['单次伤害','不再受六成上限']]});
-if(b.ph>1&&M.p2)add({k:'phase',i:'rage',n:b.ph>=3?'天魔解体':'魔影',bad:1,keep:'直到打倒',from:`气血低于 ${pct(b.ph>=3?M.p3:M.p2)}`,rows:[['魔影助战','每 6 秒打你半击'],...(b.ph>=3?[['天魔焰',`每 ${M.every} 秒蓄力一次`]]:[])]});
+for(const {a,left,dur} of boNext(m))add({k:a.k,n:a.n,left,dur,when:1,bad:1,hint:1,from:m.n,rows:[['一下伤害',a.x===1?'和平常一样':`平常的 ×${n2(a.x)}`],['隔几秒',`${boS(a.e)} 秒`],...(a.r?[[`气血低于${boCn(a.r)}后`,`每 ${boS(a.e2)} 秒`]]:[]),...(a.burn?[['灼身',boS(a.burn)+' 秒']]:[])],d:'闪不开，护盾能挡；冰封、震魂时放不出来，解控马上放'});
 const Y=C.yw,y=ywCur();if(Y&&y){const K=y.mech,t=C.ft||0;
 if(Y.sh>0)add({k:'ysh',i:'sh',n:'水盾',v:n(Y.sh),bad:1,keep:'打破为止',from:y.n,rows:[['还能挡',n(Y.sh)],...(K.shAtk?[['有盾时它的攻击','+'+pct(K.shAtk)]]:[])],d:`攻击符打盾 ×${n2(K.fuK)}`});
 if(Y.hun.length)add({k:'yhun',i:'stun',n:'分魂',v:Y.hun.length,bad:1,keep:'打散为止',from:y.n,rows:[['本体受伤','-'+pct(K.hunCut)]],d:'灵兽、战傀每打一下散掉一个'});

@@ -2,7 +2,7 @@
    悬停浮层、技艺页卡片模板、斩妖页三栏模板、消息里的物品图标。不改数值和玩法。 */
 
 /* ---------- 悬停浮层的内容（main.js 的 #tip 来取） ---------- */
-const TIPS={};
+const TIPS={};TIPS.boab=boTip;
 /* v0.98.1 秘境入口：上次结果（通关，或败于哪只、它剩几成气血），让玩家自己判断再不再进 */
 TIPS.dg=id=>{const d=DGS.find(x=>x.id===id);if(!d)return '';const L0=((S.dgc||{}).last||{})[id],ago=L0?Math.max(0,S.time-(L0.t||0)):0,agoT=ago<60?'刚才':ago<3600?`${Math.floor(ago/60)} 分钟前`:`${Math.floor(ago/3600)} 小时前`;
 return tpH(d.n,`需${REALMS[d.req].n} · 已通关 ${fmt(S.dgc.clears[id]||0)} 次`)+(!L0?tpP('这一世还没闯过。'):L0.ok?tpR('上次',`<b class="tok">通关</b>（${agoT}）`):tpR('上次',`<b class="tno">败于第 ${L0.i} / ${L0.n} 关 ${L0.m}${L0.boss?'（首领）':''}</b>`)+tpR('它还剩',`${pct(L0.mhp)} 气血`)+tpP(`${agoT}。${L0.mhp<=.25?'差一点就过了。':L0.mhp>=.7?'差得还远，先把配装练上去。':''}`))+tpP(`入场令符 ${ITEMS['lf'+(d.req+1)].n} ×${S.bank['lf'+(d.req+1)]||0}，战败撤离不退。`)};
@@ -207,11 +207,11 @@ const row=(k,n,v,t)=>`<div class="fst"${tipA(t||n)}>${k==='hit'||k==='eva'?asi(k
 return `<div class="fig foe${live?'':' wait'}"><div class="top"${live?' data-tipk="fxs:m"':''}><span class="spr">${sprite(x)}</span><div><h3>${x.n}</h3><p class="tool">${elDot(x.el)}属${clsTag(x)}${S.act&&x.id===S.act.id?fbkChip():''}${live?'':`<em class="fwt">${inC?'逼近中':'未开战'}</em>`}</p></div></div>
 <div${live?' data-tipk="fxs:m"':''}><div class="row"><span>${asi('hp')}气血</span><span id="mhpt">${live?'':`${fmt(x.hp)} / ${fmt(x.hp)}`}</span></div>${bar(live?C.mhp/x.hp*100:100,'mhp','hp')}</div>
 <div class="row"><span>${asi('spd')}出手</span><span id="mivt">间隔 ${n2(x.spd||2.5)} 秒</span></div>${bar(0,'mt','tm')}
+${boAb(x).length?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
 ${MONM[x.id]?`<div class="hits">${hitRow('打中你',foeAcc(x),myEva(),monCh(x),'foehit:'+x.id)}</div>`:''}
 <div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${row('hit','准头',hN(foeAcc(x)),FACT(x)[0])}${row('eva','身法',hN(foeEva(x)),FACT(x)[1])}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
-${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
-<p class="tool">${monInfo(x)}</p>${dropList(x).length?`<div class="dchs fdc">${dropChips(x)}</div>`:''}${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · <span class="stv" data-tipk="sv:shen">${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</span></p><div class="vchips">${kxChips(x)}</div>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
+${resSee(x)?boChips(x):''}<p class="tool">${monInfo(x,1)}</p>${dropList(x).length?`<div class="dchs fdc">${dropChips(x)}</div>`:''}${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · <span class="stv" data-tipk="sv:shen">${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</span></p><div class="vchips">${kxChips(x)}</div>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
 function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
  const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${n2(n)} 只，灵石约 ${n2(g)}${killXpS(cm)?`，修为约 ${n2(killXpS(cm)*n)}`:''}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}

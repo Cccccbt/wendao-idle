@@ -1422,7 +1422,7 @@ const SPL=[
 {id:'zhenshan',n:'震山掌',k:'wu',el:'',cd:7,kw:{},src:'skill',sk:'ti',lv:30},
 {id:'shehun',n:'摄魂刺',k:'fa',el:'魂',cd:7,kw:{},soul:1,src:'skill',sk:'shen',lv:20},
 {id:'hunbao',n:'神魂风暴',k:'fa',el:'魂',cd:9,kw:{},soul:1,src:'skill',sk:'shen',lv:50},
-{id:'lingbao',n:'灵气爆',k:'fa',el:'',cd:8,kw:{},src:'skill',sk:'cult',lv:40,d:'灵力满时伤害 ×1.5，见底时 ×0.5，中间按灵力剩几成算',tong:1}];
+{id:'lingbao',n:'灵气爆',k:'fa',el:'',cd:8,kw:{},src:'skill',sk:'cult',lv:40,d:'灵力越满越痛：满时伤害 ×1.5，见底 ×0.5，中间按灵力剩几成算',tong:1}];
 const FABODY=[{n:'凡识',lv:1},{n:'纳气',lv:10},{n:'凝液',lv:25},{n:'结晶',lv:40,d:'灵力回复翻倍'},{n:'法相',lv:60,d:'法术出手用时 -10%'},{n:'万法',lv:80,d:'法术附带本系关键词'}];
 /* 五次突破都是劫（v0.90）：TRIB[次] 对应从 S.bt=次 出发的那次突破；b[档] = 该档每道雷 [威力, 类型]，档 0/1/2 = 第一/二/三档。
    z 护法阵盘基础耐久；small 小劫（无心魔）；yuan 圆满劫（不升境界，渡过才能轮回）。
@@ -1569,7 +1569,7 @@ const MON=[
 {id:'rongyankui',n:'熔岩傀',sp:'golem',col:['#4a3a36','#6a544a','#ff7a2a'],el:'土',hp:61000,atk:1040,def:90,spd:2.8,cls:1,xp:3420,gold:[1290,2580],uq:['rongyanhe',.5,1],drops:[['yd3',0.95,1]],kw:{reflect:.12},nt:1},
 {id:'yanmo',n:'炎魔',sp:'demon',col:['#7a1f1a','#c0402a','#ffd23a'],el:'火',hp:86400,atk:1060,def:76,spd:2.1,cls:1,xp:2970,gold:[1110,2240],uq:['yanmojiao',.5,1],drops:[['yd3',0.89,1]],kw:{burn:1},nt:1},
 {id:'chiyanque',n:'赤焰雀',sp:'sparrow',col:['#e2482a','#ffb03a','#2a1410'],el:'火',hp:108000,atk:1190,bh:1200,ba:68,def:74,spd:1.9,cls:1,xp:3740,gold:[1400,2810],uq:['queling',.5,1],drops:[['yd3',0.95,1]],kw:{burn:1},fly:1},
-{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:215000,bh:167000,atk:1290,def:110,spd:2.2,cls:3,xp:12600,gold:[6020,10000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2},mech:'summon'},
+{id:'yanlong',n:'炎龙',sp:'dragon',col:['#b0304a','#8a2238','#ffe07a'],boss:1,el:'火',hp:215000,bh:167000,atk:1290,def:110,spd:2.2,cls:3,xp:12600,gold:[6020,10000],drops:[['huo_jp',.15,1],['yansui',.04,1],['xilingguo',.05,1],['yd3',1,3],['lingjing',1,2]],kw:{burn:2}},
 {id:'bingpo',n:'冰魄',sp:'wisp',col:['#bfe8ff','#ffffff','#3a6af0'],el:'水',hp:34000,atk:80,bh:3500,ba:120,def:140,spd:2.2,cls:1,xp:596,gold:[124,247],uq:['bingjing',.22,1],drops:[['yd4',.36,1]],kw:{freeze:.25}},
 {id:'xueao',n:'雪獒',sp:'mastiff',col:['#eef4fa','#b8c8dc','#5ac8ff'],el:'金',hp:34500,atk:305,bh:4200,ba:132,def:150,spd:2.2,cls:1,xp:1280,gold:[279,558],uq:['xueaosui',.28,1],drops:[['yd4',.79,1]],kw:{combo:.2}},
 {id:'haishou',n:'渊海玄龟',sp:'turtle',col:['#2a5a6a','#4a8a7a','#ffd23a'],el:'水',hp:132000,atk:1320,bh:5000,ba:140,def:180,spd:2.8,cls:1,xp:3750,gold:[816,1640],uq:['guike',.5,1],drops:[['yd4',0.95,1]],kw:{reflect:.2}},
@@ -1587,7 +1587,7 @@ const MON=[
 {id:'xukongyao',n:'虚空鳐',sp:'ray',col:['#1a3a5a','#5ad0e0','#e0a0ff'],el:'水',hp:605000,atk:3400,bh:9400,ba:310,def:300,spd:2.1,cls:1,xp:20200,gold:[4280,7500],uq:['xukonglin',.5,1],drops:[['yd5',0.95,1]],kw:{freeze:.15},fly:1},
 {id:'mojiang',n:'魔将',sp:'warlord',col:['#3a3a4a','#8a2a3a','#ffb03a'],el:'金',hp:617000,atk:3470,def:380,spd:2.4,cls:1,xp:14400,gold:[3040,5340],uq:['mojiangjiao',.5,1],drops:[['yd5',0.95,1]],kw:{combo:.2},nt:1},
 {id:'mengyan',n:'魇魔',sp:'nightmare',col:['#3a1a5a','#a06ae0','#ffd0ff'],el:'木',hp:666000,atk:3800,def:290,spd:2.2,cls:1,xp:19900,gold:[4200,7400],uq:['yanjing',.5,1],drops:[['yd5',0.95,1]],kw:{stun:.15},nt:1},
-{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:2580000,bh:1070000,atk:4100,def:420,spd:2,cls:3,xp:45800,gold:[34400,57300],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15},mech:'summon'},
+{id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:2580000,bh:1070000,atk:4100,def:420,spd:2,cls:3,xp:45800,gold:[34400,57300],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15}},
 {id:'xuehe',n:'血河老祖',sp:'demon',col:['#6a0a0a','#b3261e','#ffd23a'],boss:1,el:'水',hp:9000,atk:90,def:100,spd:2.2,xp:3000,gold:[2000,3000],drops:[['yd3',1,4],['leijie',.5,1]],kw:{steal:.15}},
 {id:'sect_rival',n:'宗门大比·首席',sp:'rival',col:['#2f6a8a','#fff','#bfe8ff'],boss:1,el:'金',hp:25000,atk:240,def:280,spd:2.2,xp:5000,gold:[0,0],drops:[]},
 {id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
@@ -2202,13 +2202,13 @@ danxin:{d:'炼丹 5000 次',p:S=>(S.st.acts.alch||0)/5000},
 lingtong:{d:'寻灵草、取灵木、掘灵矿合计 15000 次',p:S=>((S.st.acts.herb||0)+(S.st.acts.wood||0)+(S.st.acts.mine||0))/15000},
 fuxin:{d:'制符、布阵合计 5000 次',p:S=>((S.st.acts.fu||0)+(S.st.acts.zhen||0))/5000}};
 /* 五行亲和：用某系招式斩妖越多，该系伤害越高（每档 +4%） */
-/* 首领机制 */
+/* 首领机制：只有白骨甲、玄甲这两样（共用计时 C.bm.t）；会打人的本事在 bal.js 的 BAL.boss 和 boss.js */
 const BOSSM={
-huwang:{cn:'狐火',first:3,every:8,cast:2.5,mult:2.5,burn:1,tip:'开战 3 秒后、之后每 8 秒蓄力 2.5 秒放狐火（它的最大一击，并灼身）；蓄力时冰封、震魂，或打出它 6% 气血的伤害，就能打断'},
+huwang:{},
 gujiang:{armor:4,ar0:2,get tip(){return `开场披两层白骨甲，每 4 秒再加一层（最多 5 层，每层减伤 10%）；掌法打中多半碎一层，别的招和基础战法每打中 ${BAL.gj} 次碎一层`}},
-yanlong:{cn:'龙息',first:4,every:10,cast:2.5,mult:3.5,enrage:.5,tip:'气血过半后狂暴，出手快 30%；开战 4 秒后、之后每 10 秒蓄力龙息（它的最大一击，护盾能挡）；可打断'},
+yanlong:{},
 xuanwu:{shell:12,shf:4,tip:'开战 4 秒后、之后每 12 秒缩进玄甲 4 秒：受到的伤害 -70%、每秒回 1% 气血；灼烧、中毒不受玄甲影响，中毒 5 层以上回血减半'},
-tianmozun:{cn:'天魔焰',first:1,every:6,cast:2.5,mult:4,p2:.6,p3:.3,tip:'气血六成以下召唤魔影助战；三成以下立刻并每 6 秒蓄力天魔焰（它的最大一击）；可打断'}};
+tianmozun:{}};
 const ELAFF=[100,300,1000,3000,10000];
 const HUNDUN_P=0; /* v0.86 起测灵不再出混沌灵根 */
 const TIZHIM=Object.fromEntries(TIZHI.map(t=>[t.id,t]));
@@ -2315,7 +2315,8 @@ wf:{t:3,mv:'fuhai',rec:'ccwf',gift:['fu_mingwang',60],zn:'万符门主',zo:{atk:
 tj:{t:3,mv:'wanjian',rec:'cctj',gift:['gear:4',6],zn:'天剑阁主',zz:{n:'万剑归一',jsMax:5,jsMul:2.2},tip:'每次命中积一层剑势，满 5 层后的下一剑伤害 ×2.20'},
 ql:{t:4,mv:'qingmu2',rec:'ccql',gift:['jiuqiaodan',10],zn:'青岚宗主',zo:{hp:4250000},zz:{n:'青木回春',heal:.02,healEvery:10,healPoison:5},tip:'每 10 秒回复自身气血的 2%；身上中毒 5 层以上时只回一半'},
 xh:{t:4,mv:'xuehedj',rec:'ccxh',gift:['yaoxue',600],zn:'血河老祖',zz:{n:'血河倒卷',xhEvery:10,xhCost:.03,xhMul:2.5,xhSteal:.5},tip:'每 10 秒自扣 3% 气血，下一击伤害 ×2.50，并按造成伤害的一半回血'}};
-/* 长老：首领气血 ×2.5，攻击按境界 ×2.5 / ×2.3 / ×1.8（规格写 ×1.5，按验收「标准配装不嗑丹打不过」标定）；宗主：同阶妖王数值，zo 为标定后的改动 */
+/* 弟子、长老照的是首领原来的气血和攻击（上面 MON 里写的那份）；五只首领自己在野外的数在 bal.js 的 BAL.boss，改那边不动宗门。
+   长老：首领气血 ×2.5，攻击按境界 ×2.5 / ×2.3 / ×1.8（规格写 ×1.5，按验收「标准配装不嗑丹打不过」标定）；宗主：同阶妖王数值，zo 为标定后的改动 */
 const CCZK={2:2.5,3:2.3,4:1.8};
 const CCSTG=[['d','真传弟子','兵器谱'],['z','传功长老','一招一方'],['b','宗主','专属玩法']];
 const CCRAGE=150,CCASK=300;

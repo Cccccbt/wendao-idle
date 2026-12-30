@@ -1,7 +1,7 @@
 /* v0.122.0 法术与武技的图标和出手画面：每一招单独画，不共用。
    MVI[id]=图标（法术圆底、武技方底，底色看五系或门派）；MVA[id]=出手画面 {h 人物动作, t 打中的时刻毫秒, pre 起手到打中, on 打中时, sk 震屏}。
    新增法术、武技、基础战法时这两张表都要补，tests/moves.test.js 会查 */
-const {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL}=(()=>{
+const {MVI,MVA,HMO,HM,playMove,heroPose,playBoss,BSA,MVPAL}=(()=>{
 /* ===== 配色：[底, 主, 亮, 白] ===== */
 const PAL={火:['#3f120b','#ff6a2a','#ffc24a','#fff3c0'],水:['#0d2746','#58a6f0','#a8dcff','#ffffff'],木:['#10311e','#4fae5a','#a8e27c','#f2ffdc'],土:['#36260f','#b8864e','#e8c78e','#fff3d6'],金:['#3c2e08','#e6b432','#ffe68a','#fffbe0'],
 通:['#212350','#8a88f0','#cdcfff','#ffffff'],魂:['#2c1344','#a868f0','#deb9ff','#ffffff'],拳:['#3e1d10','#e0854a','#ffc890','#fff0dc'],掌:['#3b2710','#dca04c','#ffdf9c','#fff7de'],腿:['#103238','#3fb0a8','#a0ecdc','#f2fffb'],剑:['#17283e','#86aed6','#dcecfa','#ffffff'],身法:['#1b2b46','#6fa8e4','#c8e6ff','#ffffff'],兽:['#34240f','#d99a4a','#ffd28a','#fff2d4'],血:['#33070f','#d42c3c','#ff8a80','#ffe2da']};
@@ -392,7 +392,17 @@ if(M.h&&now-HM.at>HM.dur*.85){const d=Math.max(340,t?t*1.9:620)*K;HM.at=now;HM.m
 if(t)C.land=Math.max(C.land||0,now+t*K);if(M.pre)M.pre();if(o.miss){later(t,()=>P(380,['<path d="M-20 0Q0 -9 20 0" stroke="#9fb8b0" stroke-width="3" fill="none" stroke-linecap="round"/>'],(i,f)=>[MX+20+40*f,MY-10,-8,1,.8*(1-f)]));return t*K}
 if(M.on)later(t,()=>{M.on();mFlash();if(o.crit)P(420,[star(8,64,12,'#ffd23a')],(i,f)=>[MX,MY,f*24,.3+E3(f)*.85,.9*(1-f)]);const st=document.getElementById('stage'),p=(M.sk||0)+(o.crit?3:0);if(st&&p)shake(st,p)});
 return t*K}
-return {MVI,MVA,HMO,HM,playMove,heroPose,MVPAL:palOf}})();
+/* 首领的本事打过来的画面（bal.js 里的 k）：[打中你的时刻, 画法]。HX、HY 是你 */
+const BSA={
+abhu:[260,()=>{shot(N(3,()=>`<g transform="scale(1.7)">${flame('#4a8aff','#dff0ff')}</g>`),{x0:MX-20,y0:MY-24,x1:HX,y1:HY,t:220,lag:20,spread:44,keep:1,face:0,tail:'#7ab8ff',tr:7});later(260,()=>{glow(HX,HY,34,'#6fa8ff');P(620,N(4,()=>flame('#4a8aff','#dff0ff')),(i,f)=>[HX-26+i*17,HY+32-26*f,0,.7+hump(f)*1.100,1-f*f])})}],
+abgu:[200,()=>{P(300,N(4,i=>`<path d="M-10 0Q0 -7 10 0" fill="#7a5a40"/>`),(i,f)=>{const g=sub(f,i*.16,.5);return g>0?[MX-60-i*46,GY+2,0,.6+g*.7,1-g]:null});rise([`<path d="M-8 0L-2 -74 6 0z" fill="#e8dcc0"/><path d="M-2 -74L6 0H1z" fill="#a8946c"/>`,`<path d="M-9 0L1 -104 9 0z" fill="#f2e8d0"/><path d="M1 -104L9 0H3z" fill="#a8946c"/>`,`<path d="M-7 0L3 -66 7 0z" fill="#e8dcc0"/><path d="M3 -66L7 0H3z" fill="#a8946c"/>`],[HX-24,HX,HX+24],{d:150,dur:640,rot:[-10,0,11]});later(200,()=>{dust('#b8a07a',{x:HX})})}],
+ablong:[240,()=>{P(560,N(16,i=>`<g transform="scale(${1.100+i%3*.35}) rotate(90)">${flame(i%2?'#ff5a1a':'#ff8a2a','#ffe07a')}</g>`),(i,f)=>{const g=sub(f,i*.03,.46);return g>0&&g<1?[MX-24+(HX-MX+18)*g,MY-20+(HY-MY+20)*g+Math.sin(i*2.400)*26*g,0,.6+g*1.300,1-g*g*.7]:null});later(240,()=>{glow(HX,HY,52,'#ff6a2a',480);em(9,'<circle r="2.800" fill="#ffd24a"/>',{x:HX,y:HY,r:60,gv:-20,dur:600})})}],
+abzhao:[230,()=>{ring(MX-30,GY,'#ff9a5a',46,{flat:.3,w:3});shot(N(3,()=>'<g transform="scale(-1 1)"><path d="M-12 7Q-14 -6 -4 -7L-3 -13 1 -8 6 -12 6 -6Q14 -4 13 2L5 4 9 7 3 8z" fill="#b0507a"/><circle cx="4" cy="-3" r="1.700" fill="#ffe07a"/></g>'),{x0:MX-40,y0:GY-16,x1:HX+6,y1:HY+14,t:200,lag:28,spread:26,keep:1,face:0,s:1.200});later(230,()=>{[-16,4].forEach((d,i)=>line(HX+d,HY,62,64,'#ffb48a',{d:i*60}))})}],
+abhan:[270,()=>{P(620,['<path d="M66 0Q58 -66 6 -84 -42 -86 -44 -44 -20 -66 -2 -40T-38 0z" fill="#2f78c8"/><path d="M50 0Q40 -50 4 -60 16 -30 -18 0z" fill="#a8dcff"/><path d="M-44 -44Q-42 -86 6 -84" stroke="#fff" stroke-width="4" fill="none"/>'],(i,f)=>[MX-20+(HX-MX+30)*E3(sub(f,0,.6)),GY+2,0,.7+.5*f,1-sub(f,.6,.4)]);shot(N(4,()=>`<g transform="rotate(-90)">${crys('#8cc8f4','#e8f8ff')}</g>`),{x0:MX-20,y0:MY-40,x1:HX,y1:HY-4,t:220,lag:24,spread:54,keep:1,face:0,s:1.200});later(270,()=>{glow(HX,HY,40,'#bfe8ff');P(620,[flake('#e8f8ff',10)],(i,f)=>[HX,HY,f*60,1.200+f*1.800,1-f])})}],
+abmo:[250,()=>{shot([`<circle r="26" fill="#4a1a7a" opacity=".55"/><g transform="scale(3) rotate(90)">${flame('#8a3aff','#ffe07a')}</g>`],{x0:MX-24,y0:MY-20,x1:HX,y1:HY,t:240,face:0,tail:'#7a2ad0',tr:22,grow:.7});later(250,()=>{glow(HX,HY,60,'#8a3aff',560);ring(HX,HY,'#d0a0ff',70,{n:3,w:3});P(700,N(7,()=>`<g transform="scale(1.500)">${flame('#6a1ac0','#e0a0ff')}</g>`),(i,f)=>[HX-48+i*16,HY+40-40*f,0,.6+hump(f)*1.200,1-f*f])})}],
+abying:[190,()=>{P(420,['<path d="M4 -58a10 10 0 0 1 8 15Q26 -36 24 0L18 44H-14L-20 0Q-20 -36 -6 -43A10 10 0 0 1 4 -58z" fill="#5a34a0"/><circle cx="-3" cy="-49" r="2.200" fill="#ff5a5a"/><circle cx="6" cy="-49" r="2.200" fill="#ff5a5a"/>'],(i,f)=>[MX+(HX+36-MX)*E3(sub(f,0,.4)),HY-2,-6,1,.85*Math.min(1,f*7)*(1-sub(f,.6,.4))]);later(170,()=>{line(HX,HY,120,-38,'#c8a0ff',{w:6,dur:320});line(HX,HY,90,42,'#8a5ad0',{w:4,dur:300,d:60})})}]};
+/* 放一次，返回打中的毫秒 */const playBoss=k=>{const x=BSA[k];if(!x)return 0;x[1]();return x[0]};
+return {MVI,MVA,HMO,HM,playMove,heroPose,playBoss,BSA,MVPAL:palOf}})();
 /* 不是单独一招，但会自己打出一下的：图标、配色照它那一路 */
 const HITMV={bingbao:{id:'bingbao',n:'冰爆',k:'fa',el:'水'},fanti:{id:'fanti',n:'反踢',k:'wu',el:'',men:'腿'},d9t_木:{id:'d9t_木',n:'噬妖藤',k:'fa',el:'木'},d9t_掌:{id:'d9t_掌',n:'大手印',k:'wu',el:'',men:'掌'},d9t_剑:{id:'d9t_剑',n:'悬剑阵',k:'wu',el:'',men:'剑'}};
 /* 图标：法术圆底，武技方底；进阶招（由别的招升上来）描金边 */

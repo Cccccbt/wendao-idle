@@ -33,7 +33,7 @@ ok(R.pad[0]==='huodan'&&['pugong','guiyuan'].includes(R.pad[1]),'灵力不够打
 ok(R.mig.spells.join()==='danhuo,pojun'&&R.mig.bs==='huodan'&&R.mig.presets[0].spells.join()==='danhuo'&&R.mig.presets[0].bs==='hanshan'&&/火弹术/.test(R.note),'老存档：排得最多的战法留下，法术武技先后不变',[R.mig,R.note]);
 ok(R.mig2.spells.join()==='danhuo'&&R.mig2.bs==='huodan'&&R.mig3.spells.join()==='danhuo'&&R.mig3.bs==='huodan','只排一招或没排战法的也对',[R.mig2,R.mig3]);
 /* 照首领排 */
-const weak=()=>{tSetup(2,'水');S.root=['水','木','土'];S.gu=['腿'];S.gear.forEach(g=>{g.q=1;g.mk=null;g.mks=[];g.jx=0});S.spl=['hanbing','aux_tu','aux_mu','lianhuan','luomu','xuanfeng'];S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[4]);S.bsm={};S.gf=[];['ti','fa','shen'].forEach(k=>S.xp[k]=XPT[54]);S.food='huanhun';S.bank={huanhun:20};S.fuA=S.fuD=null;S.beasts=[];S.pups=[];S.cmap=2;S.kills={yanlong:12};recalc();ordSet(['lianhuan','luomu'],'pugong')};
+const weak=()=>{tSetup(2,'水');S.root=['水','木','土'];S.gu=['腿'];S.gear.forEach(g=>{g.q=1;g.mk=null;g.mks=[];g.jx=0});S.spl=['hanbing','aux_tu','aux_mu','lianhuan','luomu','xuanfeng'];S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[4]);S.bsm={};S.gf=[];['ti','fa','shen'].forEach(k=>S.xp[k]=XPT[54]);S.food='shengsheng';S.bank={shengsheng:12};S.fuA=S.fuD=null;S.beasts=[];S.pups=[];S.cmap=2;S.kills={yanlong:12};recalc();ordSet(['lianhuan','luomu'],'pugong')};
 const Q=await p.evaluate(w=>{eval('('+w+')()');const o={},m=MONM.yanlong,j=()=>JSON.stringify([S.spells,S.bs,S.bank,S.kills,S.meta.bossRec,S.hp,Object.keys(MONM).length,m]);S.act=null;const a=j(),r=aoRun(1,m);o.keep=j()===a;o.r=r;o.fit=aoFit(r.l);
  const M=()=>{const l=[];for(let i=0;i<60;i++)l.push(hpFight(i*3571+99,240,{m}));return aoSum(l)};o.b=M();ordSet(r.l,r.b,r.s);o.a=M();
  /* 挑哪一套：胜率差得多看胜率，差不多看用时，都打不赢看剩几成；差得不多就不换 */

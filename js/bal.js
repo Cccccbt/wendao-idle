@@ -107,7 +107,18 @@ d9:{
  掌:{main:['kaishan','cuiyue','fantian'],v:[2.26,2.3,2.39,2.4,2.47],b:[0.3,0.3,0.3,0.3,0.3],c:[2,2,2,2,2],n:2},
  腿:{main:['saotang','xuanfeng','tatian'],v:[0.0375,0.06,0.08,0.09,0.09],b:[0.3,0.3,0.3,0.3,0.3],c:[2,2,1.5,2,2],t:6,kick:2},
  剑:{main:['liuyun','jinghong','tianhe'],v:[0.832,0.914,1.05,1.16,1.37],b:[0.3,0.3,0.3,0.3,0.3],c:[2,2,2,2,2],n:3},
-}};
+},
+/* 五只首领（C 2026-12-30「ok」）：气血、攻击（最重的一下）、平常几秒出一次手，和它的本事。秘境里的首领气血、攻击另有一份（DGM），本事一样。
+   本事 k 图标，n 名字，f 开战几秒后第一次，e 之后每几秒（0 是没有），x 是平常一下的几倍重，r、e2 气血低于 r 以后改成每 e2 秒，w 气血低于 w 才有，burn 灼身几秒 */
+boss:{
+ huwang:{hp:2397,atk:91,spd:2.2,ab:[{k:'abhu',n:'狐火',f:4,e:6,x:1,burn:3}]},
+ gujiang:{hp:35100,atk:248,spd:2,ab:[{k:'abgu',n:'骨刺',f:4,e:5,x:1}]},
+ yanlong:{hp:485900,atk:470,spd:2.2,ab:[{k:'ablong',n:'龙息',f:4,e:6,x:1,r:.5,e2:4},{k:'abzhao',n:'召唤',f:8,e:8,x:.5}]},
+ xuanwu:{hp:1288056,atk:1540,spd:2.4,ab:[{k:'abhan',n:'寒潮',f:4,e:6,x:1}]},
+ tianmozun:{hp:7002120,atk:2250,spd:2,ab:[{k:'abmo',n:'天魔焰',f:4,e:6,x:1,r:.3,e2:4},{k:'abying',n:'魔影',f:0,e:6,x:.5,w:.6},{k:'abzhao',n:'召唤',f:8,e:8,x:.5}]},
+},
+};
+for(const i in BAL.boss){const {hp,atk,spd}=BAL.boss[i];Object.assign(MONM[i],{hp,atk,spd})}
 /* 把表里的数装到招式、战法、招牌上 */
 for(const i in BAL.mv){const x=SPLM[i],o=BAL.mv[i];x.dmg=o.d;if(o.c)x.cost=o.c;if(o.z)x.zy=o.z}
 BASIC.forEach(b=>{b.mul=BAL.bs[b.id]});Object.assign(WUK,BAL.wk);

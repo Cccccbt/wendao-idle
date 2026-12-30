@@ -3,7 +3,7 @@
 const LF=['金','水','木','火','土'],LW=['拳','掌','腿','剑'];
 const LROWS=[...LF,...LW,'fa2','fa3','fa4','fa5','wu2','wu3','wu4','du','top'];
 /* 五行亲和按第一世的累计斩妖数 */
-const LAFF=[200,1100,4000,7000,14000],LFOOD=['huichun','peiyuan','huanhun','dahuan','taiyidan'];
+const LAFF=[200,1100,4000,7000,14000],/* 打首领、量掉血带的丹：本境界有方子、主线的人炼得出的疗伤丹（总设计 2026-12-30 定；培元丹、九转还魂丹已经没有方子） */LFOOD=['huichun','huiyuan','shengsheng','dahuan','taiyidan'];
 /* 替身首领：气血倍数取到单修中位三十秒上下 */
 const LHX=[60,25,10,5,5],LHXG=50;
 const labRoots=k=>k==='du'?[LF,LW]:k.slice(0,2)==='fa'?[LF,[]]:k.slice(0,2)==='wu'?[[],LW]:[LF.includes(k)?[k]:[],LW.includes(k)?[k]:[]];
@@ -123,7 +123,7 @@ function labYw(sd){const y=YW.find(y=>y.map===S.bt);labSeed(sd+500009);stop();S.
 function labFarm(sd,T=100){return labLast().map((id,z)=>{labSeed(sd*10+z+100001);labStand(id);const k0=S.st.kills;for(let t=0;t<T;t+=.1){labTick(1);if(!S.act||S.act.id!==id)S.act={sk:'combat',id}}
  return Math.log(Math.max(.01,S.st.kills-k0+(C.mon?Math.max(0,1-C.mhp/MONM[id].hp):0))*3600/T)})}
 /* 掉血：气血不锁、真吃丹，每斩一只平均掉气血上限的几成（吃掉的丹加上最后少掉的那点气血）。返回 [掉了几管气血, 斩了几只, 倒下几次] */
-function labLoss(sd,T=100){const bt=S.bt,fd=LFOOD[bt],rec=[90,250,450,800,2000][bt];let hurt=0,kills=0,dn=0;const mx=maxHp();labLast().forEach((id,z)=>{labSeed(sd*10+z+200003);labStand(id);S.food=fd;S.bank={[fd]:99999};let k=S.st.kills;
+function labLoss(sd,T=100){const bt=S.bt,fd=LFOOD[bt],rec=ITEMS[fd].heal;let hurt=0,kills=0,dn=0;const mx=maxHp();labLast().forEach((id,z)=>{labSeed(sd*10+z+200003);labStand(id);S.food=fd;S.bank={[fd]:99999};let k=S.st.kills;
  for(let t=0;t<T;t+=.1){labTick(0);if(C.heal>0||!S.act){hurt+=1;dn++;kills+=S.st.kills-k;labStand(id);k=S.st.kills;continue}if(S.act.id!==id)S.act={sk:'combat',id}}
  kills+=S.st.kills-k;hurt+=((99999-(S.bank[fd]||0))*rec+Math.max(0,mx-S.hp))/mx});return [hurt,kills,dn]}
 /* ---------- 亲手打（play.html）：在真页面里摆好人、换上改过的数，站到首领面前 ---------- */

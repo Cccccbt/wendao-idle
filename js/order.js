@@ -51,7 +51,7 @@ const ordOffWhy=e=>e.lk?lockWhy(SPLM[e.id])+'\n留在顺序里先跳过':e.du?'�
 const ordTip=(e,n)=>{const id=e.id,b=SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b))}`:`战意 ${n2(zyPay(b))}`;return b.aux?`data-tipk="oaux:${e.i}"`:tipA(`${e.on?`第 ${n} 招 · `:''}${b.n}（${ORK[e.k]}）\n出手用时 ${n2(ordTime(id))} 秒 · ${c}${e.x?'\n'+ordX(e):''}${e.on&&e.n>1?'\n'+hbTip(e.n,e.c):''}${e.on?'':'\n'+ordOffWhy(e)}`)};
 /* 法位、武位各用了几个 */
 /* 两套顺序用下拉切换；正在打的用的是哪套，在名字后面写明 */
-const OSN={w:['平时斩妖','osw','斩普通妖兽、秘境小妖时用这一套'],b:['打首领和妖王','osb','首领、妖王、宗门高手出场时自动换成这一套，打完换回来']};
+const OSN={w:['平时斩妖','osw','斩普通妖兽时用这一套'],b:['打首领和妖王','osb','首领、妖王这类硬仗出场时自动换成这一套，打完换回来']};
 function osSel(){const on=S.act&&S.act.sk==='combat',o=k=>{const [n,ic]=OSN[k],same=k==='b'&&!S.os.b;return `<option value="${k}" data-face="${ori(ic).replace(/"/g,'&quot;')}${n}" data-ori="${ic}" data-sub="${on&&S.osl===k?'正在用':same?'还和平时一样':''}"${S.osc===k?' selected':''}>${n}</option>`};
  return `<select class="chip" data-osv="1" data-cls="aos" aria-label="看哪一套出招顺序"${tipA(`出招顺序存两套，基础战法也各选各的\n${OSN.w[0]}：${OSN.w[2]}\n${OSN.b[0]}：${OSN.b[2]}\n首领那套没单独排过时，跟着平时那套走\n熟练度按两套里占的招位合起来分`)}>${o('w')}${o('b')}</select>${on&&S.osl!==S.osc?`<span class="vch y osl"${tipA('正在打的这一场用的是另一套，改这一套不影响眼下')}>${ori(OSN[S.osl][1])}<small>正在用</small>${OSN[S.osl][0]}</span>`:''}`}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.osv===undefined)return;OSV=t.value==='b'?'b':'w';ordSel=-1;force=dirty=true});
