@@ -8,6 +8,7 @@ const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根�
 'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']],
  /* 相克那一环：「相克必暴击加伤」填 0 就是整条去掉，规矩在 rules.js，这里收拾说明和五行环里面的线。打妖兽的五行克制不动 */
  ['相克',['const lianRel=','let lianRel=']],['五行环的说明',[" ×0.80`)}><circle"," ×${labBk().toFixed(2)}`)}><circle"],["：两系相接必定暴击；$","：${LIAN.keCr>0?'两系相接必定暴击；':''}$"],["'五行环：外圈箭头是相生，里面的是相克。","'五行环：外圈箭头是相生'+(LIAN.keCr>0?'，里面的是相克':'')+'。"]],['五行环里面的线',["${SHO.map(e=>seg(e,KE[e],'ke')).join('')}","${LIAN.keCr>0?SHO.map(e=>seg(e,KE[e],'ke')).join(''):''}"]]],
+/* 画招式的零件放出来，lab/dzart.js 画万武归宗用 */'moves.js':[['画招的零件',['return {MVI,MVA,HMO,HM,playMove,heroPose','globalThis.MVK={P,N,shot,glow,ring,spray,cut,line,fall,pathD,dust,crack,shadow,later,star,cresB,blade,flyBlade,fist,palm,leg,mount,at,E3,IN,PAL};return {MVI,MVA,HMO,HM,playMove,heroPose']]],
 'ui.js':[['被克的小签',["['seal','×0.80',`被","['seal','×'+labBk().toFixed(2),`被"]],['被克的说明',["属妖兽抵消 ×0.80`","属妖兽抵消 ×${labBk().toFixed(2)}`"]]],
 'mvinfo.js':[['招式详情的被克',["kt>0?'×1.30':'×0.80'","kt>0?'×1.30':'×'+labBk().toFixed(2)"]]],
 'tsgear.js':[['特殊装备起没起效',["const s=TSM[id].sc,u=tsUp(s),t=TSUI[s];","const s=TSM[id].sc,no=labTsNo(id),u=tsUp(s)&&!no,t=TSUI[s];"],["'照现在的出招顺序，不起效'","no||'照现在的出招顺序，不起效'"]]],
