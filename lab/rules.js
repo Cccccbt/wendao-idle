@@ -72,3 +72,4 @@ const labLv=(p,wu)=>{let l=9;ordOn().forEach(e=>{const x=SPLM[e.id];if(!x.aux&&(
 const labFx=(n,id,v)=>{if(!gains)FX.push({k:'spell',v,n,el:'',id,wu:0,crit:C.wc})};
 /* 有五行灭绝这一招的境界，五行圆转就不再有 */
 {const o=lianFin;lianFin=m=>{if(!(LABV.dz.wx[labB()]>0))o(m)}}
+/* 相克那一环的说明：游戏里装的时候就写死了，跟着「相克必暴击加伤」走 */Object.defineProperty(LREL.ke,1,{get:()=>'这一招打中必定暴击 ×'+(1+LIAN.keCr).toFixed(2),configurable:true});

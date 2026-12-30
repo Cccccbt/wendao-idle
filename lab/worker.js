@@ -19,7 +19,7 @@ self.onmessage=async e=>{const j=e.data;try{await LREADY}catch(x){postMessage({i
  try{if(j.t==='meta'){postMessage({id:j.id,r:labMeta()});return}
   if(j.kn){const kn=JSON.stringify(j.kn);if(kn!==LWK){labApply(j.kn);LWK=kn}}
   if(j.t==='cands'){postMessage({id:j.id,r:labCands(j.bt,j.k,j.kit,j.lay,j.m,j.ex,j.ban)});return}
-  /* 每份活都从头摆人，结果只看数和随机数，和谁先谁后无关 */LABV.cut=1;if(j.t==='search'){postMessage({id:j.id,r:labSearch(j.c)});return}labSet(j.who);/* 主线记录里要是有这一路灵根放不出来的招，照验证线程的量法留着，占位不出手 */if(!j.who.lays&&ordPlan().some(x=>!x.on))throw Error('有招排不下');
+  /* 每份活都从头摆人，结果只看数和随机数，和谁先谁后无关 */LABV.cut=1;if(j.t==='search'){postMessage({id:j.id,r:labSearch(j.c)});return}labSet(j.who);/* 主线记录里要是有这一路灵根放不出来的招，照验证线程的量法留着，占位不出手 */if(!j.who.lays){if(ordPlan().some(x=>!x.on))throw Error('有招排不下');/* 手填、导入的排法里混进更高境界才有的招，不打，免得拿到虚高的数 */const hi=ordPlan().find(x=>rSpl(x.id)>j.who.bt);if(hi)throw Error(REALMS[j.who.bt].n+'还用不了'+SPLM[hi.id].n)}
   if(j.t==='caps'){postMessage({id:j.id,r:labCaps(j.who,j.A)});return}
   LABV.cut=j.cut||1;LABDZ={n:0,d:0,f:0,x:0,n9:0,d9:0};let r;if(j.m==='yw'){labYwSet();r={n:0,w:0,t:0,pl:0};for(let i=0;i<j.n;i++){const [w,t]=labYw(j.a+i);r.n++;r.w+=w;if(w)r.t+=t}}
   else if(j.m==='boss'){r={n:0,w:0,t:0,pl:0};for(let i=0;i<j.n;i++){const [w,t,p]=labBoss(29000+j.a+i,j.X,j.A);r.n++;r.w+=w;if(w)r.t+=t;r.pl+=p}}
