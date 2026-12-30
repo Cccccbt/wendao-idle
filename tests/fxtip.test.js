@@ -13,7 +13,7 @@ const shot=async(pg,n)=>{if(SHOT)await pg.screenshot({path:`${SHOT}/${n}.png`})}
 const wide=async()=>{const pg=await open({viewport:{width:1600,height:1000},deviceScaleFactor:SHOT?2:1});
  /* 真打一阵：来源要记对，没有空值 */
  const live=await pg.evaluate(async()=>{const seen={},bad=[];S.spells=[];for(const el of ['火','水','木','土'])  {const x=SPL.find(s=>s.k==='fa'&&s.el===el&&!s.dodge&&!s.gone&&s.dmg);if(x){if(!S.spl.includes(x.id))S.spl.push(x.id);S.spells.push(x.id)}}
-  const nm=S.spells.map(i=>SPLM[i].n);for(let i=0;i<1500;i++){S.hp=maxHp();S.mp=maxMp();if(C.mon&&C.mhp<C.mon.hp*.3)C.mhp=C.mon.hp;tick(.1);if(!C.mon)continue;for(const sd of ['p','m'])for(const x of fxList(sd)){seen[sd+x.k]=x.from||'';const h=TIPS.fx(sd+'.'+x.k)+TIPS.fxs(sd);if(!x.from||!/来源/.test(h)||/undefined|NaN|null|Infinity/.test(h))bad.push([x.k,x.from,h.slice(0,200)])}}return {seen,nm,bad:bad.slice(0,3)}});
+  const nm=S.spells.map(i=>SPLM[i].n),M0=MONM[S.act.id],h0=M0.hp;M0.hp=1e8;/* 血厚些，一招打死就看不到挂上的状态 */for(let i=0;i<1500;i++){S.hp=maxHp();S.mp=maxMp();if(C.mon&&C.mhp<C.mon.hp*.3)C.mhp=C.mon.hp;tick(.1);if(!C.mon)continue;for(const sd of ['p','m'])for(const x of fxList(sd)){seen[sd+x.k]=x.from||'';const h=TIPS.fx(sd+'.'+x.k)+TIPS.fxs(sd);if(!x.from||!/来源/.test(h)||/undefined|NaN|null|Infinity/.test(h))bad.push([x.k,x.from,h.slice(0,200)])}}M0.hp=h0;C.mon=null;return {seen,nm,bad:bad.slice(0,3)}});
  ck('真打时每个状态都有来源，没有空值',!live.bad.length&&live.seen.mburn!=null&&live.seen.mpoison!=null&&live.seen.psh!=null,live);
  ck('灼烧、护盾的来源是打出它的那一招',live.nm.some(n=>live.seen.mburn.includes(n))&&live.nm.some(n=>live.seen.psh.includes(n)),live);
  /* 首领、妖王、宗主的特有状态 */
