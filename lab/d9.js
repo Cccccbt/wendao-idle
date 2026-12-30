@@ -1,7 +1,7 @@
 /* 平衡实验室：九路各自的单修大招，加「大招算系算门」（规格 65、新方案第八版，C 2026-12-29 点头）。游戏里还没有，写进游戏以后这个文件就可以拿掉。
    装在 rules.js 后面、sim.js 前面。LABV.d9[路][境界] 是每个大招的主数，0 就是这一组数里没有这一招，别的规矩也全都不起作用，和线上一模一样。
    R 是「主力招一秒的威力」：每路每境界一个定数，取本路主线那一式（炼气一式、筑基二式、金丹起三式）的威力 ÷ 出手秒数，不跟顺序里排了什么招走（总设计 2026-12-29 定）
-   换妖兽清什么照线上的规矩（总设计 2026-12-30 定）：妖兽身上的层数每只都清；大招挂在自己身上的（几秒内、紧接着几招、攒着的势和掌、藤、飞剑）在普通妖兽之间留着，换目标、战败、首领出场才清。两只之间赶路的工夫不走时间，和出手计时一样 */
+   换妖兽清什么照线上的规矩（总设计 2026-12-30 定）：妖兽身上的层数每只都清；大招挂在自己身上的（几秒内、紧接着几招、攒着的势和掌、藤、飞剑）在普通妖兽之间留着，换目标、战败、首领出场才清。两只之间赶路的工夫也算在那几秒里 */
 const LD9={金:'千刃连环',水:'凝冰成刃',木:'噬妖藤',火:'红莲业火',土:'磐石势',拳:'怒涛连拳',掌:'大手印',腿:'无影',剑:'悬剑阵'},labD9V=p=>LABV.d9[p][labB()],labD9On=(p,b)=>LABV.d9[p][b??labB()]>0;
 const LRM={金:['gengjin','jinren','qianren'],水:['bingzhui','hanbing','bingpo'],木:['tengfu','chanling','wanmu'],火:['huoqiu','lieyan','fentianhuo'],土:['luoshi','feiyan','shanbeng'],拳:['bengquan','lieshan','pojun'],掌:['kaishan','cuiyue','fantian'],腿:['saotang','xuanfeng','tatian'],剑:['liuyun','jinghong','tianhe']};
 /* 一路的主力招：{r 一秒的威力, t 出手几秒, c 放一次的消耗（招上写的那个数）} */
@@ -25,7 +25,7 @@ for(const p in LD9){const wu=labDao.has(p),x={id:'d9_'+p,n:LD9[p],k:wu?'wu':'fa'
 /* 挂在自己身上的：shui teng tu quan tui 到几秒为止，tk 藤攒的秒数，tuN 攒的势，jin 还剩几招，zhang {left,acc}，jian {n 几把,left 几轮} */
 const labD9C=()=>{if(C.d9w!==C.wm||!C.d9){C.d9w=C.wm;C.d9={}}return C.d9},labD9A=k=>!!C.d9&&C.d9w===C.wm&&(C.d9[k]||0)>(C.ft||0);
 /* 换了一只：普通妖兽接着算（每只妖兽的 C.ft 从 0 数起，时间照剩下的续上），首领或换了目标就清 */
-{const o=combat;combat=dt=>{const w=C.wm,t0=C.ft||0,f=C.fresh;o(dt);if(C.wm===w||!C.mon)return;const z=C.d9&&C.d9w===w&&w&&!f&&!C.mon.boss?C.d9:{};for(const k of ['shui','teng','tu','quan','tui'])if(z[k])z[k]=Math.max(0,z[k]-t0);C.d9=z;C.d9w=C.wm;if(z.shui>0)C.ccImm=Math.max(C.ccImm||0,z.shui)}}
+{const o=combat;combat=dt=>{C.d9g=C.mon?0:(C.d9g||0)+dt;const w=C.wm,t0=(C.ft||0)+C.d9g,f=C.fresh;o(dt);if(C.wm===w||!C.mon)return;const z=C.d9&&C.d9w===w&&w&&!f&&!C.mon.boss?C.d9:{};for(const k of ['shui','teng','tu','quan','tui'])if(z[k])z[k]=Math.max(0,z[k]-t0);C.d9=z;C.d9w=C.wm;if(z.shui>0)C.ccImm=Math.max(C.ccImm||0,z.shui)}}
 let LD9X=1,LD9H=0,LD9K=0;
 const labWuD=(n,p)=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+(B['men_'+p]||0)),labD9Fx=(p,v)=>{LABDZ.d9+=v/(C.mon?C.mon.hp:1);labFx(LD9[p],'d9_'+p,v)};
 /* 每一下打出去之前 */

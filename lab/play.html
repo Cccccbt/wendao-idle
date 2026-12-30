@@ -9,6 +9,6 @@
  let h=await(await fetch('../index.html')).text();
  /* 和 worker.js 一样，把写死的数放开 */for(const m of new Set([...h.matchAll(/src="(js\/[^"]+)"/g)].map(m=>m[1])))if(labPatched('/'+m)){const d=labPatch('/'+m,await(await fetch('../'+m)).text());h=h.replace(m,()=>URL.createObjectURL(new Blob([d],{type:'text/javascript'})))}
  const v=location.search;
- h=h.replace(/<head>/,'<head><base href="../">').replace(/(<script src="js\/main\.js[^>]*><\/script>)/,(m)=>`<script>var LABV=${JSON.stringify(LABV)}<\/script><script src="lab/kits.js${v}"><\/script><script src="lab/plan.js${v}"><\/script><script src="lab/rules.js${v}"><\/script><script src="lab/d9.js${v}"><\/script><script src="lab/sim.js${v}"><\/script><script src="lab/knobs.js${v}"><\/script><script>labPre()<\/script>${m}<script>labGo()<\/script>`);
+ h=h.replace(/<head>/,'<head><base href="../">').replace(/(<script src="js\/main\.js[^>]*><\/script>)/,(m)=>`<script>var LABV=${JSON.stringify(LABV)}<\/script><script src="lab/kits.js${v}"><\/script><script src="lab/plan.js${v}"><\/script><script src="lab/rules.js${v}"><\/script><script src="lab/d9.js${v}"><\/script><script src="lab/dzart.js${v}"><\/script><script src="lab/sim.js${v}"><\/script><script src="lab/knobs.js${v}"><\/script><script>labPre()<\/script>${m}<script>labGo()<\/script>`);
  document.open();document.write(h);document.close()})();
 </script>
