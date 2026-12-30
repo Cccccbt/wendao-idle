@@ -73,3 +73,5 @@ const labFx=(n,id,v)=>{if(!gains)FX.push({k:'spell',v,n,el:'',id,wu:0,crit:C.wc}
 /* 有五行灭绝这一招的境界，五行圆转就不再有 */
 {const o=lianFin;lianFin=m=>{if(!(LABV.dz.wx[labB()]>0))o(m)}}
 /* 相克那一环的说明：游戏里装的时候就写死了，跟着「相克必暴击加伤」走 */Object.defineProperty(LREL.ke,1,{get:()=>'这一招打中必定暴击 ×'+(1+LIAN.keCr).toFixed(2),configurable:true});
+/* 去掉相克（C 12-30）：「相克必暴击加伤」是 0 时，元素链里相克的两系挨着只算换了一系，不必定暴击、不记暴击。逆克珠、生克盘要靠相克那一环，新效果没定之前跟着不起作用，说明里写出来 */
+if(!LABV.miss.includes('相克')){const o=lianRel;lianRel=(a,b)=>{const k=o(a,b);return k==='ke'&&!(LIAN.keCr>0)?'plain':k};for(const k of ['nike','shengke']){const t=TSTX[k];TSTX[k]=v=>LIAN.keCr>0?t(v):'暂时没有效果：元素链里的相克去掉了，它的新效果还没定'}}
