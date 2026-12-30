@@ -82,3 +82,4 @@ if(!LABV.miss.includes('相克')){const o=lianRel;lianRel=(a,b)=>{const k=o(a,b)
  const N={nike:v=>`法术被妖兽的五行克住时，伤害 ×${Math.min(1,.8+v).toFixed(2)}（不戴是 ×0.80）`,shengke:v=>`顺序里既有顺着相生接的一环，又有不顺相生接的一环时，法术伤害 +${pct(v)}`};for(const k in N){const t=TSTX[k];TSTX[k]=v=>labKe0()?N[k](v):t(v)}
  /* 逆克珠只练一系也有用，不再归元素链 */Object.defineProperty(TSM.ts_nike,'sc',{get:()=>labKe0()?'all':'lian',configurable:true});
  const h=tsHit;tsHit=(k,sp,kw,ln)=>h(k,sp,kw,ln)*(k==='fa'&&B.ts_shengke&&labKe0()&&!labMix()?1+tv('ts_shengke'):1)}
+/* 灵气爆的说明写明乘几：放的那一刻灵力剩几成，加 0.5（规矩和线上一样，只是写出来） */if(SPLM.lingbao)Object.defineProperty(SPLM.lingbao,'d',{get:()=>`放的时候灵力越满越痛：灵力满是 ×1.5，见底是 ×0.5，现在是 ×${(clamp((S.mp||0)/maxMp(),0,1)+.5).toFixed(2)}`,enumerable:true,configurable:true});
