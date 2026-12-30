@@ -53,14 +53,14 @@ for(const k in BOSSM)if(BOSSM[k].armor){const t=BOSSM[k].tip;Object.defineProper
 /* 打中了（打在护盾上也算）：记下是哪一系、哪一门；大招打中就清掉重新数 */
 function LABHIT(sp,wu){labGj(sp.men);if(sp.dz){labDzS(sp.dz).clear();return}const p=labPath(sp);if(wu&&labDao.has(p))labDzS('ww').add(p);if(!wu)labCold(sp)}
 {const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const s0=C.sui,fz=C.frozen;LABMV=sp;const h0=C.mhp;/* 接链看出手，没打中也算接上，和元素链一样 */if(!wu&&!sp.dz&&FA5.includes(sp.el)&&!(sp.aux&&LABV.ax))labDzS('wx').add(sp.el);try{o(sid,sp,wu,cost,m)}finally{LABMV=null}if(sp.dz){/* 亲手打时，飘字写上乘到几倍 */if(typeof FX!=='undefined'){const f=FX.findLast(x=>x.id===sid);if(f&&f.n===sp.n)f.n+=` ×${+C.dzL[sp.dz].toFixed(1)}`}LABDZ.n++;LABDZ.d+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp}
- const sn=LABV.sui[labB()];if(sn>0&&fz>0&&!s0&&C.sui&&C.mhp>0){HITCAT='碎冰';const lv=splLv(sid);hitMon(labFaD(sn,lv,'水')*elMult('水',m),'fa',{});HITCAT=''}}}
+ const sn=LABV.sui[labB()];if(sn>0&&fz>0&&!s0&&C.sui&&C.mhp>0){HITCAT='碎冰';const lv=splLv(sid);hitMon(labFaD(sn,lv,'水')*elMult('水',m,1),'fa',{});HITCAT=''}}}
 /* 水修新打法。寒意：LABV.hy 是每秒出手用时给几层，每一招水法打中都给，慢招给得多，取代原来「带寒意的招一次固定几层」；凑够整层再给。
    冰爆：LABV.bz 是冰封结束那一刻炸一下的威力，写了它就取代碎冰（冰封时多挨的那一下不再加重，也不另补一击） */
 const labCh0=chillAdd,labHy=sp=>LABV.hy[labB()]>0&&sp&&sp.k==='fa'&&sp.el==='水'&&!sp.aux;
 chillAdd=(n,m)=>{if(labHy(LABMV))return;labChill(n,m)};
 function labChill(n,m){const f=C.frozen;labCh0(n,m);if(LABV.bz[labB()]>0&&f<=0&&C.frozen>0)C.sui=1}
 function labCold(sp){const m=C.mon;if(!m||C.mhp<=0||!labHy(sp))return;const t=(C.hyR||0)+LABV.hy[labB()]*sp.cd/ORD.d,i=Math.floor(t+1e-9);C.hyR=t-i;if(i>0)labChill(i,m)}
-function LABTHAW(m){const n=LABV.bz[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!lianEls().includes('水'))return;HITCAT='冰爆';const r=hitMon(labFaD(n,labLv('水',false),'水')*labZj('水')*elMult('水',m),'fa',{});HITCAT='';S.st.bingbao=(S.st.bingbao||0)+1;labFx('冰爆','bingbao',r)}
+function LABTHAW(m){const n=LABV.bz[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!lianEls().includes('水'))return;HITCAT='冰爆';const r=hitMon(labFaD(n,labLv('水',false),'水')*labZj('水')*elMult('水',m,1),'fa',{});HITCAT='';S.st.bingbao=(S.st.bingbao||0)+1;labFx('冰爆','bingbao',r)}
 /* 腿修反踢：排了腿法的人每闪开妖兽一击，立刻追加一脚，威力是 LABV.tk。必中，不占出手时间、不耗战意，照样给妖兽叠失衡 */
 function LABKICK(m){const n=LABV.tk[labB()];if(!(n>0)||!C.mon||C.mhp<=0||!wuMens().includes('腿'))return;
  HITMEN='腿';HITCAT='反踢';const r=hitMon(n*labZj('腿')*(1+L('ti')*.03)*labL9(labLv('腿',true),'腿')*rmP(false,'腿')*wuP()*guMen('腿')*(1+(B.wuElDmg||0)+(B.men_腿||0)),'ti',{});HITMEN='';HITCAT='';S.st.fanti=(S.st.fanti||0)+1;labFx('反踢','fanti',r)}
@@ -73,5 +73,12 @@ const labFx=(n,id,v)=>{if(!gains)FX.push({k:'spell',v,n,el:'',id,wu:0,crit:C.wc}
 /* 有五行灭绝这一招的境界，五行圆转就不再有 */
 {const o=lianFin;lianFin=m=>{if(!(LABV.dz.wx[labB()]>0))o(m)}}
 /* 相克那一环的说明：游戏里装的时候就写死了，跟着「相克必暴击加伤」走 */Object.defineProperty(LREL.ke,1,{get:()=>'这一招打中必定暴击 ×'+(1+LIAN.keCr).toFixed(2),configurable:true});
-/* 去掉相克（C 12-30）：「相克必暴击加伤」是 0 时，元素链里相克的两系挨着只算换了一系，不必定暴击、不记暴击。逆克珠、生克盘要靠相克那一环，新效果没定之前跟着不起作用，说明里写出来 */
-if(!LABV.miss.includes('相克')){const o=lianRel;lianRel=(a,b)=>{const k=o(a,b);return k==='ke'&&!(LIAN.keCr>0)?'plain':k};for(const k of ['nike','shengke']){const t=TSTX[k];TSTX[k]=v=>LIAN.keCr>0?t(v):'暂时没有效果：元素链里的相克去掉了，它的新效果还没定'}}
+/* 去掉相克（C 12-30 12:09、13:18）：「相克必暴击加伤」是 0 时，元素链里相克的两系挨着只算换了一系，不必定暴击、不记暴击；逆克珠、生克盘换成新效果（规格 58 第四节）。不是 0 时都照线上 */
+const labKe0=()=>!(LIAN.keCr>0),
+ /* 法术被妖兽的五行克住时乘多少：平时 0.8，戴着逆克珠补回一截，最多补平 */labBk=()=>labKe0()&&ts('ts_nike')?Math.min(1,.8+tv('ts_nike')):.8,
+ /* 生克盘：排好的顺序里，既有顺着相生接的一环，又有不顺相生接的一环 */labMix=()=>{const o=lianOf();if(o.mix==null){const v=Object.values(lianLinks());o.mix=v.includes('sheng')&&v.some(x=>x!=='sheng')?'':v.includes('sheng')?'整圈都顺相生，用不上':'顺序里还没有顺相生的一环'}return o.mix},
+ /* 这两件现在为什么没起效，起效了是空的 */labTsNo=id=>{if(!labKe0())return '';if(id==='ts_shengke')return labMix();if(id==='ts_nike'){const m=keTgt();return m&&lianEls().some(e=>KE[m.el]===e)?'':'眼前这只不克你的法术'}return ''};
+if(!LABV.miss.includes('相克')){const o=lianRel;lianRel=(a,b)=>{const k=o(a,b);return k==='ke'&&labKe0()?'plain':k};
+ const N={nike:v=>`法术被妖兽的五行克住时，伤害 ×${Math.min(1,.8+v).toFixed(2)}（不戴是 ×0.80）`,shengke:v=>`顺序里既有顺着相生接的一环，又有不顺相生接的一环时，法术伤害 +${pct(v)}`};for(const k in N){const t=TSTX[k];TSTX[k]=v=>labKe0()?N[k](v):t(v)}
+ /* 逆克珠只练一系也有用，不再归元素链 */Object.defineProperty(TSM.ts_nike,'sc',{get:()=>labKe0()?'all':'lian',configurable:true});
+ const h=tsHit;tsHit=(k,sp,kw,ln)=>h(k,sp,kw,ln)*(k==='fa'&&B.ts_shengke&&labKe0()&&!labMix()?1+tv('ts_shengke'):1)}
