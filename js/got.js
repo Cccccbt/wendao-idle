@@ -6,7 +6,7 @@ let RLOG='msg';
 const GOTK={gf:'功法',i:'物品',g:'法宝',b:'灵兽',ach:'成就',dao:'道果',ch:'跨世挑战',cc:'宗门传承',qy:'奇缘',bs:'基础战法',sp:'招式'};
 const GOTC={3:'#f2b632',2:'#c890ff',1:'#7fe0c0'};
 const gotAch=id=>ACH.find(a=>a[1]===id);
-const GOTIK=[[/^mj_/,'玉简'],[/^pu_/,'器谱'],[/^zt_/,'至宝图谱'],[/^df_/,'丹方'],[/^ccf_/,'方笺'],[/^cb_/,'古剑残件'],[/^(k_|xuehe_clue)/,'秘境线索'],[/^zb_/,'至宝'],[/^zk_/,'镇宗信物'],[/^by_/,'妖王引子'],[/^zsp\d$/,'妖宝碎片'],[/_jp$/,'精魄'],[/sui$/,'灵髓']];
+const GOTIK=[[/^mj_/,'玉简'],[/^pu_/,'器谱'],[/^zt_/,'至宝图谱'],[/^df_/,'丹方'],[/^ccf_/,'方笺'],[/^cb_/,'古剑残件'],[/^(k_|xuehe_clue)/,'秘境线索'],[/^zb_/,'至宝'],[/^zk_/,'镇宗信物'],[/^by_/,'妖王引子'],[/^zsp(\d$|_)/,'妖宝碎片'],[/_jp$/,'精魄'],[/sui$/,'灵髓']];
 function gotKind(e){if(e.k==='sp')return SPLM[e.x]?kindN(SPLM[e.x]):'招式';if(e.k==='g'){const G=GEAR[e.x];return G&&isZC(e.x)?'珍藏':G&&G.yb?'妖宝':'法宝'}
  if(e.k==='i'){if(Object.values(SPMAT).some(x=>x[0]===e.x))return '首领材料';const f=GOTIK.find(([r])=>r.test(e.x)&&(r.source!=='sui$'||ITEMS[e.x].use==='mutate'));return f?f[1]:'珍宝'}return GOTK[e.k]||''}
 /* 图标、名字、几枚效果标签（或进度条）、点了去哪页。认不出的（旧存档里撤下的东西）返回 null，不显示 */
@@ -21,7 +21,7 @@ function gotInfo(e){const x=e.x;try{switch(e.k){
   if(/^mj_/.test(x)){const s=SPLM[x.slice(3)];if(s){r.ic=moveIcon(s);r.n=`《${s.n}》`;if(S.spl.includes(s.id))r.fx=['已学会'];else{const nd=s.need||1,lv=bookReq(s);r.bar=[lv,nd,`${s.k==='wu'?'炼体':'炼法'} ${Math.min(lv,nd)}/${nd}`,lv>=nd]}}}
   else if(/^(pu|zt|df|ccf|cb)_/.test(x)){const a=Object.values(ALLACT).find(a=>a.pu===x||a.in&&a.in[x]&&a.gear);if(a){r.go=a.sk;delete r.sel;r.actf=1;const lv=L(a.sk);r.fx=[icon(SK[a.sk].ic,SK[a.sk].c)+actName(a)];if(lv<a.lv)r.bar=[lv,a.lv,`${SK[a.sk].n} ${lv}/${a.lv}`,false]}}
   else if(/^k_|_clue$/.test(x))r.go='dg';else if(/^zk_/.test(x))r.go='sect';
-  else if(isZsp(x)){const n=S.bank[x]||0;r.go='forge';delete r.sel;r.actf=1;r.bar=[n,ZSNEED,`${Math.min(n,ZSNEED)}/${ZSNEED} 片`,n>=ZSNEED]}
+  else if(isZsp(x)){const n=zspTot(x);r.go='forge';delete r.sel;r.actf=1;r.bar=[n,ZSNEED,`${Math.min(n,ZSNEED)}/${ZSNEED} 片`,n>=ZSNEED]}
   if(!r.fx&&!r.bar)r.d=itemUse(x).split('。')[0];return r}
  case 'b':{const m=MONM[x];return m&&{ic:sprite(m),n:m.n,tag:m.el+'系',go:'yushou'}}
  case 'ach':{const a=gotAch(x);return a&&{ic:icon('seal','#f2b632'),n:a[2],d:a[3],go:'ach'}}

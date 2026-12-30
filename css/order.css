@@ -98,3 +98,6 @@
 .aouh{flex:1 1 100%;display:flex;align-items:center;gap:8px}.aoub .btn .ori{width:16px;height:16px;margin-right:4px}
 /* 升阶重算提示里的法宝格子 */
 .tjl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.tjg{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border:1px solid #c9a14a66;border-radius:9px;cursor:help}.tjg .gic>svg{width:28px;height:28px}.tjg small{color:inherit}.tjn .qic{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:4px}
+/* 自动排招打谁（v0.202） */
+.sel.aos{display:inline-flex;align-items:center;gap:5px;min-height:0;margin:0;padding:4px 9px}.aos b{display:inline-flex;align-items:center;gap:5px;font-weight:500;font-size:13px}.aos span{display:inline-flex;align-items:center}.aos small:empty{display:none}.aos b svg{width:22px;height:22px;flex:none;margin:0}
+.aor .vch svg{width:16px;height:16px;flex:none}.aor .vch small{color:var(--mut)}

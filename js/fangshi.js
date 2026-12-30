@@ -22,6 +22,7 @@ function mkXch(id,k=1){const m=mk(),x=xchSee().find(x=>x.id===id);if(!x||xchOwn(
 /* ---------- 收购单：六家势力各守一个摊位 ---------- */
 const FACS=[{n:'丹鼎谷',sk:['herb','alch','farm'],t:'门中丹会将至，急收灵草丹药'},{n:'天剑阁',sk:['mine','forge'],t:'剑阁整修兵库，收矿料与法宝坯料'},{n:'万符门',sk:['fu','zhen','wood'],t:'符阵大比在即，收符箓阵材'},{n:'御灵山',sk:['yushou','kui'],t:'山门扩建，收兽粮妖材'},{n:'散修联盟',sk:['alch','fu'],t:'前线吃紧，收疗伤丹与护身符'},{n:'青岚宗',sk:['cult','shen','herb'],t:'弟子闭关，收修炼用的丹材'}];
 /* 品质：名字、报酬倍数、颜色、声望 */
+const MKTI=[.5,.8,.95];/* 收购单品质的累计几率分界 */
 const OTIER=[['普通',.8,'#cfd7e0',2],['良品',1,'#7fd0a0',4],['上品',1.3,'#6fb8ff',8],['极品',2,'#f2b632',15]];
 /* 一单基准报酬按修为等级走，中间等比插值；一单的活炼气 3 分钟、筑基 5 分钟、往后 10 分钟 */
 const MKPAY=[[1,200],[20,1900],[40,6800],[60,9000],[80,10000],[99,26000]],MKWK=[3,5,10,10,10];
@@ -41,10 +42,10 @@ function mkSecs(id,dep=0){const g=mkGath(id);if(g.length)return Math.min(...g.ma
  const y=yaoBest(id);return y?y[1]:ITEMS[id].v/INC[Math.min(4,S.bt)]*3600}
 /* 做得出的最高一阶疗伤丹 */
 const mkPillTop=()=>['taiyidan','dahuan','shengsheng','huiyuan','huichun'].find(id=>mkMake(id));
-function mkPool(f){const p=[];f.sk.forEach(k=>(ACT[k]||[]).forEach(a=>{if(a.out&&!canDo(a,1)&&a.lv<=L(k)+5)p.push(...Object.keys(a.out))}));
+function mkPool(f){const p=[];f.sk.forEach(k=>(ACT[k]||[]).forEach(a=>{if(a.out&&!a.sp&&!canDo(a,1)&&a.lv<=L(k)+5)p.push(...Object.keys(a.out))}));
  if(f.n==='御灵山')p.push(...Object.keys(mkYaoL()));if(f.n==='散修联盟'&&mkPillTop())p.push(mkPillTop());
  return [...new Set(p)].filter(id=>ITEMS[id]&&ITEMS[id].v>0&&!noTrade(id)&&S.meta.codex.items[id]&&(!isYao(id)||yaoBest(id)))}
-function mkOrderGen(s=0){const bt=Math.min(4,S.bt),m=mk(),f=FACS[s],r=Math.random(),ti=r<.5?0:r<.8?1:r<.95?2:3,g=mkPayLv(L('cult'))*OTIER[ti][1],wk=MKWK[bt]*60;
+function mkOrderGen(s=0){const bt=Math.min(4,S.bt),m=mk(),f=FACS[s],r=Math.random(),ti=r<MKTI[0]?0:r<MKTI[1]?1:r<MKTI[2]?2:3,g=mkPayLv(L('cult'))*OTIER[ti][1],wk=MKWK[bt]*60;
  /* 一样要多少：用时、市价各平分；一件都放不下的不收。市价按能直接卖到的价，交单至少多两成 */
  const val=id=>Math.max(ITEMS[id].v,sellP(id)),qOf=(id,n)=>Math.floor(Math.min(wk/n/mkSecs(id),g/n/val(id)/1.2)),fit=(l,n)=>l.filter(id=>qOf(id,n)>=1);
  let pool=mkPool(f);let n=1+Math.floor(Math.random()*3);while(n>1&&fit(pool,n).length<n)n--;pool=fit(pool,n);
@@ -65,7 +66,9 @@ function mkDeliver(i){const m=mk(),o=m.ord[i];if(!o||!mkReady(o))return;o.items.
 function planItems(list){const miss=[],plan=[],virt={...S.bank};
  const prod=id=>Object.values(ALLACT).filter(x=>x.out&&x.out[id]&&!canDo(x,1)&&!x.self).sort((p,q)=>q.lv-p.lv)[0];
  /* 递归：先把原料排在前面（最多三层） */
- const need=(id,n,dep)=>{const lack=n-(virt[id]||0);if(lack<=0){virt[id]-=n;return}virt[id]=0;const a=prod(id);if(!a){miss.push(ITEMS[id].n);return}const per=a.out[id]*(a.sk==='alch'?1-burnP(a):1),c=Math.ceil(lack/per);
+ /* 妖兽碎片：手里不够的，有通用碎片就排上合成；别的要去斩 */
+ const need=(id,n,dep)=>{if(isZsp(id)){const cut=i=>{const u=Math.min(n,virt[i]||0);virt[i]=(virt[i]||0)-u;n-=u;return u};cut(id);if(n&&isZspM(id)){const u=cut(zspGen(id));if(u)plan.push({id:'hsp_'+id.slice(4),g:{type:'n',v:u}})}if(n)miss.push(ITEMS[id].n);return}
+  const lack=n-(virt[id]||0);if(lack<=0){virt[id]-=n;return}virt[id]=0;const a=prod(id);if(!a){miss.push(ITEMS[id].n);return}const per=a.out[id]*(a.sk==='alch'?1-burnP(a):1),c=Math.ceil(lack/per);
   if(a.in&&dep<3)for(const k in a.in)need(k,a.in[k]*c,dep+1);plan.push({id:a.id,g:{type:'n',v:c}})};
  list.forEach(([id,n])=>need(id,n,0));return {plan,miss}}
 /* 这一单缺的已经在队列里：正在做、排着、待排都算 */
@@ -87,7 +90,7 @@ function mkTick(dt){const m=mk();mkEvTick();if(S.time>=m.oAt||m.oAt>S.time+3*360
 
 /* ---------- 行情：每 6 小时一件市场大事，影响各类货物的卖价 ---------- */
 const MKEV=[{n:'风平浪静',d:'各类货价平稳',m:{}},{n:'丹道大会',d:'各派丹师云集，灵草抢手',m:{herb:.3}},{n:'妖兽围城',d:'前线吃紧，丹药紧俏',m:{pill:.5,fu:.5}},{n:'新矿脉现世',d:'矿料大量涌入',m:{ore:-.25}},{n:'诸派混战',d:'各派备战，符箓抢手',m:{fu:.2}},{n:'灵气复苏',d:'天材地宝随处可见',m:{herb:-.2}},{n:'山野大旱',d:'灵草歉收',m:{herb:.45}},{n:'兽潮将至',d:'各派备战，妖材被高价收购',m:{yao:.4}},{n:'突破之潮',d:'众修冲关，丹药大涨',m:{pill:.35}}];
-let ITCAT=null;function itCat(id){if(!ITCAT){ITCAT={};const map={herb:'herb',farm:'herb',mine:'ore',wood:'ore',forge:'ore',alch:'pill',fu:'fu',zhen:'fu'};Object.values(ALLACT).forEach(a=>{if(a.out&&map[a.sk])for(const o in a.out)if(!ITCAT[o])ITCAT[o]=map[a.sk]})}
+let ITCAT=null;function itCat(id){if(!ITCAT){ITCAT={};const map={herb:'herb',farm:'herb',mine:'ore',wood:'ore',forge:'ore',alch:'pill',fu:'fu',zhen:'fu'};Object.values(ALLACT).forEach(a=>{if(a.out&&!a.sp&&map[a.sk])for(const o in a.out)if(!ITCAT[o])ITCAT[o]=map[a.sk]})}
  if(/^y[dy]\d/.test(id)||/^yao(pi|xue|gu|hun)\d?$/.test(id)||['yaorou','yaozha'].includes(id))return 'yao';return ITCAT[id]||'other'}
 const CATN={herb:'灵草',ore:'矿木',pill:'丹药',fu:'符阵',yao:'妖材'};
 function mkEvTick(){const m=mk();if(m.evAt==null||S.time>=m.evAt||m.evAt>S.time+7*3600){m.ev=Math.random()<.25?0:1+Math.floor(Math.random()*(MKEV.length-1));m.evAt=S.time+6*3600;if(m.ev&&!gains)log(`坊市行情：${MKEV[m.ev].n}——${MKEV[m.ev].d}`,'')}}

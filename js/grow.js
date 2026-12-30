@@ -44,10 +44,12 @@ const dtConds=()=>[[`四门根骨俱通且都淬骨满（${MENS.filter(m=>guHas(
 
 /* 首领掉落保底：精魄首斩必掉、之后每五次必掉；灵髓每十次首领必掉 */
 function growPre(m){if(!m||!m.boss||m.cls!==3||m.war||m.jz||m.qy)return null;const jp=BOSSJP[m.id];return {jp,jp0:jp?gwHave(jp):0,sui0:Object.values(SUIOF).reduce((a,id)=>a+gwHave(id),0)}}
+/* 每十次首领保底给哪一种灵髓：先补自己灵根里还缺的，没有就给这只首领同系的 */
+function suiNext(m){const want=ELS.filter(e=>S.root.includes(e)&&!gwS().ry[e]&&!gwHave(SUIOF[e]));return SUIOF[want.length?want[0]:(MONM[m.id]&&MONM[m.id].el)||'金']}
 function growWin(m,first,g0){if(!g0)return;const g=gwS();
 if(g0.jp){const got=gwHave(g0.jp)>g0.jp0;g.jp[m.id]=(g.jp[m.id]||0)+1;if(got)g.jp[m.id]=0;else if(first||g.jp[m.id]>=GROW.jpPity){g.jp[m.id]=0;add(g0.jp,1);if(!gains){FX.push({k:'item',id:g0.jp});log(`${m.n}遗下${ITEMS[g0.jp].n}（保底）`,'good')}}}
 const sGot=Object.values(SUIOF).reduce((a,id)=>a+gwHave(id),0)>g0.sui0;g.sui=(g.sui||0)+1;if(sGot)g.sui=0;else if(g.sui>=GROW.suiPity){g.sui=0;
-const want=ELS.filter(e=>S.root.includes(e)&&!gwS().ry[e]&&!gwHave(SUIOF[e]));const e=want.length?want[0]:(MONM[m.id]&&MONM[m.id].el)||'金';const id=SUIOF[e];add(id,1);if(!gains){FX.push({k:'item',id});log(`${m.n}遗下${ITEMS[id].n}（每十次首领保底）`,'good')}}}
+const id=suiNext(m);add(id,1);if(!gains){FX.push({k:'item',id});log(`${m.n}遗下${ITEMS[id].n}（每十次首领保底）`,'good')}}}
 
 /* 操作 */
 function growAct(key){const [k,a,b]=key.split(':'),g=gwS();let c;
@@ -165,4 +167,4 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  if(d.gwt){if(S.view==='gen'){GWT=d.gwt;force=dirty=true}else gwOpen(d.gwt)}
  else if(d.gwx){GWF[d.gwx]=!GWF[d.gwx];force=dirty=true}
  else if(d.gwyj){gwYijinModal(d.gwyj);return}
- else{S.cmap=+d.gwmap;S.view='combat';force=dirty=true;window.scrollTo({top:0})}render()},true);
+ else{S.cmap=+d.gwmap;cSec='map';S.view='combat';force=dirty=true;window.scrollTo({top:0})}render()},true);

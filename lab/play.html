@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <meta charset="utf-8"><title>亲手打 · 平衡实验室</title>
+<script src="patch.js"></script>
 <script>
 /* 把正式游戏的页面原样搬进来，只多做两件事：存储换成内存里的一份（正式存档读不到也写不进），开局按实验室摆好的人和数。 */
 (async()=>{const P=parent.LABPLAY;if(!P){document.body.textContent='要从平衡实验室里打开';return}
  const mem={'wendao-mode':'test'},fake={getItem:k=>k in mem?mem[k]:null,setItem:(k,v)=>{mem[k]=String(v)},removeItem:k=>{delete mem[k]},clear(){},key:i=>Object.keys(mem)[i]||null,get length(){return Object.keys(mem).length}};
  Object.defineProperty(window,'localStorage',{value:fake,configurable:true});window.LABP=P;
  let h=await(await fetch('../index.html')).text();
- /* 和 worker.js 一样，把写死的单个数放开 */const m=h.match(/js\/data\.js[^"]*/)[0],d=(await(await fetch('../'+m)).text()).replace(/^const (L9)=/gm,'let $1=');h=h.replace(m,()=>URL.createObjectURL(new Blob([d],{type:'text/javascript'})));const v=location.search;
- h=h.replace(/<head>/,'<head><base href="../">').replace(/(<script src="js\/main\.js[^>]*><\/script>)/,(m)=>`<script src="lab/kits.js${v}"><\/script><script src="lab/sim.js${v}"><\/script><script src="lab/knobs.js${v}"><\/script><script>labPre()<\/script>${m}<script>labGo()<\/script>`);
+ /* 和 worker.js 一样，把写死的数放开 */for(const m of new Set([...h.matchAll(/src="(js\/[^"]+)"/g)].map(m=>m[1])))if(labPatched('/'+m)){const d=labPatch('/'+m,await(await fetch('../'+m)).text());h=h.replace(m,()=>URL.createObjectURL(new Blob([d],{type:'text/javascript'})))}
+ const v=location.search;
+ h=h.replace(/<head>/,'<head><base href="../">').replace(/(<script src="js\/main\.js[^>]*><\/script>)/,(m)=>`<script>var LABV=${JSON.stringify(LABV)}<\/script><script src="lab/kits.js${v}"><\/script><script src="lab/plan.js${v}"><\/script><script src="lab/rules.js${v}"><\/script><script src="lab/d9.js${v}"><\/script><script src="lab/dzart.js${v}"><\/script><script src="lab/sim.js${v}"><\/script><script src="lab/knobs.js${v}"><\/script><script>labPre()<\/script>${m}<script>labGo()<\/script>`);
  document.open();document.write(h);document.close()})();
 </script>

@@ -21,6 +21,6 @@ ck('招式页问号写的九层倍数是现在的',/九层伤害再乘 3；/.tes
 /* 从 localStorage 真读一份 v0.198 的旧档：升过阶的妖宝有说明，存档不用改 */
 const old=await pg.evaluate(()=>{const id=Object.keys(GEAR).find(k=>GEAR[k].yb&&GEAR[k].tier===1);S=freshLife(freshMeta());S.tested=3;S.bt=2;S.gear=[{u:1,b:id,q:3,af:[],t:3,jx:4}];S.eq={[GEAR[id].slot]:1};S.spl=['huhuo'];S.shm={huhuo:MOVEXP[9]};S.st.kills=50;S.last=Date.now();S.sv='0.198.0';return {k:KEY,v:JSON.stringify(S),id}});
 const p2=await br.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.addInitScript(o=>{if(!sessionStorage.x){sessionStorage.x=1;localStorage.setItem(o.k,o.v)}},old);await p2.goto(URL);await p2.waitForTimeout(800);
-const z=await p2.evaluate(()=>({f:typeof LOADFAIL!=='undefined'&&LOADFAIL?LOADFAIL.why:null,g:S.gear[0],n:((S.meta.migNote||{}).rows||[]).filter(r=>r[0]==='0.199.0').length}));
+const z=await p2.evaluate(()=>({f:typeof LOADFAIL!=='undefined'&&LOADFAIL?LOADFAIL.why:null,g:S.gear[0],n:((S.meta.migNote||{}).rows||[]).filter(r=>r[0]==='0.210.0').length}));
 ck('旧档从浏览器里真读：读得出，那件法宝不动，说明也在',!z.f&&z.g&&z.g.b===old.id&&z.g.t===3&&z.g.jx===4&&z.g.q===3&&z.n>=1,z);
 ck('无报错',!errs.length,errs.slice(0,3));await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

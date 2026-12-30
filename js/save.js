@@ -3,7 +3,7 @@
    写档：先校验能被解析，先写临时键再写正式键
    出错：不覆盖原存档，弹出说明，可导出原存档或还原备份
    本文件只定义函数，由 core.js 在 KEY、freshLife 定义之后调用 loadSave()。 */
-const QMAX=5,FQMAX=8,FQID='_fq';
+let QMAX=5,FQMAX=8;const FQID='_fq';/* 测试模式在 core.js 里放长 */
 const BAKN=3;
 let SAVE_RAW=null,LOADFAIL=null,BOOT=true;
 const bakKey=()=>KEY+'-bak',tmpKey=()=>KEY+'-tmp',lostKey=()=>KEY+'-lost';/* lost：放弃的、读不出的原存档，单独一格，不占 3 份自动备份的名额 */
@@ -175,6 +175,20 @@ function migHl(S,note){if(S.vhl)return;S.vhl=1;const X=S.mxp||{},it=id=>ITHL.inc
  if(S.orders)S.orders=S.orders.filter(o=>o&&!it(o.id));if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&it(q.id))q.id='huichun'});
  const m=S.mk;if(m){for(const k of ['buy','stock'])if(m[k])ITHL.forEach(i=>delete m[k][i]);if(m.ord)m.ord=m.ord.filter(o=>!(o.items||[]).some(x=>it(x[0])))}
  if(st)note('正在炼或排队的回灵丹已撤下，请重新安排。')}
+/* v0.200 去掉寿元，延寿丹停产：配方的熟练度转给同级的二阶妖元丹，正在炼、排队、差遣的停掉，师门任务和坊市收购单里清掉；手里的丹留着能卖 */
+function migYs(S,note){if(S.vys)return;S.vys=1;const X=S.mxp||{},pups=(S.pups||[]).filter(p=>p&&p.job==='ays');pups.forEach(p=>{p.job=null;p.prog=0});
+ const {st}=reAct(S,{ays:'ay2'});if(X.ays){X.ay2=(X.ay2||0)+X.ays;delete X.ays}
+ if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&q.id==='yanshou')q.id='huichun'});
+ if(S.mk&&S.mk.ord)S.mk.ord=S.mk.ord.filter(o=>!(o.items||[]).some(x=>x[0]==='yanshou'));
+ if(st||pups.length)note('正在炼、排队或差遣去炼的延寿丹已撤下，请重新安排。')}
+/* v0.208.3 掘矿 50 级的矿和雷鹰掉的灵材共用过编号 leijing，挖出来的就是灵材。矿改叫雷纹石（leiwenshi）。手里的分不清来路，全留作灵材；
+   指着这种矿的目标、队列、师门任务改指雷纹石（打雷鹰的斩妖目标仍指灵材） */
+function migLw(S,note){if(S.vlw)return;S.vlw=1;const mined=((S.mxp||{}).mx6>0)||(((S.st||{}).acts||{}).mx6>0),have=(S.bank||{}).leijing||0;
+ const to=g=>{if(g&&g.item==='leijing'){g.item='leiwenshi';if(g.b0)g.b0=0}};
+ if(S.goal&&!S.goal.f)to(S.goal);for(const k of ['queue','pend'])(S[k]||[]).forEach(q=>{if(q&&!q.f)to(q.g)});
+ if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&q.id==='leijing'){const v=ITEMS.leiwenshi.v;q.id='leiwenshi';q.c=Math.ceil(v*q.n*.6)+5;q.g=Math.ceil(v*q.n*.8)}});
+ const c=S.meta.codex;if(mined&&c&&c.items)c.items.leiwenshi=1;
+ if(mined||have>0||(S.bank||{}).ljding>0)note(`掘灵矿挖的那种矿原来和雷鹰掉的灵材「雷晶」混成了一样，现在分开：矿改叫「雷纹石」，「雷晶锭」改叫「雷纹锭」。${have>0?`你手里的雷晶 ×${Math.floor(have).toLocaleString('en-US')} 全部按灵材保留。`:''}雷鸣丹、雷纹锭、五雷正法符、雷池等改用雷纹石，要掘矿另挖。`)}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -263,6 +277,7 @@ const MIGS=[
 ['0.130.0',mig31],
 ['0.131.0',mig31B],
 ['0.132.0',mig31C],
+['0.200.0',migYs],/* 同下，要排在 0.135.0 前面 */
 ['0.143.0',migHl],/* 要排在 0.135.0 前面：那一步会丢掉没有动作的旧熟练度 */
 ['0.135.0',migMxp],
 ['0.140.0',S=>{/* 妖兽研究降次数，每种圆满的全局加成 1% 改 0.4%：按旧门槛已圆满的种数留底，加成不低于从前 */
@@ -310,8 +325,9 @@ const MIGS=[
  S.orders=[];delete S.ordT;
  if(got.length)note(`疗伤丹一炉改出多颗，手里的按同样倍数折算：${got.join('、')}。保留颗数、差事和目标也一起折了。`);
  if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}],
+['0.208.3',migLw],
 /* 升阶改算法（规格 54）：升过阶的法宝要写明气血、伤害从多少到多少，读档时还算不了，先记下来，main.js 启动时由 tjUp 去算 */
-['0.199.0',S=>{if(S.v199)return;S.v199=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
+['0.210.0',S=>{if(S.v210)return;S.v210=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
 ];
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
@@ -320,8 +336,13 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
-['0.199.0',played,'九路重新拉平：掌、剑、腿、拳、木的九层招式变强，土、水、火变弱，金不变。元素链每环更高，但辅助法术不再算系；元婴起三门、四门的破绽更高。可以再点一次「自动排招」看看。',1],
-['0.199.0',o=>(o.gear||[]).some(g=>{const b=g&&GEAR[g.b];return b&&g.t&&g.t!==b.tier&&(b.fx||b.yb||b.nr||b.rw||b.arch)}),'妖宝、高级法宝升阶换了算法：新一阶普通法宝的属性，加上它原来比同阶普通法宝多出的那一点。你升过阶的那几件，属性多数会变小，少数略涨；独门效果、铭刻、祭炼都没动。',1],
+['0.210.0',o=>(o.gear||[]).some(g=>{const b=g&&GEAR[g.b];return b&&g.t&&g.t!==b.tier&&(b.fx||b.yb||b.nr||b.rw||b.arch)}),'妖宝、高级法宝升阶换了算法：新一阶普通法宝的属性，加上它原来比同阶普通法宝多出的那一点。你升过阶的那几件，属性多数会变小，少数略涨；独门效果、铭刻、祭炼都没动。',1],
+['0.208.0',o=>[1,2,3,4,5].some(t=>(o.bank||{})['zsp'+t]>0),o=>`手里的妖宝碎片都算通用碎片了，一片不少：${[1,2,3,4,5].filter(t=>(o.bank||{})['zsp'+t]>0).map(t=>`${'一二三四五'[t-1]}阶 ${fmt(o.bank['zsp'+t])} 片`).join('、')}。炼器里一片合成一片专用碎片，本境界哪只妖兽的都行。`,1],
+['0.208.0',played,'专属妖宝各对一只妖兽：普通妖兽只掉自己那种碎片，想合哪件就去斩哪只，炼器的用料里写着是谁的碎片。已经合好的不变。',1],
+['0.207.0',o=>Object.values(o.stg||{}).some(n=>n>0),'关隘的加成换了，已过的不用重过：每境界第一道只给气血、灵力上限或暴击，大头挪到了每境界最后一道，所以第三、五、七、九道比以前薄。',1],
+['0.207.0',played,'没过的关隘要多备两样：本门的丹（或符）和一样妖兽独有的材料，神识的香每道要 3 炷。',1],
+['0.200.0',o=>((o.bank||{}).yanshou>0)||!!((o.mxp||o.mast||{}).ays),'寿元去掉了（它本来就不影响任何东西），延寿丹随之停产：手里的可以卖掉，炼它的熟练度已转给二阶妖元丹。',1],
+['0.200.0',o=>played(o)&&!(((o.bank||{}).yanshou>0)||!!((o.mxp||o.mast||{}).ays)),'寿元去掉了（它本来就不影响任何东西），延寿丹停产。'],
 ['0.197.0',played,'坊市换成一条夜市街：什么都不卖了，六家势力收你采的、做的东西，给灵石和声望，声望换护法阵盘、秘籍、灵晶等几样，不限量。以前买过、学会的都留着；攒下的声望直接能用。',1],
 ['0.197.0',o=>Object.keys((o.mk||{}).buy||{}).length>0,'坊市不再卖货，你设的自动补货已清掉。',1],
 ['0.197.0',played,'斩妖页「疗伤」旁边多了「备药」：选挂几小时，按最近吃丹的快慢把采药和炼丹排进队列。'],

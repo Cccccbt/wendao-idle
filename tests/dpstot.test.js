@@ -5,7 +5,7 @@ const {chromium}=require('playwright');let bad=0;const ok=(c,n,x)=>{console.log(
 for(const o of [{viewport:{width:1600,height:1000}},{viewport:{width:390,height:844},isMobile:true,hasTouch:true}]){const w=o.viewport.width,c=await b.newContext(o),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.goto('http://localhost:8765/?test=1');await p.waitForTimeout(500);await p.evaluate(()=>{if(!TESTMODE)setMode(true)});await p.waitForTimeout(700);
  /* 先停在战况页再开打，看的是就地更新，不是整页重画 */
- await p.evaluate(()=>{document.getElementById('modal').hidden=true;S.tested=3;tSetup(2,'火');tSuit(2,'火',0);recalc();S.hp=maxHp();S.mp=maxMp();S.act=null;C.mon=null;C.fd={};C.ft=0;S.fights=[];S.view='combat';cSec=null;force=dirty=true});await p.waitForTimeout(500);
+ await p.evaluate(()=>{document.getElementById('modal').hidden=true;S.tested=3;tSetup(2,'火');tSuit(2,'火',0);recalc();S.hp=maxHp();S.mp=maxMp();S.act=null;C.mon=null;C.fd={};C.ft=0;S.fights=[];S.view='combat';cSec='fight';force=dirty=true});await p.waitForTimeout(500);
  await p.evaluate(()=>{/* 打不死，免得一只接一只时正好撞上清零 */MONM[MAPS[2].mons[0]].hp=1e12;fight(MAPS[2].mons[0])});
  const f=()=>p.evaluate(()=>['#dpsNow','#dpsTot'].map(q=>{const e=document.querySelector(q);return [document.querySelectorAll(q).length,e?e.querySelectorAll('.dpsbar i').length:-1,e?e.innerText.replace(/\s+/g,' '):'']}));
  await p.waitForFunction(()=>Object.keys(C.fd||{}).length>0,null,{timeout:15000});await p.waitForTimeout(1200);

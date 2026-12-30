@@ -172,7 +172,7 @@ const ELHEX={金:'#ffe07a',木:'#7fcf7a',水:'#9cc8ff',火:'#ff8a3a',土:'#d9b07
 const MAPBG=[['#0e2b2c','#17423f'],['#2a1a22','#4a2a30'],['#2a1010','#4f1d14'],['#0c1e2e','#1d3d58'],['#120a22','#2a1648']];
 const DGBG={luoxia:['#3a1e2a','#7a3a3a','#f2a06a'],wangu:['#161b19','#2e3a33','#c8d0c0'],fentian:['#2a0e0a','#5a1a10','#ff6a2a'],hanyuan:['#0c1e2e','#1f4a66','#bfe8ff'],tianwai:['#0e0820','#2a1648','#c890ff'],zudi:['#0f2a26','#1f5a4a','#7fe0c0'],xuehe:['#1c0406','#4a0c10','#e2483a']};
 const TIANDI=['combat','dg','sect','dong'];
-let stYs='train',stKey='',stScene='',stTrib=null,strikeIdx=-1,lastP=0,dgI=-1,stForge={};
+let stKey='',stScene='',stTrib=null,strikeIdx=-1,lastP=0,dgI=-1,stForge={};
 const FUCH={fu_huo:'火',fu_lei:'雷',fu_wl:'敕',fu_jin:'金',fu_xw:'玄',fu_xing:'行',fu_ling:'灵',fu_hufa:'护',fu_yushou:'御',fu_ys1:'驯',fu_ys2:'御',fu_yinqi:'引',fu_qingqi:'清',fu_tongmai:'脉',fu_yinlei:'雷',fu_zhumai:'筑',fu_pojin:'破'};
 const NS='http://www.w3.org/2000/svg';let ANIMS=[],MVW={m:null,at:0},MGH=null;
 
@@ -231,11 +231,7 @@ if(d.b.tian)h+=`<g transform="translate(520 188)"><rect x="-36" y="-4" width="72
 return h}
 function scenery(sky,hill){return `${BG(sky,hill)}${ground()}${workers()}`}
 
-/* ---- 工具与目标 ---- */
-function toolSvg(k,c){
-if(k==='wood')return `<path d="M-4 0H34l8 0-8 3H-4z" fill="#dfe8ee" stroke="${c}" stroke-width="1"/><path d="M-4 -4v8M-10 0h6" stroke="${c}" stroke-width="3"/><path d="M0 0H36" stroke="${c}" stroke-width="7" opacity=".25" stroke-linecap="round"/>`;
-if(k==='mine')return `<rect x="-16" y="-14" width="32" height="24" rx="3" fill="${c}" stroke="#ffe07a" stroke-width="1.5"/><path d="M-9 -14v-8q9-10 18 0v8" fill="${c}" stroke="#ffe07a" stroke-width="1.5"/><path d="M-10 -4h20M-10 3h20M0 -10v18" stroke="#0007" stroke-width="2"/><rect x="-22" y="-18" width="44" height="32" rx="6" fill="none" stroke="#ffe07a" opacity=".35"/>`;
-return `<circle r="11" fill="#1f3330" stroke="${c}" stroke-width="2.5"/><circle r="6" fill="none" stroke="${c}" opacity=".6"/><path d="M0 -9l2.5 9L0 9l-2.5-9z" fill="${c}"/><circle r="15" fill="${c}" opacity=".15"/>`}
+/* ---- 目标 ---- */
 const actOf=v=>S.act&&S.act.sk===v?ALLACT[S.act.id]:null;
 function outItem(v){const a=actOf(v)||[...(ACT[v]||[])].reverse().find(x=>!canDo(x,1));return a&&a.out?Object.keys(a.out)[0]:''}
 function outCol(v){const a=actOf(v)||[...(ACT[v]||[])].reverse().find(x=>!canDo(x,1));return a&&a.out?ITEMS[Object.keys(a.out)[0]].c:'#888'}
@@ -270,8 +266,6 @@ const tiK=a=>{if(!a||a.sk!=='ti')return TIK.t1;const g=a.in&&!a.stg?TIA[aidOn('t
 const FAK={fa1:'fa1',fab1:'fa2',fab2:'fa2',fab3:'fa6',fab4:'fa2',fab5:'fa2',fab6:'fa6',fac1:'fa2',fac2:'fa2',fac3:'fa6',fac4:'fa2',fac5:'fa2',fac6:'fa6',fac7:'fa2',fac8:'fa2',fac9:'fa6',fx0:'fa1',fx2:'fa1',fx4:'fa1',fx6:'fa1',fx8:'fa1',fa2:'fa2',fx3:'fa2',fx12:'fa2',fa3:'fa3',fx5:'fa3',fx9:'fa3',fx11:'fa3',fx13:'fa3',fa4:'fa4',fx1:'fa4',fx10:'fa4',fa5:'fa5',fx7:'fa5',fa6:'fa6'};
 /* 神识：神游类是元神出窍 */
 const ASTRAL=['nb2','nb4','nx5','nx12'];
-/* 御兽：驯、喂、炼、对练、巡山、操演 */
-const YSK={y1:'train',yx2:'spar',yx5:'patrol',yx10:'pack',yx14:'pack',yx3:'refine',yb4:'refine',yb1:'refine',yb5:'refine',yb2:'train',yb6:'train',yx4:'refine',yx7:'refine',yx18:'refine'};
 const inCol=a=>a&&a.in?(ITEMS[Object.keys(a.in)[0]]||{}).c:null;
 /* 灵草形态按名字：莲、芝、参、果、花、草 */
 function herbSvg(o,col){const n=(ITEMS[o]||{}).n||'';
@@ -290,7 +284,7 @@ const capIc=v=>v==='fair'?icon('coin'):v==='war'?icon('flag','#f2b632'):v==='tri
 function stageSync(){
 const el=document.getElementById('stage');if(!el)return;
 const v=sceneOf();const a=S.act?ALLACT[S.act.id]:null;
-const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>(S.eq[sl]||'')+'q'+((eqG(sl)||{}).q||0)).join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',v==='ti'?aidOn('ti')||'':'',S.tools[v]||0,S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,!!S.meta.wearHue,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid,v==='fair'?fairKey():''].join('|');
+const key=[S.view==='yw'?'yw':'',todPhase(),SLOTS.map(sl=>(S.eq[sl]||'')+'q'+((eqG(sl)||{}).q||0)).join('.'),S.sect.id,v,S.bt,S.act?S.act.id:'',v==='ti'?aidOn('ti')||'':'',S.tools[v]||0,['wood','mine','farm','alch','forge','fu','kui','herb','zhen','yushou'].includes(v)?fmPath():'',S.dgRun?S.dgRun.id:'',v==='farm'?S.farm.length:'',S.beasts.map(b=>b.role+b.tier).join(),S.pups.map(p=>p.job?1:0).join(),S.dong.g,Object.values(S.dong.b).join(),S.sect.own,S.sect.missionPay,v==='yushou'?(S.beasts[0]?.sp||''):'',!!S.meta.noGlow,!!S.meta.wearHue,JSON.stringify(S.jie||{}),TIANDI.includes(S.view)||!S.act?S.view:'',S.eq.weapon,S.eq.armor,(eqG('weapon')||{}).fm,(eqG('weapon')||{}).q,(eqG('armor')||{}).q,(warM()||{}).vid,v==='fair'?fairKey():''].join('|');
 if(key===stKey)return;stKey=key;stScene=v;strikeIdx=-1;crHit=-1;crP=0;el.dataset.sc=v;
 let svg='',cap;
 if(v==='war'){const M=warM(),V=RIVALS.find(x=>x.id===M.vid);cap=`${M.mode==='self'?'宗主亲征':'弟子出征'} · ${V.n}`}else if(v==='trib')cap=stTrib.xm?'渡劫 · 天雷与心魔':'渡劫 · 九天雷劫';
@@ -318,10 +312,7 @@ else if(v==='cult'||v==='shen'){const ia=actOf(v),c=inCol(ia)||(v==='shen'?'#c89
 <g${fxFull()?' display="none"':''}><circle id="aura" cx="320" cy="150" r="40" fill="${c}" opacity=".15"/><circle id="ring" cx="320" cy="150" r="54" fill="none" stroke="${c}" stroke-width="1.5" opacity=".4"/></g>
 <g id="hero" transform="translate(320 176)">${SITTER(v==='shen'?'#8a5ad0':'#2f8f7a')}</g>${ingrFloat(ia)}${astral?`<g id="astral" opacity=".55"><g transform="scale(1.4)">${MINI('#e0c8ff')}</g></g>`:''}
 <g>${Array.from({length:12},(_,i)=>`<circle id="q${i}" r="${2+i%3}" fill="${i%4===0?'#f2b632':c}"/>`).join('')}</g><g id="fx"></g>`}
-else if(v==='herb'){const col=outCol('herb');svg=`${scenery()}<g transform="translate(400 176)"><path d="M-40 0c10-20 20-24 30-10M40 0c-8-18-20-22-28-8" stroke="#3f8a63" stroke-width="3" fill="none"/></g>
-<path id="beam" d="M352 146L400 138" stroke="${col}" stroke-width="3" opacity=".0" stroke-linecap="round"/>
-<g id="herb" transform="translate(400 176)"><circle cx="0" cy="-40" r="16" fill="${col}" opacity=".18"/>${herbSvg(outItem('herb'),col)}</g>
-<g id="hero" transform="translate(320 176)">${hero('tool')}${toolArm(look(),`<g transform="translate(15 0) scale(.85)"><g id="arm">${toolSvg('herb',TOOLC[S.tools.herb||0])}</g></g>`)}</g><g id="fx"></g>`}
+else if(v==='herb')svg=herbScene();
 else if(v==='wood')svg=woodSvg();
 else if(v==='mine')svg=mineSvg();
 else if(v==='ti'){const K=tiK(a),id=a&&a.sk==='ti'?a.id:'t1',kind=K[0],col=K[2];
@@ -353,14 +344,10 @@ else extra=`<circle id="aura" cx="320" cy="150" r="50" fill="#b3261e" opacity=".
 svg=`${base}${extra}<g id="hero" transform="translate(320 176)">${SITTER('#5a7ad0')}</g>${ingrFloat(fa0)}<g id="fx"></g>`}
 else if(v==='alch')svg=alchSvg();
 else if(v==='fu')svg=fuSvg();
-else if(v==='zhen'){const za=actOf('zhen'),zc=za&&za.out?ITEMS[Object.keys(za.out)[0]].c:'#c890ff';svg=`${BG('#160f26','#251a3d')}<ellipse cx="320" cy="180" rx="200" ry="34" fill="#0b0716"/><g transform="translate(320 180) scale(1 .3)"><circle id="zc1" r="150" fill="none" stroke="${zc}" stroke-width="5" stroke-dasharray="943" stroke-dashoffset="943"/><circle id="zc2" r="100" fill="none" stroke="#7fe0c0" stroke-width="4" stroke-dasharray="629" stroke-dashoffset="629"/><path id="zc3" d="M0 -150L130 75H-130Z M0 150L130 -75H-130Z" fill="none" stroke="#f2b632" stroke-width="4" stroke-dasharray="1600" stroke-dashoffset="1600"/></g><g transform="translate(320 150)">${SITTER('#8a5ad0')}</g><g id="fx"></g>`}
+else if(v==='zhen')svg=zhenSvg();
 else if(v==='kui')svg=kuiSvg();
 else if(v==='farm')svg=farmSvg();
-else if(v==='yushou'){const b=S.beasts[0],ya=actOf('yushou'),yk=ya?(YSK[ya.id]||(ya.in?'feed':'train')):'train',spr=b?bScene(b):'',bm=x=>`<g transform="translate(-40 -84) scale(1.25)">${x}</g>`;
-let ex='';if(yk==='feed'&&ya){const it=ITEMS[Object.keys(ya.in)[0]];ex=`<g transform="translate(338 176)"><path d="M-18 -10h36l-5 10h-26z" fill="#8a6a42"/><g transform="translate(-9 -24) scale(.75)">${icon(it.ic,it.c).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</g></g>`}
-else if(yk==='refine')ex=`<circle id="bring" cx="380" cy="130" r="50" fill="none" stroke="${inCol(ya)||'#c890ff'}" stroke-width="3" opacity=".5"/>`;
-const pack=yk==='pack'?S.beasts.slice(1,3).map((x,k)=>`<g id="bp${k}" transform="translate(${470+k*60} 176)"><g transform="translate(-24 -50) scale(.75)">${bScene(x)}</g></g>`).join(''):'';
-svg=`${scenery()}<g id="hero" transform="translate(250 176)">${hero(false,false,false,'',b?'side':'front')}</g>${ex}${b?`<g id="bst" transform="translate(380 176)"><g id="bsf">${bm(spr)}</g></g>`:''}${pack}${yk==='refine'?ingrFloat(ya).replace('translate(392 112)','translate(380 60)'):''}<g id="fx"></g>`;stYs=yk}
+else if(v==='yushou')svg=beastSvg();
 else if(v==='combat'){svg=`${combatBg()}${ground()}<g id="portal" opacity="0" transform="translate(440 130)"><ellipse rx="34" ry="50" fill="none" stroke="${S.dgRun?(DGBG[S.dgRun.id]||DGBG.luoxia)[2]:'#c890ff'}" stroke-width="5"/><ellipse rx="22" ry="34" fill="#0008"/></g><g id="pj" transform="translate(200 176)">${jieBack()+jieGlow()}</g><g id="ph" transform="translate(200 176)">${hero('arm',false,true)}${jieFront()}${weaponArm(look())}</g><g id="pb" transform="translate(120 176)"></g><ellipse id="mglow" cx="440" cy="128" rx="62" ry="58" fill="#ff4a3a" opacity="0"/><g id="mh" transform="translate(440 176)"></g><g id="mg" transform="translate(440 176)"></g>
 <rect x="160" y="40" width="80" height="6" rx="3" fill="#0008"/><rect id="phb" x="160" y="40" width="80" height="6" rx="3" fill="#e2483a"/><rect x="160" y="49" width="80" height="4" rx="2" fill="#0008"/><rect id="pmb" x="160" y="49" width="80" height="4" rx="2" fill="#7fb8f0"/><rect x="160" y="55" width="80" height="3" rx="1.5" fill="#0008"/><rect id="pzb" x="160" y="55" width="0" height="3" rx="1.5" fill="#f28a3a"/>
 <g id="bossv" opacity="0"><rect width="640" height="220" fill="url(#bvg)"/></g><defs><radialGradient id="bvg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#8a0a0a" stop-opacity=".75"/></radialGradient></defs><text id="mnm" x="440" y="68" text-anchor="middle" font-size="12" fill="#fff" stroke="#0009" stroke-width="3" paint-order="stroke"></text><rect x="400" y="40" width="80" height="6" rx="3" fill="#0008"/><rect id="mhb" x="400" y="40" width="0" height="6" rx="3" fill="#e2483a"/><rect x="400" y="49" width="80" height="3" rx="1.5" fill="#0008"/><rect id="mtb" x="400" y="49" width="0" height="3" rx="1.5" fill="#ffb03a"/><g id="fx"></g>`;C.shown=undefined;MVW.m=undefined;MGH=null;C.shownB=undefined;dgI=S.dgRun?S.dgRun.i:-1}
@@ -421,7 +408,7 @@ if(FX.length>60){const k=FX.length-40;for(let i=k-1;i>=0;i--)if(FX[i].k!=='trib'
 while(FX.length){const f=FX.shift();
 if(f.k==='trib'){if(!reduce){stTrib={at:now,ok:f.ok,xm:f.xm};stKey='';stageSync()}continue}
 if(reduce)continue;
-if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6','',icon(SK[a.sk].ic,SK[a.sk].c));if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c,'',icon(ITEMS[f.id].ic,ITEMS[f.id].c)),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,380,130);else if(stScene==='wood'){burst(520,120,'#7fcf7a',8);spawnItem(f.id,520,120)}else if(stScene==='mine'){burst(RKX,104,crM.col,8);spawnItem(f.id,RKX,104)}else if(stScene==='forge'){const x=stForge.kind==='ingot'?464:CBX,y=stForge.kind==='ingot'?112:104;burst(x,y,stForge.col,8);spawnItem(f.id,x,y)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(CAX,76,'#ffd23a',12);spawnItem(f.id,CAX,76)}else if(stScene==='fu'){const [x,y]={zhi:[476,110],mo:[446,106]}[crU.kind]||[FUX,FUY];burst(x,y,crU.col,10);spawnItem(f.id,x,y)}else if(stScene==='kui')burst(KPX,120,'#f2b632',12);else if(stScene==='zhen'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,90)}}
+if(f.k==='done'){{const a=S.act&&ALLACT[S.act.id];if(a&&a.sk===f.sk&&!reduce){spawnText(560,62,`+${Math.round(xpGain(a))} ${a.sk==='cult'?'修为':'经验'}`,'#bff3e6','',icon(SK[a.sk].ic,SK[a.sk].c));if(f.id&&ITEMS[f.id])setTimeout(()=>spawnText(560,92,`+${ITEMS[f.id].n}`,ITEMS[f.id].c,'',icon(ITEMS[f.id].ic,ITEMS[f.id].c)),160)}}if(stScene==='cult'||stScene==='shen')burst(320,150,stScene==='shen'?'#e0c8ff':'#bff3e6',12);else if(stScene==='herb')spawnItem(f.id,HBX-26,102);else if(stScene==='wood'){burst(520,120,'#7fcf7a',8);spawnItem(f.id,520,120)}else if(stScene==='mine'){burst(RKX,104,crM.col,8);spawnItem(f.id,RKX,104)}else if(stScene==='forge'){const x=stForge.kind==='ingot'?464:CBX,y=stForge.kind==='ingot'?112:104;burst(x,y,stForge.col,8);spawnItem(f.id,x,y)}else if(stScene==='ti')burst(320,110,'#ffd76a',8);else if(stScene==='fa')burst(320,130,'#c890ff',12);else if(stScene==='alch'){burst(CAX,76,'#ffd23a',12);spawnItem(f.id,CAX,76)}else if(stScene==='fu'){const [x,y]={zhi:[476,110],mo:[446,106]}[crU.kind]||[FUX,FUY];burst(x,y,crU.col,10);spawnItem(f.id,x,y)}else if(stScene==='kui')burst(KPX,120,'#f2b632',12);else if(stScene==='zhen'){burst(320,100,'#f2b632',12);spawnItem(f.id,320,42)}}
 else if(f.k==='war'){if(stScene==='war'){const M=warM();if(M){const fa=M.hpA/M.hpAm,fb=M.hpB/M.hpBm,fr=170+clamp(fa/(fa+fb+1e-9),.05,.95)*300;spawnText(Math.min(600,fr+60),58+rnd(0,40),'-'+fmt(f.a),'#ffd23a','',asi('atk'));spawnText(Math.max(40,fr-60),58+rnd(0,40),'-'+fmt(f.b),'#ff8a8a','',asi('hp'))}}}
 else if(f.k==='txt'&&stScene!=='combat')spawnText(320,52,f.v,f.c,'big');
 else if(f.k==='item')spawnItem(f.id,380,110);
@@ -471,10 +458,7 @@ setA('aura','r',40+28*ap);setA('aura','opacity',(active?.12+.3*ap:.1).toFixed(2)
 for(let i=0;i<12;i++){const f=(ap*(active?1:.6)+i/12)%1,ang=i*.5236+t*.25,cl=fxFull(),r=cl?92+60*(1-f):130*(1-f);setA('q'+i,'cx',(320+Math.cos(ang)*r).toFixed(1));setA('q'+i,'cy',(140+Math.sin(ang)*r*.55).toFixed(1));setA('q'+i,'opacity',(f<.15?f/.15:cl?(1-f)*.8:1-f*.6).toFixed(2))}
 for(let i=0;i<5;i++)setA('cr'+i,'opacity',(.45+.35*Math.sin(t*2+i)).toFixed(2));
 setA('rip','rx',(10+((t*12)%34)).toFixed(1));setA('rip','opacity',(1-((t*12)%34)/34).toFixed(2))}
-else if(stScene==='herb'){// 托起灵盘，灵光牵引灵草
-const q=active?p:(Math.sin(t)*.5+.5)*.3;setA('arm','transform',`rotate(${(t*60%360).toFixed(0)})`);
-setA('beam','opacity',active?(.25+.35*Math.abs(Math.sin(t*4))).toFixed(2):'0');
-const lift=active&&q>.7?(q-.7)/.3:0;setA('herb','transform',`translate(${400-lift*40} ${176-lift*60}) rotate(${(Math.sin(t*2)*4).toFixed(1)})`);setA('herb','opacity',(1-lift*.7).toFixed(2))}
+else if(stScene==='herb')herbFrame(now,t,p,active,reduce);
 else if(stScene==='wood')woodFrame(now,t,p,active,reduce);
 else if(stScene==='mine')mineFrame(now,t,p,active,reduce);
 else if(stScene==='forge')forgeFrame(now,t,p,active,reduce);
@@ -496,16 +480,10 @@ else{setA('aura','r',(50+10*Math.sin(t*3)).toFixed(1))}
 setA('hero','transform',`translate(320 ${176+Math.sin(t*1.6)*1.5})`)}
 else if(stScene==='alch')alchFrame(now,t,p,active,reduce);
 else if(stScene==='fu')fuFrame(now,t,p,active,reduce);
-else if(stScene==='zhen'){const q=active?p:0;setA('zc1','stroke-dashoffset',(943*(1-clamp(q*3,0,1))).toFixed(0));setA('zc2','stroke-dashoffset',(629*(1-clamp(q*3-1,0,1))).toFixed(0));setA('zc3','stroke-dashoffset',(1600*(1-clamp(q*3-2,0,1))).toFixed(0))}
+else if(stScene==='zhen')zhenFrame(now,t,p,active,reduce);
 else if(stScene==='kui')kuiFrame(now,t,p,active,reduce);
 else if(stScene==='farm')farmFrame(now,t,p,active,reduce);
-else if(stScene==='yushou'){const k=stYs;
-if(k==='feed'){const d=active?Math.max(0,Math.sin(t*5))*10:0;setA('bst','transform',`translate(${380-d*.6} ${176+d*.4}) rotate(${(-d*.8).toFixed(1)})`)}
-else if(k==='spar'){const ph=active&&!reduce?strikes(p,4,()=>burst(315,130,'#ffd76a',6)):.2;const L1=ph>.55&&ph<.85?Math.sin((ph-.55)/.3*Math.PI):0;setA('hero','transform',`translate(${250+L1*30} 176)`);setA('bst','transform',`translate(${380-(ph<.5?Math.sin(ph/.5*Math.PI)*36:0)} 176)`)}
-else if(k==='patrol'){const x=380+Math.sin(t*(active?.9:.4))*150,dir=Math.cos(t*(active?.9:.4))>0?1:-1;setA('bst','transform',`translate(${x.toFixed(1)} ${176-Math.abs(Math.sin(t*6))*4})`);setA('bsf','transform',`scale(${-dir} 1)`)}
-else if(k==='pack'){const j=active?12:4;setA('bst','transform',`translate(380 ${176-Math.abs(Math.sin(t*4))*j})`);for(let i=0;i<2;i++)setA('bp'+i,'transform',`translate(${470+i*60} ${176-Math.abs(Math.sin(t*4+1+i))*j})`)}
-else if(k==='refine'){setA('bst','transform',`translate(380 ${176-Math.sin(t*1.5)*4})`);setA('bring','r',(50+(active?p*16:0)+Math.sin(t*3)*3).toFixed(1));setA('bring','opacity',(active?.7-.5*p:.3).toFixed(2));setA('ingr','transform',`translate(380 ${(60+(active?p*50:0)).toFixed(1)})`)}
-else{setA('bst','transform',`translate(380 ${176-Math.abs(Math.sin(t*3))*(active?16:6)})`)}}
+else if(stScene==='yushou')beastFrame(now,t,p,active,reduce);
 else if(stScene==='mapidle'){setA('hero','transform',`translate(${300+Math.sin(t*.7)*30} 176)`);setA('grass','transform',`skewX(${(Math.sin(t*2)*6).toFixed(1)})`)}
 else if(stScene==='dgidle'){setA('pt1','transform',`rotate(${(t*40)%360})`);setA('pt2','transform',`rotate(${(-t*60)%360})`);setA('pt1','rx',(40+Math.sin(t*2)*3).toFixed(1))}
 else if(stScene==='sect'){const own=S.sect.own&&S.meta.town;

@@ -14,7 +14,7 @@ const qlTx=v=>`升品时磨石效力 +${pct(v*QLK)}`;
 const qlLadder=()=>`<div class="qll" data-tipk="ql:">${QN.map((n,q)=>`${q?`<i class="qla">${tuI}</i>`:''}<span class="vch" style="color:${QC[q]}">${qIc(q)}${n}<small>${q?'+'+q*10+'%':'炼成'}</small></span>`).join('')}</div>`;
 /* 动作卡：只有炼出来不是凡品的才写 */
 const qlChip=a=>{const q=qlFix(a);return q==null?'':`<span class="stv qlc" data-tipk="ql:${a.id}" style="color:${QC[q]}">${qIc(q)}炼出${QN[q]}</span>`};
-const qlSrc=()=>{const src=sRows('quality',v=>`+${pct(v*QLK)}`);return src.length?stSec('磨石效力',src,v=>`+${pct(v*QLK)}`)+tpP(`合计 +${pct(qlDiv()-1)}：升品要的磨石 ÷ ${n2(qlDiv())}，进一，最少一颗`,'dim'):''};
+const qlSrc=()=>{const src=sRows('quality',v=>`+${pct(v*QLK)}`);return src.length?stSec('磨石效力',src,v=>`+${pct(v*QLK)}`)+tpP(`合计 +${pct(qlDiv()-1)}：升品要的磨石 ÷ ${n2(qlDiv())}，进一，最少一颗`,'dim')+tpP(`炼器品质每 1% 折成磨石效力 ${pct(QLK*.01)}`,'dim'):''};
 TIPS.ql=id=>{const a=id&&ALLACT[id];
  if(a&&qlFix(a)!=null)return tpH(`${qIc(qlFix(a))} 炼出${QN[qlFix(a)]}`,actName(a))+tpP(a.gin?'合铸出来的都是极品。':'这件一世只炼一件，炼成就是上品；想要极品，用磨石升。');
  return tpH(`${qIc(3)} 法宝品质`,'')+tpP('炼出来都是凡品，在法宝囊里用磨石升品，必定成功。每升一品全部属性再加一成，特效照旧。')+tpP('珍藏例外，出炉就是上品。','hint')+tpP('同一件多炼一件，升品时融掉它，磨石减半。','hint')+qlSrc()};
@@ -39,7 +39,7 @@ TIPS.tup=u=>{const g=gearOf(+u),k=g&&tuInfo(g);if(!k)return '';const TN=['','一
  +(k.d&&g.q&&k.d.q<g.q?tpP(`拿${QN[g.q]}以上的白板来升，不用补磨石`,'hint'):'')};
 
 /* ---------- 祭炼 ---------- */
-TIPS.jx=u=>{const g=gearOf(+u);if(!g)return '';const c=jxCost(g),x=g.jx||0;return tpH(`${icon('ding','#f2b632')} 祭炼到第 ${x+1} 层`,`每层全部属性 +${pct(jxK())}，最多 ${JXMAX} 层`)+tpR(`${icon('coin')} 灵石`,fmt(c.gold),S.gold>=c.gold?'':'bad')+guN('lingjing',c.lj)+(c.cf?tpP(`已用淬锋石省两成灵石，耗一颗`):'')+tpP('换了新装备，可以转过去；卖掉、融掉会自动取回八成灵石和全部灵晶','hint')};
+TIPS.jx=u=>{const g=gearOf(+u);if(!g)return '';const c=jxCost(g),x=g.jx||0;return tpH(`${icon('ding','#f2b632')} 祭炼到第 ${x+1} 层`,`每层全部属性 +${pct(jxK())}，最多 ${JXMAX} 层`)+tpR(`${icon('coin')} 灵石`,fmt(c.gold),S.gold>=c.gold?'':'bad')+guN('lingjing',c.lj)+(jxHalf(g)?tpP(`一二阶祭炼的灵晶 ×${n2(JXK)}`,'hint'):'')+(c.cf?tpP(`已用淬锋石省两成灵石，耗一颗`):'')+tpP('换了新装备，可以转过去；卖掉、融掉会自动取回八成灵石和全部灵晶','hint')};
 TIPS.jxm=u=>{const g=gearOf(+u);if(!g||!g.jx)return '';return tpH(`${jxmI} 转祭炼`,`现在 ${g.jx} 层`)+tpP('把祭炼转到同部位的另一件，这件归零。灵石折八成，灵晶一颗不少；也可以只取回。')+tpR('取回可得',jxChips(jxBack(g)))+(mkLock()?tpP('首领战中不能转','bad'):'')};
 function jxmModal(u){const g=gearOf(u);if(!g||!g.jx)return;if(mkLock()){log('首领战中不能转祭炼','warn');return}
  const L=jxToL(g),row=h=>{const k=jxTo(g,h),ok=k.l>k.l0;return `<button class="eqo guo" data-jxgo="${g.u}:${h.u}" ${ok?'':'disabled'}>${gIc(h,GEAR[h.b].slot)}<span><b style="color:${QC[h.q]}">${gName(h)}${gearFree(h)?'':' <i class="own">身上</i>'}</b><small>${ok&&(k.gold||k.lj)?`还剩 ${jxChips(k)}`:ok?'':'这点祭炼不够再上一层'}</small></span><em class="jxl">${icon('ding','#f2b632')}${k.l0} → ${k.l}</em></button>`};

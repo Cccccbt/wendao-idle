@@ -16,7 +16,7 @@ function dpBox(seed,run,m=dpFoe()){const hd=MONM[m.id],S0=S,B0=B,C0={...C},g0=ga
  try{MONM[m.id]=m;/* 木桩只在推算时放进妖兽表 */S=JSON.parse(JSON.stringify(S0));gains={items:{},xp:{},gold:0};log=()=>{};loseAt=()=>{};pillOutRetreat=()=>false;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
   S.shm=S.shm||{};S.bsm=S.bsm||{};S.dgRun=null;S.act={sk:'combat',id:m.id};return run(m)}
  catch(e){DPERR=e;return null}
- finally{S=S0;for(const k in C)delete C[k];Object.assign(C,C0);gains=g0;Math.random=R0;log=oL;loseAt=oA;win=oW;eat=oE;pillOutRetreat=oP;ordGo=oG;lianFin=oF;PILLN=p0;GSRC=s0;m.hp=hp;m.atk=atk;if(!hd)delete MONM[m.id];FX.length=Math.min(FX.length,n0);WUEXTRA=0;HITSP=null;HITCAT='';HITMEN='';if(B!==B0)recalc()}}
+ finally{S=S0;for(const k in C)delete C[k];Object.assign(C,C0);gains=g0;Math.random=R0;log=oL;loseAt=oA;win=oW;eat=oE;pillOutRetreat=oP;ordGo=oG;lianFin=oF;PILLN=p0;GSRC=s0;m.hp=hp;m.atk=atk;if(hd)MONM[m.id]=hd;else delete MONM[m.id];FX.length=Math.min(FX.length,n0);WUEXTRA=0;HITSP=null;HITCAT='';HITMEN='';if(B!==B0)recalc()}}
 /* 满气血满灵力，正打着的那场留下的护盾、剑意清掉，等对手出场 */
 const dpIn=()=>{resetC();C.sh=C.fsh=C.jy=0;C.carry=null;C.resp=0;S.hp=maxHp();S.mp=maxMp();for(let i=0;i<40&&!C.mon;i++)combat(.05);return !!C.mon};
 /* 打 T 秒伤害：返回每个招位、收尾、余下（灼烧中毒等）各打出多少 */

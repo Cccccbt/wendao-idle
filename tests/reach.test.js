@@ -93,9 +93,15 @@ for(const k of ['ti','fa'])for(let s=0;s<DONE;s++)for(const [t,a,q] of [['最高
  else{const v=Object.entries(m.a.in).reduce((n,[x,c])=>n+ITEMS[x].v*c,0);if(ITEMS[i].ic!=='pill'&&ITEMS[i].v>v)bad('器材卖价高过材料',`${nm(i)} ${ITEMS[i].v}，材料 ${v}`)}}
 /* 10. 每张符、每张令符都要用本段的纸或墨（C 2026-12-24 选的「只补连墨也没有的」） */
 {const pm=new Set(ACT.fu.filter(a=>a.mid).map(outOf));for(const a of ACT.fu)if(/^(fu_|lf)/.test(outOf(a)||'')&&!Object.keys(a.in||{}).some(i=>pm.has(i)))bad('符没用纸也没用墨',`制符 ${a.lv} 级「${actN(a)}」`)}
-/* 11. 炼体、炼法、神识吃的丹香和关隘用品，材料里除了妖丹不许有妖兽掉落（C 2026-12-27「材料不要有妖怪掉落 除了妖丹」） */
+/* 11. 炼体、炼法、神识吃的丹香和关隘用品，自己的配方里除了妖丹不许有妖兽掉落（C 2026-12-27「材料不要有妖怪掉落 除了妖丹」）；
+   过关隘这一步例外：每道三样，本门用品写第一位，第二样是本门的丹或符，第三样是妖兽独有的材料（C 2026-12-29「关隘应该要刷怪突破」）。
+   每境界第一道打第一处；最后一道炼气、筑基打第二处，金丹起打第三处 */
 {const dr=new Set(MAPS.flatMap(mp=>[...mp.mons,mp.boss]).flatMap(id=>{const m=MON.find(x=>x.id===id);return [...(m.drops||[]).map(d=>d[0]),...(m.uq?[m.uq[0]]:[])]}).filter(i=>!/^yd\d$/.test(i)));
- for(const k of ['ti','fa','shen'])for(const p of ACT[k])for(const it in p.in||{})for(const x of ALL)if(!x.a.cc&&outOf(x.a)===it)for(const i in x.a.in||{})if(dr.has(i))bad('修行用品吃了妖兽掉落',`${where(x)} 要 ${nm(i)}`)}
+ for(const k of ['ti','fa','shen'])for(const p of ACT[k])for(const it in p.in||{})for(const x of ALL)if(!x.a.cc&&outOf(x.a)===it)for(const i in x.a.in||{})if(dr.has(i))bad('修行用品吃了妖兽掉落',`${where(x)} 要 ${nm(i)}`);
+ for(const k of ['ti','fa','shen'])for(const p of ACT[k])if(p.stg){const s=seg(p.lv),last=p.lv===LVCAP[s],w=`${SK[k].n} ${p.lv} 级「${actN(p)}」`,q=Object.keys(p.in),use=i=>ACT[k].some(a=>!a.stg&&(a.in||{})[i]),mk=i=>ALL.some(x=>outOf(x.a)===i);
+   if(q.length!==3||!mk(q[0])||use(q[0])||!mk(q[1])||dr.has(q[1])){bad('关隘的三样不对',`${w}：${q.map(nm).join('、')}`);continue}
+   const z=MAPS[s].zs[last?(s<2?1:2):0],u=z.mons.map(id=>MON.find(x=>x.id===id).uq[0]);if(!u.includes(q[2]))bad('关隘的妖材不在该打的那一处',`${w} 要 ${nm(q[2])}，应为 ${u.map(nm).join('或')}`)}
+ else for(const i in p.in||{})if(dr.has(i))bad('修行直接吃了妖兽掉落',`${SK[k].n} ${p.lv} 级「${actN(p)}」要 ${nm(i)}`)}
 if(process.argv.includes('-v'))speed.forEach(([s,k,R])=>console.log(REALMS[s].n,SK[k].n,Object.entries(R).map(([r,v])=>r+' '+v.toFixed(2)).join('  ')));
 const n=Object.values(err).reduce((a,b)=>a+b.length,0);for(const t in err){console.log(`✗ ${t}（${err[t].length}）`);err[t].forEach(m=>console.log('   '+m))}
 if(n){console.log(`连通性检查不过：${n} 处`);process.exit(1)}console.log(`连通性检查通过：${TIER[0][0]}～${TIER[DONE-1][4]} 级，${ALL.filter(x=>x.s<DONE).length} 条动作与配方`);

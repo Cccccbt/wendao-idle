@@ -29,10 +29,10 @@ const SGIC='<svg class="sgi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12
 function sgNote(at){const n=sgNow();if(!n||sgV(n.x.at)!==at)return '';const ok=typeof n.x.ok==='function'?n.x.ok(n.p):n.x.ok;return `<div class="sgn">${SGIC}<span><b>${sgV(n.f[1],n.p)}</b>${sgV(n.f[2],n.p)}</span>${ok?'<button class="chip on" data-sgok="1">看懂了 ›</button>':''}</div>`}
 const sgAt=at=>{const n=sgNow();return !!n&&sgV(n.x.at)===at};
 /* 点「看懂了」：进下一步，下一步还在这一页就滚过去 */
-function sgSee(){/* 战斗图在「战况」、排招在「招式配置」：下一步在另一签就切过去 */const n=sgNow();if(n&&S.view==='combat'&&(n.f[5]||['tu','hpt'].includes(n.g.k))&&!document.querySelector('#view .sgn')){if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else cSec=null;force=dirty=true;render()}
+function sgSee(){/* 战斗图在「战况」、排招在「招式配置」：下一步在另一签就切过去 */const n=sgNow();if(n&&S.view==='combat'&&(n.f[5]||['tu','hpt'].includes(n.g.k))&&!document.querySelector('#view .sgn')){if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else cSec='fight';force=dirty=true;render()}
  const e=document.querySelector('#view .sgn');if(!e)return;const top=e.getBoundingClientRect().top,y=Math.max(150,innerHeight*.22);window.scrollTo({top:Math.max(0,scrollY+top-y),behavior:S.meta.rm?'auto':'smooth'})}
 function sgClick(d){if(d.sgok){const n=sgNow();if(n)n.p.ok=1;force=dirty=true;render();setTimeout(sgSee,60);return true}
- if(d.sgsee){const n=sgNow();if(!n)return true;const pg=sgV(n.f[0]);S.view=pg;if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else if(pg==='combat')cSec=null;force=dirty=true;render();setTimeout(sgSee,60);return true}return false}
+ if(d.sgsee){const n=sgNow();if(!n)return true;const pg=sgV(n.f[0]);S.view=pg;if(n.f[5]){cSec='cfg';S.cfgTab=n.f[5]}else if(pg==='combat')cSec='fight';force=dirty=true;render();setTimeout(sgSee,60);return true}return false}
 /* k 系统；nav 左栏哪一行亮光点；pg 打开哪些页时开始（cond 则条件一到就开始）；open 是否已开放；snap 起点计数；st 步骤 [页, 标题, 说明(≤40 字), f(b)→[已做,要做], 单位] */
 const SG=[
 {k:'shen',n:'神识',nav:'shen',pg:['shen'],open:()=>S.bt>=1||!gOn(),snap:()=>[S.st.acts.shen||0],st:[
@@ -99,13 +99,13 @@ const SG=[
  [pzs,'把它排进顺序',()=>`${sgAux().map(id=>`「${SPLM[id].n}」${auxTxt(SPLM[id])}`).join('；')}。辅助法术不打伤害，学会后要自己排，每种一轮一次。`,()=>[ordOn().some(e=>e.k==='fa'&&SPLM[e.id].aux)?1:0,1],'招','zs',{at:'top'}],
  ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},
 {k:'zsb',n:'专属妖宝',nav:'forge',cond:1,open:()=>!S.gear.some(g=>ZSB[g.b])&&!!zspFull(),snap:()=>[0],st:[
- ['forge','用碎片合一件妖宝',()=>{const t=zspFull()-1;return `${t>=0?ITEMS['zsp'+(t+1)].n+`攒够 ${ZSNEED} 片了。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就更痛${t>=0?` ${pct(ZSPC[t])}`:''}。挑你常用的那一路。`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
+ ['forge','用碎片合一件妖宝',()=>{const i=zspFull(),M=i&&isZspM(i)&&ZSBY[i.slice(4)],t=!i?-1:M?M.t:+i[3]-1;return `${i?ITEMS[i].n+`${M&&(S.bank[i]||0)<ZSNEED?'加上通用的':''}攒够 ${ZSNEED} 片了${M?`${(S.bank[i]||0)<ZSNEED?'，先用通用的合成差的几片':''}，能合${M.g.map(b=>`「${GEAR[b].n}」`).join('或')}`:''}。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就更痛${t>=0?` ${pct(ZSPC[t])}`:''}。${M?'别的几件要斩别的妖兽攒碎片。':'挑你常用的那一路，先用通用碎片合成那只妖兽的碎片。'}`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
 {k:'mk',n:'铭刻',nav:'gear',pg:['gear'],cond:0,open:()=>!!sgMk()||S.gear.some(g=>g.mk),snap:()=>[0],st:[
  ['gear','给法宝铭一路',()=>{const g=sgMk();return `铭上你常用的那一路，这件法宝就帮那一路的招。点亮着的「铭刻」挑一路${g?`，${gName(g)}要${ITEMS[mkCost(g).k].n} ×${mkCost(g).n}、${fmt(mkCost(g).gold)} 灵石`:''}。铭过的路切回不花钱。`},()=>[S.gear.some(g=>g.mk)?1:0,1],'件','',{at:'mk'}],
  ['gear','看懂共鸣','每一路一条，数的是穿着的件数。同一路满三件亮起一档，满五件再亮一档，那一路就变强。光标停在上面（手机长按）看加多少。',(b,p)=>Object.keys(MKC).length?sgOk(b,p):[0,1],'','',{at:'reso',ok:1}]]},
 ];
-/* 攒够一件的那阶碎片（1～5，本境界炼得了的最高一阶），没有是 0 */
-function zspFull(){for(let t=Math.min(5,S.bt+1);t>0;t--)if((S.bank['zsp'+t]||0)>=ZSNEED)return t;return 0}
+/* 攒够一件的那种碎片（本境界炼得了的最高一阶，通用的够了先说通用的），没有是空 */
+function zspFull(){for(let t=Math.min(4,S.bt);t>=0;t--){if((S.bank[zspOf(t)]||0)>=ZSNEED)return zspOf(t);const l=Object.keys(ZSBY).filter(m=>ZSBY[m].t===t).map(m=>'zsp_'+m).filter(i=>S.bank[i]>0&&zspTot(i)>=ZSNEED).sort((a,b)=>S.bank[b]-S.bank[a]);if(l.length)return l[0]}return ''}
 const SGM={};SG.forEach(g=>SGM[g.k]=g);
 const SGS=()=>{const m=S.meta;return m.sg||(m.sg={d:{},p:{},cur:null,off:false})};
 function sgOn(){const g=S.meta.sg;return !!g&&!g.off&&!TESTMODE&&!S.dead&&S.root.length&&!gOn()}

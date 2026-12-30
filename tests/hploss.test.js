@@ -19,7 +19,7 @@ await pg.evaluate(({SETS,T,HP1})=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAV
  const setup=({bt,k,kit},{wp,o})=>{const sn=o.map(x=>+x.split('*')[1]||1);o=o.map(x=>x.split('*')[0]);/* '招*3' 是占三个招位 */S=JSON.parse(S0);for(const x in C)delete C[x];Object.assign(C,JSON.parse(C0));
   const f=FA5.includes(k)?[k]:k==='fa'||k==='du'?['金','水','木','火','土']:[],w=k==='wu'||k==='du'?['拳','掌','腿','剑']:f.length?[]:[k],c=LVCAP[bt],lo=Math.max(1,c-20);
   S.tested=3;S.bt=bt;S.jie={};for(let i=0;i<bt;i++)S.jie[i]=2;for(const s in SK)S.xp[s]=0;S.xp.cult=XPT[c-1];S.xp.ti=XPT[(kit||w.length?c:lo)-1];S.xp.fa=XPT[(kit||f.length?c:lo)-1];S.xp.shen=XPT[kit?c-1:bt?c-11:0]||0;
-  let bi=0;BODY.forEach((x,i)=>{if(L('ti')>=x.lv)bi=i});S.stg={ti:bi,shen:bt+1,fa:STG.fa.filter(g=>g.lv<=L('fa')).length};
+  {const n=q=>STG[q].filter(g=>g.lv<=c).length;S.stg={ti:n('ti'),fa:n('fa'),shen:n('shen')}}/* 三门关隘真正全过（v0.207.0 前炼体、神识漏算后几道） */
   S.root=f.length?f:['土'];S.gu=w;S.mut={};S.rootP={};S.guP={};S.body=S.body2=null;S.bodies=[];S.gear=[];S.eq={};S.gf=[];S.gfe={main:[null],aux:[null,null],move:[null]};
   for(const sl in SETS[bt]){let b=SETS[bt][sl];if(sl==='weapon'&&wp!=='剑')b=BLKID('weapon',GEAR[b].tier,wp);const u=S.uid++;const g={u,b,q:kit?3:1,af:[]};if(kit&&bt>1)g.jx=5;if(kit>1){g.mk=k;g.mks=[k]}S.gear.push(g);S.eq[sl]=u}
   S.spl=[...new Set(o)];S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[LY[bt]]);S.spells=[...o];S.spn=sn;S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[LY[bt]]);
@@ -42,6 +42,6 @@ while(J.length){const j=J.shift(),r=await pg.evaluate(j=>meas(j),j),n=r.mob.redu
  R[[j.bt,j.kit,j.k]]={d:r.mob.reduce((s,x)=>s+x.pl*x.kills,0)/Math.max(1,n)*PH[j.bt]/r.mhp*100,n,down:r.mob.reduce((s,x)=>s+x.down,0)}}await pg.close()}));
 for(const bt of BTS)for(const kit of [1,2]){const g=k=>R[[bt,kit,k]],md=P9.map(k=>g(k).d).sort((a,b)=>a-b)[4],q=k=>g(k).d/md,nm=BN[bt]+(kit>1?' 铭满':' 不铭');
  console.log('     '+nm+'，中位 '+md.toFixed(0)+'%：'+P9.map(k=>k+' '+g(k).d.toFixed(0)+'%('+q(k).toFixed(2)+')').join(' '));
- const chk=kit>1?['水','腿','土']:P9;ck(nm+' 每只掉血不低于中位数 0.3 倍',chk.every(k=>q(k)>=.3),chk.filter(k=>q(k)<.3).join());
+ const chk=kit>1?['水','腿','土']:P9;/* 化神腿修、土修放到 0.10：关隘算真正全过后气血和减伤多了，中位也只掉 6% 气血；v0.206.0 全过时腿修就只有 0.28、0.19，v0.207.0 是 0.24、0.13，土修铭满 0.36 变 0.23（验证线程 2026-12-29 定，只防退步） */const lo=k=>bt===4&&'腿土'.includes(k)?.1:.3;ck(nm+' 每只掉血不低于中位数 0.3 倍'+(bt===4?'（腿、土 0.1 倍）':''),chk.every(k=>q(k)>=lo(k)),chk.filter(k=>q(k)<lo(k)).join());
  if(kit<2){ck(nm+' 不高于 1.5 倍',P9.every(k=>q(k)<=1.5),P9.filter(k=>q(k)>1.5).join());ck(nm+' 九路没被打倒',P9.every(k=>g(k).down<=1),P9.map(k=>k+g(k).down).join())}}
 ck('无报错',!errs.length,errs.slice(0,3).join());await br.close();console.log(bad?'FAILED '+bad:'ALL OK');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

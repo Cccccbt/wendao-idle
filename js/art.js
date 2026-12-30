@@ -1,13 +1,14 @@
 /* 图标与妖兽立绘 */
 function icon(ic,c){
 c=c||'#7fd0b8';
-if(/^zsp\d$/.test(ic))return zsArt.icon(+ic[3]);
+if(/^zsp\d$/.test(ic))return zsArt.icon(+ic[3]);if(/^zsp_/.test(ic))return zsArt.monIcon(ic.slice(4));
 const s={
 herb:`<path d="M16 29V13" stroke="#3f8a63" stroke-width="2"/><path d="M16 23c-6 0-9-4-9-8 5 0 9 3 9 8zM16 19c6 0 9-4 9-8-5 0-9 3-9 8z" fill="#5fae6a"/><circle cx="16" cy="9" r="5.5" fill="${c}"/><circle cx="14.5" cy="7.5" r="1.8" fill="#fff9"/>`,
 seed:`<ellipse cx="16" cy="20" rx="7" ry="9" fill="#a8743f"/><path d="M16 11c0-5 4-7 8-7-1 4-4 7-8 7z" fill="${c}"/><path d="M13 18q3 3 6 0" stroke="#0003" stroke-width="1.5" fill="none"/>`,
 grain:`<path d="M16 29V8" stroke="#c9a24a" stroke-width="2"/>${[0,1,2,3].map(i=>`<ellipse cx="${13}" cy="${10+i*5}" rx="3" ry="2" fill="${c}" transform="rotate(-30 13 ${10+i*5})"/><ellipse cx="${19}" cy="${12+i*5}" rx="3" ry="2" fill="${c}" transform="rotate(30 19 ${12+i*5})"/>`).join('')}`,
 log:`<rect x="3" y="11" width="24" height="11" rx="5.5" fill="${c}"/><ellipse cx="26" cy="16.5" rx="3.5" ry="5.5" fill="#f1e2b0"/><ellipse cx="26" cy="16.5" rx="1.5" ry="2.5" fill="${c}"/><path d="M10 11v11M17 11v11" stroke="#0003" stroke-width="1.5"/>`,
 ore:`<path d="M4 23l3-11 9-6 9 4 4 11-7 5H10z" fill="#6c7470"/><path d="M4 23l3-11 9-6" stroke="#fff4" stroke-width="1.5" fill="none"/><circle cx="12" cy="16" r="2.6" fill="${c}"/><circle cx="19" cy="12.5" r="2" fill="${c}"/><circle cx="20" cy="21" r="2.8" fill="${c}"/>`,
+leiwen:`<path d="M4 23l3-11 9-6 9 4 4 11-7 5H10z" fill="#4a4e66"/><path d="M4 23l3-11 9-6" stroke="#fff4" stroke-width="1.5" fill="none"/><path d="M19 7l-7 9h5l-5 11 11-13h-5l5-5z" fill="${c}"/><path d="M7 19l4 1-1 4M25 15l-3 3 2 3" stroke="${c}" stroke-width="1.4" fill="none"/>`,
 ingot:`<path d="M4 22l4-9h16l4 9z" fill="${c}"/><path d="M8 13h16l-3-5H11z" fill="${c}" opacity=".7"/><path d="M4 22h24" stroke="#0004" stroke-width="1.5"/><path d="M11 10h6" stroke="#fff8" stroke-width="1.5"/>`,
 pill:`<circle cx="16" cy="16" r="14" fill="${c}" opacity=".18"/><circle cx="16" cy="16" r="9" fill="${c}"/><circle cx="16" cy="16" r="9" fill="none" stroke="#0002" stroke-width="1.5"/><circle cx="12.8" cy="12.5" r="2.6" fill="#fffa"/>`,
 core:`<circle cx="16" cy="16" r="13" fill="none" stroke="${c}" stroke-width="1.5" opacity=".5"/><circle cx="16" cy="16" r="9.5" fill="${c}"/><path d="M16 8c4 4 4 12 0 16" stroke="#fff7" stroke-width="2" fill="none"/>`,
@@ -19,6 +20,7 @@ meat:`<path d="M8 22c-4-8 2-16 10-16s12 8 8 14-12 8-18 2z" fill="${c}"/><path d=
 sword:`<path d="M27 3l2 2-17 17-2-2z" fill="${c}"/><path d="M27 3l2 2" stroke="#fff" stroke-width="1.2"/><path d="M8 18l6 6" stroke="#6a4a2a" stroke-width="2.5"/><path d="M11 21l-5 5" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/><path d="M6 26c-2 1-3 3-2 5" stroke="#e2483a" stroke-width="1.8" fill="none"/>`,
 robe:`<path d="M10 4h12l3 6 4 18H3l4-18z" fill="${c}"/><path d="M10 4l6 10 6-10" fill="#0002"/><path d="M5 19h22" stroke="#f2b632" stroke-width="2"/>`,
 gem:`<path d="M16 4l9 9-9 15-9-15z" fill="${c}"/><path d="M7 13h18M16 4l-4 9 4 15 4-15z" stroke="#fff6" stroke-width="1" fill="none"/>`,
+star:`<path d="M16 3l3.8 8.4 9.2 1-6.9 6.2 1.9 9.1L16 23.1l-8 4.6 1.9-9.1L3 12.4l9.2-1z" fill="${c}" stroke="#0006" stroke-width="1"/>`,
 compass:`<circle cx="16" cy="16" r="12" fill="#2a3a38" stroke="${c}" stroke-width="2.5"/><circle cx="16" cy="16" r="7" fill="none" stroke="${c}" stroke-width="1" opacity=".6"/><path d="M16 6l3 10-3 10-3-10z" fill="${c}"/><circle cx="16" cy="16" r="2" fill="#fff"/>`,
 seal:`<rect x="7" y="14" width="18" height="14" rx="2" fill="${c}"/><path d="M11 14V9q5-6 10 0v5" fill="${c}" opacity=".8"/><path d="M11 19h10M11 23h10M16 17v9" stroke="#0006" stroke-width="1.5"/>`,
 hoe:`<path d="M6 28L22 8" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><path d="M19 5l9 3-2 7-9-5z" fill="${c}"/>`,
