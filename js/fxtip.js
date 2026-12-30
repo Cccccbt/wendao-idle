@@ -6,7 +6,7 @@
 Object.assign(STI,{lian:['lian','#9fd8c8'],poz:['poz','#e0a890'],zhu:['fan','#ff7a3a'],fast:['haste','#ffe68a'],step:['step','#9fe0c8'],weak:['palm','#e2483a'],dust:['powder','#bfeaff'],rift:['rift','#5ad0e0'],thaw:['shard','#9cc8ff'],pill:['ball','#7fe0c0'],env:['circle','#c890ff'],cast:['circle','#ff8a8a'],heal:['vine','#7fd08a'],bolt:['bolt','#ffe07a']});
 /* 首领的本事：每样一个，键是 bal.js 里的 k */
 Object.assign(STI,{abhu:['abhu','#6fb8ff'],abgu:['abgu','#e8dcc0'],ablong:['ablong','#ff8a3a'],abzhao:['abzhao','#ff9a5a'],abhan:['abhan','#bfe8ff'],abmo:['abmo','#b05aff'],abying:['abying','#8a6ad0']});
-const fxIc=(k,g)=>{if(g)return gArtIc(g);const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
+/* 大招挂在身上的，用这一招自己的图标 */const fxIc=(k,g)=>{if(g)return gArtIc(g);if(/^d[9z]_/.test(k))return moveIcon(SPLM[k]);const s=STI[k]||STI.tx;return mvi(MVG[s[0]]?s[0]:'ball',s[1])};
 const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.max(0,t).toFixed(2)} 秒`;
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
 const fxFight=()=>!!(S.act&&S.act.sk==='combat'&&C.mon);
@@ -47,6 +47,18 @@ if(K.pack)add({k:'ypack',i:'weak',n:'万兽合击',left:K.packEvery-(Y.pk||0),du
 const st=K.rageStep||10;add(Y.rage?{k:'yrage',i:'rage',n:'狂暴',v:'×'+ywRageM(),bad:1,keep:'直到打倒',from:`开战满 ${y.rage} 秒`,rows:[['攻击','×'+ywRageM()],['再涨一倍',fxSec(st-((t-y.rage)%st))+'后']],d:'不再受单次六成气血的上限'}:{k:'ycnt',i:'rage',n:'狂暴倒数',v:Math.max(0,Math.ceil(y.rage-t))+'秒',left:y.rage-t,dur:y.rage,when:1,bad:1,from:y.n,rows:[['到时攻击','×3']],d:`之后每 ${st} 秒再涨一倍`})}
 return o}
 
+/* 大招：挂在自己身上还没完的，和两个合招现在凑了几种。k 就是招式 id，图标、颜色都跟着它 */
+function d9Fx(){const o=[],z=C.d9||{},t=C.ft||0,n=v=>fmt(Math.round(v)),P=BAL.d9,A=(p,x)=>o.push({k:'d9_'+p,n:D9N[p],good:!x.bad,from:'你放的'+D9N[p],...x}),L=k=>(z[k]||0)-t;
+if(d9A('shui'))A('水',{left:L('shui'),dur:P.水.t,rows:[['水法伤害','+'+pct(d9V('水')*(C.chill||0))],['每层寒气','+'+pct(d9V('水'))]],d:z.sw?'这段时间不冻眼前这只妖兽，寒气也不拖慢它；基础战法不算':'基础战法不算'});
+if(d9A('teng'))A('木',{left:L('teng'),dur:Math.max(P.木.t,L('teng')),rows:[['每秒抽几份',`${C.poison||0} 份（几层毒几份）`],['每份威力',n2(d9V('木')*d9R('木'))]],d:`再放一招木法多活 ${n2(P.木.feed)} 秒`});
+if(d9A('tu')||z.tuN>0)A('土',{...(d9A('tu')?{left:L('tu'),dur:P.土.t}:{v:'+'+pct(z.tuN),keep:'下一招土法用掉'}),rows:[['下一招土法','+'+pct(z.tuN||0)]],d:'护盾每挡一下再攒一份；别路的招一出手就散'});
+if(z.jin>0)A('金',{v:z.jin+' 招',bar:[z.jin,P.金.n],keep:'再出这么多招为止',rows:[['金法连击几率','+'+pct(d9V('金'))]],d:'别的招也占名额'});
+if(d9A('quan'))A('拳',{left:L('quan'),dur:Math.max(P.拳.t,L('quan')),rows:[[ori('clk')+'拳法出手','快到 '+n2(d9V('拳'))+' 倍'],[asi('zy')+'战意消耗','-'+pct(1-1/Math.max(.1,d9V('拳')))]],d:`每打出一次崩解再续 ${n2(P.拳.ext)} 秒`});
+if(z.zhang&&z.zhang.left>0)A('掌',{v:`再攒 ${z.zhang.left} 招`,bar:[P.掌.n-z.zhang.left,P.掌.n],keep:'攒够就一次拍出去',rows:[['已经攒下',n(z.zhang.acc)],['拍出去是','×'+n2(d9V('掌'))]],d:'攒着时只收掌法的伤害，破甲照叠'});
+if(d9A('tui'))A('腿',{left:L('tui'),dur:P.腿.t,rows:[['妖兽打空','多 '+pct(d9V('腿')*wsOf('腿'))],['每层失衡','多 '+pct(d9V('腿'))]],d:`这样闪开的，反踢 ${P.腿.kick} 脚`});
+if(z.jian&&z.jian.left>0)A('剑',{v:`${z.jian.n} 把`,bar:[z.jian.left,P.剑.n],keep:`再射 ${z.jian.left} 轮为止`,rows:[['每轮威力',n2(d9V('剑')*d9R('剑')*z.jian.n)],['每把',n2(d9V('剑')*d9R('剑'))]],d:'每斩出一次剑意斩齐射一轮'});
+for(const q of ['wx','ww'])if(S.spells.includes('dz_'+q)){const s=dzS(q),all=q==='wx'?FA5:MENS,w=q==='wx'?'种':'门';if(s.size)o.push({k:'dz_'+q,n:SPLM['dz_'+q].n,good:1,v:`${s.size}/${all.length}`,bar:[s.size,all.length],keep:'放出它，或换一只妖兽，重新数',from:q==='wx'?'放过的法术':'打中的武技',rows:[['现在放','×'+n2(dzX(q))],[q==='wx'?'接上过':'打中过',[...s].join('、')],...(s.size<all.length?[['还差',all.filter(x=>!s.has(x)).join('、')]]:[])],d:`每多一${w}乘 ${n2(BAL.dz[q].m)}`})}
+return o}
 function fxMe(){const m=C.mon,o=[],add=x=>o.push({good:!x.bad,...x}),n=v=>fmt(Math.round(v)),mx=maxHp();
 {const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:lianEls().length===5&&finOn()?'五环都顺相生时补一击「五行圆转」，再从头接':'武技、战法、辅助法术夹在中间不断链'})}
 if(C.zhu&&C.zhu.n)add({k:'zhu',n:'助燃',v:C.zhu.n+' 招',keep:'接下来几招用掉',from:'助燃诀',rows:[['每招伤害','+'+pct(C.zhu.v)]]});
@@ -59,6 +71,7 @@ if(C.fsh>0)add({k:'fsh',i:'sh',n:'护身符',v:n(C.fsh),bar:[C.fsh,Math.max(C.fs
 if(C.dodgeT>0)add({k:'step',n:'身法',left:C.dodgeT,rows:[['妖兽打中你的几率','只剩 35%']]});
 if(C.pburn>0)add({k:'pburn',i:'burn',n:'灼身',v:C.pburn+'秒',left:C.pburn,dur:3,bad:1,from:m.n,rows:[['每秒烧掉你',n(m.atk*.4*(1-redT()))]]});
 if(C.pfz>0){const k=m.kw||{};add({k:'pfz',i:k.freeze?'frozen':'stun',n:k.freeze?'被冰封':'被震魂',left:C.pfz,dur:1,bad:1,from:m.n,rows:[['战法和招式','停住']],d:'灵兽和战傀照常出手'})}
+o.push(...d9Fx());
 const Y=C.yw,y=ywCur();if(Y&&y){const K=y.mech;
 if(Y.bl)add({k:'pbl',i:'blood',n:'流血',v:Y.bl,bar:[Y.bl,K.bleedMax],bad:1,keep:'服回复丹止血',from:y.n,rows:[['每秒掉血',n(mx*K.bleed*Y.bl)]],d:`服一颗回复丹清 ${K.pillClr} 层`});
 if(Y.zs)add({k:'pzs',i:'burn',n:'灼身',v:Y.zs,bar:[Y.zs,K.burnMax],bad:1,keep:'引爆时清空',from:y.n,rows:[['每秒掉血',n(mx*K.burnP*Y.zs)],...(K.detEvery?[['引爆倒数',fxSec(K.detEvery-(Y.zd||0))],['引爆伤害',n(mx*K.detK*Y.zs)]]:[])]})}
@@ -70,7 +83,8 @@ return o}
 STI.blood=['blood','#e2483a'];
 const fxList=sd=>fxFight()?(sd==='p'?fxMe():fxMon()).map(x=>{const s=fxSrc(sd,x.k);return {i:x.k,...x,dur:x.dur||Math.max(s.d||0,x.left||0),from:s.n?s.n.join('、'):x.from}}):[];
 const fxVal=x=>x.v!=null?x.v:x.left!=null?(x.left>=60?Math.ceil(x.left/60)+'分':x.left.toFixed(2)+'秒'):'';
-const fxBar=x=>{const b=x.left!=null?[x.left,x.dur]:x.bar;if(!b||!b[1])return '';const c=(STI[x.i]||STI.tx)[1],p=clamp(b[0]/b[1]*100,0,100);
+const fxCol=i=>/^d[9z]_/.test(i)?MVPAL(SPLM[i])[0]:(STI[i]||STI.tx)[1];
+const fxBar=x=>{const b=x.left!=null?[x.left,x.dur]:x.bar;if(!b||!b[1])return '';const c=fxCol(x.i),p=clamp(b[0]/b[1]*100,0,100);
  return x.left==null&&b[1]<=12&&Number.isInteger(b[1])?`<span class="fxp">${Array.from({length:b[1]},(_,i)=>`<i style="${i<b[0]?`background:${c}`:''}"></i>`).join('')}</span>`:`<span class="fxb"><i style="width:${p.toFixed(1)}%;background:${c}"></i></span>`};
 
 /* 破绽：记着的每一门一个图标，外圈是还剩的秒数，走完一圈就忘了 */
