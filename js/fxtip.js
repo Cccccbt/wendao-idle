@@ -52,12 +52,12 @@ function d9Fx(){const o=[],z=C.d9||{},t=C.ft||0,n=v=>fmt(Math.round(v)),P=BAL.d9
 if(d9A('shui'))A('水',{left:L('shui'),dur:P.水.t,rows:[['水法伤害','+'+pct(d9V('水')*(C.chill||0))],['每层寒气','+'+pct(d9V('水'))]],d:z.sw?'这段时间不冻眼前这只妖兽，寒气也不拖慢它；基础战法不算':'基础战法不算'});
 if(d9A('teng'))A('木',{left:L('teng'),dur:Math.max(P.木.t,L('teng')),rows:[['每秒抽几份',`${C.poison||0} 份（几层毒几份）`],['每份威力',n2(d9V('木')*d9R('木'))]],d:`再放一招木法多活 ${n2(P.木.feed)} 秒`});
 if(d9A('tu')||z.tuN>0)A('土',{...(d9A('tu')?{left:L('tu'),dur:P.土.t}:{v:'+'+pct(z.tuN),keep:'下一招土法用掉'}),rows:[['下一招土法','+'+pct(z.tuN||0)]],d:'护盾每挡一下再攒一份；别路的招一出手就散'});
-if(z.jin>0)A('金',{v:z.jin+' 招',bar:[z.jin,P.金.n],keep:'再出这么多招为止',rows:[['金法连击几率','+'+pct(d9V('金'))]],d:'别的招也占名额'});
+if(z.jin>0)A('金',{v:z.jin+' 招',bar:[z.jin,P.金.n],bn:'还管几招',keep:'再出这么多招为止',rows:[['金法连击几率','+'+pct(d9V('金'))]],d:'别的招也占名额'});
 if(d9A('quan'))A('拳',{left:L('quan'),dur:Math.max(P.拳.t,L('quan')),rows:[[ori('clk')+'拳法出手','快到 '+n2(d9V('拳'))+' 倍'],[asi('zy')+'战意消耗','-'+pct(1-1/Math.max(.1,d9V('拳')))]],d:`每打出一次崩解再续 ${n2(P.拳.ext)} 秒`});
-if(z.zhang&&z.zhang.left>0)A('掌',{v:`再攒 ${z.zhang.left} 招`,bar:[P.掌.n-z.zhang.left,P.掌.n],keep:'攒够就一次拍出去',rows:[['已经攒下',n(z.zhang.acc)],['拍出去是','×'+n2(d9V('掌'))]],d:'攒着时只收掌法的伤害，破甲照叠'});
+if(z.zhang&&z.zhang.left>0)A('掌',{v:`再攒 ${z.zhang.left} 招`,bar:[P.掌.n-z.zhang.left,P.掌.n],bn:'攒了几招',keep:'攒够就一次拍出去',rows:[['已经攒下',n(z.zhang.acc)],['拍出去是','×'+n2(d9V('掌'))]],d:'攒着时只收掌法的伤害，破甲照叠'});
 if(d9A('tui'))A('腿',{left:L('tui'),dur:P.腿.t,rows:[['妖兽打空','多 '+pct(d9V('腿')*wsOf('腿'))],['每层失衡','多 '+pct(d9V('腿'))]],d:`这样闪开的，反踢 ${P.腿.kick} 脚`});
-if(z.jian&&z.jian.left>0)A('剑',{v:`${z.jian.n} 把`,bar:[z.jian.left,P.剑.n],keep:`再射 ${z.jian.left} 轮为止`,rows:[['每轮威力',n2(d9V('剑')*d9R('剑')*z.jian.n)],['每把',n2(d9V('剑')*d9R('剑'))]],d:'每斩出一次剑意斩齐射一轮'});
-for(const q of ['wx','ww'])if(S.spells.includes('dz_'+q)){const s=dzS(q),all=q==='wx'?FA5:MENS,w=q==='wx'?'种':'门';if(s.size)o.push({k:'dz_'+q,n:SPLM['dz_'+q].n,good:1,v:`${s.size}/${all.length}`,bar:[s.size,all.length],keep:'放出它，或换一只妖兽，重新数',from:q==='wx'?'放过的法术':'打中的武技',rows:[['现在放','×'+n2(dzX(q))],[q==='wx'?'接上过':'打中过',[...s].join('、')],...(s.size<all.length?[['还差',all.filter(x=>!s.has(x)).join('、')]]:[])],d:`每多一${w}乘 ${n2(BAL.dz[q].m)}`})}
+if(z.jian&&z.jian.left>0)A('剑',{v:`${z.jian.n} 把`,bar:[z.jian.left,P.剑.n],bn:'还射几轮',keep:`再射 ${z.jian.left} 轮为止`,rows:[['每轮威力',n2(d9V('剑')*d9R('剑')*z.jian.n)],['每把',n2(d9V('剑')*d9R('剑'))]],d:'每斩出一次剑意斩齐射一轮'});
+for(const q of ['wx','ww'])if(S.spells.includes('dz_'+q)){const s=dzS(q),all=q==='wx'?FA5:MENS,w=q==='wx'?'种':'门';if(s.size)o.push({k:'dz_'+q,n:SPLM['dz_'+q].n,good:1,v:`${s.size}/${all.length}`,bar:[s.size,all.length],bn:q==='wx'?'凑了几系':'凑了几门',keep:'放出它，或换一只妖兽，重新数',from:q==='wx'?'放过的法术':'打中的武技',rows:[['现在放','×'+n2(dzX(q))],[q==='wx'?'接上过':'打中过',[...s].join('、')],...(s.size<all.length?[['还差',all.filter(x=>!s.has(x)).join('、')]]:[])],d:`每多一${w}乘 ${n2(BAL.dz[q].m)}`})}
 return o}
 function fxMe(){const m=C.mon,o=[],add=x=>o.push({good:!x.bad,...x}),n=v=>fmt(Math.round(v)),mx=maxHp();
 {const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:lianEls().length===5&&finOn()?'五环都顺相生时补一击「五行圆转」，再从头接':'武技、战法、辅助法术夹在中间不断链'})}
@@ -83,7 +83,7 @@ return o}
 STI.blood=['blood','#e2483a'];
 const fxList=sd=>fxFight()?(sd==='p'?fxMe():fxMon()).map(x=>{const s=fxSrc(sd,x.k);return {i:x.k,...x,dur:x.dur||Math.max(s.d||0,x.left||0),from:s.n?s.n.join('、'):x.from}}):[];
 const fxVal=x=>x.v!=null?x.v:x.left!=null?(x.left>=60?Math.ceil(x.left/60)+'分':x.left.toFixed(2)+'秒'):'';
-const fxCol=i=>/^d[9z]_/.test(i)?MVPAL(SPLM[i])[0]:(STI[i]||STI.tx)[1];
+const fxCol=i=>/^d[9z]_/.test(i)?MVPAL(SPLM[i])[1]:(STI[i]||STI.tx)[1];
 const fxBar=x=>{const b=x.left!=null?[x.left,x.dur]:x.bar;if(!b||!b[1])return '';const c=fxCol(x.i),p=clamp(b[0]/b[1]*100,0,100);
  return x.left==null&&b[1]<=12&&Number.isInteger(b[1])?`<span class="fxp">${Array.from({length:b[1]},(_,i)=>`<i style="${i<b[0]?`background:${c}`:''}"></i>`).join('')}</span>`:`<span class="fxb"><i style="width:${p.toFixed(1)}%;background:${c}"></i></span>`};
 
@@ -98,7 +98,7 @@ function fxTags(sd,el){const L=fxList(sd).filter(x=>!x.hint),ks=L.map(x=>x.k+x.n
 
 /* 单个状态 */
 TIPS.fx=a=>{const i=a.indexOf('.'),x=fxList(a.slice(0,i)).find(q=>q.k===a.slice(i+1));if(!x)return '';
- return `<div class="tth"><b>${fxIc(x.i,x.g)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bar[1]<=20&&x.k!=='weak'&&x.k!=='lian'?'层数':'剩余',x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${x.dr?pzRows(x):tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
+ return `<div class="tth"><b>${fxIc(x.i,x.g)}${x.n}</b><span>${a[0]==='p'?'你身上':'它身上'}</span></div>${fxBar(x)}${x.bar&&x.left==null?tpR(x.bn||(x.bar[1]<=20&&x.k!=='weak'&&x.k!=='lian'?'层数':'剩余'),x.k==='weak'?`${pct(x.bar[0])} / ${pct(x.bar[1])}`:`${fmt(Math.floor(x.bar[0]))} / ${fmt(Math.round(x.bar[1]))}`):''}${x.dr?pzRows(x):tpR(x.when?'还有':'剩余时间',x.left!=null?fxSec(x.left):x.keep||'')}${x.from?tpR('来源',x.from):''}<div class="fxl"></div>${(x.rows||[]).map(r=>tpR(r[0],r[1],'fxe')).join('')}${tpP(x.d||'','hint')}`};
 /* 一整边 */
 TIPS.fxs=sd=>{if(!fxFight())return sd==='p'?tipOf('st:hp'):'';const L=fxList(sd),nm=sd==='p'?'你':C.mon.n,cur=sd==='p'?S.hp:C.mhp,mx=sd==='p'?maxHp():C.mon.hp;
  return `<div class="tth"><b>${asi('hp')}${nm}</b><span>气血 ${pct(clamp(cur/mx,0,1))}</span></div>${L.length?`<div class="fxg${L.length>6?' two':''}">${L.map(x=>`<div class="fxr${x.hint?' hn':''}">${fxIc(x.i,x.g)}<div><div class="fxh"><b>${x.n}</b><em>${x.left!=null?fxSec(x.left)+(x.when?'后':''):x.bar&&x.bar[1]<=20&&x.k!=='jy'&&x.k!=='weak'&&x.k!=='lian'?`${Math.floor(x.bar[0])} / ${x.bar[1]} 层`:fxVal(x)}</em></div>${fxBar(x)}${pzRows(x)}<p>${(x.rows||[]).slice(0,2).map(r=>r[0]+(/^[^\x00-\xff×]/.test(r[1])?'':' ')+r[1]).join('，')||x.d||''}</p>${x.from?`<small>来自 ${x.from}</small>`:''}</div></div>`).join('')}</div>`:tpP('身上没有状态','dim')}`};
