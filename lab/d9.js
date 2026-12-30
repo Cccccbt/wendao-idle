@@ -1,7 +1,7 @@
 /* 平衡实验室：九路各自的单修大招，加「大招算系算门」（规格 65、新方案第八版，C 2026-12-29 点头）。游戏里还没有，写进游戏以后这个文件就可以拿掉。
    装在 rules.js 后面、sim.js 前面。LABV.d9[路][境界] 是每个大招的主数，0 就是这一组数里没有这一招，别的规矩也全都不起作用，和线上一模一样。
    R 是「主力招一秒的威力」：每路每境界一个定数，取本路主线那一式（炼气一式、筑基二式、金丹起三式）的威力 ÷ 出手秒数，不跟顺序里排了什么招走（总设计 2026-12-29 定）
-   几秒内、紧接着几招都只管眼前这一只妖兽，换一只就清 */
+   换妖兽清什么照线上的规矩（总设计 2026-12-30 定）：妖兽身上的层数每只都清；大招挂在自己身上的（几秒内、紧接着几招、攒着的势和掌、藤、飞剑）在普通妖兽之间留着，换目标、战败、首领出场才清。两只之间赶路的工夫不走时间，和出手计时一样 */
 const LD9={金:'千刃连环',水:'凝冰成刃',木:'噬妖藤',火:'红莲业火',土:'磐石势',拳:'怒涛连拳',掌:'大手印',腿:'无影',剑:'悬剑阵'},labD9V=p=>LABV.d9[p][labB()],labD9On=(p,b)=>LABV.d9[p][b??labB()]>0;
 const LRM={金:['gengjin','jinren','qianren'],水:['bingzhui','hanbing','bingpo'],木:['tengfu','chanling','wanmu'],火:['huoqiu','lieyan','fentianhuo'],土:['luoshi','feiyan','shanbeng'],拳:['bengquan','lieshan','pojun'],掌:['kaishan','cuiyue','fantian'],腿:['saotang','xuanfeng','tatian'],剑:['liuyun','jinghong','tianhe']};
 /* 一路的主力招：{r 一秒的威力, t 出手几秒, c 放一次的消耗（招上写的那个数）} */
@@ -22,8 +22,10 @@ for(const p in LD9){const wu=labDao.has(p),x={id:'d9_'+p,n:LD9[p],k:wu?'wu':'fa'
  G('cd',()=>LABV.d9p.cd*ORD.d);G('dmg',()=>labD9On(p)?Math.max(.01,(p==='火'?labD9V(p):LABV.d9b[p][labB()])*labR(p).r):0);G('d',()=>labD9T(p));
  const F=()=>LABV.d9c[p][labB()]*LABV.d9p.cd/labR(p).t;if(wu)G('zy',()=>labR(p).c*F());else G('cost',()=>labR(p).c*Math.pow(F(),1/.3));SPL.push(x);SPLM[x.id]=x}
 /* ---------- 打起来 ---------- */
-/* 眼前这只妖兽身上的：shui teng tu quan tui 到几秒为止，tk 藤攒的秒数，tuN 攒的势，jin 还剩几招，zhang {left,acc}，jian {n 几把,left 几轮} */
+/* 挂在自己身上的：shui teng tu quan tui 到几秒为止，tk 藤攒的秒数，tuN 攒的势，jin 还剩几招，zhang {left,acc}，jian {n 几把,left 几轮} */
 const labD9C=()=>{if(C.d9w!==C.wm||!C.d9){C.d9w=C.wm;C.d9={}}return C.d9},labD9A=k=>!!C.d9&&C.d9w===C.wm&&(C.d9[k]||0)>(C.ft||0);
+/* 换了一只：普通妖兽接着算（每只妖兽的 C.ft 从 0 数起，时间照剩下的续上），首领或换了目标就清 */
+{const o=combat;combat=dt=>{const w=C.wm,t0=C.ft||0,f=C.fresh;o(dt);if(C.wm===w||!C.mon)return;const z=C.d9&&C.d9w===w&&w&&!f&&!C.mon.boss?C.d9:{};for(const k of ['shui','teng','tu','quan','tui'])if(z[k])z[k]=Math.max(0,z[k]-t0);C.d9=z;C.d9w=C.wm;if(z.shui>0)C.ccImm=Math.max(C.ccImm||0,z.shui)}}
 let LD9X=1,LD9H=0,LD9K=0;
 const labWuD=(n,p)=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+(B['men_'+p]||0)),labD9Fx=(p,v)=>{LABDZ.d9+=v/(C.mon?C.mon.hp:1);labFx(LD9[p],'d9_'+p,v)};
 /* 每一下打出去之前 */
@@ -37,8 +39,8 @@ const labWuD=(n,p)=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*
  else LD9X=q==='火'?Math.max(1e-6/* 身上没有灼烧时不炸，只照火法点上几层 */,(C.burn||0)*((C.burn||0)>=stCap('火')-P.火near?2:1)):1;
  const LD9N=C.burn||0;LABV.jin=jin?labD9V('金'):0;LD9H=hold;try{o(sid,sp,wu,cost,m)}finally{LABV.jin=0;LD9H=0;LD9X=1}
  const pai=()=>{const a=z.zhang.acc*labD9V('掌');z.zhang=null;if(a>0&&C.mon===m&&C.mhp>0){HITMEN='掌';HITCAT='大手印';const r=hitMon(a,'ti',{});HITMEN='';HITCAT='';labD9Fx('掌',r)}};if(hold){if(!--z.zhang.left)pai();return}
- if(z.tuUse)z.tuN=z.tuUse=0;if(!q)return;LABDZ.n9++;LABDZ.d9+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp;if(C.mon!==m||C.mhp<=0)return;const t=C.ft||0;
- ({火(){if(LD9N&&C.mhp<h0)C.burn=0},水(){z.shui=t+P.水t;C.ccImm=Math.max(C.ccImm||0,P.水t)},木(){z.teng=Math.max(z.teng||0,t+P.木t);z.tk=z.tk||0},土(){/* 再放一次只续时间，攒着的势不清 */z.tu=t+P.土t},金(){z.jin=P.金n},拳(){z.quan=t+P.拳t},掌(){/* 还没攒够又放一次：先把攒着的拍出去，不白丢 */if(z.zhang)pai();z.zhang={left:P.掌n,acc:0}},腿(){z.tui=t+P.腿t},剑(){z.jian={n:wsOf('剑'),left:P.剑n}}})[q]()}}
+ if(z.tuUse)z.tuN=z.tuUse=0;if(!q)return;LABDZ.n9++;LABDZ.d9+=Math.max(0,Math.min(h0,h0-C.mhp))/m.hp;/* 这一下打死了妖兽也照样挂上，留给下一只 */const t=C.ft||0,dead=C.mon!==m||C.mhp<=0;
+ ({火(){if(!dead&&LD9N&&C.mhp<h0)C.burn=0},水(){z.shui=t+P.水t;C.ccImm=Math.max(C.ccImm||0,P.水t)},木(){z.teng=Math.max(z.teng||0,t+P.木t);z.tk=z.tk||0},土(){/* 再放一次只续时间，攒着的势不清 */z.tu=t+P.土t},金(){z.jin=P.金n},拳(){z.quan=t+P.拳t},掌(){/* 还没攒够又放一次：先把攒着的拍出去，不白丢 */const a=dead&&z.zhang?z.zhang.acc:0;if(z.zhang&&!dead)pai();z.zhang={left:P.掌n,acc:a}},腿(){z.tui=t+P.腿t},剑(){z.jian={n:wsOf('剑'),left:P.剑n}}})[q]()}}
 /* 水：开着时寒气不拖慢妖兽 */if(!labNo('妖兽出手快慢')){const o=monRate;monRate=m=>{if(!labD9A('shui'))return o(m);const c=C.chill;C.chill=0;try{return o(m)}finally{C.chill=c}}}
 /* 木：每秒抽一下 */{const o=combat;combat=dt=>{o(dt);if(!C.mon||C.mhp<=0||!labD9A('teng'))return;const z=C.d9;z.tk+=dt;if(z.tk<1)return;z.tk-=1;const n=C.poison||0;if(!n)return;HITCAT='噬妖藤';const r=hitMon(labFaD(labD9V('木')*labR('木').r*n,labLv('木',false),'木'),'fa',{});HITCAT='';labD9Fx('木',r)}}
 /* 土：盾每挡一下攒一分 */if(!labNo('护盾挡下多少')){const o=shTake;shTake=d=>{const s=C.sh||0,a=o(d);if(a>0&&s>0&&labD9A('tu'))C.d9.tuN=(C.d9.tuN||0)+labD9V('土')*(1+LABV.d9p.土thick*s/maxHp());return a}}
