@@ -2,7 +2,7 @@
 importScripts('env.js','patch.js'+self.location.search);
 const LREADY=(async()=>{const h=await (await fetch('../index.html')).text();const J=[...h.matchAll(/<script src="(js\/[^"]+)"/g)].map(m=>'../'+m[1]).filter(x=>!/\/main\.js/.test(x)),T=await Promise.all(J.map(async x=>labPatched(x)?URL.createObjectURL(new Blob([labPatch(x,await (await fetch(x)).text())],{type:'text/javascript'})):x));
  T.forEach(x=>importScripts(x));
- const q=self.location.search;importScripts('kits.js'+q,'plan.js'+q,'rules.js'+q,'d9.js'+q,'sim.js'+q,'knobs.js'+q);recalc();labInit();labRnd()})();
+ const q=self.location.search;importScripts('kits.js'+q,'plan.js'+q,'rules.js'+q,'d9.js'+q,'boss.js'+q,'sim.js'+q,'knobs.js'+q);recalc();labInit();labRnd()})();
 let LWK='';
 /* 单修大招每个数的小图标，按左边的名字认 */
 const D9KI=()=>{const c=ori('clk'),z=k=>pathIcon(k);return {灵力消耗几倍:asi('mp'),战意消耗几倍:asi('zy'),每层灼烧炸多少:z('火'),差几层也算满:ori('deep'),每层寒气多打:z('水'),开几秒:c,每层毒每秒抽多少:z('木'),藤活几秒:c,每招木法续几秒:ori('loop'),每挡一下加重:z('土'),起势几秒:c,盾厚多加几成:asi('def'),别路的招一出手就散:ori('x'),连击几率加:z('金'),管几招:ori('fa'),快几倍:z('拳'),每次崩解续几秒:ori('loop'),并进来乘:z('掌'),攒几招:ori('hb'),每层失衡多闪开:z('腿'),闪开反踢几脚:asi('dodge'),自己那一下叠失衡:mvi(MENIC.腿,SIGN.腿[1]),每把飞剑:z('剑'),射几轮:ori('loop')}},pathIcon=p=>LF.includes(p)?elDot(p):mvi(MENIC[p],SIGN[p][1]);
