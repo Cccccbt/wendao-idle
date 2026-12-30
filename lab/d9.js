@@ -14,9 +14,9 @@ const LD9T={火:'把妖兽身上的灼烧全炸掉，每层炸出威力 {w}；�
  金:'紧接着 {金n} 招里的金法，连击几率加 {m%}。夹了别的招也占一招的名额',
  拳:'{拳t} 秒内拳法快到 {m} 倍，战意消耗同比少；这段时间每打出一次崩解再续 {拳ext} 秒',
  掌:'紧接着 {掌n} 招先不打出去，掌法的伤害攒起来，乘 {m} 倍一次拍出，破甲照叠。没攒够就又放一次大手印，先把攒着的拍出去。夹了别路的招，那一下就白放了',
- 腿:'{腿t} 秒内，妖兽身上每层失衡多 {m%} 的机会打空，这样闪开的反踢 {腿kick} 脚',
+ 腿:'{腿t} 秒内，妖兽身上每层失衡多 {m%} 的机会打空，这样闪开的反踢 {腿kick} 脚<腿st|。它自己这一下不叠失衡，失衡要靠别的腿法招打出来>',
  剑:'妖兽身上几层剑痕就悬几把飞剑。之后每出一次剑意斩，飞剑齐射一轮，每把威力 {w}，射 {剑n} 轮散'};
-const labD9T=p=>LD9T[p].replace(/\{(m%?|w|.[a-z]+)\}/g,(_,k)=>k==='w'?+(labD9V(p)*labR(p).r).toFixed(1):k==='m'?+labD9V(p).toFixed(3):k==='m%'?+(labD9V(p)*100).toFixed(1)+'%':LABV.d9p[k]);
+/* <名字|一句话>：LABV.d9p 里这个数是 0 才写这一句 */const labD9T=p=>LD9T[p].replace(/<(.+?)\|(.+?)>/g,(_,k,s)=>LABV.d9p[k]?'':s).replace(/\{(m%?|w|.[a-z]+)\}/g,(_,k)=>k==='w'?+(labD9V(p)*labR(p).r).toFixed(1):k==='m'?+labD9V(p).toFixed(3):k==='m%'?+(labD9V(p)*100).toFixed(1)+'%':LABV.d9p[k]);
 /* 消耗：主力招一秒实际付的 × LABV.d9c[路][境界] × 出手秒数。灵力不是照招上的数一比一收（MPB 那条 0.3 次方的线），倒着算回去，真付的才正好是几倍 */
 for(const p in LD9){const wu=labDao.has(p),x={id:'d9_'+p,n:LD9[p],k:wu?'wu':'fa',el:wu?'':p,d9:p,kw:{},src:'start'},G=(k,f)=>Object.defineProperty(x,k,{get:f,enumerable:true,configurable:true});if(wu)x.men=p;if(p==='剑')x.wq=1;
  G('cd',()=>LABV.d9p.cd*ORD.d);G('dmg',()=>labD9On(p)?Math.max(.01,(p==='火'?labD9V(p):LABV.d9b[p][labB()])*labR(p).r):0);G('d',()=>labD9T(p));
@@ -46,7 +46,12 @@ const labWuD=(n,p)=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*
 if(!labNo('出手用时')){const o=spT;spT=i=>o(i)*labQ(SPLM[i])}if(!labNo('战意消耗')){const o=zyPay;zyPay=x=>o(x)*labQ(x)}
 {const o=wuStack;wuStack=(men,m,d,crit)=>{const b=C.bjN||0;o(men,m,d,crit);if((C.bjN||0)>b&&labD9A('quan'))C.d9.quan+=LABV.d9p.拳ext}}
 /* 腿：妖兽真出手时另掷一次，失衡几层多几分打空；这样闪开的多踢几脚。界面上看几率时不掷 */let LD9M=0;if(!labNo('妖兽准头')){const o=monCh,h=monHit;monHit=(...a)=>{LD9M=1;try{return h(...a)}finally{LD9M=0}};monCh=m=>{const c=o(m);if(!LD9M)return c;LD9K=labD9A('tui')&&Math.random()<labD9V('腿')*wsOf('腿')?1:0;return LD9K?0:c}}
-{const o=LABKICK;LABKICK=m=>{const n=LD9K?LABV.d9p.腿kick:1;LD9K=0;for(let i=0;i<n;i++)o(m)}}
+/* 腿法招牌（C 2026-12-29 22:35「ok」）：LABV.tkn>0 时，腿法招式打中妖兽后 tkn 秒内闪开才反踢，打在护盾上也算打中，基础战法和反踢自己不算；无影那一掷闪开的不受限制。
+   C.wm 每只妖兽换新的，拿它认人，上一只身上记的时间不会带到下一只 */
+{const o=LABHIT;LABHIT=(sp,wu)=>{if(wu&&sp.men==='腿'&&!LD9H){C.tuiW=C.wm;C.tuiT=C.ft||0}o(sp,wu)}}
+{const o=LABKICK;LABKICK=m=>{const k=LD9K;LD9K=0;if(!k&&LABV.tkn>0&&!(C.tuiW&&C.tuiW===C.wm&&(C.ft||0)-C.tuiT<=LABV.tkn))return;for(let i=0,n=k?LABV.d9p.腿kick:1;i<n;i++)o(m)}}
+/* 无影自己那一下不叠失衡（C 同一句点头）：LABV.d9p.腿st=0。四门破绽照记 */
+{const o=wuStack;wuStack=(men,m,d,crit)=>{if(men==='腿'&&LABMV&&LABMV.d9&&!LABV.d9p.腿st){(C.wm=C.wm||{}).腿=C.ft||0;return}o(men,m,d,crit)}}
 /* 剑：每次剑意斩齐射一轮 */{const o=jyCheck;jyCheck=()=>{const j=S.st.jyz||0,m=C.mon;o();const z=C.d9&&C.d9w===C.wm&&C.d9.jian;if(!((S.st.jyz||0)>j)||!z||!(z.left>0)||C.mon!==m||C.mhp<=0)return;z.left--;if(!z.n)return;HITCAT='悬剑阵';const r=hitMon(labWuD(labD9V('剑')*labR('剑').r*z.n,'剑'),'ti',{});HITCAT='';labD9Fx('剑',r)}}
 /* 亲手打那一行小字：这个大招现在开着没有、还剩多少 */
 const labD9S=p=>{const z=C.d9&&C.d9w===C.wm&&C.mon?C.d9:{},T=k=>Math.max(0,(z[k]||0)-(C.ft||0)),s=k=>T(k).toFixed(1)+' 秒',q=v=>'+'+(v*100).toFixed(0)+'%',n=C.burn||0;return {p,...{
