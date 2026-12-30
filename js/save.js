@@ -332,7 +332,7 @@ const MIGS=[
 /* 0.210：旧的五行灭绝换成大招「五行灭绝」，熟练照留；这一世打赢过的首领、妖王按只数补残卷；没学的五行灭绝秘籍换成五行灭绝残卷。只做一次 */
 function mig210(S,note){const O='wuxingmie',N='dz_wx',b=S.bank=S.bank||{},mv=a=>Array.isArray(a)?a.map(x=>x===O?N:x):a;
  if(Array.isArray(S.spl)&&S.spl.includes(O))S.spl=[...new Set(mv(S.spl))];if(S.shm&&S.shm[O]!=null){S.shm[N]=Math.max(S.shm[N]||0,S.shm[O]);delete S.shm[O]}
- S.spells=mv(S.spells);(S.presets||[]).forEach(P=>{if(P)P.spells=mv(P.spells)});((S.meta||{}).got||[]).forEach(e=>{if(e.k==='sp'&&e.x===O)e.x=N;if(e.k==='i'&&e.x==='mj_'+O)e.x='cj_wx'});
+ S.spells=mv(S.spells);/* 首领那套照现有顺序抄一份 */{const l=(S.spells||[]).map((x,i)=>[x,(Array.isArray(S.spn)&&S.spn[i])||1]).filter(x=>x[0]&&SPLM[x[0]]);S.osc=S.osl='w';S.os={w:null,b:l.length?{sp:l.map(x=>x[0]),sn:l.map(x=>x[1]),bs:S.bs,ocv:S.ocv|0}:null}}(S.presets||[]).forEach(P=>{if(P)P.spells=mv(P.spells)});((S.meta||{}).got||[]).forEach(e=>{if(e.k==='sp'&&e.x===O)e.x=N;if(e.k==='i'&&e.x==='mj_'+O)e.x='cj_wx'});
  const K=S.kills||{},own=(S.spl||[]).includes(N),g={};S.cj=S.cj||{};
  for(const m in CJM)if(K[m]>0&&!S.cj[m]){S.cj[m]=1;CJM[m].forEach(i=>{if(i==='cj_wx'&&own)return;g[i]=(g[i]||0)+1})}
  if(b['mj_'+O]>0){if(!own)g.cj_wx=1;delete b['mj_'+O]}
@@ -467,6 +467,7 @@ function normalize(S){
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
  S.ocv=clamp(S.ocv|0,-9,9)||0;
  if(!S.spl)S.spl=['huoqiu'];{const l=Array.isArray(S.spells)?S.spells:['huoqiu'],n=Array.isArray(S.spn)&&S.spn.length===l.length?S.spn:[];S.spn=l.map((_,i)=>clamp(Math.floor(+n[i])||1,1,9)).filter((_,i)=>SPLM[l[i]]);S.spells=l.filter(x=>SPLM[x])}
+ {const o=isObj(S.os)?S.os:{},cl=x=>{if(!isObj(x)||!Array.isArray(x.sp))return null;const n=Array.isArray(x.sn)&&x.sn.length===x.sp.length?x.sn:[];return {sp:x.sp.filter(i=>SPLM[i]),sn:x.sp.map((_,i)=>clamp(Math.floor(+n[i])||1,1,9)).filter((_,i)=>SPLM[x.sp[i]]),bs:BSM[x.bs]?x.bs:'pugong',ocv:clamp(x.ocv|0,-9,9)||0}};S.os={w:cl(o.w),b:cl(o.b)};for(const k of ['osc','osl'])if(S[k]!=='b'||!S.os.w)S[k]='w'}
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}

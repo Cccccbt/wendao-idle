@@ -39,17 +39,17 @@ const Q=await p.evaluate(w=>{eval('('+w+')()');const o={},m=MONM.yanlong,j=()=>J
  /* 挑哪一套：胜率差得多看胜率，差不多看用时，都打不赢看剩几成；差得不多就不换 */
  const c=(n,w,t,left)=>({n,R:{w,t,left}}),k=(...l)=>aoPick(l,l[0]).n;o.pick=[k(c('现在',.5,20,.2),c('稳',.9,40,.05),c('快',.8,20,.1)),k(c('现在',.98,30,0),c('稳',1,30,0),c('快',.99,25,0)),k(c('现在',.99,30.2,0),c('一样',1,30,0)),k(c('现在',0,0,.5),c('打得多',0,0,.3)),k(c('现在',0,0,.31),c('差不多',0,0,.3))];
  /* 能选哪几只：选中那张地图的首领，妖王开了也有；正在打妖王就是它；没选是木桩 */
- o.foe=[aoFoe(),(S.aot='boss',aoFoe().id),aoFoes().map(x=>x.m.id)];S.act={sk:'combat',id:YW[2].id};o.foe.push(aoFoe().id);S.act=null;S.kills={};o.foe.push(aoFoes().map(x=>x.m.id));
+ OSV='b';osUse('b');S.osl='b';o.foe=[(S.aot='pile',aoFoe()),(delete S.aot,aoFoe().id),aoFoes().map(x=>x.m.id)];S.act={sk:'combat',id:YW[2].id};o.foe.push(aoFoe().id);S.act=null;S.kills={};o.foe.push(aoFoes().map(x=>x.m.id));OSV='w';S.osl='w';osUse('w');
  /* 秘境里的同名妖兽是另一份数，推算完要换回野外那只 */
  const id=Object.keys(DGM)[0],h=MONM[id];hpFight(1,1,{m:dgMon(id)});o.dg=[dgMon(id)!==h,MONM[id]===h];delete S.aot;return o},String(weak));
 ok(Q.keep,'照首领排：不动存档、妖兽表和战绩');ok(Q.fit&&!Q.r.same&&Q.r.A.w>Q.r.B.w+.1,'照首领排：胜率比原来高',Q.r);
 ok(Q.a.w>Q.b.w+.05&&Math.abs(Q.a.w-Q.r.A.w)<.2,'换一批随机数再打，胜率还是更高，和写的对得上',[Q.b,Q.a,Q.r.A]);console.log('     炎龙',Q.r.B,'→',Q.r.A);
 ok(Q.pick.join()==='稳,快,现在,打得多,现在','先比胜率，差不多比用时，都赢不了比剩几成，差一点点不换',Q.pick);
-ok(Q.foe[0]===null&&Q.foe[1]==='yanlong'&&Q.foe[2].length===2&&Q.foe[3]===Q.foe[2][1]&&Q.foe[4].join()==='yanlong','能选木桩、这张地图的首领、开了的妖王',Q.foe);ok(Q.dg[0]&&Q.dg[1],'推算完秘境里的对手，野外同名那只不变',Q.dg);
+ok(Q.foe[0]===null&&Q.foe[1]==='yanlong'&&Q.foe[2].length===2&&Q.foe[3]===Q.foe[2][1]&&Q.foe[4].join()==='yanlong','首领那套默认照这张地图的首领，也能选木桩、开了的妖王',Q.foe);ok(Q.dg[0]&&Q.dg[1],'推算完秘境里的对手，野外同名那只不变',Q.dg);
 await p.close();
 /* 界面 */
-for(const [w,h] of [[1600,1000],[390,844]]){const q=await open(w,h),shot=async n=>process.env.SHOT&&(await q.evaluate(()=>{const e=document.querySelector('#modal').hidden&&document.getElementById('ots');if(e)e.scrollIntoView({block:'center'});document.getElementById('tip').hidden=true}),await q.waitForTimeout(150),0)||process.env.SHOT&&q.screenshot({path:`${process.env.SHOT}${n}-${w}.png`}),O=()=>q.evaluate(()=>S.spells.join()+'|'+S.bs);
- await q.evaluate(()=>{const l=S.spl.filter(i=>SPLM[i].k==='fa'&&!SPLM[i].aux&&mvOpen(SPLM[i])).sort((x,y)=>SPLM[y].dmg-SPLM[x].dmg).slice(0,faSlots());S.act=null;resetC();ordSet(l,'pugong');S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true});await q.waitForTimeout(500);const o0=await O();
+for(const [w,h] of [[1600,1000],[390,844]]){const q=await open(w,h),shot=async n=>process.env.SHOT&&(await q.evaluate(()=>{const e=document.querySelector('#modal').hidden&&document.getElementById('ots');if(e)e.scrollIntoView({block:'center'});document.getElementById('tip').hidden=true}),await q.waitForTimeout(150),0)||process.env.SHOT&&q.screenshot({path:`${process.env.SHOT}${n}-${w}.png`}),O=()=>q.evaluate(()=>ordWith(OSV,()=>S.spells.join()+'|'+S.bs));
+ await q.evaluate(()=>{const l=S.spl.filter(i=>SPLM[i].k==='fa'&&!SPLM[i].aux&&mvOpen(SPLM[i])).sort((x,y)=>SPLM[y].dmg-SPLM[x].dmg).slice(0,faSlots());S.act=null;S.aow='pile';resetC();ordSet(l,'pugong');S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true});await q.waitForTimeout(500);const o0=await O();
  ok(await q.evaluate(()=>{const e=document.querySelector('[data-ao=go]'),t=document.querySelector('[data-obs]');return !!e.querySelector('svg')&&e.dataset.tip.length>20&&!!t.querySelector('svg')&&![...document.querySelectorAll('#ots .ot[data-oi]')].some(x=>x.classList.contains('o-bs'))}),w+' 有自动排招按钮，战法单独一格');
  await q.locator('[data-ao=go]').first().scrollIntoViewIfNeeded();await shot('1排之前');await q.locator('[data-ao=go]').first().click();await q.waitForTimeout(900);ok(await q.evaluate(()=>!!document.querySelector('[data-ao=stop] .aob i')),w+' 排的时候有进度条');await shot('2正在排');
  await q.waitForFunction(()=>!AOJ,null,{timeout:60000});await q.waitForTimeout(400);ok(await O()!==o0&&await q.evaluate(()=>AOR&&AOR.gain>0&&!!document.querySelector('[data-ao=undo]')),w+' 换上了，写明高多少',await O());await shot('3排好了');
@@ -61,9 +61,9 @@ for(const [w,h] of [[1600,1000],[390,844]]){const q=await open(w,h),shot=async n
  /* 换战法 */
  await q.locator('[data-obs]').first().click();await q.waitForTimeout(400);await shot('4战法详情');await q.locator('#mvd [data-oact=bs]').click();await q.waitForTimeout(400);await shot('5换一种');await q.locator('#modal [data-opk=huodan]').first().click();await q.waitForTimeout(300);ok((await O()).endsWith('|huodan'),w+' 换一种战法',await O());
  /* 打谁 */
- await q.evaluate(w=>{eval('('+w+')()');S.act=null;resetC();S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true},String(weak));await q.waitForTimeout(500);const o1=await O();await shot('6打木桩');
- await q.locator('.sel.aos').first().click();await q.waitForTimeout(300);ok(await q.evaluate(()=>{const l=[...document.querySelectorAll('.pick .pk-o')];return l.length===3&&l.every(x=>x.querySelector('svg')&&x.querySelector('small'))}),w+' 下拉里木桩、首领、妖王都有图标');if(process.env.SHOT)await q.screenshot({path:`${process.env.SHOT}7打谁-${w}.png`});
- await q.locator('.pick .pk-o').nth(1).click();await q.waitForTimeout(400);ok(await q.evaluate(()=>S.aot==='boss'&&/炎龙/.test(document.querySelector('.sel.aos').innerText)),w+' 选了首领，按钮上写着名字');
+ await q.evaluate(w=>{eval('('+w+')()');S.act=null;S.aot='pile';OSV='b';resetC();S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true},String(weak));await q.waitForTimeout(500);const o1=await O();await shot('6打木桩');
+ await q.locator('.aor .sel.aos').first().click();await q.waitForTimeout(300);ok(await q.evaluate(()=>{const l=[...document.querySelectorAll('.pick .pk-o')];return l.length===3&&l.every(x=>x.querySelector('svg')&&x.querySelector('small'))}),w+' 下拉里木桩、首领、妖王都有图标');if(process.env.SHOT)await q.screenshot({path:`${process.env.SHOT}7打谁-${w}.png`});
+ await q.locator('.pick .pk-o').nth(0).click();await q.waitForTimeout(400);ok(await q.evaluate(()=>S.aot==='boss'&&/炎龙/.test(document.querySelector('.aor .sel.aos').innerText)),w+' 选了首领，按钮上写着名字');
  await q.locator('[data-ao=go]').first().click();await q.waitForTimeout(600);await shot('8照首领排');await q.waitForFunction(()=>!AOJ,null,{timeout:60000});await q.waitForTimeout(400);await shot('9首领排好了');
  ok(await O()!==o1&&await q.evaluate(()=>{const t=document.querySelector('.aor').innerText;return /胜率/.test(t)&&/→/.test(t)&&/用时/.test(t)&&document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('.aor .vch')].every(e=>e.querySelector('svg')&&e.dataset.tip)}),w+' 换上了，写明胜率和用时，不溢出');
  await q.locator('[data-ao=undo]').first().click();await q.waitForTimeout(300);ok(await O()===o1,w+' 照首领排的也能撤回',await O());

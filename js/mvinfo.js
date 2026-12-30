@@ -67,6 +67,6 @@ ${no?'':mvSec(asi('dmg'),'伤害来源',mvSrc(src))}
 <div class="acts mvb">${MVD.f?`<button class="chip" data-ocfg="1">${ori('swap')}去排顺序</button>`:bs?`<button class="chip" data-oact="bs"${tipA('只能选一种')}>${ori('swap')}换一种</button>`:B('l','left','左移',e.i<1)+B('r','right','右移',e.i>=L-1)+mvSpan(e)+B('dup','copy','再排一次',w&&w!=='x',w==='x'?ordX(e):w||'同一招可以排好几次')+B('swap','swap','换招')+B('out','out','拿掉')}</div>`}
 function mvdOpen(i,f){MVD={i,f};if(!f)ordSel=i==='bs'?-1:i;const h=mvdBody();if(!h){MVD=null;return}modal('<div id="mvd" class="acts0"></div>',null);$('#mbtn').innerHTML='';$('#mx').hidden=false;setH(document.getElementById('mvd'),h);const x=$('#modal .box');if(x)x.scrollTop=0;force=dirty=true}
 /* 换了顺序、推算出了结果，窗里跟着变；没有这一招了就关上 */
-function mvdSync(){if(!MVD)return;if(!mvdOn()){MVD=null;if(ordSel>=0){ordSel=-1;force=dirty=true}return}const h=mvdBody();if(h)setH(document.getElementById('mvd'),h);else $('#modal').hidden=true}
+function mvdSync(){if(!MVD)return;if(!mvdOn()){MVD=null;if(ordSel>=0){ordSel=-1;force=dirty=true}return}const h=ordV(mvdBody);if(h)setH(document.getElementById('mvd'),h);else $('#modal').hidden=true}
 setInterval(()=>{if(MVD&&!PDOWN)mvdSync()},300);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&mvdOn()&&!(typeof MAIV!=='undefined'&&MAIV)){$('#modal').hidden=true;mvdSync()}});

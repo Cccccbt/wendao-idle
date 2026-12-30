@@ -103,7 +103,8 @@ const dzAll=x=>Math.pow(BAL.dz[x.dz].m,(x.dz==='wx'?FA5:MENS).length-1),dzOwn=x=
 const splDmg=x=>{const lv=splLv(x.id);return Math.round(x.dz?(x.dz==='wx'?faDmg:wuDmg)(x.dmg,lv)*dzOwn(x)*dzAll(x):x.k==='wu'?wuDmg(x.dmg,lv)*guMul(x):spRaw(x)*elOwn(x.el))};
 /* 进化那一句：到得了的写名字，还到不了的不预告 */
 const evoTxt=x=>x.evo&&evoOk(x.evo)?`九层圆满后进化为「${SPLM[x.evo].n}」`:'';
-function vZs(){
+const vZs=()=>ordV(vZs0);
+function vZs0(){
 const src=x=>x.src==='dz'?dzSrc(x):x.src==='start'?'开局自带':x.src==='evo'?`由「${SPL.find(y=>y.evo===x.id).n}」九层圆满进化`:x.src==='stg'?`炼法过「${STG.fa[AUXG[S.root.includes(x.el)?0:1]-1].n}」关悟出`:x.src==='skill'?`${SK[x.sk].n} ${x.lv} 级必定悟出`:`秘籍 · ${x.from}（参悟需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级）`;
 const card=x=>{const lk=lkText(x),own=S.spl.includes(x.id),lv=splLv(x.id),m=S.shm[x.id]||0,nq=S.spells.filter(z=>z===x.id).length,eq=nq>0,wu=x.k==='wu',oc=own?ordCan(x.id):'';
 const un=own&&!mvOpen(x);const cw=canwu(x.id);const qb=un?`<div class="acts"><button class="chip ulk" data-go="gen"${tipA(lockWhy(x))}>${ori('lock')}未通</button></div>`:own?`<div class="acts"><button class="chip on" data-oadd="${x.id}" ${oc&&oc!=='x'?'disabled':''}${tipA(oc==='x'?ordX({k:wu?'wu':'fa'}):oc)}>${ori(oc==='x'?'x':'plus')}${oc==='x'?'转化排入':eq?'再排一次':'排进顺序'}</button>${eq?`<span class="vch g">${ori('loop')}已排 ${nq} 次</span>`:''}</div>`:'';
@@ -1011,7 +1012,7 @@ else if(d.x==='tquit'){setMode(false);return}
 else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度都会清空。清空前会自动备份一份，可在下面「存档保护」还原。</p>',()=>{backupPush(JSON.stringify(S),VERSION,'重来前');S=freshLife(freshMeta());applyRoot(rollFull());resetC();LOG=[];save();recalc();rootModal(true)});return}
 else return;
 dirty=true;force=true;save()});
-document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value||null;if(d.ospn!==undefined){ordSpan(+d.ospn,+t.value);mvdSync();return}
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value||null;if(d.ospn!==undefined){ordV(()=>ordSpan(+d.ospn,+t.value));mvdSync();return}
 if(d.zfs){const nm=$('#zfName')?$('#zfName').value:'';ZF[d.zfs]=v||(d.zfs==='suf'?'宗':null);zilModal();if($('#zfName'))$('#zfName').value=nm;return}if(t.id==='lszSel'){lszSet(v);return}if(t.id==='tstJie'){S.testJie=+v;return}if(t.id==='gySel'){gySet(v);return}if(t.id==='pfSel'){S.meta.town.pfight=v==='1';force=true;return}if(d.ccmode){ccS(d.ccmode).mode=v==='qiang'?'qiang':'lun';force=true;return}if(t.id==='food')S.food=v;else if(t.id==='qEnd')S.qEnd=v||'cult';else if(t.id==='retreat')S.retreat=+(v||0);else if(t.id==='fuA')S.fuA=v;else if(t.id==='fuD')S.fuD=v;
 else if(d.eqs){const sl=d.eqs;S.eq[sl]=v?+v:null;S.hp=Math.min(S.hp,maxHp());recalc()}
 else if(d.gfs){const[sl,i]=d.gfs.split(':');if(v)['main','aux','move'].forEach(s=>S.gfe[s]=S.gfe[s].map(x=>x===v?null:x));S.gfe[sl][+i]=v;recalc()}

@@ -31,6 +31,8 @@ out:'<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.600" s
 /* 木桩：草靶子，横臂、箍绳、靶心 */pile:'<path d="M12 3v18.500" stroke="#8a5a2c" stroke-width="3.200" stroke-linecap="round"/><path d="M4 10.500h16" stroke="#b27a40" stroke-width="3" stroke-linecap="round"/><rect x="7.800" y="6.500" width="8.400" height="11.500" rx="3" fill="#d9b26a" stroke="#8a5a2c" stroke-width="1.400"/><path d="M8 9h8M8 15.500h8" stroke="#8a5a2c" stroke-width="1.300"/><circle cx="12" cy="12.200" r="2.100" fill="#e2574a"/><path d="M8 21.500h8" stroke="#8a5a2c" stroke-width="2" stroke-linecap="round"/>',
 /* 撤回：回头的箭头 */undo:'<path d="M5 9.500h9a5 5 0 0 1 0 10H8.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><path d="M9.500 4.500l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>',
 /* 占比：一块扇形 */pie:'<circle cx="12" cy="12" r="8.800" fill="#24423e" stroke="#8fd0c0" stroke-width="1.700"/><path d="M12 12V3.200a8.800 8.800 0 0 1 8 12.400z" fill="#ffb27a"/>',
+/* 平时斩妖那套：兽爪印上一道剑痕 */osw:'<circle cx="7" cy="8" r="2.300" fill="#d9b07a"/><circle cx="12" cy="5.800" r="2.300" fill="#d9b07a"/><circle cx="17" cy="8" r="2.300" fill="#d9b07a"/><path d="M12 10.500c3.600 0 6 2.600 6 5.400 0 2.500-2.200 3.600-6 3.600s-6-1.100-6-3.600c0-2.800 2.400-5.400 6-5.400z" fill="#b98a5a"/><path d="M3.500 21L20.500 4" stroke="#eaf6ff" stroke-width="2.200" stroke-linecap="round"/>',
+/* 打首领和妖王那套：带角的兽首压着王冠 */osb:'<path d="M5 10C1.500 8.500 1.500 4.500 3 2.500c.8 2.800 2.800 3.800 5 4.700zM19 10c3.500-1.500 3.500-5.500 2-7.500-.8 2.800-2.800 3.800-5 4.700z" fill="#f2d9a0"/><path d="M5.500 11.500q0-5 6.500-5t6.500 5l-1.800 6L12 22l-4.700-4.500z" fill="#c8463a"/><path d="M8.200 12l3 1.500-2.800.9zM15.800 12l-3 1.500 2.800.9z" fill="#ffe27a"/><path d="M7.500 6.500l.7-4 2.300 2L12 1.500l1.500 3 2.300-2 .7 4z" fill="#f2b632" stroke="#8a5a1a" stroke-width=".7"/>',
 ok:'<path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="#7fe08a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
 /* 参悟：残卷摊开，一点灵光 */canwu:'<path d="M3 14.500q4.500-2 9 0 4.500-2 9 0V21q-4.500-2-9 0-4.500-2-9 0z" fill="#ecd9ae" stroke="#8a4a2a" stroke-width="1.100"/><path d="M12 14.500V21" stroke="#8a4a2a" stroke-width="1"/><circle cx="12" cy="6.500" r="3.400" fill="#ffe27a"/><path d="M12 .8v1.800M6 6.500H4.200M19.800 6.500H18M7.800 2.300l1.200 1.200M16.200 2.300L15 3.500" stroke="#ffd36b" stroke-width="1.400" stroke-linecap="round"/>',
 plus:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/>'};
@@ -48,8 +50,13 @@ const ordOffWhy=e=>e.lk?lockWhy(SPLM[e.id])+'\n留在顺序里先跳过':e.du?'�
 /* 战斗里那一排的悬停；招式配置里点开看详情，不再悬停 */
 const ordTip=(e,n)=>{const id=e.id,b=SPLM[id],c=e.k==='fa'?`灵力 ${n2(spPay(b))}`:`战意 ${n2(zyPay(b))}`;return b.aux?`data-tipk="oaux:${e.i}"`:tipA(`${e.on?`第 ${n} 招 · `:''}${b.n}（${ORK[e.k]}）\n出手用时 ${n2(ordTime(id))} 秒 · ${c}${e.x?'\n'+ordX(e):''}${e.on&&e.n>1?'\n'+hbTip(e.n,e.c):''}${e.on?'':'\n'+ordOffWhy(e)}`)};
 /* 法位、武位各用了几个 */
+/* 两套顺序用下拉切换；正在打的用的是哪套，在名字后面写明 */
+const OSN={w:['平时斩妖','osw','斩普通妖兽、秘境小妖时用这一套'],b:['打首领和妖王','osb','首领、妖王、宗门高手出场时自动换成这一套，打完换回来']};
+function osSel(){const on=S.act&&S.act.sk==='combat',o=k=>{const [n,ic]=OSN[k],same=k==='b'&&!S.os.b;return `<option value="${k}" data-face="${ori(ic).replace(/"/g,'&quot;')}${n}" data-ori="${ic}" data-sub="${on&&S.osl===k?'正在用':same?'还和平时一样':''}"${S.osc===k?' selected':''}>${n}</option>`};
+ return `<select class="chip" data-osv="1" data-cls="aos" aria-label="看哪一套出招顺序"${tipA(`出招顺序存两套，基础战法也各选各的\n${OSN.w[0]}：${OSN.w[2]}\n${OSN.b[0]}：${OSN.b[2]}\n首领那套没单独排过时，跟着平时那套走\n熟练度按两套里占的招位合起来分`)}>${o('w')}${o('b')}</select>${on&&S.osl!==S.osc?`<span class="vch y osl"${tipA('正在打的这一场用的是另一套，改这一套不影响眼下')}>${ori(OSN[S.osl][1])}<small>正在用</small>${OSN[S.osl][0]}</span>`:''}`}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.osv===undefined)return;OSV=t.value==='b'?'b':'w';ordSel=-1;force=dirty=true});
 function ordMeters(){const f=ordFree(),cv=ocvN(),row=(k,c0,sk)=>{const k2=opK(k),t=ocvUse(k2)+(cv.k===k2?cv.n:0),g=ocvUse(k)+(cv.k===k?cv.n:0),cap=c0+t-g*2,u=cap-f[k]-(cv.k===k?-cv.n*2:cv.n),seg=c0<Math.min(6,2+S.bt)?LVCAP[c0-2]+1:0;return `<span class="orm o-${k}"${tipA(`${ORN[k]} ${u} / ${cap}${t?`\n其中 ${t} 个是用 ${t*2} 个${ORN[k2]}转化来的`:''}${g?`\n有 ${g*2} 个转化成了 ${g} 个${ORN[k2]}`:''}\n放${ORK[k]}，跟着${SK[sk].n}长${seg?`：${SK[sk].n}到 ${seg} 级再多一个`:''}\n转化：两个挨着的空${ORN[k]}能变成一个${ORN[k2]}\n合并：空着的同类招位能并给一招，那一招变大、伤害更高`)}>${ori(k)}<b>${ORN[k]}</b>${vPips(u,cap)}<em>${u} / ${cap}</em></span>`};
- return `<div class="orms">${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}${hbHint()}</div>`}
+ return `<div class="orms">${osSel()}${row('fa',faSlots(),'fa')}${row('wu',wuSlots(),'ti')}${hbHint()}</div>`}
 /* 有空位能并（包括合并过以后新开的）：只提醒，点了打开能并的那招，占几位还是自己选 */
 const hbCan=()=>ordOn().filter(e=>spanMax(e)>(e.n||1));
 function hbHint(){const l=hbCan();if(!l.length)return '';const D=ordDpsNow(),e=l.reduce((a,x)=>D&&(D.by[x.i]||0)>(D.by[a.i]||0)?x:a,l[0]);
@@ -109,7 +116,7 @@ function ordCurve(k,R,last,old){const {o,T,m}=R,mp=k==='mp',mx=mp?R.mx:R.zx,A=mp
  return sgNote(k)+`<div class="omp k-${k}${sgAt(k)?' sgh':''}${last?'':' nx'}"><div class="orss"><b class="omt"${tipA(how)}>${asi(k)}${mp?'蓝量图':'战意图'}</b>${f?K(ori('pad'),'第一次不够',`${n2(f.t)} 秒`,`轮到「${f.w}」时${!mp&&(S.zyStrat||'now')==='full'?'战意还没攒满':N+'不够'}，先打基础战法\n图底红色的小段就是打它的时候`,'warn')+K(ori('bs'),'打战法',`${low.length} / ${n} 次`,`${T} 秒里出手 ${n} 次，有 ${low.length} 次是等${N}时打的战法`,'warn'):K(asi(k),'最低剩',fmt(Math.round(mn)),`${T} 秒里${N}一直够用，最低剩 ${fmt(Math.round(mn))}`)}${!mp&&fl?K(asi('zy'),'满战意放',`${fl} 次`,'战意满的时候放出的武技：伤害 +'+pct(WUK.zyFull)+'，状态多叠两层'):''}</div>
 <div class="omg"><i class="omy">${fmt(mx)}</i><i class="omy z">0</i><div class="omc" role="img" aria-label="${T} 秒${N}曲线，${f?`第 ${n2(f.t)} 秒第一次不够`:'一直够用'}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="omr" d="M0 50H100M25 0V100M50 0V100M75 0V100"/>${oL?`<polyline class="old" points="${oL}"/>`:''}<polygon points="0,100 ${L} ${X(pt[pt.length-1][0])},100"/><polyline points="${L}"/></svg>${o.map(c=>`<i class="omb${c.p===k?' lo':''}" style="left:${X(c.t)}%;width:${(X(c.t+c.d)-X(c.t)).toFixed(2)}%"${tipA(`第 ${n2(c.t)} 秒 · ${c.p?`${c.n}（${c.p==='mp'?'灵力':'战意'}不够放「${c.w}」）`:c.n}${!mp&&c.fl?'（满战意）':''}\n${N} ${fmt(Math.round(c[A]))}${Math.round(c[A])!==Math.round(c[B])?` → ${fmt(Math.round(c[B]))}`:''}`)}></i>`).join('')}</div>${last?`<div class="omx">${[0,15,30,45,60].map(t=>`<i style="left:${t/T*100}%">${t}${t===60?' 秒':''}</i>`).join('')}</div>`:''}</div></div>`}
 function ordMp(){const l=ordOn(),f=l.some(e=>e.k==='fa'),w=l.some(e=>e.k==='wu');const R=ordSim();if(!R.o.length)return '';const q=dpOld(),old=q&&q.sim&&q.sim.o.length?q.sim:null,f0=old&&old.o.some(c=>c.a!==c.b),w0=old&&old.o.some(c=>c.za>c.zb);return `<div class="omps">${ordDmg(R)+ordHp(R,!f&&!w,q&&q.hp)+(f?ordCurve('mp',R,!w,f0?old:null):'')+(w?ordCurve('zy',R,1,w0?old:null):'')}</div>`}
-const ordPanel=()=>`<div class="ord">${ordMeters()}${sgNote('top')}<div class="otr">${lianEls().length?lianRing():''}${ordTiles()}${ordBsTile()}</div>${ordActs()}${sgNote('chg')}${ordSum()}${S.view==='combat'?'':ordMp()}</div>`;
+const ordPanel=()=>ordV(ordPanel0),ordPanel0=()=>`<div class="ord">${ordMeters()}${sgNote('top')}<div class="otr">${lianEls().length?lianRing():''}${ordTiles()}${ordBsTile()}</div>${ordActs()}${sgNote('chg')}${ordSum()}${S.view==='combat'?'':ordMp()}</div>`;
 /* 斩妖页的四张图放在「战况」（v0.183.0）；招式页，秘境、妖王页的招式配置没有战况，仍跟在招位下面 */
 const ordMaps=()=>{const h=ordMp();return h&&`<div class="cfg zkt">${h}</div>`};
 
@@ -143,7 +150,7 @@ function ordAct(a){if(a==='sheng'){const q=lianSorted();if(q)ordSet([...q],0,q.s
 /* 从招式页直接排进来：放在末尾 */
 function ordAdd(id){const w=ordCan(id);if(w&&w!=='x')return;ordSet([...S.spells,id],0,[...spnL(),1]);ordMine()}
 /* 选中一种基础战法 */
-function bsSet(id){if(S.bs===id)return;dpMark();S.bs=id;recalc();force=dirty=true}
+function bsSet(id){if(S.bs===id)return;dpMark();S.bs=id;osSync();recalc();force=dirty=true}
 /* 选招窗口：at 不为空是把那一格换掉，否则补一个空招位 */
 function ordPick(k,at){ORPK={k,at};
  if(k==='bs'){const lk=BASIC.filter(b=>!bsHas(b.id)&&(!b.adv||bsHas(b.adv))&&({b_yujian:1,pojunj:1}[b.id]||0)<=S.bt),cur=curBsId();
@@ -156,7 +163,8 @@ function ordPick(k,at){ORPK={k,at};
 function ordPicked(id){const {k,at}=ORPK||{};$('#modal').hidden=true;if(k==='bs'){bsSet(id);return}if(at==null)ordMine();
  if(at==null)ordAdd(id);else ordSet(S.spells.map((x,j)=>j===at?id:x),0,[...spnL()])}
 /* 点击统一入口，ui.js 的点击分派先问这里 */
-function ordClick(d){if(d.ao!==undefined)aoClick(d.ao);else if(d.obs!==undefined)mvdOpen('bs',+d.obs>1);else if(d.oi!==undefined)mvdOpen(+d.oi);else if(d.omv!==undefined)mvdOpen(d.omv==='bs'?'bs':+d.omv,MVD&&MVD.f);else if(d.onew)ordPick(d.onew,null);else if(d.ohb!==undefined)ordSpan(+d.ohb,spanAt(+d.ohb)+1);else if(d.ocf!==undefined)ordSpan(+d.ocf,spanAt(+d.ocf)-1);else if(d.ozh)ordConv(d.ozh);else if(d.ozb)ordBack();else if(d.oact==='bs')ordPick('bs',null);else if(d.oact){const k=d.oact;ordAct(k);if(MVD&&k!=='sheng'&&k!=='swap'){if(k==='out')$('#modal').hidden=true;else MVD.i=ordSel;mvdSync()}force=true}else if(d.opk){ordPicked(d.opk);force=true}else if(d.oadd){ordAdd(d.oadd);force=true}
+/* 战斗里那一排点开的是正在用的那套，界面也跟着翻到它 */function ordClick(d){if(d.cdi!==undefined||d.obs==='2')OSV=S.osl;return ordV(()=>ordClick0(d))}
+function ordClick0(d){if(d.ao!==undefined)aoClick(d.ao);else if(d.obs!==undefined)mvdOpen('bs',+d.obs>1);else if(d.oi!==undefined)mvdOpen(+d.oi);else if(d.omv!==undefined)mvdOpen(d.omv==='bs'?'bs':+d.omv,MVD&&MVD.f);else if(d.onew)ordPick(d.onew,null);else if(d.ohb!==undefined)ordSpan(+d.ohb,spanAt(+d.ohb)+1);else if(d.ocf!==undefined)ordSpan(+d.ocf,spanAt(+d.ocf)-1);else if(d.ozh)ordConv(d.ozh);else if(d.ozb)ordBack();else if(d.oact==='bs')ordPick('bs',null);else if(d.oact){const k=d.oact;ordAct(k);if(MVD&&k!=='sheng'&&k!=='swap'){if(k==='out')$('#modal').hidden=true;else MVD.i=ordSel;mvdSync()}force=true}else if(d.opk){ordPicked(d.opk);force=true}else if(d.oadd){ordAdd(d.oadd);force=true}
  else if(d.ocfg){$('#modal').hidden=true;S.view='combat';cSec='cfg';S.cfgTab='zs';force=true}else if(d.cdi!==undefined)mvdOpen(+d.cdi,1);else return false;return true}
 
 /* ---------- 拖动：鼠标一移就拖，手指按住三分之一秒再拖，免得挡住上下滑 ---------- */
@@ -165,7 +173,7 @@ const clear=()=>tiles().forEach(t=>t.classList.remove('ib','ia'));
 const at=(x,y)=>{const o=D.r;if(x>o.left&&x<o.right&&y>o.top&&y<o.bottom)return null;let b=null,bd=1e9;for(const t of tiles()){if(t===D.el)continue;const r=t.getBoundingClientRect(),dy=y<r.top?r.top-y:y>r.bottom?y-r.bottom:0,dx=Math.abs(x-(r.left+r.width/2)),v=dy*50+dx;if(v<bd){bd=v;b=[t,x>r.left+r.width/2]}}return b};
 const lift=()=>{if(!D||D.on)return;D.on=true;D.el.classList.add('drag');document.body.classList.add('ordg');if(navigator.vibrate&&D.touch)navigator.vibrate(12)};
 const end=drop=>{clearTimeout(tm);if(!D)return;const d=D;D=null;if(!d.on)return;clear();d.el.classList.remove('drag');d.el.style.transform='';document.body.classList.remove('ordg');skip=performance.now();
- if(drop&&d.to){const i=+d.el.dataset.oi,j=+d.to[0].dataset.oi+(d.to[1]?1:0);if(j!==i&&j!==i+1){ordMove(i,j);ordSel=-1}force=dirty=true}};
+ if(drop&&d.to){const i=+d.el.dataset.oi,j=+d.to[0].dataset.oi+(d.to[1]?1:0);if(j!==i&&j!==i+1){ordV(()=>ordMove(i,j));ordSel=-1}force=dirty=true}};
 document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('#ots .ot[data-oi]');if(!el||e.button)return;D={el,r:el.getBoundingClientRect(),x:e.clientX,y:e.clientY,touch:e.pointerType!=='mouse',on:false};if(D.touch)tm=setTimeout(lift,320)});
 document.addEventListener('pointermove',e=>{if(!D)return;const dx=e.clientX-D.x,dy=e.clientY-D.y;if(!D.on){if(Math.hypot(dx,dy)<7)return;if(D.touch){clearTimeout(tm);D=null;return}lift()}
  D.el.style.transform=`translate(${dx}px,${dy}px) scale(1.06)`;clear();const t=at(e.clientX,e.clientY);D.to=t;if(t)t[0].classList.add(t[1]?'ia':'ib')});
