@@ -58,8 +58,10 @@ async function cell(kn,bt,k,m,put,gen,side){const lay=layOf(bt),base={kit:st.kit
  await Promise.all(L.map(async x=>add(x.r,await go(x.c,pm,N[0],N[1]))));L.sort((a,b)=>score(pm,a.r)-score(pm,b.r));let fl=0;if(L.length>1&&pm==='boss'){put({v:value(m,L[0].r),c:L[0].c,r:{...L[0].r}},0);fl=1;L=L.slice(0,3);await Promise.all(L.map(async x=>add(x.r,await go(x.c,pm,N[0]+N[1],N[2]))));L.sort((a,b)=>score(pm,a.r)-score(pm,b.r))}/* 差不到 3%（打这么多场本来就有的误差）时，显示带大招的那套 */if(/^(fa5|wu4)$/.test(k)&&!L[0].r.dn){const i=L.findIndex(x=>x.r.dn>0);if(i>0&&score(pm,L[i].r)<score(pm,L[0].r)*1.03)L.unshift(...L.splice(i,1))}const b=L[0];
  if(L2.length){await Promise.all(L2.map(async x=>{add(x.r,await go(x.c,pm,N[0],N[1]));add(x.r,await go(x.c,pm,N[0]+N[1],N[2]))}));L2.sort((a,b)=>score(pm,a.r)-score(pm,b.r));al={v:value(m,L2[0].r),c:L2[0].c,r:L2[0].r}}
  if(m==='loss'){const r=await go(b.c,'loss',0,2);put({v:value(m,r),c:b.c,r},1);return}
+/* 有单修大招时每场快慢差得多，从好几套里挑最快的，挑中的多半碰上了运气好的几场，数会虚高几分。挑完换一批没用过的场次重打，只报这一批的数 */
+ if(pm==='boss'&&d9On(kn,bt)){put({v:value(m,b.r),c:b.c,r:{...b.r}},0);const s=N[0]+N[1]+N[2],F=async x=>{const r=await go(x.c,pm,s,/(^| )dz_/.test(x.c.o)?FRESH*2:FRESH);return r.err||!r.w?x.r:r};/* 五系、四门那两行晃得最厉害，前三套都重打，别让一套手气差的顶了位 */const bs=/^(fa5|wu4)$/.test(k)?[b,...L.filter(x=>x!==b&&!!x.r.dn===!!b.r.dn).slice(0,2)]:[b],[w,...q]=await Promise.all([al&&F(L2[0]),...bs.map(F)]);bs.forEach((x,i)=>x.r=q[i]);bs.sort((x,y)=>score(pm,x.r)-score(pm,y.r));b.r=bs[0].r;b.c=bs[0].c;if(al){al.r=w;al.v=value(m,w)}put({v:value(m,b.r),c:b.c,r:b.r},1);return}
  put({v:value(m,b.r),c:b.c,r:{...b.r}},0);if(!fl)add(b.r,await go(b.c,pm,N[0]+N[1],N[2]));put({v:value(m,b.r),c:b.c,r:b.r},1)}
-const CANDS={};
+const CANDS={},FRESH=300;
 /* 能用的招：点灭的招两边都不许用，备好的排法里带着它的也不试 */const mvAll=bt=>{const o=new Map();M.knobs.forEach(k=>{if(k.mv&&!k.bs&&!k.xl&&(k.dz||k.d9?k.id.endsWith('.'+bt)&&val(k)>0:k.rq<=bt)&&!o.has(k.mv))o.set(k.mv,k)});return [...o.values()]},banOf=bt=>st.ban.length?mvAll(bt).map(k=>k.mv).filter(i=>st.ban.includes(i)).sort():[];
 /* ---------- 现搜排法：每个后台线程换一个种子搜八秒，合起来留最好的三套，记进 st.ords，以后和备好的一起比 ---------- */
 const ordK=(b,k,m)=>[b,k,st.kit==='grad'?'g':'n',m==='boss'||m==='gain'?'b':'f',...(banOf(b).length?[banOf(b).join()]:[])].join('|');let HUNT=null;
@@ -74,7 +76,8 @@ function run(){if(!M)return;const gen=++GEN,m=st.m,bts=st.tab==='all'?[st.bt,...
  if(SIG!==sig()){SIG=sig();NOW={};WAS={}}const cs=JSON.stringify(cmpKn());if(CSIG!==cs+cmpB()){CSIG=cs+cmpB();WAS={}}
  for(const k in NOW)NOW[k].wait=1;DONE=0;TOTAL=0;FIGHTS=0;const t0=performance.now(),A=[];
  for(const b of bts){if(st.kit==='grad'&&!b)continue;for(const {k} of M.rows)for(const [kn,O,side] of [[st.kn,NOW,st.base],[cmpKn(),WAS,cmpB()]]){TOTAL++;const key=b+'|'+k;A.push(cell(kn,b,k,m,(x,end)=>{if(gen!==GEN)return;if(x)O[key]={...x,wait:end?0:1};else delete O[key];soon()},gen,side).then(()=>{if(gen===GEN){DONE++;soon()}}))}}
- Promise.all(A).then(()=>{if(gen===GEN){$('#run').textContent=`打完了 · ${FIGHTS?`新打 ${FIGHTS.toLocaleString()} 场 · `:''}${((performance.now()-t0)/1000).toFixed(1)} 秒`;DONE=TOTAL=0;$('#prog i').style.width=0;out();pwAll()}}).catch(e=>{if(e!=='stop')$('#run').textContent='出错了：'+(e.message||e)});soon()}
+ /* 「最强排法」自己另挑、另打，每场有快慢，可能比上面某一行还慢一点：以上面最快的那一行为准，免得对不上 */const topFix=()=>{if(m!=='boss')return;for(const b of bts)for(const O of [NOW,WAS]){const t=O[b+'|top'];if(!t)continue;let q=t;M.rows.forEach(r=>{const x=O[b+'|'+r.k];if(x&&x.c&&isFinite(x.v)&&x.v>0&&x.v<q.v)q={...x,c:{...x.c,k:x.c.k||r.k}}});if(q!==t)O[b+'|top']=q}};
+ Promise.all(A).then(()=>{if(gen===GEN){topFix();$('#run').textContent=`打完了 · ${FIGHTS?`新打 ${FIGHTS.toLocaleString()} 场 · `:''}${((performance.now()-t0)/1000).toFixed(1)} 秒`;DONE=TOTAL=0;$('#prog i').style.width=0;out();pwAll()}}).catch(e=>{if(e!=='stop')$('#run').textContent='出错了：'+(e.message||e)});soon()}
 let SN=0;const soon=()=>{if(!SN)SN=requestAnimationFrame(()=>{SN=0;if(TOTAL&&DONE<TOTAL)$('#run').textContent=`真打中 ${DONE} / ${TOTAL}`;$('#prog i').style.width=TOTAL?DONE/TOTAL*100+'%':0;out()})};
 let RT=0;const later=(ms=140)=>{clearTimeout(RT);RT=setTimeout(()=>{keep();run();live()},ms)};
 /* ---------- 数字 ---------- */
