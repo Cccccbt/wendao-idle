@@ -33,7 +33,7 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  await pg.evaluate(()=>scrollTo(0,0));await pg.waitForTimeout(500);await quiet();
  const j=await pg.evaluate(()=>{const e=$('#stage .sbj'),b=e.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),l=$('#stage .sbl').getBoundingClientRect();return {n:e.querySelectorAll('.jmk').length,names:[...e.querySelectorAll('small')].filter(x=>x.offsetWidth).map(x=>x.textContent).join(),in:b.width>0&&b.right<=s.right&&b.bottom<=s.bottom&&b.top>=s.top,clear:b.left>=l.right||b.bottom<=l.top,tip:e.querySelectorAll('[data-tipk^="jie:"]').length}});
  ck(nm+' 场景画右下角印记',j.n===5&&j.names===(o.hasTouch?'':'大成道果')&&j.in&&j.clear&&j.tip===5,j);await shot('场景印记');
- await pg.evaluate(()=>{fight(MAPS[0].mons[0]);S.view='cult';force=dirty=true});await pg.waitForFunction(()=>!$('#sbr').hidden);await pg.waitForTimeout(100);
+ await pg.evaluate(()=>{MONM[MAPS[0].mons[0]].hp=1e12;fight(MAPS[0].mons[0]);S.view='cult';force=dirty=true});await pg.waitForFunction(()=>!$('#sbr').hidden);await pg.waitForTimeout(100);
  const k=await pg.evaluate(()=>{const e=$('#stage .sbj').getBoundingClientRect(),r=$('#sbr').getBoundingClientRect();return [$('#sbr').hidden,e.width,e.bottom,r.top]});
  ck(nm+' 斩妖时不压妖兽血条',!k[0]&&(o.hasTouch?k[1]===0:k[1]>0&&k[2]<=k[3]),k);await shot('场景印记-斩妖中');
  await pg.evaluate(()=>{stop();S.view='herb';force=dirty=true});await pg.waitForTimeout(300);ck(nm+' 别的页不显示',await pg.locator('#stage .sbj').count()===0);

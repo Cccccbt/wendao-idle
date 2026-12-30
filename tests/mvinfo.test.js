@@ -9,7 +9,7 @@ await p.evaluate(()=>{NOSAVE=true;$('#modal').hidden=true;S.tested=3;loseGear=()
 ok(await p.evaluate(()=>document.querySelectorAll('#ots .ot[data-oi]').length===5&&[...document.querySelectorAll('#ots .ot[data-oi]')].every(e=>!e.dataset.tip&&!e.dataset.tipk)),w+' 招位上没有挡旁边的悬停');
 await T(0).scrollIntoViewIfNeeded();if(!ph){await T(0).hover();await p.waitForTimeout(500);ok(await p.evaluate(()=>document.getElementById('tip').hidden),w+' 鼠标停上去不弹小窗')}
 await T(0).click();await p.waitForTimeout(3500);let t=await txt();
-ok(['第 1 招','单次伤害','实战平均','占全部伤害','出手用时','耗灵力','命中','元素链','相克','暴击 ×1.25','招牌','熟练度','伤害来源','底数','倍率'].every(x=>t.includes(x))&&!/推算中|NaN|undefined/.test(t),w+' 法术：字段齐，推算出结果会自己填上',t);
+ok(['第 1 招','单次伤害','实战平均','占全部伤害','出手用时','耗灵力','命中','元素链','招牌','熟练度','伤害来源','底数','倍率'].every(x=>t.includes(x))&&!/推算中|NaN|undefined/.test(t),w+' 法术：字段齐，推算出结果会自己填上',t);
 ok(await p.evaluate(()=>[...document.querySelectorAll('#mvd .vt,#mvd .vch,#mvd h4')].every(e=>e.querySelector('svg'))),w+' 每个数值、标签、标题都有图标',await p.evaluate(()=>[...document.querySelectorAll('#mvd .vt,#mvd .vch,#mvd h4')].filter(e=>!e.querySelector('svg')).map(e=>e.innerText)));
 ok(await p.evaluate(()=>document.querySelectorAll('.mvl .mvaw').length===2),w+' 前后招之间有箭头');
 ok(await p.evaluate(()=>{const x=document.querySelector('#modal .box');return x.scrollWidth<=x.clientWidth&&document.documentElement.scrollWidth<=innerWidth}),w+' 窗口不横向溢出');await shot('1法术');

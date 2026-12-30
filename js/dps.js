@@ -1,14 +1,13 @@
 /* ===================== 每秒伤害推算（v0.171.0） =====================
    拿现在的顺序，在一份复制的存档上真打几场（用的就是战斗那一套 combat，不另写公式），记下每一招打出多少。
-   打的是木桩（dpPile），不看眼前是哪只妖兽（C 2026-12-27 定）；它气血锁住不死、你不会倒，灵兽、战傀、符箓不算在内。打完全部还原，不写日志、不出画面、不留收获。
+   打的是木桩（dpPile），不看眼前是哪只妖兽（C 2026-12-27 定）；v0.210 起和九路对档用的替身一个规矩：会还手，没有首领的本事，不分五行；它气血锁住不死、你不会倒，灵兽、战傀、符箓不算在内。打完全部还原，不写日志、不出画面、不留收获。
    分几帧算完；顺序、装备、境界变了才重算。换了顺序会留着上一套，用来比增减和画旧曲线。 */
 const DPN=6,DPT=60;let DPC={k:'',r:null},DPJ=null,DPERR=null,ORDOLD=null;
 const dpFoe=()=>ordFoe()||MONM[MAPS[Math.min(MAPS.length-1,S.bt)].mons[0]];
-/* 木桩：不分五行，没有异能，不算首领；防御、出手快慢、命中取本境界几只普通妖兽的中间值。斩妖研究、对首领对小妖的专门加成都不算 */
+/* 木桩：不分五行，没有异能，不算首领。防御取本境界首领的，攻击和几秒出一次手是 bal.js 里写定的一组数，首领调凶调快时木桩不跟着变。斩妖研究、对首领对小妖的专门加成都不算 */
 const DPM={};
-function dpPile(){const b=Math.min(MAPS.length-1,S.bt);if(DPM[b])return DPM[b];const l=MAPS[b].mons.map(id=>MONM[id]),md=k=>{const v=l.map(m=>m[k]).sort((x,y)=>x-y),h=v.length>>1;return v.length%2?v[h]:(v[h-1]+v[h])/2};
- const m=DPM[b]={id:'_pile'+b,n:'木桩',sp:'',col:['#a88','#a88','#a88'],el:'',hp:1e15,atk:md('atk'),def:md('def'),spd:md('spd'),pile:1,xp:0,gold:[0,0],drops:[]};return m}
-const DPTIP='不分五行的木桩，防御和出手快慢取本境界妖兽的中间值，和正在打谁无关';
+function dpPile(){const b=Math.min(MAPS.length-1,S.bt);return DPM[b]||(DPM[b]={id:'_pile'+b,n:'木桩',sp:'',col:['#a88','#a88','#a88'],el:'',hp:1e15,atk:BAL.pile.a[b],def:MONM[MAPS[b].boss].def,spd:BAL.pile.s[b],pile:1,xp:0,gold:[0,0],drops:[]})}
+const DPTIP='不分五行的木桩，会还手，没有首领的本事，防御和本境界首领一样，和正在打谁无关';
 const dpGear=()=>[S.zyStrat,S.bt,SLOTS.map(s=>{const g=eqG(s);return g?[g.b,g.q,gMk(g)].join('.'):''}).join(),L('fa'),L('ti'),L('shen'),S.root.join('')+(S.gu||[]).join('')].join('|');
 const dpSp=()=>S.spells.join()+'|'+spnL().join('')+'|'+S.bs,dpKey=()=>dpSp()+'#'+dpGear();
 /* 在复制的存档上打一场：备好随机数和人，run(对手) 里怎么打自己定，打完把存档、战斗状态和换掉的函数全部还原 */

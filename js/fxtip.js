@@ -9,7 +9,7 @@ const fxSec=t=>t>=60?`${Math.floor(t/60)} 分 ${Math.floor(t%60)} 秒`:`${Math.m
 const fxSrc=(sd,k)=>{const s=(C.src||{})[sd+k];return s||{}};
 const fxFight=()=>!!(S.act&&S.act.sk==='combat'&&C.mon);
 
-function fxMon(){const m=C.mon,W=C.ws||{},o=[],M=BOSSM[m.id]||{},b=C.bm||{},base=meleeMax(),wx='不会自己消退，打倒它为止';
+function fxMon(){const m=C.mon,W=C.ws||{},o=[],M=BOSSM[m.id]||{},b=C.bm||{},wx='不会自己消退，打倒它为止';
 const add=x=>o.push(x),n=v=>fmt(Math.round(v));
 {const k=pozN();if(k)add({k:'poz',n:'破绽',v:'+'+pct(pozM(k)),dr:pozL().map(m=>[m,pozT()-(C.ft-C.wm[m])]),keep:'',rows:[['受武技伤害','+'+pct(pozM(k))]],d:`每门武技打中后记 ${n2(pozT())} 秒，再打中重新计时；正在打的这一门也算；被控住出不了手时不计时。记着两门起武技才加伤，门数越多越痛`})}
 if(W.腿)add({k:'shiheng',n:'失衡',v:W.腿,bar:[W.腿,stCap('腿')],keep:wx,rows:[['出手变慢',pct(wk('shiheng')*W.腿)]],d:`满 ${stCap('腿')} 层踢倒 ${n2(wk('down')*(m.boss?WUK.ccBoss:1))} 秒`});
@@ -17,11 +17,11 @@ if(W.拳){const mx=stFull('拳',WUK.beng0,C.bjN);add({k:'zhen',n:'震伤',v:W.�
 if(W.掌)add({k:'pojia',n:'破甲',v:W.掌,bar:[W.掌,stCap('掌')],keep:wx,rows:[['受武技伤害','+'+pct(wk('pojia')*W.掌)]]});
 if(W.剑)add({k:'jianhen',n:'剑痕',v:W.剑,bar:[W.剑,stCap('剑')],keep:'斩出剑意斩时消耗',rows:[['下一次剑意斩','+'+pct(wk('jianhen')*W.剑)]]});
 if(C.down>0)add({k:'down',n:'倒地',left:C.down,rows:[['出手','停住']],d:'倒地时你照常攒战意'});
-if(C.burn){const c=stCap('火'),q=1+mkv('火','cap');add({k:'burn',n:'灼烧',v:C.burn,bar:[C.burn,c],keep:wx,rows:[['每秒烧掉',n(base*.15*C.burn*wk('burnK'))]],d:`满 ${c} 层灼爆，一次烧掉约 ${n(base*.3*c*4*wk('burnK')*q)}`})}
-if(C.poison)add({k:'poison',n:'中毒',v:C.poison,bar:[C.poison,stCap('木')],keep:wx,rows:[['每秒毒伤',n(base*.09*C.poison*wk('poisK')*rmP(true,'木'))],['受木法伤害','+'+pct(wk('dushi')*C.poison)]],d:M.shell?'5 层以上时，它缩进玄甲回血减半':''});
+if(C.burn){const c=stCap('火'),q=1+mkv('火','cap');add({k:'burn',n:'灼烧',v:C.burn,bar:[C.burn,c],keep:wx,rows:[['每秒烧掉',n(stMix('burn')*.15*C.burn*wk('burnK'))]],d:`满 ${c} 层灼爆，一次烧掉约 ${n(stMix('burn')*.3*c*4*wk('burnK')*q)}`})}
+if(C.poison)add({k:'poison',n:'中毒',v:C.poison,bar:[C.poison,stCap('木')],keep:wx,rows:[['每秒毒伤',n(stMix('poison')*.09*C.poison*wk('poisK'))],['受木法伤害','+'+pct(wk('dushi')*C.poison)]],d:M.shell?'5 层以上时，它缩进玄甲回血减半':''});
 if(C.shock)add({k:'shock',n:'感电',v:C.shock,bar:[C.shock,5+(B.shockCap||0)],keep:wx,rows:[['你的暴击几率','+'+pct(.04*C.shock)]]});
 if(C.chill){const x=stCap('水'),c=stFull('水',WUK.chill0,C.frN);add({k:'chill',n:'寒气',v:C.chill,bar:[Math.min(C.chill,x),x],keep:'冰封时耗尽',rows:[['出手变慢',pct(wk('chill')*C.chill)]],d:C.ccImm>0?`抗控过后，满 ${c} 层就冰封`:`满 ${c} 层冰封`})}
-if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:C.sui?'这次冰封已经碎过冰':`下一次水系法术打中会碎冰，伤害 ×${WUK.sui.toFixed(2)}`});
+if(C.frozen>0)add({k:'frozen',n:'冰封',left:C.frozen,rows:[['出手','停住']],d:lianEls().includes('水')?`结束时炸开，打一下威力 ${n2(balV(BAL.bz))} 的水法`:''});
 if(C.stun>0)add({k:'stun',n:'震魂',left:C.stun,rows:[['出手','停住']]});
 if(C.thaw>0)add({k:'thaw',n:'解冻迟缓',left:C.thaw,from:'水系五件共鸣',rows:[['出手变慢',pct(WUK.thaw)]]});
 if(C.dust)add({k:'dust',n:'迷粉',v:pct(C.dust),bar:[1,1],keep:'打中你就散',rows:[['它下一次打中你','伤害 -'+pct(C.dust)]]});
@@ -30,7 +30,7 @@ if(C.weak)add({k:'weak',n:'噬元',v:pct(C.weak),bar:[C.weak,BSK.tianmo.max],kee
 if(C.ccImm>0&&C.frozen<=0&&C.stun<=0)add({k:'imm',n:'抗控',left:C.ccImm,bad:1,from:'上一次被控住',rows:[['冰封、震魂','无效']]});
 if(C.downImm>0&&!(C.down>0))add({k:'dimm',i:'imm',n:'倒地抗性',left:C.downImm,bad:1,from:'上一次倒地',rows:[['倒地','无效']],d:'失衡照样叠，抗性过了再踢倒'});
 if(C.msh>0)add({k:'msh',n:'护体',v:n(C.msh),bar:[C.msh,m.hp*.2],bad:1,keep:'打破为止',from:m.n+'自带',rows:[['还能挡',n(C.msh)]],d:'破防招式能穿透大半'});
-if(b.ar)add({k:'armor',n:'白骨甲',v:b.ar,bar:[b.ar,5],bad:1,keep:'破防招式每次击碎一层',from:m.n,rows:[['受到伤害','-'+pct(.1*b.ar)],...(b.ar<5&&M.armor?[['下一层',fxSec(M.armor-b.t)+'后']]:[])]});
+if(b.ar)add({k:'armor',n:'白骨甲',v:b.ar,bar:[b.ar,5],bad:1,keep:`掌法打中多半碎一层，别的招每打中 ${BAL.gj} 次碎一层`,from:m.n,rows:[['受到伤害','-'+pct(.1*b.ar)],...(b.ar<5&&M.armor?[['下一层',fxSec(M.armor-b.t)+'后']]:[])]});
 if(b.sh>0)add({k:'shell',n:'玄甲',left:b.sh,dur:4,bad:1,from:m.n,rows:[['受到伤害','-70%'],['每秒回血',n(m.hp*.01*(C.poison>=5?.5:1))]],d:'灼烧和中毒照常掉血'});
 if(b.cast)add({k:'cast',n:'蓄力 · '+M.cn,left:M.cast-b.cast.t,dur:M.cast,bad:1,hint:1,from:m.n,rows:[['放出时伤害','×'+M.mult],['打断进度',Math.min(100,Math.round(b.cast.d/m.hp/.06*100))+'%']],d:'冰封、震魂、倒地也能打断'});
 if(M.enrage&&C.mhp/m.hp<=M.enrage)add({k:'rage',n:'狂暴',bad:1,keep:'直到打倒',from:`气血低于 ${pct(M.enrage)}`,rows:[['出手','快 30%'],['单次伤害','不再受六成上限']]});
@@ -48,7 +48,7 @@ const st=K.rageStep||10;add(Y.rage?{k:'yrage',i:'rage',n:'狂暴',v:'×'+ywRageM
 return o}
 
 function fxMe(){const m=C.mon,o=[],add=x=>o.push({good:!x.bad,...x}),n=v=>fmt(Math.round(v)),mx=maxHp();
-{const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:lianEls().length===5?'五环都顺相生时补一击「五行圆转」，再从头接':'武技、战法、辅助法术夹在中间不断链'})}
+{const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:lianEls().length===5&&finOn()?'五环都顺相生时补一击「五行圆转」，再从头接':'武技、战法、辅助法术夹在中间不断链'})}
 if(C.zhu&&C.zhu.n)add({k:'zhu',n:'助燃',v:C.zhu.n+' 招',keep:'接下来几招用掉',from:'助燃诀',rows:[['每招伤害','+'+pct(C.zhu.v)]]});
 if(C.fast&&C.fast.n)add({k:'fast',n:'锐金',v:C.fast.n+' 招',keep:'接下来几招用掉',from:'锐金诀',rows:[[ori('clk')+'出手用时','-'+pct(C.fast.v)],[asi('mp')+'法术灵耗','-'+pct(C.fast.v)]]});
 if(S.zyStrat==='full'&&C.zyBurst)add({k:'burst',i:'zy',n:'连放',keep:'战意不够放下一招为止',from:'战意攒满',rows:[['武技','轮到武技就接着放，直到放不起']]});

@@ -47,10 +47,10 @@ const H=await p.evaluate(()=>{const o={},P=(l,n)=>{ordSet(l,0,n);return ordPlan(
  ordSet(['danhuo'],0,[6]);o.cmax=[spanMax(ordPlan()[0]),spanOwn(ordPlan()[0]),ordCan('bengquan')];o.hint=[hbHint()];ordSet(['danhuo'],0,[1]);o.hint.push(hbHint());ordSet(['danhuo'],0,[3]);o.hint.push(hbHint());
  P(['danhuo'],[4]);o.free=[ordFree(),ordCan('sanmei'),ordCan('bengquan')];
  /* 同一串随机数：直接伤害每多一位 +10%，用时、灵力不变 */
- const one=n=>{ordSet(['danhuo'],0,[n]);resetC();S.act={sk:'combat',id:MAPS[2].mons[0]};while(!C.mon)combat(.05);S.mp=maxMp();let a=9;const r0=Math.random,h0=hitMon;let d=0;Math.random=()=>{a=a*16807%2147483647;return a/2147483647};hitMon=(x,...z)=>{d=x;return h0(x,...z)};C.burn=0;C.oi=0;const m0=S.mp;let t=0;for(let i=0;i<9&&!d;i++){S.mp=m0;t=ordGo(C.mon)}Math.random=r0;hitMon=h0;return [d,t,m0-S.mp]};
+ const one=n=>{S.shm.danhuo=MOVEXP[9];ordSet(['danhuo'],0,[n]);resetC();S.act={sk:'combat',id:MAPS[2].mons[0]};while(!C.mon)combat(.05);S.mp=maxMp();let a=9;const r0=Math.random,h0=hitMon;let d=0;Math.random=()=>{a=a*16807%2147483647;return a/2147483647};hitMon=(x,...z)=>{d=x;return h0(x,...z)};C.burn=0;C.oi=0;const m0=S.mp;let t=0;for(let i=0;i<9&&!d;i++){S.mp=m0;t=ordGo(C.mon)}Math.random=r0;hitMon=h0;return [d,t,m0-S.mp]};
  const A=one(1);o.up=[2,3,4,5,6].map(n=>{const B=one(n);return [B[0]/A[0],B[1]===A[1],B[2]===A[2]]});
  /* 推算跟着变；拖动、方案、进阶、再读档都带着占位数 */
- const D=n=>{ordSet(['danhuo'],0,[n]);let s=0;for(let i=0;i<8;i++)s+=dpFight(i*77+5,60).d;return s/8};o.dp=D(4)/D(1);
+ const D=n=>{S.shm.danhuo=MOVEXP[9];ordSet(['danhuo'],0,[n]);let s=0;for(let i=0;i<8;i++)s+=dpFight(i*77+5,60).d;return s/8};o.dp=D(4)/D(1);
  ordSet(['danhuo','sanmei'],0,[1,3]);ordMove(1,0);o.mv=[S.spells.join(),S.spn.join()];presetSave(0);ordSet(['bengquan']);o.reset=S.spn.join();presetLoad(0);o.pre=S.spn.join();ordSpan(1,2);ordSpan(0,1);o.span=ordPlan().map(e=>e.n).join();
  const s=JSON.parse(JSON.stringify(S));normalize(s);o.keep=s.spn.join();delete s.spn;normalize(s);o.old=s.spn.join();s.spn=[99,-3];normalize(s);o.bad=s.spn.join();delete S.spn;o.none=ordPlan().map(e=>e.n).join();
  ordSet(['danhuo'],0,[6]);const b0=S.bt;S.bt=1;recalc();o.shrink=ordPlan()[0].n;S.bt=b0;recalc();o.back=ordPlan()[0].n;
@@ -62,7 +62,7 @@ ok(H.cv.join('|')==='4/0 0 4|4/0 1 5|4/0 1 5|5/1 0 5|4/0 1 5|4/0 0 4|4/0 2 6|4/0
 ok(H.cmax.join()==='6,4,武位都占着，先把合并的大招位调小'&&H.hint[0]===''&&/可合并/.test(H.hint[1])&&/可合并/.test(H.hint[2]),'最多占到本侧加对面一半；有空位能并就提醒，合并过以后新空出来的也提醒，占满了不提醒',[H.cmax,H.hint]);
 ok(H.free[0].fa===0&&H.free[0].wu===4&&H.free[1]==='x'&&H.free[2]==='','并进去的位算占用，对面的不动',H.free);
 ok(H.up.every((x,i)=>Math.abs(x[0]-1-.1*(i+1))<.002&&x[1]&&x[2]),'每多一位直接伤害 +10%，用时和灵力不变',H.up);
-ok(H.dp>1.1&&H.dp<1.305,'伤害推算跟着涨，持续伤害不涨',H.dp);
+ok(H.dp>1.03&&H.dp<1.25,'伤害推算跟着涨，持续伤害不涨',H.dp);
 ok(H.mv.join('|')==='sanmei,danhuo|3,1'&&H.pre==='3,1'&&H.reset==='1','换先后、存取方案都带占位数，换一套从一位起',[H.mv,H.pre,H.reset]);
 ok(H.span==='1,2'&&H.keep==='1,2'&&H.old==='1,1'&&H.bad==='9,1'&&H.none==='1,1','老存档每招一位，坏数据收回范围里',[H.span,H.keep,H.old,H.bad,H.none]);
 ok(H.shrink===4&&H.back===6,'招位变少自己缩小，变回来又长回去',[H.shrink,H.back]);

@@ -4,7 +4,7 @@
 const {chromium}=require('playwright');const URL=process.env.URL||'http://localhost:8765/index.html';let bad=0;const ok=(c,n,x)=>{console.log((c?'通过 ':'失败 ')+n+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
 (async()=>{const b=await chromium.launch(),errs=[];
 const open=async(w,h)=>{const ph=w<500,p=await(await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,hasTouch:ph,isMobile:ph})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL+'?test=1');await p.waitForTimeout(600);await p.evaluate(()=>{if(!TESTMODE)setMode(true)});await p.waitForTimeout(400);
- await p.evaluate(()=>{NOSAVE=true;$('#modal').hidden=true;S.tested=3;loseGear=()=>null;learnSpell=()=>false;gotIt=()=>{};(S.meta.sg=S.meta.sg||{}).off=true;tSetup(2,'火');S.root=['火','水','木'];S.gu=['拳'];recalc();S.act={sk:'combat',id:MAPS[2].zs[2].mons[0]};S.meta.lastFoe=S.act.id});return p};
+ await p.evaluate(()=>{NOSAVE=true;$('#modal').hidden=true;S.tested=3;loseGear=()=>null;learnSpell=()=>false;gotIt=()=>{};(S.meta.sg=S.meta.sg||{}).off=true;tSetup(2,'火');S.root=['火','水','木'];S.gu=['拳'];S.spl.forEach(i=>S.shm[i]=MOVEXP[9]);recalc();S.act={sk:'combat',id:MAPS[2].zs[2].mons[0]};S.meta.lastFoe=S.act.id});return p};
 const p=await open(1600,1000);
 const R=await p.evaluate(()=>{const o={};
  /* 搜索：不动存档和战斗，不比现在的差，每招都排得下 */

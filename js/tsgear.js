@@ -34,7 +34,7 @@ function tsAfter(k,sp){const c=tsC();c.first=0;if(k==='fa'){c.n=C.lastFa===sp.el
 function tsHit(k,sp,kw,ln){const c=tsC();let m=1;if(c.l&&c.l!==k&&ts('ts_yinyang'))m*=1+tv('ts_yinyang');
  if(k==='fa'){if(!FA5.includes(sp.el))return m;if(c.nh){c.nh=0;m*=1+tv('ts_ninghua')}if(ts('ts_shouyi')&&c.n>=2)m*=1+tv('ts_shouyi');if(ts('ts_yiqi')&&tsHot())m*=1+tv('ts_yiqi');
   if(B.ts_chunyang&&ts('ts_chunyang')&&MKC[sp.el]&&Object.keys(MKC).length===1)m*=1+tv('ts_chunyang');if(ts('ts_dayan')){c.dy=(c.dy||0)+1;if(c.dy>=TSV.n.dy){c.dy=0;kw.crit=1;m*=1+tv('ts_dayan')}}
-  if(ln&&ln.sh&&ts('ts_shengsheng'))m*=1+tv('ts_shengsheng');if(c.zl){c.zl--;m*=1+tv('ts_zhouliu')}if(c.re)m*=tv('ts_buer')}
+  if(ln&&ln.sh&&ts('ts_shengsheng'))m*=1+tv('ts_shengsheng');if(c.zl){c.zl--;m*=1+tv('ts_zhouliu')}if(c.re)m*=tv('ts_buer');if(B.ts_shengke&&ts('ts_shengke')&&tsBoth())m*=1+tv('ts_shengke')}
  else if(c.zc){c.zc=0;kw.crit=1}return m}
 /* 打完之后的追加：不二冠再放一次，其余补一击 */
 const tsBlow=(n,d,src,c)=>{if(!C.mon||C.mhp<=0)return;HITCAT=n;const r=hitMon(d,src,{});HITCAT='';if(r>0)ft(n+' '+fmt(r),c||'#ffe07a')};
@@ -45,11 +45,11 @@ function tsMore(k,sp,d,hit){const c=tsC();if(!C.mon||C.mhp<=0)return;
   if(ts('ts_lianhuan')&&C.mhp>0&&pozN()>=3&&tsCd('lh',TSV.cd.lh)){const b=curBs();ft('连环','#ffe07a');doBasic(b.ty==='fa'?BSM.pugong:b,C.mon)}
   if(B.ts_qianchuang&&ts('ts_qianchuang')&&pozN()>=4)S.hp=Math.min(maxHp(),S.hp+maxHp()*tv('ts_qianchuang'))}}
 /* ---------- 元素链 ---------- */
-/* 顺序里相生、相克的环都有（生克盘） */
-const tsBoth=()=>{const o=lianOf();if(o.bo==null){const v=Object.values(lianLinks());o.bo=v.includes('sheng')&&v.includes('ke')}return o.bo};
-/* 每环多加多少：五行共鸣、四象戒、生克盘、周天披风 */
+/* 顺序里既有顺相生的一环，又有不顺相生的一环（生克盘） */
+const tsBoth=()=>{const o=lianOf();if(o.bo==null){const v=Object.values(lianLinks());o.bo=v.includes('sheng')&&v.some(x=>x!=='sheng')}return o.bo};
+/* 每环多加多少：五行共鸣、四象戒、周天披风 */
 function tsRing(x,n){let v=lianV(x.k)+resoF().ring;
- if(n>=4&&B.ts_sixiang)v+=tv('ts_sixiang');if(x.k!=='plain'&&B.ts_shengke&&tsBoth())v+=tv('ts_shengke');if(B.ts_zhoutian&&lianEls().length===5)v+=tv('ts_zhoutian');return v}
+ if(n>=4&&B.ts_sixiang)v+=tv('ts_sixiang');if(B.ts_zhoutian&&lianEls().length===5)v+=tv('ts_zhoutian');return v}
 /* 圈满以后留几环：回环戒、留痕披风 */
 const tsLeft=()=>(B.ts_huihuan?tv('ts_huihuan'):0)+(B.ts_liuhen?1:0);
 /* 战意来得多快：无回戒 */
@@ -60,7 +60,7 @@ const tsEva=()=>B.ts_youshen&&ts('ts_youshen')?tv('ts_youshen')*pozN():0;
 /* 上限 */
 const tsHpK=()=>(ts('ts_wenwu')?tv('ts_wenwu'):0)+(ts('ts_budong')?tv('ts_budong'):0),tsMpK=()=>ts('ts_wenwu')?tv('ts_wenwu'):0;
 /* 全部伤害：太极袍（五系与四门都在顺序里） */
-const tsAll=()=>(B.ts_taiji&&lianEls().length===5&&wuMens().length===4?tv('ts_taiji'):0)+resoFW();
+const tsAll=()=>(B.ts_taiji&&lianEls().length===5&&wuMens().length===4?tv('ts_taiji'):0);
 
 /* ===================== 共鸣：法武两侧 ===================== */
 let RSO={o:null,m:null};
@@ -69,8 +69,6 @@ function pathShare(k){const n={};let t=0;ordOn().forEach(e=>{if(e.k!==k)return;c
 function resoCalc(){const o=ordPlan();if(RSO.o===o&&RSO.m===MKC)return RSO;const side=(ps,k,multi,T)=>{const sh=pathShare(k),same=ps.reduce((a,p)=>a+(sh[p]||0)*(MKC[p]>=5?RESG[1]:MKC[p]>=3?RESG[0]:0),0),n=ps.filter(p=>MKC[p]).length,mix=multi?T.g[n]||0:0;return {n,same,mix,on:mix>same?'mix':same>0?'same':n>=3&&!multi?'':''}};
  return RSO={o,m:MKC,f:side(FA5,'fa',lianEls().length>1,RES5E),w:side(MENS,'wu',wuMens().length>1,RES4M)}}
 const NOMIX={ring:0,fin:0,t:0,m:0},resoF=()=>{const r=resoCalc().f;return !NO5&&r.on==='mix'?RES5E.v[r.n]:NOMIX},resoW=()=>{const r=resoCalc().w;return !NO5&&r.on==='mix'?RES4M.v[r.n]:NOMIX};
-/* 法武齐鸣：九路齐全，而且两侧都用得上（五系四门都排进了顺序） */
-const resoPaths=()=>P9.filter(p=>MKC[p]).length,resoFW=()=>{if(NO5)return 0;const {f,w}=resoCalc();return f.on==='mix'&&f.n===5&&w.on==='mix'&&w.n===4?RESFW:0};
 /* 这一路的同系、同门共鸣算不算（那一侧选了五行、四门就不算） */
 const resoSame=p=>{const r=resoCalc();return (FA5.includes(p)?r.f:r.w).on!=='mix'};
 
@@ -88,7 +86,7 @@ function tsBackfill(){const o=[],K=S.kills||{};S.tsg=S.tsg||{};const p=(b,why)=>
 
 /* ===================== 界面 ===================== */
 /* 流派徽记：[名, 什么时候起效, 图]；共鸣另有五行（wx）、四门（sm）两个 */
-const TSUI={fw:['法武齐鸣','','<circle cx="9" cy="12" r="6" fill="none" stroke="#6fc4ff" stroke-width="2.400"/><circle cx="15" cy="12" r="6" fill="none" stroke="#ffb27a" stroke-width="2.400"/><path d="M12 6.900a6 6 0 0 1 0 10.200 6 6 0 0 1 0-10.200Z" fill="#ffe9a8"/>'],
+const TSUI={
 dan:['单系','法术只排一系时起效','<circle cx="12" cy="15.500" r="5.500" fill="#2f6aa8" stroke="#bfe4ff" stroke-width="1.700"/><path d="M12 7V2.500M6.500 9L3.800 5.600M17.500 9l2.700-3.400" stroke="#bfe4ff" stroke-width="2.200" stroke-linecap="round"/><circle cx="10.300" cy="13.800" r="1.500" fill="#fff"/>'],
 lian:['元素链','法术排两系以上时起效',''],
 men:['单门','武技只排一门时起效','<path d="M2.500 5.500h19M5 9.500h14" stroke="#ffc79a" stroke-width="2.600" stroke-linecap="round"/><path d="M7 5.500V21M17 5.500V21" stroke="#c8703a" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="16" r="2.600" fill="#ffe0bf"/>'],
@@ -101,11 +99,11 @@ const tsi=k=>`<svg class="ori" viewBox="0 0 24 24" aria-hidden="true">${TSUI[k][
 /* 每件一句话。逗号后面垫一个不占位的字符，效果串按逗号拆条时（fxCut）不拆开这一句 */
 const TSTX={shouyi:v=>`同一系连着放时，第三招起伤害 +${pct(v)}`,ninghua:v=>`本系招牌触发后，下一招法术伤害 +${pct(v)}（每 ${TSV.cd.nh} 秒一次）`,liangyi:v=>`元素链每接 ${TSV.n.ly} 环补一击，伤害为当前这一招的 ${pct(v)}`,shengsheng:v=>`接上相生环的那一招伤害 +${pct(v)}`,
 kaishan:v=>`每场第一招武技伤害 +${pct(v)}，状态多叠两层`,liefeng:v=>`本门招牌触发后立刻得 ${v} 点战意（每 ${TSV.cd.lf} 秒一次）`,guanxi:v=>`妖兽身上有两种以上破绽时，武技暴击 +${pct(v)}`,youshen:v=>`妖兽身上每有一种破绽，你的闪避 +${pct(v)}`,wenwu:v=>`气血上限和灵力上限都 +${pct(v)}`,xianshou:v=>`每场第一招出手用时 -${pct(v)}`,
-yiqi:v=>`本系招牌触发后 ${TSV.hot} 秒内，法术伤害 +${pct(v)}`,guiyuan:v=>`本系招牌触发后 ${TSV.hot} 秒内，每放一招法术回气血上限 ${pct(v)}`,sancai:v=>`元素链有三环以上时，法术灵耗与出手用时都 -${pct(v)}`,nike:v=>`相克相接必定暴击的那一招，暴击伤害 +${pct(v)}`,liuhen:v=>`元素链的环数上限 +${v}（原本修几系最多接几环）`,
+yiqi:v=>`本系招牌触发后 ${TSV.hot} 秒内，法术伤害 +${pct(v)}`,guiyuan:v=>`本系招牌触发后 ${TSV.hot} 秒内，每放一招法术回气血上限 ${pct(v)}`,sancai:v=>`元素链有三环以上时，法术灵耗与出手用时都 -${pct(v)}`,nike:v=>`法术被妖兽的五行克住时，伤害 ×${Math.min(1,.8+v).toFixed(2)}（不戴是 ×0.80）`,liuhen:v=>`元素链的环数上限 +${v}（原本修几系最多接几环）`,
 chenjin:v=>`本门招牌触发后 ${TSV.hot} 秒内，每招武技再追加 ${pct(v)} 伤害`,qianchui:v=>`连着放同一门武技，每一招战意消耗再 -${pct(v)}（最多 -${pct(v*3)}）`,xunxia:v=>`妖兽身上每有一种破绽，你受到的伤害 -${pct(v)}`,lianhuan:()=>`妖兽身上有三种以上破绽时，放完武技立刻补一下战法（每 ${TSV.cd.lh} 秒一次）`,bingdi:v=>`法术与武技交替放时，后一招灵耗或战意消耗 -${pct(v)}`,
 chunyang:v=>`全身只铭一系时，本系法术伤害 +${pct(v)}`,buer:v=>`每放 ${TSV.n.bu} 招法术，顺序里第一招伤害法术再放一次（威力 ${pct(v)}，不耗灵力）`,sixiang:v=>`元素链有四环以上时，每环再 +${pct(v)}`,xuduan:v=>`灵力不够、用战法垫了一手之后，下一招法术灵耗 -${pct(v)}`,zhouliu:v=>`放完辅助招，接下来两招法术伤害 +${pct(v)}`,
-zhenyue:()=>`本门招牌触发后，下一招武技必定暴击（每 ${TSV.cd.zy} 秒一次）`,cangfeng:v=>`战意越满受伤越少（战意全满时受到的伤害 -${pct(v)}）`,bailie:v=>`妖兽身上有三种以上破绽时，各门招牌效果 +${pct(v)}`,luanpi:v=>`武技换了一门时，这一招战意消耗与出手用时都 -${pct(v)}`,liangyip:v=>`「体法合一」的伤害加成变成原来的 ${n2(1+v)} 倍`,
-taiyi:v=>`本系招牌触发后，下一招法术补一击 ${pct(v)} 伤害（每 ${TSV.cd.ty} 秒一次）`,shouzhong:v=>`战斗中回灵速度 +${pct(v)}`,huihuan:v=>`打出五行圆转之后，元素链保留 ${v} 环，不从头接`,shengke:v=>`顺序里既有相生又有相克时，相生、相克的环每环再 +${pct(v)}`,wuqi:v=>`身上每铭了一种不同的系，法术灵耗 -${pct(v)}`,
+zhenyue:()=>`本门招牌触发后，下一招武技必定暴击（每 ${TSV.cd.zy} 秒一次）`,cangfeng:v=>`战意越满受伤越少（战意全满时受到的伤害 -${pct(v)}）`,bailie:v=>`妖兽身上有三种以上破绽时，各门招牌效果 +${pct(v)}`,luanpi:v=>`武技换了一门时，这一招战意消耗与出手用时都 -${pct(v)}`,liangyip:()=>'「体法合一」已经取消，这一件跟装备那一批一起换新效果',
+taiyi:v=>`本系招牌触发后，下一招法术补一击 ${pct(v)} 伤害（每 ${TSV.cd.ty} 秒一次）`,shouzhong:v=>`战斗中回灵速度 +${pct(v)}`,huihuan:v=>`打出五行圆转之后，元素链保留 ${v} 环，不从头接`,shengke:v=>`顺序里既有顺着相生接的一环，又有不顺相生接的一环时，法术伤害 +${pct(v)}`,wuqi:v=>`身上每铭了一种不同的系，法术灵耗 -${pct(v)}`,
 bengshan:v=>`本门招牌效果 +${pct(v)}`,wuhui:v=>`每次得到的战意 +${pct(v)}`,wanxia:v=>`妖兽身上四种破绽齐全时，武技伤害 +${pct(v)}`,chansi:()=>`破绽记住的时间翻倍，每多一种破绽武技再 +${pct(TSV.ts_chansi2)}`,yinyang:v=>`法术与武技交替放时，后一招伤害 +${pct(v)}`,
 guiyi:v=>`全身九件都铭同一系时，本系法术灵耗与出手用时都 -${pct(v)}`,dayan:v=>`每第 ${TSV.n.dy} 招法术必定暴击，并且伤害 +${pct(v)}`,wuxinglun:v=>`五行圆转再追加一击（圆转伤害的 ${pct(v)}）`,hunyuan:v=>`五行圆转时回灵力上限 ${pct(v)}`,zhoutian:v=>`五系法术都排进顺序时，元素链每一环再 +${pct(v)}`,
 pojun:v=>`本门招牌触发后，下一招武技补一击 ${pct(v)} 伤害（每 ${TSV.cd.pj} 秒一次）`,budong:v=>`气血上限 +${pct(v)}`,qianchuang:v=>`妖兽身上四种破绽齐全时，每招武技回气血上限 ${pct(v)}`,wuding:()=>`每场一开打，妖兽身上就带着你排了的每一门的破绽`,taiji:v=>`五系四门都排进顺序时，全部伤害 +${pct(v)}`};
@@ -116,8 +114,7 @@ const tsChip=id=>{const s=TSM[id].sc,u=tsUp(s),t=TSUI[s];return `<span class="ts
 function resoMix(){const R=resoCalc(),one=(k,s,T,V,ps,unit,multi)=>{const n=s.n;if(n<2)return '';const mx=Math.min(ps.length,n+1),on=s.on==='mix',L=Object.keys(V).filter(i=>+i<=Math.max(3,mx)),t=i=>k==='wx'?`每环再 +${pct(V[i].ring)}${V[i].fin?`、五行圆转伤害 +${pct(V[i].fin)}`:''}`:`破绽多记 ${pct(V[i].t)} 的时间、每多一种破绽武技再 +${pct(V[i].m)}`;
  const why=on?'现在生效':n<3?'':!multi?`${k==='wx'?'法术只排了一系':'武技只排了一门'}，用不上`:`${k==='wx'?'同系':'同门'}共鸣更强，现在用那一种`;
  return `<span class="rs${on?' r3':''}"${tipA(`${TSUI[k][0]} · 铭了 ${n} 种${unit}\n${L.map(i=>`${i} 种：${t(i)}`).join('\n')}\n${k==='wx'?'和同系共鸣二选一，自动取强的':'和同门共鸣二选一，自动取强的'}${why?'\n'+why:''}`)}>${tsi(k)}<b>${TSUI[k][0].slice(0,2)}</b>${vPips(n,Math.max(3,mx),k==='wx'?'#8fe0b0':'#ffb27a')}<em>${n} 种</em></span>`};
- const n9=resoPaths(),fw=n9>5?`<span class="rs${resoFW()?' r5':''}"${tipA(`法武齐鸣 · 全部伤害 +${pct(RESFW)}\n九件各铭一路，九路齐全时生效\n${resoFW()?'现在生效':n9===9?'五行共鸣、四门共鸣都在用时才生效':'已铭 '+n9+' 路，还差'+P9.filter(p=>!MKC[p]).join('、')}`)}>${tsi('fw')}<b>齐鸣</b>${vPips(n9,9,'#e8d28a')}<em>${resoFW()?'+'+pct(RESFW):n9+' / 9'}</em></span>`:'';
- return fw+one('wx',R.f,RES5E.g,RES5E.v,FA5,'系',lianEls().length>1)+one('sm',R.w,RES4M.g,RES4M.v,MENS,'门',wuMens().length>1)}
+ return one('wx',R.f,RES5E.g,RES5E.v,FA5,'系',lianEls().length>1)+one('sm',R.w,RES4M.g,RES4M.v,MENS,'门',wuMens().length>1)}
 /* 战斗里正等着用、正在数的几样：每条带这件的图 */
 function tsFx(){const c=tsC(),o=[],ft0=C.ft||0,A=(id,v,rows,x)=>{if(B[id]&&ts(id))o.push({k:id,g:id,n:GEAR[id].n,v,rows,good:true,from:'特殊装备',...x})};
  if(c.sig!=null&&tsHot())for(const [id,n,v] of [['ts_yiqi','法术伤害','+'+pct(tv('ts_yiqi'))],['ts_guiyuan','每招法术回气血',pct(tv('ts_guiyuan'))],['ts_chenjin','武技余劲',pct(tv('ts_chenjin'))]])A(id,null,[[n,v]],{left:TSV.hot-(ft0-c.sig),dur:TSV.hot});

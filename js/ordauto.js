@@ -8,6 +8,8 @@
    合并招位（v0.188）：空着的招位多占不亏，所以每一套都把空位分完，分给哪一招也一起搜（一开始给单打最强的，后面随手挪一位试）。
    对面的空位两个算一位（v0.193）：这一侧用不上的给对面；两侧都有能多占的招时，也试着把一侧的空位让给对面那招。
    4 最好的几套和现在的顺序换一批随机数各打三十二场，前六名再加打六十场（多门的一场和一场能差一成六，打少了分不出），头两名还分不清就再打一百五十场，比现在的高出千分之五（AO.win）才换。
+   大招（v0.210）：各路的大招配本路最强的一招起步，五行灭绝、万武归宗配齐五系、四门起步。
+   打木桩时最后过一道「先把主线招练满」（aoMain），照首领排时不管这一条。
    分帧算，不卡界面；算到一半换了装备、境界就作废。
    「打谁」可以选（v0.202，C 2026-12-28 定）：木桩，或者当前首领。照首领排时不打木桩，用气血图那一套（hpmap.js hpFight）和那只首领从满气血打到分出胜负：
    首领自己的本事、五行克制、它的攻击、你带着的丹符和帮手都算。先比胜率，差不到 AOB.tol 算一样，再比打赢用时；一场都赢不了时比谁把它打得剩得少。
@@ -17,6 +19,12 @@ const AO={beam:8,near:40,rounds:9,dry:3,keep:3,last:12,top:6,fin:32,fin2:60,fin3
 let AOJ=null,AOR=null;
 /* 照首领排：一场最多打多少秒；胜率差多少以内算一样；用时、剩余气血好出多少才换；定稿再加打的几套；挨个插换最多几轮；起步时试几招主攻、每招留几个搭手；一直留着比的有几套（输赢看运气，留少了好的会被刷掉） */
 const AOB={T:240,win:5,tol:.03,win2:.015,none:.02,top:3,sweep:4,main:8,sup:4,beam:14};
+/* 先把主线招练满（v0.210，C 12-28「ok」熟练按时间记时一起定的）：本路主线招最高的一式没到九层时，别的排法快不过 AOM.near 就全排它；快得更多，它也至少占 AOM.min 的招位。
+   不然同档的技艺招每秒高百分之几就把招位全占了，主线招不涨熟练、永远进化不了。
+   本路：找到的最好那套里占招位最多的一路；一套里排了三路以上的是多系多门的打法，不管 */
+const AOM={near:1.1,min:2/3};
+function aoMain(c){const g={};c.l.forEach((id,i)=>{const x=SPLM[id],q=x.dz?'':x.k==='wu'?x.men:x.el;if(q&&!x.aux&&!x.dodge)g[q]=(g[q]||0)+c.s[i]});const ps=Object.keys(g).sort((x,y)=>g[y]-g[x]);if(!ps.length||ps.length>2||c.l.some(id=>SPLM[id].dz))return null;
+ const id=[...BAL.d9[ps[0]].main].reverse().find(i=>S.spl.includes(i)&&mvOpen(SPLM[i]));return id&&splLv(id)<9?id:null}
 const aoVal=r=>r.won?AOB.win+Math.log(30/Math.max(.1,r.end)):1-r.left;
 /* 能选哪几只：正在打妖王、别宗高手就是它；不然是斩妖页选中那张地图的首领，妖王开了也能选 */
 function aoFoes(){const a=S.act&&S.act.sk==='combat'&&!S.dgRun&&MONM[S.act.id];if(a&&(a.yw||a.cc))return [{k:'boss',m:a}];
@@ -56,14 +64,15 @@ function* aoSearch(seed0=1,foe=null){
  const G={};for(let i=0;i<pool.length;i++){const id=pool[i];p=.15*i/pool.length;if(SPLM[id].aux)continue;const c=mk([id],b0)||M.get(b0+'|'+id+'*'+aoFill([id],[],i=>i[0])[0]);if(!c)continue;yield* run(c,2);if(c!==cur)L.push(c);(G[aoP(id)]=G[aoP(id)]||[]).push([id,c.d]);G1[id]=c.d}
  if(on0.length)put(cur.l);/* 现在的顺序，空位也分掉 */
  const ps=Object.keys(G);for(const q of ps)G[q].sort((x,y)=>y[1]-x[1]);ps.sort((x,y)=>G[y][0][1]-G[x][0][1]);
- const aux=pool.filter(id=>SPLM[id].aux),top=ps.flatMap(q=>G[q].slice(0,AO.keep+(ps.length<4?2:0)).map(x=>x[0])),cand=[...top,...aux],one=q=>G[q][0][0],hit=pool.filter(id=>!SPLM[id].aux),any=()=>rnd()<.2?pick(hit):pick(cand);/* 偶尔也试排不上前几名的招：控制招单打不痛，排进来却能带起别的 */
+ const aux=pool.filter(id=>SPLM[id].aux),dzo=pool.filter(id=>SPLM[id].src==='dz'),top=ps.flatMap(q=>G[q].slice(0,AO.keep+(ps.length<4?2:0)).map(x=>x[0])),cand=[...new Set([...top,...aux,...dzo])],one=q=>G[q][0][0],hit=pool.filter(id=>!SPLM[id].aux),any=()=>rnd()<.2?pick(hit):pick(cand);/* 偶尔也试排不上前几名的招：控制招单打不痛，排进来却能带起别的 */
  /* 2 起步的几套 */
  p=.18;for(const b of bsl){put([],b);for(const q of ps.slice(0,3))put([one(q)],b)}
  for(let i=0;i<ps.length;i++){for(const x of aux)put([x,one(ps[i])]);for(const x of G[ps[i]].slice(1,3))put([one(ps[i]),x[0]]);for(let j=i+1;j<ps.length;j++)put([one(ps[i]),one(ps[j])])}
  {const f=SHO.filter(x=>G[x]).map(one),w=MENS.filter(x=>G[x]).map(one);if(f.length>2)for(let k=0;k<f.length;k++)put([...f.slice(k),...f.slice(0,k)]);if(w.length>2)put(w);if(f.length>1)for(const x of w)put([...f,x])}
+ /* 大招：配本路最强的一招；两个大的配齐五系、四门 */for(const id of dzo){const x=SPLM[id],all=x.dz==='wx'?SHO:x.dz?MENS:null,m=all?all.filter(q=>G[q]).map(q=>G[q].find(y=>SPLM[y[0]].src!=='dz')).filter(Boolean).map(y=>y[0]):(G[x.d9]||[]).filter(y=>y[0]!==id).slice(0,3).map(y=>y[0]);/* 空位给大招、给主力招各试一套 */const big=(l,z)=>put(l,b0,aoFill(l,[],i=>i.includes(z)?z:i[0]));if(!all)for(const y of m){put([id,y]);big([y,id],1)}else if(m.length>1){put([...m,id]);big([...m,id],m.length);put([...m,id],b0,[...m.map(()=>1),2])}}
  /* 只留一两系打伤害，带上别系的辅助招，空位都并给打伤害的 */if(aux.length){const e=SHO.filter(x=>G[x]||aux.some(i=>SPLM[i].el===x)),h=e.filter(x=>G[x]);for(const x of h)for(const y of h){if(h.indexOf(y)<h.indexOf(x))continue;const l=e.map(z=>z===x||z===y?one(z):aux.find(i=>SPLM[i].el===z)).filter(Boolean);if(l.length>2)put(l)}}
  /* 照首领排：打赢的多半是「一招主攻占满空位，配一两招护盾、冰封之类的搭手」。主攻取单打最强的几招，先一个个试搭手，再把最好的几个两两配 */
- if(foe){const sup=[...new Set([...aux,...ps.flatMap(q=>G[q].slice(0,2).map(x=>x[0]))])],get=l=>mk(l,b0)||M.get(aoKey({l,b:b0,s:aoFill(l,[],best(l))}));
+ if(foe){const sup=[...new Set([...aux,...dzo,...ps.flatMap(q=>G[q].slice(0,2).map(x=>x[0]))])],get=l=>mk(l,b0)||M.get(aoKey({l,b:b0,s:aoFill(l,[],best(l))}));
   for(const h of hit.filter(x=>G1[x]).sort((x,y)=>G1[y]-G1[x]).slice(0,AOB.main)){p=Math.min(.28,p+.01);const Q=[];for(const x of sup){const c=x!==h&&get([x,h]);if(c){yield* run(c,3);Q.push([x,c])}}
    Q.sort((x,y)=>y[1].d-x[1].d);const q=Q.slice(0,AOB.sup);L.push(...q.map(x=>x[1]));for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){const c=get([q[i][0],q[j][0],h]);if(c)L.push(c)}}}
  const beam=foe?AOB.beam:AO.beam;let T=yield* race([...new Set(L)],beam,foe?[3,8,16]:void 0);
@@ -91,7 +100,12 @@ function* aoSearch(seed0=1,foe=null){
  const more=function*(c,k0,k){for(let j=0;j<k;j++){c.t+=fight(c,(k0+j)*104729+500009,.1,1);z++;p=Math.min(1,.88+.12*z/N0);yield {n,p}}c.f=c.t/(k0+k)};
  for(const c of F)yield* more(c,0,AO.fin);F.sort((x,y)=>y.f-x.f);/* 前面那批随机数可能偏爱某一招，用新的这批再试一次拿掉、换位 */for(const c of [...new Set(F.slice(0,2).flatMap(alt))])if(c&&!F.includes(c)){c.t=0;yield* more(c,0,AO.fin);F.push(c)}F.sort((x,y)=>y.f-x.f);const F2=F.slice(0,AO.top);if(!F2.includes(cur))F2.length>=AO.top?F2[AO.top-1]=cur:F2.push(cur);for(const c of F2)yield* more(c,AO.fin,AO.fin2);F2.sort((x,y)=>y.f-x.f);if(foe){/* 胜率要打得多才分得出：现在的和头几名都打满 */for(const c of new Set([...F2.slice(0,AOB.top),cur]))yield* more(c,AO.fin+AO.fin2,AO.fin3);for(const c of F2)c.R=aoSum(c.r);const w=aoPick(F2,cur);return {l:w.l,s:w.s,b:w.b,A:w.R,B:cur.R,same:w===cur,n,foe:foe.id}}
  if(F2[1]&&F2[0].f<F2[1].f*1.05&&F2[0]!==cur&&F2[1]!==cur)for(const c of F2.slice(0,2))yield* more(c,AO.fin+AO.fin2,AO.fin3);/* 头两名差得不多才再打 */
- F2.sort((x,y)=>y.f-x.f||x.l.length-y.l.length);const w=F2[0].f>cur.f*AO.win?F2[0]:cur;return {l:w.l,s:w.s,b:w.b,d:w.f,cur:cur.f,same:w===cur,n}}
+ F2.sort((x,y)=>y.f-x.f||x.l.length-y.l.length);let w=F2[0].f>cur.f*AO.win?F2[0]:cur,lian=null;
+ const id=aoMain(w);if(id){const free=k=>k==='wu'?wuSlots():faSlots(),I=c=>c.l.reduce((a,x,i)=>a+(x===id?c.s[i]:0),0),tot=c=>c.s.reduce((a,x)=>a+x,0),go=function*(N){N=[...new Set(N)].filter(Boolean);for(const c of N)if(!c.f){c.t=0;yield* more(c,0,AO.fin+AO.fin2)}return N.sort((x,y)=>y.f-x.f)[0]},A=yield* go(bsl.map(b=>{const s=aoFill([id],[1],i=>i[0]);return old([id],b,s)}));
+  if(A&&w.f<=A.f*AOM.near){if(w!==A)lian={id,x:w.f/A.f};w=A}
+  else if(I(w)<tot(w)*AOM.min){/* 主线招占够三分之二，余下的照最好那套从头挑 */const re=[...new Set(w.l)].filter(x=>x!==id),N=[];for(let k=re.length;k>0;k--)for(const f of [0,1]){const o=re.slice(0,k),l=f?[id,...o]:[...o,id],z=l.indexOf(id);if(!aoFit(l))continue;const s=aoFill(l,l.map(()=>1),i=>i.includes(z)?z:i[0]);if(s[z]>=s.reduce((a,x)=>a+x,0)*AOM.min)N.push(old(l,w.b,s))}
+   const B=(yield* go(N))||A;if(B){lian={id,x:w.f/B.f};w=B}}}
+ return {l:w.l,s:w.s,b:w.b,d:w.f,cur:cur.f,same:w===cur,n,lian}}
 /* 一口气算完（测试和量数用） */
 function aoRun(seed,foe){const g=aoSearch(seed,foe);let r;do r=g.next();while(!r.done);return r.value}
 
@@ -103,7 +117,7 @@ function aoStep(J){if(AOJ!==J)return;if(J.k!==aoSig()){AOJ=null;AOR={bad:1};forc
  AOJ=null;aoPut(r.value);force=dirty=true}
 /* 换上算好的那一套，记下原来的好撤回 */
 function aoPut(v){const old={sp:[...S.spells],sn:[...spnL()],bs:S.bs};if(!v.same){ordMine();S.ocv=0;ordSet(v.l,v.b,v.s)}
- AOR={k:dpKey(),same:v.same,gain:v.cur?v.d/v.cur-1:0,n:v.n,old,foe:v.foe,A:v.A,B:v.B}}
+ AOR={k:dpKey(),same:v.same,lian:v.lian,gain:v.cur?v.d/v.cur-1:0,n:v.n,old,foe:v.foe,A:v.A,B:v.B}}
 function aoClick(k){if(k==='go'){if(AOJ)return;aoUpEnd();AOR=null;const m=aoFoe();AOJ={k:aoSig(),g:aoSearch(1,m),p:0,n:0,foe:m&&m.id};setTimeout(aoStep,30,AOJ)}
  else if(k==='stop')AOJ=null;
  else if(k==='undo'&&AOR&&AOR.old){const o=AOR.old;AOR=null;ordSet(o.sp,o.bs,o.sn)}force=dirty=true}
@@ -120,7 +134,7 @@ function aoBossRes(R){const m=MONM[R.foe],A=R.A,B=R.B,no=A.w<AOB.none,s=x=>`${n2
  return (R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('auto')}已是最好</span>`:'')+L.join('')}
 function aoBtn(){if(AOJ)return `<span class="aor"><button class="chip aog" data-ao="stop"${tipA(`正在${AOJ.foe?`照${MONM[AOJ.foe].n}`:'对着木桩'}试排法，${AOJ.foe?'十几秒':'几秒'}就好，点一下停下\n战斗照常进行`)}>${ori('auto')}排招中<span class="aob"><i style="width:${(AOJ.p*100).toFixed(1)}%"></i></span>${ori('out')}</button></span>`;
  const R=AOR&&(AOR.bad||AOR.k===dpKey())?AOR:null,f=aoFoe(),undo=`<button class="chip" data-ao="undo"${tipA('换回刚才那一套')}>${ori('undo')}撤回</button>`,
-  res=!R?'':R.bad?`<span class="vch y"${tipA('算到一半换了装备、招式或境界，再点一次')}>${ori('off')}中途有变，没换</span>`:(R.foe?!f||f.id!==R.foe?'':aoBossRes(R):f?'':R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('dps')}已是最好</span>`:`<span class="vch g"${tipA(`试打了 ${R.n} 场，换上了每秒伤害最高的一套`)}>${ori('dps')}▲${pct(R.gain)}</span>`)+(R.same?'':undo);
+  res=!R?'':R.bad?`<span class="vch y"${tipA('算到一半换了装备、招式或境界，再点一次')}>${ori('off')}中途有变，没换</span>`:(R.foe?!f||f.id!==R.foe?'':aoBossRes(R):f?'':R.same?`<span class="vch g"${tipA(`试打了 ${R.n} 场，没找到更好的`)}>${ori('dps')}已是最好</span>`:`<span class="vch ${R.gain<0?'y':'g'}"${tipA(`试打了 ${R.n} 场，换上了${R.lian?'先把主线招练满的一套':'每秒伤害最高的一套'}`)}>${ori('dps')}${R.gain<0?'▼':'▲'}${pct(Math.abs(R.gain))}</span>`)+(R.lian?`<span class="vch y"${tipA(`「${SPLM[R.lian.id].n}」还没到九层，先多排它，练满了才能进化、才打得最狠\n眼下最快的那套比这套快 ${pct(R.lian.x-1)}\n它练满后再点一次，就只看每秒伤害`)}>${moveIcon(SPLM[R.lian.id])}先练满${SPLM[R.lian.id].n}</span>`:'')+(R.same?'':undo);
  return `<span class="aor"><button class="chip aog" data-ao="go"${tipA(`在学会的招里找${f?`打${f.n}最好的一套`:'每秒伤害最高的一套'}，每招占几位、基础战法一起换上\n灵力、战意、命中、元素链、破绽都照真打算\n旁边可以选打木桩还是打首领\n换了装备要再排一次，换上后可以撤回`)}>${ori('auto')}自动排招</button>${aoSel()}${res}</span>`}
 
 /* ---------- 老存档升级时替他排一次（v0.193.0） ----------

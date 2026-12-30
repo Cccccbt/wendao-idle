@@ -96,16 +96,22 @@ forge:()=>qlLadder(),
 alch:()=>`<ul class="tl tool"><li>同一张丹方炼得越熟，炸炉越少：熟练度 30 级让炸炉率按比例降 ${pct(mBurnCut(30))}，${MLMAX} 级降 ${pct(mBurnCut(MLMAX))}</li><li>等级低时可能炸炉，炼丹等级高出丹方 15 级就不再炸</li>${L('shen')>1?`<li>神识越高，越容易一炉出双份：神识 ${L('shen')} 级让炼丹双倍 +${pct(L('shen')*SHDBL)}</li>`:''}<li>炸炉与成丹都会产出药渣${S.bt>0?'（灵田肥料）':''}</li></ul>`};
 const fxChips=o=>{const t=fxText(o);return t?`<span class="fxc">${t.split(fxCut).map(x=>`<span>${x}</span>`).join('')}</span>`:'<span class="tool">无</span>'};
 const KWS=k=>Object.keys(k||{}).map(x=>KWN[x]).join('、');
-const splDmg=x=>{const lv=splLv(x.id),p=x.k==='wu'?menOf(x):x.el,k=(1+lv*.15)*l9K(lv,p)*rmP(x.k!=='wu',p);return Math.round(x.k==='wu'?(spBase(x)+(x.wq?wAtk()*2:fistAtk()*(armed()?1:2)+(armed()?0:wAtk()*2)))*(!x.wq&&!armed()?1.25:1)*(1+L('ti')*.03)*k*wuP()*guMul(x):spBase(x)*(1+L('fa')*.03)*k*(1+(B.spell||0)+gSum('sp')+(x.soul?(B.soul||0):0))*(x.id==='wuxingmie'?wxmMul():1)*(spSet().includes(x.id)&&FA5.includes(x.el)?lianF():1))};
+/* 自己这一系的加成：灵根、本系伤害，不看妖兽 */const elOwn=e=>FA5.includes(e)?(1+(B['el_'+e]||0))*(hasEl(e)?1+RTB*(B.elx?2:1):1):1;
+/* 五行灭绝、万武归宗按凑齐算：各系各门的加成取平均，再乘凑齐的倍数；dzAll 是凑齐几倍 */
+const dzAll=x=>Math.pow(BAL.dz[x.dz].m,(x.dz==='wx'?FA5:MENS).length-1),dzOwn=x=>x.dz==='wx'?FA5.reduce((a,e)=>a+(1+ybOff('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1),0)/5:MENS.reduce((a,p)=>a+guMen(p)*(1+(B.wuElDmg||0)+ybOff('men_',p)),0)/4;
+/* 一招打一下大约多少：和出招用同一套公式，还没算元素链、破绽、暴击、克制 */
+const splDmg=x=>{const lv=splLv(x.id);return Math.round(x.dz?(x.dz==='wx'?faDmg:wuDmg)(x.dmg,lv)*dzOwn(x)*dzAll(x):x.k==='wu'?wuDmg(x.dmg,lv)*guMul(x):spRaw(x)*elOwn(x.el))};
+/* 进化那一句：到得了的写名字，还到不了的不预告 */
+const evoTxt=x=>x.evo&&evoOk(x.evo)?`九层圆满后进化为「${SPLM[x.evo].n}」`:'';
 function vZs(){
-const src=x=>x.src==='start'?'开局自带':x.src==='evo'?`由「${SPL.find(y=>y.evo===x.id).n}」九层圆满进化`:x.src==='stg'?`炼法过「${STG.fa[AUXG[S.root.includes(x.el)?0:1]-1].n}」关悟出`:x.src==='skill'?`${SK[x.sk].n} ${x.lv} 级必定悟出`:`秘籍 · ${x.from}（参悟需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级）`;
+const src=x=>x.src==='dz'?dzSrc(x):x.src==='start'?'开局自带':x.src==='evo'?`由「${SPL.find(y=>y.evo===x.id).n}」九层圆满进化`:x.src==='stg'?`炼法过「${STG.fa[AUXG[S.root.includes(x.el)?0:1]-1].n}」关悟出`:x.src==='skill'?`${SK[x.sk].n} ${x.lv} 级必定悟出`:`秘籍 · ${x.from}（参悟需${x.k==='wu'?'炼体':'炼法'} ${x.need} 级）`;
 const card=x=>{const lk=lkText(x),own=S.spl.includes(x.id),lv=splLv(x.id),m=S.shm[x.id]||0,nq=S.spells.filter(z=>z===x.id).length,eq=nq>0,wu=x.k==='wu',oc=own?ordCan(x.id):'';
 const un=own&&!mvOpen(x);const cw=canwu(x.id);const qb=un?`<div class="acts"><button class="chip ulk" data-go="gen"${tipA(lockWhy(x))}>${ori('lock')}未通</button></div>`:own?`<div class="acts"><button class="chip on" data-oadd="${x.id}" ${oc&&oc!=='x'?'disabled':''}${tipA(oc==='x'?ordX({k:wu?'wu':'fa'}):oc)}>${ori(oc==='x'?'x':'plus')}${oc==='x'?'转化排入':eq?'再排一次':'排进顺序'}</button>${eq?`<span class="vch g">${ori('loop')}已排 ${nq} 次</span>`:''}</div>`:'';
 return `<div class="fig ${eq&&!un?'on':''}${un?' ulkd':''}"><h3 class="hi">${moveIcon(x)}${x.n}<span class="tool">${wu?'武技 · '+(x.men?x.men+'门':'无门')+(x.men&&guHas(x.men)?'（同门 +'+Math.round(GUB*100)+'%）':''):'法术 · '+(x.el||'通用')+(hasEl(x.el)?'（同系 +'+Math.round(RTB*100)+'%）':'')}${x.soul?' · 神魂':''}</span></h3>
-${vChips([wu?['flame',`战意 ${n2(zyPay(x))}`,'出招耗战意','','#ff9a5a']:['gem',spPay(x)?`灵力 ${n2(spPay(x))}`:'不耗灵力','出招耗灵力','','#7fd8ff'],['',spTm(spT(x.id)),'出手用时：放完这一招，要等这么久才轮到下一招'],...(x.aux?auxRows(x).map(r=>['',r[0]+r[1]+' '+r[2],'辅助招：不打伤害，照常接环','g']):[]),KWS(x.kw)&&['',KWS(x.kw),'附带效果','y'],x.wq&&['sword','吃兵器','威力吃兵器攻击','','#bfe8ff'],wu&&x.dmg&&!x.wq&&['body','吃肉身','威力吃肉身（炼体等级 × 肉身重数），空手 ×1.25，持兵器时肉身加成减半','','#e6c7a0'],x.d&&(x.d.length<=10?['',x.d,'','']:['','特性',x.d,'']),lk&&!x.aux&&['star','状态',lk,'g','#8fe0b0'],!wu&&!x.aux&&keTag(x.el)])}
-${own?`<p class="vrow" style="gap:6px;flex-wrap:wrap"><b${tipA(lv<9?`熟练度 ${fmt(m)}/${MOVEXP[lv+1]}`:'')}>${LAYERN[lv]}</b>${x.dodge||x.aux?'':`<span class="vch stc1" data-tipk="st:mv:${x.id}">${icon('sword','#ff9a7a')}${fmt(splDmg(x))}</span>`}${lv>=9&&x.evo?'<span class="vch g">已进化</span>':''}</p><div class="fbot">${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}<p class="tool evo">${x.evo&&lv<9?`九层圆满后进化为「${SPLM[x.evo].n}」`:''}</p>${qb}</div>`
+${vChips([wu?['flame',`战意 ${n2(zyPay(x))}`,'出招耗战意','','#ff9a5a']:['gem',spPay(x)?`灵力 ${n2(spPay(x))}`:'不耗灵力','出招耗灵力','','#7fd8ff'],['',spTm(spT(x.id)),'出手用时：放完这一招，要等这么久才轮到下一招'],...(x.aux?auxRows(x).map(r=>['',r[0]+r[1]+' '+r[2],'辅助招：不打伤害，照常接环','g']):[]),KWS(x.kw)&&['',KWS(x.kw),'附带效果','y'],x.wq&&['sword','持剑','持剑才能放，打中攒剑意','','#bfe8ff'],x.dmg&&!x.dodge&&!x.aux&&['atk',`威力 ${x.d9||x.dz?n2(x.dmg):x.dmg}`,`${x.dz?'只接过一种时的威力，每多一种再乘 '+BAL.dz[x.dz].m+'\n':x.d9==='火'?'每层灼烧炸出的威力\n':''}招上写的威力，没有别的倍数藏在后面\n实际伤害 = 威力 × 本境界 ${n2(di())} × ${wu?'炼体':'炼法'} ${n2(wu?tiLv():faLv())} × 熟练 ${n2(layK(lv))} × 装备和功法`,'','#ff9a7a'],x.d&&(x.d.length<=10?['',x.d,'','']:['','特性',x.d,'']),lk&&!x.aux&&['star','状态',lk,'g','#8fe0b0'],!wu&&!x.aux&&keTag(x.el)])}
+${own?`<p class="vrow" style="gap:6px;flex-wrap:wrap"><b${tipA(lv<9?`熟练度 ${fmt(m)}/${MOVEXP[lv+1]}`:'')}>${LAYERN[lv]}</b>${x.dodge||x.aux?'':`<span class="vch stc1" data-tipk="st:mv:${x.id}">${icon('sword','#ff9a7a')}${fmt(splDmg(x))}</span>`}${lv>=9&&x.evo&&S.spl.includes(x.evo)?'<span class="vch g">已进化</span>':''}</p><div class="fbot">${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}<p class="tool evo">${lv<9?evoTxt(x):''}</p>${qb}</div>`
 :`<p>获取：${src(x)}</p>${cw?`<div class="acts"><button class="btn pri" data-canwu="${x.id}" ${cw==='ok'?'':'disabled'}>${cw==='ok'?'参悟玉简':cw}</button></div>`:''}`}</div>`};
-const own=x=>S.spl.includes(x.id),P=pickTwo('zs',SPL.filter(x=>!x.gone&&(S.bt>0||mvOpen(x))&&(own(x)||(rSpl(x.id)<=S.bt||has('mj_'+x.id))&&x.src!=='evo')),ZSC,mvPath,own,['已习得','未习得'],'按系、按门筛选');
+const own=x=>S.spl.includes(x.id),P=pickTwo('zs',SPL.filter(x=>!x.gone&&(S.bt>0||mvOpen(x))&&(own(x)||(x.src==='dz'?dzSee(x):(rSpl(x.id)<=S.bt||has('mj_'+x.id))&&x.src!=='evo'))),ZSC,mvPath,own,['已习得','未习得'],'按系、按门筛选');
 const grp=(t,f)=>{const a=P.L.filter(f).map((x,i)=>[x,i]).sort((x,y)=>P.cats.indexOf(mvPath(x[0]))-P.cats.indexOf(mvPath(y[0]))||x[1]-y[1]).map(x=>x[0]);return a.length?`<h4>${t} <small class="tool">${a.length} 招</small></h4><div class="shop">${a.map(card).join('')}</div>`:''};
 return `<div class="sh"><span class="big">${icon('sword','#7fd0b8')}</span><div><h2>招式</h2>${zsHelp()}</div></div>
 <div class="zsbar"><div class="zshd"><b>出招顺序</b><span>从左到右依次出手，放完一轮再从头来</span></div>${ordPanel()}</div>
@@ -148,11 +154,11 @@ modal(`<h3>${GSLOTN[sl]}</h3><div class="eql">${list.map(g=>`<button class="eqo 
 const SLC={wu:'#d9a07a'};
 function slCard(o){return `<button class="slc ${o.ic?'':'emp'} ${o.cur?'cur':''}${o.hl?' gdhl':''}" ${o.attr}>${o.ic?`<span class="slic" style="--c:${o.c}">${o.ic}</span><span class="slb"><b>${o.n}${o.tag?`<i>${o.tag}</i>`:''}</b>${o.lv!=null?`<span class="sll"><span>${o.lv}</span><span class="slbar"><span style="width:${Math.round(o.p*100)}%"></span></span></span>`:''}${o.st&&o.st.length?`<span class="sls">${o.st.map(x=>`<span>${x}</span>`).join('')}</span>`:''}${o.d?`<small>${o.d}</small>`:''}</span>`:`<span class="slic">＋</span><span class="slb"><b>${o.n}</b></span>`}${o.right?`<em>${o.right}</em>`:'<em class="chev">›</em>'}</button>`}
 function spCardO(id){const x=SPLM[id],lv=splLv(id),xp=S.shm[id]||0,wu=x.k==='wu',p=lv>=9?1:(xp-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv]);
-const st=[...(x.dodge?[`闪避 ${x.dodge}秒`]:x.aux?auxRows(x).map(r=>r[0]+r[1]+' '+r[2]):[`伤害 ${x.dmg}`]),wu?`战意 ${n2(zyPay(x))}`:spPay(x)?`灵力 ${n2(spPay(x))}`:'不耗灵力',`${ori('clk')}出手用时 ${n2(spT(id))} 秒`];if(x.wq)st.push('吃兵器');if(!mvOpen(x))st.unshift(`${ori('lock')}未通`);if(!wu&&!x.aux){const t=keTag(x.el);if(t)st.push(t[1]+(t[1]==='×1.30'?' 克制':' 被克'))}
-return {n:x.n,tag:wu?'武技·'+(x.men||'无门')+(x.men&&guHas(x.men)?'·同门':''):x.el?x.el+'系':'通用',ic:moveIcon(x),c:'transparent',lv:LAYERN[lv],p,st,d:(mvOpen(x)?'':lockWhy(x)+'。')+(sigLine(x)||x.d||'')+(x.evo&&lv<9?` · 九层进阶为${SPLM[x.evo].n}`:'')}}
+const st=[...(x.dodge?[`闪避 ${x.dodge}秒`]:x.aux?auxRows(x).map(r=>r[0]+r[1]+' '+r[2]):[`威力 ${n2(x.dmg)}`]),wu?`战意 ${n2(zyPay(x))}`:spPay(x)?`灵力 ${n2(spPay(x))}`:'不耗灵力',`${ori('clk')}出手用时 ${n2(spT(id))} 秒`];if(x.wq)st.push('持剑');if(!mvOpen(x))st.unshift(`${ori('lock')}未通`);if(!wu&&!x.aux){const t=keTag(x.el);if(t)st.push(t[1]+(t[4]==='#8fe0b0'?' 克制':' 被克'))}
+return {n:x.n,tag:wu?'武技·'+(x.men||'无门')+(x.men&&guHas(x.men)?'·同门':''):x.el?x.el+'系':'通用',ic:moveIcon(x),c:'transparent',lv:LAYERN[lv],p,st,d:(mvOpen(x)?'':lockWhy(x)+'。')+(sigLine(x)||x.d||'')+(lv<9&&evoTxt(x)?' · '+evoTxt(x):'')}}
 function bsCardO(id){const b=BSM[id],w=eqG('weapon'),bb=wBsb(w),bon=bb[id]||bb[b.adv]||0,lv=bsLv(id),xp=(S.bsm||{})[id]||0,p=lv>=9?1:(xp-BSXP[lv])/(BSXP[lv+1]-BSXP[lv]);
-const st=[`${ori('clk')}出手用时 ${n2(bsIv(b))} 秒`,`倍率 ${pct(bsMul(b))}`,'不耗灵力',b.ty==='fa'?(b.el?b.el+'系法术':'法术'):'吃兵器'];if(b.wq)st.push('需持剑');if(!mvOpen(b))st.unshift(`${ori('lock')}未通`);if(bon)st.push(`${GEAR[w.b].n} +${Math.round(bon*100)}%`);
-if(lv)st.push(`伤害 +${lv*3}%`);const nx=lv>=9?'':lv<3?'三层出手用时 -5%':lv<6&&b.ty==='wu'?'六层剑意战意 +25%':b.evo?`圆满进阶为${BSM[b.evo].n}`:'圆满';
+const st=[`${ori('clk')}出手用时 ${n2(bsIv(b))} 秒`,`威力 ${n2(BAL.st*b.mul)}`,'不耗灵力',b.ty==='fa'?(b.el?b.el+'系法术':'法术'):menOf(b)+'门'];if(b.wq)st.push('需持剑');if(!mvOpen(b))st.unshift(`${ori('lock')}未通`);if(bon)st.push(`${GEAR[w.b].n} +${Math.round(bon*100)}%`);
+if(lv)st.push(`伤害 +${pct(lv*BAL.lay)}`);const nx=lv>=9?'':lv<3?'三层出手用时 -5%':lv<6&&b.ty==='wu'?'六层剑意战意 +25%':b.evo?`圆满进阶为${BSM[b.evo].n}`:'圆满';
 return {n:b.n,tag:(b.adv?'进阶战法':'基础战法')+(b.ty==='wu'?'·'+menOf(b)+(guHas(menOf(b))?'·同门':''):''),ic:moveIcon(b),c:'transparent',lv:bsHas(id)?LAYERN[lv]:null,p,st,d:(mvOpen(b)?'':lockWhy(b)+'。')+b.d+(b.jy?` · 每击剑意 ${b.jy}`:'')+(bsHas(id)?(nx?` · ${nx}`:''):` · 未领悟：${S.bt<1?b.src.replace('拜入天剑阁，或',''):b.src}`)}}
 function gfCardO(id){const g=GFM[id],lv=gfMl(id),xp=S.gfm[id]||0,p=lv>=9?1:(xp-LAYERXP[lv])/(LAYERXP[lv+1]-LAYERXP[lv]);
 return {n:g.n,tag:SLOTN[g.slot],ic:gfIcon(g),c:'#10181a',lv:LAYERN[lv],p,st:fxText(gfScl(g.p,gfMult(id))).split(fxCut),d:'永久：九层时 '+fxText(gfScl(g.p,2))}}
@@ -179,7 +185,7 @@ const row=(k,ctl,info='')=>`<div class="sr"><span class="sk">${k}</span><div cla
 let body='';
 if(tab==='zs'){body=`${ordPanel()}
 ${row('战意',`<select data-zyst="1">${[['now','有就放'],['full','攒满再放']].map(([k,t])=>`<option value="${k}" ${(S.zyStrat||'now')===k?'selected':''}>${t}</option>`).join('')}</select>`,(S.zyStrat||'now')==='full'?'武技先攒战意，战意满了再连着放，直到放不起再攒；满战意那一招 +30% 并多叠两层状态':'武技战意够了就放；战意满时下一招 +30% 并多叠两层状态')}
-<div class="kerow"><span class="vchips">${tfChip()}</span></div><a class="lnk more" href="#" data-go="zs">招式页 · 熟练度与获取 ›</a>`}
+<a class="lnk more" href="#" data-go="zs">招式页 · 熟练度与获取 ›</a>`}
 else if(tab==='eq'){body=dollHtml()+`<a class="lnk more" href="#" data-go="gear">法宝囊 · 升品${S.bt>0?'与祭炼':'与升阶'} ›</a>`}
 else if(tab==='fu'){body=`<div class="slg">${[['food','疗伤丹'],['fuA','攻击符'],['fuD','护身符']].map(([k,n])=>{const v=S[k];return slCard(v&&ITEMS[v]?{...itCardO(v,k),tag:n,attr:`data-slot="${k}|0"`,hl:gHl(k)&&!has(v)}:{n:`${n} · 不用`,attr:`data-slot="${k}|0"`,hl:gHl(k)})}).join('')}</div>${aidRow(['sp','wu','hp'])}${potPanel()}`}
 else if(tab==='pet'){const fb=S.beasts.filter(b=>b.role==='fight').length,wars=S.pups.filter(p=>p.kind==='war');
@@ -240,19 +246,19 @@ return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span c
 const SIGN={火:['灼烧','#ff7a4a'],水:['冰封','#8fd3ff'],木:['中毒','#7fd46a'],土:['护盾','#d9b07a'],金:['连击','#f2d36b'],拳:['崩解','#e8b06a'],掌:['破甲','#e89a7a'],腿:['倒地','#e8c56a'],剑:['剑意斩','#cfe8ff']};
 function sigText(p){const W=new Proxy({},{get:(_,k)=>SGK[k]?wk(k):WUK[k]}),P=pct,M=stCap(p);return ({
 火:`叠灼烧（每场第一次多叠 ${W.burn0} 层），每秒烧血，满 ${M} 层自爆；引爆招每层再 +${P(W.det)}`,
-水:`叠寒气，每层让妖兽出手慢 ${P(W.chill)}，满 ${M} 层（每场第一次 ${W.chill0} 层）冰封 ${n2(W.frz)} 秒，之后 ${W.frzImm} 秒抗性；水法打中冰封的妖兽碎冰 ×${W.sui.toFixed(2)}`,
+水:`打中叠寒气，出手用时每秒叠 ${BAL.hy} 层，慢招叠得多；每层让妖兽出手慢 ${P(W.chill)}，满 ${M} 层（每场第一次 ${W.chill0} 层）冰封 ${n2(W.frz)} 秒，之后 ${W.frzImm} 秒抗性；冰封结束时炸开，打一下威力 ${n2(balV(BAL.bz))} 的水法`,
 木:`叠中毒，毒不消退，最多 ${M} 层；每层毒让木法伤害 +${P(W.dushi)}`,
 土:`命中凝护盾（每次气血上限 ${P(W.shK)}，最多 ${P(W.shMax)}）；护盾挡下攻击时反震 ${P(W.tuRf)} 土法伤害`,
 金:`有几率连打追击（每下 ${P(W.comboR)} 伤害，最多再打${jinMax()>2?'三':'两'}下）；开战 ${W.comboRamp} 秒内几率逐渐打满`,
 拳:`叠震伤，每层武技伤害 +${P(W.zhen)}；满 ${M} 层（每场第一次 ${W.beng0} 层）崩解，补一击 ${P(W.beng)}`,
 掌:`叠破甲（第一掌多叠 ${W.pojia0} 层），每层受武技伤害 +${P(W.pojia)}（最多 ${M} 层）；掌法无视 ${P(W.zhangPc)} 护甲与护体`,
-腿:`叠失衡，每层让妖兽出手慢 ${P(W.shiheng)}；满 ${M} 层踢倒 ${n2(W.down)} 秒，之后 ${W.downImm} 秒抗性`,
-剑:`攒满剑意斩出剑意斩；每层剑痕让剑意斩 +${P(W.jianhen)}`}[p]||'')}
-const sigPath=x=>!x?'':x.k==='fa'?(x.tong?'':x.el):(x.k==='wu'?(x.tong?'':x.men||''):(x.ty==='fa'?x.el:menOf(x)));
+腿:`叠失衡，每层让妖兽出手慢 ${P(W.shiheng)}；满 ${M} 层踢倒 ${n2(W.down)} 秒，之后 ${W.downImm} 秒抗性；腿法招打中后 ${BAL.tkn} 秒内闪开妖兽，反踢一脚，威力 ${n2(balV(BAL.tk))}`,
+剑:`打中攒剑意，满 20 斩出剑意斩，两斩一共威力 ${n2(BAL.jyz*2*W.jyzK)}；每层剑痕让剑意斩 +${P(W.jianhen)}`}[p]||'')}
+const sigPath=x=>!x||x.d9||x.dz?'':x.k==='fa'?(x.tong?'':x.el):(x.k==='wu'?(x.tong?'':x.men||''):(x.ty==='fa'?x.el:menOf(x)));
 const sigIc=p=>SIGN[p]?`<svg viewBox="0 0 12 12" class="sigi"><path d="M6 .8l1.6 3.4 3.6.4-2.7 2.5.8 3.6L6 8.9 2.7 10.7l.8-3.6L.8 4.6l3.6-.4z" fill="${SIGN[p][1]}"/></svg>`:'';
-const sigLine=x=>{if(x.aux)return '辅助招，不打伤害，不算系，不接环也不断链';const p=sigPath(x);if(!p||!SIGN[p])return x.tong?'通用招，不入系、不接环':'';return `${sigIc(p)}<b class="sign" style="color:${SIGN[p][1]}">${SIGN[p][0]}</b> ${sigText(p)}`};
-function lkText(x){if(x.aux)return auxTxt(x)+'；不打伤害，不算系，不接环也不断链';const o=[],p=sigPath(x);if(SIGN[p])o.push(`${SIGN[p][0]}：${sigText(p)}`);else if(x.tong)o.push('通用招，不入系、不接环');
-if(x.det)o.push(`引爆目标身上全部灼烧，每层伤害 +${pct(WUK.det)}`);if(x.wq)o.push('命中 +5 剑意');if((x.kw||{}).steal)o.push('满血时吸血一半化作血盾');
+const sigLine=x=>{if(x.aux)return '辅助招，不打伤害，不算系，不接环也不断链';const p=sigPath(x);if(!p||!SIGN[p])return x.d9||x.dz?'':x.tong?'通用招，不入系、不接环':'';return `${sigIc(p)}<b class="sign" style="color:${SIGN[p][1]}">${SIGN[p][0]}</b> ${sigText(p)}`};
+function lkText(x){if(x.aux)return auxTxt(x)+'；不打伤害，不算系，不接环也不断链';const o=[],p=sigPath(x);if(SIGN[p])o.push(`${SIGN[p][0]}：${sigText(p)}`);else if(x.d9||x.dz)o.push(x.d);else if(x.tong)o.push('通用招，不入系、不接环');
+if(x.det)o.push(`引爆目标身上全部灼烧，每层伤害 +${pct(wk('det'))}`);if(x.wq)o.push('命中 +5 剑意');if((x.kw||{}).steal)o.push('满血时吸血一半化作血盾');
 return o.join('；')}
 const KWN={burn:'灼烧',freeze:'冰封',thunder:'雷击',poison:'中毒',steal:'吸血',reflect:'反震',combo:'连击',stun:'震魂',crit:'暴击',devour:'吞噬',pierce:'破防'};
 
@@ -291,10 +297,9 @@ const msi=k=>`<svg viewBox="0 0 16 16" class="msi">${MSI[k]}</svg>`;
 const elDot=e=>`<span class="el msd" style="background:${ELC[e]||'#9fb8b0'}">${e}</span>`;
 /* v0.112 五行相克画出来：克它的那一系、相克环、对当前目标的倍数 */
 const keBy=e=>Object.keys(KE).find(a=>KE[a]===e);
-const keArr=e=>{const a=keBy(e);return a?`<span class="kearr"${tipA(`${a}系法术克${e}：伤害 ×1.30，更易命中；${e}系法术被${KE[e]}属妖兽抵消 ×0.80`)}><i>‹</i>${elDot(a)}</span>`:''};
+const keArr=e=>{const a=keBy(e);return a?`<span class="kearr"${tipA(`${a}系法术克${e}：伤害 ×1.30，更易命中；${e}系法术被${KE[e]}属妖兽抵消 ×${bkM().toFixed(2)}`)}><i>‹</i>${elDot(a)}</span>`:''};
 const keTgt=()=>C.mon||(S.act&&S.act.sk==='combat'&&!S.dgRun?MONM[S.act.id]:null);
-const keTag=el=>{const m=keTgt();if(!m||!el||!ELS.includes(el)||!ELS.includes(m.el))return null;if(KE[el]===m.el)return ['seal','×1.30',`克制${m.n}（${m.el}属）`,'g','#8fe0b0'];if(KE[m.el]===el)return ['seal','×0.80',`被${m.n}（${m.el}属）克制`,'r','#ff8a6a'];return null};
-const tfChip=()=>{const v=tfHe();return `<span class="vch ${v?'g':''}"${tipA(`体法合一：炼体与炼法取低者，每十级 +${pct(WUK.tfh)}（炼体 ${L('ti')} · 炼法 ${L('fa')}）`)}>${icon('body','#cfe7e0')}体法合一 +${pct(v)}</span>`};
+const keTag=el=>{const m=keTgt();if(!m||!el||!ELS.includes(el)||!ELS.includes(m.el))return null;if(KE[el]===m.el)return ['seal','×1.30',`克制${m.n}（${m.el}属）`,'g','#8fe0b0'];if(KE[m.el]===el)return ['seal','×'+bkM().toFixed(2),`被${m.n}（${m.el}属）克制`,'r','#ff8a6a'];return null};
 function monGrid(x){const weak=Object.keys(KE).find(k=>KE[k]===x.el);const c=(k,t,v)=>`<span title="${t}">${msi(k)}<i>${t}</i><b>${v}</b></span>`;return `<span class="mgrid">${c('hp','气血',fmt(x.hp))}${c('atk','攻击',x.atk)}${c('def','防御',x.def)}<span${tipA(FACT(x)[0])}>${asi('hit')}<i>准头</i><b>${hN(foeAcc(x))}</b></span><span${tipA(FACT(x)[1])}>${asi('eva')}<i>身法</i><b>${hN(foeEva(x))}</b></span>${c('spd','出手',(x.spd||2.5)+'秒')}${weak?`<span title="弱点">${msi('weak')}<i>弱点</i><b>${elDot(weak)}</b></span>`:''}</span>`}
 function monStats(x){const weak=Object.keys(KE).find(k=>KE[k]===x.el);return `<span class="msts"><span title="属性">${elDot(x.el)}</span><span title="气血">${msi('hp')}${fmt(x.hp)}</span><span title="攻击">${msi('atk')}${x.atk}</span><span title="防御">${msi('def')}${x.def}</span>${x.spd?`<span title="出手间隔">${msi('spd')}${n2(x.spd)}秒</span>`:''}${weak?`<span title="弱点">${msi('weak')}${elDot(weak)}</span>`:''}</span>`}
 const ybPct=pct;

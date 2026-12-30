@@ -10,7 +10,7 @@ const r=await p.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tru
  o.rank0=(()=>{S.sect.id='dd';S.sect.rank=0;clr();recalc();const a=B.hpp||0;full();recalc();return (B.hpp||0)-a})();
  /* 进度：炼丹成一炉 1 点、炸炉 2 点；掌法斩妖 1 点，不出掌不算 */
  S.sect.id='dd';S.sect.rank=1;clr();const a=ACT.alch.find(x=>x.id==='a2'),R=Math.random;S.bank={};for(const i in a.in)S.bank[i]=1e5;S.xp.alch=XPT[a.lv-1];Math.random=()=>.99;complete(a);o.ok=S.dhz;Math.random=()=>0;complete(a);o.burn=S.dhz-o.ok;Math.random=R;
- S.sect.id='xh';MONM.shanxiao.hp=3000;/* 够厚，免得头一下就被普通攻击打死、来不及出掌 */const w=SPL.find(x=>MENOF[x.id]==='掌'&&!x.gone&&!x.tong&&x.dmg>0),fight=(sp,bs)=>{S.xhz=0;S.spl=sp;S.spells=sp;sp.forEach(i=>S.shm[i]=1e4);S.bs=bs;S.xp.ti=XPT[59];recalc();S.hp=maxHp();S.act={sk:'combat',id:'shanxiao'};resetC();const k0=S.st.kills;for(let i=0;i<4000&&S.st.kills-k0<5;i++){S.time+=.1;S.hp=maxHp();S.mp=maxMp();combat(.1);FX.length=0}stop();return [S.st.kills-k0,S.xhz]};
+ S.sect.id='xh';MONM.shanxiao.hp=60000;/* 够厚，免得头一下就被普通攻击打死、来不及出掌 */const w=SPL.find(x=>MENOF[x.id]==='掌'&&!x.gone&&!x.tong&&x.dmg>0),fight=(sp,bs)=>{S.xhz=0;S.spl=sp;S.spells=sp;sp.forEach(i=>S.shm[i]=1e4);S.bs=bs;S.xp.ti=XPT[59];recalc();S.hp=maxHp();S.act={sk:'combat',id:'shanxiao'};resetC();const k0=S.st.kills;for(let i=0;i<4000&&S.st.kills-k0<5;i++){S.time+=.1;S.hp=maxHp();S.mp=maxMp();combat(.1);FX.length=0}stop();return [S.st.kills-k0,S.xhz]};
  o.zhang=fight([w.id],'pugong');o.no=fight(['huoqiu'],'huodan');
  /* 面板 */
  o.ui={};full();for(const id of ids){S.sect.id=id;recalc();S.view='sect';S.sectPg='main';force=true;render();o.ui[id]=$('#view').innerText.includes({ql:'三峰同修',dd:'丹火大成',wf:'灵文',yl:'人兽合一',tj:'剑冢',xh:'血河大成'}[id])}

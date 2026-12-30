@@ -32,7 +32,7 @@ function blClose(r){BH=r._bh;BL.st.pop();const drop=r._m-C.mhp-r._in,p=blTop();i
 const blFh=()=>C.mon?clamp(C.mhp/C.mon.hp,0,1):0;
 function blDealt(r,v){const f=BL.cur;f.dealt+=v;const h=Math.max(...r.hits.map(x=>x.v),r.x||0);if(h>f.max){f.max=h;f.maxI=r.i}}
 /* 同一件事别说两遍：飘字和倍数、状态、追加的那一击重名的去掉 */
-const BLDUP={碎冰:'sui',引爆:'det',冰封:'mfrozen',五行克制:'ke',被克制:'bk'};
+const BLDUP={引爆:'det',冰封:'mfrozen',五行克制:'ke',被克制:'bk'};
 function blTidy(r){if(!r.tx)return;const nm=new Set(r.hits.map(h=>h.n).filter(Boolean)),has=k=>r.hits.some(h=>h.f.some(x=>x[0]===k))||(r.up||[]).some(x=>x[0]===k);
  r.tx=r.tx.filter(([v])=>{const n=v.replace(/[ ×\d,.]+$/,'');return !nm.has(n)&&!nm.has(n.replace('盾碎',''))&&!(BLDUP[n]&&has(BLDUP[n]))});if(!r.tx.length)delete r.tx}
 
@@ -67,7 +67,7 @@ hitMon=(d,src,kw)=>{if(!BH||!C.mon||!BL.cur)return o.hitMon(d,src,kw);
  if(!sub&&!r.bs){if(r.b0==null)r.b0=h.b;else if(h.b<r.b0*.999&&r.ico!=='ring'){h.f.unshift(['lj',h.b/r.b0]);h.b=r.b0}}
  const ab=ms-(C.msh||0);if(ab>.5)h.ab=Math.round(ab);if(Y&&ys>Y.sh)h.ys=Math.round(ys-Y.sh);
  const ls=(C.stA||0)-(C.capS===cs?sa:0),rf=(C.rfA||0)-(C.capS===cs?ra:0);if(ls>0)r.ls=(r.ls||0)+ls;if(rf>0){r.rf=(r.rf||0)+rf;BL.cur.taken+=rf}
- if(h.f.some(x=>x[0]==='crit'||x[0]==='kec'))h.c=1;
+ if(h.f.some(x=>x[0]==='crit'))h.c=1;
  r.hits.push(h);if(own)blClose(own);return v};
 /* 战傀一齐出手，合成一行 */
 function blPup(){return blOpen('pet',{ico:'pup',n:'战傀'})}
@@ -103,12 +103,12 @@ stop=()=>{if(!gains&&BL.cur&&!BL.cur.end)blEnd('off');return o.stop()};
 const BLF={roll:[()=>ori('pie'),'出手浮动'],lj:[()=>ori('hb'),'连击',()=>'连击'],
  zhu:[()=>fxIc('zhu'),'助燃',()=>'助燃'],zyf:[()=>asi('zy'),'满战意',()=>'满战意'],ts:[()=>asi('def'),'特殊装备',()=>'装备'],
  ke:[()=>ori('ke'),'五行克制',()=>'克制'],bk:[()=>asi('red'),'被它克制',()=>'被克',1],hm:[()=>fxIc('env'),'秘境火脉'],
- lian:[()=>ori('ring'),'元素链',n=>n+' 环'],lf:[()=>ori('plain'),'多系同修'],hb:[()=>ori('hb'),'合并招位',n=>n+' 位'],
+ lian:[()=>ori('ring'),'元素链',n=>n+' 环'],hb:[()=>ori('hb'),'合并招位',n=>n+' 位'],
  pen:[()=>asi('wu'),'法宝威压',()=>'压制',1],rift:[()=>fxIc('rift'),'裂隙',()=>'裂隙'],ar:[()=>fxIc('armor'),'白骨甲',n=>'骨甲 '+n,1],shell:[()=>fxIc('shell'),'玄甲',()=>'玄甲',1],
- sui:[()=>fxIc('frozen'),'碎冰',()=>'碎冰'],du:[()=>fxIc('poison'),'毒蚀',n=>'毒 '+n],det:[()=>fxIc('burn'),'引爆灼烧',n=>'引爆 '+n],
+ du:[()=>fxIc('poison'),'毒蚀',n=>'毒 '+n],det:[()=>fxIc('burn'),'引爆灼烧',n=>'引爆 '+n],
  jh:[()=>fxIc('jianhen'),'这一招的独门加成'],
- crit:[()=>asi('crit'),'暴击',()=>'暴击'],kec:[()=>asi('crit'),'相克必暴',()=>'相克必暴'],poz:[()=>ori('poz'),'破绽',n=>n+' 门'],wf:[()=>ori('plain'),'多门同修'],
- zhen:[()=>fxIc('zhen'),'震伤',n=>'震伤 '+n],pj:[()=>fxIc('pojia'),'破甲',n=>'破甲 '+n],tf:[()=>asi('tf'),'体法合一'],all:[()=>asi('dmg'),'全部伤害'],dmg:[()=>asi('dmg'),'伤害加成与研究'],
+ crit:[()=>asi('crit'),'暴击',()=>'暴击'],poz:[()=>ori('poz'),'破绽',n=>n+' 门'],
+ zhen:[()=>fxIc('zhen'),'震伤',n=>'震伤 '+n],pj:[()=>fxIc('pojia'),'破甲',n=>'破甲 '+n],d9:[()=>ori('dz'),'大招加成',()=>'大招'],all:[()=>asi('dmg'),'全部伤害'],dmg:[()=>asi('dmg'),'伤害加成与研究'],
  th:[()=>fxIc('shock'),'雷击',()=>'雷击'],pc:[()=>asi('wu'),'破防'],dual:[()=>fxIc('chain'),'法武交加',()=>'法武交加'],hun:[()=>fxIc('stun'),'分魂护体',()=>'分魂',1],
  /* 它打你 */mul:[()=>fxIc('cast'),'这一下的分量'],weak:[()=>fxIc('weak'),'噬元'],def:[()=>asi('def'),'你的防御'],rage:[()=>fxIc('rage'),'狂暴与护势'],inn:[()=>asi('def'),'法衣差阶'],red:[()=>asi('red'),'减伤'],
  res:[()=>icon('book','#e8c56a'),'妖兽研究'],dz:[()=>icon('seal','#ffd76a'),'对症'],gui:[()=>asi('def'),'帮手石壳'],ao:[()=>asi('def'),'帮手护主'],dust:[()=>fxIc('dust'),'迷粉'],cap:[()=>asi('hp'),'单次六成封顶']};

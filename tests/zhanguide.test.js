@@ -15,7 +15,7 @@ ck(w+' 看过旧版，招式配置问号再亮；队列的不亮',await p.evalua
 await p.locator('.cfgh .shq').scrollIntoViewIfNeeded();await shot('招式配置问号');await p.click('.cfgh .shq');await p.waitForTimeout(300);
 ck(w+' 点开有说明，之后不再亮',...await p.evaluate(()=>{const t=$('#modal').innerText;return [!$('#modal').hidden&&/出招顺序/.test(t)&&/破绽/.test(t)&&!/五行圆转|辅助法术|根骨灵根/.test(t)&&!helpLit('zs')&&!document.querySelector('.cfgh .shq.lit'),t.slice(0,200)]}));await shot('问号弹窗');
 const all=[];for(const bt of [0,1,4]){all.push(await p.evaluate(bt=>{$('#modal').hidden=true;S.bt=bt;S.meta.gsOpen=1;S.view='opt';recalc();force=dirty=true;render();const g=document.querySelector('.gsec'),t=g.innerText;return {bt,h:['出招','流派','铭刻与共鸣','战败'].every(x=>[...g.querySelectorAll('h4')].some(e=>e.textContent===x)),fw:/法武齐鸣/.test(t),yz:/五行圆转/.test(t),ic:[...g.querySelectorAll('.rlz li>i')].every(e=>e.querySelector('svg')&&e.querySelector('svg').innerHTML.length>20),bad:/undefined|NaN/.test(t)}},bt))}
-ck(w+' 修行指南四段齐、都有图标、随境界显示',all.every(x=>x.h&&x.ic&&!x.bad&&x.fw===(x.bt>2)&&x.yz===(x.bt>0)),all);
+ck(w+' 修行指南四段齐、都有图标、随境界显示',all.every(x=>x.h&&x.ic&&!x.bad&&!x.fw&&x.yz===(x.bt>0&&x.bt<3)),all);
 await p.evaluate(()=>[...document.querySelectorAll('.gsec h4')].find(e=>e.textContent==='出招').scrollIntoView());await p.waitForTimeout(200);await shot('修行指南');ck(w+' 不横向溢出',await wide()<=0,await wide());
 await p.evaluate(()=>{S.view='gear';force=dirty=true;render()});await p.waitForTimeout(300);ck(w+' 法宝囊问号亮',await p.evaluate(()=>!!document.querySelector('#view .shq.lit')));await p.click('#view .shq');await p.waitForTimeout(200);await p.evaluate(()=>scrollTo(0,document.querySelector('#view .sh').offsetTop-80));await shot('法宝囊问号');
 ck(w+' 无报错',!er.length,er)};
