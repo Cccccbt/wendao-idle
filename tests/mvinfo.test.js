@@ -15,7 +15,7 @@ ok(await p.evaluate(()=>document.querySelectorAll('.mvl .mvaw').length===2),w+' 
 ok(await p.evaluate(()=>{const x=document.querySelector('#modal .box');return x.scrollWidth<=x.clientWidth&&document.documentElement.scrollWidth<=innerWidth}),w+' 窗口不横向溢出');await shot('1法术');
 if(ph){await p.evaluate(()=>{document.querySelector('#modal .box').scrollTop=1e4});await p.waitForTimeout(200);await shot('1法术下半');}
 await p.click('[data-omv="1"]');await p.waitForTimeout(400);t=await txt();ok(['第 2 招','耗战意','破绽'].every(x=>t.includes(x))&&!/元素链/.test(t),w+' 上面小图标换看武技',t);await shot('2武技');
-await p.click('[data-omv="bs"]');await p.waitForTimeout(400);t=await txt();ok(!/耗灵力 |灼烧|中毒/.test(t)&&/攒战意/.test(t)&&/兵器攻击/.test(t)&&!/auto/.test(t),w+' 战法写攒多少战意、伤害来源',t);await shot('3战法');
+await p.click('[data-omv="bs"]');await p.waitForTimeout(400);t=await txt();ok(!/耗灵力 |灼烧|中毒/.test(t)&&/攒战意/.test(t)&&/装备本身/.test(t)&&!/auto/.test(t),w+' 战法写攒多少战意、伤害来源',t);await shot('3战法');
 await p.click('[data-omv="1"]');await p.click('#mvd [data-oact=l]');await p.waitForTimeout(300);ok((await O()).startsWith('bengquan,hanbing')&&/第 1 招/.test(await txt()),w+' 左移，窗口跟着这一招',await O());
 await p.click('#mvd [data-oact=dup]');await p.waitForTimeout(300);ok((await O()).startsWith('bengquan,bengquan,hanbing')&&/第 2 招/.test(await txt()),w+' 再排一次',await O());
 await p.click('#mvd [data-oact=out]');await p.waitForTimeout(500);ok((await O()).startsWith('bengquan,hanbing')&&await p.evaluate(()=>$('#modal').hidden&&!document.querySelector('.ot.osel')),w+' 拿掉就关窗，不留选中框',await O());

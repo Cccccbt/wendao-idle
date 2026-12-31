@@ -97,7 +97,7 @@ g:u=>{const g=gearOf(+u),b=GEAR[g.b],tb=tierBase(g),st=gStat(g),N=[...(/^(weapon
  const mul=[...(g.q?[{n:'品质',v:1+.1*g.q,s:QN[g.q]}]:[]),...(b.rw===2?[{n:'随境界成长',v:.3+.175*S.bt,s:realmName()}]:[]),...(g.jl?[{n:'劫淬',v:1+.08*g.jl,s:`${g.jl} 次`}]:[]),...(g.jx?[{n:'祭炼',v:1+jxK()*g.jx,s:`${g.jx} 层，每层 ${sp1(jxK())}`}]:[])],m=mul.reduce((a,x)=>a*x.v,1);
  return {n:gName(g),v:`${GSLOTN[b.slot]} · ${['','一','二','三','四','五','六'][gT(g)]}阶`,free:1,rows:N.filter(([k])=>st[k]).map(([k,n])=>({n,h:`${f(k,st[k]/m)} → <b>${f(k,st[k])}</b>`})),dmg:gHasD(g.b)?[wlG(g),gDmgRows(g)]:null,bn:'本底 → 现在',mul,muln:N.some(([k])=>st[k])?'倍率（防御、气血、斩雷这些都乘）':'倍率',calc:m,real:(()=>{const k=N.find(([k])=>st[k]&&tb[k]);return k?st[k[0]]/tb[k[0]]:m})(),mk:gMkRows(g),acc:gAccRows(g),note:g.t&&g.t!==b.tier?`升到${['','一','二','三','四','五','六'][g.t]}阶，本底已换成新阶的。`:''}},
 /* 装备合计 */
-gs:k=>{if(k==='fa'||k==='wu'){const fa=k==='fa';return sPct('装备 · '+wlSN(fa)+'伤害',wlSlots(fa).map(eqG).filter(Boolean).map(g=>({n:GSLOTN[GEAR[g.b].slot],v:wlG(g),s:gName(g)})),{real:wlGear(fa),note:'九路一样多。升品、升阶、祭炼往上加。'})}
+gs:k=>{if(k==='fa'||k==='wu'){const fa=k==='fa';return sPct('装备 · '+wlSN(fa)+'伤害',wlSlots(fa).map(eqG).filter(Boolean).map(g=>({n:GSLOTN[GEAR[g.b].slot],v:wlG(g),s:gName(g)})),{real:wlGear(fa),note:`九路一样多。升品、升阶${S.bt?'、祭炼':''}往上加。`})}
  const N={atk:'斩雷',def:'防御',hp:'气血',dodge:'闪避'}[k],p=k==='dodge',r=sGear(k),real=gSum(k);return p?sPct('装备 · '+N,r,{real}):sPt('装备 · '+N,r,{real})},
 /* 一招的单次伤害（和招式页显示的估算同一套） */
 mv:id=>{const x=SPLM[id],lv=splLv(id),wu=x.k==='wu',mul=[{n:'境界',v:di(!wu),s:realmName()+'，九路同一个数'},{n:wu?'炼体':'炼法',v:wu?tiLv():faLv(),s:`${L(wu?'ti':'fa')} 级，每级 +3%`},{n:'熟练度',v:layK(lv),s:`${LAYERN[lv]}，每层 +${pct(BAL.lay)}`}],

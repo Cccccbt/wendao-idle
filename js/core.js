@@ -61,7 +61,7 @@ const mkPaths=g=>{const sl=MKSL[GEAR[g.b].slot],o=mkOwn(g);return o&&!sl.include
 const mkVal=(c,p)=>{const v=MKV[c][p];return Array.isArray(v)?v[Math.min(4,Math.max(0,S.bt))]:v};/* 法衣回血按境界分档 */
 let MKC={},MKX={};const mkv=(p,c)=>(MKX[p]&&MKX[p][c])||0,r5=p=>!NO5&&(MKC[p]||0)>=5&&resoSame(p);let NO5=0;
 const mkHeal=p=>{tsSig(p);const h=mkv(p,'heal');if(!h||!C.mon)return;const mx=maxHp(),e=Math.min(mx-S.hp,mx*h);C.mkhP=(C.mkhP||0)+h;if(e>0){S.hp+=e;C.mkh=(C.mkh||0)+e}};/* 法衣铭刻：招牌触发时回一点血 */
-const jxK=()=>{const h=S.eq&&S.eq.hand!=null&&S.gear.find(x=>x.u===S.eq.hand);return h&&h.b==='zc_qihun'?GEAR.zc_qihun.fx.jxK:.025};/* 器魂护腕：全身祭炼每层 +2.8%（原 +2.5%） */
+const jxK=()=>.025;/* 祭炼每层，防御气血这些基础属性 +2.5% */
 const gT=g=>g.t||GEAR[g.b].tier;
 /* v0.115 升阶：基础属性换成新阶同部位白板的；高级法宝 = 新阶白板 + 原件比原阶白板多出的那一点（规格 46，少的就减，不低于 0；新阶白板没有的属性留原值） */
 let TJWAS=0;/* 1 时按 v0.198 以前的升阶算法（整件按白板新旧阶之比放大），只给升级提示算「原来多少」用 */
@@ -339,7 +339,7 @@ function jzWin(m){const z=jzS();const L=m.L||z.L;z.best=Math.max(z.best,L);add('
 /* 灼烧、中毒的底子：威力 BAL.st 的一招法术，熟练看顺序里伤害法术最低的那一招 */
 /* 灼烧、中毒的层数里有几层是灵兽给的（C.bs）：那几层照灵兽自己的攻击烧，不借你这一身的修行和招式；自己再叠上来时先顶掉灵兽那几层。stMix 是平均一层的底子 */
 const stAdd=(k,n,cap,pet)=>{const B0=C.bs=C.bs||{},a=C[k]||0,b=Math.min(B0[k]||0,a),t=Math.min(cap,a+n),own=Math.min(t,a-b+(pet?0:n));B0[k]=t-own;return t},
- stMix=k=>{const n=C[k]||0,b=Math.min((C.bs||{})[k]||0,n);const e=stBase()*wlMul(true,k==='burn'?'火':'木',C.mon,null);/* 五类加成只乘你自己那几层 */return b?(e*(n-b)+(C.bs.a||0)*BAL.pet[k]*b)/n:e};
+ stMix=k=>{const n=C[k]||0,b=Math.min((C.bs||{})[k]||0,n);const h=BH;BH=null;/* 这里只算底子，不往战斗日志里记 */const e=stBase()*wlMul(true,k==='burn'?'火':'木',C.mon,null);BH=h;/* 五类加成只乘你自己那几层 */return b?(e*(n-b)+(C.bs.a||0)*BAL.pet[k]*b)/n:e};
 const stBase=()=>BAL.st*faLv()*layK(Math.min(9,...ordOn().filter(e=>e.k==='fa'&&!SPLM[e.id].aux).map(e=>splLv(e.id))))*di(true)*faP();
 function power(){return Math.round(L('cult')*2+L('ti')*2+L('fa')*2+S.spl.reduce((a,id)=>a+splLv(id)*3,0)+wCutAtk()*3+aDef()*2+S.bt*30+S.beasts.filter(b=>b.role==='fight').length*15)}
 function realmName(){const r=REALMS[S.bt],lv=L('cult'),lo=S.bt?REALMS[S.bt-1].cap+1:1;if(S.xp.cult>=cultCap())return r.n+'大圆满';const f=(lv-lo)/Math.max(1,r.cap-lo);return r.n+(f<.34?'初期':f<.67?'中期':'后期')}
@@ -1115,7 +1115,7 @@ function resetC(){Object.assign(C,{ts:tsNew(),zx:zxNew(),wj:0,wjD:0,lastFa:'',ks
 /* 法宝威压：高阶妖兽与首领有护体罡气、凶威，法宝阶位不够就破不开、扛不住 */
 const monTier=m=>{if(!m||m.war||m.jz)return 0;if(m.yw)return m.ywMap+1;if(m.cc)return m.ccT+1;const i=MAPS.findIndex(x=>x.mons.includes(m.id)||x.boss===m.id);if(i<0)return 0;return m.boss?i+1:Math.max(0,i-1)};
 const gTier=sl=>{const g=eqG(sl);if(sl==='weapon'&&!(g&&(armed()||FA5.includes(wT()))))return Math.max(g?gT(g):0,bodyIdx());return g?gT(g):0};/* 空手（含拳套掌套胫甲）：阶位取兵器阶位与肉身重数较高者 *//* 空手：肉身即兵器，阶位 = 肉身重数 */
-function gearPen(m){const t=monTier(m),dw=Math.max(0,t-gTier('weapon')),da=Math.max(0,t-gTier('armor')),bo=m&&m.boss;return {dw,da,inn:1+da*(bo?.5:.25)}}
+function gearPen(m){const t=monTier(m),da=Math.max(0,t-gTier('armor')),bo=m&&m.boss;return {da,inn:1+da*(bo?.5:.25)}}
 function hitMon(d,src,kw){const own=src!=='yushou'&&src!=='kui',fa=src!=='ti',sp=CAST&&(HITSP===CAST||!HITSP&&(HITCAT===''||HITCAT==='武技'))?CAST:null;if(D9H)return d9Hold(d*uqR(fa,sp),src);/* 五类加成在这里乘一次：你自己打的每一下都吃，灵兽、战傀不吃 */if(own&&C.mon)d*=wlMul(fa,wlPath(fa),C.mon,sp,UX);d*=d9Up(src);if(src==='fa'&&HITCAT!=='反震')C.faT=S.time;
 const m=C.mon;if(!m||d<=0)return 0;if(C.rift&&(src==='ti'||src==='fa')&&HITCAT!=='反震'){d*=bm('rift',1+C.rift);C.rift=0}
 kw={...(kw||{})};
@@ -1579,7 +1579,7 @@ if(S.tribPend){if(S.tribPend.p)add(S.tribPend.p,1);if(S.tribPend.z)add('z_hufa',
 function tribStart(){if(selfMarch()){log('宗主亲征中，回山后再渡劫','warn');return}const cs=checks();if(!cs.length||!cs.every(c=>c.ok)||TRB||!TRIB[S.bt])return;const T=tribNew(false);if(T.usePill)add(tribPill(),-1);if(T.useZ)add('z_hufa',-1);if(T.useHf)add('fu_hufa',-1);let pf=0;if(T.usePf){const p=hufaPup();pf=p.tier;S.pups=S.pups.filter(x=>x!==p)}S.tribPend={p:T.usePill?tribPill():null,z:T.useZ,hf:T.useHf,pf,tgn:S.tgn};S.tgn=null;if(C.mon)stop();TRB=T;S.meta.st.tribTry=(S.meta.st.tribTry||0)+1;force=dirty=true}
 function tribTick(dt){const T=TRB;if(!T||T.done)return;const r=tribStep(T,dt);if(r)force=true;if(T.done)tribEnd()}
 /* 渡劫差异化：按这次渡劫靠什么扛过来，得到对应的劫后收获（本世累计，每次渡劫可得多项） */
-const TGK={jian:{n:'剑胚淬雷',c:T=>T.tot.j>=T.tot.p*.15&&!!eqG('weapon'),d:'兵器斩下一成五以上的雷力',g:'所用兵器淬雷一次：当作一层祭炼，斩雷 +8%（每件最多三次）'},
+const TGK={jian:{n:'剑胚淬雷',c:T=>T.tot.j>=T.tot.p*.15&&!!eqG('weapon'),d:'兵器斩下一成五以上的雷力',get g(){return `所用兵器淬雷一次：${S.bt?'当作一层祭炼':'伤害再高一截'}，斩雷 +8%（每件最多三次）`}},
 lei:{n:'引雷入体',c:T=>T.tot.g>=T.tot.p*.12,d:'灵根化去一成二以上的雷劲',b:{mpRegen:.05},nx:'lei'},
 ti:{n:'雷劫淬体',c:T=>L('ti')>=40&&T.cuiti>=T.hpMax*.2,d:'炼体 40 级以上，淬体回复超过两成气血',b:{hpp:.04,red:.01}},
 xin:{n:'道心通明',c:T=>T.hasDx&&T.dx>=T.dxMax*.6,d:'心魔劫后道心仍有六成',b:{xp_shen:.05,bt:.01}},

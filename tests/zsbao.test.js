@@ -6,10 +6,10 @@ const {chromium}=require('playwright');const URL=process.env.URL||'http://localh
 (async()=>{const br=await chromium.launch(),pg=await br.newPage(),errs=[];let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);
 const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;S.meta.hg={i:99,off:true,done:true};SGS().off=true;const o={};
- const P=['火','水','木','土','金','拳','掌','腿','剑'],N=[.15,.18,.22,.26,.3];
+ const P=['火','水','木','土','金','拳','掌','腿','剑'],ZX=BAL.zx;
  /* 四十五格 */
  o.grid=[];for(let t=0;t<5;t++)for(const p of P){const id=ZSG[t][p],G=GEAR[id],fa=FA5.includes(p),k=(fa?'el_':'men_')+p;
-  if(!G||G.slot!==(fa?'off':'hand')||G.tier!==t+1||ADVMK[id]!==p||JSON.stringify(G.yb)!==JSON.stringify({[k]:N[t]}))o.grid.push([t,p,id]);
+  if(!G||G.slot!==(fa?'off':'hand')||G.tier!==t+1||ADVMK[id]!==p||!(ZXID[id]&&ZX[ZXID[id]]&&Object.keys(G.yb).join()==='zx_'+ZXID[id]))o.grid.push([t,p,id]);
   const a=ACT.forge.filter(x=>x.gear===id);if(a.length!==1||a[0].in['zsp_'+ZSM[t][p]]!==20||(fa&&MONM[ZSM[t][p]].el!==p)||!MAPS[t].mons.includes(ZSM[t][p])||a[0].lv!==[5,25,45,65,85][t]||rOf('a:'+a[0].id)!==t)o.grid.push(['配方',t,p]);if(MONM[G.from])o.grid.push(['还会整件掉',id])}
  o.n=new Set(ZSG.flatMap(g=>Object.values(g))).size;o.drop1=MON.filter(m=>m.gd&&ZSB[m.gd[0]]).map(m=>m.id);
  const st=id=>{const {n,yb,c,...g}=GEAR[id];return JSON.stringify([g,GEARV[id]])};o.same=ZSG.map(g=>[new Set(P.slice(0,5).map(p=>st(g[p]))).size,new Set(P.slice(5).map(p=>st(g[p]))).size]);
@@ -33,10 +33,6 @@ const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=tr
  /* 头一回斩掉：给它自己的；每境界头一种提一次，加上通用的够一件再提 */
  S.meta.zsp={};S.meta.got=[];GOTQ.length=0;S.zsf={};S.bank={};zspFirst(MONM.fox);zspFirst(MONM.boar);zspFirst(MONM.fox);o.first=[S.bank.zsp_fox,S.bank.zsp_boar,GOTQ.filter(e=>isZsp(e.x)).map(e=>e.x).join()];GOTQ.length=0;add('zsp1',12);o.tip2=GOTQ.map(e=>e.x).join();o.full=zspFull();GOTQ.length=0;add('zsp1',3);add('zsp_fox',2);o.tip3=GOTQ.map(e=>e.x).join();
  /* 排队补料：通用碎片够就自动排上合成，不够的写成要另找 */S.bank={zsp_boar:14,zsp1:6};{const p=planItems([['zsp_boar',20]]),q=planItems([['zsp_boar',21]]);o.plan=[p.miss.length,p.plan.map(x=>x.id+x.g.v).join(),q.miss.length].join('|')}
- /* 同一路只算最高 */const wear=l=>{S.gear=[];S.eq={};for(const [b,q] of l){const u=S.uid++;S.gear.push({u,b,q,af:[]});S.eq[GEAR[b].slot]=u}recalc();return S.gear};const base=()=>{wear([]);return [B.el_火||0,B.men_掌||0]};const z=base();
- let g=wear([['yb_wuyu',1],['zs_huo4',1]]);o.top=[+(B.el_火-z[0]).toFixed(3),pathOff(g[0],'el_火'),pathOff(g[1],'el_火'),/fxoff/.test(fxOff(g[1],GEAR.zs_huo4.yb)),/fxoff/.test(fxOff(g[0],GEAR.yb_wuyu.yb))];
- g=wear([['zc_xuehe',3],['zs_zhang5',1]]);o.top2=[+(B.men_掌-z[1]).toFixed(3),B.steal>0,pathOff(g[0],'men_掌'),pathOff(g[0],'steal')];
- g=wear([['yb_huzhu',1],['zs_quan1',1]]);o.top3=[+(B.el_火-z[0]).toFixed(3),pathOff(g[0],'el_火'),pathOff(g[1],'men_拳')];
  return o});
 ck('四十五格齐全：部位、阶、本路效果、铭刻、配方、境界都对，不再整件掉',!r.grid.length&&r.n===45&&!r.drop1.length,[r.grid,r.n,r.drop1]);
 ck('同境界法器五件一样、护手四件一样',r.same.every(x=>x[0]===1&&x[1]===1),r.same);
@@ -49,8 +45,6 @@ ck('四十种各有合成、换通用两张方子，都只在碎片之间换',r.
 ck('通用 1 片合专用 1 片，专用 3 片换通用 1 片，不够就停；不看炼器等级，不翻倍不省料，不给经验、熟练度、次数',!r.lv0&&r.swap.join()==='6,6,1'&&r.last===false&&r.clean,[r.lv0,r.swap,r.last,r.clean]);
 ck('头一回斩掉多给它自己的碎片；提示不只只都弹，加上通用的够一件时提',r.first.join('|')==='8|8|zsp_fox'&&/^zsp_/.test(r.tip2)&&!r.tip2.includes(',')&&/^zsp_/.test(r.full)&&r.tip3==='',[r.first,r.tip2,r.full,r.tip3]);
 ck('排队补料：通用碎片自动排上合成，不够的写要另找',r.plan==='0|hsp_boar6|1',r.plan);
-ck('同一路只算最高：金乌羽衣压住元婴火珠，被压的置灰',r.top[0]===.3&&!r.top[1]&&r.top[2]&&r.top[3]&&!r.top[4],r.top);
-ck('只压同一路那一条，别的效果照算；不同路互不相干',r.top2[0]===.3&&r.top2[1]&&r.top2[2]&&!r.top2[3]&&r.top3[0]===.15&&!r.top3[1]&&!r.top3[2],[r.top2,r.top3]);
 /* 界面：碎片当普通材料 */
 const u=await pg.evaluate(()=>{const o={};S.bt=0;S.zo={0:3};S.act=null;S.bank={zsp_boar:12,zsp1:3,zsp_fox:30,yinding:3};S.gear=[];S.xp.forge=XPT[12];recalc();S.view='forge';actF.forge='专属妖宝';force=dirty=true;render();
  const c=document.querySelector('[data-aid="fzs_quan1"]');o.ins=[...c.querySelectorAll('.ins>span')].map(x=>x.textContent.trim().replace(/\s+/g,' ')).join('|');o.zsx=!!document.querySelector('[data-zsx],.zsb');

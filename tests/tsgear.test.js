@@ -18,7 +18,7 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  o.mk=SLOTS.filter(sl=>P9.some(p=>!MKSL[sl].includes(p)));
  /* 共鸣两侧 */
  const rs=()=>{const r=resoCalc();return [r.f.on,r.f.n,r.w.on,r.w.n]};
- set(4,'金水木火土','金水木火土');o.r5=[rs(),resoF().ring];
+ set(4,'金水木火土','金水木火土');o.r5=[rs(),wlSt(true,'火',{pile:1}).k];
  set(4,'火','火火火火火');o.s5=rs();
  set(4,'火拳','火火火火火拳拳拳');o.both=rs();
  set(4,'拳掌腿剑','拳掌腿剑');o.r4=rs();
@@ -26,7 +26,7 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  set(4,'金水木火土拳掌腿剑','金水木火土拳掌腿腿');
  set(4,'火','金水木火土');o.one=rs();
  /* 对上流派才起效 */
- set(4,'火','火火火火火火火火火',['ts_shouyi','ts_taiji']);const a=ts('ts_shouyi'),b=tsAll();set(4,'火水','火火火火火火火火火',['ts_shouyi']);o.school=[a,b,ts('ts_shouyi')];
+ set(4,'火','火火火火火火火火火',['ts_shouyi','ts_taiji']);const a=ts('ts_shouyi'),b=ts('ts_taiji');set(4,'火水','火火火火火火火火火',['ts_shouyi']);o.school=[a,b,ts('ts_shouyi')];
  /* 首领：第一次必得一件，另一件最迟第五次；不重复 */
  set(1,'火');S.tsg={};S.kills={};const m=MONM[MAPS[1].boss],R0=Math.random;Math.random=()=>.99;const got=[];for(let i=1;i<=7;i++){S.kills[m.id]=i;tsBoss(m);got.push(S.gear.filter(g=>TSBO[m.id].includes(g.b)).length)}Math.random=R0;o.boss=got.join();
  /* 老存档补发，只补一次 */

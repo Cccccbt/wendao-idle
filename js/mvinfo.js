@@ -7,11 +7,12 @@ const mvdOn=()=>!!(MVD&&document.getElementById('mvd')&&!$('#modal').hidden);
 const mvT=(ic,l,v,tip,o={})=>`<div class="vt ${o.cls||''}"${tipA(tip)}><span class="vti">${ic}</span><span class="vtb"><small>${l}</small><b>${v}</b>${o.sub?`<em>${o.sub}</em>`:''}${o.bar!=null?`<i class="vbar"><i style="width:${(clamp(o.bar,0,1)*100).toFixed(1)}%;background:var(--o)"></i></i>`:''}</span></div>`;
 const mvSec=(ic,t,body,tip)=>body?`<section class="mvs"><h4${tipA(tip)}>${ic}${t}</h4>${body}</section>`:'';
 /* 战法平均一下的组成，和 core.js bsAvg 同一套 */
+/* 战法打一下多少：乘上五类加成（真打时在 hitMon 里乘） */const bsP=b=>b.ty==='fa'?b.el||'':menOf(b),bsShow=b=>bsAvg(b)*wlShow(b.ty==='fa',bsP(b));
 SX.bsa=id=>{const b=BSM[id],fa=b.ty==='fa',m=menOf(b),lv=bsLv(id),w=eqG('weapon'),bb=wBsb(w),zs=bb[id]||bb[b.adv]||0,base=[{n:'战法的威力',v:BAL.st*b.mul,s:`${BAL.st} 的 ${pct(b.mul)}`}],mul=[{n:'境界',v:di(fa),s:realmName()+'，九路同一个数'},{n:fa?'炼法':'炼体',v:fa?faLv():tiLv(),s:`${L(fa?'fa':'ti')} 级，每级 +3%`},{n:'熟练度',v:layK(lv),s:`${LAYERN[lv]}，每层 +${pct(BAL.lay)}`}],
  add=fa?sRows('spell'):sRows('melee');
- if(!fa){const el=(B.wuElDmg||0)+(B['men_'+m]||0);if(el)mul.push({n:`${m}门伤害`,v:1+el})}
- if(zs)mul.push({n:'兵器专属',v:1+zs,s:gName(w)});mul.push(...sWl(fa,fa?undefined:m));
- return {n:b.n,v:fmt(Math.round(bsAvg(b))),real:bsAvg(b),base,add,mul:mul.filter(x=>x.v!==1)}};
+ if(!fa){const gm=guMen(m),el=(B.wuElDmg||0)+(B['men_'+m]||0);if(gm>1)mul.push({n:'根骨同门',v:gm,s:m});if(el)mul.push({n:`${m}门伤害`,v:1+el})}
+ if(zs)mul.push({n:'兵器专属',v:1+zs,s:gName(w)});mul.push(...sWl(fa,bsP(b)));
+ return {n:b.n,v:fmt(Math.round(bsShow(b))),real:bsShow(b),base,add,mul:mul.filter(x=>x.v!==1)}};
 /* 来源配图标：按名字认，认不出的用法宝或通用伤害图标 */
 const MVIC=[[/境界/,()=>asi('trib')],[/熟练度/,()=>bfi('m')],[/威力|都接过|都打中过/,()=>asi('dmg')],[/炼法|灵根|系伤害/,()=>asi('spell')],[/炼体|肉身|根骨|空手|撼山/,()=>asi('melee')],[/神识/,()=>asi('shen')],[/兵器|飞剑/,()=>asi('atk')],[/门伤害/,()=>asi('wu')],[/多系|五行/,()=>ori('ring')],[/合并招位/,()=>ori('hb')]];
 const mvIc=n=>{if(/^</.test(n))return '';const r=MVIC.find(x=>x[0].test(n));if(r)return r[1]();const sl=SLOTS.find(s=>GSLOTN[s]===n);return sl?slotIc(sl):asi('dmg')};
@@ -44,7 +45,7 @@ function mvdBody(){const pl=ordPlan(),e=MVD.i==='bs'?{i:'bs',id:curBsId(),k:'bs'
  /* 数值卡 */const T=[],hn=!bs&&e.on&&e.n>1?e.n:1,hm=hbM(hn);
  if(b.aux)auxRows(b).forEach(r=>T.push(mvT(r[0],r[1],r[2],'辅助招：不打伤害，不算系，不接环也不断链')));
  else if(b.dodge)T.push(mvT(asi('dodge'),'闪避',`${n2(b.dodge+(lv>=9?1:0))} 秒`,'这段时间里妖兽更难打中你'));
- else{T.push(mvT(asi('dmg'),b.hits>1?`单次伤害 ×${b.hits}`:'单次伤害',fmt(bs?Math.round(bsAvg(b)):Math.round(splDmg(b)*hm)),'打一下的底子，由下面「伤害来源」那几项算出\n元素链、破绽、暴击、克制打中时再乘'+(hn>1?`\n${hbTip(hn,e.c)}，已经算在里面`:''),{sub:hn>1?`占 ${hn} 位 +${pct(hm-1)}`:''}));
+ else{T.push(mvT(asi('dmg'),b.hits>1?`单次伤害 ×${b.hits}`:'单次伤害',fmt(bs?Math.round(bsShow(b)):Math.round(splDmg(b)*hm)),'打一下的底子，由下面「伤害来源」那几项算出\n元素链、破绽、暴击、克制打中时再乘'+(hn>1?`\n${hbTip(hn,e.c)}，已经算在里面`:''),{sub:hn>1?`占 ${hn} 位 +${pct(hm-1)}`:''}));
   const dk=bs?'pad':e.i,q=D&&e.on?(D.cs[dk]||[]).filter(Boolean):[],s=q.reduce((a,x)=>[a[0]+x[0],a[1]+x[2]],[0,0]);
   if(e.on)T.push(mvT(ori('dps'),'实战平均',D?s[1]?fmt(Math.round(s[0]/s[1])):'没轮到':'推算中',`照现在的顺序打木桩 ${DPT} 秒，平均每放一次打出多少\n链、破绽、暴击、连击和没打中都算在内`),mvT(ori('pie'),'占全部伤害',D?pct((D.by[dk]||0)/D.d):'推算中',D?`每秒 ${fmt(Math.round(D.by[dk]||0))}，全部每秒 ${fmt(Math.round(D.d))}\n灼烧、中毒跳的伤害另算`:'',{bar:D?(D.by[dk]||0)/D.d:0}))}
  const t0=bs?b.iv*ORD.bs:b.cd/ORD.d,t=ordTime(id);T.push(mvT(ori('clk'),'出手用时',`${n2(t)} 秒`,`放完这一招要等这么久才轮到下一招${t<t0-.004?`\n原本 ${n2(t0)} 秒，熟练度等缩短了 ${pct(1-t/t0)}`:''}`,{sub:t<t0-.004?`原 ${n2(t0)} 秒`:''}));
