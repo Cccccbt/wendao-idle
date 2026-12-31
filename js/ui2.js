@@ -335,7 +335,7 @@ const rlLose=()=>[
 const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
 [icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],
 [icon('slip','#7fd0b8'),'熟练度',`斩妖时每过 ${BAL.mvs} 秒记 1 点，分给顺序里没满九层的招，占几位拿几份。每层伤害 +${pct(BAL.lay)}、消耗 -${pct(BAL.csl)}，三层起出手用时 -10%${S.bt?'；起手的招九层圆满后进化':''}`]]);
-const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，每升一品伤害、防御、气血都再多一截。用磨石必定升一品；有闲置的同一件，融掉它磨石减半'],[tuI,'升阶','吃一件高一阶的白板，再补磨石、铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，每层伤害、防御、气血再加，和劫淬合起来最多十层；能转到同部位的另一件，卖掉融掉自动取回'],]:[]),...rlGear()]);
+const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，每升一品伤害、防御、气血、准头都再多一截。用磨石必定升一品；有闲置的同一件，融掉它磨石减半'],[tuI,'升阶','吃一件高一阶的白板，再补磨石、铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，每层伤害、防御、气血、准头再加，和劫淬合起来最多十层；能转到同部位的另一件，卖掉融掉自动取回'],]:[]),...rlGear()]);
 /* 招式配置旁的问号：和招式页同一份说明，看过一处两处都算看过 */
 const cfgHelpBtn=()=>`<button type="button" class="shq ${helpLit('zs')?'lit':''}" data-zshelp="1" aria-label="排招怎么用" title="说明"></button>`;
 function cfgHelp(){helpSee('zs');document.querySelectorAll('.shq.lit[data-zshelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>排招</h3>${zsHelp()}`,null,'','关闭')}
