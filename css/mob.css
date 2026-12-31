@@ -1,0 +1,47 @@
+/* ===================== 手机外壳（v0.224.0）：底下常驻一条、右侧抽屉，见 js/mob.js ===================== */
+#dock,#rsideBg,#rsh{display:none}
+@media(max-width:760px){
+:root{--dock:calc(58px + env(safe-area-inset-bottom))}
+.wrap{padding-bottom:calc(var(--dock) + 14px)}
+#dock:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:8;height:var(--dock);display:grid;grid-template-columns:56px minmax(0,1fr) 84px 60px;align-items:stretch;background:var(--sky);color:#eefaf6;border-top:1px solid #ffffff1f;box-shadow:0 -4px 16px #0005;padding-bottom:env(safe-area-inset-bottom)}
+#dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:inherit;padding:4px 2px;-webkit-tap-highlight-color:transparent}
+#dock button:active{background:#ffffff1a}
+#dock small{font-size:11px;line-height:1.2;color:#9fc4ba;white-space:nowrap;font-variant-numeric:tabular-nums}
+#dock .dki{position:relative;display:flex;align-items:center;justify-content:center;height:26px;flex:none}
+#dock .dki>svg{width:24px;height:24px}#dock .dkm{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#dock .dki em{position:absolute;left:calc(50% + 6px);top:-3px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--gold);color:#1a1a1a;font:700 10px/16px system-ui,sans-serif;text-align:center}
+#dock .dkq{gap:2px}#dock .dkq>svg:nth-child(2){width:18px;height:18px;opacity:.75}
+#dock .dkn{flex-direction:row;justify-content:flex-start;gap:9px;margin:6px 4px;padding:0 10px;border-radius:11px;background:#ffffff12;overflow:hidden}
+#dock .dkn .dki,#dock .dkn .dki>svg{width:30px;height:30px}
+#dock .dkt{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1}#dock .dkt b{font-size:14px;line-height:1.25;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dock .dkb{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff1c}#dock .dkb u{display:block;height:100%;width:0;background:var(--hi,var(--jade))}#dock .dkb.foe u{background:#e0584a}
+/* 右栏整栏搬进抽屉，内容和电脑版同一份 */
+#rside{position:fixed;right:0;top:0;bottom:0;z-index:50;width:min(88vw,350px);height:100vh;height:100dvh;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;gap:10px;padding:0 10px calc(16px + env(safe-area-inset-bottom));background:var(--bg);transform:translateX(102%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:-4px 0 24px #0005}
+body.rpan #rside{transform:none;visibility:visible;transition:transform .22s ease}
+body.rpan{overflow:hidden}
+#rsideBg{position:fixed;inset:0;z-index:45;background:#0008;opacity:0;pointer-events:none}
+body.rpan #rsideBg{display:block;opacity:1;pointer-events:auto}
+#rsh{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:3;flex:none;height:52px;margin:0 -10px;padding:0 6px 0 16px;background:var(--sky);color:#eefaf6}#rsh b{font-size:17px}
+#rsh button{width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center}#rsh svg{width:16px;height:16px}
+#rside .rbox{flex:none}
+body.rpan #modal{z-index:60}
+.bside{bottom:calc(var(--dock) + 6px)!important}
+/* iPhone 上输入框的字小于 16 像素，一点就会把整页放大 */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}
+}
+body.rm #rside,body.rm #nav{transition:none}
+/* 逐页查出来的：写不下的地方换行，不截掉半句 */
+.nb{white-space:nowrap}
+.fig h3>.tool{display:inline-block}.dsep{font-style:normal}
+@media(max-width:760px){
+#view .shop .fig>.vchips:not(.bsb) .vch{white-space:normal;overflow-wrap:anywhere;border-radius:12px;overflow:visible}
+#stage:has(.sbr:not([hidden])) .cap{display:none}
+body #stage .sbr:not([hidden]){flex:1.35 1 0}
+body #stage .sbr #sbmn em{overflow:hidden;text-overflow:ellipsis}
+.fig h3>.tool .dsep{display:none}
+.byps{justify-content:flex-start}
+.cfg.dr{margin-top:10px}
+.fgh h3{overflow-wrap:anywhere;white-space:normal}
+#dock .dki em{left:calc(50% + 4px)}
+.ldg .vtb b{font-size:14px;letter-spacing:-.02em}
+}

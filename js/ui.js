@@ -218,7 +218,7 @@ function vFarm(){syncPlots();const cl=s=>CROPS[s].lv,seeds=sortBy(Object.keys(CR
 return `${skillHead('farm')}<div class="ctrl"><button class="btn pri" data-hall="1">一键收获并补种</button><span class="tool">灵种来自寻灵草、取灵木的副产物，收灵田也会留种。药渣施肥增产五成。</span></div>
 <div class="shop">${S.farm.map((p,i)=>{if(!p.seed)return `<div class="fig plt"><div class="top emp">${icon('field','#6f7f78')}<div><h3>空地</h3><span class="row">第 ${i+1} 块</span></div></div>${bar(0)}<select data-pseed="${i}" aria-label="选择种子"><option value="" data-ic="seed|#8fb8a8">选择种子…</option>${seeds.map(s=>`<option value="${s}" data-ic="${ITEMS[CROPS[s].out].ic}|${ITEMS[CROPS[s].out].c}">${ITEMS[s].n}（${S.bank[s]}）</option>`).join('')}</select></div>`;
 const c=CROPS[p.seed],f=clamp(p.t/farmT(c),0,1);return `<div class="fig plt"><div class="top">${icon(ITEMS[c.out].ic,ITEMS[c.out].c)}<div><h3>${ITEMS[c.out].n}</h3><span class="row">${f>=1?'已成熟':`还需 ${Math.ceil((farmT(c)-p.t)/60)} 分钟`}</span></div></div>${bar(f*100,'fp'+i)}<div class="acts"><button class="btn ${f>=1?'pri':''}" data-harv="${i}" ${f>=1?'':'disabled'}>收获</button><button class="btn" data-fert="${i}" ${!p.fert&&has('yaozha')?'':'disabled'}>${p.fert?'已施肥':'施药渣'}</button></div></div>`}).join('')}</div>
-<h4>可种作物</h4>${segGrid(Object.keys(CROPS).filter(s=>rOk('c:'+s)),cl,'farm',s=>{const c=CROPS[s];return `<div class="card" style="cursor:default"><span class="big">${icon(ITEMS[c.out].ic,ITEMS[c.out].c)}</span><b data-tipk="item:${c.out}">${ITEMS[c.out].n}</b><span class="${L('farm')>=c.lv?'meta':'req'}">灵田 ${c.lv} 级</span><span class="meta">${stv('ft:'+s,`${bfi('t')}${n2(farmT(c)/60)} 分钟`)} ${stv('fy',`${bfi('y')}${n2(farmQ())} 株`)} ${bfi('x')}${c.xp} 经验</span><span class="meta">持有种子 ${S.bank[s]||0}</span></div>`})}`}
+<h4>可种作物</h4>${segGrid(Object.keys(CROPS).filter(s=>rOk('c:'+s)),cl,'farm',s=>{const c=CROPS[s];return `<div class="card" style="cursor:default"><span class="big">${icon(ITEMS[c.out].ic,ITEMS[c.out].c)}</span><b data-tipk="item:${c.out}">${ITEMS[c.out].n}</b><span class="${L('farm')>=c.lv?'meta':'req'}">灵田 ${c.lv} 级</span><span class="meta">${stv('ft:'+s,`${bfi('t')}${n2(farmT(c)/60)} 分钟`)} ${stv('fy',`${bfi('y')}${n2(farmQ())} 株`)} <span class="nb">${bfi('x')}${c.xp} 经验</span></span><span class="meta">持有种子 ${S.bank[s]||0}</span></div>`})}`}
 
 /* ---------- 御兽 ---------- */
 /* 各境界妖兽要几阶御兽符：只说到当前境界 */
@@ -349,13 +349,13 @@ ${on?combatPanel(curMon(),C.mon)+`<div class="ctrl"><button class="btn pri" data
 <div class="mons">${sortBy(YW.filter(y=>MAPS[y.map].req<=S.bt||S.kills[y.id]),y=>-MAPS[y.map].req).map(y=>ywCard(y,on)).join('')}</div>${battleCfg()}`}
 function vDg(){const inC=S.act&&S.act.sk==='combat';
 /* v0.98.1 秘境列表排在场景画下面第一块（闯关中先显示战况），斗法配置和说明挪到列表后面 */
-return `${S.dgRun?combatPanel(curMon(),C.mon)+lootBox()+`<div class="ctrl"><b>${DGS.find(d=>d.id===S.dgRun.id).n}</b><span>第 ${S.dgRun.i+1} 关</span><button class="btn pri" data-stop="1">撤离</button></div>`:blAfter('dg')}
+return `<div class="sh"><span class="big">${icon('portal','#c890ff')}</span><div><h2>秘境</h2><ul class="tl"><li>连闯数关，最后是首领</li><li>中途倒下，已得的东西保留</li><li>神识够高能发现隐藏关卡；坐骑加快闯关</li></ul></div></div>
+${S.dgRun?combatPanel(curMon(),C.mon)+lootBox()+`<div class="ctrl"><b>${DGS.find(d=>d.id===S.dgRun.id).n}</b><span>第 ${S.dgRun.i+1} 关</span><button class="btn pri" data-stop="1">撤离</button></div>`:blAfter('dg')}
 <div class="shop dgg">${sortBy(DGS.filter(d=>(!d.clue||S.clue)&&(!d.key||has(d.key))&&d.req<=S.bt),d=>-d.req).map(d=>{const on=S.dgRun&&S.dgRun.id===d.id,lock=S.bt<d.req;return `<div class="fig dgk ${on?'on':''}"><div class="top">${icon('portal',d.clue?'#b3261e':d.theme?'#f2b632':'#c890ff')}<div${tipA(d.d)}><h3>${d.n}</h3><span class="row">需${REALMS[d.req].n} · 通关 ${S.dgc.clears[d.id]||0}</span></div></div>
 <div class="waves">${d.list.map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</div>
 ${dgChips(d)}
 <div class="dgft"><button class="btn ${on?'':'pri'}" data-tipk="dg:${d.id}" data-dg="${d.id}" ${(lock||!has('lf'+(d.req+1)))&&!on?'disabled':''}>${on?'退出':'进入'}</button>${dgLf(d)}</div></div>`}).join('')}</div>
-${battleCfg()}${statsPanel()}${dpsPanel()}
-<div class="sh"><span class="big">${icon('portal','#c890ff')}</span><div><h2>秘境</h2><ul class="tl"><li>连闯数关，最后是首领</li><li>中途倒下，已得的东西保留</li><li>神识够高能发现隐藏关卡；坐骑加快闯关</li></ul></div></div>`}
+${battleCfg()}${statsPanel()}${dpsPanel()}`}
 
 /* ---------- 宗门 ---------- */
 const SECTLOC=[['dian','宗门大殿',180,62,'殿','晋升、宗主之位'],['renwu','差事堂',84,128,'差','接取宗门差事换贡献'],['baoku','宝库',276,128,'宝','用贡献兑换宝物'],['yanwu','演武场',112,212,'武','宗门小比 / 大比',1],['feng','拜师',250,214,'峰','拜师',1],['waiwu','外务堂',300,58,'务','带外门弟子外出办差',2],['shanmen','山门',180,262,'门','自立门户']];
@@ -565,7 +565,7 @@ const keys=[...GFGRP.map(x=>x[0]).filter(k=>grp[k]),...Object.keys(grp).filter(k
 /* 上限写成大类标题旁的小标签：名字、当前/上限、一条进度 */
 const head=k=>{let cur=0,cap=null;if(k==='fa'){const ks=Object.keys(raw).filter(x=>x.startsWith('el_'));cur=(raw.spell||0)+Math.max(0,...ks.map(x=>raw[x]));cap=GFCAPSPELL}else{cur=raw[k]||0;cap=gfCapOf(k)}
 const over=cap!=null&&cur>cap+1e-9;return cap==null?'':`<span class="gfcap${over?' ov':''}"${tipA(`${gfGrpName(k)}\n当前 ${pct(cur)}，合计上限 ${pct(cap)}${over?'，超出部分不生效':''}`)}><span><em>${gfGrpName(k).replace(/（.*）/,'')}</em><b>${pct(cur)}<i>/${pct(cap)}</i></b></span>${bar(cur/cap*100)}</span>`};
-const card=g=>{const own=S.gf.includes(g.id);if(!own)return `<div class="fig"><h3>${gfIcon(g)}《${g.n}》<span class="tool"> · ${SLOTN[g.slot]} · 未得</span></h3><p>${g.d}</p><p class="tool">来源：${gfSrcText(g)}</p><div class="fxr"><span class="fxl">九层</span>${fxChips(gfScl(g.p,2))}</div></div>`;
+const card=g=>{const own=S.gf.includes(g.id);if(!own)return `<div class="fig"><h3>${gfIcon(g)}《${g.n}》<span class="tool"><i class="dsep"> · </i>${SLOTN[g.slot]} · 未得</span></h3><p>${g.d}</p><p class="tool">来源：${gfSrcText(g)}</p><div class="fxr"><span class="fxl">九层</span>${fxChips(gfScl(g.p,2))}</div></div>`;
 const ml=gfMl(g.id);return `<div class="fig on"><h3 class="hi">${gfIcon(g)}《${g.n}》<span class="tool">${SLOTN[g.slot]}</span></h3><p>${g.d} · ${LAYERN[ml]}${ml<9?`（${fmt(S.gfm[g.id]||0)}/${LAYERXP[ml+1]}）${gfEta(g.id)}`:''} · ${gfKind(g)==='war'?'随斩妖增长':gfKind(g)==='cult'?'随修炼增长':'随'+SK[gfKind(g)].n+'增长'}</p><div class="fxr"><span class="fxl">当前</span>${fxChips(gfScl(g.p,gfMult(g.id)))}</div><div class="fxr"><span class="fxl">九层</span>${fxChips(gfScl(g.p,2))}</div></div>`};
 /* 已得的整段排在最上面，未得的在后面；两段里各按类别分组（v0.128.4） */
 const ownG=g=>S.gf.includes(g.id),ownUp=L=>[...L.filter(ownG),...L.filter(g=>!ownG(g))];
@@ -885,10 +885,10 @@ const tgIds=tg=>Array.isArray(tg)?tg:tg.startsWith('ap:')?[tg.slice(3)]:ALLACT[t
 /* 已经点了：正在做，或已排进队列（安排生产） */
 const tgRun=tg=>{const l=tgIds(tg);if(!l.length)return tg.startsWith('[data-fight')&&!!S.act&&S.act.sk==='combat';return !!S.act&&l.includes(S.act.id)||tg[2]===':'&&[S.goal,...S.queue,...(S.pend||[])].some(x=>x&&l.includes(x.id))};
 const tgNow=()=>gOn()?GUIDE[S.meta.hg.i][6]:typeof sgTg==='function'?sgTg():'';
-const tgEls=tg=>{if(!tg||tgRun(tg))return [];if(tg[2]===':')return [...document.querySelectorAll('[data-ap="pick"]')];const l=tgIds(tg);return [...document.querySelectorAll(l.length?l.map(i=>`#view .cardw[data-aid="${i}"] .card`).join():tg.split(',').map(x=>'#view '+x.trim()).join())]};
+const tgEls=tg=>{if(!tg||tgRun(tg))return [];if(tg[2]===':')return [...document.querySelectorAll('[data-ap="pick"]'+(MOB.matches?',#dock [data-dk=rq]':''))];const l=tgIds(tg);return [...document.querySelectorAll(l.length?l.map(i=>`#view .cardw[data-aid="${i}"] .card`).join():tg.split(',').map(x=>'#view '+x.trim()).join())]};
 function tgSync(){const L=new Set(tgEls(tgNow()));document.querySelectorAll('[data-tg]').forEach(e=>{if(!L.has(e)){delete e.dataset.tg;e.classList.remove('gdhl')}});L.forEach(e=>{if(!e.classList.contains('gdhl')){e.classList.add('gdhl');e.dataset.tg=1}})}
 /* 滚到要点的那张：被筛选收起来了就先放开筛选 */
-function tgSee(){const tg=tgNow();if(!tg)return;let e=tgEls(tg)[0];if(!e){if(actF[S.view]){actF[S.view]='all'}for(const k of [S.view,S.view+'2'])if(typeof CF!=='undefined'&&CF[k])CF[k]='all';if(S.view==='combat'&&tg.startsWith('[data-fight'))cSec='map';force=dirty=true;render();e=tgEls(tg)[0]}if(!e)return;
+function tgSee(){const tg=tgNow();if(!tg)return;let e=tgEls(tg)[0];if(!e){if(actF[S.view]){actF[S.view]='all'}for(const k of [S.view,S.view+'2'])if(typeof CF!=='undefined'&&CF[k])CF[k]='all';if(S.view==='combat'&&tg.startsWith('[data-fight'))cSec='map';force=dirty=true;render();e=tgEls(tg)[0]}if(!e)return;if(MOB.matches&&e.closest('#rside')){sideOpen('rq');return}
  const r=e.getBoundingClientRect(),y=Math.max(170,(innerHeight-r.height)/2);window.scrollTo({top:Math.max(0,scrollY+r.top-y),behavior:S.meta.rm?'auto':'smooth'})}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tgo]'))setTimeout(tgSee,90)});
 /* 引导当前要点的地方（法宝囊的兵器格和第一件兵器的「装备」、攻击符栏）加一圈光 */
@@ -914,7 +914,7 @@ const gl=!gAllow(k),gd=gOn()&&GUIDE[S.meta.hg.i][0]===k&&S.view!==k,nw=!gl&&!gd&
 return `<button data-go="${k}" data-tipk="nav:${k}" class="${S.view===k?'on':''} ${run?'run':''} ${lock?'lk':''} ${gl?'glk':''} ${gd?'gd':''}">${ic?icon(ic,'#7fd0b8'):icon(SK[k].ic,SK[k].c)}<span>${lab}${gl?'<svg class="glki" viewBox="0 0 24 24" aria-label="未开放"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none"/></svg>':''}${nw?'<i class="nd" aria-label="新"></i>':''}</span><small>${lv}${run?' ●':''}</small></button>`}).join(''));
 setH($('#navTools'),NT.map(([k,n,ic])=>`<button data-go="${k}" class="${S.view===k?'on':''}" title="${n}" aria-label="${n}">${icon(ic,'#7fd0b8')}</button>`).join(''))}
 {const k=S.view,ent=NAV.find(x=>x[0]===k),nm=ent?(ent[1]||SK[k]?.n||''):'',ic=ent&&ent[2]?icon(ent[2],'#7fd0b8'):SK[k]?icon(SK[k].ic,SK[k].c):'';setH($('#abTitle'),`${ic}<span>${nm}</span>${SK[k]?`<small>${L(k)}/${lvCap(k)}</small>`:''}`);placeStat()}
-renderShell();
+renderShell();if(typeof dockSync==='function')dockSync();
 {const g=RLOG==='got';$('#log').className=g?'gotl':'';setH($('#log'),g?gotList():LOG.slice(0,LOGALL?LOG.length:8).map(l=>`<li class="${l.cls}">${logIc(l.m)}</li>`).join('')||'<li>消息会出现在这里。</li>');gotTabs()}
 setH($('#realm'),`${TESTMODE?'<b style="color:#f2b632">测试</b> · ':''}${S.daohao?`${esc(S.daohao)} · `:''}${S.meta.title?`「${S.meta.title}」`:''}<b class="jc${jieCurT()}">${realmName()}</b>`);$('#realm').dataset.tipk='jies:';$('#realm').dataset.who='all';
 setH($('#age'),`第 <b>${S.meta.lives}</b> 世`);
@@ -925,7 +925,7 @@ if(typeof whoSync==='function')whoSync();if(typeof tipSync==='function')tipSync(
 /* 进度条逐帧推进：在两次逻辑 tick 之间按已过时间插值 */
 function smoothBars(now){const e=Math.min(.15,Math.max(0,(now-lastTickAt)/1000));
 const w=(id,p)=>{const el=document.getElementById(id);if(el)el.style.width=clamp(p*100,0,100)+'%'};
-if(S.act&&S.act.sk!=='combat'){const a=ALLACT[S.act.id];if(a){const p=(S.prog+e)/dur(a);w('ap',p);w('np',p);w('abp',p)}}else w('abp',0);
+if(S.act&&S.act.sk!=='combat'){const a=ALLACT[S.act.id];if(a){const p=(S.prog+e)/dur(a);w('ap',p);w('np',p);w('abp',p);w('dkp',p)}}else{w('abp',0);w('dkp',S.act&&C.mon?C.mhp/C.mon.hp:0)}
 if(S.act&&S.act.sk==='combat'){if(!C.mon){w('pt',0);w('mt',0)}else{ordTick(e);{const h=monHeld(),mb=document.getElementById('mt'),iv=document.getElementById('mivt');w('mt',(C.mt+e*monStep(C.mon))/C.mon.spd);if(mb)mb.parentNode.classList.toggle('held',h);if(iv){const s=h?'被控住 · 停':`间隔 ${n2(C.mon.spd)} 秒`;if(iv.textContent!==s)iv.textContent=s}}}}
 boBar(w,e)
 S.pups.forEach(p=>{if(p.kind==='avatar'){const st=avState(p);if(st){w('pj'+p.u,(p.av.p+e)/st.T);w('rdp'+p.u,(p.av.p+e)/st.T)}return}if(p.job&&ALLACT[p.job]){const a=ALLACT[p.job],ca=p.kind==='yy'&&!hasMat(a)?yyBase(a.sk)||a:a,x=(p.prog+e)/dur(ca);w('pj'+p.u,x);w('rdp'+p.u,x)}})}
@@ -933,7 +933,7 @@ function fast(){
 $('#gold').textContent=fmt(S.gold);{const g=$('#abGold');if(g)setH(g,`<svg class="ic" viewBox="0 0 32 32" width="16" height="16"><path d="M16 3l8 8-8 18-8-18z" fill="#7fe0c0"/></svg>${fmt(S.gold)}`)}
 const w=(id,p)=>{const e=document.getElementById(id);if(e)e.style.width=clamp(p*100,0,100)+'%'};
 {const h=document.getElementById('sbh');if(h){const tt=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};w('sbh',S.hp/maxHp());tt('sbht',`${Math.ceil(S.hp)} / ${maxHp()}`);
-const r=document.getElementById('sbr'),m=S.act&&S.act.sk==='combat'?C.mon:null;if(r){r.hidden=!m;if(m){w('sbmh',C.mhp/m.hp);{const e=document.getElementById('sbmn');if(e&&e.dataset.m!==m.n){e.dataset.m=m.n;e.innerHTML=`${stIc(m.boss||m.yw?'boss':'mon')}<em>${m.n}</em>`}}tt('sbmt',`${Math.max(0,Math.round(C.mhp))} / ${m.hp}`)}}}}
+const r=document.getElementById('sbr'),m=S.act&&S.act.sk==='combat'?C.mon:null;if(r){r.hidden=!m;if(m){w('sbmh',C.mhp/m.hp);{const e=document.getElementById('sbmn');if(e&&e.dataset.m!==m.n){e.dataset.m=m.n;e.innerHTML=`${stIc(m.boss||m.yw?'boss':'mon')}<em>${m.n}</em>`}}tt('sbmt',MOB.matches?hpShort(C.mhp,m.hp):`${Math.max(0,Math.round(C.mhp))} / ${m.hp}`)}}}}
 const t=$('#phpt');if(t){w('php',S.hp/maxHp());t.textContent=`${Math.ceil(S.hp)} / ${maxHp()}`;w('pmp',S.mp/maxMp());$('#pmpt').textContent=`${Math.floor(S.mp)} / ${maxMp()}`;$('#pmp').parentNode.classList.toggle('mplow',C.mpLow!=null&&S.time-C.mpLow<1.5&&!!C.mon);w('pzy',(C.zy||0)/zyMax());if(Math.random()<.3)['#dpsNow','#dpsTot'].forEach(q=>{const dn=$(q);if(dn)dn.innerHTML=dpsLine(C.fd||{},C.ft)})/* 「你」栏和伤害统计各一格 */;{const z=$('#pzyt');if(z)z.textContent=`${Math.floor(C.zy||0)} / ${zyMax()}`}const ps=$('#pst');if(ps)fxTags('p',ps)}
 if(C.mon){w('mhp',C.mhp/C.mon.hp);const m=$('#mhpt');if(m)m.textContent=`${Math.max(0,Math.round(C.mhp))} / ${C.mon.hp}${C.msh>0?' · 盾 '+Math.round(C.msh):''}`;const ms=$('#mst');if(ms)fxTags('m',ms)}
 if(typeof tipSync==='function')tipSync('fx');
@@ -1110,8 +1110,7 @@ function closeDrawer(){document.body.classList.remove('drawer');const b=$('#menu
 $('#menuBtn').addEventListener('click',()=>document.body.classList.contains('drawer')?closeDrawer():openDrawer());
 $('#drawerBg').addEventListener('click',closeDrawer);
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
-{let sx=null,sy=0,open=false;addEventListener('touchstart',e=>{if(!MOB.matches)return;const t=e.touches[0];open=document.body.classList.contains('drawer');if(open||t.clientX<24){sx=t.clientX;sy=t.clientY}else sx=null},{passive:true});
-addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy<60){if(!open&&dx>50)openDrawer();else if(open&&dx<-50)closeDrawer()}sx=null},{passive:true})}
+/* 左右滑的手势在 mob.js */
 
 /* ---------- 挂机目标与队列 ---------- */
 function goalModal(id){const a=ALLACT[id];const ins=a.in?Object.keys(a.in):[];
