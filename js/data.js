@@ -385,8 +385,8 @@ const RESN=['未识','初识','识性','通晓','精研','圆满'];
 /* 层数门槛分两档：普通妖兽、首领（v0.161.0 普通妖兽不再分轻松、苦战，统一 80 只圆满） */
 const REST={mob:[5,12,25,45,80],boss:[1,2,4,6,10]},resT=m=>REST[m.boss?'boss':'mob'];
 /* 每只圆满的全局加成：普通、首领。普通妖兽共 40 种，全满 +16% */
-const RESMOB=.004,RESBOSS=.02;
-const RESD=['看清战斗特性；对它伤害 +1%','看清完整掉率；它的掉落 +15%','对它伤害 +2%、受它伤害 -10%；专属材料几率 +30%','它身上的丹方、器谱、功法遗藏几率翻倍；收服几率 +20%','对它伤害 +4%、受伤 -15%、掉落 +30%；普通妖兽每种圆满全局斩妖伤害 +0.4%，首领每种圆满首领伤害 +2%'];
+/* 研究满一种给所有小妖、首领加的掉落：RESMOB、RESBOSS，在 bal.js 末尾 */
+const RESD=['看清战斗特性；对它伤害 +1%','看清完整掉率；它的掉落 +15%','对它伤害 +2%、受它伤害 -10%；专属材料几率 +30%','它身上的丹方、器谱、功法遗藏几率翻倍；收服几率 +20%','对它伤害 +4%、受伤 -15%、掉落 +30%；普通妖兽每圆满一种，所有小妖掉落 +0.1%；首领每圆满一只，所有首领掉落 +1%'];
 /* 炼体、炼法、神识阶段：到等级后做一次「关隘」动作（耗材料），逐阶得到永久加成；不卡等级。
    规格 63：每道三样 = 本门用品（写在第一位，别处按第一样认用品）、本门的丹或符、一样妖兽独有材料；每境界第一道只给底子（气血、灵力上限、暴击），最后一道给大头，三门同境界同一类 */
 const STG={
@@ -1591,18 +1591,18 @@ const MON=[
 {id:'mojiang',n:'魔将',sp:'warlord',col:['#3a3a4a','#8a2a3a','#ffb03a'],el:'金',hp:617000,atk:3470,def:380,spd:2.4,cls:1,xp:14400,gold:[3040,5340],uq:['mojiangjiao',.5,1],drops:[['yd5',0.95,1]],kw:{combo:.2},nt:1},
 {id:'mengyan',n:'魇魔',sp:'nightmare',col:['#3a1a5a','#a06ae0','#ffd0ff'],el:'木',hp:666000,atk:3800,def:290,spd:2.2,cls:1,xp:19900,gold:[4200,7400],uq:['yanjing',.5,1],drops:[['yd5',0.95,1]],kw:{stun:.15},nt:1},
 {id:'tianmozun',n:'天魔尊',sp:'demon',col:['#2a0a2a','#8a1a1a','#ffd23a'],boss:1,el:'金',hp:2580000,bh:1070000,atk:4100,def:420,spd:2,cls:3,xp:45800,gold:[34400,57300],drops:[['leisui',.08,1],['ansui',.06,1],['xilingguo',.1,1],['yd5',1,5],['lingjing',1,8]],kw:{steal:.15}},
-{id:'xuehe',n:'血河老祖',sp:'demon',col:['#6a0a0a','#b3261e','#ffd23a'],boss:1,el:'水',hp:9000,atk:90,def:100,spd:2.2,xp:3000,gold:[2000,3000],drops:[['yd3',1,4],['leijie',.5,1]],kw:{steal:.15}},
-{id:'sect_rival',n:'宗门大比·首席',sp:'rival',col:['#2f6a8a','#fff','#bfe8ff'],boss:1,el:'金',hp:25000,atk:240,def:280,spd:2.2,xp:5000,gold:[0,0],drops:[]},
-{id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:45000,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
+{id:'xuehe',n:'血河老祖',sp:'demon',col:['#6a0a0a','#b3261e','#ffd23a'],boss:1,el:'水',hp:9900,atk:90,def:100,spd:2.2,xp:3000,gold:[2000,3000],drops:[['yd3',1,4],['leijie',.5,1]],kw:{steal:.15}},
+{id:'sect_rival',n:'宗门大比·首席',sp:'rival',col:['#2f6a8a','#fff','#bfe8ff'],boss:1,el:'金',hp:37500,atk:240,def:280,spd:2.2,xp:5000,gold:[0,0],drops:[]},
+{id:'zongzhu',n:'老宗主',sp:'rival',col:['#e8f1f4','#fff','#f2b632'],boss:1,el:'土',hp:67500,atk:320,def:360,spd:2.2,xp:10000,gold:[0,0],drops:[]}];
 /* v0.151 同境界都有战损：每下打出攻击的几成（b 秘境、妖王、宗门等对手）；防御减伤的基准（防御等于它时减一半） */
 /* v0.156 HITR.h 野外妖兽和首领：平时打出攻击的两成半到六成，HITR.hp 的几率是重击打满；攻击数就是它的最大一击 */
 const HITR={b:[.39,.65],h:[.25,.6],hp:.4},DEFK=[40,88,160,300,520];
 /* 秘境里的妖兽：气血、攻击、经验、灵石（野外调数值时不动这里） */
-const DGM={huwang:[820,25,200,[60,100]],gujiang:[4270,124,700,[300,500]],yanlong:[39100,181,2500,[1200,2000]],xuanwu:[74200,620,8000,[4000,6000]],tianmozun:[462930,816,20000,[15000,25000]],bingpo:[26000,106,675,[119,238]],fox:[158,7,10,[3,9]],haishou:[23600,121,778,[138,275]],huoling:[6020,38,211,[49,101]],jiao:[1450,40,113,[26,56]],jinwu:[96400,250,2600,[400,700]],leiying:[9660,67,358,[85,170]],shanxiao:[119,5,7,[3,6]],shixie:[5990,32,259,[62,122]],skel:[1390,23,98,[22,49]],snake:[1100,25,76,[17,38]],tianmo:[62400,175,1700,[261,457]],wolf:[198,11,12,[3,12]],xingshou:[77200,200,2080,[320,560]],yinhun:[60700,226,2520,[445,890]]};
+const DGM={huwang:[570,15,200,[60,100]],gujiang:[6400,37,700,[300,500]],yanlong:[88400,66,2500,[1200,2000]],xuanwu:[280000,382,8000,[4000,6000]],tianmozun:[1650000,308,20000,[15000,25000]],bingpo:[26000,106,675,[119,238]],fox:[158,7,10,[3,9]],haishou:[23600,121,778,[138,275]],huoling:[6020,38,211,[49,101]],jiao:[1450,40,113,[26,56]],jinwu:[96400,250,2600,[400,700]],leiying:[9660,67,358,[85,170]],shanxiao:[119,5,7,[3,6]],shixie:[5990,32,259,[62,122]],skel:[1390,23,98,[22,49]],snake:[1100,25,76,[17,38]],tianmo:[62400,175,1700,[261,457]],wolf:[198,11,12,[3,12]],xingshou:[77200,200,2080,[320,560]],yinhun:[60700,226,2520,[445,890]]};
 /* 奇缘里的专属对手：不在地图上，不进见闻录与研究 */
-MON.push({id:'qy_guard',n:'守府傀儡',sp:'rival',col:['#8a7a5a','#d9c89a','#7ff0d0'],boss:1,qy:1,el:'金',hp:2600,atk:58,def:70,spd:2.4,xp:900,gold:[300,500],drops:[],kw:{reflect:.1}},
-{id:'qy_xinmo',n:'前世心魔',sp:'demon',col:['#2a1a3a','#c890ff','#ff4a8a'],boss:1,qy:1,el:'火',hp:9000,atk:115,def:110,spd:2.2,xp:4000,gold:[1500,2500],drops:[],kw:{burn:1,stun:.1}},
-{id:'qy_dongyao',n:'守洞妖物',sp:'turtle',col:['#3a4a3a','#6f8a5a','#d9e07a'],boss:1,qy:1,el:'土',hp:19300,atk:110,def:88,spd:2.2,xp:2000,gold:[800,1400],drops:[],kw:{reflect:.1}});
+MON.push({id:'qy_guard',n:'守府傀儡',sp:'rival',col:['#8a7a5a','#d9c89a','#7ff0d0'],boss:1,qy:1,el:'金',hp:1800,atk:58,def:70,spd:2.4,xp:900,gold:[300,500],drops:[],kw:{reflect:.1}},
+{id:'qy_xinmo',n:'前世心魔',sp:'demon',col:['#2a1a3a','#c890ff','#ff4a8a'],boss:1,qy:1,el:'火',hp:9900,atk:115,def:110,spd:2.2,xp:4000,gold:[1500,2500],drops:[],kw:{burn:1,stun:.1}},
+{id:'qy_dongyao',n:'守洞妖物',sp:'turtle',col:['#3a4a3a','#6f8a5a','#d9e07a'],boss:1,qy:1,el:'土',hp:27400,atk:110,def:88,spd:2.2,xp:2000,gold:[800,1400],drops:[],kw:{reflect:.1}});
 MON.forEach(m=>{if(m.uq)m.drops.splice(1,0,m.uq)});
 const MONM={};MON.forEach(m=>MONM[m.id]=m);
 for(const id in YB){const m=MONM[YB[id].from];if(m)m.gd=[id,YB[id].p]}
@@ -1679,8 +1679,8 @@ GF.push(
 {id:'sf_youshen',n:'游身步',slot:'move',src:'start',p:{dodge:.015},d:'身法 · 闪避'},
 {id:'sf_lingbo',n:'凌波步',slot:'move',src:'gfevo',from:'sf_youshen',p:{dodge:.02},d:'身法 · 闪避'},
 {id:'sf_huying',n:'狐影步',slot:'move',src:'book',mv:'huying',p:{dodge:.02},d:'身法 · 闪避'},
-{id:'poxie',n:'破邪诀',slot:'aux',src:'boss',boss:'tianmozun',nth:1,p:{bossDmg:.015},d:'天魔尊首斩获'},
-{id:'zhanyao',n:'斩妖诀',slot:'aux',src:'boss',boss:'huwang',nth:10,p:{mobDmg:.015},d:'九尾狐王第十次斩获'},
+{id:'poxie',n:'破邪诀',slot:'aux',src:'boss',boss:'tianmozun',nth:1,p:{bossDrop:.015,bossGold:.015},d:'天魔尊首斩获'},
+{id:'zhanyao',n:'斩妖诀',slot:'aux',src:'boss',boss:'huwang',nth:10,p:{mobDrop:.015,mobGold:.015},d:'九尾狐王第十次斩获'},
 {id:'baozhan',n:'暴斩诀',slot:'aux',src:'boss',boss:'yanlong',nth:10,p:{critDmg:.018},d:'炎龙第十次斩获'},
 {id:'baiguli',n:'白骨裂甲诀',slot:'main',src:'boss',boss:'gujiang',nth:10,p:{melee:.0075},d:'白骨魔将第十次斩获'},
 {id:'xuanyue',n:'玄岳镇海经',slot:'aux',src:'boss',boss:'xuanwu',nth:10,p:{hpp:.015},d:'玄武真灵第十次斩获'},
@@ -1704,12 +1704,12 @@ GF.push({id:'jie_daoji',n:'天道筑基篇',slot:'main',src:'jie',jt:0,p:{xp_cul
 GF.push({id:'yw_xiaoyue',n:'啸月吞血诀',slot:'aux',src:'yw',yw:0,p:{hpp:.015},d:'啸月狼王首破'},
 {id:'yw_fuhai',n:'覆海潮音诀',slot:'aux',src:'yw',yw:1,p:{red:.009},d:'覆海蛟王首破'},
 {id:'yw_jiuxiao',n:'九霄雷鹏诀',slot:'aux',src:'yw',yw:2,p:{critDmg:.018},d:'九霄雷鹏首破'},
-{id:'yw_wanhun',n:'万魂归一经',slot:'aux',src:'yw',yw:3,p:{mobDmg:.015},d:'万魂之主首破'},
+{id:'yw_wanhun',n:'万魂归一经',slot:'aux',src:'yw',yw:3,p:{mobDrop:.015,mobGold:.015},d:'万魂之主首破'},
 {id:'yw_dari',n:'大日金乌诀',slot:'main',src:'yw',yw:4,p:{melee:.005,spell:.005},d:'三足金乌首破'});
 /* v0.89 功法只留永久加成：留 10 个数据位（妖王首破 5 部战斗类，待宗门与妖王规格发放；五次突破第三档的劫 5 部，v0.90 已发放，见上）。 */
 const GFRES={yaowang:5,jie:5};
 /* 类别上限：全部已学功法九层后合计，超出不生效。法术伤害与五行同池（法术 + 该系 ≤ GFCAPSPELL，一系自己最多 GFCAPEL）；未列的键（吸血、省灵力、血河经）不设上限 */
-const GFCAP={melee:.05,hpp:.05,red:.03,bossDmg:.03,mobDmg:.03,critDmg:.03,xp_cult:.075,xp_all:.05,bt:.05,mvcd:.075,dodge:.15,steal:.02,mpSave:.03},GFCAPSPELL=.05,GFCAPEL=.01,GFCAPSK=.05;
+const GFCAP={melee:.05,hpp:.05,red:.03,critDmg:.03,xp_cult:.075,xp_all:.05,bt:.05,mvcd:.075,dodge:.15,steal:.02,mpSave:.03},GFCAPSPELL=.05,GFCAPEL=.01,GFCAPSK=.05;
 const gfCapOf=k=>GFCAP[k]!=null?GFCAP[k]:(k.startsWith('xp_')||k.startsWith('spd_'))?GFCAPSK:null;
 const GFM={};GF.forEach(g=>GFM[g.id]=g);
 const GFMAST=[0,100,300,800,2000,5000];
@@ -2074,7 +2074,7 @@ const REGIONS=[{id:'r1',n:'青石灵脉',t:'lingmai',pow:150},{id:'r2',n:'安平
 const RIVALS=[{id:'v1',n:'落云宗',pow:500},{id:'v2',n:'玄天剑派',pow:1500},{id:'v3',n:'万魔窟',pow:4000}];
 MONM.jz_guard={id:'jz_guard',n:'剑冢守灵',sp:'rival',col:['#c8d2dc','#fff','#bfe8ff'],el:'金',hp:1800,atk:35,def:45,spd:2.3,xp:360,gold:[0,0],drops:[],boss:1,jz:1};
 /* 宗门战敌将 */
-const WARMON={v1:{el:'木',col:['#3a7a4a','#fff','#bfe8c0'],st:[[1500,60,70],[3500,90,100],[8000,120,130]],zz:'落云宗主'},v2:{el:'金',col:['#2f4a8a','#fff','#bfd8ff'],st:[[4000,140,150],[9000,200,220],[25000,260,280]],zz:'玄天剑尊'},v3:{el:'火',col:['#4a1a2a','#d0303a','#ffd23a'],st:[[10000,300,320],[22000,380,380],[60000,450,450]],zz:'万魔窟主'}};
+const WARMON={v1:{el:'木',col:['#3a7a4a','#fff','#bfe8c0'],st:[[1040,60,70],[2450,90,100],[8400,120,130]],zz:'落云宗主'},v2:{el:'金',col:['#2f4a8a','#fff','#bfd8ff'],st:[[3030,140,150],[9900,200,220],[38000,260,280]],zz:'玄天剑尊'},v3:{el:'火',col:['#4a1a2a','#d0303a','#ffd23a'],st:[[11400,300,320],[32400,380,380],[109000,450,450]],zz:'万魔窟主'}};
 RIVALS.forEach(V=>{const W=WARMON[V.id];['d','z','b'].forEach((k,i)=>{const [hp,atk,def]=W.st[i];MONM[`w_${V.id}_${k}`]={id:`w_${V.id}_${k}`,n:k==='b'?W.zz:V.n+(k==='d'?'精英弟子':'长老'),sp:'rival',col:k==='b'?[W.col[1]==='#fff'?'#e8f1f4':W.col[1],'#fff',W.col[2]]:W.col,el:W.el,hp,atk,def,spd:k==='b'?2.2:2.5,xp:Math.round(hp/6),gold:[0,0],drops:[],boss:k==='b'?1:0,war:V.id}})});
 
 /* ---- 轮回 ---- */
@@ -2287,19 +2287,19 @@ const YWYIN=[1500,12000,27000,75000,150000];
    hp/atk 为标定后的数值（起点：本图首领气血 ×6.5、攻击 ×2.5）；rage 秒后攻击 ×3，狂暴前首领单次伤害 60% 上限照样有效 */
 const YWOPEN=10,YWDX=[5,10,20,40,80];
 const YW=[
-{id:'yw_lang',map:0,n:'啸月狼王',kao:'丹药',sp:'wolf',col:['#2a2a38','#c8c8d8','#ff3a3a'],el:'金',hp:9400,atk:34,def:24,spd:2,rage:120,
+{id:'yw_lang',map:0,n:'啸月狼王',kao:'丹药',sp:'wolf',col:['#2a2a38','#c8c8d8','#ff3a3a'],el:'金',hp:8000,atk:130,def:24,spd:2,rage:120,
  yin:[['yaoxue',20],['baojin',20],['weimao',1]],sui:'fengsui',gf:'yw_xiaoyue',pu:'pu_yw1',mech:{bleed:.005,bleedMax:6,pillClr:3},
  tip:'撕咬叠流血：每层每秒掉 0.50% 气血，最多 6 层，不会自己消；服任意回复丹清掉 3 层。不带够丹就会被流血拖死'},
-{id:'yw_jiao',map:1,n:'覆海蛟王',kao:'符',sp:'jiao',col:['#123a4a','#bfe0ea','#ffe07a'],el:'水',hp:59000,atk:410,def:60,spd:2.2,rage:120,
+{id:'yw_jiao',map:1,n:'覆海蛟王',kao:'符',sp:'jiao',col:['#123a4a','#bfe0ea','#ffe07a'],el:'水',hp:100000,atk:380,def:60,spd:2.2,rage:120,
  yin:[['yaohun',20],['nilin',20],['gusui',1]],sui:'leisui',gf:'yw_fuhai',pu:'pu_yw2',mech:{shield:.08,shEvery:15,shAtk:.5,fuK:3},
  tip:'每 15 秒起一层水盾（盾量 = 自身气血的 8%，可叠）；有盾时攻击 +50%。攻击符打盾伤害 ×3'},
-{id:'yw_peng',map:2,n:'九霄雷鹏',kao:'阵',sp:'bird',col:['#3a4ad0','#1a2a6a','#ffe07a'],el:'金',hp:456000,atk:336,def:130,spd:2,rage:120,
+{id:'yw_peng',map:2,n:'九霄雷鹏',kao:'阵',sp:'bird',col:['#3a4ad0','#1a2a6a','#ffe07a'],el:'金',hp:1700000,atk:500,def:130,spd:2,rage:120,
  yin:[['yaogu3',20],['leiling',20],['longxin',1]],sui:'yansui',gf:'yw_jiuxiao',pu:'pu_yw3',mech:{bolt:.25,boltEvery:10,zhenCut:.6},
  tip:'每 10 秒一次全场落雷，伤害 = 你气血上限的 25%；布了防御类战阵（迷踪、两仪微尘、混元一气）时落雷 -60%'},
-{id:'yw_hun',map:3,n:'万魂之主',kao:'灵兽与傀儡',sp:'wisp',col:['#2a1a4a','#8a6ac8','#7ff0d0'],el:'土',hp:818000,atk:1150,def:260,spd:2.4,rage:120,
+{id:'yw_hun',map:3,n:'万魂之主',kao:'灵兽与傀儡',sp:'wisp',col:['#2a1a4a','#8a6ac8','#7ff0d0'],el:'土',hp:8000000,atk:2300,def:260,spd:2.4,rage:120,
  yin:[['yaohun4',20],['guike',20],['wuxue',1]],sui:'bingsui',gf:'yw_wanhun',pu:'pu_yw4',mech:{hunN:3,hunEvery:20,hunCut:.4},
  tip:'每 20 秒召 3 个分魂；有分魂在场时本体受到的伤害 -40%。灵兽或战傀打中分魂一下，那个分魂就散了'},
-{id:'yw_wu',map:4,n:'三足金乌',kao:'体法双修',sp:'crow',col:['#2a1a0a','#ffb03a','#ffe07a'],el:'火',hp:5360000,atk:1390,def:440,spd:2,rage:120,
+{id:'yw_wu',map:4,n:'三足金乌',kao:'体法双修',sp:'crow',col:['#2a1a0a','#ffb03a','#ffe07a'],el:'火',hp:34000000,atk:3400,def:440,spd:2,rage:120,
  yin:[['yaogu5',20],['wuyu',20],['mogu',1]],sui:'ansui',gf:'yw_dari',pu:'pu_yw5',mech:{dual:.35,rageStep:5},
  tip:'身上同时带着法术状态（灼烧、中毒、寒气冰封任一，或 3 秒内挨过法术）和武技状态（震伤、破甲、失衡、剑痕任一）时，受到的全部伤害 +35%。开战 120 秒狂暴'}];
 YW.forEach((y,i)=>{y.i=i;MONM[y.id]={id:y.id,n:y.n,sp:y.sp,col:y.col,el:y.el,hp:y.hp,atk:y.atk,def:y.def,spd:y.spd,boss:1,yw:1,ywMap:y.map,cls:4,xp:MONM[MAPS[y.map].boss].xp*3,gold:[0,0],drops:[]}});
@@ -2308,11 +2308,11 @@ YW.forEach((y,i)=>{y.i=i;MONM[y.id]={id:y.id,n:y.n,sp:y.sp,col:y.col,el:y.el,hp:
    zz 宗主特色机制（从该宗新招式派生），接在妖王的战斗状态上（ywTick/ywHit/ywAtkM） */
 const CCOPEN=[2,3,4],CCMAX=5,CCCD=7200,CCBASE={2:500,3:1500,4:3000},CCK=.1,CCPROT=30*86400,CCINV=86400,CCHATE=43200,CCLOSE=.2,CCGIVE=300;
 const CCS={
-dd:{t:2,mv:'danhuo2',rec:'ccdd',gift:['shengsheng',900],zn:'丹鼎谷主',zo:{atk:270},zz:{n:'丹火灼身',burnP:.002,burnMax:5,detEvery:12,detK:.02},tip:'每次命中给你叠一层灼身（每层每秒掉 0.20% 气血，最多 5 层）；每 12 秒引爆，每层造成你气血上限 2% 的伤害后清空'},
-yl:{t:2,mv:'yuling',rec:'ccyl',gift:['lingshoudan',40],zn:'御灵山主',zo:{atk:300},zz:{n:'万兽合击',pack:1.2,packEvery:8},tip:'每 8 秒驱使兽群合击一次，伤害是它攻击的 1.20 倍'},
-wf:{t:3,mv:'fuhai',rec:'ccwf',gift:['fu_mingwang',60],zn:'万符门主',zo:{atk:950},zz:{n:'符海护体',shield:.04,shEvery:15,shAtk:0,fuK:2},tip:'每 15 秒起一层符海护盾，盾量 = 自身气血的 4%；攻击符打盾的伤害 ×2'},
+dd:{t:2,mv:'danhuo2',rec:'ccdd',gift:['shengsheng',900],zn:'丹鼎谷主',zo:{atk:400},zz:{n:'丹火灼身',burnP:.002,burnMax:5,detEvery:12,detK:.02},tip:'每次命中给你叠一层灼身（每层每秒掉 0.20% 气血，最多 5 层）；每 12 秒引爆，每层造成你气血上限 2% 的伤害后清空'},
+yl:{t:2,mv:'yuling',rec:'ccyl',gift:['lingshoudan',40],zn:'御灵山主',zo:{atk:445},zz:{n:'万兽合击',pack:1.2,packEvery:8},tip:'每 8 秒驱使兽群合击一次，伤害是它攻击的 1.20 倍'},
+wf:{t:3,mv:'fuhai',rec:'ccwf',gift:['fu_mingwang',60],zn:'万符门主',zo:{atk:1900},zz:{n:'符海护体',shield:.04,shEvery:15,shAtk:0,fuK:2},tip:'每 15 秒起一层符海护盾，盾量 = 自身气血的 4%；攻击符打盾的伤害 ×2'},
 tj:{t:3,mv:'wanjian',rec:'cctj',gift:['gear:4',6],zn:'天剑阁主',zz:{n:'万剑归一',jsMax:5,jsMul:2.2},tip:'每次命中积一层剑势，满 5 层后的下一剑伤害 ×2.20'},
-ql:{t:4,mv:'qingmu2',rec:'ccql',gift:['jiuqiaodan',10],zn:'青岚宗主',zo:{hp:4250000},zz:{n:'青木回春',heal:.02,healEvery:10,healPoison:5},tip:'每 10 秒回复自身气血的 2%；身上中毒 5 层以上时只回一半'},
+ql:{t:4,mv:'qingmu2',rec:'ccql',gift:['jiuqiaodan',10],zn:'青岚宗主',zo:{hp:27000000},zz:{n:'青木回春',heal:.02,healEvery:10,healPoison:5},tip:'每 10 秒回复自身气血的 2%；身上中毒 5 层以上时只回一半'},
 xh:{t:4,mv:'xuehedj',rec:'ccxh',gift:['yaoxue',600],zn:'血河老祖',zz:{n:'血河倒卷',xhEvery:10,xhCost:.03,xhMul:2.5,xhSteal:.5},tip:'每 10 秒自扣 3% 气血，下一击伤害 ×2.50，并按造成伤害的一半回血'}};
 /* 弟子、长老照的是首领原来的气血和攻击（上面 MON 里写的那份）；五只首领自己在野外的数在 bal.js 的 BAL.boss，改那边不动宗门。
    长老：首领气血 ×2.5，攻击按境界 ×2.5 / ×2.3 / ×1.8（规格写 ×1.5，按验收「标准配装不嗑丹打不过」标定）；宗主：同阶妖王数值，zo 为标定后的改动 */

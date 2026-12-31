@@ -82,7 +82,7 @@ function bagHtml(ks,slot){const L=[...ks].sort((a,b)=>ITEMS[a].v-ITEMS[b].v),of=
  return `<div class="cbars">${catRow(f,L1.length,cats.map(c=>[c,c,BAGC[c][0](),L1.filter(i=>bagCat(i)===c).length,BAGC[c][1]]),v=>`data-bankf="${v}"`,'按种类筛选')}${rlmRow('bank2',s,L2,of,L)}</div>${body||noHit}`}
 
 /* ---------- 功法、招式 ---------- */
-function gfBig(k){if(['fa','melee','bossDmg','mobDmg','critDmg'].includes(k))return '攻伐';if(k==='bt')return '渡劫';if(/^(xp|spd|cuts?|low|dbl|yld)_/.test(k)){const t=k.replace(/^[a-z]+_/,'');return ['cult','all','ti','fa','shen'].includes(t)?'修行':'百艺'}return '护体'}
+function gfBig(k){if(['fa','melee','bossDmg','mobDmg','critDmg'].includes(k))return '攻伐';if(/^(mob|boss)(Drop|Gold)$/.test(k))return '百艺';if(k==='bt')return '渡劫';if(/^(xp|spd|cuts?|low|dbl|yld)_/.test(k)){const t=k.replace(/^[a-z]+_/,'');return ['cult','all','ti','fa','shen'].includes(t)?'修行':'百艺'}return '护体'}
 const OWNIC=[csvg('<circle cx="16" cy="16" r="11" fill="#2f8f7a"/><path d="M10 16l4.500 5L22 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'),csvg('<circle cx="16" cy="16" r="10.500" fill="none" stroke="#8fa8a0" stroke-width="2.600" stroke-dasharray="5 4"/>')];
 const ownRow=(k,cur,L,own,nm)=>catRow(cur,L.length,[['got',nm[0],OWNIC[0],L.filter(own).length,''],['no',nm[1],OWNIC[1],L.filter(x=>!own(x)).length,'']],cfAttr(k),'按得没得到筛选','catb2');
 /* 两排筛选共用：big(x) 是第一排的值；返回 {bar, L} */

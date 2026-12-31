@@ -102,7 +102,7 @@ return `<div class="vtiles"${tipA(`最近 ${Math.round(R.min)} 分钟的实际�
 function ledCurV(){const a=S.act&&ALLACT[S.act.id],m=S.act&&S.act.sk==='combat'&&MONM[S.act.id];
 if(m){const fs=S.fights.filter(f=>f.n===m.n),use=fs.length?fs:S.fights,t=use.length?use.reduce((s,f)=>s+f.t,0)/use.length:0;
  if(!t)return `<h4>正在斩${m.n}</h4><p class="tool">打完几只后这里会算出每小时收益。</p>`;
- const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2,dm=1+(B.drop||0);let cv=0;const rows=dropSee(m).map(([id,p,q])=>{const v=p*dm*q*(1+killD(id))*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${n2(v*cultVal(id))}`:''}});
+ const kph=3600/(t+1.2),gold=(m.gold[0]+m.gold[1])/2*kdGold(m),dm=1+dropK(m);let cv=0;const rows=dropSee(m).map(([id,p,q])=>{const v=p*dm*q*(1+killD(id))*kph;cv+=v*cultVal(id);return {h:itH(id),n:itN(id),v,tipk:'item:'+id,sub:cultVal(id)?`折修为 ${n2(v*cultVal(id))}`:''}});
  return `<h4>正在斩${m.n}</h4><div class="vtiles">${vTile({ic:'wheel',c:'#9fb8b0',l:'平均每场',v:`${t.toFixed(2)}<small> 秒</small>`,tip:`取最近 ${use.length} 场`})}${vTile({ic:'sword',c:'#ff9a7a',l:'只 / 小时',v:n2(kph)})}${vTile({ic:'coin',c:'#f2b632',l:'灵石 / 小时',v:ph(gold*kph)})}${cv?vTile({ic:'core',c:'#f2b632',l:'妖丹折修为',v:ph(cv),tip:'掉落的妖丹全部拿去炼化'}):''}</div>${vRates(rows,'掉落 · 每小时')}`}
 if(!a)return '<p class="tool">现在待命。开始任意动作后，这里会算出它每小时的收益。</p>';
 const d=dur(a),n=3600/d,f=a.sk==='alch'?burnP(a):0,rows=[];let lim=Infinity;

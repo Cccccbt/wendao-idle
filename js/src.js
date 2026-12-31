@@ -61,6 +61,7 @@ steal:()=>sPct('吸血',[...sRows('steal'),...sAff('steal')],{real:(B.steal||0)+
 cdr:()=>sPct('出手用时缩短',sRows('cdr'),{real:B.cdr||0}),
 bossDmg:()=>sPct('首领增伤',sRows('bossDmg'),{real:B.bossDmg||0}),
 mobDmg:()=>sPct('斩妖增伤（非首领）',sRows('mobDmg'),{real:B.mobDmg||0}),
+mobDrop:()=>sPct('小妖掉落',sRows('mobDrop'),{real:B.mobDrop||0,note:'只对普通妖兽，和掉落加成相加。'}),bossDrop:()=>sPct('首领掉落',sRows('bossDrop'),{real:B.bossDrop||0,note:'只对首领，和掉落加成相加。'}),
 drop:()=>sPct('掉落加成',sRows('drop'),{real:B.drop||0,note:'掉落几率按这个比例放大；妖兽研究另按每种妖兽算。'}),
 mpSave:()=>sPct('灵耗减免',sRows('mpSave'),{cap:.5,real:Math.min(.5,B.mpSave||0)}),
 mprg:()=>({n:'战斗中回灵',v:`${mpRegen(true).toFixed(2)}/秒`,base:[{n:`灵力上限的 ${pct(MPB.rg)}`,v:maxMp()*MPB.rg}],add:sRows('mpRegen'),real:mpRegen(true)}),

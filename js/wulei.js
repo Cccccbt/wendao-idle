@@ -66,6 +66,7 @@ function uqWhy(b){const G=GEAR[b],u=uqOf(b);if(u.zs){const p=ZSB[b][0];return wl
  const o=G.yb||G.fx||{},f=lianEls(),w=wuMens();if(!f.length&&!w.length)return '';const ks=Object.keys(o).filter(k=>DMGK.test(k));if(!ks.length)return '';
  return ks.some(k=>k==='spell'?f.length:k==='melee'||k==='wuElDmg'?w.length:/^el_/.test(k)?f.includes(k.slice(3)):/^men_/.test(k)?w.includes(k.slice(4)):1)?'':'顺序里没有这一路的招'}
 /* 专属妖宝全身只算一件：S.zxu 自己选的那件，没选过就是先戴上的（S.zxw 记着戴上的先后） */
+/* 换上、脱下以后把先后记下来（recalc 里调） */const zsSync=()=>{const l=SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]).map(g=>g.u),q=(S.zxw||[]).filter(u=>l.includes(u));l.forEach(u=>q.includes(u)||q.push(u));if(q.length||S.zxw)S.zxw=q;if(S.zxu&&!l.includes(S.zxu))delete S.zxu};
 function zsWorn(){const l=SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]),q=S.zxw||[];return l.sort((a,b)=>(q.indexOf(a.u)+1||99)-(q.indexOf(b.u)+1||99))}
 const zsCur=()=>{const l=zsWorn();return l.find(g=>g.u===S.zxu)||l[0]||null};
 function zsPick(u){const g=S.gear.find(x=>x.u===u);if(!g||!ZSB[g.b])return;S.zxu=u;WLN++;log(`专属妖宝换成${gName(g)}起效${C.mon?'，下一只妖兽开始':''}`,'good');force=dirty=true}

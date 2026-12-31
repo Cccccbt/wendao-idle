@@ -33,7 +33,7 @@ const mkYaoL=()=>{const o={};MAPS.filter(mp=>mp.req===S.bt).forEach(mp=>mp.mons.
 /* 打一只要几秒：用实测，没打过按 8 秒 */
 const monSec=id=>{const t=mstat(id);if(t&&MSTAT[id].length>=5)return t.sec;const r=(S.mrec||{})[id];return r&&r.s||8};
 /* 出这样妖材最快的那只：[妖兽, 每件几秒] */
-const yaoBest=id=>(mkYaoL()[id]||[]).map(([m,n])=>[m,monSec(m)/(n*(1+(B.drop||0))*(1+killD(id)))]).sort((a,b)=>a[1]-b[1])[0]||null;
+const yaoBest=id=>(mkYaoL()[id]||[]).map(([m,n])=>[m,monSec(m)/(n*(1+dropK(MONM[m]||m))*(1+killD(id)))]).sort((a,b)=>a[1]-b[1])[0]||null;
 /* 做一件要几秒：能直接采就按采的，否则连同原料一起算；妖材按斩妖速度，再没有就按卖价折 */
 const mkGath=id=>GATHER.flatMap(k=>ACT[k]).filter(a=>a.out&&a.out[id]&&!canDo(a,1));
 const mkMake=id=>Object.values(ALLACT).filter(a=>a.out&&a.out[id]&&a.in&&!a.self&&!canDo(a,1)).sort((p,q)=>q.lv-p.lv)[0];

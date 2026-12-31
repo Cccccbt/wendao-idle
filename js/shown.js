@@ -8,12 +8,12 @@ const svMax=v=>tpP(`最多 ${v}`,'hint');
 const svAt=(on)=>on?icon('seal','#f2b632'):'';
 
 /* ---------- 掉落小签：图标、名字、算上所有加成后的几率、保底 ---------- */
-function dropList(x){const R=resB(x),d=B.drop||0,seen=id=>(S.pity||{})[id]||0,L2=[];
+function dropList(x){const R=resB(x),d=B.drop||0,kd=kdDrop(x),KN=x.boss?'首领掉落':'小妖掉落',seen=id=>(S.pity||{})[id]||0,L2=[];
  const push=o=>{o.p=Math.min(1,o.p);L2.push(o)};
- if(SPMAT[x.id]){const [id,base]=SPMAT[x.id];push({k:'mat',id,base,p:matP(x),add:[['掉落加成',d],['妖兽研究',R.sp]],pity:pityLeft(x.id),cls:'spd'})}
- if(x.gd){const [g,base]=x.gd;push({k:'yb',id:g,base,p:ybP(x),add:[['掉落加成',d]],pity:Math.max(1,ybNeed(x)-seen('yb:'+g)),cls:'ybd'})}
+ if(SPMAT[x.id]){const [id,base]=SPMAT[x.id];push({k:'mat',id,base,p:matP(x),add:[['掉落加成',d],[KN,kd],['妖兽研究',R.sp]],pity:pityLeft(x.id),cls:'spd'})}
+ if(x.gd){const [g,base]=x.gd;push({k:'yb',id:g,base,p:ybP(x),add:[['掉落加成',d],[KN,kd]],pity:Math.max(1,ybNeed(x)-seen('yb:'+g)),cls:'ybd'})}
  const G=x.boss&&x.cls===3&&!x.war&&!x.jz&&!x.qy?gwS():null;
- dropSee(x).forEach(([id,base,q])=>{const o={k:'d',id,q,base,p:dropP(x,base),add:[['掉落加成',d],['妖兽研究',R.drop]]};
+ dropSee(x).forEach(([id,base,q])=>{const o={k:'d',id,q,base,p:dropP(x,base),add:[['掉落加成',d],[KN,kd],['妖兽研究',R.drop]]};
   /* 首领的精魄、灵髓另有保底（growWin） */
   if(G&&BOSSJP[x.id]===id){o.pity=S.kills[x.id]?Math.max(1,GROW.jpPity-(G.jp[x.id]||0)):1;o.note=`首领第一次斩必掉，之后每 ${GROW.jpPity} 次必掉一枚。`}
   if(G&&Object.values(SUIOF).includes(id)){const nx=suiNext(x),left=Math.max(1,GROW.suiPity-(G.sui||0));if(nx===id)o.pity=left;o.note=`每斩 ${GROW.suiPity} 次首领必掉一枚灵髓（各首领一起算，掉过任意一种就重新数）。再斩 ${left} 只还没掉，给${ITEMS[nx].n}。`}
