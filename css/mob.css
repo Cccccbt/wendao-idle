@@ -2,6 +2,7 @@
 #dock,#rsideBg,#rsh{display:none}
 @media(max-width:760px){
 :root{--dock:calc(58px + env(safe-area-inset-bottom))}
+html{scroll-padding:60px 0 calc(var(--dock) + 8px)}
 .wrap{padding-bottom:calc(var(--dock) + 14px)}
 #dock:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:8;height:var(--dock);display:grid;grid-template-columns:56px minmax(0,1fr) 84px 60px;align-items:stretch;background:var(--sky);color:#eefaf6;border-top:1px solid #ffffff1f;box-shadow:0 -4px 16px #0005;padding-bottom:env(safe-area-inset-bottom)}
 #dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:none;color:inherit;padding:4px 2px;-webkit-tap-highlight-color:transparent}
