@@ -268,7 +268,7 @@ function queuePanel(){const cur=S.goal&&goalAlive(S.goal),lk=S.fq.on&&S.fq.lk,n=
  return `<div class="qp2w"><div class="qph2">${icon('slip','#7fd0b8')}<b>队列</b>${qHelpBtn()}<span class="tool ${performance.now()-(window.QFL||-9e9)<1600?'qfl':''}">${n} / ${QMAX}</span>${S.queue.length||(S.pend||[]).length?'<button class="btn sm" data-qclr="1">清空</button>':''}</div>${TESTMODE&&typeof tqBar==='function'?tqBar():''}
 ${lk?fqLinkItem(0,true):cur?qItem(null,0,true):''}${S.queue.map((q,i)=>qItem(q,i,false)).join('')}${fqAddRow()}
 ${(S.pend||[]).length?`<details class="qpend"><summary>待排 ${S.pend.length} 项（前面的做完自动补进来）</summary>${S.pend.map((q,i)=>{const a=q.f?MONM[q.id]:ALLACT[q.id];return a||q.id===FQID?`<div class="qpi"><span>${goalName(q)}</span><span class="tool">${goalTxt(q.g)}</span><button class="x" data-qpdel="${i}" aria-label="移出待排">${crossI}</button></div>`:''}).join('')}</details>`:''}
-<div class="qft2"><label>做完后 <select id="qEnd"><option value="stop" ${qe==='stop'?'selected':''}>停下静候</option><option value="cult" ${qe==='cult'?'selected':''}>回去打坐</option>${back?`<option value="back" ${qe==='back'?'selected':''}>回到原来的事（${bn}）</option>`:''}</select></label></div></div>`}
+<div class="qft2"><label>做完后 <select id="qEnd"><option value="stop" ${qe==='stop'?'selected':''}>停下静候</option><option value="cult" ${qe==='cult'?'selected':''}>回去打坐</option>${back?`<option value="back" ${qe==='back'?'selected':''}>回到原来的事（${bn}）</option>`:''}</select></label>${apBtn()}</div></div>`}
 
 /* ===================== 规格 17：引导（v0.100.0）=====================
    不给下一步：只有左栏光点、悬停说明、页头问号、玉简里的修行指南。
@@ -303,7 +303,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 const HELPV={zs:2,gear:2},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
 const qHelpBtn=()=>`<button type="button" class="shq ${helpLit('queue')?'lit':''}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){helpSee('queue');document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
-const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。等级还没到的也能先排，轮到它时还不够就停下；前面是不限次数的事时，会一直做到够级再转过去。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「加到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p>`;
+const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。等级还没到的也能先排，轮到它时还不够就停下；前面是不限次数的事时，会一直做到够级再转过去。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「加到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p><p>「安排生产」：选一样东西和数量，从采料、斩妖到做成一步步算好，看过再一起排进来，原有的不动。中途斩妖打输了，后面缺料的步骤有多少料做多少。</p>`;
 
 /* ---- 战斗与装备的规则（v0.173）：招式页问号、招式配置问号、法宝囊问号、修行指南都从这里取，改规则只改这一处 ----
    每条 [图标, 名, 说明]；本境界碰不到的不写 */

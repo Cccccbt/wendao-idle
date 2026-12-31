@@ -64,7 +64,7 @@ function mkDeliver(i){const m=mk(),o=m.ord[i];if(!o||!mkReady(o))return;o.items.
 
 /* ---------- 把缺的东西排进挂机队列（收购单、备药、动作卡的一键排产共用） ---------- */
 function planItems(list){const miss=[],plan=[],virt={...S.bank};
- const prod=id=>Object.values(ALLACT).filter(x=>x.out&&x.out[id]&&!canDo(x,1)&&!x.self).sort((p,q)=>q.lv-p.lv)[0];
+ const prod=id=>Object.values(ALLACT).filter(x=>x.out&&x.out[id]&&!canDo(x,1)).sort((p,q)=>q.lv-p.lv)[0];
  /* 递归：先把原料排在前面（最多三层） */
  /* 妖兽碎片：手里不够的，有通用碎片就排上合成；别的要去斩 */
  const need=(id,n,dep)=>{if(isZsp(id)){const cut=i=>{const u=Math.min(n,virt[i]||0);virt[i]=(virt[i]||0)-u;n-=u;return u};cut(id);if(n&&isZspM(id)){const u=cut(zspGen(id));if(u)plan.push({id:'hsp_'+id.slice(4),g:{type:'n',v:u}})}if(n)miss.push(ITEMS[id].n);return}
@@ -84,7 +84,7 @@ function mkPlan(i){const o=mk().ord[i];if(!o||mkReady(o)||mkQd(o))return;
 function mkLog(k,v){const m=mk();m.tl.push([S.time,k,Math.round(v)]);const cut=S.time-3600;while(m.tl.length&&m.tl[0][0]<cut)m.tl.shift()}
 
 /* ---------- 自动卖出：每 30 秒检查一次，超出保留数的按市价卖 ---------- */
-function mkAuto(){const m=mk();let sold=0;for(const id in m.sell){const keep=m.sell[id],have=S.bank[id]||0;if(ITEMS[id]&&!noTrade(id)&&have>keep){const n=have-keep,v=sellP(id)*n;add(id,-n);S.gold+=v;sold+=v}}
+function mkAuto(){const m=mk();let sold=0;/* 挂机队列还要用的不卖，否则一边采一边卖，永远凑不够 */const rs=Object.keys(m.sell).length&&(S.goal||S.queue.length)?qFlow().rs:{};for(const id in m.sell){const keep=Math.max(m.sell[id],Math.ceil(rs[id]||0)),have=S.bank[id]||0;if(ITEMS[id]&&!noTrade(id)&&have>keep){const n=have-keep,v=sellP(id)*n;add(id,-n);S.gold+=v;sold+=v}}
  if(sold)mkLog('自动卖出',sold)}
 function mkTick(dt){const m=mk();mkEvTick();if(S.time>=m.oAt||m.oAt>S.time+3*3600)mkOrdersFill();m.aT+=dt;if(m.aT>=30){m.aT=0;mkAuto()}}
 
