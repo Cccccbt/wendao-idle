@@ -29,12 +29,12 @@ function whoAll(){const p=whoP('cult'),lp=mainPath(),sc=inSect()?curSect():null,
 <div class="whcs">${tile('sword','#ffb03a','战力',fmt(power()),'','st:power')}${tile('lotus','#e98aa8','主修',lp?`${sigIc(lp)}${lp}`:'—','铭刻或招式最多的一路')}${!navVis('sect')?'':tile('flag','#2f8f7a',sc?sc.n:'宗门',S.sect.own?'宗主':sc?RANKS[S.sect.rank].n:'散修','宗门与身份')}${tile('coin','#f2b632','灵石',fmt(S.gold),'')}${!rLife()?'':tile('wheel','#c890ff','轮回',`第 ${S.meta.lives} 世`,`道心 ${S.meta.daoxin}`)}</div>
 <div class="whdo">${doing[0]}<span>${doing[1]}</span></div>
 ${whoH('身上法宝','',resoTxt())}<button class="whg" data-who="gear" aria-label="看装备">${SLOTS.map(sl=>`<span class="${eqG(sl)?'':'emp'}">${gIc(eqG(sl),sl)}</span>`).join('')}</button>
-${whoH('要紧属性')}${wlBars()}${whoTs([['spell'],['wu'],['crit'],['red'],['def'],['eva'],['dodge'],['acc:fa','法术准头'],['acc:wu','武技准头']])}
+${whoH('要紧属性')}${wlBars()}${whoTs([['atkf'],['atkw'],['spell'],['wu'],['crit'],['red'],['def'],['eva'],['dodge'],['acc:fa','法术准头'],['acc:wu','武技准头']])}
 ${whoH('历次突破')}${jieMarks()}`}
 const resoTxt=()=>[resoCalc().f.on==='mix'&&'五行共鸣',resoCalc().w.on==='mix'&&'四门共鸣',...P9.filter(p=>MKC[p]>=3&&resoSame(p)).map(p=>`${p} ${MKC[p]>=5?'五':'三'}件共鸣`)].filter(Boolean).join(' · ');
 
 /* 装备 */
-function whoGear(){return `<div class="cfg">${dollHtml()}</div>${whoH('逐件','gear')}<div class="whl">${SLOTS.map(sl=>{const g=eqG(sl);return g?`<div class="whi" data-tipk="st:g:${g.u}">${gIc(g,sl)}<div><b style="color:${QC[g.q]}">${gName(g)}</b><small>${gStatH(g)}</small></div><span>${g.jx?`<span class="vch"${tipA('祭炼层数')}>${icon('ding','#f2b632')}${g.jx}</span>`:''}${gMk(g)?`<span class="vch"${tipA('铭刻')}>${sigIc(gMk(g))}${gMk(g)}</span>`:''}</span></div>`:`<button class="whi emp" data-eqslot="${sl}">${gIc(null,sl)}<div><b>${GSLOTN[sl]}</b><small>空${BAL.wl.gear[sl]&&wlSide().some(f=>wlSlots(f).includes(sl))?`，少 ${pct(BAL.wl.gear[sl][3])} 伤害`:''}</small></div></button>`}).join('')}</div>`}
+function whoGear(){return `<div class="cfg">${dollHtml()}</div>${whoH('逐件','gear')}<div class="whl">${SLOTS.map(sl=>{const g=eqG(sl);return g?`<div class="whi" data-tipk="st:g:${g.u}">${gIc(g,sl)}<div><b style="color:${QC[g.q]}">${gName(g)}</b><small>${gStatH(g)}</small></div><span>${g.jx?`<span class="vch"${tipA('祭炼层数')}>${icon('ding','#f2b632')}${g.jx}</span>`:''}${gMk(g)?`<span class="vch"${tipA('铭刻')}>${sigIc(gMk(g))}${gMk(g)}</span>`:''}</span></div>`:`<button class="whi emp" data-eqslot="${sl}">${gIc(null,sl)}<div><b>${GSLOTN[sl]}</b><small>空${BAL.wl.atk.gear[sl]&&wlSide().some(f=>wlSlots(f).includes(sl))?`，${SLT[S.bt+1]}阶凡品有 ${gAtkN({b:BLKID(sl,1)})} +${BAL.wl.atk.gear[sl].b[S.bt]}`:''}</small></div></button>`}).join('')}</div>`}
 
 /* 招式与功法：带着的在前，其余按系与门 */
 const whoMv=(id,on)=>{const o=SPLM[id]?spCardO(id):bsCardO(id),n=SPLM[id]?splLv(id):bsLv(id);return `<div class="whv${on?' on':''}" data-tipk="mv:${id}">${o.ic}<b>${o.n}</b>${vPips(n,9,n>=9?'#f2b632':'')}</div>`};

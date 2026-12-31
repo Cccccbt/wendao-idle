@@ -35,7 +35,7 @@ function apN(a,k,lack){const o=E=>E.out[k]||0,E=effA(a),mu=o(E);if(!(mu>0))retur
  return {n:Math.ceil(n-1e-9),m:Math.ceil(n+APZ*Math.sqrt(n*va)/mu-1e-9)}}
 /* 做 n 次要备的料 */
 function apIn(a,n){const E=effA(a),r=Object.keys(a.in||{}).map(i=>{const q=a.in[i],s=1-E.inp[i]/q;return [i,Math.ceil(Math.min(n*q,s>0?n*q*(1-s)+APZ*q*Math.sqrt(n*s*(1-s))+q*s:n*q)-1e-9)]});(a.gin||[]).forEach(b=>r.push(['g:'+b,n]));return r}
-const apOne=a=>!!(a.stg||a.tool||a.zbao||a.gin||a.zc||a.gear&&GEAR[a.gear].zc||a.pup&&a.pup.kind==='avatar');/* 一次只做得了一件的 */
+const apOne=a=>!!(a.stg||a.tool||a.zbao||a.gin||a.pup&&a.pup.kind==='avatar');/* 一次只做得了一件的 */
 function apCalc(id,g,fight){const {v:virt}=qFlow(),a0=ALLACT[id],node={},seen={},ord=[],dep={},need={},own=[],miss=[],steps=[],by={};
  const hv=k=>k.startsWith('g:')?rwHave(k.slice(2)).length:virt[k]||0;
  const src=k=>{const a=apAct(k);if(a)return {a};const f=k.startsWith('g:')?null:apFoe(k);return f&&fight?{f}:{}};

@@ -13,7 +13,7 @@ await p.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#mo
 /* 1. 单子的账：段末斩妖收入取 danjia 测试 */
 const R=await p.evaluate(()=>{const CAP=[38102,137859,206501,200394,532440],o=[];
  for(const lv of [3,10,18,30,38,50,58,70,78,90,98]){ATL(lv);const s=S.bt;let G=0,n=0,wm=0,lo=9,yao=[],up=[];for(let r=0;r<40;r++)for(let i=0;i<6;i++){const x=mkOrderGen(i);n++;G+=x.g;let w=0,v=0;for(const [id,q] of x.items){w+=mkSecs(id)*q;v+=q*Math.max(ITEMS[id].v,sellP(id));if(isYao(id)&&!MAPS[s].mons.some(m=>MONM[m].drops.some(d=>d[0]===id)))yao.push(id);if(rOf('i:'+id)>s)up.push(id)}wm=Math.max(wm,w);lo=Math.min(lo,x.g/v)}
-  o.push({lv,pay:Math.round(G/n),share:+(G/n*3/CAP[s]).toFixed(4),wm:Math.round(wm),max:MKWK[s]*60,lo:+lo.toFixed(2),yao,up})}return o});
+  o.push({lv,pay:Math.round(G/n),share:+(mkPayLv(lv)*OTIER.reduce((a,t,i)=>a+t[1]*((MKTI[i]??1)-(MKTI[i-1]||0)),0)*3/CAP[s]).toFixed(4)/* 报酬按品质几率取期望：抽 240 张有正负 4% 的晃动，单子池一变就跨线 */,wm:Math.round(wm),max:MKWK[s]*60,lo:+lo.toFixed(2),yao,up})}return o});
 R.forEach(x=>console.log(`     ${x.lv} 级 单均 ${x.pay} 灵石，六张每小时占斩妖 ${(x.share*100).toFixed(1)}%，最长 ${(x.wm/60).toFixed(1)} 分，报酬÷市价最低 ${x.lo}`));
 ck('六张全交不超过同段斩妖收入一成半',R.every(x=>x.share<=.15),R.filter(x=>x.share>.15));
 ck('一单的活不超过定的分钟数',R.every(x=>x.wm<=x.max+1),R.filter(x=>x.wm>x.max+1));

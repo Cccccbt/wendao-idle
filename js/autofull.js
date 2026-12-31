@@ -1,7 +1,7 @@
 /* ===================== 满配（v0.217.0） =====================
    「自动搭配」里的另一页：把手上有的法宝都养满、学会的招都练满，再挑出最强的一套法宝和招式，看以后该养哪几件。只看，不换。
    只用手上有的（C 2026-12-31「要的是有的装备拉满」）：没有的法宝、没学会的招不算；学会的招练满能进化的，按进化后的算。
-   满到哪一步：品质极品，阶位升到本境界炼得出的最高一阶（手上更高的照旧），祭炼到顶（筑基起，劫淬过的占掉的层照扣），铭刻随便挑；修炼、炼法、炼体、神识都到本境界的顶，关隘全过。
+   满到哪一步：品质极品，阶位升到本境界炼得出的最高一阶（手上更高的照旧），祭炼到顶（筑基起，十层），铭刻随便挑；修炼、炼法、炼体、神识都到本境界的顶，关隘全过。
    兵器成了哪一形就是哪一形；只有人王能随意换形。灵根根骨、功法、宗门、丹药、灵兽照他现在的。
    搜法和自动搭配同一套（ordauto.js aoSearch 真打），只是在一份养满的假存档 AFV 上算，算完假存档就扔掉。
    照谁打：满配时小妖一下就倒、首领也只撑几秒，拿它们比，快的慢的看不出差别。所以打 60 秒木桩比每秒伤害；首领那套把木桩当首领，对首领才有的加成也算。
@@ -80,7 +80,7 @@ function afStep(J){if(AFJ!==J)return;if(afSig()!==J.sig){AFJ=null;atSync();retur
 
 /* ---------- 养到哪了 ---------- */
 /* 一件：{k:'ok' 养满了, 'up' 还要养, 'no' 算完以后没了, l 还差哪几样} */
-function afHas(g){const TN=['','一','二','三','四','五','六'],rw=GEAR[g.b].rw===2,lack=x=>[(x.q||0)<g.q&&`升到${QN[g.q]}`,gT(x)<gT(g)&&`升到${TN[gT(g)]}阶`,S.bt>=1&&(x.jx||0)<jxCap(x)&&`祭炼到 ${jxCap(x)} 层`,gMk(x)!==gMk(g)&&(rw?`化成${gMk(g)}的形态`:`铭「${gMk(g)}」`)].filter(Boolean);
+function afHas(g){const TN=['','一','二','三','四','五','六'],rw=GEAR[g.b].rw===2,lack=x=>[(x.q||0)<g.q&&(n=>{const h=upHave(x);return h>=n?`融 ${n} 件同件到${QN[g.q]}`:`还缺 ${n-h} 件同件（升到${QN[g.q]}）`})(upNeed(x,g.q)),gT(x)<gT(g)&&`升到${TN[gT(g)]}阶`,S.bt>=1&&(x.jx||0)<jxCap(x)&&`祭炼到 ${jxCap(x)} 层`,gMk(x)!==gMk(g)&&(rw?`化成${gMk(g)}的形态`:`铭「${gMk(g)}」`)].filter(Boolean);
  const L=S.gear.filter(x=>x.b===g.b&&(rw||wtOf(x)===wtOf(g))).map(x=>({x,l:lack(x)})).sort((a,b)=>a.l.length-b.l.length)[0];return L?{k:L.l.length?'up':'ok',l:L.l,x:L.x}:{k:'no',l:[]}}
 function afMv(id,bs){let p=bs?BSM[id]:SPLM[id];const L=bs?BASIC:SPL,has=i=>bs?bsHas(i):S.spl.includes(i),lv=bs?bsLv(id):splLv(id);if(has(id))return p.src==='dz'||lv>=9?{k:'ok'}:{k:'up',t:`现在${LAYERN[lv]}`};while(p=L.find(x=>x.evo===p.id))if(has(p.id))return {k:'up',t:`「${p.n}」练满后进化`};return {k:'no'}}
 const AFT={ok:['ok','养满了','g'],up:['up','要养','y'],no:['bag','没了','']},afI=k=>k==='ok'?ori('ok'):k==='up'?tuI:icon('bag','#b9a7a0');

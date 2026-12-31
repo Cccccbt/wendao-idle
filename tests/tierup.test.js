@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};const errs=[];
 const pg=await br.newPage();pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(800);
-const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;const KS=['atk','def','hp','mp','sp','wsp','crit','dodge'],o={n:0,over:[],diff:[],neg:[],lost:[],blank:[]};
+const r=await pg.evaluate(()=>{for(let i=0;i<9999;i++)clearInterval(i);NOSAVE=true;$('#modal').hidden=true;const KS=['atk','def','hp','mp','sp','wsp','crit','eva'],o={n:0,over:[],diff:[],neg:[],lost:[],blank:[]};
  for(const id in GEAR){const b=GEAR[id];if(b.old||!SLOTS.includes(b.slot))continue;const bl=mkBlank(id)&&!b.from&&!b.zc,p=b.atk?'剑':b.slot==='weapon'?b.wt:null;
   for(let t=b.tier+1;t<=6;t++){const nb=GEAR[BLKID(b.slot,t,p)],ob=GEAR[BLKID(b.slot,b.tier,p)];if(!nb||!ob)continue;o.n++;const x=tierBase({b:id,t,q:0,af:[]});
    for(const k of KS){const v=x[k]||0,w=nb[k]||0,e=(b[k]||0)-(ob[k]||0);if(bl){if(Math.abs(v-w)>1e-9)o.blank.push([b.n,t,k,v,w]);continue}

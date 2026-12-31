@@ -8,7 +8,7 @@ for(const w of [1440,390]){const p=await(await b.newContext({viewport:{width:w,h
   const near=(a,b)=>Object.keys({...a,...b}).every(k=>Math.abs((a[k]||0)-(b[k]||0))<1e-9);
   ck('每道三样',r.n.length===30&&r.n.every(x=>x===3),r.n);ck('每境界第一道只给底子，五道一样',r.f.ti==='{"hpp":0.05}'&&r.f.fa==='{"mpp":0.05}'&&r.f.shen==='{"crit":0.01}',r.f);
   ck('炼体加起来',near(r.o.ti,{hpp:.35,red:.09,melee:.1,cdr:.03,cuts_ti:.2,steal:.03,dmg:.1,trib:.1}),r.o.ti);ck('炼法加起来',near(r.o.fa,{mpp:.25,mpRegen:.3,spell:.05,xp_fa:.03,cuts_fa:.2,dmg:.05}),r.o.fa);
-  ck('神识加起来',near(r.o.shen,{crit:.05,dodge:.04,dbl_alch:.02,quality:.3,soul:.2,beast:.1,pupEff:.1,cuts_shen:.2,cdr:.03,xp_all:.03}),r.o.shen)}
+  ck('神识加起来',near(r.o.shen,{crit:.05,dodge:.04,dbl_alch:.02,dbl_forge:.015,soul:.2,beast:.1,pupEff:.1,cuts_shen:.2,cdr:.03,xp_all:.03}),r.o.shen)}
  /* 老存档：从 localStorage 真读 */
  await p.evaluate(()=>{NOSAVE=true;S.root=['火'];S.gu=['拳'];S.tested=3;S.bt=1;S.name=S.name||'试';for(const k in SK)S.xp[k]=XPT[39];S.stg={ti:3,fa:3,shen:3};S.sv='0.206.0';S.meta.lastVer='0.206.0';S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.act=null;S.queue=[];S.bank={yijindai:1,fu_zhumai:1,tongxuanxiang:1};S.st.kills=9;S.saved=Date.now();localStorage.clear();localStorage.setItem(KEY,JSON.stringify(S))});
  await p.reload();await p.waitForTimeout(1500);

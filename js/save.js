@@ -189,6 +189,20 @@ function migLw(S,note){if(S.vlw)return;S.vlw=1;const mined=((S.mxp||{}).mx6>0)||
  if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&q.id==='leijing'){const v=ITEMS.leiwenshi.v;q.id='leiwenshi';q.c=Math.ceil(v*q.n*.6)+5;q.g=Math.ceil(v*q.n*.8)}});
  const c=S.meta.codex;if(mined&&c&&c.items)c.items.leiwenshi=1;
  if(mined||have>0||(S.bank||{}).ljding>0)note(`掘灵矿挖的那种矿原来和雷鹰掉的灵材「雷晶」混成了一样，现在分开：矿改叫「雷纹石」，「雷晶锭」改叫「雷纹锭」。${have>0?`你手里的雷晶 ×${Math.floor(have).toLocaleString('en-US')} 全部按灵材保留。`:''}雷鸣丹、雷纹锭、五雷正法符、雷池等改用雷纹石，要掘矿另挖。`)}
+/* v0.222 升品只融同件（规格 69）：五种磨石取消，手里的按卖价折灵石，方子的熟练度转给同级的器具；祭炼第六层起降价，祭过的把多花的灵石全退（不打折）；一世只给一件、又没有方子的珍藏提到极品。
+   手上的、被妖兽夺走的、宗门封存的都算。旧的祭炼总价写死在这里，不能用 core.js 的函数 */
+const ACT222={fb6:'fb3',fb12:'fb9',fc6:'fc3',fc12:'fc9',fd6b:'fd3',fd6:'fd5'},IT222={mofengsha:['磨锋砂',50],xingshamoshi:['星砂磨石',130],chiyangmoshi:['赤阳磨石',255],xingsuimoshi:['星髓磨石',815],hunyuanmoshi:['混元磨石',1272]};
+/* 一世只给一件、没有方子的：首领、妖王、秘境、奇缘、洞府、天劫给的；宗门宝库换的（sect:、v）、自己能炼的不算；胜真传弟子得的镇派兵器记着 cc，算 */
+const once222=g=>{const G=GEAR[g.b];return !!G&&(G.ts?!/^[fv]$/.test(TSM[g.b].src):G.zc?/^(qy:|dong|jie)/.test(G.how||''):/^sw_/.test(g.b)&&!!g.cc)};
+function mig222(S,note){if(S.v222)return;S.v222=1;const N=x=>Math.round(x).toLocaleString('en-US'),A=[...(S.gear||[]),(S.lost||{}).g,...Object.values(S.cc||{}).map(c=>c&&c.g)].filter(g=>g&&GEAR[g.b]);
+ let v=0,back=0;const got=[],B=S.bank=S.bank||{},up=[];for(const i in IT222){if(B[i]>0){v+=B[i]*IT222[i][1];got.push(`${IT222[i][0]} ×${N(B[i])}`)}delete B[i]}
+ for(const g of A){const l=Math.min(10,g.jx||0),b=JXBASE[Math.min(6,g.t||GEAR[g.b].tier||1)]||0;let o=0,n=0;for(let i=0;i<l;i++){o+=b*1.6**i;n+=b*(i<5?1.6**i:1.6**4*1.25**(i-4))}back+=Math.round(o)-Math.round(n);if((g.q||0)<3&&once222(g)){g.q=3;up.push(GEAR[g.b].n)}}
+ S.gold=(S.gold||0)+v+back;const X=S.mxp||{},{st}=reAct(S,ACT222);for(const o in ACT222)if(X[o]){X[ACT222[o]]=(X[ACT222[o]]||0)+X[o];delete X[o]}
+ const it=id=>!!IT222[id];for(const k of ['queue','pend'])if(Array.isArray(S[k]))S[k]=S[k].filter(q=>!(q&&q.g&&it(q.g.item)));if(S.goal&&it(S.goal.item))S.goal=null;
+ if(S.sect&&Array.isArray(S.sect.q))S.sect.q.forEach(q=>{if(q&&q.t==='item'&&it(q.id))q.id='huichun'});const m=S.mk;if(m){if(m.sell)Object.keys(IT222).forEach(i=>delete m.sell[i]);if(m.ord)m.ord=m.ord.filter(o=>!(o.items||[]).some(x=>it(x[0])))}
+ {const c=S.meta&&S.meta.codex&&S.meta.codex.items;if(c)Object.keys(IT222).forEach(i=>delete c[i])}
+ if(v)note(`磨石取消了，手里的按卖价折成 ${N(v)} 灵石：${got.join('、')}。`);if(back)note(`祭炼第六层起便宜了，你多花的 ${N(back)} 灵石全数退回，层数不变。`);
+ if(up.length)note(`一世只给一件的珍藏到手就是极品：${[...new Set(up)].join('、')}已经提到极品。`);if(st)note('正在炼或排队的磨石已撤下，请重新安排。')}
 const MIGS=[
 ['0.124.0',mig28],
 ['0.81.0',(S,note)=>{/* v0.80 及以前零散的兼容：跨世挑战补记、宗门 id */
@@ -327,7 +341,8 @@ const MIGS=[
  if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}],
 ['0.208.3',migLw],
 /* 升阶改算法（规格 54）：升过阶的法宝要写明气血、伤害从多少到多少，读档时还算不了，先记下来，main.js 启动时由 tjUp 去算 */
-['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);S.wlq=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
+['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);S.wlq=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}],
+['0.222.0',mig222]
 ];
 /* 0.210：旧的五行灭绝换成大招「五行灭绝」，熟练照留；这一世打赢过的首领、妖王按只数补残卷；没学的五行灭绝秘籍换成五行灭绝残卷。只做一次 */
 function mig210(S,note){{const t=S.tg||{};if(t.lei>0||t.fa>0){S.tgn=S.tgn||{};if(t.lei>0)S.tgn.lei=1;if(t.fa>0)S.tgn.fa=1}}
@@ -347,6 +362,10 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.222.0',o=>(o.gear||[]).length>0,'升品只融同件，不再用磨石：一共 2 件良品、4 件上品、7 件极品，融的那件是几品就抵几件，多的留着算。你手上法宝的品质不变。',1],
+['0.222.0',o=>(o.gear||[]).length>0,'法宝改成加固定的攻击点数，云靴改成加身法点数。穿本境界法宝的和以前差不多，旧一阶的更耐用；养到顶的伤害多一成半左右。',1],
+['0.222.0',o=>(o.gear||[]).some(g=>g&&g.jl>0),'劫淬不再占祭炼的层：兵器祭满十层以后，淬过的照样再加。',1],
+['0.222.0',o=>((o.meta||{}).gsell??-1)>0,'自动卖出会先留够升品要的同件，多的才卖。',1],
 ['0.219.0',()=>true,'开局改了，从下一世起：一系灵根、一门根骨，自己挑；道号只是名字。你这一世的灵根、根骨、道号都不动。'],
 ['0.219.0',o=>!!o.ni,'你这一世的逆命照旧规则走完，成就和道心照给，引灵、通脉的材料不加倍。',1],
 ['0.219.0',o=>Object.keys(((o.meta||{}).tj)||{}).length>0,'定灵根、定根骨的密令停用了，用过的仍记在玉简的「天机录」里。逆命还在，开局时写在「天机」里。',1],
@@ -468,6 +487,7 @@ const MIGNOTE=[
 /* ---------- 每次读档都做的整理（补缺省字段、修不变量），可重复执行 ---------- */
 function normalize(S){
  if(S.lost&&!(isObj(S.lost.g)&&GEAR[S.lost.g.b]))S.lost=null;
+ (S.gear||[]).forEach(g=>{if(g&&g.qp!=null&&!(g.q<3&&g.qp>0&&g.qp<(g.q===2?3:g.q===1?2:1)))delete g.qp});
  S.bsl=S.bsl||['pugong'];S.yf=S.yf&&typeof S.yf==='object'?S.yf:{};
  {const M=S.meta;M.jieMax=M.jieMax||{};for(const i in (S.jie||{}))if(S.jie[i]!=null)M.jieMax[i]=Math.max(M.jieMax[i]??-1,S.jie[i]);for(const i in (M.jie3||{}))M.jieMax[i]=2}
  if(S.dead&&!((S.bt||0)>=4&&S.jie&&S.jie[4]!=null))S.dead=false;
