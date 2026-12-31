@@ -46,8 +46,8 @@ function mvdBody(){const pl=ordPlan(),e=MVD.i==='bs'?{i:'bs',id:curBsId(),k:'bs'
  if(b.aux)auxRows(b).forEach(r=>T.push(mvT(r[0],r[1],r[2],'辅助招：不打伤害，不算系，不接环也不断链')));
  else if(b.dodge)T.push(mvT(asi('dodge'),'闪避',`${n2(b.dodge+(lv>=9?1:0))} 秒`,'这段时间里妖兽更难打中你'));
  else{T.push(mvT(asi('dmg'),b.hits>1?`单次伤害 ×${b.hits}`:'单次伤害',fmt(bs?Math.round(bsShow(b)):Math.round(splDmg(b)*hm)),'打一下的底子，由下面「伤害来源」那几项算出\n元素链、破绽、暴击、克制打中时再乘'+(hn>1?`\n${hbTip(hn,e.c)}，已经算在里面`:''),{sub:hn>1?`占 ${hn} 位 +${pct(hm-1)}`:''}));
-  const dk=bs?'pad':e.i,q=D&&e.on?(D.cs[dk]||[]).filter(Boolean):[],s=q.reduce((a,x)=>[a[0]+x[0],a[1]+x[2]],[0,0]);
-  if(e.on)T.push(mvT(ori('dps'),'实战平均',D?s[1]?fmt(Math.round(s[0]/s[1])):'没轮到':'推算中',`照现在的顺序打木桩 ${DPT} 秒，平均每放一次打出多少\n链、破绽、暴击、连击和没打中都算在内`),mvT(ori('pie'),'占全部伤害',D?pct((D.by[dk]||0)/D.d):'推算中',D?`每秒 ${fmt(Math.round(D.by[dk]||0))}，全部每秒 ${fmt(Math.round(D.d))}\n灼烧、中毒跳的伤害另算`:'',{bar:D?(D.by[dk]||0)/D.d:0}))}
+  const dk=bs?'pad':e.i,q=D&&e.on?(D.cs[dk]||[]).filter(Boolean):[],s=q.reduce((a,x)=>[a[0]+x[0]+x[3],a[1]+x[2]],[0,0]);
+  if(e.on)T.push(mvT(ori('dps'),'实战平均',D?s[1]?fmt(Math.round(s[0]/s[1])):'没轮到':'推算中',`照现在的顺序打木桩 ${DPT} 秒，平均每放一次打出多少\n链、破绽、暴击、连击和没打中都算在内，妖宝跟着这一下打出的也算`),mvT(ori('pie'),'占全部伤害',D?pct((D.by[dk]||0)/D.d):'推算中',D?`每秒 ${fmt(Math.round(D.by[dk]||0))}，全部每秒 ${fmt(Math.round(D.d))}\n灼烧、中毒跳的、妖宝打出的伤害另算`:'',{bar:D?(D.by[dk]||0)/D.d:0}))}
  const t0=bs?b.iv*ORD.bs:b.cd/ORD.d,t=ordTime(id);T.push(mvT(ori('clk'),'出手用时',`${n2(t)} 秒`,`放完这一招要等这么久才轮到下一招${t<t0-.004?`\n原本 ${n2(t0)} 秒，熟练度等缩短了 ${pct(1-t/t0)}`:''}`,{sub:t<t0-.004?`原 ${n2(t0)} 秒`:''}));
  const c=bs?0:e.k==='wu'?zyPay(b):spPay(b),c0=bs?c:e.k==='wu'?b.zy:spCost(b),z=e.k==='wu';T.push(mvT(asi(z?'zy':'mp'),z?'耗战意':'耗灵力',c?n2(c):'不耗',c?`不够时先打基础战法，攒够了再放${c<c0-.004?`\n原本 ${n2(c0)}，省了 ${pct(1-c/c0)}`:''}`:'',{sub:c&&c<c0-.004?`原 ${n2(c0)}`:''}));
  if(bs&&wu)T.push(mvT(asi('zy'),'攒战意',`+${n2((10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(lv>=6?1.25:1)*tsZy())}`,'打中一次攒这么多，武技靠它放'));

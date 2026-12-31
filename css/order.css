@@ -69,9 +69,9 @@
 #tip .ttr .ori,#tip .ttr svg.msi,#tip .ttr .asi{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
 
 /* 伤害图：每次出手一根柱 */
-.omp{--m-fa:light-dark(#2a78d6,#5aa8ee);--m-wu:light-dark(#b8561a,#f0a05a);--m-bs:light-dark(#8a7a4a,#c9bb8a);--m-pad:light-dark(#8d9298,#7d868c);--m-fin:light-dark(#c79200,#ffd34d);--m-dot:light-dark(#b8323a,#ff6b5a);--m-zx:light-dark(#c26a12,#ffa24a)}
+.omp{--m-fa:light-dark(#2a78d6,#5aa8ee);--m-wu:light-dark(#b8561a,#f0a05a);--m-bs:light-dark(#8a7a4a,#c9bb8a);--m-pad:light-dark(#8d9298,#7d868c);--m-fin:light-dark(#c79200,#ffd34d);--m-dot:light-dark(#b8323a,#ff6b5a);--m-zx:light-dark(#7a45c8,#c39bff)}
 .m-fa{--m:var(--m-fa)}.m-wu{--m:var(--m-wu)}.m-bs{--m:var(--m-bs)}.m-pad{--m:var(--m-pad)}.m-fin{--m:var(--m-fin)}.m-dot{--m:var(--m-dot)}.m-zx{--m:var(--m-zx)}
-.dmb{display:flex;flex-direction:column;justify-content:flex-end;padding:0 1px}.dmb u{display:block;background:var(--m);text-decoration:none;min-height:1px}.dmb u:first-child{border-radius:3px 3px 0 0}.dmb u.m-fin+u{margin-top:1px}.dmb:hover u{filter:brightness(1.2)}
+.dmb{display:flex;flex-direction:column;justify-content:flex-end;padding:0 1px}.dmb u{display:block;background:var(--m);text-decoration:none;min-height:1px}.dmb u:first-child{border-radius:3px 3px 0 0}.dmb u+u{margin-top:1px}.dmb:hover u{filter:brightness(1.2)}
 .dmk .dsw{display:inline-grid;place-items:center;border-bottom:3px solid var(--m);border-radius:1px;padding-bottom:1px;margin-right:2px}.dmk .dsw svg{width:17px;height:17px;margin:0}
 
 /* 气血图：实线居中一场，淡带是几场的范围，虚线是吃丹线，圆点是服丹 */

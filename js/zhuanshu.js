@@ -4,7 +4,8 @@
      付出：wait 要不要先攒着、cost 灵力战意、time 出手用时；出招：pre 打出去之前改伤害、after 打中以后、end 一招放完（没打中也算）、pad 垫了一下基础战法；
      招牌：frz 冰封、beng 崩解、down 踢倒、jyz 剑意斩、combo 金法连击；挨打：sure 这一下必定闪开、guard 替挨、sh 盾挡下、hurt 打中了你；
      时间：sec 每秒、pois 毒每跳、tick 每一刻、mon 换了一只。wait、cost、time、pre、after 只在轮到本路的招时叫。
-   写「伤害 +N%」的用 uqAdd 记进这一招的独特效果，和别的独特效果相加；妖宝自己打出的那几下照样吃五类加成。
+   写「伤害 +N%」的用 zxAdd 记进这一招的独特效果，和别的独特效果相加；妖宝自己打出的那几下照样吃五类加成。
+   zxAdd 另记一份是哪件加的，结算完把这一下里妖宝那份单列进 C.fd（zxFd），伤害图、伤害统计才看得到；只管记账，不改伤害。
    「上一招」是最近一次打中的本路伤害招式（大招也算，五行灭绝、万武归宗每一路都算），没算暴击、元素链和五类加成之前的数，法修记在 C.zx.d、武修记在 C.zx.w。
    给画面的事件是 FX 里 k:'zx' 的几条，e 说是哪一种，画在 js/zsfx.js。 */
 /* 哪一件是哪种打法 */const ZXID={yb_huzhu:'fox',zs_huo2:'crow',yb_huoxin:'blood',zs_huo4:'ghost',zs_huo5:'sun',
@@ -37,11 +38,24 @@ const zxD=k=>{const z=zxC(),p=zxP9(k);return zxWu(k)?z.wp&&z.wp!==p?0:z.w:z.dp&&
 const zxMine=(k,sp)=>isP(sp,zxP9(k));
 /* ---------- 妖宝自己打出的 ---------- */
 const ZXN={fox:'狐火',crow:'火鸦',ghost:'幽火',sun:'金乌',ice:'冰棱',wave:'寒浪',bamboo:'竹刺',snake:'蛇影',scorp:'蝎毒',moth:'蝶群',seed:'种子',stone:'石盾',debt:'还力',lava:'岩浆',soul:'石魂',fang:'狼牙',
- iron:'还拳',quake:'余震',shade:'影拳',tear:'撕甲',palm:'暗劲',taiji:'推圆',sweep:'扫尾',stomp:'踏下',ghosts:'残影',dodge:'雷影',fly:'飞剑',draw:'拔剑',bleed:'渗血'};
+ iron:'还拳',quake:'余震',shade:'影拳',tear:'撕甲',palm:'暗劲',taiji:'推圆',sweep:'扫尾',stomp:'踏下',ghosts:'残影',dodge:'雷影',fly:'飞剑',draw:'拔剑',bleed:'渗血',
+ /* 并进招式里的：不单独打一下，记账时从招式那一下里拆出来 */blood:'火灵心',dew:'露珠',tide:'涨潮',core:'星石',bone:'骨针',eagle:'鹰瞳',ao:'雪獒',armor:'冰甲',gecko:'石纹',deep:'裂纹',swift:'寒蛟',shadow:'剑影'};
+/* 只让出手更快、更省的，没有伤害可拆 */
+const ZXFAST={frost:'只让水法出手更快',mo:'只让金法出手更快、更省灵力',mane:'只让拳法出手更快、更省战意',star:'只让剑法不耗战意'};
+const ZXINL=['blood','dew','tide','core','bone','eagle','ao','armor','gecko','deep','swift','shadow'],zxIn=k=>ZXINL.includes(k);
+/* ---------- 记账：这一下里有多少是妖宝的 ----------
+   ZU 是妖宝给这一下加的独特效果，ZK 是哪件；UX 存、清、还原的地方 ZU 都跟着。占的份 = 加的 ÷（1 + 独特效果合计），也就是不戴它会少打的那些。
+   hitMon 的 kw 还能带：zs、zk 这一下是照前一招算的（反震、大手印、崩解），前一招里妖宝占几成；zf 这一下有几成是妖宝白送的；zc 暴击率里有多少是妖宝给的。 */
+let ZU=0,ZK='';
+function zxAdd(k,v){if(v){uqAdd(v);ZU+=v;ZK=k}}
+/* 现在这一招里妖宝占几成，留给照它算的那几下 */
+const zxShare=(fa,sp)=>ZU?{zs:ZU/(1+wlSt(fa,wlSpP(sp),C.mon).u+UX),zk:ZK}:null;
+/* 把 e 记到 cat 名下，妖宝那几成记到妖宝名下 */
+function zxFd(cat,e,zs,zk){const q=zs&&e>0?Math.round(e*zs):0;C.fd[cat]=(C.fd[cat]||0)+e-q;if(q){const n=ZXN[zk];C.fd[n]=(C.fd[n]||0)+q}}
 const zxFx=(e,o)=>{if(!gains)FX.push({k:'zx',e,...o})};
 /* 打出 d 这么多：不叠状态、不算哪一招打的，也不用掉裂隙。会暴击 */
-function zxBlowD(k,d){if(!C.mon||C.mhp<=0||!(d>0))return 0;const o=[HITSP,HITMEN,HITCAT,C.wc,C.rift,WUEXTRA,UX];HITSP=null;HITMEN='';HITCAT=ZXN[k];C.rift=0;WUEXTRA=UX=0;
- const h9=D9H;D9H=0;const r=hitMon(d,zxWu(k)?'ti':'fa',{});D9H=h9;[HITSP,HITMEN,HITCAT,C.wc,C.rift,WUEXTRA,UX]=o;return r}
+function zxBlowD(k,d){if(!C.mon||C.mhp<=0||!(d>0))return 0;const o=[HITSP,HITMEN,HITCAT,C.wc,C.rift,WUEXTRA,UX,ZU];HITSP=null;HITMEN='';HITCAT=ZXN[k];C.rift=0;WUEXTRA=UX=ZU=0;
+ const h9=D9H;D9H=0;const r=hitMon(d,zxWu(k)?'ti':'fa',{});D9H=h9;[HITSP,HITMEN,HITCAT,C.wc,C.rift,WUEXTRA,UX,ZU]=o;return r}
 /* 妖兽还站着。攒够了却正好把它打死的，留到下一只再用，不白费 */
 const zxUp=()=>!!C.mon&&C.mhp>0;
 /* 上一招的几成，再乘 x 份 */
@@ -71,9 +85,9 @@ const zxPois=()=>{let m=1;for(const k of zxWorn()){const f=(ZXH[k]||{}).pois;if(
 const zxSure=()=>zxWorn().some(k=>{const f=(ZXH[k]||{}).sure;return f&&f(zxC(),ZXV[k])});
 /* 妖兽这一下有没有被替挨掉 */
 const zxGuard=()=>zxWorn().some(k=>{const f=(ZXH[k]||{}).guard;return f&&f(zxC(),ZXV[k])});
-/* 金法连击怎么打：go 还打不打下一下（n 已打几下，mx 最多几下，hit 掷一次），x 这一下伤害多几成，kw 附带，on 打完一下，end 打完了 */
-const ZXJ={go:(n,mx,hit)=>n<mx&&hit(),x:()=>0,kw:k=>k,on(){},end(){}};
-function zxJin(sp){for(const k of zxWorn())if(ZXH[k]&&ZXH[k].combo&&zxMine(k,sp))return {...ZXJ,...ZXH[k].combo(zxC(),ZXV[k])};return ZXJ}
+/* 金法连击怎么打：go 还打不打下一下（n 已打几下，mx 最多几下，hit 掷一次），x 这一下伤害多几成，kw 附带，free 这一下有几成是妖宝白送的（p 是本来就会打出它的几率），on 打完一下，end 打完了 */
+const ZXJ={go:(n,mx,hit)=>n<mx&&hit(),x:()=>0,kw:k=>k,free:()=>0,on(){},end(){}};
+function zxJin(sp){for(const k of zxWorn())if(ZXH[k]&&ZXH[k].combo&&zxMine(k,sp))return {...ZXJ,...ZXH[k].combo(zxC(),ZXV[k]),k};return ZXJ}
 
 /* ===================== 火修五件 ===================== */
 /* 灼烧上限多几层 */
@@ -91,7 +105,7 @@ const zxLit=()=>zxCrow('lit'),zxPeck=()=>{if(!zx('crow'))return false;zxCrow('pe
 /* 灵力不够这一招火法、气血又够，就扣气血照放。返回真表示扣了 */
 const zxHeart=()=>zx('blood')&&!(zxC().cd>0)&&S.hp>maxHp()*ZXV.blood.lo;
 function zxPay(sp,cost){if(!zxFire(sp)||S.mp>=cost||!zxHeart())return false;const z=zxC(),v=ZXV.blood;z.cd=v.cd;z.pay=1;const n=maxHp()*v.hp;S.hp-=n;zxFx('blood',{v:n});return true}
-const zxMul=sp=>{if(zxC().pay&&zxFire(sp))uqAdd(ZXV.blood.v)};
+const zxMul=sp=>{if(zxC().pay&&zxFire(sp))zxAdd('blood',ZXV.blood.v)};
 /* 幽火叠满了，红莲业火的第二遍炸几成 */const zxGh2=()=>zx('ghost')?ZXV.ghost.x:1;
 /* ---------- 幽泉火珠、金乌炎珠：看放的是火法还是别的 ---------- */
 /* 一出手：放别的（别系法术、五行灭绝、武技、任何辅助招）就把攒够的幽火炸掉 */
@@ -121,11 +135,11 @@ ZXH.ice={frz(z,v){z.ice=Math.min(v.max,z.ice+v.n);z.icn=1},pre(z,v,d){z.icn=0;re
 /* 蛟涎珠：抗控那几秒里，水法把寒气全化成浪 */
 ZXH.wave={after(){const n=C.chill||0;if(n>0&&C.ccImm>0&&C.frozen<=0)zxHit('wave',n)}};
 /* 赤蚁露珠：冰封一次一滴；灵力不够时用一滴白放一招，这一招更痛 */
-ZXH.dew={after(z,v){if(C.chill>=stCap('水')&&C.ccImm>0)z.dew=Math.min(v.max,z.dew+1)},frz(z,v){z.dew=Math.min(v.max,z.dew+1)},cost(z,v,c,sp){if(!z.dew||z.dcd>0||sp.aux)return c;z.dew--;z.dcd=v.cd;z.dw=1;return 0},pre:(z,v,d)=>z.dw?(uqAdd(ZXV.dew.v),d):d,end(z){z.dw=0}};
+ZXH.dew={after(z,v){if(C.chill>=stCap('水')&&C.ccImm>0)z.dew=Math.min(v.max,z.dew+1)},frz(z,v){z.dew=Math.min(v.max,z.dew+1)},cost(z,v,c,sp){if(!z.dew||z.dcd>0||sp.aux)return c;z.dew--;z.dcd=v.cd;z.dw=1;return 0},pre:(z,v,d)=>z.dw?(zxAdd('dew',ZXV.dew.v),d):d,end(z){z.dw=0}};
 /* 冰魄水珠：不再冰封（zxNoFrz），每层寒气让水法出手更快 */
 ZXH.frost={time:(z,v,t)=>t/(1+v.v*(C.chill||0))};
 /* 虚空水珠：放三招水法（辅助招也算）攒满，涨潮几秒；潮里不再攒 */
-ZXH.tide={pre:(z,v,d)=>z.tide>0?(uqAdd(ZXV.tide.v),d):d,end(z,v,sp){if(z.tide>0||!zxMine('tide',sp))return;if(++z.tl>=v.n){z.tl=0;z.tide=v.t}}};
+ZXH.tide={pre:(z,v,d)=>z.tide>0?(zxAdd('tide',ZXV.tide.v),d):d,end(z,v,sp){if(z.tide>0||!zxMine('tide',sp))return;if(++z.tl>=v.n){z.tl=0;z.tide=v.t}}};
 
 /* ---------- 木 ---------- */
 /* 竹影青珠：毒每跳长一节，按节数刺；换妖兽重长 */
@@ -150,17 +164,17 @@ ZXH.lava={sec(z,v){const f=maxHp()*v.hp,x=Math.min(C.sh||0,f);if(x>0){C.sh-=x;zx
 /* 阴魂土珠：盾被打破，石魂替你挨下一次出手，再还一拳 */
 ZXH.soul={sh(z,v,a){if(a>0&&!z.soul&&++z.son>=v.n){z.son=0;z.soul=1}},guard(z){if(!z.soul)return false;z.soul=0;zxPop('石魂替你挡下','#d9b07a');zxHit('soul');return true}};
 /* 星核土珠：盾越厚土法越痛 */
-ZXH.core={pre:(z,v,d)=>(uqAdd(ZXV.core.v*zxShX()),d)};
+ZXH.core={pre:(z,v,d)=>(zxAdd('core',ZXV.core.v*zxShX()),d)};
 
 /* ---------- 金：都在连击里做文章 ---------- */
-/* 狼瞳金珠：连击每多一下攒一颗，满五颗咬一口 */
+/* 狼瞳金珠：连击每多一下攒一颗，满几颗咬一口 */
 ZXH.fang={combo:(z,v)=>({on(n){if(n>v.max)return;if(++z.fang>=v.n&&zxUp()){z.fang-=v.n;zxHit('fang')}}})};
 /* 骨金珠：一招没连上，下一招必定多打一下，这一下更重 */
-ZXH.bone={combo(z){const s=z.bone;return {go:(n,mx,hit)=>s&&!n||n<mx&&hit(),x:n=>s&&!n?ZXV.bone.v:0,end(n){z.bone=n?0:1}}}};
+ZXH.bone={combo(z){const s=z.bone;return {go:(n,mx,hit)=>s&&!n||n<mx&&hit(),x:n=>s&&!n?ZXV.bone.v:0,free:(n,p)=>s&&!n?1-p:0,end(n){z.bone=n?0:1}}}};
 /* 鹰瞳金珠：连击一下比一下重 */
 ZXH.eagle={combo:(z,v)=>({x:n=>n?v.v2:v.v,on(n){zxFx('act',{w:'eagle',n,late:1})}})};
 /* 雪獒金珠：连击更容易暴击，暴击就多追一下（不占连击次数，不用再掷） */
-ZXH.ao={combo(z,v){let owe=0,got=0,ex=0;return {go(n,mx,hit){if(owe){owe--;ex++;zxFx('act',{w:'ao',late:1});return true}return n-ex<mx&&hit()},kw:k=>({...k,crit:(k.crit||0)+v.v}),on(n,cr){if(cr&&got<v.max){got++;owe++}}}}};
+ZXH.ao={combo(z,v){let owe=0,got=0,ex=0,fr=0;return {go(n,mx,hit){fr=0;if(owe){owe--;ex++;fr=1;zxFx('act',{w:'ao',late:1});return true}return n-ex<mx&&hit()},kw:k=>({...k,crit:(k.crit||0)+v.v,zc:v.v}),free:()=>fr,on(n,cr){if(cr&&got<v.max){got++;owe++}}}}};
 /* 天魔金珠：打出连击，下一招金法又快又省 */
 ZXH.mo={combo:z=>({end(n){if(n)z.mo=1}}),cost:(z,v,c)=>z.mo?c*(1-v.v):c,time(z,v,t){if(!z.mo)return t;z.mo=0;return t*(1-v.v)}};
 
@@ -176,7 +190,7 @@ ZXH.mane={cost:(z,v,c)=>c*(1-v.v*z.mane),time:(z,v,t)=>t/(1+v.v*z.mane),end(z,v,
 ZXH.quake={mon(z){z.qk=[]},beng(z,v,e){z.qk=Array.from({length:v.n},(_,i)=>({t:i+1,d:e*ZXV.quake.v*(i+1)}))},tick(z,v,dt){if(!z.qk.length)return;for(const x of z.qk){x.t-=dt;if(x.t<=0)zxRaw('quake',x.d)}z.qk=z.qk.filter(x=>x.t>0)}};
 /* 冰甲拳扣：攒够两拳的战意并成一拳；每只妖兽打中头一拳之前不用攒，有多少战意花多少 */
 const zxArm=(v,c)=>Math.min(zyMax()-.01,v.n*c);
-ZXH.armor={mon(z){z.first=1},wait:(z,v,c)=>!z.first&&(C.zy||0)<zxArm(v,c),cost:(z,v,c)=>Math.min(C.zy||0,v.n*c),pre:(z,v,d)=>(uqAdd(ZXV.armor.v),d),after(z){z.first=0}};
+ZXH.armor={mon(z){z.first=1},wait:(z,v,c)=>!z.first&&(C.zy||0)<zxArm(v,c),cost:(z,v,c)=>Math.min(C.zy||0,v.n*c),pre:(z,v,d)=>(zxAdd('armor',ZXV.armor.v),d),after(z){z.first=0}};
 /* 影魔拳扣：崩解一次多一个影子，陪你打接下来五拳；崩解的那一拳不算 */
 ZXH.shade={beng(z){z.shn++},after(z,v){const n=z.shade.length;if(n&&zxUp()){z.shade=z.shade.map(x=>x-1).filter(x=>x>0);zxHit('shade',n)}while(z.shn>0){z.shn--;z.shade.push(v.n);if(z.shade.length>v.max)z.shade.shift()}}};
 
@@ -186,11 +200,11 @@ ZXH.tear={pre(z,v,d){z.tear=wsOf('掌')>=stCap('掌')?1:0;return d},after(z,v){i
 /* 寒蟾掌托：每掌埋一道暗劲，三秒后发作 */
 ZXH.palm={mon(z){z.palm=[]},after(z,v){z.palm.push({t:v.t,d:z.w*ZXV.palm.v})},tick(z,v,dt){if(!z.palm.length)return;let q=0;for(const x of z.palm){x.t-=dt;if(x.t<=0)q+=x.d}z.palm=z.palm.filter(x=>x.t>0);zxHitD('palm',q)}};
 /* 石蜥掌托：垫基础战法的工夫攒进下一掌 */
-ZXH.gecko={pad(z,v,t){z.wt=Math.min(v.max,z.wt+t)},pre(z,v,d){const n=z.wt;z.wt=0;return (uqAdd(ZXV.gecko.v*n),d)}};
+ZXH.gecko={pad(z,v,t){z.wt=Math.min(v.max,z.wt+t)},pre(z,v,d){const n=z.wt;z.wt=0;return (zxAdd('gecko',ZXV.gecko.v*n),d)}};
 /* 玄龟掌托：四掌画成一圆，化掉下一次挨打，把力推回去 */
 ZXH.taiji={after(z,v){if(++z.tj>=v.n){z.tj=0;z.cir=1}},guard(z){if(!z.cir)return false;z.cir=0;zxPop('圆转化力','#9fe0c8');zxHit('taiji');return true}};
 /* 魔将掌托：破甲叠满后每掌再深一层，停手就往下掉 */
-ZXH.deep={mon(z){z.deep=z.idle=z.dd=0},pre:(z,v,d)=>(uqAdd(ZXV.deep.v*z.deep),d),after(z,v){z.idle=z.dd=0;if(wsOf('掌')>=stCap('掌'))z.deep=Math.min(v.max,z.deep+1)},tick(z,v,dt){z.idle+=dt;if(z.idle<=v.t||!z.deep)return;z.dd+=dt*v.dn;while(z.dd>=1&&z.deep){z.dd--;z.deep--}}};
+ZXH.deep={mon(z){z.deep=z.idle=z.dd=0},pre:(z,v,d)=>(zxAdd('deep',ZXV.deep.v*z.deep),d),after(z,v){z.idle=z.dd=0;if(wsOf('掌')>=stCap('掌'))z.deep=Math.min(v.max,z.deep+1)},tick(z,v,dt){z.idle+=dt;if(z.idle<=v.t||!z.deep)return;z.dd+=dt*v.dn;while(z.dd>=1&&z.deep){z.dd--;z.deep--}}};
 
 /* ---------- 腿 ---------- */
 /* 豹筋缠带：每三招腿法白送一记扫尾 */
@@ -202,7 +216,7 @@ ZXH.dodge={end(z,v,sp){if(zxMine('dodge',sp))z.dg=Math.min(v.n,z.dg+1)},sure(z,v
 ZXH.stomp={down(z){z.dn=1},after(z,v){z.kc=Math.min(v.max,z.kc+1);if(!z.dn)return;z.dn=0;if(!zxUp())return;const n=z.kc;z.kc=0;zxHit('stomp',n)}};
 /* 寒蛟缠带：出手比妖兽快多少，腿法就痛多少 */
 const zxSwift=(v,sp,m=C.mon)=>clamp(m.spd/monRate(m)/spT(sp.id)-1,0,v.max);
-ZXH.swift={pre:(z,v,d,sp)=>(uqAdd(ZXV.swift.v*zxSwift(v,sp)),d)};
+ZXH.swift={pre:(z,v,d,sp)=>(zxAdd('swift',ZXV.swift.v*zxSwift(v,sp)),d)};
 /* 魇蹄缠带：每招腿法留一道残影，垫基础战法时踢出一道 */
 ZXH.ghosts={after(z,v){z.im=Math.min(v.max,z.im+1)},pad(z){if(z.im>0&&zxHit('ghosts'))z.im--}};
 

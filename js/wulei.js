@@ -116,7 +116,8 @@ let WLT={k:{}};
 function wlSt(fa,p,m){const o=ordPlan();if(WLT.o!==o||WLT.n!==WLN||WLT.m!==MKC||WLT.b!==S.bt)WLT={o,n:WLN,m:MKC,b:S.bt,k:{}};const k=(fa?1:0)+(p||'')+(m?m.pile?2:m.boss?1:0:3);if(WLT.k[k])return WLT.k[k];
  const s=l=>l.reduce((a,r)=>a+r.v*wlK(r.k,fa,p,m),0),x={g:wlGear(fa),r:s(wlRtRows()),k:wlMk(fa,p),u:s(wlUqRows(m)),o:s(wlOtRows()),d:wlDao(),w:wlKing()};x.s=(1+x.g)*(1+x.r)*(1+x.k)*(1+x.d)*(1+x.w);return WLT.k[k]=x}
 /* 这一下乘多少 */
-function wlMul(fa,p,m,sp,ux=0){const x=wlSt(fa,p,m),u=x.u+uDyn(fa,sp)+ux,o=x.o+wlRes(m);if(BH){bm('wg',1+x.g);bm('wr',1+x.r);bm('wk',1+x.k);bm('wu',1+u);bm('wo',1+o);bm('wd',1+x.d);bm('ww',1+x.w)}return x.s*(1+u)*(1+o)}
+/* WLU 是刚才那一下的独特效果乘了多少，给妖宝记账用 */let WLU=1;
+function wlMul(fa,p,m,sp,ux=0){const x=wlSt(fa,p,m),u=x.u+uDyn(fa,sp)+ux,o=x.o+wlRes(m);WLU=1+u;if(BH){bm('wg',1+x.g);bm('wr',1+x.r);bm('wk',1+x.k);bm('wu',1+u);bm('wo',1+o);bm('wd',1+x.d);bm('ww',1+x.w)}return x.s*(1+u)*(1+o)}
 /* 显示用：没有对手时的总倍数 */
 const wlShow=(fa,p,m)=>{const x=wlSt(fa,p,m||{pile:1});return x.s*(1+x.u)*(1+x.o)};
 /* ---------- 人王剑 · 万剑归宗 ---------- */
