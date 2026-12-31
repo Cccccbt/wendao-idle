@@ -74,7 +74,7 @@ function atPut(){const R=ATR;if(!R||R.bad)return;if(atSig()!==R.sig||SLOTS.some(
 function atBtn(gear){const J=ATJ,un=gear&&AOR&&!AOR.bad&&AOR.eq&&atK(S.eq)===atK(AOR.eq[1])?`<button class="chip" data-ao="undo"${tipA('法宝和两套顺序都换回刚才的样子')}>${ori('undo')}撤回</button>`:'';
  return `<span class="atbx"><button class="chip aog" data-at="open"${tipA(J?'正在搭配，点开看':'从现有的法宝和学会的招里，一起挑出最强的一套\n先给你看换哪几件、换哪些招、强多少，点「换上」才换\n不花灵石，不改铭刻，不卖东西\n也能看手上的法宝、招式都养满时，哪一套最强')}>${ori('fit')}${J?`搭配中<span class="aob atp"><i style="width:${(J.p*100).toFixed(1)}%"></i></span>`:ATR&&!ATR.bad?'搭好了，看看':'自动搭配'}</button>${un}</span>`}
 function atClick(k){if(afClick(k))return;if(k==='open')atOpen();else if(k==='go')atGo(OSV);else if(k==='stop')atStop();else if(k==='put')atPut();else if(k==='no'){ATR=null;$('#modal').hidden=true;force=dirty=true}else if(k==='w'||k==='b'){OSV=k;ATR=null;force=dirty=true;atSync()}}
-function atOpen(){if(ATR&&(ATR.bad||atSig()!==ATR.sig))ATR=null;modal('<div id="atm" class="acts0"></div>');$('#mbtn').innerHTML='';$('#mx').hidden=false;atSync();if(ATV==='full')afAuto()}
+function atOpen(){gflag('fit');if(ATR&&(ATR.bad||atSig()!==ATR.sig))ATR=null;modal('<div id="atm" class="acts0"></div>');$('#mbtn').innerHTML='';$('#mx').hidden=false;atSync();if(ATV==='full')afAuto()}
 function atSync(){const h=document.getElementById('atm');if(h&&!$('#modal').hidden)setH(h,ATV==='full'?afBody():atBody())}
 const atFoeN=m=>m?m.n:'木桩',atFace=m=>m?sprite(m):ori('pile');
 /* 一套的强弱前后：照首领的胜率用时、照妖兽的每只几秒、木桩的每秒伤害 */

@@ -327,7 +327,8 @@ const MIGS=[
  if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}],
 ['0.208.3',migLw],
 /* 升阶改算法（规格 54）：升过阶的法宝要写明气血、伤害从多少到多少，读档时还算不了，先记下来，main.js 启动时由 tjUp 去算 */
-['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);S.wlq=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
+['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);S.wlq=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}],
+['0.220.0',S=>{/* 入门十五步合成十三步：做到一半的换到对应那步；制符上手前面加了两步 */const M=S.meta||{};if(M.hgv)return;M.hgv=1;const h=M.hg,m=[0,1,2,3,4,4,5,6,6,7,8,9,10,12,13,13],p=((M.sg||{}).p||{}).fu;if(h&&!h.off&&h.i<m.length)h.i=m[h.i];if(p&&p.i>0)p.i+=2}]
 ];
 /* 0.210：旧的五行灭绝换成大招「五行灭绝」，熟练照留；这一世打赢过的首领、妖王按只数补残卷；没学的五行灭绝秘籍换成五行灭绝残卷。只做一次 */
 function mig210(S,note){{const t=S.tg||{};if(t.lei>0||t.fa>0){S.tgn=S.tgn||{};if(t.lei>0)S.tgn.lei=1;if(t.fa>0)S.tgn.fa=1}}

@@ -62,7 +62,7 @@ function d9Post(sp,o,m,h0){D9X=1;D9JIN=0;D9H=0;const z=d9S();if(o.hold){if(z.zha
  else if(q==='掌'){/* 还没攒够又放一次：先把攒着的拍出去，不白丢 */const a=dead&&z.zhang?z.zhang.acc:0;if(z.zhang&&!dead)d9Pai(m);z.zhang={left:P.n,acc:a}}
  else if(q==='腿')z.tui=t+P.t;
  else z.jian={n:wsOf('剑'),left:P.n}}
-/* 水、土：这一招法术多打几成。五行灭绝、基础战法都吃。土法打出去就把攒的势用掉，土系基础战法也用掉（v0.219.1，C 2026-12-31「gai」：原来不用掉，只排磐石势时势一直涨）；只有磐石势自己那一下不用掉，留给下一招 */
+/* 水、土：这一招法术多打几成。五行灭绝、基础战法都吃。土法打出去就把攒的势用掉，土系基础战法也用掉（v0.220.1，C 2026-12-31「gai」：原来不用掉，只排磐石势时势一直涨）；只有磐石势自己那一下不用掉，留给下一招 */
 function d9Up(src){if(src!=='fa'||!C.d9||!HITSP||HITSP.k!=='fa'||HITSP.aux)return 1;let k=1;if(isP(HITSP,'水')&&d9A('shui'))k*=1+d9V('水')*(C.chill||0);if(isP(HITSP,'土')&&C.d9.tuN>0){k*=1+C.d9.tuN;if(!HITSP.d9)C.d9.tuUse=1}return k===1?1:bm('d9',k)}
 /* 凝冰成刃开着：寒气不拖慢放出时的那一只 */const d9Shui=()=>d9A('shui')&&C.d9.sw;
 /* 噬妖藤：每秒抽一下 */
