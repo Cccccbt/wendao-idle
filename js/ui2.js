@@ -89,7 +89,7 @@ const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{
 /* 剩余可做次数写进熟练度那一行（不另起一行，卡片高度不跳） */
 const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
-const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':aLv(a)>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
+const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':aLv(a)>1?`${S.bt?RLMIC[rSeg(a.lv)]:''}${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${it.h||icon(it.ic,it.c)}${o?aidMark(o,1):''}</span><b>${it.n}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
 ${req}<span class="meta">${stv('at:'+a.id,bfi('t')+(dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'))} ${a.sp?'':stv('ax:'+a.id,`${bfi('x')}${n2(effXpEach(a))} ${unit}`)}${mGain(a)&&!lvLk&&mEach(a)?` <span class="mpl">${bfi('m')}${n2(mEach(a))} 熟练度</span>`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&bfDbl(k)?` ${stv('dbl:'+k,`${bfi('d')}双倍 ${pct(bfDbl(k))}`)}`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&(bfYld(k)||a.out&&lowAct(a)&&B['low_'+k])?` ${stv('yn:'+a.id,`${bfi('y')}${n2(a.out?outN(a,Object.keys(a.out)[0]):1+bfYld(k))} 件`)}`:''}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${lvLk||hardLk?'':burnCapChip(a)+(a.in&&!a.sp?svChip(k):'')}${a.tool||a.stg||a.pup||a.sp?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
 ${a.gear&&!lvLk&&!hardLk?qlChip(a):''}${fxl?`<span class="afx">${fxl}</span>`:''}${lvLk||hardLk?'':bypChips(a)}${mats}${a.tool||a.pup||lvLk?'':a.sp?`<span class="mast">${cnd.replace(' · ','')}</span>`:`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
@@ -407,7 +407,7 @@ function pupMenu(p){
 function vPups(){if(!S.pups.length)return '';
  const lab=S.pups.filter(pupWork),war=S.pups.filter(p=>p.kind==='war'),huf=S.pups.filter(p=>p.kind==='hufa'),hel=S.pups.filter(pupFree);
  const busy=lab.filter(p=>p.job).length;
- const grp=(t,sub,tip,list,extra)=>list.length?`<div class="pgh"><b ${tip?`data-tipk="${tip}"`:''}>${t}</b><span>${sub}</span>${extra||''}</div><div class="pgrid">${list.map(pupCard).join('')}</div>`:'';
+ const grp=(t,sub,tip,list,extra)=>list.length?`<div class="pgh"><b ${tip?`data-tipk="${tip}"`:''}>${t}</b><span>${sub}</span>${extra||''}</div><div class="pgrid">${sortBy(list,p=>-(p.tier||0)).map(pupCard).join('')}</div>`:'';
  return `<div class="pupw"><p class="tool">差遣在右栏「同时在做」：每一行末尾的下拉。</p>${grp('干活的傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
 ${grp('战傀',`神识 ${shenUsed()} / ${shenCap()}`,'pupg:war',war)}
 ${grp('护法傀儡','渡劫时自动上前挡雷，每次用一具','',huf)}
