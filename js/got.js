@@ -74,7 +74,7 @@ setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-gcAt)/1000);gcAt
  if(GOTQ.length&&(now-GOTQ[GOTQ.length-1].at>300||now-GOTQ[0].at>1500))gcFlush();
  for(const c of [...GC]){if(c.el.matches(':hover')||c.el.contains(document.activeElement)&&document.activeElement.matches(':focus-visible'))continue;c.left-=dt;const u=c.el.querySelector('.gct u');if(u)u.style.width=clamp(c.left/c.all,0,1)*100+'%';if(c.left<=0)gcDrop(c)}},100);
 /* 去看这件东西：页面还没开放就只翻到「获得」清单 */
-function gotOpen(){RLOG='got';LOGALL=true;force=dirty=true;setTimeout(()=>$('#rmsg').scrollIntoView({block:'nearest'}),60)}
+function gotOpen(){RLOG='got';LOGALL=true;force=dirty=true;setTimeout(()=>MOB.matches?sideOpen('rmsg'):$('#rmsg').scrollIntoView({block:'nearest'}),60)}
 function gotGo(key){const i=key.indexOf(':'),e={k:key.slice(0,i),x:key.slice(i+1)},I=gotInfo(e);if(!I)return;
  if(!gAllow(I.go)||!gateOk(I.go)||SK[I.go]&&!navVis(I.go)){gotOpen();return}S.view=I.go;if(I.sel&&S.bank[I.sel]){sel=I.sel;bankF=CF.bank2='all'}if(I.actf)actF[I.go]=CF[I.go+'2']='all';force=dirty=true;scrollTo({top:0})}
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-gotgo],[data-gotx],[data-gotall],[data-rlog],[data-gotoff]');if(!b)return;const d=b.dataset,w=b.closest('.gc');
