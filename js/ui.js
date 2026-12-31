@@ -1119,7 +1119,7 @@ const ic=ent&&ent[2]?icon(ent[2],'#7fd0b8'):SK[k]?icon(SK[k].ic,SK[k].c):'';let 
 if(SK[k]){const pg=skProg(k);ex=`<div class="tbx"><span>${L(k)} <i class="lc">/ ${lvCap(k)}</i> 级 · <span id="tbxt">${pg.t}</span></span><span class="bar"><i id="tbxp" style="width:${pg.p}%"></i></span></div>`}
 const tl=$('#tbl');if(tl){const h=`${ic}<b>${nm}</b>${ex}`;if(tl.dataset.h!==h){tl.dataset.h=h;setH(tl,h)}}
 /* 右栏 · 队列 */
-setH($('#rq'),queuePanel()||`<div class="rqe">${icon('slip','#7fd0b8')}<span>队列为空</span>${qHelpBtn()}</div>`);
+setH($('#rq'),queuePanel()||`<div class="rqe">${icon('slip','#7fd0b8')}<span>队列为空</span>${apBtn()}${qHelpBtn()}</div>`);
 /* 右栏 · 同时在做 */
 {const rows=[],a=S.act&&ALLACT[S.act.id];
 if(S.act&&S.act.sk==='combat')rows.push([icon('cross','#7fd0b8'),S.dgRun?`秘境 · ${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中${S.quit?koChip():''}`:`斩妖 · ${MONM[S.act.id].n}${fbkChip()}`,'本体']);
