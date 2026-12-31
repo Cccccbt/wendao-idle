@@ -168,6 +168,13 @@
 - 界面：图鉴顶部「毕业目标」四档 + 人道之力；「收集」每项写历世/总数、本世数量、圆满奖励。轮回页一行总览。
 - 可得性核对（v0.81.1）：物品/法宝逐个查来源，只有青岚灵髓缺来源，已加进青岚祖地宝箱。灵兽形态总数 = 可收服妖兽（非首领非奇缘）×（本相 + EVO 六种）。基础战法总数 = BASIC.length（已含进阶）。以后新增物品、妖兽、成就要保证有来源，否则图鉴毕不了业。
 
+## 入道（v0.219.0，规格 68）
+- `js/rudao.js`、`css/rudao.css`：一页取道号、挑一系灵根、挑一门根骨，每一世都走。`rudao()` 打开，`rdSet(e,m)` 挑，`rdGo()` 踏上仙途（`S.tested=3`）。`S.rdo=1` = 这一世还没走完，刷新后重新弹。
+- 道号 `S.daohao` 只当名字，不再是随机种子，也不认密令。二十个命格名在 `MINGGE`，只是名字，没有数值。
+- 新开局、转世都从 `newFate()`（core.js）起：先随机给一系一门垫着，挑了再换。`ordSeed()` 按挑的摆好开局顺序。
+- 逆命两条在 `SECRET`，从页角的「天机」立：`niDraw()` 由天定一系一门，`S.nb=2` 让 `yinlingCost`、`tongmaiCost` 的材料加倍；没有 `S.nb` 的老存档照旧规矩。停用的密令在 `TJOLD`，只供天机录和老存档换算用。
+- 测试 `tests/rudao.test.js`。
+
 ## 跨世挑战（v0.80，P3 第 4 项）
 - CHAL 十二项，meta.chal 记达成时间；asc 类在 rebirth 开头 chalAsc() 结算（需化神），col 类 checkAch 里 chalCol()。recalc SRC「跨世挑战」永久加成。
 - 本世行为记在 S.st：joined（joinSect）、mo（becomeDemon）、pill（useItem 丹药类、eat、drinkMp、服丹修炼动作、破境丹）、faUse（法术施放、法术战法）。freshLife 的 st 带 chalV:1；旧存档 mend 时若已玩过 10 分钟以上，本世按已破戒处理，避免白送。
@@ -175,7 +182,7 @@
 
 ## 道心天赋扩展（v0.79，P3 第 3 项）
 - PERKS 新增 dinggen / dingti / chongxiu / xingti。meta.bestLv 记历世各技艺最高等级，meta.bodyHad 记有过的先天体质（飞升时结算）。
-- 定向灵根/宿世体质存为本世 S.fixGen / S.fixTi，fateFix() 在转世、测灵根（palm）、测体质（bodyroll）后都套用，保证重测不会丢。
+- 定向灵根/宿世体质存为本世 S.fixGen / S.fixTi，v0.219.0 起入道那一页挑到那一系那一门才由 fateFix() 套用（见下节），没挑就不带。
 - 重修旧路在 gainXp 里乘，只对低于历世最高等级的技艺生效（不加修为）。炼体易成通过 houP() 统一换算后天体质进度。
 
 ## 前世传承（v0.78，P3 第 2 项）

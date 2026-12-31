@@ -1,4 +1,4 @@
-/* 炼器页按材质分类（v0.134.0）：每张方子归它用的锭，正练到的那段在最前（v0.220.0），组里锭在最前；点分类只剩那一组。用法：node tests/forgecat.test.js */
+/* 炼器页按材质分类（v0.134.0）：每张方子归它用的锭，正练到的那段在最前（v0.221.0），组里锭在最前；点分类只剩那一组。用法：node tests/forgecat.test.js */
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 for(const [w,h] of [[1600,1000],[390,844]]){const p=await(await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,hasTouch:w<500,isMobile:w<500})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message));

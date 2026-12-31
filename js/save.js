@@ -221,11 +221,11 @@ const MIGS=[
   if(vis&&(!allow||allow.has(k))){M.seen[k]=1;M.help[k]=1}}
  if(!midG||(g.i||0)>=1){M.lit.ke=M.lit.def=M.lit.burn=1}
  M.guide={i:99,off:true,done:true}}],
-['0.101.0',(S,note)=>{/* 灵根根骨密令：本世道号正好是密令的，补记进天机录和本世的「由哪条密令定下」，不补发任何东西；仍带着定向灵根的，退 120 道心（只补不拿） */
+['0.101.0',(S,note)=>{/* 灵根根骨密令：本世道号正好是密令的，补记进天机录，不补发任何东西；仍带着定向灵根的，退 120 道心（只补不拿） */
  const M=S.meta=S.meta||{};if(M.tjV!=null)return;M.tjV=1;
- const pk=M.perks=M.perks||{};if(pk.dinggen){pk.dinggen=0;M.daoxin=(M.daoxin||0)+120;note('定向灵根已取消，退回 120 道心。想定灵根，测灵时写对道号即可。')}
- const t=S.daohao,sec=t&&Object.prototype.hasOwnProperty.call(SECRET,t)?SECRET[t]:null;
- if(sec&&!sec.ni){const mi=S.mi=S.mi||{r:'',g:'',rn:'',gn:''};let used=false;if(sec.root&&((S.tested||0)&1)){mi.r=t;used=true}if(sec.gu&&((S.tested||0)&2)){mi.g=t;used=true}
+ const pk=M.perks=M.perks||{};if(pk.dinggen){pk.dinggen=0;M.daoxin=(M.daoxin||0)+120;note('定向灵根已取消，退回 120 道心。灵根如今每一世开局自己挑。')}
+ const t=S.daohao,sec=t&&Object.prototype.hasOwnProperty.call(TJOLD,t)?TJOLD[t]:null;
+ if(sec){const mi=S.mi=S.mi||{r:'',g:'',rn:'',gn:''};let used=false;if(sec.root&&((S.tested||0)&1)){mi.r=t;used=true}if(sec.gu&&((S.tested||0)&2)){mi.g=t;used=true}
   if(used){M.tj=M.tj||{};if(!M.tj[t])M.tj[t]={l:M.lives||1,n:1}}}}],
 ['0.106.0',(S,note)=>{/* 帮手分工（规格 19）：分身只修炼体炼法神识，化身只历练，劳作傀只采集，工匠傀只加工（须本体做成过、不做破境丹工具本命祭炼）；不合新分工的差事清成待命 */
  if(S.hpV!=null)return;S.hpV=1;let n=0;const sd=S.sd||{};
@@ -327,7 +327,8 @@ const MIGS=[
  if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}],
 ['0.208.3',migLw],
 /* 升阶改算法（规格 54）：升过阶的法宝要写明气血、伤害从多少到多少，读档时还算不了，先记下来，main.js 启动时由 tjUp 去算 */
-['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);S.wlq=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
+['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);S.wlq=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}],
+['0.220.0',S=>{/* 入门十五步合成十三步：做到一半的换到对应那步；制符上手前面加了两步 */const M=S.meta||{};if(M.hgv)return;M.hgv=1;const h=M.hg,m=[0,1,2,3,4,4,5,6,6,7,8,9,10,12,13,13],p=((M.sg||{}).p||{}).fu;if(h&&!h.off&&h.i<m.length)h.i=m[h.i];if(p&&p.i>0)p.i+=2}]
 ];
 /* 0.210：旧的五行灭绝换成大招「五行灭绝」，熟练照留；这一世打赢过的首领、妖王按只数补残卷；没学的五行灭绝秘籍换成五行灭绝残卷。只做一次 */
 function mig210(S,note){{const t=S.tg||{};if(t.lei>0||t.fa>0){S.tgn=S.tgn||{};if(t.lei>0)S.tgn.lei=1;if(t.fa>0)S.tgn.fa=1}}
@@ -347,6 +348,9 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.219.0',()=>true,'开局改了，从下一世起：一系灵根、一门根骨，自己挑；道号只是名字。你这一世的灵根、根骨、道号都不动。'],
+['0.219.0',o=>!!o.ni,'你这一世的逆命照旧规则走完，成就和道心照给，引灵、通脉的材料不加倍。',1],
+['0.219.0',o=>Object.keys(((o.meta||{}).tj)||{}).length>0,'定灵根、定根骨的密令停用了，用过的仍记在玉简的「天机录」里。逆命还在，开局时写在「天机」里。',1],
 ['0.210.0',o=>(o.spl||[]).length>0,'招式的威力、消耗、出手用时都重新定过，练到第几层不变。排好的顺序照旧能用；想更快，可以在出招顺序里点一次「自动排招」。',1],
 ['0.210.0',o=>(o.spells||[]).length>0,'出招顺序分成了两套：平时斩妖、打首领和妖王。首领那套现在和平时一样，要分开排，在顺序上方的下拉里换过去改。',1],
 ['0.210.0',o=>Object.keys(((o.gw||{}).ry)||{}).length+Object.keys(((o.gw||{}).gy)||{}).length>0,'灵根、根骨圆满改成那一路伤害 +25%，不再是招牌加强一档。养到圆满的都算数，不用重来。',1],
@@ -480,7 +484,6 @@ function normalize(S){
  {const o=isObj(S.os)?S.os:{},cl=x=>{if(!isObj(x)||!Array.isArray(x.sp))return null;const n=Array.isArray(x.sn)&&x.sn.length===x.sp.length?x.sn:[];return {sp:x.sp.filter(i=>SPLM[i]),sn:x.sp.map((_,i)=>clamp(Math.floor(+n[i])||1,1,9)).filter((_,i)=>SPLM[x.sp[i]]),bs:BSM[x.bs]?x.bs:'pugong',ocv:clamp(x.ocv|0,-9,9)||0}};S.os={w:cl(o.w),b:cl(o.b)};for(const k of ['osc','osl'])if(S[k]!=='b'||!S.os.w)S[k]='w'}
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
- if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
  if(S.bt>=3&&!S.pups.some(p=>p.kind==='yy'))S.pups.push({u:S.uid++,kind:'yy',tier:5,corpse:0,dur:100,job:null,prog:0,fight:false});
  if(S.jieMig&&!S.jieMig.paid){S.meta.daoxin=(S.meta.daoxin||0)+S.jieMig.c;S.jieMig.paid=1}
  if(!isObj(S.fq))S.fq={l:[],on:0,end:'stay'};if(S.fq.bf==null)S.fq.bf=1;S.fq.l=(Array.isArray(S.fq.l)?S.fq.l:[]).filter(q=>q&&q.g&&MAPS.some(x=>x.boss===q.id||x.mons.includes(q.id))&&(q.g.type!=='have'||ITEMS[q.g.item])).slice(0,FQMAX);

@@ -300,7 +300,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 
 /* ---- 队列的问号 ---- */
 /* 问号看过没有：存的是看过的那一版。某页说明大改时把 HELPV 加一，看过旧版的人问号会再亮一次 */
-const HELPV={zs:2,gear:2},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
+const HELPV={zs:3,gear:3},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
 const qHelpBtn=()=>`<button type="button" class="shq ${helpLit('queue')?'lit':''}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){helpSee('queue');document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
 const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。等级还没到的也能先排，轮到它时还不够就停下；前面是不限次数的事时，会一直做到够级再转过去。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「加到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p><p>「安排生产」：选一样东西和数量，从采料、斩妖到做成一步步算好，看过再一起排进来，原有的不动。中途斩妖打输了，后面缺料的步骤有多少料做多少。</p>`;
@@ -314,6 +314,8 @@ const rlOrd=()=>[
 [ori('x'),'转化招位','两个挨着的空位，点中间的按钮就变成一个另一类的位，空着的时候能转回去'],
 [ori('hb'),'合并招位',`点一招右边的合并按钮，就把一个空着的同类招位并进来，转化来的位也算；点拆开退回一位。每多一位直接伤害 +${pct(ORD.hb)}，用时、灵力、战意不变；灼烧、中毒这些持续伤害不加，${S.bt>0?'辅助法术不能并':'只有打伤害的招能并'}`],
 [ori('bs'),'基础战法','单独选一种，不进顺序、不耗灵力、自己不带状态。灵力或战意不够放下一招时自动打它，武类的打中还攒战意'],
+[ori('osb'),'两套顺序','平时斩妖一套，打首领和妖王一套，出场自动换、打完换回。首领那套没单独排过时，跟平时的一样'],
+cjGot()&&[ori('dz'),'大招','用首领残卷在招式页参悟，学会后和别的招一样排进顺序'],
 [ori('auto'),'自动排招','穿着现在的装备试几百套排法真打一遍，空位也会并好，两套顺序各换上最好的一套。旁边选打谁：木桩看每秒伤害；首领先看胜率再看快慢，打不过的时候用它'],
 [asi('hp'),'四张图','「战况」里的伤害、气血、蓝量、战意图都是推算，照现在的顺序打一分钟。伤害、蓝量、战意打的是不分五行的木桩，气血图打选中的妖兽，没选就按上次打的那只。上下对着同一刻看，指着图能看数'],
 S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻，不算系，不接环也不断链。学会后要自己排进顺序，每种一轮一次'],
@@ -335,16 +337,16 @@ const rlLose=()=>[
 const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
 [icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],
 [icon('slip','#7fd0b8'),'熟练度',`斩妖时每过 ${BAL.mvs} 秒记 1 点，分给顺序里没满九层的招，占几位拿几份。每层伤害 +${pct(BAL.lay)}、消耗 -${pct(BAL.csl)}，三层起出手用时 -10%${S.bt?'；起手的招九层圆满后进化':''}`]]);
-const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，每升一品伤害、防御、气血、准头都再多一截。用磨石必定升一品；有闲置的同一件，融掉它磨石减半'],[tuI,'升阶','吃一件高一阶的白板，再补磨石、铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，每层伤害、防御、气血、准头再加，和劫淬合起来最多十层；能转到同部位的另一件，卖掉融掉自动取回'],]:[]),...rlGear()]);
+const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[ori('fit'),'自动搭配','从手上的法宝和学会的招里一起挑最强的一套，看过再换。「满配」看手上这些都养满时哪套最强，只看不换'],[icon('hammer','#d9b07a'),'每件都有伤害','兵器、法器、护腕、玉佩、灵戒各自加伤害，兵器最多；哪一路的兵器都行，加得一样'],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，每升一品伤害、防御、气血、准头都再多一截。用磨石必定升一品；有闲置的同一件，融掉它磨石减半'],[tuI,'升阶','吃一件高一阶的白板，再补磨石、铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，每层伤害、防御、气血、准头再加，和劫淬合起来最多十层；能转到同部位的另一件，卖掉融掉自动取回'],]:[]),...rlGear()]);
 /* 招式配置旁的问号：和招式页同一份说明，看过一处两处都算看过 */
 const cfgHelpBtn=()=>`<button type="button" class="shq ${helpLit('zs')?'lit':''}" data-zshelp="1" aria-label="排招怎么用" title="说明"></button>`;
 function cfgHelp(){helpSee('zs');document.querySelectorAll('.shq.lit[data-zshelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>排招</h3>${zsHelp()}`,null,'','关闭')}
 
-/* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索 */
-function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(k=>secOf(k));
-if(!ks.length)return '<h4>天机录</h4><p>道号有时会泄露天机。</p>';
-const desc=c=>{const o=[];if(c.root)o.push('灵根 '+c.root.join(''));if(c.gu)o.push('根骨 '+c.gu.join('、'));if(c.g1)o.push('根骨只通一门（随机）');if(c.ni==='身无长物')o.push('灵石归零，不带前世遗泽与传承');if(c.ni)o.push(((S.meta.chal||{})[c.ni==='天弃之人'?'ni1':'ni2'])?'逆命已渡，奖励已领':'逆命奖励待渡过圆满劫');return o.join('；')};
-return `<h4>天机录</h4><p class="tool">这个存档历世用过的天机道号。</p><ul class="tl">${ks.map(k=>`<li><b>「${esc(k)}」</b>：${desc(secOf(k))}<small class="tool">（第 ${T[k].l} 世起用过 ${T[k].n} 次）</small></li>`).join('')}</ul>`}
+/* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索；停用的旧密令照旧写当年给过什么 */
+function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(tjOf);
+if(!ks.length)return '<h4>天机录</h4><p>入道时写下的话，偶尔会得天机回应。</p>';
+const desc=c=>{const o=[];if(c.root)o.push('灵根 '+c.root.join(''));if(c.gu)o.push('根骨 '+c.gu.join('、'));if(c.ni)o.push('灵根根骨由天定，引灵、通脉的材料加倍');if(c.ni==='身无长物')o.push('灵石归零，不带前世遗泽与传承');if(c.ni)o.push(((S.meta.chal||{})[c.ni==='天弃之人'?'ni1':'ni2'])?'逆命已渡，奖励已领':'逆命奖励待渡过圆满劫');else o.push('如今不再回应');return o.join('；')};
+return `<h4>天机录</h4><p class="tool">这个存档历世用过的天机。</p><ul class="tl">${ks.map(k=>`<li><b>「${esc(k)}」</b>：${desc(tjOf(k))}<small class="tool">（第 ${T[k].l} 世起用过 ${T[k].n} 次）</small></li>`).join('')}</ul>`}
 /* ---- 玉简「修行指南」：按左栏分组，每个系统一行；默认收起 ---- */
 const SYSLINK={combat:'兵器、丹药、招式 → 斩妖 → 妖丹、材料、灵石、器谱',dg:'秘境令符 ← 制符 ← 寻灵草、掘灵矿；→ 首破宝藏、宝箱灵石',yw:'同阶配装与对症准备 → 妖王 → 首破道心、见闻录',sect:'差事、贡献 → 宗门 → 传承、宝库、弟子代劳',dong:'灵石、材料 → 洞府 → 静室、丹房、聚灵阵',gf:'秘境首破、藏经阁、感悟 → 功法 → 永久小幅加成',zs:'秘籍 → 招式 → 斩妖输出、法武联动',dao:'特定经历 → 道果 → 永久加成',life:'化神圆满劫 → 轮回 → 道心天赋、传承、来世身份',bank:'各系统的产出汇到这里，各系统的用料从这里取',gear:'炼器与掉落 → 法宝囊 → 穿戴',shop:'采的、做的 → 收购单 → 灵石、声望 → 换独有的货',ledger:'记录灵石的收入与去向',ach:'达成条件 → 成就 → 名号与奖励',codex:'见过、得过的一切都记在这里',opt:'存档、设置、本指南'};
 /* 各门技艺的上下游从配方现算：上游＝这门配方的材料从哪来，下游＝做出的东西给谁用，只列用得多的；FLOWEND 是配方之外的去处 */
@@ -360,7 +362,7 @@ function guideSec(){const shown=k=>k==='opt'||k==='bank'||k==='gear'||k==='shop'
  let g='',rows='',gh='';for(const [k,n] of NAV){if(k==='#'||k==='!'){if(rows)g+=`<div class="gsg"><h5>${gh}</h5>${rows}</div>`;gh=n;rows='';continue}
   if(!shown(k))continue;const nm=n||(SK[k]&&SK[k].n)||k;rows+=`<div class="gsr"><span class="gsn">${sysIcon(k)}${nm}</span><span class="gsw">${guideWhen(k)}</span><span class="gsd">${sysLine(k)}<br><small>${sysLink(k)}</small></span></div>`}
  if(rows)g+=`<div class="gsg"><h5>${gh}</h5>${rows}</div>`;
- const lh=!navVis('life')?'':`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及熟练度层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
+ const lh=!navVis('life')?'':`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及熟练度层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（来世重新挑一系一门）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
  const open=S.meta.gsOpen;return `<details class="fig gsec" data-gs="1" ${open?'open':''}><summary><b>修行指南</b><span class="tool"> · 想查才看；每个系统一句话、何时出现、和谁联动（上游 → 下游）</span></summary>${g}<h4>五行克制</h4><p>金克木、木克土、土克水、水克火、火克金。出手五行克制对方：伤害 +30%、法术更容易命中；被对方克制：伤害 -20%。妖兽卡片上的「弱点」就是克它的五行。</p><h4>出招</h4>${rlHtml(rlOrd())}<h4>流派</h4>${rlHtml(rlLu())}<h4>铭刻与共鸣</h4>${rlHtml(rlGear())}<h4>战败</h4>${rlHtml(rlLose())}<h4>队列</h4>${QHELP}${lh}${tjLu()}</details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gs)S.meta.gsOpen=d.open},true);
 

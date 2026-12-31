@@ -54,7 +54,7 @@ function danCat(o){const it=ITEMS[o];if(!it)return '奇丹';if(it.heal)return '�
 const forgePart=a=>{if(a.sp)return '碎片';forgeMat(a);return {0:'锭石',1:'兵器',2:'防具',3:'饰物',4:'器具',5:'工具',6:'锭石',7:'至宝'}[forgeOrd(a)]};
 /* 炼丹页「炼法」「神识」两组：过关隘才用的丹和香排在同境界平时服的后面，和两门修行页关隘排最后一致 */
 const gateUse=a=>{const o=Object.keys(a.out||{})[0];return a.sk==='alch'&&['炼法','神识'].includes(danCat(o))&&consOf(o).every(x=>x.stg)?1:0};
-/* ---------- 卡片先后（v0.220.0，所有系统页共用） ----------
+/* ---------- 卡片先后（v0.221.0，所有系统页共用） ----------
    一段 = 一个境界的等级。技艺页：你这门技艺正练到的那段在最前，往下是更早的各段，等级还没到的那几段垫底；同一段里从低到高。
    过完的关、有了的工具和至宝不会再做，排在本组最后。没有技艺等级的页（储物袋、秘境、宝库、招式）按境界从新到旧。 */
 const segK=(s,c)=>s<=c?c-s:9+s,segR=(s,k)=>segK(s,rSeg(L(k)));

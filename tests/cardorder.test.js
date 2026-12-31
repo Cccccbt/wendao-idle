@@ -1,4 +1,4 @@
-/* 各系统页卡片先后（v0.220.0）：正练到的那段在最前、更早的往下、等级没到的垫底、同段从低到高；做完的一次性东西在本组最后；一张不多一张不少
+/* 各系统页卡片先后（v0.221.0）：正练到的那段在最前、更早的往下、等级没到的垫底、同段从低到高；做完的一次性东西在本组最后；一张不多一张不少
    用法：node tests/cardorder.test.js   SHOT=目录/ 另存截图 */
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};

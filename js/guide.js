@@ -36,13 +36,15 @@ function sgClick(d){if(d.sgok){const n=sgNow();if(n)n.p.ok=1;force=dirty=true;re
 /* k 系统；nav 左栏哪一行亮光点；pg 打开哪些页时开始（cond 则条件一到就开始）；open 是否已开放；snap 起点计数；st 步骤 [页, 标题, 说明(≤40 字), f(b)→[已做,要做], 单位] */
 const SG=[
 {k:'shen',n:'神识',nav:'shen',pg:['shen'],open:()=>S.bt>=1||!gOn(),snap:()=>[S.st.acts.shen||0],st:[
- ['shen','观想一次','在「神识」页观想一次。神识越高，炼丹越容易一炉出双份，也关系心魔劫的道心。',b=>[(S.st.acts.shen||0)-b[0],1],'次']]},
+ ['shen','观想一次',()=>`在「神识」页观想一次。神识越高，炼丹越容易一炉出双份${S.bt>2?'，也关系心魔劫的道心':''}。`,b=>[(S.st.acts.shen||0)-b[0],1],'次']]},
 {k:'farm',n:'灵田',nav:'farm',pg:['farm'],open:()=>S.bt>=1,snap:()=>[S.st.harvest||0],st:[
  ['farm','种下一颗灵种','寻灵草时偶尔得灵种。在「灵田」选一块地种下，等它长大。',b=>[S.farm.some(p=>p.seed)||(S.st.harvest||0)>b[0]?1:0,1],'颗'],
  ['farm','等它成熟','成熟自动收获，闭关也照收；库里还有同种灵种就再耗 1 颗补种。',b=>[(S.st.harvest||0)-b[0],1],'次']]},
 {k:'fu',n:'制符',nav:'fu',pg:['fu'],open:()=>S.bt>=1||!gOn(),snap:()=>[fuMade()],st:[
- ['fu',`画一张${gI('fu_huo')}`,`${gLv('u2')}用 ${gIn('u2')} 画${gI('fu_huo')}。护身的${gI('fu_jin')}要 ${ALLACT.u4.lv} 级，用 ${gIn('u4')}。`,b=>[fuMade()-b[0],1],'张'],
- ['combat','带上它','在斩妖页「招式配置 → 丹符」把它放进攻击符栏，战斗中自动打出。',()=>[(S.fuA&&has(S.fuA))||(S.fuD&&has(S.fuD))?1:0,1],'张','fu']]},
+ ['fu',`画一张${gI('fu_qingqi')}`,`用 ${gIn('uq1')} 画成。${gI('fuzhi')}也在「制符」里做，要 ${gIn('u1')}。`,()=>[Math.min(1,GA('uq1')),1],'张'],
+ ['fa','放进加成格',`在「炼法」页点「${AIDK.fa.n}」那一格放上它，修习时经验更多，用完自动续。`,()=>[S.aid.fa?1:0,1],'张'],
+ ['fu',`画一张${gI('fu_huo')}`,`${gLv('u2')}用 ${gIn('u2')} 画${gI('fu_huo')}，斩妖时打出去。`,b=>[fuMade()-b[0],1],'张'],
+ ['combat','带上它',"在斩妖页「招式配置 → 丹符」把它放进攻击符栏，战斗中自动打出。",()=>[(S.fuA&&has(S.fuA))||(S.fuD&&has(S.fuD))?1:0,1],'张','fu']]},
 {k:'yushou',n:'御兽',nav:'yushou',pg:['yushou'],open:()=>S.bt>=1,snap:()=>[0],st:[
  ['combat','收服第一只灵兽',`制符里画${gI('fu_ys1')}，斩妖页勾上「收服」，打能收服的妖兽就有几率得到。没有符收不了灵兽。`,()=>[S.beasts.length,1],'只'],
  ['yushou','设为出战','在「御兽」页把它设为出战：分担伤害，平时还自己产出副产物。',()=>[S.beasts.some(x=>x.role==='fight')?1:0,1],'只']]},
@@ -100,6 +102,13 @@ const SG=[
  ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},
 {k:'zsb',n:'专属妖宝',nav:'forge',cond:1,open:()=>!S.gear.some(g=>ZSB[g.b])&&!!zspFull(),snap:()=>[0],st:[
  ['forge','用碎片合一件妖宝',()=>{const i=zspFull(),M=i&&isZspM(i)&&ZSBY[i.slice(4)],t=!i?-1:M?M.t:+i[3]-1;return `${i?ITEMS[i].n+`${M&&(S.bank[i]||0)<ZSNEED?'加上通用的':''}攒够 ${ZSNEED} 片了${M?`${(S.bank[i]||0)<ZSNEED?'，先用通用的合成差的几片':''}，能合${M.g.map(b=>`「${GEAR[b].n}」`).join('或')}`:''}。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就多一样打法。${M?'别的几件要斩别的妖兽攒碎片。':'挑你常用的那一路，先用通用碎片合成那只妖兽的碎片。'}`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
+/* v0.220 三段一步的短引导，用得上时才出；做过的不出（nw） */
+{k:'fit',n:'自动搭配',nw:1,nav:'gear',pg:['gear'],open:()=>SLOTS.some(sl=>S.gear.filter(g=>GEAR[g.b].slot===sl).length>1),snap:()=>[0],st:[
+ ['gear','看看哪套最强','同一个部位有几件可挑了。点亮着的「自动搭配」，它拿手上的法宝和招式真打着比，先给你看，点「换上」才换。',()=>[gc0('fit')?1:0,1],'']]},
+{k:'two',n:'首领那套招',nw:1,nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&MAPS.some(mp=>mp.boss&&S.bt>=mp.req&&bossOk(mp)),snap:()=>[0],st:[
+ [pzs,'给首领单排一套','首领现身了。出招顺序存着两套，点亮着的下拉切到「打首领和妖王」，那一套首领出场自动换上。没单独排过时，跟平时的一样。',()=>[gc0('osb')?1:0,1],'','zs']]},
+{k:'dz',n:'大招',nw:1,nav:'zs',pg:['zs'],open:()=>cjGot(),snap:()=>[0],st:[
+ ['zs','参悟一个大招',()=>`残卷用来参悟大招。一路里有一招练到 ${BAL.cjLv} 层，那一路的大招就能点「参悟」，学会后和别的招一样排进顺序。`,()=>[S.spl.some(id=>isDz(SPLM[id]))?1:0,1],'招']]},
 {k:'mk',n:'铭刻',nav:'gear',pg:['gear'],cond:0,open:()=>!!sgMk()||S.gear.some(g=>g.mk),snap:()=>[0],st:[
  ['gear','给法宝铭一路',()=>{const g=sgMk();return `铭上你常用的那一路，这件法宝就帮那一路的招。点亮着的「铭刻」挑一路${g?`，${gName(g)}要${ITEMS[mkCost(g).k].n} ×${mkCost(g).n}、${fmt(mkCost(g).gold)} 灵石`:''}。铭过的路切回不花钱。`},()=>[S.gear.some(g=>g.mk)?1:0,1],'件','',{at:'mk'}],
  ['gear','看懂共鸣','每一路一条，数的是穿着的件数。同一路满三件亮起一档，满五件再亮一档，那一路就变强。光标停在上面（手机长按）看加多少。',(b,p)=>Object.keys(MKC).length?sgOk(b,p):[0,1],'','',{at:'reso',ok:1}]]},
@@ -108,6 +117,12 @@ const SG=[
 function zspFull(){for(let t=Math.min(4,S.bt);t>=0;t--){if((S.bank[zspOf(t)]||0)>=ZSNEED)return zspOf(t);const l=Object.keys(ZSBY).filter(m=>ZSBY[m].t===t).map(m=>'zsp_'+m).filter(i=>S.bank[i]>0&&zspTot(i)>=ZSNEED).sort((a,b)=>S.bank[b]-S.bank[a]);if(l.length)return l[0]}return ''}
 const SGM={};SG.forEach(g=>SGM[g.k]=g);
 const SGS=()=>{const m=S.meta;return m.sg||(m.sg={d:{},p:{},cur:null,off:false})};
+/* 一段引导只在自己的页出现：左栏那一行、它开始的页、眼下这一步要去的页 */
+const sgHere=k=>{const g=SGM[k],p=g&&SGS().p[k],f=p&&g.st[p.i];return !!f&&[g.nav,...(g.pg||[]),sgV(f[0])].includes(S.view)};
+/* 这一步要点的东西，写法同 ui.js 的 tgEls */
+const SGT={shen:['n1'],fu:[()=>has('fuzhi')?'uq1':'u1','[data-slot^="aid:fa"]','u2'],fit:['[data-at="open"]'],two:['select[data-osv]+.sel'],dz:['.vchips:has(.dzq),[data-dzwu]:not([disabled])']};
+const sgT=(k,i)=>{const t=(SGT[k]||[])[i];return typeof t==='function'?t():t||''};
+function sgTg(){if(!sgOn())return '';const s=SGS(),k=s.cur;return k&&s.p[k]&&sgHere(k)&&sgT(k,s.p[k].i)||''}
 function sgOn(){const g=S.meta.sg;return !!g&&!g.off&&!TESTMODE&&!S.dead&&S.root.length&&!gOn()}
 const sgDone=(g,p)=>{const f=g.st[p.i];if(!f)return true;const [c,n]=f[3](p.b||[],p);return c>=n};
 function sgFinish(k,quiet){const s=SGS();s.d[k]=1;delete s.p[k];if(s.cur===k)s.cur=null;if(!quiet)log(`已掌握${SGM[k].n}。`,'good');const nx=Object.keys(s.p)[0];if(nx&&!s.cur)s.cur=nx;dirty=force=true}
@@ -115,10 +130,11 @@ function sgStep(){if(!sgOn())return;const s=SGS(),v=S.view;(S.meta.gc=S.meta.gc|
  for(const k of Object.keys(s.p)){const g=SGM[k],p=s.p[k];if(!g){delete s.p[k];continue}if(k==='fu'&&!p.v2){p.v2=1;if(!p.i)p.b=g.snap()}/* v0.108.1 制符第一步改按画成的战斗符计，旧起点作废 */const was=p.i;while(p.i<g.st.length&&sgDone(g,p)){p.i++;delete p.ok;delete p.m}if(p.i>=g.st.length){sgFinish(k);}else if(p.i!==was)dirty=force=true}
  if(s.cur&&!s.p[s.cur])s.cur=Object.keys(s.p)[0]||null;
  for(const g of SG){if(s.d[g.k]||s.p[g.k]||!g.open())continue;if(!g.cond&&!g.pg.includes(v))continue;
-  if(g.st.every(()=>false))continue;s.p[g.k]={i:0,b:g.snap()};s.cur=g.k;dirty=force=true;break}}
-function sgBar(gh){if(gh||!sgOn())return '';const s=SGS(),k=s.cur,g=k&&SGM[k],p=g&&s.p[k];if(!p)return '';
+  if(g.nw&&sgDone(g,{i:0,b:[0]})){s.d[g.k]=1;continue}s.p[g.k]={i:0,b:g.snap()};s.cur=g.k;dirty=force=true;break}
+ if(s.cur&&!sgHere(s.cur)){const k=Object.keys(s.p).find(sgHere);if(k)s.cur=k}}
+function sgBar(gh){if(gh||!sgOn())return '';const s=SGS(),k=s.cur,g=k&&SGM[k],p=g&&s.p[k];if(!p||!sgHere(k))return '';
  const [pg0,t0,d0,f,u,ct,x]=g.st[p.i],pg=typeof pg0==='function'?pg0():pg0,t=sgV(t0,p),d=sgV(d0,p),[c,n]=f(p.b||[],p),open=GDOPEN===100+p.i;
- const chips=Object.keys(s.p).filter(x=>x!==k).map(x=>`<button class="chip sgp" data-sgp="${x}" data-tip="${SGM[x].n}的上手引导还没做完，点这里回去">${SGM[x].n} ›</button>`).join('');
- return `<div class="gdb sgb${open?' gdo':''}"><div class="gdt"><span class="gdn">上手 · ${g.n}${g.st.length>1?` ${p.i+1}/${g.st.length}`:''}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}${chips}<button class="gdsk" data-sgskip="${k}">不用教</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${x?`<button class="chip on" data-sgsee="1">${gAt(pg,ct)?'看这里':'前往'} ›</button>`:gGoBtn(pg,ct)}<button class="chip gdx" data-gdx="${100+p.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
+ const chips=Object.keys(s.p).filter(x=>x!==k&&sgHere(x)).map(x=>`<button class="chip sgp" data-sgp="${x}" data-tip="${SGM[x].n}的上手引导还没做完，点这里回去">${SGM[x].n} ›</button>`).join('');
+ return `<div class="gdb sgb${open?' gdo':''}"><div class="gdt"><span class="gdn">上手 · ${g.n}${g.st.length>1?` ${p.i+1}/${g.st.length}`:''}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}${chips}<button class="gdsk" data-sgskip="${k}">不用教</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${x?`<button class="chip on" data-sgsee="1">${gAt(pg,ct)?'看这里':'前往'} ›</button>`:gGoBtn(pg,ct,sgT(k,p.i))}<button class="chip gdx" data-gdx="${100+p.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
 /* 左栏光点：开放了、还没教完的系统保持亮着 */
 function sgLit(k){if(!sgOn())return false;const s=SGS();return SG.some(g=>g.nav===k&&!s.d[g.k]&&g.open())}
