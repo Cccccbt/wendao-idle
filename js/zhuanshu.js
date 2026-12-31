@@ -24,7 +24,7 @@ const ZXG=Object.fromEntries(Object.entries(ZXID).map(([id,k])=>[k,id])),zxP9=k=
 /* 起效的那一种打法（没有就是空表）。打着时看这只妖兽出场那一刻选的是哪件 */
 let ZXW={l:[]};function zxWorn(){const u=C.mon?C.zxu:(zsCur()||{}).u;if(u==null)return NOZX;const o=ordPlan(),t=uqTg();if(ZXW.u===u&&ZXW.o===o&&ZXW.n===WLN&&ZXW.t===t)return ZXW.l;
  const g=zsWorn().find(x=>x.u===u),on=g&&(g!==zsCur()||uqOn(g.b));return (ZXW={u,o,n:WLN,t,l:on?[ZXID[g.b]]:NOZX}).l}
-const NOZX=[],zx=k=>zxWorn()[0]===k,zxCrit=()=>(B.crit||0)-uqCrit(C.mon);
+const NOZX=[],zx=k=>zxWorn()[0]===k,zxCrit=()=>B.crit||0;
 /* 每件自己的计数。火：fox 每团狐火 {i 编号, t 还有几秒咬, n 还剩几口}，fi 编到几号，sun 日头几格，st 满格后数到几秒，cd 火灵心还要等几秒，pay 这一招是扣气血放的
    水：ice 冰棱几枚，icn 这一招刚冰封，dew 露珠几滴，dcd 露珠还要等几秒，dw 这一招用了露珠，tl 水位几格，tide 潮水还剩几秒　木：bam 竹节，sc 没毒完的 [{d 每秒, n 还有几秒}]，bf 冰蝶，seed 种子里存了多少，sn 第几招
    土：ab 盾挡下多少，soul 石魂在不在　金：fang 狼牙，bone 骨针亮着，mo 天魔替你抢一步

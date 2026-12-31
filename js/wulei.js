@@ -52,10 +52,10 @@ function wlMk(fa,p){let s=0;const u=mkUsed();for(const sl of SLOTS){const g=eqG(
 const wlReso=(fa,p)=>{if(NO5)return 0;const r=resoCalc()[fa?'f':'w'];if(r.on==='mix')return r.mix;if(p)return wlSame(p);const l=wlOwn(fa);return l.length?l.reduce((a,q)=>a+wlSame(q),0)/l.length:0};
 
 /* ---------- 四、独特效果 ---------- */
-/* 一件的独特效果：w 占多少分量（0 不占），k 只对谁（boss、mob、空着都算），zs 专属妖宝 */
-function uqOf(b){const G=GEAR[b];if(G._uq)return G._uq;const W=BAL.wl.uq;let r={w:0,k:''};if(ZSB[b])r={w:W.zs,k:'',zs:1};else if(G.ts)r={w:TSW[b]==='zs'?W.zs:TSW[b]?W.n:0,k:''};
- else{const o=G.yb||G.fx||{},ks=Object.keys(o);if(o.bossDmg)r={w:W.only,k:'boss'};else if(o.mobDmg)r={w:W.only,k:'mob'};else if(ks.some(k=>DMGK.test(k)))r={w:W.n,k:''};else if(o.crit)r={w:W.n,k:'',crit:o.crit}}return G._uq=r}
-/* 现在的出招顺序用得上吗。用不上的不占分量，返回一句为什么 */
+/* 一件的独特效果：w 是不是让你打得更多（法宝囊那条列它），k 只对谁（boss、mob、空着都算），zs 专属妖宝 */
+function uqOf(b){const G=GEAR[b];if(G._uq)return G._uq;let r={w:0,k:''};if(ZSB[b])r={w:1,k:'',zs:1};else if(G.ts)r={w:TSW[b]?1:0,k:''};
+ else{const o=G.yb||G.fx||{};if(o.bossDmg)r={w:1,k:'boss'};else if(o.mobDmg)r={w:1,k:'mob'};else if(o.crit||Object.keys(o).some(k=>DMGK.test(k)))r={w:1,k:''}}return G._uq=r}
+/* 现在的出招顺序用得上吗。用不上的不起效，返回一句为什么 */
 const dzIn=q=>ordPlan().some(e=>e.on&&SPLM[e.id].dz===q);
 const TSNEED={ts_wuxinglun:()=>dzIn('wx')?'':'要把五行灭绝排进顺序',ts_huihuan:()=>dzIn('wx')?'':'要把五行灭绝排进顺序',ts_hunyuan:()=>dzIn('wx')?'':'要把五行灭绝排进顺序',ts_wuding:()=>dzIn('ww')?'':'要把万武归宗排进顺序',
  ts_zhoutian:()=>lianEls().length===5?'':'五系还没排齐',ts_taiji:()=>lianEls().length===5||wuMens().length===4?'':'五系、四门都还没排齐',ts_chunyang:()=>(MKC[lianEls()[0]]||0)>=SLOTS.length?'':'要九件都铭同一系',ts_guiyi:()=>(MKC[lianEls()[0]]||0)>=SLOTS.length?'':'要九件都铭同一系',
@@ -66,24 +66,16 @@ function uqWhy(b){const G=GEAR[b],u=uqOf(b);if(u.zs){const p=ZSB[b][0];return wl
  const o=G.yb||G.fx||{},f=lianEls(),w=wuMens();if(!f.length&&!w.length)return '';const ks=Object.keys(o).filter(k=>DMGK.test(k));if(!ks.length)return '';
  return ks.some(k=>k==='spell'?f.length:k==='melee'||k==='wuElDmg'?w.length:/^el_/.test(k)?f.includes(k.slice(3)):/^men_/.test(k)?w.includes(k.slice(4)):1)?'':'顺序里没有这一路的招'}
 /* 专属妖宝全身只算一件：S.zxu 自己选的那件，没选过就是先戴上的（S.zxw 记着戴上的先后） */
-/* 换上、脱下以后把先后记下来（recalc 里调） */const zsSync=()=>{const l=SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]).map(g=>g.u),q=(S.zxw||[]).filter(u=>l.includes(u));l.forEach(u=>q.includes(u)||q.push(u));if(q.length||S.zxw)S.zxw=q;if(S.zxu&&!l.includes(S.zxu))delete S.zxu};
+/* 换上、脱下以后把先后记下来（recalc 里调） */const zsSync=()=>{const l=SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]).map(g=>g.u),q=(S.zxw||[]).filter(u=>l.includes(u));l.forEach(u=>q.includes(u)||q.push(u));if(q.length||S.zxw)S.zxw=q;if(S.zxu&&!l.includes(S.zxu))delete S.zxu;/* 以前挑哪件排到最前的记录，没有上限以后用不着 */if(S.uqp)delete S.uqp};
 function zsWorn(){const l=SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]),q=S.zxw||[];return l.sort((a,b)=>(q.indexOf(a.u)+1||99)-(q.indexOf(b.u)+1||99))}
 const zsCur=()=>{const l=zsWorn();return l.find(g=>g.u===S.zxu)||l[0]||null};
 function zsPick(u){const g=S.gear.find(x=>x.u===u);if(!g||!ZSB[g.b])return;S.zxu=u;WLN++;log(`专属妖宝换成${gName(g)}起效${C.mon?'，下一只妖兽开始':''}`,'good');force=dirty=true}
-/* 分量排给谁：boss、mob 各算一份，都不超过上限；自己点过的先排（S.uqp），再从大到小 */
+/* 身上起效的有哪些：boss、mob 各一份。没有上限，戴着、条件满足就都算（v0.212.0，C 2026-12-30），专属妖宝只算一件 */
 let UQC={};
-function uqPlan(){const o=ordPlan();if(UQC.o===o&&UQC.n===WLN&&UQC.m===MKC)return UQC;UQC={o,n:WLN,m:MKC,L:[],boss:new Set(),mob:new Set(),sum:{boss:0,mob:0}};const z=zsCur(),pr=S.uqp||[];
- SLOTS.forEach(sl=>{const g=eqG(sl);if(!g)return;const u=uqOf(g.b);if(u.zs&&g!==z)return;const why=uqWhy(g.b),x={g,b:g.b,w:u.w,k:u.k,why};UQC.L.push(x)});
- const L=UQC.L.filter(x=>x.w&&!x.why).sort((a,b)=>((pr.indexOf(a.g.u)+1||99)-(pr.indexOf(b.g.u)+1||99))||b.w-a.w);
- for(const t of ['boss','mob'])for(const x of L)if((!x.k||x.k===t)&&UQC.sum[t]+x.w<=BAL.wl.uq.cap+1e-9){UQC.sum[t]+=x.w;UQC[t].add(x.b)}
- for(const x of UQC.L)if(!x.w){UQC.boss.add(x.b);UQC.mob.add(x.b)}return UQC}
+function uqPlan(){const o=ordPlan();if(UQC.o===o&&UQC.n===WLN&&UQC.m===MKC)return UQC;UQC={o,n:WLN,m:MKC,L:[],boss:new Set(),mob:new Set()};const z=zsCur();
+ SLOTS.forEach(sl=>{const g=eqG(sl);if(!g)return;const u=uqOf(g.b);if(u.zs&&g!==z)return;const x={g,b:g.b,w:u.w,k:u.k,why:uqWhy(g.b)};UQC.L.push(x);if(!x.w||!x.why)for(const t of ['boss','mob'])if(!x.k||x.k===t)UQC[t].add(x.b)});return UQC}
 const uqTg=m=>{m=m||C.mon||(S.act&&S.act.sk==='combat'?curMon():null);return m&&m.boss?'boss':'mob'};
 const uqOn=(b,m)=>uqPlan()[uqTg(m)].has(b);
-/* 满了没生效的那几件：对这种对手 */
-const uqFull=(b,t)=>{const x=uqPlan().L.find(x=>x.b===b);return !!x&&x.w>0&&!x.why&&(!x.k||x.k===t)&&!UQC[t].has(b)};
-function uqPick(u){S.uqp=[u,...(S.uqp||[]).filter(x=>x!==u&&S.gear.some(g=>g.u===x))].slice(0,9);WLN++;const g=S.gear.find(x=>x.u===u);if(g)log(`${gName(g)}的独特效果排到最前`,'good');force=dirty=true}
-/* 加暴击的件满了不算 */
-const uqCrit=m=>{let v=0;for(const x of uqPlan().L){const u=uqOf(x.b);if(u.crit&&!UQC[uqTg(m)].has(x.b))v+=u.crit}return v};
 /* 写死的几条（法宝自己写着「伤害 +N%」的）；看顺序就知道有没有的特殊装备也在这里 */
 const TSST={ts_zhoutian:'spell',ts_shengke:'spell',ts_chunyang:'spell',ts_taiji:'dmg',ts_bengshan:'melee'};
 function wlUqRows(m){const o=[],on=uqPlan()[uqTg(m)];for(const r of WLB.u){if(r.g&&on.has(r.g.b))o.push(r)}for(const x of UQC.L)if(TSST[x.b]&&on.has(x.b)&&!x.why)o.push({src:'法宝特效',nm:gNm(x.g),k:TSST[x.b],v:tv(x.b),g:x.g});return o}

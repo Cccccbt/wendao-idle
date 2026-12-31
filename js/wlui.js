@@ -28,16 +28,20 @@ const wlGto=(g,o)=>wlG({...g,...o});
 const wlSide=()=>{const o=[];if(lianEls().length)o.push(true);if(wuMens().length)o.push(false);return o.length?o:[true,false]},wlP1=fa=>{const l=wlOwn(fa);return l.length===1?l[0]:''},wlSN=fa=>fa?'法术':'武技';
 /* 本境界做满是多少 */
 const wlMax=k=>{const b=balB(),W=BAL.wl;if(k==='g'){const s=['weapon','off','neck'].map(x=>W.gear[x]);return s.reduce((a,w)=>a+3*w[0]+w[1]+(b?10*w[2]:0),0)}
- return k==='k'?9*W.mk.each+Object.values(W.mk.add).reduce((a,v)=>a+v,0)+.14:k==='u'?W.uq.cap:k==='d'?W.dao*LAWSTEP.length:k==='w'?W.rw.ci*2:W.max[k][b]};
-/* 一类在一边现在是多少；独特效果看占了多少分量 */
-const wlV=(k,fa)=>k==='u'?uqPlan().sum[uqTg()]:wlSt(fa,wlP1(fa),null)[k];
-const wlShown=()=>['g','r','k','u','o'].filter(k=>wlMax(k)>0),wlP=v=>(v<0?'-':'+')+pct(Math.abs(v));
-function wlBar(k){const s=wlSide(),V=s.map(f=>wlV(k,f)),two=V.length>1&&Math.abs(V[0]-V[1])>5e-4,mx=wlMax(k),L=two?V:[Math.max(...V)],full=L.every(v=>v>=mx-1e-6);
- const num=v=>`<b class="${v<0?'neg':v>=mx-1e-6?'mx':''}">${k==='u'?'':v<0?'-':'+'}${pct(Math.abs(v))}</b>`,bar=v=>`<i class="wlt"><i style="width:${(clamp(v/mx,0,1)*100).toFixed(1)}%"></i></i>`;
+ return k==='k'?9*W.mk.each+Object.values(W.mk.add).reduce((a,v)=>a+v,0)+.14:k==='d'?W.dao*LAWSTEP.length:k==='w'?W.rw.ci*2:W.max[k][b]};
+/* 一类在一边现在是多少；独特效果按现在的对手是首领还是小妖 */
+const uqM=()=>({boss:uqTg()==='boss'}),wlV=(k,fa)=>wlSt(fa,wlP1(fa),k==='u'?uqM():null)[k];
+const wlShown=()=>['g','r','k','u','o'].filter(k=>k==='u'||wlMax(k)>0),wlP=v=>(v<0?'-':'+')+pct(Math.abs(v));
+/* 独特效果没有上限，不画长条：写现在加了多少，下面排身上那几件，没起效的变暗；要打起来才看得出的写几件 */
+const uqVar=x=>x.w&&!x.why&&!TSST[x.b]&&(uqOf(x.b).zs||GEAR[x.b].ts);
+function wlBarU(){const s=wlSide(),V=s.map(f=>wlV('u',f)),two=V.length>1&&Math.abs(V[0]-V[1])>5e-4,P=uqPlan(),t=uqTg(),L=P.L.filter(x=>x.w),n=L.filter(uqVar).length;
+ return `<div class="wlb" data-tipk="wl:u" style="--c:${WLI.u[1]}">${wli('u')}<div><span class="wlh"><b>${WLI.u[0]}</b><em>${(two?V:[V[0]]).map((v,i)=>`${two?`<i>${wlSN(s[i])[0]}</i>`:''}<b>+${pct(v)}</b>`).join(' ')}${n?`<small> 另 ${n} 件看打法</small>`:''}</em></span>${L.length?`<span class="wlu">${L.map(x=>`<i class="${x.why||(x.k&&x.k!==t)?'off':''}">${gArtIc(x.b)}</i>`).join('')}</span>`:''}</div></div>`}
+function wlBar(k){if(k==='u')return wlBarU();const s=wlSide(),V=s.map(f=>wlV(k,f)),two=V.length>1&&Math.abs(V[0]-V[1])>5e-4,mx=wlMax(k),L=two?V:[Math.max(...V)],full=L.every(v=>v>=mx-1e-6);
+ const num=v=>`<b class="${v<0?'neg':v>=mx-1e-6?'mx':''}">${v<0?'-':'+'}${pct(Math.abs(v))}</b>`,bar=v=>`<i class="wlt"><i style="width:${(clamp(v/mx,0,1)*100).toFixed(1)}%"></i></i>`;
  return `<div class="wlb${full?' full':''}" data-tipk="wl:${k}" style="--c:${WLI[k][1]}">${wli(k)}<div><span class="wlh"><b>${WLI[k][0]}</b><em>${two?'':num(L[0])}<small> / ${pct(mx)}</small></em></span>${two?L.map((v,i)=>`<span class="wll"><i>${wlSN(s[i])[0]}</i>${bar(v)}${num(v)}</span>`).join(''):bar(L[0])}</div></div>`}
 /* 总的那一行：几类乘起来是多少倍 */
-function wlTot(){const s=wlSide(),T=s.map(f=>wlShow(f,wlP1(f))),two=T.length>1&&Math.abs(T[0]-T[1])>.005,mx=[...wlShown(),...wlMore()].reduce((a,k)=>a*(1+wlMax(k)),1);
- return `<div class="wltt" data-tipk="wl:all"><span>伤害加成</span>${(two?T:[T[0]]).map((v,i)=>`${two?`<i>${wlSN(s[i])[0]}</i>`:''}<b>×${v.toFixed(2)}</b>`).join('')}<small>最多 ×${mx.toFixed(2)}</small></div>`}
+function wlTot(){const s=wlSide(),T=s.map(f=>wlShow(f,wlP1(f))),two=T.length>1&&Math.abs(T[0]-T[1])>.005;
+ return `<div class="wltt" data-tipk="wl:all"><span>伤害加成</span>${(two?T:[T[0]]).map((v,i)=>`${two?`<i>${wlSN(s[i])[0]}</i>`:''}<b>×${v.toFixed(2)}</b>`).join('')}</div>`}
 /* 大道、人王剑单独一乘，有了才列 */
 const wlMore=()=>[...(wlDao()>0?['d']:[]),...(rwKingOn()?['w']:[])];
 const wlBars=()=>`<div class="wlbs">${wlTot()}${[...wlShown(),...wlMore()].map(wlBar).join('')}</div>`;
@@ -49,19 +53,19 @@ const wlLeft=(k,t)=>{const d=wlMax(k)-Math.max(...wlSide().map(f=>wlV(k,f)));ret
 const wlList=(rows,m)=>{const o={},s=wlSide();for(const r of rows){const v=Math.max(...s.map(f=>r.v*wlK(r.k,f,wlP1(f),m))),q=o[r.src+r.nm]=o[r.src+r.nm]||{src:r.src,nm:r.nm,v:0,off:0};q.v+=v;if(!v)q.off+=r.v}return Object.values(o).sort((a,b)=>b.v-a.v)};
 const WLT0='同一类里相加，类和类相乘。';
 const WLTIP={
-all:()=>tpP('这几条乘起来，就是你打出的每一下另外乘多少。招式、战法、灼烧中毒、反踢反震、大招、攻击符都吃'+(S.bt>2?'；灵兽、战傀不吃':S.bt?'；灵兽不吃':'')+'。')+[...wlShown(),...wlMore()].map(k=>tpR(wli(k)+WLI[k][0],wlSide().map(f=>{const x=wlSt(f,wlP1(f),null);return '×'+(1+x[k]).toFixed(2)}).filter((v,i,a)=>a.indexOf(v)===i).join(' / '),'fxe')).join('')+tpP('打起来才有的几条（要看连到第几环、放到第几招的）不在这里，招式详情和战斗日志里写。','dim'),
+all:()=>tpP('这几条乘起来，就是你打出的每一下另外乘多少。招式、战法、灼烧中毒、反踢反震、大招、攻击符都吃'+(S.bt>2?'；灵兽、战傀不吃':S.bt?'；灵兽不吃':'')+'。')+[...wlShown(),...wlMore()].map(k=>tpR(wli(k)+WLI[k][0],wlSide().map(f=>{return '×'+(1+wlV(k,f)).toFixed(2)}).filter((v,i,a)=>a.indexOf(v)===i).join(' / '),'fxe')).join('')+tpP('打起来才有的几条（要看连到第几环、放到第几招的）不在这里，招式详情和战斗日志里写。','dim'),
 g:()=>{const L=[...new Set(wlSide().flatMap(wlSlots))].map(eqG).filter(Boolean),b=balB();let q=0,t=0,j=0,e=0;for(const sl of new Set(wlSide().flatMap(wlSlots))){const g=eqG(sl);if(!g){e++;continue}const a=wlG3(g);q+=3-a[0];if(a[1]<1)t++;if(b)j+=10-a[2]}
  return tpP(WLT0+'法术看兵器、法器、玉佩，武技看兵器、护腕、灵戒。')+L.map(g=>wlRow(gIc(g,GEAR[g.b].slot),gName(g),gDmgRows(g).filter(r=>r[1]).map(r=>`${r[0].replace(/<svg.*?<\/svg>|<i class="ic".*?<\/i>/g,'')} ${wlP(r[1])}`).join('　')||'本境凡品',wlP(wlG(g)),wlG(g)<0?'neg':'')).join('')+wlLeft('g',[e&&`${e} 件没穿`,t&&`${t} 件能升到高一阶`,q&&`再升 ${q} 品`,j&&`再祭炼 ${j} 层`].filter(Boolean).join('，'))},
 r:()=>tpP(WLT0+'提纯、淬骨、圆满只管自己那一路，出招顺序里排了几路就取平均。')+(wlList(wlRtRows()).map(r=>wlRow(wli('r'),r.nm,r.v?'':'顺序里没有这一路的招',r.v?wlP(r.v):'—',r.v?'':'off')).join('')||tpP('还没有提纯、淬骨','dim'))+wlLeft('r','到「根骨灵根」提纯、淬骨'),
 k:()=>{const u=mkUsed(),L=SLOTS.map(eqG).filter(g=>g&&gMk(g)),R=resoCalc();return tpP(WLT0+'铭的是出招顺序里有的路才算，九路一样多。')+L.map(g=>{const p=gMk(g),ok=u.has(p)&&knowPath(p),sl=GEAR[g.b].slot;return wlRow(gIc(g,sl),gName(g),ok?'':knowPath(p)?`顺序里没有${p}${FA5.includes(p)?'系法术':'门武技'}`:'还不会这一路的招',ok?wlP(wlMkSlot(sl)):'—',ok?'':'off')}).join('')
  +wlSide().map(f=>{const v=wlReso(f,wlP1(f)),r=R[f?'f':'w'];return v?wlRow(tsi(f?'wx':'sm'),r.on==='mix'?`${f?'五行':'四门'}共鸣`:`${f?'同系':'同门'}共鸣`,r.on==='mix'?`铭了 ${r.n} 种`:'',wlP(v)):''}).join('')+wlLeft('k','九件都铭在用的路上，再凑齐共鸣')},
-u:()=>{const P=uqPlan(),t=uqTg(),z=zsCur();return tpP(`一身最多占 ${pct(BAL.wl.uq.cap)}：专属妖宝和五系四门的专属各占 ${pct(BAL.wl.uq.zs)}，只对首领或小妖的占 ${pct(BAL.wl.uq.only)}，别的占 ${pct(BAL.wl.uq.n)}。现在看的是对${t==='boss'?'首领':'小妖'}。`)
- +P.L.filter(x=>x.w).map(x=>{const on=P[t].has(x.b),y=x.why||(x.k&&x.k!==t?`只对${x.k==='boss'?'首领':'小妖'}`:on?'':'独特效果已满，点它的效果可以排到前面');return wlRow(gIc(x.g,GEAR[x.b].slot),gName(x.g),y,on&&!x.why?pct(x.w):'—',on&&!x.why?'':'off')}).join('')
- +zsWorn().filter(g=>g!==z).map(g=>wlRow(gIc(g,GEAR[g.b].slot),gName(g),`专属妖宝全身只算一件，现在起效的是${gNm(z)}`,'—','off')).join('')+wlLeft('u','戴上带独门效果的法宝')},
+u:()=>{const P=uqPlan(),t=uqTg(),z=zsCur(),R=wlUqRows(uqM());return tpP(WLT0+`戴着、出招顺序对得上就都生效。现在看的是对${t==='boss'?'首领':'小妖'}。`)
+ +P.L.filter(x=>x.w).map(x=>{const y=x.why||(x.k&&x.k!==t?`只对${x.k==='boss'?'首领':'小妖'}`:''),v=Math.max(...wlSide().map(f=>R.filter(r=>r.g===x.g).reduce((a,r)=>a+r.v*wlK(r.k,f,wlP1(f),uqM()),0))),c=((GEAR[x.b].yb||GEAR[x.b].fx||{}).crit)||0;return wlRow(gIc(x.g,GEAR[x.b].slot),gName(x.g),y||(uqVar(x)?'打起来才加，招式详情和战斗日志里写':''),y?'—':v?wlP(v):c?`暴击 +${pct(c)}`:'看打法',y?'off':'')}).join('')
+ +zsWorn().filter(g=>g!==z).map(g=>wlRow(gIc(g,GEAR[g.b].slot),gName(g),`专属妖宝全身只算一件，现在起效的是${gNm(z)}`,'—','off')).join('')},
 o:()=>{const m=C.mon||null,q=wlRes(m);return tpP(WLT0)+(wlList(wlOtRows(),m).filter(r=>r.v||r.off).map(r=>wlRow(wli('o'),r.nm,r.nm===r.src?'':r.src+(r.v?'':'，顺序里没有这一路的招'),r.v?wlP(r.v):'—',r.v?'':'off')).join('')||tpP('还没有','dim'))+(q?wlRow(icon('paw','#d9a07a'),'妖兽研究',`只对${m.n}`,wlP(q)):'')+wlLeft('o',`功法、${S.bt?'宗门、':''}丹药、${S.bt?'阵法、':''}妖兽研究都算在这里`)},
 d:()=>tpP('单独一乘，法术武技都吃。')+LAWSTEP.filter(x=>x[1]()).map(x=>wlRow(wli('d'),x[0],'',wlP(BAL.wl.dao))).join(''),
 w:()=>tpP('人王剑在手时，你打出的全部伤害单独再乘一次。')+wlRow(wli('w'),'剑上','',wlP(BAL.wl.rw.ci))+(S.meta.colTot?wlRow(wli('w'),'人道之力','藏珍收集越多越高',wlP(rdPow())):'')+(rwN()?wlRow(wli('w'),'万剑归宗',`得过 ${rwN()} 种飞剑，每 2 秒把这 2 秒打出的再打出这么多`,wlP(BAL.wl.rw.sword*rwN())):'')};
-TIPS.wl=k=>{const f=WLTIP[k];if(!f)return '';const s=wlSide();return `<div class="wltip">${k==='all'?tpH('伤害加成',''):tpH(wli(k)+WLI[k][0],`${s.map(x=>wlV(k,x)).filter((v,i,a)=>a.findIndex(y=>Math.abs(y-v)<5e-4)===i).map(v=>k==='u'?pct(v):wlP(v)).join(' / ')} / ${pct(wlMax(k))}`)}${f()}</div>`};
+TIPS.wl=k=>{const f=WLTIP[k];if(!f)return '';const s=wlSide();return `<div class="wltip">${k==='all'?tpH('伤害加成',''):tpH(wli(k)+WLI[k][0],`${s.map(x=>wlV(k,x)).filter((v,i,a)=>a.findIndex(y=>Math.abs(y-v)<5e-4)===i).map(wlP).join(' / ')} ${k==='u'?'':' / '+pct(wlMax(k))}`)}${f()}</div>`};
 
 /* ---------- 来源悬停、招式详情里的倍率行 ---------- */
 /* 一路对一种对手：[{n 名, v 倍, s 来自}]，乘起来就是 wlMul 的数（打起来才有的那几条不算） */
@@ -71,12 +75,9 @@ function wlMulRows(fa,p,m){const x=wlSt(fa,p,m||{pile:1}),top=l=>{const o={};for
 const cxRow=x=>x.cx&&cxNow(x.cx)?[{n:wli('c')+'满足条件',v:1+BAL.cx.v,s:cxTxt(x.cx)}]:[];
 const cxM=x=>x.cx&&cxNow(x.cx)?1+BAL.cx.v:1;
 
-/* ---------- 法宝的独门效果：起不起效、占多少分量 ---------- */
-/* 分量小标 */
-const uqChip=b=>{const u=uqOf(b);return u.w?`<span class="uqw"${tipA(`独特效果占 ${pct(u.w)}，一身最多 ${pct(BAL.wl.uq.cap)}${u.k?`\n只对${u.k==='boss'?'首领':'小妖'}，对另一种不占`:''}${u.zs?'\n专属妖宝全身只算一件':''}`)}>${wli('u')}${pct(u.w)}</span>`:''};
-/* 穿在身上又没起效的，返回 [为什么, 点了做什么] */
-function fxDead(g){if(S.eq[GEAR[g.b].slot]!==g.u)return null;if(ZSB[g.b]){const z=zsCur();if(z&&z!==g)return [`专属妖宝全身只算一件，现在起效的是${gNm(z)}`,'']}const y=uqWhy(g.b);if(y)return [y,''];
- const a=uqFull(g.b,'boss'),b=uqFull(g.b,'mob'),k=uqOf(g.b).k;return (k==='boss'?a:k==='mob'?b:a&&b)?[`独特效果已满（一身最多 ${pct(BAL.wl.uq.cap)}），这一条没起效。点一下排到最前`,g.u]:null}
+/* ---------- 法宝的独门效果：起不起效 ---------- */
+/* 穿在身上又没起效的，返回为什么 */
+const fxDead=g=>{if(S.eq[GEAR[g.b].slot]!==g.u)return '';if(ZSB[g.b]){const z=zsCur();if(z&&z!==g)return `专属妖宝全身只算一件，现在起效的是${gNm(z)}`}return uqWhy(g.b)};
 /* 两件专属妖宝都戴着：没起效的那件给个按钮换过来，起效的那件亮边 */
 const zsPickI='<svg viewBox="0 0 24 24" class="ori" aria-hidden="true"><circle cx="8" cy="9" r="5.500" fill="#7a6a8a" stroke="#c8b8e0" stroke-width="1.200"/><circle cx="16" cy="14" r="5.500" fill="#c890ff" stroke="#fff0ff" stroke-width="1.200"/><path d="M15 3.500q5 .5 5 4.500M20 8l-2-1.500M20 8l1.500-2M9 21q-5-.5-5-4.500M4 16.500l2 1.500M4 16.500L2.500 18.500" stroke="#ffd76a" stroke-width="1.500" fill="none" stroke-linecap="round"/></svg>';
 const zsTwo=g=>!!ZSB[g.b]&&S.eq[GEAR[g.b].slot]===g.u&&zsWorn().length>1;
