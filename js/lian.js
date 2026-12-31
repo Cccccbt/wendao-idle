@@ -40,9 +40,8 @@ function auxDo(x){const v=auxV(x);
 const zhuUse=()=>{const z=C.zhu;if(!z||!z.n)return 1;z.n--;return 1+z.v},fastUse=()=>{const z=C.fast;if(!z||!z.n)return 1;z.n--;return 1-z.v};
 /* 锐金期间法术的灵耗按同样的比例少（法修缺的多半是灵力，只快不省等于没用） */
 const fastMp=()=>C.fast&&C.fast.n?1-C.fast.v:1;
-/* 收尾一击：约等于顺序里最重的那一招法术，不耗灵力，必中。到了有五行灭绝的境界就不再有，由那一招接手 */
-const finOn=()=>!(balV(BAL.dz.wx.v)>0);
-function lianFin(m){if(!finOn())return;let d=0;spSet().forEach(id=>{const x=SPLM[id];if(x.k==='fa'&&x.dmg&&FA5.includes(x.el))d=Math.max(d,spRaw(x))});if(!d||!C.mon||C.mhp<=0)return;
+/* 收尾一击：约等于顺序里最重的那一招法术，不耗灵力，必中。每个境界都有，学没学、排没排五行灭绝都一样（C 2026-12-30「永远都有」） */
+function lianFin(m){let d=0;spSet().forEach(id=>{const x=SPLM[id];if(x.k==='fa'&&x.dmg&&FA5.includes(x.el))d=Math.max(d,spRaw(x))});if(!d||!C.mon||C.mhp<=0)return;
  HITCAT='五行圆转';let r=hitMon(d*LIAN.fin*(1+resoF().fin),'fa',{});if(B.ts_wuxinglun&&C.mhp>0)r+=hitMon(d*LIAN.fin*(1+resoF().fin)*tv('ts_wuxinglun'),'fa',{});HITCAT='';if(B.ts_hunyuan)S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'));S.st.lianFin=(S.st.lianFin||0)+1;if(!gains)FX.push({k:'spell',v:r,n:'五行圆转',el:'',id:'lian_fin',wu:0,crit:C.wc})}
 
 /* ===================== 界面 ===================== */
@@ -74,4 +73,4 @@ function lianRing(live){const els=lianEls(),P=SHO.map((e,i)=>{const a=-Math.PI/2
 function lianLive(){const e=document.getElementById('lring');if(!e)return;const ln=C.ln||{r:[],el:''},mx=lianMax(),k=ln.r.map(x=>x.el+x.k[0]).join('')+'|'+ln.el+'|'+mx+'|'+ln.fin;if(e.dataset.k===k)return;e.dataset.k=k;
  const on=ln.r.map(x=>x.el);e.querySelectorAll('.lrn').forEach(g=>{const q=g.dataset.n;g.setAttribute('class','lrn'+(on.includes(q)?' on':'')+(ln.el===q?' cur':''))});
  const L=ln.r,a=[];L.forEach((x,i)=>{if(i)a.push(L[i-1].el+x.el)});e.querySelectorAll('line').forEach(l=>{const d=l.dataset.e,u=a.includes(d),t=l.classList.contains('plain')?'plain':'sheng';l.setAttribute('class',t+(u?' on':''));l.setAttribute('marker-end',`url(#lr${t}${u?1:0})`)});
- const t=e.querySelector('.lrc');if(t)t.textContent=mx?L.length:'';e.dataset.tip=!mx?'只排了一系，没有元素链':`元素链 ${L.length} / ${mx} 环：法术伤害 +${pct(lianSum(L))}\n${L.map(x=>`${x.el}（${LREL[x.k][0]}）`).join(' → ')||'换一系出手就接上第一环'}${lianEls().length===5&&finOn()?`\n五环都顺着相生时补一击「五行圆转」${ln.fin?`，这一场已经 ${ln.fin} 次`:''}`:''}`}
+ const t=e.querySelector('.lrc');if(t)t.textContent=mx?L.length:'';e.dataset.tip=!mx?'只排了一系，没有元素链':`元素链 ${L.length} / ${mx} 环：法术伤害 +${pct(lianSum(L))}\n${L.map(x=>`${x.el}（${LREL[x.k][0]}）`).join(' → ')||'换一系出手就接上第一环'}${lianEls().length===5?`\n五环都顺着相生时补一击「五行圆转」${ln.fin?`，这一场已经 ${ln.fin} 次`:''}`:''}`}

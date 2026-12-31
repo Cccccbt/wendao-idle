@@ -7,7 +7,7 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  const set=(bt,r,g,l)=>{S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=bt;for(const k in SK)S.xp[k]=xpT(k)[LVCAP[bt]-1];S.root=[...r];S.gu=[...g];S.beasts=[];S.pups=[];S.fuA=S.fuD=null;SPL.forEach(x=>x.gone||S.spl.includes(x.id)||S.spl.push(x.id));S.shm={};recalc();resetC();ordSet(l);S.hp=maxHp();S.mp=maxMp()};
  const chain=(els)=>{const ln=lianNew();return els.map(e=>{const s=lianStep(ln,e);return [+s.m.toFixed(2),s.ke?1:0,s.fin?1:0]})};
  /* 链 */
- set(4,ELS,[],[...['金','水','木','火','土'].map(e=>T[e])]);o.finOn=[0,1,2,3,4].map(b=>{const x=S.bt;S.bt=b;const r=finOn();S.bt=x;return r?1:0}).join('');S.bt=2;recalc();o.c5=chain([...'金水木火土金水']);S.bt=4;recalc();
+ set(4,ELS,[],[...['金','水','木','火','土'].map(e=>T[e])]);S.bt=2;recalc();o.c5=chain([...'金水木火土金水']);S.bt=4;recalc();
  set(4,['水','火'],[],[T.水,T.火]);o.c2=chain([...'水火水火火']);
  set(4,['金','水'],[],[T.金,T.水]);o.cs=chain([...'金水金水']);
  set(4,['火'],[],['huoqiu']);o.c1=chain([...'火火火']);o.deep=[deepN('火'),deepC('火'),deepN('水'),stCap('火')];
@@ -16,7 +16,7 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  set(4,ELS,[],['aux_shui','aux_jin',T.火]);o.auxEl=[lianEls().join(''),lianMax(),deepN('火')];set(4,ELS,[],[T.火,'aux_shui',T.土]);o.auxLk=[lianEls().join(''),JSON.stringify(lianLinks())];
  /* 收尾一击：中间夹着辅助招照样触发；五系里有一系只有辅助招就没有 */
  const cast=(l,n,bt=2)=>{set(4,ELS,[],l);S.bt=bt;recalc();ordSet(l);S.act={sk:'combat',id:MAPS[bt].boss};while(!C.mon)combat(.05);const f0=S.st.lianFin||0;for(let i=0;i<n;i++){S.mp=maxMp();C.mhp=C.mon.hp;ordGo(C.mon)}return (S.st.lianFin||0)-f0};
- const cy=[T.金,T.水,T.木,T.火,T.土];o.fin4=cast(cy,12,4);o.fin=[cast(cy,12),cast([T.金,'aux_tu',T.水,T.木,T.火,T.土],14),cast([T.金,T.水,T.木,T.火,'aux_tu'],12),cast([T.金,T.木,T.水,T.火,T.土],12)];
+ const cy=[T.金,T.水,T.木,T.火,T.土];o.fin4=[0,1,2,3,4].map(b=>cast(cy,12,b)).join();o.fin=[cast(cy,12),cast([T.金,'aux_tu',T.水,T.木,T.火,T.土],14),cast([T.金,T.水,T.木,T.火,'aux_tu'],12),cast([T.金,T.木,T.水,T.火,T.土],12)];
  /* 相克不再必暴击（v0.210） */
  {set(4,['水','火'],[],[T.水,T.火]);S.act={sk:'combat',id:MAPS[4].boss};while(!C.mon)combat(.05);let n=0,c=0;ordGo(C.mon);for(let i=0;i<40;i++){S.mp=maxMp();C.mhp=C.mon.hp;FX.length=0;ordGo(C.mon);const e=FX.find(x=>x.k==='spell');if(!e||e.miss)continue;n++;if(e.crit)c++}o.ke=[n,c]}
  /* 破绽：打中才算，过 12 秒消，只数排进顺序的门 */
@@ -44,7 +44,7 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  return o});
 {const e=(a,b)=>Math.abs(a-b)<1e-9,g=R.tab;ok(e(g.ring,.1)&&e(g.sheng,.2)&&g.poz.every((v,i)=>e(v,.1*Math.max(0,i-1))),'每环一成、相生两成、破绽每多一门一成，不分境界',g);
 R.c5q=R.c5.every((x,i)=>e(x[0],+([0,1,2,3,4,5,1][i]*g.sheng).toFixed(2)))}
-ok(R.c5q&&R.c5[5][2]===1&&R.c5.filter(x=>x[2]).length===1,'顺相生每环是换系的两倍，满五环收尾一次后重接',R.c5);ok(R.finOn==='11100'&&R.fin4===0,'元婴起有了五行灭绝，就没有「五行圆转」那一下',[R.finOn,R.fin4]);
+ok(R.c5q&&R.c5[5][2]===1&&R.c5.filter(x=>x[2]).length===1,'顺相生每环是换系的两倍，满五环收尾一次后重接',R.c5);ok(R.fin4==='2,2,2,2,2','「五行圆转」每个境界都有，学了五行灭绝也照有',R.fin4);
 const n2=x=>+x.toFixed(2),u2=R.tab.ring;ok(JSON.stringify(R.c2)===JSON.stringify([[0,0,0],[n2(u2),0,0],[n2(u2*2),0,0],[n2(u2*2),0,0],[n2(u2*2),0,0]]),'相克的一环只当普通一环：不暴击、不多加，环数不超过系数，同系连放不断也不加',R.c2);
 ok(R.cs[1][0]===n2(u2*2)&&R.cs[2][0]===n2(u2*3)&&R.cs[2][1]===0,'逆着相生接一环只算一份',R.cs);
 ok(R.c1.every(x=>!x[0])&&R.deep[0]===1&&R.deep[1]===2&&R.deep[2]===0&&R.deep[3]>=7,'单系没有链，有专精：多叠一层、上限高两层',[R.c1,R.deep]);

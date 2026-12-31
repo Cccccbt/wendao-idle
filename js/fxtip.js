@@ -60,7 +60,7 @@ if(z.jian&&z.jian.left>0)A('剑',{v:`${z.jian.n} 把`,bar:[z.jian.left,P.剑.n],
 for(const q of ['wx','ww'])if(S.spells.includes('dz_'+q)){const s=dzS(q),all=q==='wx'?FA5:MENS,w=q==='wx'?'种':'门';if(s.size)o.push({k:'dz_'+q,n:SPLM['dz_'+q].n,good:1,v:`${s.size}/${all.length}`,bar:[s.size,all.length],bn:q==='wx'?'凑了几系':'凑了几门',keep:'放出它，或换一只妖兽，重新数',from:q==='wx'?'放过的法术':'打中的武技',rows:[['现在放','×'+n2(dzX(q))],[q==='wx'?'接上过':'打中过',[...s].join('、')],...(s.size<all.length?[['还差',all.filter(x=>!s.has(x)).join('、')]]:[])],d:`每多一${w}乘 ${n2(BAL.dz[q].m)}`})}
 return o}
 function fxMe(){const m=C.mon,o=[],add=x=>o.push({good:!x.bad,...x}),n=v=>fmt(Math.round(v)),mx=maxHp();
-{const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:lianEls().length===5&&finOn()?'五环都顺相生时补一击「五行圆转」，再从头接':'武技、战法、辅助法术夹在中间不断链'})}
+{const l=C.ln,M=lianMax();if(l&&M&&l.r.length)add({k:'lian',n:'元素链',v:l.r.length+' 环',bar:[l.r.length,M],keep:'被打倒、首领出场或改顺序才断',from:l.r.map(x=>x.el).join(' → '),rows:[['法术伤害','+'+pct(lianSum(l.r))]],d:lianEls().length===5?'五环都顺相生时补一击「五行圆转」，再从头接':'武技、战法、辅助法术夹在中间不断链'})}
 if(C.zhu&&C.zhu.n)add({k:'zhu',n:'助燃',v:C.zhu.n+' 招',keep:'接下来几招用掉',from:'助燃诀',rows:[['每招伤害','+'+pct(C.zhu.v)]]});
 if(C.fast&&C.fast.n)add({k:'fast',n:'锐金',v:C.fast.n+' 招',keep:'接下来几招用掉',from:'锐金诀',rows:[[ori('clk')+'出手用时','-'+pct(C.fast.v)],[asi('mp')+'法术灵耗','-'+pct(C.fast.v)]]});
 if(S.zyStrat==='full'&&C.zyBurst)add({k:'burst',i:'zy',n:'连放',keep:'战意不够放下一招为止',from:'战意攒满',rows:[['武技','轮到武技就接着放，直到放不起']]});
