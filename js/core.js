@@ -1131,7 +1131,7 @@ if(C.bm){if(C.bm.ar){d*=bm('ar',1-.1*C.bm.ar,C.bm.ar);if(pc&&Math.random()<Math.
 if(HITSP&&HITSP.el==='木'&&C.poison)d*=bm('du',1+wk('dushi')*C.poison,C.poison);
 /* 联动 · 引爆：高阶火法引爆全部灼烧，每层 +40% */
 if(HITSP&&HITSP.det&&C.burn&&!zx('ghost')){d*=bm('det',1+wk('det')*C.burn,C.burn);ft('引爆×'+C.burn,'#ff8a3a');C.burn=0;mkHeal('火');S.st.det=(S.st.det||0)+1;zxBoom()}
-if(Math.random()<(kw.crit||0)+(B.crit||0)+(C.shock||0)*.04-(own?uqCrit(m):0)+(HITMEN&&ts('ts_guanxi')&&pozN()>=2?tv('ts_guanxi'):0)){d*=bm('crit',1.8+(B.critDmg||0));C.crits=(C.crits||0)+1;C.wc=1;kw.__c=1}
+if(Math.random()<(kw.crit||0)+(B.crit||0)+(C.shock||0)*.04+(HITMEN&&ts('ts_guanxi')&&pozN()>=2?tv('ts_guanxi'):0)){d*=bm('crit',1.8+(B.critDmg||0));C.crits=(C.crits||0)+1;C.wc=1;kw.__c=1}
 {const W=C.ws||{};if(HITMEN)d*=bm('poz',1+pozM(pozN()),pozN());if(HITMEN&&W.拳)d*=bm('zhen',1+wk('zhen')*W.拳,W.拳);if(W.掌&&src==='ti')d*=bm('pj',1+wk('pojia')*W.掌,W.掌)}/* v0.112 破甲只对武技 */
 d*=bm('dmg',1+(B.dmg||0)+(m.pile?0:m.boss?(B.bossDmg||0):(B.mobDmg||0))+(own?0:resB(m).dmg));
 const th=kw.thunder||0;if(th&&Math.random()<th){{const cap=5+(B.shockCap||0);if((C.shock||0)===cap-1)S.st.shock5=(S.st.shock5||0)+1;C.shock=Math.min(cap,(C.shock||0)+1)}let e=d*.4*(C.frozen>0?2:1);if(S.dgRun&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('leiyu'))e*=1.5;if(BH)bm('th',(d+e)/d);d+=e}

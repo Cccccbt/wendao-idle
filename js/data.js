@@ -1836,8 +1836,9 @@ const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qi
 /* 版本号：每次更新时改这里 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.211.0',VDATE='2026-12-31';
+const VERSION='0.212.0',VDATE='2026-12-31';
 const CHANGELOG=[
+  ['0.212.0','2026-12-31',['法宝的独特效果不再有「一身最多 30%」的限制：身上每一件，条件满足就都生效，不用再挑哪件排到最前。专属妖宝仍然全身只算一件','法宝囊里「独特效果」那条改成写现在实际加了多少，要打起来才看得出加多少的另外写件数；悬停能看到每一件给什么']],
   ['0.211.0','2026-12-31',['准头多了好些来路，原来等级和境界给的一点没少。发冠两种准头都加，法器加法术准头，护腕加武技准头：阶越高加得越多，每升一品再多 10%，祭炼每层再多 2.5%','九尾狐裘、雷鹰羽冠、洞天镜另加准头，原来的效果照旧','灵根提纯加法术准头，根骨淬骨加武技准头，每次 +5，圆满再 +15，几路里只算最高的一路','《炼法心诀》加法术准头，《铁骨铮铮》加武技准头，《白骨观》两种都加，各 +5，练满九层 +10','布着困兽阵时两种准头都加，境界越高加得越多','每一样加了多少，悬停角色页的准头就看得到；法宝那一行也写着']],
   ['0.210.0','2026-12-31',['招式重新定过：页面上写的威力就是打出来的底数，再乘本境界的底和看得见的加成，没有别的系数了。每练一层都是伤害 +5%、消耗 -3%，九路一样','招牌都拿全额。多系法术每接一环 +10%，顺着相生接的一环翻倍；妖兽身上每多带一门武技的伤，武技 +10%。五行相克的一环不再必定暴击；打妖兽的五行克制照旧','新招：每一路各有一门绝学。头一回打赢首领、妖王得残卷，本路一招练到五层，就能在招式页参悟','出招顺序存两套：平时斩妖一套，打首领和妖王一套，对手换了自动换；「自动排招」点一次两套都排。熟练按两套一起算，都用上的招不会少涨','首领重新定过：出手放慢，每只各有自己的本事，到点就放、闪不开，用护盾挡，冰封震魂只能往后推。战况里写着下一次还有几秒','斩一只野外普通妖兽不再回 8% 气血，挂机回血靠疗伤丹、招式和装备','绝学挂在身上时，战况里有带图标的小标，悬停看还剩多久、现在多打几成','伤害加成合成五类：装备本身、灵根根骨、铭刻共鸣、独特效果、功法和其他。同一类里相加，类和类相乘。法宝囊里五条写着现在多少、最多多少，悬停看每一份从哪来、还差什么','法宝都写成「伤害 +N%」。灵力上限和武技准头改由境界给','独特效果一身最多占 30%：专属妖宝全身只算一件，占 15%；别的特殊装备占 5% 到 15%。戴多了可以自己点哪件先算','四十五件专属妖宝的打法重新定过，十一件换了做法，看法宝说明','五只妖王重新定过，约一分钟一场，要带足疗伤丹。灵兽、战傀的攻击跟着境界涨，后期不再白带','斩妖诀、破邪诀、万魂归一经和妖兽研究改成多掉东西；引雷入体、燃灵御雷改成下一次渡劫天雷少伤几成']],
   ['0.208.3','2026-12-29',['修正：掘灵矿 50 级挖的矿和雷鹰掉的灵材「雷晶」原来混成了同一样东西。矿改叫「雷纹石」，「雷晶锭」改叫「雷纹锭」、「雷晶淬脉环」改叫「雷纹淬脉环」，雷鸣丹、五雷正法符、雷池、几件兵器和雷泽宝箱用的是雷纹石；灵材「雷晶」只从雷鹰身上来。手里已有的雷晶全部按灵材保留。']],
@@ -2453,16 +2454,16 @@ const TSL=[
 ['qianchuang','千疮戒','ring',6,'poz','#b85868','f'],
 ['wuding','无定靴','feet',6,'poz','#78c8d8','d'],
 ['taiji','太极袍','armor',6,'duo','#e8e8e8','f']];
-/* 数值：一件一条（规格 58 第四节）。写「伤害 +N%」的都进独特效果那一类，互相加，占多少分量见 TSW。cd 间隔几秒最多一次，n 攒几招（几环、几下）一次，hot 招牌触发后多久算热着，hh 回环戒管几招 */
+/* 数值：一件一条（规格 58 第四节）。写「伤害 +N%」的都进独特效果那一类，互相加。cd 间隔几秒最多一次，n 攒几招（几环、几下）一次，hot 招牌触发后多久算热着，hh 回环戒管几招 */
 const TSV={cd:{nh:6,ty:6,lf:8,zy:12,lh:8,pj:6},n:{ly:6,bu:5,dy:8,lp:2},hot:6,hh:5,
 ts_shouyi:.05,ts_ninghua:.25,ts_liangyi:1.45,ts_shengsheng:.08,ts_kaishan:.3,ts_liefeng:22,ts_guanxi:.27,ts_youshen:.03,ts_wenwu:.06,ts_xianshou:.5,
 ts_yiqi:.06,ts_guiyuan:.01,ts_sancai:.13,ts_nike:.1,ts_liuhen:.05,ts_chenjin:.09,ts_qianchui:.05,ts_xunxia:.03,ts_lianhuan:1,ts_bingdi:.1,
 ts_chunyang:.05,ts_buer:.25,ts_sixiang:.2,ts_xuduan:.12,ts_zhouliu:.13,ts_zhenyue:1,ts_cangfeng:.22,ts_bailie:.15,ts_luanpi:.05,ts_liangyip:.2,
 ts_taiyi:.15,ts_shouzhong:.055,ts_huihuan:.36,ts_shengke:.05,ts_wuqi:.01,ts_bengshan:.05,ts_wuhui:.15,ts_wanxia:.2,ts_chansi:.05,ts_yinyang:.05,
 ts_guiyi:.05,ts_dayan:.4,ts_wuxinglun:.62,ts_hunyuan:.06,ts_zhoutian:.05,ts_pojun:.35,ts_budong:.12,ts_qianchuang:.03,ts_wuding:.31,ts_taiji:.05};
-/* 独特效果的分量：zs 顶专属妖宝的（五系、四门没有自己的妖宝），n 别的加伤害、加快、省耗的；没列的不占分量 */
-const TSW={};for(const k of 'liangyi sancai sixiang huihuan wuxinglun guanxi lianhuan bailie wanxia wuding'.split(' '))TSW['ts_'+k]='zs';
-for(const k of 'shouyi ninghua yiqi taiyi buer dayan chunyang guiyi kaishan chenjin pojun liefeng qianchui wuhui zhenyue bengshan shengsheng zhouliu zhoutian liuhen nike shengke luanpi chansi yinyang taiji'.split(' '))TSW['ts_'+k]='n';
+/* 特殊装备里让你打得更多的那些（加伤害、加快、省耗），法宝囊「独特效果」那条列它们 */
+const TSW={};for(const k of 'liangyi sancai sixiang huihuan wuxinglun guanxi lianhuan bailie wanxia wuding'.split(' '))TSW['ts_'+k]=1;
+for(const k of 'shouyi ninghua yiqi taiyi buer dayan chunyang guiyi kaishan chenjin pojun liefeng qianchui wuhui zhenyue bengshan shengsheng zhouliu zhoutian liuhen nike shengke luanpi chansi yinyang taiji'.split(' '))TSW['ts_'+k]=1;
 const TSM={};TSL.forEach(([k,n,sl,t,sc,c,src],i)=>{const id='ts_'+k,B0=GEAR[BLKID(sl,t)],g={n,slot:sl,tier:t,c,nr:1,zc:1,ts:1,fx:{[id]:1}};['atk','def','hp','mp','sp','wsp','crit','dodge'].forEach(x=>{if(B0[x])g[x]=B0[x]});GEAR[id]=g;TSM[id]={id,n,sl,t,sc,src,bt:Math.floor(i/10)}});
 /* 特殊装备的来路（TSL 末列）：f 炼器（本段锭 ×4 加本段妖兽独有材料 ×3），b1 首领首次击败必得，b2 首领另一件（第二次起两成五，最迟第五次），
    y 妖王首次击败，v 宗门宝库，d 秘境首次通关，q: 奇缘终点。每件每世得一次，转世后重新拿 */
