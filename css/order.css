@@ -81,9 +81,9 @@
 .hpf{display:inline-flex;width:22px;height:22px}.ors .hpf svg{width:22px;height:22px}
 /* v0.184 基础战法单独一格、自动排招 */
 .obs{flex:none;display:flex;flex-direction:column;gap:6px;padding-left:14px;border-left:1px dashed var(--line)}.obs>em{display:flex;align-items:center;justify-content:center;gap:4px;font-style:normal;font-size:12px;color:var(--mut)}.obs .ot{cursor:pointer}.obs .on{background:none!important}.obs .on .ori{width:18px;height:18px}
-.aor{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.aor .chip{display:inline-flex;align-items:center;gap:5px;margin:0}.aog{border-color:#e8c56a!important}.aog .ori{width:20px;height:20px}.aog .ori+.ori{width:14px;height:14px}
+.aor,.atbx{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}.aor .chip,.atbx .chip{display:inline-flex;align-items:center;gap:5px;margin:0}.aog{border-color:#e8c56a!important}.aog .ori{width:20px;height:20px}.aog .ori+.ori{width:14px;height:14px}
 .aob{display:inline-block;width:84px;height:6px;border-radius:3px;background:#8884;overflow:hidden}.aob i{display:block;height:100%;background:#e8c56a}
-.skb .aor{margin-top:8px}.skb .cbs{margin-left:8px;border-style:dashed;border-top-style:solid}
+.skb .aor,.skb .atbx{margin-top:8px}.skb .cbs{margin-left:8px;border-style:dashed;border-top-style:solid}
 @media(max-width:760px){.obs{flex-direction:row;align-items:center;padding:8px 0 0;border-left:0;border-top:1px dashed var(--line);width:100%}.obs .ot{width:calc((100% - 21px)/4)}}
 /* 规格 49：没合并时的提醒；大招格右边用对面空位并来的几段；对面被并走的两格连成一格，里面是淡影 */
 .orm.hbh{font:inherit;font-size:13px;color:light-dark(#8a5a08,#ffe39a);border:1px solid #c9a14a;background:#ffd76a1c;cursor:pointer}.orm.hbh:hover{background:#ffd76a33}
@@ -103,3 +103,15 @@
 .aor .vch svg{width:16px;height:16px;flex:none}.aor .vch small{color:var(--mut)}
 /* 大招参悟条件 */
 .dzq svg.sic{width:15px;height:15px;flex:none}[data-dzwu]{display:inline-flex;align-items:center;gap:5px}[data-dzwu] .ori{width:17px;height:17px}
+/* 自动搭配（v0.215） */
+#modal:has(#atm) .box{max-width:760px;padding-bottom:0}#modal:has(#atm) #mbtn{display:none}
+.atbar{margin:0 0 10px}#atm .ori{width:20px;height:20px;flex:none}#atm h3,#atm h4{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}#atm h4{margin:14px 0 7px;font-size:14px}#atm h4 .ic{width:20px;height:20px}
+#atm .vch svg{width:16px;height:16px;flex:none}.atk{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.atk .seg button{display:inline-flex;align-items:center;gap:5px}
+.atr{display:flex;align-items:center;gap:10px;margin-top:12px}.atr .aob{flex:1;width:auto;height:8px}.atr small{color:var(--mut)}.atf{display:inline-flex;align-items:center;gap:4px;font-weight:400;color:var(--mut);font-size:13px}.atf svg{width:22px;height:22px}
+.atgs{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}.ats{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:6px 3px 7px;border:1px solid var(--line);border-radius:10px;background:var(--pan2)}
+.atgs:has(.ch) .ats:not(.ch){opacity:.55}.ats.ch{border-color:#e8c56a;background:#e8c56a1c}.ats small{font-size:11.5px;color:var(--mut)}.ats b{font-size:11.5px;font-weight:500;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.atx{display:flex;align-items:center;justify-content:center;height:34px}.atg{display:inline-flex;cursor:help}.atg .gic .sic,.atg svg{width:30px;height:30px}.ats.ch .atg:first-child{opacity:.6}.ats.ch .atg:first-child .sic{width:20px;height:20px}.ats.ch .atg:first-child .gtp,.ats.ch .atg:first-child .gmk{display:none}.ata{display:inline-flex;color:#e8c56a}#atm .ata .ori{width:13px;height:13px}
+.atm{display:flex;flex-wrap:wrap;align-items:center;gap:5px 3px;min-width:0}.atv{display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 4px;border:1px solid var(--line);border-radius:9px;background:var(--pan2);cursor:help}.atv>svg{width:24px;height:24px}.atv b{font-size:12.5px;font-weight:500}.atv i{display:inline-flex;align-items:center;gap:1px;font-style:normal;font-size:12px;color:#e8c56a}#atm .atv i .ori{width:15px;height:15px}.atv.bs{border-style:dashed;margin-left:6px}
+.atq{display:flex;gap:8px;align-items:flex-start;margin-top:5px}.atq em{flex:none;font-style:normal;font-size:12px;color:var(--mut);line-height:32px}.atq.old .atm{opacity:.55}
+#atm .acts{position:sticky;bottom:0;margin:14px -20px 0;padding:10px 20px 14px;background:var(--pan);border-top:1px solid var(--line);justify-content:flex-end}#atm .acts .btn{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:760px){.atgs{grid-template-columns:repeat(3,1fr)}.atq{flex-direction:column;gap:2px}.atq em{line-height:1.4}}
