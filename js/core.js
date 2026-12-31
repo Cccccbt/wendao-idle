@@ -1278,7 +1278,7 @@ if(C.sh>0||C.fsh>0){const a=shTake(d);d=Math.round(d-a);blSh(a);if(a>0&&C.tuLast
 /* 首领单次伤害（含本事、感电追加）最多打掉气血上限 60%，妖王狂暴后不限 */const bcap=m.boss&&!(C.yw&&C.yw.rage)?Math.round(maxHp()*.6):Infinity;if(d>bcap)bm('cap',bcap/d);d=Math.min(d,bcap);
 S.hp-=d;C.taken+=d;blIn(d);if(d>0&&C.yw)ywBite(m,d);
 /* 妖兽技艺 */const mk=m.kw||{};if(d>0){if(mk.burn&&Math.random()<.3){C.pburn=3;blTx('灼身','#ff8a3a')}if(mk.thunder&&Math.random()<.3){const e=Math.min(Math.round(d*.3),bcap-d);S.hp-=e;C.taken+=e;blIn(e,'感电')}if((mk.freeze||mk.stun)&&Math.random()<Math.min(.3,(mk.freeze||0)+(mk.stun||0))&&!(C.pfz>0)){C.pfz=1;ft('你被'+(mk.freeze?'冰封':'震魂'),'#bfe8ff')}if(mk.steal&&C.mon){C.mhp=Math.min(m.hp,C.mhp+d*mk.steal*3);blTx('吸血','#e2483a')}}
-const rf=B.kw_reflect||0;if(rf&&d>0)hitMon(d*rf*(C.sh>0||C.fsh>0?1.5:1)*3,'ti',{})}
+const rf=B.kw_reflect||0;if(rf&&d>0)hitMon(d*rf*(C.sh>0||C.fsh>0?1.5:1)*1.5/* v0.213 起法宝自己有伤害，这里和攻击符的威力同减半，穿齐的人不变 */,'ti',{})}
 if(!gains){C.mAt=performance.now();FX.push({k:'dmg',who:'p',v:d,tag,ab})}
 if(S.hp>0&&d>0)zxHurt();if(S.hp>0&&S.hp<hpLine())eat();
 if(S.hp>0&&S.retreat&&S.hp/maxHp()<S.retreat){log(`气血低于 ${Math.round(S.retreat*100)}%，自动撤离。${S.dgRun?'这趟秘境到此为止，已得的东西都在。':''}`,'warn');if(!soloBack(m))halt();return}

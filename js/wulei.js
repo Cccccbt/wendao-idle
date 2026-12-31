@@ -29,9 +29,9 @@ function wlK(k,fa,p,m){if(k==='dmg')return 1;if(k==='spell')return fa?1:0;if(k==
 
 /* ---------- 一、装备本身 ---------- */
 const wlSlots=fa=>['weapon',...(fa?['off','neck']:['hand','ring'])];
-/* 一件的三样：升了几品、比本境高几阶、祭炼加劫淬几层 */
+/* 每件自己有一份伤害（本境凡品就有），另外看三样：升了几品、比本境高几阶、祭炼加劫淬几层 */
 const wlG3=g=>[g.q||0,clamp(GEAR[g.b].rw===2?1:gT(g)-(S.bt+1),-2,1),Math.min(10,(g.jx||0)+(g.jl||0))];
-const wlG=g=>{const w=BAL.wl.gear[GEAR[g.b].slot];if(!w)return 0;const a=wlG3(g);return a[0]*w[0]+a[1]*w[1]+a[2]*w[2]};
+const wlG=g=>{const w=BAL.wl.gear[GEAR[g.b].slot];if(!w)return 0;const a=wlG3(g);const v=w[3]+a[0]*w[0]+a[1]*w[1]+a[2]*w[2];return v>1e-6?v:0};
 const wlGear=fa=>wlSlots(fa).reduce((a,sl)=>{const g=eqG(sl);return a+(g?wlG(g):0)},0);
 
 /* ---------- 二、灵根根骨 ---------- */
