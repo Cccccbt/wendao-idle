@@ -59,9 +59,8 @@ g:()=>{const L=[...new Set(wlSide().flatMap(wlSlots))].map(eqG).filter(Boolean),
 r:()=>tpP(WLT0+'提纯、淬骨、圆满只管自己那一路，出招顺序里排了几路就取平均。')+(wlList(wlRtRows()).map(r=>wlRow(wli('r'),r.nm,r.v?'':'顺序里没有这一路的招',r.v?wlP(r.v):'—',r.v?'':'off')).join('')||tpP('还没有提纯、淬骨','dim'))+wlLeft('r','到「根骨灵根」提纯、淬骨'),
 k:()=>{const u=mkUsed(),L=SLOTS.map(eqG).filter(g=>g&&gMk(g)),R=resoCalc();return tpP(WLT0+'铭的是出招顺序里有的路才算，九路一样多。')+L.map(g=>{const p=gMk(g),ok=u.has(p)&&knowPath(p),sl=GEAR[g.b].slot;return wlRow(gIc(g,sl),gName(g),ok?'':knowPath(p)?`顺序里没有${p}${FA5.includes(p)?'系法术':'门武技'}`:'还不会这一路的招',ok?wlP(wlMkSlot(sl)):'—',ok?'':'off')}).join('')
  +wlSide().map(f=>{const v=wlReso(f,wlP1(f)),r=R[f?'f':'w'];return v?wlRow(tsi(f?'wx':'sm'),r.on==='mix'?`${f?'五行':'四门'}共鸣`:`${f?'同系':'同门'}共鸣`,r.on==='mix'?`铭了 ${r.n} 种`:'',wlP(v)):''}).join('')+wlLeft('k','九件都铭在用的路上，再凑齐共鸣')},
-u:()=>{const P=uqPlan(),t=uqTg(),z=zsCur(),R=wlUqRows(uqM());return tpP(WLT0+`戴着、出招顺序对得上就都生效。现在看的是对${t==='boss'?'首领':'小妖'}。`)
- +P.L.filter(x=>x.w).map(x=>{const y=x.why||(x.k&&x.k!==t?`只对${x.k==='boss'?'首领':'小妖'}`:''),v=Math.max(...wlSide().map(f=>R.filter(r=>r.g===x.g).reduce((a,r)=>a+r.v*wlK(r.k,f,wlP1(f),uqM()),0))),c=((GEAR[x.b].yb||GEAR[x.b].fx||{}).crit)||0;return wlRow(gIc(x.g,GEAR[x.b].slot),gName(x.g),y||(uqVar(x)?'打起来才加，招式详情和战斗日志里写':''),y?'—':v?wlP(v):c?`暴击 +${pct(c)}`:'看打法',y?'off':'')}).join('')
- +zsWorn().filter(g=>g!==z).map(g=>wlRow(gIc(g,GEAR[g.b].slot),gName(g),`专属妖宝全身只算一件，现在起效的是${gNm(z)}`,'—','off')).join('')},
+u:()=>{const P=uqPlan(),t=uqTg(),R=wlUqRows(uqM());return tpP(WLT0+`戴着、出招顺序对得上就都生效。现在看的是对${t==='boss'?'首领':'小妖'}。`)
+ +P.L.filter(x=>x.w).map(x=>{const y=x.why||(x.k&&x.k!==t?`只对${x.k==='boss'?'首领':'小妖'}`:''),v=Math.max(...wlSide().map(f=>R.filter(r=>r.g===x.g).reduce((a,r)=>a+r.v*wlK(r.k,f,wlP1(f),uqM()),0))),c=((GEAR[x.b].yb||GEAR[x.b].fx||{}).crit)||0;return wlRow(gIc(x.g,GEAR[x.b].slot),gName(x.g),y||(uqVar(x)?'打起来才加，招式详情和战斗日志里写':''),y?'—':v?wlP(v):c?`暴击 +${pct(c)}`:'看打法',y?'off':'')}).join('')},
 o:()=>{const m=C.mon||null,q=wlRes(m);return tpP(WLT0)+(wlList(wlOtRows(),m).filter(r=>r.v||r.off).map(r=>wlRow(wli('o'),r.nm,r.nm===r.src?'':r.src+(r.v?'':'，顺序里没有这一路的招'),r.v?wlP(r.v):'—',r.v?'':'off')).join('')||tpP('还没有','dim'))+(q?wlRow(icon('paw','#d9a07a'),'妖兽研究',`只对${m.n}`,wlP(q)):'')+wlLeft('o',`功法、${S.bt?'宗门、':''}丹药、${S.bt?'阵法、':''}妖兽研究都算在这里`)},
 d:()=>tpP('单独一乘，法术武技都吃。')+LAWSTEP.filter(x=>x[1]()).map(x=>wlRow(wli('d'),x[0],'',wlP(BAL.wl.dao))).join(''),
 w:()=>tpP('人王剑在手时，你打出的全部伤害单独再乘一次。')+wlRow(wli('w'),'剑上','',wlP(BAL.wl.rw.ci))+(S.meta.colTot?wlRow(wli('w'),'人道之力','藏珍收集越多越高',wlP(rdPow())):'')+(rwN()?wlRow(wli('w'),'万剑归宗',`得过 ${rwN()} 种飞剑，每 2 秒把这 2 秒打出的再打出这么多`,wlP(BAL.wl.rw.sword*rwN())):'')};
@@ -77,10 +76,6 @@ const cxM=x=>x.cx&&cxNow(x.cx)?1+BAL.cx.v:1;
 
 /* ---------- 法宝的独门效果：起不起效 ---------- */
 /* 穿在身上又没起效的，返回为什么 */
-const fxDead=g=>{if(S.eq[GEAR[g.b].slot]!==g.u)return '';if(ZSB[g.b]){const z=zsCur();if(z&&z!==g)return `专属妖宝全身只算一件，现在起效的是${gNm(z)}`}return uqWhy(g.b)};
-/* 两件专属妖宝都戴着：没起效的那件给个按钮换过来，起效的那件亮边 */
-const zsPickI='<svg viewBox="0 0 24 24" class="ori" aria-hidden="true"><circle cx="8" cy="9" r="5.500" fill="#7a6a8a" stroke="#c8b8e0" stroke-width="1.200"/><circle cx="16" cy="14" r="5.500" fill="#c890ff" stroke="#fff0ff" stroke-width="1.200"/><path d="M15 3.500q5 .5 5 4.500M20 8l-2-1.500M20 8l1.500-2M9 21q-5-.5-5-4.500M4 16.500l2 1.500M4 16.500L2.500 18.500" stroke="#ffd76a" stroke-width="1.500" fill="none" stroke-linecap="round"/></svg>';
-const zsTwo=g=>!!ZSB[g.b]&&S.eq[GEAR[g.b].slot]===g.u&&zsWorn().length>1;
-const zsBtn=g=>!zsTwo(g)?'':zsCur()===g?`<span class="zson"${tipA('专属妖宝全身只算一件，现在起效的是这件')}>${zsPickI}起效</span>`:`<button class="zsgo" data-zspick="${g.u}"${tipA(`专属妖宝全身只算一件，现在起效的是${gNm(zsCur())}\n点了改用这件，下一场起效`)}>${zsPickI}改用这件</button>`;
+const fxDead=g=>{if(S.eq[GEAR[g.b].slot]!==g.u)return '';return uqWhy(g.b)};
 /* 铭刻给什么：伤害，法衣另回血，云靴另带出场招牌 */
 const mkTxt=(sl,p)=>`伤害 +${pct(wlMkSlot(sl))}`+(MKCAT[sl]&&mkVal(MKCAT[sl],p)?'，'+mkDesc(MKCAT[sl],p,mkVal(MKCAT[sl],p)):'');

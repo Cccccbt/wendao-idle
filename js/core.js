@@ -1079,7 +1079,7 @@ const wuP=()=>1+(B.melee||0);
 let HITMEN='',WUEXTRA=0;
 /* 招牌的数：看境界，九路都写在 data.js 的 WUK 里，法宝、圆满不再放大它（v0.210） */const wk=k=>balV(WUK[k]);
 const wsOf=m=>(C.ws||{})[m]||0;
-function wuStack(men,m,d,crit){if(men==='腿'&&CAST&&CAST.d9){/* 无影自己那一下不叠失衡，破绽照记 */(C.wm=C.wm||{}).腿=C.ft||0;return}C.ws=C.ws||{拳:0,掌:0,腿:0,剑:0};(C.wm=C.wm||{})[men]=C.ft||0;const W=C.ws,n=1+WUEXTRA+deepN(men),mx=stCap(men);
+function wuStack(men,m,d,crit){C.ws=C.ws||{拳:0,掌:0,腿:0,剑:0};(C.wm=C.wm||{})[men]=C.ft||0;const W=C.ws,n=1+WUEXTRA+deepN(men),mx=stCap(men);
  if(men==='拳'){W.拳=Math.min(mx,W.拳+n);if(W.拳>=stFull('拳',WUK.beng0,C.bjN)){C.bjN=(C.bjN||0)+1;const e=Math.round(d*(wk('beng')+(B.bengUp||0)));W.拳=r5('拳')?BAL.wl.r5.拳:0;mkHeal('拳');C.mhp-=e;wjAdd(e);zxBeng(e);C.fd['崩解']=(C.fd['崩解']||0)+e;S.st.beng=(S.st.beng||0)+1;ft('崩解 '+fmt(e),'#e8b06a');if(d9A('quan'))C.d9.quan+=BAL.d9.拳.ext}}
  else if(men==='掌'){mkHeal('掌');W.掌=Math.min(mx,W.掌+n+(W.掌?0:WUK.pojia0))}
  else if(men==='腿'){W.腿=Math.min(mx,W.腿+n*WUK.tuiN);/* v0.113 抗性期间失衡照叠，满层等抗性过了再倒地 */if(W.腿>=mx&&(C.downImm||0)<=0&&wk('down')){{W.腿=0;C.down=(wk('down')+(B.downT||0)+(C.tdN?0:mkv('腿','pre')))*(m.boss?WUK.ccBoss:1);C.tdN=1;C.downImm=WUK.downImm+C.down;zxDown();mkHeal('腿');S.st.down=(S.st.down||0)+1;if(C.bm&&C.bm.cast)bossBreak('（倒地）');ft('倒地','#e8c56a')}}}
@@ -1125,14 +1125,14 @@ function gearPen(m){const t=monTier(m),da=Math.max(0,t-gTier('armor')),bo=m&&m.b
 function hitMon(d,src,kw){const own=src!=='yushou'&&src!=='kui',fa=src!=='ti',sp=CAST&&(HITSP===CAST||!HITSP&&(HITCAT===''||HITCAT==='武技'))?CAST:null;if(D9H)return d9Hold(d*uqR(fa,sp),src);/* 五类加成在这里乘一次：你自己打的每一下都吃，灵兽、战傀不吃 */if(own&&C.mon)d*=wlMul(fa,wlPath(fa),C.mon,sp,UX);d*=d9Up(src);if(src==='fa'&&HITCAT!=='反震')C.faT=S.time;
 const m=C.mon;if(!m||d<=0)return 0;if(C.rift&&(src==='ti'||src==='fa')&&HITCAT!=='反震'){d*=bm('rift',1+C.rift);C.rift=0}
 kw={...(kw||{})};
-const pc=Math.min(1,(kw.pierce||0)+(HITMEN==='掌'?WUK.zhangPc:0));/* v0.113 破防归掌：掌门武技击碎骨甲、穿透护体 */
+/* 万武归宗也是武技，拳法的震伤、贯隙一样吃 */const wwH=!!(HITSP&&HITSP.dz==='ww');const pc=Math.min(1,(kw.pierce||0)+(HITMEN==='掌'?WUK.zhangPc:0));/* v0.113 破防归掌：掌门武技击碎骨甲、穿透护体 */
 if(C.bm){if(C.bm.ar){d*=bm('ar',1-.1*C.bm.ar,C.bm.ar);if(pc&&Math.random()<Math.min(1,pc+.2)){C.bm.ar--;ft('骨甲碎','#d8c8a8')}}if(C.bm.sh>0)d*=bm('shell',.3)}
 /* 联动 · 毒蚀：木系法术每层毒 +6% */
-if(HITSP&&HITSP.el==='木'&&C.poison)d*=bm('du',1+wk('dushi')*C.poison,C.poison);
+if(HITSP&&isP(HITSP,'木')&&C.poison)d*=bm('du',1+wk('dushi')*C.poison,C.poison);
 /* 联动 · 引爆：高阶火法引爆全部灼烧，每层 +40% */
 if(HITSP&&HITSP.det&&C.burn&&!zx('ghost')){d*=bm('det',1+wk('det')*C.burn,C.burn);ft('引爆×'+C.burn,'#ff8a3a');C.burn=0;mkHeal('火');S.st.det=(S.st.det||0)+1;zxBoom()}
-if(Math.random()<(kw.crit||0)+(B.crit||0)+(C.shock||0)*.04+(HITMEN&&ts('ts_guanxi')&&pozN()>=2?tv('ts_guanxi'):0)){d*=bm('crit',1.8+(B.critDmg||0));C.crits=(C.crits||0)+1;C.wc=1;kw.__c=1}
-{const W=C.ws||{};if(HITMEN)d*=bm('poz',1+pozM(pozN()),pozN());if(HITMEN&&W.拳)d*=bm('zhen',1+wk('zhen')*W.拳,W.拳);if(W.掌&&src==='ti')d*=bm('pj',1+wk('pojia')*W.掌,W.掌)}/* v0.112 破甲只对武技 */
+if(Math.random()<(kw.crit||0)+(B.crit||0)+(C.shock||0)*.04+((HITMEN||wwH)&&ts('ts_guanxi')&&pozN()>=2?tv('ts_guanxi'):0)){d*=bm('crit',1.8+(B.critDmg||0));C.crits=(C.crits||0)+1;C.wc=1;kw.__c=1}
+{const W=C.ws||{};if(HITMEN)d*=bm('poz',1+pozM(pozN()),pozN());if((HITMEN||wwH)&&W.拳)d*=bm('zhen',1+wk('zhen')*W.拳,W.拳);if(W.掌&&src==='ti')d*=bm('pj',1+wk('pojia')*W.掌,W.掌)}/* v0.112 破甲只对武技 */
 d*=bm('dmg',1+(B.dmg||0)+(m.pile?0:m.boss?(B.bossDmg||0):(B.mobDmg||0))+(own?0:resB(m).dmg));
 const th=kw.thunder||0;if(th&&Math.random()<th){{const cap=5+(B.shockCap||0);if((C.shock||0)===cap-1)S.st.shock5=(S.st.shock5||0)+1;C.shock=Math.min(cap,(C.shock||0)+1)}let e=d*.4*(C.frozen>0?2:1);if(S.dgRun&&DGS.find(x=>x.id===S.dgRun.id).afx.includes('leiyu'))e*=1.5;if(BH)bm('th',(d+e)/d);d+=e}
 d=Math.round(d);
@@ -1221,7 +1221,7 @@ if(S.dgRun&&!m){dgHiddenChest();return}
 if(m&&pillOutRetreat(m)){if(!S.act||S.act.sk!=='combat')return;m=curMon()}
 /* 妖兽身上的状态每只都清；出手计时、招式冷却、战意、灵兽战傀与攻击符计时在普通妖兽之间保留（出手不清零），
    换目标、战败、首领出场才清零；首领开场带五成战意。v0.122.2 起溢出的伤害不再带到下一只 */
-ordCut(osWant(m));fxQ();C.mon=m;C.zh=0;C.weak=0;C.dust=0;C.rift=0;C.tuLast=0;/* v0.113 反震只认这一场里土法打出的伤害 */C.yw=(m.yw||m.ccb)?{sh:0,hun:[],bl:0,bt:0,ts:0,tl:0,th:0,rage:false,lk:0}:null;d9Next(m);C.ws={拳:0,掌:0,腿:0,剑:0};C.wm={};C.dzS=null;C.tuiT=null;tsC().first=1;C.ks=0;C.zxu=(zsCur()||{}).u;C.cx={fu:cxNow('fu'),kui:cxNow('kui'),yushou:cxNow('yushou')};if(RSO.o!==ordPlan())recalc();C.down=0;C.downImm=0;C.bm={t:0,ar:(BOSSM[m.id]&&BOSSM[m.id].ar0)||0,sh:0,ns:0,at:0};C.pburn=0;C.pfz=0;C.chill=0;C.frN=0;C.bjN=0;C.burnN=0;C.shock=0;C.chain=0;C.lastSp=null;C.wxT={};C.wxCd=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.mt=0;C.bs=null;C.burn=mkv('火','pre');zxMon();C.poison=mkv('木','pre');C.chill=mkv('水','pre');C.tdN=0;C.thaw=0;C.mkh=0;C.mkhP=0;C.frozen=0;C.stun=0;if(C.carry&&!m.boss&&!m.yw){C.poison=Math.max(C.poison,C.carry.p||0);C.burn=Math.max(C.burn,C.carry.b||0);C.ws.掌=Math.max(C.ws.掌,C.carry.z||0)}C.carry=null;C.ws.拳=mkv('拳','pre');C.ws.掌=Math.max(C.ws.掌,mkv('掌','pre'));if(mkv('剑','pre'))C.jy=Math.max(C.jy||0,mkv('剑','pre'));if(mkv('土','pre'))C.sh=Math.max(C.sh||0,maxHp()*mkv('土','pre'));C.ccImm=0;C.dmgBy={};C.taken=0;C.sumT=0;if(FXV&&!gains){for(const k in FXG)if(k[0]==='m'){delete C.src[k];FXV[k]=0}fxBy('铭刻')}
+ordCut(osWant(m));fxQ();C.mon=m;C.zh=0;C.weak=0;C.dust=0;C.rift=0;C.tuLast=0;/* v0.113 反震只认这一场里土法打出的伤害 */C.yw=(m.yw||m.ccb)?{sh:0,hun:[],bl:0,bt:0,ts:0,tl:0,th:0,rage:false,lk:0}:null;d9Next(m);C.ws={拳:0,掌:0,腿:0,剑:0};C.wm={};C.dzS=null;C.tuiT=null;tsC().first=1;C.ks=0;C.cx={fu:cxNow('fu'),kui:cxNow('kui'),yushou:cxNow('yushou')};if(RSO.o!==ordPlan())recalc();C.down=0;C.downImm=0;C.bm={t:0,ar:(BOSSM[m.id]&&BOSSM[m.id].ar0)||0,sh:0,ns:0,at:0};C.pburn=0;C.pfz=0;C.chill=0;C.frN=0;C.bjN=0;C.burnN=0;C.shock=0;C.chain=0;C.lastSp=null;C.wxT={};C.wxCd=0;C.dodgeT=0;C.fd={};C.ft=0;C.mhp=m.hp;C.msh=m.mech==='shield'?m.hp*.2:0;C.mt=0;C.bs=null;C.burn=mkv('火','pre');zxMon();C.poison=mkv('木','pre');C.chill=mkv('水','pre');C.tdN=0;C.thaw=0;C.mkh=0;C.mkhP=0;C.frozen=0;C.stun=0;if(C.carry&&!m.boss&&!m.yw){C.poison=Math.max(C.poison,C.carry.p||0);C.burn=Math.max(C.burn,C.carry.b||0);C.ws.掌=Math.max(C.ws.掌,C.carry.z||0)}C.carry=null;C.ws.拳=mkv('拳','pre');C.ws.掌=Math.max(C.ws.掌,mkv('掌','pre'));if(mkv('剑','pre'))C.jy=Math.max(C.jy||0,mkv('剑','pre'));if(mkv('土','pre'))C.sh=Math.max(C.sh||0,maxHp()*mkv('土','pre'));C.ccImm=0;C.dmgBy={};C.taken=0;C.sumT=0;if(FXV&&!gains){for(const k in FXG)if(k[0]==='m'){delete C.src[k];FXV[k]=0}fxBy('铭刻')}
 if(m.boss||C.fresh){C.ln=lianNew();C.zhu=C.fast=null;C.oi=0;C.ow=0;C.pad='';C.zy=0;C.bt={};C.bk={};C.kt=0;C.fuT=0;C.jieshi=0;C.lastMen=null;C.wuT={};C.yqCd=0;C.zyB=0;C.zyBurst=false}C.fresh=0;
 if(m.boss)C.zy=zyMax()*.5;
 dirty=true}return}

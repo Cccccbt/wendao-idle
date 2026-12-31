@@ -144,7 +144,7 @@ modal(`<h3>铭刻 · ${p}</h3><p>${gName(g)}</p><ul class="tl"><li><b>效果</b>
 const STEALT='吸血：打出的伤害按这个比例回气血，打首领减半。每秒一共最多回气血上限 0.50%';
 /* 法宝效果的文字。穿着却没起效的置灰，悬停写为什么（wlui.js） */
 const fxOff=(g,o)=>{const dead=fxDead(g);return Object.entries(o).map(([k,v])=>{const t=fxText({[k]:v}),z=k.startsWith('zx_');if(!t)return t;const hot=k.startsWith('ts_')||z||DMGK.test(k)||k==='crit',tk=z?` data-tipk="zx:${k.slice(3)}"`:'';
- return dead&&hot?`<span class="fxoff"${tipA(dead)}>${t}</span>`:z?`<span class="zxt"${tk}>${t}</span>`:k==='steal'?`<span class="zxt"${tipA(STEALT)}>${t}</span>`:t}).filter(Boolean).join('，')+zsBtn(g)};
+ return dead&&hot?`<span class="fxoff"${tipA(dead)}>${t}</span>`:z?`<span class="zxt"${tk}>${t}</span>`:k==='steal'?`<span class="zxt"${tipA(STEALT)}>${t}</span>`:t}).filter(Boolean).join('，')};
 /* 一行：几阶 · 伤害 · 防 · 血 · 闪避。纯文字的给悬停和日志用，带图标的给卡片用 */
 const gStatL=(g,h)=>{const st=gStat(g),o=[(SLT[gT(g)]||'')+'阶'];if(gHasD(g.b))o.push(h?gDmgH(g):wlG(g)?'伤害 '+wlP(wlG(g)):'阶太低，不加伤害');if(st.def)o.push('防 '+Math.round(st.def));if(st.hp)o.push('血 '+Math.round(st.hp));if(st.dodge)o.push('闪避 +'+pct(st.dodge));if(gAcc(g))o.push((h?asi(ACCI[GEAR[g.b].slot]):'')+gAccN(g)+' +'+hN(gAcc(g)));if(st.el)o.push(st.el+'属');return o.join(' · ')},gStatTxt=g=>gStatL(g),gStatH=g=>gStatL(g,1);
 /* 共鸣格子条：每一路一条，三格、五格处有刻度 */
@@ -941,7 +941,7 @@ else if(d.res){resModal(d.res)}else if(d.idea){ideaSet($('#ideaSel').value)}else
 else if(d.tktog){S.meta.tkopen=!S.meta.tkopen;force=true}else if(d.tk){trackOn(d.tk);$('#modal').hidden=true}else if(d.tkplan){trackPlan(d.tkplan)}
 else if(d.sell){const[k,q]=d.sell.split(':');if(noTrade(k))return;const n=q==='all'?S.bank[k]:1;if(S.bank[k]>=n){S.gold+=sellP(k)*n;add(k,-n)}}
 else if(d.eqg){const g=gearOf(+d.eqg),sl=GEAR[g.b].slot;S.eq[sl]=S.eq[sl]===g.u?null:g.u;S.hp=Math.min(S.hp,maxHp())}
-else if(d.zspick){zsPick(+d.zspick)}else if(d.gup){gearUp(+d.gup)}else if(d.gupm){const [u,m]=d.gupm.split(':');$('#modal').hidden=true;gearUp(+u,+m)}else if(d.jxm){jxmModal(+d.jxm);return}else if(d.jxgo){const [u,v]=d.jxgo.split(':');$('#modal').hidden=true;jxMove(+u,v?+v:null)}
+else if(d.gup){gearUp(+d.gup)}else if(d.gupm){const [u,m]=d.gupm.split(':');$('#modal').hidden=true;gearUp(+u,+m)}else if(d.jxm){jxmModal(+d.jxm);return}else if(d.jxgo){const [u,v]=d.jxgo.split(':');$('#modal').hidden=true;jxMove(+u,v?+v:null)}
 else if(d.tup){tierUp(+d.tup)}
 else if(d.jyre){if(S.meta.jyRe&&!S.jyReT){S.jyReT=1;zcGive('zc_jieyun','前世扛过的劫云，本世重领')}}
 else if(d.gsellall){const th=+d.gsellall,xs=S.gear.filter(g=>g.q<th&&!GEAR[g.b].yb&&!rwKeep(g)&&gearFree(g));let v=0;xs.forEach(g=>v+=gearPrice(g));gearOut(xs);S.gold+=v;log(`卖出 ${xs.length} 件闲置法宝，得灵石 ${fmt(v)}`,'');force=true}else if(d.gsell){const g=gearOf(+d.gsell);if(!g||Object.values(S.eq).includes(g.u))return;if(isZC(g.b)&&!d.sure){zcSellAsk(g);return}gearOut([g]);S.gold+=Math.round((GEARV[g.b]||gT(g)*40)*(1+.3*g.q))}

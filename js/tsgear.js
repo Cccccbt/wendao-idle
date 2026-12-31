@@ -31,17 +31,17 @@ const tsP=(k,sp)=>sp.aux||sp.dodge?'':sp.dz||(k==='fa'?FA5.includes(sp.el)?sp.el
 /* 出手前：阴阳冠看和上一招同不同路，大衍冠数第几次法术（合并的一招算一次） */
 function tsPre(k,sp){const c=tsC(),p=tsP(k,sp);c.dl=p&&c.pq&&p!==c.pq?1:0;if(p)c.pq=p;c.dn=0;if(k==='fa'&&sp.dmg){c.dy=(c.dy||0)+1;if(c.dy>=TSV.n.dy){c.dy=0;c.dn=1}}}
 /* 出完一招记账 */
-function tsAfter(k,sp){const c=tsC();c.first=0;c.dl=c.dn=0;if(k==='fa'){if(c.hh>0&&!sp.aux)c.hh--;if(sp.dz==='wx'){if((C.dzN||0)>=5){if(ts('ts_huihuan'))c.hh=TSV.hh;if(ts('ts_hunyuan'))S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'))}}c.n=C.lastFa===sp.el?c.n+1:1;C.lastFa=sp.el;c.l='fa';c.pad=0;if(B.ts_guiyuan&&ts('ts_guiyuan')&&tsHot())S.hp=Math.min(maxHp(),S.hp+maxHp()*tv('ts_guiyuan'))}else if(k==='wu'){c.wn=c.pm===sp.men?c.wn+1:0;c.pm=sp.men;c.l='wu'}}
+function tsAfter(k,sp){const c=tsC();c.first=0;c.dl=c.dn=0;if(k==='fa'){if(c.hh>0&&!sp.aux)c.hh--;if(sp.dz==='wx'){if((C.dzN||0)>=5){if(ts('ts_huihuan'))c.hh=TSV.hh;if(ts('ts_hunyuan'))S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'))}}c.n=C.lastFa===sp.el&&FA5.includes(sp.el)?c.n+1:1;C.lastFa=sp.el;c.l='fa';c.pad=0;if(B.ts_guiyuan&&ts('ts_guiyuan')&&tsHot())S.hp=Math.min(maxHp(),S.hp+maxHp()*tv('ts_guiyuan'))}else if(k==='wu'){c.wn=c.pm===sp.men?c.wn+1:0;c.pm=sp.men;c.l='wu'}}
 /* ---------- 一招打出去之前：伤害、暴击 ---------- */
 /* 写「伤害 +N%」的都记进 UX，和别的独特效果相加；返回的倍数只剩不二冠再放那一次打几成 */
 function tsHit(k,sp,kw,ln){const c=tsC();let m=1;
- if(k==='fa'){if(!FA5.includes(sp.el))return m;if(c.nh){c.nh=0;uqAdd(tv('ts_ninghua'))}if(ts('ts_shouyi')&&c.n>=2)uqAdd(tv('ts_shouyi'));if(ts('ts_yiqi')&&tsHot())uqAdd(tv('ts_yiqi'));
+ if(k==='fa'){if(c.nh){c.nh=0;uqAdd(tv('ts_ninghua'))}if(ts('ts_shouyi')&&c.n>=2)uqAdd(tv('ts_shouyi'));if(ts('ts_yiqi')&&tsHot())uqAdd(tv('ts_yiqi'));
   if(ln&&ln.sh&&ts('ts_shengsheng'))uqAdd(tv('ts_shengsheng'));if(c.zl){c.zl--;uqAdd(tv('ts_zhouliu'))}if(c.re)m*=tv('ts_buer')}
  else if(c.zc){c.zc=0;kw.crit=1}return m}
 /* 打完之后的追加：不二冠再放一次，其余补一击 */
 const tsBlow=(n,d,src,c)=>{if(!C.mon||C.mhp<=0)return;HITCAT=n;const r=hitMon(d,src,{});HITCAT='';if(r>0)ft(n+' '+fmt(r),c||'#ffe07a')};
 function tsMore(k,sp,d,hit){const c=tsC();if(!C.mon||C.mhp<=0)return;
- if(k==='fa'){if(!FA5.includes(sp.el))return;if(c.ty){c.ty=0;tsBlow('太一',d*tv('ts_taiyi'),'fa')}/* 两仪戒只跟普通法术补，轮到大招先存着 */if((c.ly||0)>=TSV.n.ly&&!sp.dz&&!sp.d9){c.ly=0;tsBlow('两仪',d*tv('ts_liangyi'),'fa')}
+ if(k==='fa'){if(c.ty){c.ty=0;tsBlow('太一',d*tv('ts_taiyi'),'fa')}if((c.ly||0)>=TSV.n.ly){c.ly=0;tsBlow('两仪',d*tv('ts_liangyi'),'fa')}
   if(ts('ts_buer')&&!c.re&&sp.dmg){c.bu=(c.bu||0)+1;if(c.bu>=TSV.n.bu){c.bu=0;const f=ordOn().find(e=>e.k==='fa'&&SPLM[e.id].dmg);if(f&&C.mhp>0){const hb=C.hb;c.re=1;C.hb=f.n||1;spCast(f.id,SPLM[f.id],false,0,C.mon);c.re=0;C.hb=hb}}}}
  else if(hit){if(ts('ts_chenjin')&&tsHot())tsBlow('沉劲',d*tv('ts_chenjin'),'ti','#e8b06a');if(c.pj){c.pj=0;tsBlow('破军',d*tv('ts_pojun'),'ti','#ff8a5a')}
   if(ts('ts_lianhuan')&&C.mhp>0&&pozN()>=3&&tsCd('lh',TSV.cd.lh)){const b=curBs();ft('连环','#ffe07a');doBasic(b.ty==='fa'?BSM.pugong:b,C.mon)}
@@ -89,7 +89,7 @@ wx:['五行共鸣','','<path d="M12 2.500l9.500 7-3.600 11.300H6.100L2.500 9.500
 sm:['四门共鸣','','<path d="M3 3h8v8H3z" fill="#e8b06a"/><path d="M13 3h8v8h-8z" fill="#e89a7a"/><path d="M3 13h8v8H3z" fill="#e8c56a"/><path d="M13 13h8v8h-8z" fill="#cfe8ff"/><circle cx="12" cy="12" r="3" fill="#3a2a20" stroke="#fff3d0" stroke-width="1.300"/>']};
 const tsi=k=>`<svg class="ori" viewBox="0 0 24 24" aria-hidden="true">${TSUI[k][2]||ORI[{lian:'ring'}[k]||k]}</svg>`;/* 元素链、破绽沿用出招顺序那两个图 */
 /* 每件一句话。逗号后面垫一个不占位的字符，效果串按逗号拆条时（fxCut）不拆开这一句 */
-const TSTX={shouyi:v=>`同一系连着放时，第三招起法术伤害 +${pct(v)}`,ninghua:v=>`本系招牌触发后，下一招法术伤害 +${pct(v)}（每 ${TSV.cd.nh} 秒一次）`,liangyi:v=>`元素链每接 ${TSV.n.ly} 环补一击，伤害为当前这一招的 ${pct(v)}（只跟普通法术，不跟大招）`,shengsheng:v=>`接上相生环的那一招伤害 +${pct(v)}`,
+const TSTX={shouyi:v=>`同一系连着放时，第三招起法术伤害 +${pct(v)}`,ninghua:v=>`本系招牌触发后，下一招法术伤害 +${pct(v)}（每 ${TSV.cd.nh} 秒一次）`,liangyi:v=>`元素链每接 ${TSV.n.ly} 环补一击，伤害为当前这一招的 ${pct(v)}`,shengsheng:v=>`接上相生环的那一招伤害 +${pct(v)}`,
 kaishan:v=>`每场第一招武技伤害 +${pct(v)}，状态多叠两层`,liefeng:v=>`本门招牌触发后立刻得 ${v} 点战意（每 ${TSV.cd.lf} 秒一次）`,guanxi:v=>`妖兽身上有两种以上破绽时，武技暴击 +${pct(v)}`,youshen:v=>`妖兽身上每有一种破绽，你的闪避 +${pct(v)}`,wenwu:v=>`气血上限和灵力上限都 +${pct(v)}`,xianshou:v=>`每场第一招出手用时 -${pct(v)}`,
 yiqi:v=>`本系招牌触发后 ${TSV.hot} 秒内，法术伤害 +${pct(v)}`,guiyuan:v=>`本系招牌触发后 ${TSV.hot} 秒内，每放一招法术回气血上限 ${pct(v)}`,sancai:v=>`元素链有三环以上时，法术灵耗与出手用时都 -${pct(v)}`,nike:v=>`法术被妖兽的五行克住时，伤害 ×${Math.min(1,.8+v).toFixed(2)}（不戴是 ×0.80）`,liuhen:v=>`元素链接满时，法术伤害 +${pct(v)}`,
 chenjin:v=>`本门招牌触发后 ${TSV.hot} 秒内，每招武技再追加 ${pct(v)} 伤害`,qianchui:v=>`连着放同一门武技，每一招战意消耗再 -${pct(v)}（最多 -${pct(v*3)}）`,xunxia:v=>`妖兽身上每有一种破绽，你受到的伤害 -${pct(v)}`,lianhuan:()=>`妖兽身上有三种以上破绽时，放完武技立刻补一下战法（每 ${TSV.cd.lh} 秒一次）`,bingdi:v=>`连着两招不是同一路时，后一招灵耗或战意消耗 -${pct(v)}`,

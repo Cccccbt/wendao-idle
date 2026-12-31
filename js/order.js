@@ -100,7 +100,7 @@ function ordZx(m){const z=zxC(),h=(sp,wu)=>m?hitCh(m,!wu,sp.el):1,arm=armed();le
   /* 一招放完 */cast(sp,t,wu){const p=h(sp,wu);if(!wu&&sp.el==='水'&&!sp.aux){if(zx('frost'))C.chill=Math.min(stCap('水'),C.chill+(WUK.chillN+deepN('水'))*p);else if(zx('dew')&&(q+=(WUK.chillN+deepN('水'))*p)>=stCap('水')&&t>=imm){q=0;imm=t+WUK.frz+(B.frzT||0)+WUK.frzImm;zxFrz()}}
    if(zx('mo')&&!wu&&sp.el==='金'&&!sp.aux){const c=((sp.kw||{}).combo||0)+(splLv(sp.id)>=9||faIdx()>=5?ELKW.金.combo:0);mo+=p*Math.min(1,(c*wk('comboP')+(B.comboUp||0))*(1+mkv('金','rate')+deepN('金')*WUK.deepJin));if(mo>=1){mo--;z.mo=1}}
    if(sp.wq)cut(5*p);zxEnd(sp);/* 雷豹：攒满就必闪一次，闪开比挨打多得的战意按原来会挨打的几率补上 */if(zx('dodge')&&m&&z.dg>=ZXV.dodge.n){z.dg=0;return 4*monCh(m)*tsZy()}return 0},
-  pad(b){if(zx('mane'))ZXH.mane.pad(z);if(b.jy)cut(b.jy*(m?hitCh(m,false,''):1))},gap:zxGap}}
+  pad(b){if(b.jy)cut(b.jy*(m?hitCh(m,false,''):1))},gap:zxGap}}
 function ordSim0(T,m){const l=ordOn(),mx=maxMp(),rg=mpRegen(true),zx0=zyMax(),ch=m?monCh(m):0,zr=(m?(ch*8+(1-ch)*12)/m.spd:0)*tsZy(),o=[],full=(S.zyStrat||'now')==='full';
  const zg=b=>{if(b.ty==='fa')return 0;const h=m?1-Math.pow(1-hitCh(m,false,''),b.hits||1):1;return h*(10+bodyIdx()*2)*b.iv/2.4*ORD.zyg*(b.zym||1)*(bsLv(b.id)>=6?1.25:1)*tsZy()};
  const zMax=stCap('腿'),slo=Math.max(.25,1-wk('shiheng')*zMax);const ZQ=ordZx(m);let xc=0,q=0,qv=0,t=0,mp=mx,zy=m&&m.boss?zx0*.5:0,i=0,bur=false,dn=0,di=0,tf=0,sl=false,zn=0,zb=0;const bk=m&&m.boss?WUK.ccBoss:1,kd=(wk('down')+(B.downT||0)+mkv('腿','cap'))*bk,ki=WUK.downImm*(1-mkv('腿','rate'))+kd,fast=r5('腿')?1.3:1;

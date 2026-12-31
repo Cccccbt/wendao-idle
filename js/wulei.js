@@ -65,15 +65,12 @@ function uqWhy(b){const G=GEAR[b],u=uqOf(b);if(u.zs){const p=ZSB[b][0];return wl
  if(G.ts){const s=TSM[b].sc;return !tsUp(s)?TSUI[s][1]:TSNEED[b]?TSNEED[b]():''}
  const o=G.yb||G.fx||{},f=lianEls(),w=wuMens();if(!f.length&&!w.length)return '';const ks=Object.keys(o).filter(k=>DMGK.test(k));if(!ks.length)return '';
  return ks.some(k=>k==='spell'?f.length:k==='melee'||k==='wuElDmg'?w.length:/^el_/.test(k)?f.includes(k.slice(3)):/^men_/.test(k)?w.includes(k.slice(4)):1)?'':'顺序里没有这一路的招'}
-/* 专属妖宝全身只算一件：S.zxu 自己选的那件，没选过就是先戴上的（S.zxw 记着戴上的先后） */
-/* 换上、脱下以后把先后记下来（recalc 里调） */const zsSync=()=>{const l=SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]).map(g=>g.u),q=(S.zxw||[]).filter(u=>l.includes(u));l.forEach(u=>q.includes(u)||q.push(u));if(q.length||S.zxw)S.zxw=q;if(S.zxu&&!l.includes(S.zxu))delete S.zxu;/* 以前挑哪件排到最前的记录，没有上限以后用不着 */if(S.uqp)delete S.uqp};
-function zsWorn(){const l=SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]),q=S.zxw||[];return l.sort((a,b)=>(q.indexOf(a.u)+1||99)-(q.indexOf(b.u)+1||99))}
-const zsCur=()=>{const l=zsWorn();return l.find(g=>g.u===S.zxu)||l[0]||null};
-function zsPick(u){const g=S.gear.find(x=>x.u===u);if(!g||!ZSB[g.b])return;S.zxu=u;WLN++;log(`专属妖宝换成${gName(g)}起效${C.mon?'，下一只妖兽开始':''}`,'good');force=dirty=true}
-/* 身上起效的有哪些：boss、mob 各一份。没有上限，戴着、条件满足就都算（v0.212.0，C 2026-12-30），专属妖宝只算一件 */
+/* 身上戴着的专属妖宝。戴几件起效几件（v0.214，C 2026-12-31）；以前挑哪件起效、哪件排前的记录读到就清掉（recalc 里调） */
+const zsSync=()=>{delete S.zxu;delete S.zxw;delete S.uqp},zsWorn=()=>SLOTS.map(eqG).filter(g=>g&&ZSB[g.b]);
+/* 身上起效的有哪些：boss、mob 各一份。没有上限，戴着、条件满足就都算（v0.212.0，C 2026-12-30） */
 let UQC={};
-function uqPlan(){const o=ordPlan();if(UQC.o===o&&UQC.n===WLN&&UQC.m===MKC)return UQC;UQC={o,n:WLN,m:MKC,L:[],boss:new Set(),mob:new Set()};const z=zsCur();
- SLOTS.forEach(sl=>{const g=eqG(sl);if(!g)return;const u=uqOf(g.b);if(u.zs&&g!==z)return;const x={g,b:g.b,w:u.w,k:u.k,why:uqWhy(g.b)};UQC.L.push(x);if(!x.w||!x.why)for(const t of ['boss','mob'])if(!x.k||x.k===t)UQC[t].add(x.b)});return UQC}
+function uqPlan(){const o=ordPlan();if(UQC.o===o&&UQC.n===WLN&&UQC.m===MKC)return UQC;UQC={o,n:WLN,m:MKC,L:[],boss:new Set(),mob:new Set()};
+ SLOTS.forEach(sl=>{const g=eqG(sl);if(!g)return;const u=uqOf(g.b);const x={g,b:g.b,w:u.w,k:u.k,why:uqWhy(g.b)};UQC.L.push(x);if(!x.w||!x.why)for(const t of ['boss','mob'])if(!x.k||x.k===t)UQC[t].add(x.b)});return UQC}
 const uqTg=m=>{m=m||C.mon||(S.act&&S.act.sk==='combat'?curMon():null);return m&&m.boss?'boss':'mob'};
 const uqOn=(b,m)=>uqPlan()[uqTg(m)].has(b);
 /* 写死的几条（法宝自己写着「伤害 +N%」的）；看顺序就知道有没有的特殊装备也在这里 */
