@@ -70,8 +70,6 @@ const labFaD=(n,lv,el)=>n*(1+L('fa')*.03)*labL9(lv,el)*rmP(true,el)*labFaP();
 const labOwn=(k,e)=>{let v=B[k+e]||0;if(typeof ZSG!=='undefined'){const Z=new Set(ZSG.map(z=>z[e]));for(const sl of SLOTS){const g=eqG(sl);if(g&&Z.has(g.b))v-=((GEAR[g.b].yb||{})[k+e]||0)+((GEAR[g.b].fx||{})[k+e]||0)}}return Math.max(0,v)};
 const labLv=(p,wu)=>{let l=9;ordOn().forEach(e=>{const x=SPLM[e.id];if(!x.aux&&(e.k==='wu')===wu&&labPath(x)===p)l=Math.min(l,splLv(e.id))});return l},labAvg=(l,f)=>l.reduce((a,x)=>a+f(x),0)/l.length;
 const labFx=(n,id,v)=>{if(!gains)FX.push({k:'spell',v,n,el:'',id,wu:0,crit:C.wc})};
-/* 有五行灭绝这一招的境界，五行圆转就不再有 */
-{const o=lianFin;lianFin=m=>{if(!(LABV.dz.wx[labB()]>0))o(m)}}
 /* 相克那一环的说明：游戏里装的时候就写死了，跟着「相克必暴击加伤」走 */Object.defineProperty(LREL.ke,1,{get:()=>'这一招打中必定暴击 ×'+(1+LIAN.keCr).toFixed(2),configurable:true});
 /* 去掉相克（C 12-30 12:09、13:18）：「相克必暴击加伤」是 0 时，元素链里相克的两系挨着只算换了一系，不必定暴击、不记暴击；逆克珠、生克盘换成新效果（规格 58 第四节）。不是 0 时都照线上 */
 const labKe0=()=>!(LIAN.keCr>0),
