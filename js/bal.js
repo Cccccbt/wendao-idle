@@ -118,8 +118,8 @@ boss:{
  huwang:{hp:2397,atk:91,spd:2.2,ab:[{k:'abhu',n:'狐火',f:4,e:6,x:1,burn:3}]},
  gujiang:{hp:35100,atk:248,spd:2,ab:[{k:'abgu',n:'骨刺',f:4,e:5,x:1}]},
  yanlong:{hp:485900,atk:470,spd:2.2,ab:[{k:'ablong',n:'龙息',f:4,e:6,x:1,r:.5,e2:4},{k:'abzhao',n:'召唤',f:8,e:8,x:.5}]},
- xuanwu:{hp:1288056,atk:1540,spd:2.4,ab:[{k:'abhan',n:'寒潮',f:4,e:6,x:1}]},
- tianmozun:{hp:7002120,atk:2250,spd:2,ab:[{k:'abmo',n:'天魔焰',f:4,e:6,x:1,r:.3,e2:4},{k:'abying',n:'魔影',f:0,e:6,x:.5,w:.6},{k:'abzhao',n:'召唤',f:8,e:8,x:.5}]},
+ xuanwu:{hp:1700000,atk:1540,spd:2.4,ab:[{k:'abhan',n:'寒潮',f:4,e:6,x:1}]},
+ tianmozun:{hp:9200000,atk:1550,spd:2,ab:[{k:'abmo',n:'天魔焰',f:4,e:6,x:1,r:.3,e2:4},{k:'abying',n:'魔影',f:0,e:6,x:.5,w:.6},{k:'abzhao',n:'召唤',f:8,e:8,x:.5}]},
 },
 };
 for(const i in BAL.boss){const {hp,atk,spd}=BAL.boss[i];Object.assign(MONM[i],{hp,atk,spd})}
