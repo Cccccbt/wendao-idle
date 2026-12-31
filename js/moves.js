@@ -1,7 +1,7 @@
 /* v0.122.0 法术与武技的图标和出手画面：每一招单独画，不共用。
    MVI[id]=图标（法术圆底、武技方底，底色看五系或门派）；MVA[id]=出手画面 {h 人物动作, t 打中的时刻毫秒, pre 起手到打中, on 打中时, sk 震屏}。
    新增法术、武技、基础战法时这两张表都要补，tests/moves.test.js 会查 */
-const {MVI,MVA,HMO,HM,playMove,heroPose,playBoss,BSA,MVPAL}=(()=>{
+const {MVI,MVA,HMO,HM,playMove,heroPose,playBoss,BSA,MVPAL,MVP}=(()=>{
 /* ===== 配色：[底, 主, 亮, 白] ===== */
 const PAL={火:['#3f120b','#ff6a2a','#ffc24a','#fff3c0'],水:['#0d2746','#58a6f0','#a8dcff','#ffffff'],木:['#10311e','#4fae5a','#a8e27c','#f2ffdc'],土:['#36260f','#b8864e','#e8c78e','#fff3d6'],金:['#3c2e08','#e6b432','#ffe68a','#fffbe0'],
 通:['#212350','#8a88f0','#cdcfff','#ffffff'],魂:['#2c1344','#a868f0','#deb9ff','#ffffff'],拳:['#3e1d10','#e0854a','#ffc890','#fff0dc'],掌:['#3b2710','#dca04c','#ffdf9c','#fff7de'],腿:['#103238','#3fb0a8','#a0ecdc','#f2fffb'],剑:['#17283e','#86aed6','#dcecfa','#ffffff'],身法:['#1b2b46','#6fa8e4','#c8e6ff','#ffffff'],兽:['#34240f','#d99a4a','#ffd28a','#fff2d4'],血:['#33070f','#d42c3c','#ff8a80','#ffe2da']};
@@ -169,7 +169,8 @@ shouhou:(a,b,w,d)=>`<path d="M3 8l4 3Q12 7 16 10L22 9 19 15l-5 1 6 2-3 6q-8 2-12
 /* ===== 画面 ===== */
 const {mFlash,mKnock,hump}=PKIT,GY=176,E3=x=>1-Math.pow(1-x,3),IN=x=>x*x;
 /* K：这一招的快慢。打死妖兽的那一招放快些，别让它站着等太久 */
-let K=1;const anim=(d,h,u)=>window.anim(d*K,h,u),later=(ms,fn)=>{const k=K;PKIT.later(ms*k,()=>{const o=K;K=k;try{fn()}finally{K=o}})};
+/* DEEP：火灵心扣气血放的火法，整套画面从橙变深红 */
+let K=1,DEEP=0;const anim=(d,h,u)=>window.anim(d*K,DEEP?`<g filter="url(#zxdeep)">${h}</g>`:h,DEEP?(f,g)=>u(f,g.firstChild):u),later=(ms,fn)=>{const k=K,p=DEEP;PKIT.later(ms*k,()=>{const o=K,q=DEEP;K=k;DEEP=p;try{fn()}finally{K=o;DEEP=q}})};
 /* 一组零件各走各的：fn(i,f,n) 给 [x,y,转角,横比例,透明度,竖比例]，返回空就不画 */
 const P=(dur,arr,fn,delay=0)=>{const run=()=>anim(dur,arr.map(h=>`<g opacity="0">${h}</g>`).join(''),(f,g)=>{[...kids(g)].forEach((e,i)=>{const q=fn(i,f,arr.length);if(!q){e.setAttribute('opacity',0);return}const [x,y,r=0,s=1,o=1,sy=s]=q;e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)}) scale(${s.toFixed(3)} ${sy.toFixed(3)})`);e.setAttribute('opacity',clamp(o,0,1).toFixed(2))})});delay?later(delay,run):run()};
 const N=(n,f)=>Array.from({length:n},(_,i)=>f(i));
@@ -386,7 +387,7 @@ const HM={at:-1e9,mo:'',dur:1,h:.5};
 const heroPose=now=>{const f=(now-HM.at)/HM.dur;return f>=0&&f<1&&HMO[HM.mo]?HMO[HM.mo](f,HM.h):null};
 const shake=(st,p)=>{const k=[[1,.4],[-.8,-.5],[.5,.3],[-.2,-.1],[0,0]];k.forEach(([x,y],i)=>setTimeout(()=>{st.style.transform=x?`translate(${(x*p).toFixed(1)}px,${(y*p).toFixed(1)}px)`:''},i*42))};
 /* 放一招，返回打中的时刻。o.miss 只放起手 */
-function playMove(id,o={}){const M=MVA[id];if(!M)return 0;K=o.kill&&M.t>360?360/M.t:1;try{return doMove(M,o)}finally{K=1}}
+function playMove(id,o={}){const M=MVA[id];if(!M)return 0;K=o.kill&&M.t>360?360/M.t:1;DEEP=o.deep?1:0;try{return doMove(M,o)}finally{K=1;DEEP=0}}
 function doMove(M,o){const now=performance.now(),t=M.t;
 if(M.h&&now-HM.at>HM.dur*.85){const d=Math.max(340,t?t*1.9:620)*K;HM.at=now;HM.mo=M.h;HM.dur=d;HM.h=t?clamp(t*K/d,.2,.85):.5}
 if(t)C.land=Math.max(C.land||0,now+t*K);if(M.pre)M.pre();if(o.miss){later(t,()=>P(380,['<path d="M-20 0Q0 -9 20 0" stroke="#9fb8b0" stroke-width="3" fill="none" stroke-linecap="round"/>'],(i,f)=>[MX+20+40*f,MY-10,-8,1,.8*(1-f)]));return t*K}
@@ -402,7 +403,8 @@ abhan:[270,()=>{P(620,['<path d="M66 0Q58 -66 6 -84 -42 -86 -44 -44 -20 -66 -2 -
 abmo:[250,()=>{shot([`<circle r="26" fill="#4a1a7a" opacity=".55"/><g transform="scale(3) rotate(90)">${flame('#8a3aff','#ffe07a')}</g>`],{x0:MX-24,y0:MY-20,x1:HX,y1:HY,t:240,face:0,tail:'#7a2ad0',tr:22,grow:.7});later(250,()=>{glow(HX,HY,60,'#8a3aff',560);ring(HX,HY,'#d0a0ff',70,{n:3,w:3});P(700,N(7,()=>`<g transform="scale(1.500)">${flame('#6a1ac0','#e0a0ff')}</g>`),(i,f)=>[HX-48+i*16,HY+40-40*f,0,.6+hump(f)*1.200,1-f*f])})}],
 abying:[190,()=>{P(420,['<path d="M4 -58a10 10 0 0 1 8 15Q26 -36 24 0L18 44H-14L-20 0Q-20 -36 -6 -43A10 10 0 0 1 4 -58z" fill="#5a34a0"/><circle cx="-3" cy="-49" r="2.200" fill="#ff5a5a"/><circle cx="6" cy="-49" r="2.200" fill="#ff5a5a"/>'],(i,f)=>[MX+(HX+36-MX)*E3(sub(f,0,.4)),HY-2,-6,1,.85*Math.min(1,f*7)*(1-sub(f,.6,.4))]);later(170,()=>{line(HX,HY,120,-38,'#c8a0ff',{w:6,dur:320});line(HX,HY,90,42,'#8a5ad0',{w:4,dur:300,d:60})})}]};
 /* 放一次，返回打中的毫秒 */const playBoss=k=>{const x=BSA[k];if(!x)return 0;x[1]();return x[0]};
-return {MVI,MVA,HMO,HM,playMove,heroPose,playBoss,BSA,MVPAL:palOf}})();
+/* MVP：零件，专属妖宝的画面（zsfxfa.js、zsfxwu.js）也用 */
+return {MVI,MVA,HMO,HM,playMove,heroPose,playBoss,BSA,MVPAL:palOf,MVP:{PAL,at,L,crys,rock,leaf,fist,palm,leg,foot,drop,star,flake,taiji,cres,cresB,drag,orb,blade,ice,hand,heroG}}})();
 /* 不是单独一招，但会自己打出一下的：图标、配色照它那一路 */
 const HITMV={bingbao:{id:'bingbao',n:'冰爆',k:'fa',el:'水'},fanti:{id:'fanti',n:'反踢',k:'wu',el:'',men:'腿'},d9t_木:{id:'d9t_木',n:'噬妖藤',k:'fa',el:'木'},d9t_掌:{id:'d9t_掌',n:'大手印',k:'wu',el:'',men:'掌'},d9t_剑:{id:'d9t_剑',n:'悬剑阵',k:'wu',el:'',men:'剑'}};
 /* 图标：法术圆底，武技方底；进阶招（由别的招升上来）描金边 */

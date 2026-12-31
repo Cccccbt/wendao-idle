@@ -13,21 +13,21 @@ const lianEls=()=>lianOf().f,wuMens=()=>lianOf().w;
 /* 专精：法术武技合起来只排了这一路 */
 const deepOn=p=>{const l=lianOf().p;return l.length===1&&l[0]===p},deepN=p=>deepOn(p)?LIAN.deepN:0,deepC=p=>deepOn(p)?LIAN.deepC:0;
 /* 一种状态最多几层；满层触发的也看它 */
-const stCap=p=>({火:5+(B.burnCap||0),水:5,木:WUK.poisCap+(B.poisonCap||0)+mkv('木','cap'),拳:5,掌:5+(B.pojiaCap||0)+mkv('掌','cap'),腿:5,剑:5+(B.jhCap||0)}[p]||0)+deepC(p);
+const stCap=p=>({火:5+(B.burnCap||0)+zxCap(),水:5,木:WUK.poisCap+(B.poisonCap||0),拳:5,掌:5+(B.pojiaCap||0),腿:5,剑:5+(B.jhCap||0)}[p]||0)+deepC(p);
 /* 第一次触发可以早一点的：水、拳 */
 const stFull=(p,n0,used)=>used?stCap(p):Math.min(stCap(p),n0);
 const lianRel=(a,b)=>SHENG[a]===b?'sheng':'plain';
 /* 链的状态 C.ln：el 上一招是哪一系，r 已接的环 [{el,k}]，最多留环数上限那么多 */
-const lianNew=()=>({el:'',r:[],fin:0}),lianMax=()=>{const n=lianEls().length;return n>1?n+(B.ts_liuhen?1:0):0};
-const lianSum=r=>r.reduce((a,x)=>a+tsRing(x,r.length),0);
+const lianNew=()=>({el:'',r:[],fin:0}),lianMax=()=>{const n=lianEls().length;return n>1?n:0};
+const lianSum=r=>r.reduce((a,x)=>a+tsRing(x),0);
 /* 一招法术接上链：改链的状态，返回这一招的加成、是否接满一圈 */
 function lianStep(ln,el){const mx=lianMax();if(!mx||!FA5.includes(el))return {m:0,fin:false};
  ln.nw=0;if(ln.el&&ln.el!==el){ln.nw=1;ln.c=(ln.c||0)+1;const k=lianRel(ln.el,el);ln.r.push({el,k});if(ln===C.ln&&B.ts_liangyi)tsC().ly=(tsC().ly||0)+1;while(ln.r.length>mx)ln.r.shift()}ln.el=el;
- const sh=ln.r.length&&ln.nw&&ln.r[ln.r.length-1].k==='sheng',m=lianSum(ln.r),fin=lianEls().length===5&&(ln.c||0)>=5&&ln.r.slice(-5).every(x=>x.k==='sheng');if(fin){ln.c=0;const q=tsLeft();ln.r=q?ln.r.slice(-q):[];ln.fin++}return {m,fin,sh}}
+ const sh=ln.r.length&&ln.nw&&ln.r[ln.r.length-1].k==='sheng',m=lianSum(ln.r),fin=lianEls().length===5&&(ln.c||0)>=5&&ln.r.slice(-5).every(x=>x.k==='sheng');if(fin){ln.c=0;ln.r=[];ln.fin++}return {m,fin,sh}}
 /* 一环加多少，相生的一环是几倍 */
 const lianV=k=>BAL.ring*(k==='sheng'?BAL.sheng:1);
 /* 破绽：这几秒里挨过几门武技（只数排进顺序的那几门；崩解、倒地、剑意斩把层数用掉了也还算着）。正在打的这一门也算（v0.194：一场只打几秒，不然前几招都是空的） */
-const pozL=()=>{const W=C.wm||{},l=wuMens();return l.length>1?l.filter(m=>m===HITMEN&&!HITBS||W[m]!=null&&(C.ft||0)-W[m]<pozT()):[]},pozT=()=>LIAN.pozT*(1+resoW().t)*(B.ts_chansi?1+tv('ts_chansi'):1),pozN=()=>pozL().length,pozM=n=>BAL.poz*Math.max(0,n-1)+(n>1?resoW().m*(n-1):0)+(n>1&&B.ts_chansi?tv('ts_chansi2')*(n-1):0)+(n>=4&&B.ts_wanxia?tv('ts_wanxia'):0);
+const pozL=()=>{const W=C.wm||{},l=wuMens();return l.length>1?l.filter(m=>m===HITMEN&&!HITBS||W[m]!=null&&(C.ft||0)-W[m]<pozT()):[]},pozT=()=>LIAN.pozT*(B.ts_chansi?2:1),pozN=()=>pozL().length,pozM=n=>BAL.poz*Math.max(0,n-1);
 /* 辅助招的效果：筑基、金丹、元婴、化神各一个数 */
 const auxV=x=>x.v[Math.min(3,Math.max(0,S.bt-1))];
 function auxDo(x){const v=auxV(x);
@@ -42,7 +42,7 @@ const zhuUse=()=>{const z=C.zhu;if(!z||!z.n)return 1;z.n--;return 1+z.v},fastUse
 const fastMp=()=>C.fast&&C.fast.n?1-C.fast.v:1;
 /* 收尾一击：约等于顺序里最重的那一招法术，不耗灵力，必中。每个境界都有，学没学、排没排五行灭绝都一样（C 2026-12-30「永远都有」） */
 function lianFin(m){let d=0;spSet().forEach(id=>{const x=SPLM[id];if(x.k==='fa'&&x.dmg&&FA5.includes(x.el))d=Math.max(d,spRaw(x))});if(!d||!C.mon||C.mhp<=0)return;
- HITCAT='五行圆转';let r=hitMon(d*LIAN.fin*(1+resoF().fin),'fa',{});if(B.ts_wuxinglun&&C.mhp>0)r+=hitMon(d*LIAN.fin*(1+resoF().fin)*tv('ts_wuxinglun'),'fa',{});HITCAT='';if(B.ts_hunyuan)S.mp=Math.min(maxMp(),S.mp+maxMp()*tv('ts_hunyuan'));S.st.lianFin=(S.st.lianFin||0)+1;if(!gains)FX.push({k:'spell',v:r,n:'五行圆转',el:'',id:'lian_fin',wu:0,crit:C.wc})}
+ HITCAT='五行圆转';const r=hitMon(d*LIAN.fin,'fa',{});HITCAT='';S.st.lianFin=(S.st.lianFin||0)+1;if(!gains)FX.push({k:'spell',v:r,n:'五行圆转',el:'',id:'lian_fin',wu:0,crit:C.wc})}
 
 /* ===================== 界面 ===================== */
 const LIANMV={id:'lian_fin',n:'五行圆转',k:'fa',el:''},SHO=['金','水','木','火','土'];/* 顺相生走一圈 */

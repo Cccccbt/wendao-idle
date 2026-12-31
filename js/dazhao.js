@@ -31,12 +31,10 @@ const dzS=q=>{C.dzS=C.dzS||{};return C.dzS[q]=C.dzS[q]||new Set()},dzX=q=>Math.p
 /* 出手前：五行灭绝当成上一招所生的那一系；万武归宗让四门破绽只在这一下全开，真打中过的那几门照旧记着 */
 function dzEl(sp){if(!sp.dz)return sp;if(sp.dz==='ww'){C.wm=C.wm||{};const w=(C.ft||0)-Math.max(0,pozT()-.001);MENS.forEach(x=>{if(!(C.wm[x]>w))C.wm[x]=w});return sp}
  const l=C.ln||{},r=l.r&&l.r.length?l.r[l.r.length-1].el:'';return Object.create(sp,{el:{value:SHENG[l.el]||SHENG[r]||'木'}})}
-/* 一路的加成里去掉专属妖宝给的那一份 */
-const ybOff=(k,e)=>{let v=B[k+e]||0;const Z=new Set(ZSG.map(z=>z[e]));for(const sl of SLOTS){const g=eqG(sl);if(g&&Z.has(g.b))v-=((GEAR[g.b].yb||{})[k+e]||0)+((GEAR[g.b].fx||{})[k+e]||0)}return Math.max(0,v)};
-/* 大招打多少：各系、各门的练度、灵根根骨、铭刻取平均，再按凑了几种乘 */
-function dzDmg(sp,lv){const q=sp.dz,wx=q==='wx',E=wx?lianEls():wuMens(),k=dzS(q).size,x=dzX(q);C.dzL=x;if(!E.length||!k)return 0;
- return (wx?E.reduce((a,e)=>a+faDmg(sp.dmg,lv)*(1+ybOff('el_',e))*(hasEl(e)?1+RTB*(B.elx?2:1):1),0)/E.length*(1+(k>4?resoF().fin:0))
-  :E.reduce((a,p)=>a+wuDmg(sp.dmg,lv)*guMen(p)*(1+(B.wuElDmg||0)+ybOff('men_',p)),0)/E.length*(1+pozM(pozN())))*x}
+/* 大招打多少：各系、各门的灵根根骨取平均，再按凑了几种乘；五类加成在 hitMon 里也取平均 */
+function dzDmg(sp,lv){const q=sp.dz,wx=q==='wx',E=wx?lianEls():wuMens(),k=dzS(q).size,x=dzX(q);C.dzL=x;C.dzN=k;if(!E.length||!k)return 0;
+ return (wx?E.reduce((a,e)=>a+faDmg(sp.dmg,lv)*(1+(B['el_'+e]||0))*(hasEl(e)?1+RTB*(B.elx?2:1):1),0)/E.length
+  :E.reduce((a,p)=>a+wuDmg(sp.dmg,lv)*guMen(p)*(1+(B.wuElDmg||0)+(B['men_'+p]||0)),0)/E.length*(1+pozM(pozN())))*x}
 /* ---------- 九个单修大招 ---------- */
 /* 挂在自己身上的都在 C.d9：shui teng tu quan tui 到几秒为止，tk 藤攒的秒数，tuN 攒的势，jin 还剩几招，zhang {left,acc}，jian {n 几把,left 几轮}，sw 是不是放凝冰成刃时的那一只 */
 const D9K=['shui','teng','tu','quan','tui'],d9S=()=>C.d9=C.d9||{},d9A=k=>!!C.d9&&(C.d9[k]||0)>(C.ft||0);
@@ -45,7 +43,7 @@ let D9X=1/* 红莲业火炸几份 */,D9H=0/* 大手印正攒着 */,D9JIN=0/* 千
 function d9Next(m){const z=C.fresh||m.boss?null:C.d9,t=(C.ft||0)+(C.d9g||0);if(z){D9K.forEach(k=>{if(z[k])z[k]=Math.max(0,z[k]-t)});z.sw=0}C.d9=z}
 /* 出手前：给别的招记账。返回要带到出手后的几样 */
 function d9Pre(sp,wu){const q=sp.d9,z=d9S(),o={burn:C.burn||0,hold:0};D9X=1;D9JIN=0;D9H=0;
- if(q){if(q==='火')D9X=Math.max(1e-6/* 身上没有灼烧时不炸，只照火法点上几层 */,o.burn*(o.burn>=stCap('火')-BAL.d9.火.near?2:1));return o}
+ if(q){if(q==='火')D9X=Math.max(1e-6/* 身上没有灼烧时不炸，只照火法点上几层 */,o.burn*(o.burn>=stCap('火')-BAL.d9.火.near?1+zxGh2():1));return o}
  /* 磐石势只留给紧接着的土法 */if((wu||sp.el!=='土')&&(z.tuN>0||d9A('tu')))z.tuN=z.tu=0;
  if(z.jin>0){z.jin--;if(!wu&&sp.el==='金'&&!sp.aux)D9JIN=d9V('金')}
  if(!wu&&sp.el==='木'&&!sp.aux&&d9A('teng'))z.teng+=BAL.d9.木.feed;
@@ -56,7 +54,7 @@ function d9Pai(m){const z=d9S(),a=z.zhang.acc*d9V('掌');z.zhang=null;if(a>0&&C.
 /* 出手后：h0 是出手前妖兽的气血。打死了妖兽也照样挂上，留给下一只 */
 function d9Post(sp,o,m,h0){D9X=1;D9JIN=0;D9H=0;const z=d9S();if(o.hold){if(z.zhang&&!--z.zhang.left)d9Pai(m);return}
  if(z.tuUse)z.tuN=z.tuUse=0;const q=sp.d9;if(!q)return;const t=C.ft||0,dead=C.mon!==m||C.mhp<=0,P=BAL.d9[q];
- if(q==='火'){if(!dead&&o.burn&&C.mhp<h0)C.burn=0}
+ if(q==='火'){if(!dead&&o.burn&&C.mhp<h0){C.burn=0;zxBoom()/* 狐火珠：也算引爆一次 */}}
  else if(q==='水'){z.shui=t+P.t;z.sw=1;C.ccImm=Math.max(C.ccImm||0,P.t)}
  else if(q==='木'){z.teng=Math.max(z.teng||0,t+P.t);z.tk=z.tk||0}
  else if(q==='土')z.tu=t+P.t;/* 再放一次只续时间，攒着的势不清 */

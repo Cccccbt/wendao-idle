@@ -10,7 +10,7 @@ const hpKey=()=>[dpKey(),dpFoe().id,Math.round(maxHp()),Math.round(aDef()),redT(
    自动排招照首领排时也用它：m 打哪只，pre 开打前改复制存档上的顺序、战法，dt 每步多少秒 */
 function hpFight(seed,T=MPT,{m:foe,pre,dt=.1}={}){return dpBox(seed,m=>{if(pre)pre();const oE=eat,wild=wildMon(m),p=[],ev=[],put=v=>{const l=p[p.length-1];if(!l||l[1]!==v)p.push([t,v])};let t=0,low=1/0,dead=0,won=0,hurt=0,lf=0,kn=0;
  S.retreat=0;S.beasts.forEach(b=>{b.inj=0;b.hp=bMaxHp(b)});if(!dpIn())return null;
- loseAt=()=>{dead=1;lf=clamp(C.mhp/m.hp,0,1)/* 倒下后这一场就清掉了，先记下它还剩几成 */};win=x=>{if(!wild){won=1;return}kn++;if(r5('木')||r5('掌'))C.carry={p:r5('木')?Math.floor((C.poison||0)/2):0,z:r5('掌')?Math.floor(wsOf('掌')/2):0};C.mon=null;C.resp=1.2;C.gx=1};
+ loseAt=()=>{dead=1;lf=clamp(C.mhp/m.hp,0,1)/* 倒下后这一场就清掉了，先记下它还剩几成 */};win=x=>{if(!wild){won=1;return}kn++;carry5();C.mon=null;C.resp=1.2;C.gx=1};
  eat=()=>{const n=S.bank[S.food]||0,h=S.hp;low=Math.min(low,h);put(h);oE();const k=n-(S.bank[S.food]||0);if(k>0){ev.push([t,k]);put(S.hp)}};
  const mx=maxHp();put(S.hp);
  while(t<T&&!dead&&!won){t+=dt;const k=C.taken;combat(dt);hurt+=C.taken<k?C.taken:C.taken-k;if(!dead){low=Math.min(low,S.hp);put(S.hp)}}

@@ -7,22 +7,22 @@ const mvdOn=()=>!!(MVD&&document.getElementById('mvd')&&!$('#modal').hidden);
 const mvT=(ic,l,v,tip,o={})=>`<div class="vt ${o.cls||''}"${tipA(tip)}><span class="vti">${ic}</span><span class="vtb"><small>${l}</small><b>${v}</b>${o.sub?`<em>${o.sub}</em>`:''}${o.bar!=null?`<i class="vbar"><i style="width:${(clamp(o.bar,0,1)*100).toFixed(1)}%;background:var(--o)"></i></i>`:''}</span></div>`;
 const mvSec=(ic,t,body,tip)=>body?`<section class="mvs"><h4${tipA(tip)}>${ic}${t}</h4>${body}</section>`:'';
 /* 战法平均一下的组成，和 core.js bsAvg 同一套 */
-SX.bsa=id=>{const b=BSM[id],fa=b.ty==='fa',m=menOf(b),lv=bsLv(id),w=eqG('weapon'),bb=wBsb(w),zs=bb[id]||bb[b.adv]||0,base=[{n:'战法的威力',v:BAL.st*b.mul,s:`${BAL.st} 的 ${pct(b.mul)}`}],mul=[{n:'境界',v:di(),s:realmName()+'，九路同一个数'},{n:fa?'炼法':'炼体',v:fa?faLv():tiLv(),s:`${L(fa?'fa':'ti')} 级，每级 +3%`},{n:'熟练度',v:layK(lv),s:`${LAYERN[lv]}，每层 +${pct(BAL.lay)}`}],
- add=fa?[...sRows('spell'),...sGear('sp')]:[...sRows('melee'),...sAff('atkp'),...sGear('wsp'),...sWq()];
- if(!fa){const gm=guMen(m),el=(B.wuElDmg||0)+(B['men_'+m]||0);if(gm>1)mul.push({n:'根骨同门',v:gm,s:m});if(el)mul.push({n:`${m}门伤害`,v:1+el})}
- if(zs)mul.push({n:'兵器专属',v:1+zs,s:gName(w)});
+SX.bsa=id=>{const b=BSM[id],fa=b.ty==='fa',m=menOf(b),lv=bsLv(id),w=eqG('weapon'),bb=wBsb(w),zs=bb[id]||bb[b.adv]||0,base=[{n:'战法的威力',v:BAL.st*b.mul,s:`${BAL.st} 的 ${pct(b.mul)}`}],mul=[{n:'境界',v:di(fa),s:realmName()+'，九路同一个数'},{n:fa?'炼法':'炼体',v:fa?faLv():tiLv(),s:`${L(fa?'fa':'ti')} 级，每级 +3%`},{n:'熟练度',v:layK(lv),s:`${LAYERN[lv]}，每层 +${pct(BAL.lay)}`}],
+ add=fa?sRows('spell'):sRows('melee');
+ if(!fa){const el=(B.wuElDmg||0)+(B['men_'+m]||0);if(el)mul.push({n:`${m}门伤害`,v:1+el})}
+ if(zs)mul.push({n:'兵器专属',v:1+zs,s:gName(w)});mul.push(...sWl(fa,fa?undefined:m));
  return {n:b.n,v:fmt(Math.round(bsAvg(b))),real:bsAvg(b),base,add,mul:mul.filter(x=>x.v!==1)}};
 /* 来源配图标：按名字认，认不出的用法宝或通用伤害图标 */
 const MVIC=[[/境界/,()=>asi('trib')],[/熟练度/,()=>bfi('m')],[/威力|都接过|都打中过/,()=>asi('dmg')],[/炼法|灵根|系伤害/,()=>asi('spell')],[/炼体|肉身|根骨|空手|撼山/,()=>asi('melee')],[/神识/,()=>asi('shen')],[/兵器|飞剑/,()=>asi('atk')],[/门伤害/,()=>asi('wu')],[/多系|五行/,()=>ori('ring')],[/合并招位/,()=>ori('hb')]];
-const mvIc=n=>{const r=MVIC.find(x=>x[0].test(n));if(r)return r[1]();const sl=SLOTS.find(s=>GSLOTN[s]===n);return sl?slotIc(sl):asi('dmg')};
-const mvSrc=o=>{const chip=(r,f)=>`<span class="vch"${tipA(r.s?`${r.n}\n${r.s}`:r.n)}>${mvIc(r.n)}${r.n}<b>${f(r.v)}</b></span>`,row=(sg,t,L,f,sum,tip)=>L&&L.length?`<div class="mvr"><span class="mvq"${tipA(tip)}><i>${sg}</i>${t}<b>${sum}</b></span><span class="vchips">${L.map(r=>chip(r,f)).join('')}</span></div>`:'';
+const mvIc=n=>{if(/^</.test(n))return '';const r=MVIC.find(x=>x[0].test(n));if(r)return r[1]();const sl=SLOTS.find(s=>GSLOTN[s]===n);return sl?slotIc(sl):asi('dmg')};
+const mvSrc=o=>{const chip=(r,f)=>`<span class="vch"${tipA(((n)=>r.s?`${n}\n${r.s}`:n)(r.n.replace(/<[^>]*>/g,'')))}>${mvIc(r.n)}${r.n}<b>${f(r.v)}</b></span>`,row=(sg,t,L,f,sum,tip)=>L&&L.length?`<div class="mvr"><span class="mvq"${tipA(tip)}><i>${sg}</i>${t}<b>${sum}</b></span><span class="vchips">${L.map(r=>chip(r,f)).join('')}</span></div>`:'';
  return row('','底数',o.base,sn1,sn1(sSum(o.base)),'这几项先加起来')+row('＋','加成',o.add,sp1,sp1(sSum(o.add)),'百分比先加在一起，再乘底数')+row('×','倍率',o.mul,sx1,sx1(o.mul.reduce((a,r)=>a*r.v,1)),'每一项各乘一次')};
 /* 前一招法术 → 这一招 → 后一招法术；转一圈首尾相接 */
 function mvLink(e,x){if(e.k!=='fa'||!lianSp(e.id))return '';if(!e.on)return '';
  if(!lianMax())return deepOn(x.el)?mvDeep(x.el):'';
- const F=ordOn().filter(q=>lianSp(q.id)),j=F.findIndex(q=>q.i===e.i),n=F.length,a=F[(j+n-1)%n],b=F[(j+1)%n],LK=lianLinks(),rg=resoF().ring;
+ const F=ordOn().filter(q=>lianSp(q.id)),j=F.findIndex(q=>q.i===e.i),n=F.length,a=F[(j+n-1)%n],b=F[(j+1)%n],LK=lianLinks();
  const nd=(q,me)=>`<span class="mvn${me?' me':''}"${tipA(`${SPLM[q.id].n}（${SPLM[q.id].el}系）`)} style="--e:${ELC[SPLM[q.id].el]}">${ordIc(q.id)}<small><i>${SPLM[q.id].el}</i>${SPLM[q.id].n}</small></span>`;
- const V=k=>'+'+pct(lianV(k)+rg),aw='<svg class="mvaw" viewBox="0 0 80 12" aria-hidden="true"><path d="M2 6h64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M64 .8L78 6l-14 5.200z" fill="currentColor"/></svg>';
+ const V=k=>'+'+pct(lianV(k)),aw='<svg class="mvaw" viewBox="0 0 80 12" aria-hidden="true"><path d="M2 6h64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M64 .8L78 6l-14 5.200z" fill="currentColor"/></svg>';
  const ar=(k,p,q)=>{const x=SPLM[p.id],y=SPLM[q.id];return `<span class="mva${k?' k-'+k:''}"${tipA(!k?'同一系相接，不加环也不断链':`${LREL[k][0]}：先放${x.n}（${x.el}），再放${y.n}（${y.el}），接一环 ${V(k)}`)}><b>${k?ori(k)+LREL[k][0]:'同系'}</b>${aw}<small>${k?V(k):'不接环'}</small></span>`};
  return `<div class="mvl">${nd(a)}${ar(LK[e.i],a,e)}${nd(e,1)}${ar(LK[b.i],e,b)}${nd(b)}</div>`}
 const mvDeep=p=>`<span class="vchips"><span class="vch g"${tipA(`整个顺序只排${p}${FA5.includes(p)?'系':'门'}这一路：招牌状态每次多叠 ${LIAN.deepN} 层，层数上限高 ${LIAN.deepC} 层`)}>${ori('deep')}专精<b>每次 +${LIAN.deepN} 层</b><b>上限 +${LIAN.deepC} 层</b></span></span>`;
@@ -56,7 +56,7 @@ function mvdBody(){const pl=ordPlan(),e=MVD.i==='bs'?{i:'bs',id:curBsId(),k:'bs'
  const L=S.spells.length,w=bs?'':ordCan(id),src=no?null:bs?SX.bsa(b.id):SX.mv(id),B=(a,ic,n,dis,tip)=>`<button class="chip" data-oact="${a}" ${dis?'disabled':''}${tipA(tip)}>${ori(ic)}${n}</button>`;
  if(src&&hn>1)src.mul=[...src.mul,{n:'合并招位',v:hm,s:hbTip(hn,e.c)}];
  /* 灵气爆：灵力越满越痛，算的是放它那一刻、还没付灵力时 */if(!bs&&id==='lingbao'){const k=clamp(S.mp/maxMp(),0,1);T.push(mvT(asi('mp'),'灵力越满越痛',`现在 ×${n2(k+.5)}`,'灵力满时伤害 ×1.5，见底时 ×0.5，中间按灵力剩几成算\n算的是放它那一刻、还没付灵力时剩的',{sub:'×0.5 到 ×1.5',bar:k}))}
- const txt=b.aux?'':[bs?'不进顺序，灵力或战意不够放下一招时打它；自己不带状态。':p&&SIGN[p]?sigText(p):'',b.det?`引爆目标身上全部灼烧，每层伤害 +${pct(wk('det'))}`:'',b.wq&&!bs?'命中 +5 剑意':'',(b.kw||{}).steal?'满血时吸血一半化作血盾':'',b.d||''].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
+ const txt=b.aux?'':[bs?'不进顺序，灵力或战意不够放下一招时打它；自己不带状态。':p&&SIGN[p]?sigText(p):'',b.det?`引爆目标身上全部灼烧，每层伤害 +${pct(wk('det'))}`:'',b.wq&&!bs?'命中 +5 剑意':'',(b.kw||{}).steal?'满血时吸血一半化作血盾；吸血每秒最多回气血上限 0.5%，打首领减半':'',b.d||''].filter(Boolean).map(x=>`<p>${x}</p>`).join('');
  return `<div class="mvh o-${e.k}"><span class="mvi0">${ordIc(id)}</span><div><h3>${b.n}</h3><span class="vchips">${nth?`<span class="vch mvno"${tipA('在出招顺序里的位置')}>${ori('loop')}第 ${nth} 招<small>/ ${ordOn().length}</small></span>`:''}${tags.map(([ic,n,tp,cl])=>`<span class="vch ${cl||''}"${tipA(tp)}>${ic}${n}</span>`).join('')}</span></div></div>
 ${e.on?'':`<p class="orh warn">${ori(e.lk?'lock':'off')}<span>${ordOffWhy(e).replace(/\n/g,'；')}</span></p>`}
 <div class="mvo" role="group" aria-label="出招顺序">${pl.map(x=>`<button class="o-${x.k}${x.i===e.i?' cur':''}${x.on?'':' off'}" data-omv="${x.i}" aria-label="看${ordName(x.id)}"${tipA(ordName(x.id))}>${ordIc(x.id)}</button>`).join('')}<button class="o-bs${bs?' cur':''}" data-omv="bs" aria-label="看${curBs().n}"${tipA(`基础战法 ${curBs().n}`)}>${ordIc(curBsId())}</button></div>
