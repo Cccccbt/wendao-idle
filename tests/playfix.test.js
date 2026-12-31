@@ -9,8 +9,8 @@ await Promise.all([['1600',{viewport:{width:1600,height:900},deviceScaleFactor:2
  await pg.goto(URL);await pg.waitForTimeout(500);
  await pg.evaluate(()=>{S.root=['金'];S.tested=3;recalc();force=dirty=true});await pg.waitForTimeout(300);
 
- /* 引导：捡来的妖宝不算「打一把青锋剑」，自己打的才算 */
- const st=await pg.evaluate(()=>{const g=GUIDE.find(x=>x[1]==='打一把青锋剑'),a=gDone(g);dropYb(Object.keys(GEAR).find(k=>GEAR[k].yb),MON[0]);const b=gDone(g);const f=ACT.forge.find(x=>x.gear);S.st.acts[f.id]=1;return [a,b,gDone(g)]});
+ /* 引导：捡来的妖宝不算「打一件兵器」，自己打的才算 */
+ const st=await pg.evaluate(()=>{const g=GUIDE.find(x=>x[1]==='打一件兵器'),a=gDone(g);dropYb(Object.keys(GEAR).find(k=>GEAR[k].yb),MON[0]);const b=gDone(g);const f=ACT.forge.find(x=>x.gear);S.st.acts[f.id]=1;return [a,b,gDone(g)]});
  ck(nm+' 引导要亲手打法宝',!st[0]&&!st[1]&&st[2],st);
 
  await pg.evaluate(()=>{S.meta.hg={i:99,off:true,done:true}});

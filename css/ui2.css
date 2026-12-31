@@ -173,7 +173,7 @@ div.card.lk .cta{color:var(--mut)}
 .glki{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;margin-left:5px;vertical-align:-1px;flex:none}
 .gdb.shake{animation:gshk .45s}
 .gdb .gdsk{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:0 2px;margin-left:10px;text-decoration:underline dotted}.gdb .gdsk:hover{color:var(--ink)}
-.gdb .gdx{display:none}.gdb .gda:not(:has(.on)){display:none}
+.gdb .gdx{display:none}.gdb:not(.fin) .gda:not(:has(.on)){display:none}
 @media(max-width:640px){.gdb .gda:not(:has(.on)){display:flex}.gdb:not(.fin) p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.gdb.gdo p{display:block;-webkit-line-clamp:unset}.gdb .gdx{display:inline-block}.gdb{padding:8px 10px;gap:4px}}
 @media(prefers-reduced-motion:reduce){.gdb.shake,#navList .shk{animation:none}}
 /* ===== v0.108.0 各系统上手引导 ===== */
