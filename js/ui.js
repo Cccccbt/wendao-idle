@@ -21,7 +21,8 @@ function forgeMat(a){if(!FMLV){FMLV={};ACT.forge.forEach(x=>{const o=x.out&&Obje
  const o=a.out&&Object.keys(a.out)[0];if(FMLV[o])return o;return Object.entries(a.in||{}).filter(([i])=>FMLV[i]).sort((x,y)=>y[1]-x[1]||FMLV[y[0]]-FMLV[x[0]]).map(x=>x[0])[0]||null}
 /* 同一材质里的先后：锭、兵器、护具、饰物、器具、工具、其他、至宝，再按等级 */
 function forgeOrd(a){const o=a.out&&Object.keys(a.out)[0];if(FMLV&&FMLV[o])return 0;if(a.gear){const sl=GEAR[a.gear].slot;return sl==='weapon'?1:['neck','ring','off'].includes(sl)?3:2}if(a.zbao)return 7;if(a.tool)return 5;return consOf(o).some(x=>x.sk==='ti')||(ITEMS[o]||{}).aid?4:6}
-const forgeSort=l=>l.map(a=>[a,a.zs||a.sp?99:FMLV[forgeMat(a)]||0]).sort((x,y)=>x[1]-y[1]||forgeOrd(x[0])-forgeOrd(y[0])||x[0].lv-y[0].lv).map(x=>x[0]);
+/* 各材质先按段（cats.js segR：正练到的那段在最前），同段里从低到高；专属妖宝不看炼器等级，自成一组排最后，组里境界高的在前 */
+const forgeSort=l=>{const zs=a=>a.zs||a.sp?1:0,m=a=>zs(a)?0:FMLV[forgeMat(a)]||0;return sortBy(l,zs,a=>zs(a)?-rSeg(a.lv):segR(rSeg(m(a)),'forge'),m,actDone,forgeOrd,a=>a.lv)};
 function catOf(a){const k=a.sk,o=a.out&&Object.keys(a.out)[0],it=o&&ITEMS[o],ins=Object.keys(a.in||{});if(a.zbao&&k!=='forge')return '至宝';if(a.stg)return '关隘';if(k==='kui')return kuiCat(a);if(k==='yushou')return ysCat(a);
 if(['cult','ti','fa','shen'].includes(k)){if(!ins.length)return '徒手';if(ins.some(i=>/^yy\d/.test(i)))return '妖元丹';if(ins.some(i=>/^yd\d/.test(i)))return '妖丹';const ic=(ITEMS[ins[0]]||{}).ic;if(ic==='incense'||/香$/.test((ITEMS[ins[0]]||{}).n))return '燃香';if(ic==='fu')return '用符';if(ACT.forge.some(x=>x.out&&x.out[ins[0]]))return '器具';if(ins.some(i=>ACT.alch.some(x=>x.out&&x.out[i])))return '服丹';return '天材地宝'}
 if(['herb','wood','mine'].includes(k))return '';
@@ -31,7 +32,7 @@ if(k==='fu'){if(!it)return '至宝';if(it.fk==='atk')return '攻伐';if(it.fk===
 if(k==='zhen')return zhenCat(a,it);
 return ''}
 let actF={};
-function actList(k,acts){return acts.length&&(k==='forge'||ACTC[k])?catActs(k,acts):`<div class="grid">${acts.map(actCard).join('')}</div>`}/* 筛选条在 cats.js */
+function actList(k,acts){return acts.length&&(k==='forge'||ACTC[k])?catActs(k,acts):segGrid(acts,a=>a.lv,k,actCard)}/* 筛选条在 cats.js */
 function actCard(a){
 if(a.pu&&!has(a.pu)){const P=ITEMS[a.pu];return `<div class="fig pulock"><h3>${icon('slip',P.c)} ${actName(a)} <span class="rwtag">未得器谱</span></h3><p class="tool">需要「${P.n}」。${P.d.split('来源：')[1]?'来源：'+P.d.split('来源：')[1]:''}</p><p class="tool">合铸：${a.gin.map(b=>GEAR[b].n).join('、')}</p></div>`}
 const k=a.sk,why=canDo(a),on=S.act&&S.act.id===a.id,o=a.out&&Object.keys(a.out)[0];
@@ -112,7 +113,7 @@ ${vChips([wu?['flame',`战意 ${n2(zyPay(x))}`,'出招耗战意','','#ff9a5a']:[
 ${own?`<p class="vrow" style="gap:6px;flex-wrap:wrap"><b${tipA(lv<9?`熟练度 ${fmt(m)}/${MOVEXP[lv+1]}`:'')}>${LAYERN[lv]}</b>${x.dodge||x.aux?'':`<span class="vch stc1" data-tipk="st:mv:${x.id}">${icon('sword','#ff9a7a')}${fmt(splDmg(x))}</span>`}${lv>=9&&x.evo&&S.spl.includes(x.evo)?'<span class="vch g">已进化</span>':''}</p><div class="fbot">${bar(lv>=9?100:(m-MOVEXP[lv])/(MOVEXP[lv+1]-MOVEXP[lv])*100)}<p class="tool evo">${lv<9?evoTxt(x):''}</p>${qb}</div>`
 :x.src==='dz'?dzNeedH(x):`<p>获取：${src(x)}</p>${cw?`<div class="acts"><button class="btn pri" data-canwu="${x.id}" ${cw==='ok'?'':'disabled'}>${cw==='ok'?'参悟玉简':cw}</button></div>`:''}`}</div>`};
 const own=x=>S.spl.includes(x.id),P=pickTwo('zs',SPL.filter(x=>!x.gone&&(S.bt>0||mvOpen(x))&&(own(x)||(x.src==='dz'?dzSee(x):(rSpl(x.id)<=S.bt||has('mj_'+x.id))&&x.src!=='evo'))),ZSC,mvPath,own,['已习得','未习得'],'按系、按门筛选');
-const grp=(t,f)=>{const a=P.L.filter(f).map((x,i)=>[x,i]).sort((x,y)=>P.cats.indexOf(mvPath(x[0]))-P.cats.indexOf(mvPath(y[0]))||x[1]-y[1]).map(x=>x[0]);return a.length?`<h4>${t} <small class="tool">${a.length} 招</small></h4><div class="shop">${a.map(card).join('')}</div>`:''};
+const grp=(t,f)=>{/* 没通灵根根骨、用不了的排后面；各路里境界高的在前 */const a=sortBy(P.L.filter(f),x=>mvOpen(x)?0:1,x=>P.cats.indexOf(mvPath(x)),x=>-rSpl(x.id));return a.length?`<h4>${t} <small class="tool">${a.length} 招</small></h4><div class="shop">${a.map(card).join('')}</div>`:''};
 return `<div class="sh"><span class="big">${icon('sword','#7fd0b8')}</span><div><h2>招式</h2>${zsHelp()}</div></div>
 <div class="zsbar"><div class="zshd"><b>出招顺序</b><span>从左到右依次出手，放完一轮再从头来</span></div>${ordPanel()}</div>
 ${P.bar}${P.L.length?'':noHit}${grp('已习得 · 法术',x=>S.spl.includes(x.id)&&x.k==='fa')}${grp('已习得 · 武技',x=>S.spl.includes(x.id)&&x.k==='wu')}
@@ -213,11 +214,11 @@ const acts=ACT[k].filter(a=>(!a.pu||has(a.pu))&&rAct(a));
 return `${(TOPS[k]||(()=>''))()}${skillHead(k)}${actList(k,acts)}${k==='kui'&&S.bt>=3?vPups():''}`}
 
 /* ---------- 灵田 ---------- */
-function vFarm(){syncPlots();const seeds=Object.keys(CROPS).filter(s=>has(s)&&L('farm')>=CROPS[s].lv);
+function vFarm(){syncPlots();const cl=s=>CROPS[s].lv,seeds=sortBy(Object.keys(CROPS).filter(s=>has(s)&&L('farm')>=cl(s)),s=>-cl(s));
 return `${skillHead('farm')}<div class="ctrl"><button class="btn pri" data-hall="1">一键收获并补种</button><span class="tool">灵种来自寻灵草、取灵木的副产物，收灵田也会留种。药渣施肥增产五成。</span></div>
 <div class="shop">${S.farm.map((p,i)=>{if(!p.seed)return `<div class="fig plt"><div class="top emp">${icon('field','#6f7f78')}<div><h3>空地</h3><span class="row">第 ${i+1} 块</span></div></div>${bar(0)}<select data-pseed="${i}" aria-label="选择种子"><option value="" data-ic="seed|#8fb8a8">选择种子…</option>${seeds.map(s=>`<option value="${s}" data-ic="${ITEMS[CROPS[s].out].ic}|${ITEMS[CROPS[s].out].c}">${ITEMS[s].n}（${S.bank[s]}）</option>`).join('')}</select></div>`;
 const c=CROPS[p.seed],f=clamp(p.t/farmT(c),0,1);return `<div class="fig plt"><div class="top">${icon(ITEMS[c.out].ic,ITEMS[c.out].c)}<div><h3>${ITEMS[c.out].n}</h3><span class="row">${f>=1?'已成熟':`还需 ${Math.ceil((farmT(c)-p.t)/60)} 分钟`}</span></div></div>${bar(f*100,'fp'+i)}<div class="acts"><button class="btn ${f>=1?'pri':''}" data-harv="${i}" ${f>=1?'':'disabled'}>收获</button><button class="btn" data-fert="${i}" ${!p.fert&&has('yaozha')?'':'disabled'}>${p.fert?'已施肥':'施药渣'}</button></div></div>`}).join('')}</div>
-<h4>可种作物</h4><div class="grid">${Object.entries(CROPS).filter(([s])=>rOk('c:'+s)).map(([s,c])=>`<div class="card" style="cursor:default"><span class="big">${icon(ITEMS[c.out].ic,ITEMS[c.out].c)}</span><b data-tipk="item:${c.out}">${ITEMS[c.out].n}</b><span class="${L('farm')>=c.lv?'meta':'req'}">灵田 ${c.lv} 级</span><span class="meta">${stv('ft:'+s,`${bfi('t')}${n2(farmT(c)/60)} 分钟`)} ${stv('fy',`${bfi('y')}${n2(farmQ())} 株`)} ${bfi('x')}${c.xp} 经验</span><span class="meta">持有种子 ${S.bank[s]||0}</span></div>`).join('')}</div>`}
+<h4>可种作物</h4>${segGrid(Object.keys(CROPS).filter(s=>rOk('c:'+s)),cl,'farm',s=>{const c=CROPS[s];return `<div class="card" style="cursor:default"><span class="big">${icon(ITEMS[c.out].ic,ITEMS[c.out].c)}</span><b data-tipk="item:${c.out}">${ITEMS[c.out].n}</b><span class="${L('farm')>=c.lv?'meta':'req'}">灵田 ${c.lv} 级</span><span class="meta">${stv('ft:'+s,`${bfi('t')}${n2(farmT(c)/60)} 分钟`)} ${stv('fy',`${bfi('y')}${n2(farmQ())} 株`)} ${bfi('x')}${c.xp} 经验</span><span class="meta">持有种子 ${S.bank[s]||0}</span></div>`})}`}
 
 /* ---------- 御兽 ---------- */
 /* 各境界妖兽要几阶御兽符：只说到当前境界 */
@@ -247,7 +248,7 @@ return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span c
 <div class="bse">${top?`<span class="done">${icon('paw',tc)}已至神兽</span>`:`<button class="btn${ok?' gold':''}" data-bevo="${b.u}" data-tipk="bst:${b.u}" aria-label="进化为${nx[0]}" ${ok?'':'disabled'}><span class="nx">${bSprite(b.sp,b.tier+1)}</span><span>进化</span><span class="cost${has('shoudan',need)?'':' bad'}">${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)}${need}</span></button>`}</div></div>`}
 /* v0.113 每路唯一招牌，一句话说明（数字取自 WUK，调数后自动跟着变） */
 const SIGN={火:['灼烧','#ff7a4a'],水:['冰封','#8fd3ff'],木:['中毒','#7fd46a'],土:['护盾','#d9b07a'],金:['连击','#f2d36b'],拳:['崩解','#e8b06a'],掌:['破甲','#e89a7a'],腿:['倒地','#e8c56a'],剑:['剑意斩','#cfe8ff']};
-function sigText(p){const W=WUK,P=pct,M=stCap(p);return ({
+function sigText(p){const W=new Proxy(WUK,{get:(o,k)=>balV(o[k])}),P=pct,M=stCap(p);return ({
 火:`叠灼烧（每场第一次多叠 ${W.burn0} 层），每秒烧血，满 ${M} 层自爆；引爆招每层再 +${P(W.det)}`,
 水:`打中叠寒气，出手用时每秒叠 ${BAL.hy} 层，慢招叠得多；每层让妖兽出手慢 ${P(W.chill)}，满 ${M} 层（每场第一次 ${W.chill0} 层）冰封 ${n2(W.frz)} 秒，之后 ${W.frzImm} 秒抗性；冰封结束时炸开，打一下威力 ${n2(balV(BAL.bz))} 的水法`,
 木:`叠中毒，毒不消退，最多 ${M} 层；每层毒让木法伤害 +${P(W.dushi)}`,
@@ -345,11 +346,11 @@ ${ywOpen(y)?`<span class="mlb">引子（每次挑战）</span><span class="dchs"
 function vYw(){const on=!!(S.act&&S.act.sk==='combat'&&MONM[S.act.id]&&MONM[S.act.id].yw);
 return `<div class="sh"><span class="big">${icon('horn','#ff6a3a')}</span><div><h2>妖王</h2><ul class="tl"><li>每张地图一只，本图首领本世斩满 ${YWOPEN} 次后开启</li><li>每次挑战献上一份引子；胜负都只打这一场</li><li>各有独门本事，准备不对路很难打过；拖久了会狂暴</li><li>不挑战境界：越阶回来打也行，同阶首破另有道心；闭关时不挑战</li></ul></div></div>
 ${on?combatPanel(curMon(),C.mon)+`<div class="ctrl"><button class="btn pri" data-stop="1">撤离</button></div>`:blAfter('yw')}
-<div class="mons">${YW.filter(y=>MAPS[y.map].req<=S.bt||S.kills[y.id]).map(y=>ywCard(y,on)).join('')}</div>${battleCfg()}`}
+<div class="mons">${sortBy(YW.filter(y=>MAPS[y.map].req<=S.bt||S.kills[y.id]),y=>-MAPS[y.map].req).map(y=>ywCard(y,on)).join('')}</div>${battleCfg()}`}
 function vDg(){const inC=S.act&&S.act.sk==='combat';
 /* v0.98.1 秘境列表排在场景画下面第一块（闯关中先显示战况），斗法配置和说明挪到列表后面 */
 return `${S.dgRun?combatPanel(curMon(),C.mon)+lootBox()+`<div class="ctrl"><b>${DGS.find(d=>d.id===S.dgRun.id).n}</b><span>第 ${S.dgRun.i+1} 关</span><button class="btn pri" data-stop="1">撤离</button></div>`:blAfter('dg')}
-<div class="shop dgg">${DGS.filter(d=>(!d.clue||S.clue)&&(!d.key||has(d.key))&&d.req<=S.bt).map(d=>{const on=S.dgRun&&S.dgRun.id===d.id,lock=S.bt<d.req;return `<div class="fig dgk ${on?'on':''}"><div class="top">${icon('portal',d.clue?'#b3261e':d.theme?'#f2b632':'#c890ff')}<div${tipA(d.d)}><h3>${d.n}</h3><span class="row">需${REALMS[d.req].n} · 通关 ${S.dgc.clears[d.id]||0}</span></div></div>
+<div class="shop dgg">${sortBy(DGS.filter(d=>(!d.clue||S.clue)&&(!d.key||has(d.key))&&d.req<=S.bt),d=>-d.req).map(d=>{const on=S.dgRun&&S.dgRun.id===d.id,lock=S.bt<d.req;return `<div class="fig dgk ${on?'on':''}"><div class="top">${icon('portal',d.clue?'#b3261e':d.theme?'#f2b632':'#c890ff')}<div${tipA(d.d)}><h3>${d.n}</h3><span class="row">需${REALMS[d.req].n} · 通关 ${S.dgc.clears[d.id]||0}</span></div></div>
 <div class="waves">${d.list.map(id=>`<span>${sprite(MONM[id])}</span>`).join('')}</div>
 ${dgChips(d)}
 <div class="dgft"><button class="btn ${on?'':'pri'}" data-tipk="dg:${d.id}" data-dg="${d.id}" ${(lock||!has('lf'+(d.req+1)))&&!on?'disabled':''}>${on?'退出':'进入'}</button>${dgLf(d)}</div></div>`}).join('')}</div>
@@ -365,7 +366,7 @@ const nodes=SECTLOC.filter(l=>!l[6]||s.rank>=l[6]||RANKS[l[6]].bt<=S.bt).map(([k
 return `<div class="wmap"><svg viewBox="0 0 360 300"><rect width="360" height="300" rx="14" fill="url(#wmbg)"/><defs><radialGradient id="wmbg" cx="50%" cy="50%" r="75%"><stop offset="0" stop-color="#1d3230"/><stop offset="1" stop-color="#0c1414"/></radialGradient></defs>${terr}${lines}<circle cx="180" cy="150" r="5" fill="#e8d9a8" opacity=".6"/>${nodes}<text x="14" y="22" class="tt">青岚宗</text></svg></div>`}
 function sectVault(x){const m=new Map(VBASE);(x.v||[]).forEach(([id,c])=>m.set(id,c));return [...m.entries()]}
 /* 宝库页只摆本境界用得上的 */
-const vaultSee=x=>sectVault(x).filter(([id])=>rOf((GEAR[id]?'g:':'i:')+id)<=S.bt);
+const vaultSee=x=>{const r=([id])=>rOf((GEAR[id]?'g:':'i:')+id);return sortBy(sectVault(x).filter(v=>r(v)<=S.bt),v=>-r(v))};
 /* 师父的加成全在没开放的技艺上时，先不列 */
 const mstSee=m=>S.sect.master===m.id||Object.keys(m.b||{}).some(rFx);
 function sectCard(x){const why=sectReq(x),aff=x.el&&S.root.includes(x.el),ms=MASTERS.filter(m=>m.sect===x.id);
@@ -837,32 +838,32 @@ const VIEWS={ach:vAch,zs:vZs,test:()=>vTest(),combat:vCombat,dg:vDg,yw:vYw,sect:
 const GATEDESC={shen:'神识：识海修炼，提高神识上限，驱使战傀、战阵、本命法宝。',farm:'灵田：种下灵种，定时收获灵草。',fu:'制符：画符箓，战斗与渡劫都用得上。',yushou:'御兽：收服与培养灵兽，陪你出战、产副产物。',sect:'宗门：六大宗门任选其一，接差事、换宝物、一路做到宗主。',dong:'洞府：开辟自己的洞府，建静室、丹房、灵泉。',zhen:'布阵：炼制阵盘，生活阵加经验，战阵助战。',dg:'秘境：一层层闯关，尽头有首领和宝箱。',dao:'道果：满足条件凝结道果，装配后永久加成。',kui:'傀儡术：炼制傀儡替你干活或出战。'};
 /* 只显示本境界能解锁的系统 */
 const navVis=k=>k==='gen'?S.bt>=1||gwAny():k==='life'?S.bt>=4||(S.meta.lives||1)>1:k==='yw'?MAPS.some(mp=>(S.kills[mp.boss]||0)>0)||ywWins()>0:gateOk(k)&&!(SK[k]&&SK[k].req&&S.bt<SK[k].req);
-/* ---------- 炼气期新手引导（规格 20：v0.100 删掉的 15 步硬引导，修好毛病后恢复） ---------- */
+/* ---------- 炼气期新手引导（规格 20；v0.220 合成 13 步，要点的东西会亮） ---------- */
 const GA=id=>S.st.acts[id]||0;
 /* 引导文字里的名字、等级、数量一律从数据取，不写死（tests/text.test.js 会查） */
 const gI=i=>ITEMS[i].n,gA=id=>actName(ALLACT[id]),gLv=id=>`${SK[ALLACT[id].sk].n} ${ALLACT[id].lv} 级`,gNd=(id,i)=>(ALLACT[id].in||{})[i]||0,gIn=id=>Object.entries(ALLACT[id].in||{}).map(([i,n])=>`${gI(i)} ×${n}`).join('、');
 const gHerb=gNd('a1','ningl')*3,gBar=gNd('f2','tongding')+gNd('fb1','tongding'),gOre=gBar*gNd('f1','chitong');
+/* 每步：[页, 标题, 说明, f→[已做,要做], 单位, 招式配置子页, 要点的东西（动作 id，几样都行就写数组；其余写选择器），加一圈光、「前往」滚到那里] */
+const GWP=ACT.forge.filter(a=>a.lv===ACT.forge[0].lv&&a.gear&&GEAR[a.gear].slot==='weapon').map(a=>a.id),GPILL=10;
 const GUIDE=[
-['cult','踏上仙途',`在「修炼」开始「${gA('x1')}」。挂着它，修为会自己涨。`,()=>[GA('x1'),10],'次'],
-['herb',`寻${gI('ningl')}`,`去「寻灵草」寻${gI('ningl')} ${gHerb+3} 株：炼 3 炉${gI('huichun')}要 ${gHerb} 株，多备 3 株。`,()=>[GA('h1'),gHerb+3],'株'],
-['wood',`取${gI('zhu')}`,`「取灵木」取${gI('zhu')} 5 根：打剑、炼丹要用。`,()=>[GA('w1'),5],'根'],
-['alch',`炼${gI('huichun')}`,`「炼丹」用 ${gNd('a1','ningl')} 株${gI('ningl')}炼一炉，出 ${ALLACT.a1.out.huichun} 颗。炸炉不算，缺料回去再采。`,()=>[(S.st.ok||{}).a1||0,3],'炉'],
-['combat','第一次斩妖',`打开「斩妖」，点${MAPS[0].n}，挑一只${MONM[MAPS[0].mons[0]].n}开打。`,()=>[S.meta.st.kills,1],'只'],
-['combat',`攒${gI('yd1')}`,`气血低时会自动服${gI('huichun')}；掉落直接进储物袋，妖丹之后炼化要用。`,()=>[Math.min(3,(S.bank.yd1||0)+(S.st.acts.x2||0)),3],'颗'],
-['cult','炼化妖丹',`回「修炼」，点「${gA('x2')}」，每次耗 ${gNd('x2','yd1')} 颗妖丹，比静坐快得多。`,()=>[GA('x2'),3],'次'],
-['cult',`修炼到 ${ALLACT.xb1.lv} 级`,`妖丹用完就「${gA('x1')}」。到 ${ALLACT.xb1.lv} 级能「${gA('xb1')}」，丹药在「炼丹」练到 ${ALLACT.b2.lv} 级就能炼。`,()=>[L('cult'),ALLACT.xb1.lv],'级'],
-['mine',`掘${gI('chitong')}`,`「掘灵矿」掘${gI('chitong')} ${gOre} 块，炼一块${gI('tongding')}要 ${gNd('f1','chitong')} 块。`,()=>[GA('m1'),gOre],'块'],
-['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打剑用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。${gI('tongshadai')}放进炼体页的加成格，炼体经验更多。`,()=>[GA('f1'),gBar],'块'],
-['forge',`打一把${GEAR[ALLACT.f2.gear].n}`,`用${gIn('f2')}，打造${GEAR[ALLACT.f2.gear].n}。`,()=>[ACT.forge.reduce((n,a)=>n+(a.gear?GA(a.id):0),0),1],'件'],
-['gear','装备兵器','打开「法宝囊」，点亮着的「兵器」格，穿上打好的剑，斩妖更快。',()=>[S.eq.weapon?1:0,1],'件'],
-['ti','打熬肉身',`去「炼丹」炼几颗${gI('tongpidan')}（每颗要${gIn('pt1')}），到「炼体」点「${gA('tb1')}」，比「${gA('t1')}」快得多。炼体涨气血和减伤，渡劫全靠它。`,()=>[L('ti'),4],'级'],
-['zs','排一招',`斩妖时照「出招顺序」从左到右轮着出手。点亮着的空格，挑一招排进去；同一招也能再排一次。`,()=>[ordUsed()?1:0,1],'招'],
-['cult','排个挂机队列',`给「${gA('x2')}」点右上角 ⏱，设次数后加入队列；再给「${gA('x1')}」也排一项。`,()=>[Math.min(2,S.queue.length+(S.goal?1:0)),2],'项']];
+['cult','踏上仙途',`在「修炼」开始「${gA('x1')}」。挂着它，修为会自己涨。`,()=>[GA('x1'),10],'次','','x1'],
+['herb',`寻${gI('ningl')}`,`去「寻灵草」寻${gI('ningl')} ${gHerb+3} 株：炼 3 炉${gI('huichun')}要 ${gHerb} 株，多备 3 株。`,()=>[GA('h1'),gHerb+3],'株','','h1'],
+['wood',`取${gI('zhu')}`,`「取灵木」取${gI('zhu')} 5 根：打兵器、炼丹要用。`,()=>[GA('w1'),5],'根','','w1'],
+['alch',`炼${gI('huichun')}`,`「炼丹」用 ${gNd('a1','ningl')} 株${gI('ningl')}炼一炉，出 ${ALLACT.a1.out.huichun} 颗。炸炉不算，缺料回去再采。`,()=>[(S.st.ok||{}).a1||0,3],'炉','','a1'],
+['combat',`斩妖攒${gI('yd1')}`,`在「斩妖」的「地点」里点${MONM[MAPS[0].mons[0]].n}开打。气血低时会自动服${gI('huichun')}，掉落直接进储物袋。`,()=>[Math.min(3,(S.bank.yd1||0)+(S.st.acts.x2||0)),3],'颗','',`[data-fight="${MAPS[0].mons[0]}"]`],
+['cult','炼化妖丹',`回「修炼」，点「${gA('x2')}」，每次耗 ${gNd('x2','yd1')} 颗妖丹，比静坐快得多。`,()=>[GA('x2'),3],'次','','x2'],
+['mine',`掘${gI('chitong')}`,`「掘灵矿」掘${gI('chitong')} ${gOre} 块，炼一块${gI('tongding')}要 ${gNd('f1','chitong')} 块。`,()=>[GA('m1'),gOre],'块','','m1'],
+['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打兵器用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。${gI('tongshadai')}放进炼体页的加成格，炼体经验更多。`,()=>[GA('f1'),gBar],'块','','f1'],
+['forge','打一件兵器',`九路各有一件，都用${gIn('f2')}，加的伤害也一样，挑喜欢的打。`,()=>[ACT.forge.reduce((n,a)=>n+(a.gear&&GEAR[a.gear].slot==='weapon'?GA(a.id):0),0),1],'件','',GWP],
+['gear','装备兵器','打开「法宝囊」，点亮着的「兵器」格，穿上打好的那件，斩妖更快。',()=>[S.eq.weapon?1:0,1],'件','','.gdhl'],
+['alch',`备${gI('tongpidan')}`,`炼体要服${gI('tongpidan')}（每颗要${gIn('pt1')}）。点「安排生产」，从采料到炼成一次排进队列，看过再排。`,()=>L('ti')>=4?[GPILL,GPILL]:[Math.min(GPILL,Math.max(S.bank.tongpidan||0,(S.st.ok||{}).pt1||0)),GPILL],'颗','','ap:pt1'],
+['ti','打熬肉身',`到「炼体」点「${gA('tb1')}」，比「${gA('t1')}」快得多。炼体涨气血和减伤，斩妖、渡劫都靠它。`,()=>[L('ti'),4],'级','','tb1'],
+['zs','排一招',`斩妖时照「出招顺序」从左到右轮着出手。点亮着的空格，挑一招排进去；同一招也能再排一次。`,()=>[ordUsed()?1:0,1],'招','','.gdhl']];
 const GFREE=['gen','opt','bank','gear','shop','ach','codex','ledger','test'];
 const HG=()=>S.meta.hg||(S.meta.hg={i:99,off:true,done:true});
 function gOn(){const g=S.meta.hg;return !!(g&&!g.off&&g.i<GUIDE.length&&S.bt<1&&!TESTMODE&&S.root.length)}
 function gAllow(k){if(!gOn()||GFREE.includes(k))return true;return GUIDE.slice(0,S.meta.hg.i+1).some(st=>st[0]===k)}
-/* 锁住的系统第几步开放（不在 15 步里的，入门后开放） */
+/* 锁住的系统第几步开放（不在这几步里的，入门后开放） */
 function gUnlockAt(k){const i=GUIDE.findIndex(st=>st[0]===k);return i<0?-1:i}
 function gLockTip(k){const i=gUnlockAt(k);return i<0?'完成入门引导后开放':`完成入门第 ${i+1} 步「${GUIDE[i][1]}」后开放`}
 const gDone=st=>{const [c,n]=st[3]();return c>=n};
@@ -874,17 +875,29 @@ function guideStep(){const g=S.meta.hg;if(!g||g.off||g.done&&g.i>=GUIDE.length)r
 function guideBar(){const g=guideStep();if(!g||g.off||!S.root.length)return '';
  if(g.i>=GUIDE.length){return g.done||S.bt>=1||S.meta.lives>1?'':`<div class="gdb fin"><div class="gdt"><span class="gdn">入门完成</span><b>恭喜，踏上仙途了</b><span class="gdc">修炼 ${L('cult')} / ${REALMS[0].cap} 级</span></div><p>修炼到 ${REALMS[0].cap} 级大圆满，修炼页会出现「渡${TRIB[0].n}」。炼气期的系统都已开放，更多系统随境界开放；想查某个系统，看「玉简」里的修行指南。</p><div class="gda"><button class="chip" data-gdone="1">收起</button></div></div>`}
  const [pg,t,d,f,u,ct]=GUIDE[g.i],[c,n]=f(),open=GDOPEN===g.i;
- return `<div class="gdb${open?' gdo':''}" data-gstep="${g.i}"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}<button class="gdsk" data-gskip="1">跳过入门</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${gGoBtn(pg,ct)}<button class="chip gdx" data-gdx="${g.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
+ return `<div class="gdb${open?' gdo':''}" data-gstep="${g.i}"><div class="gdt"><span class="gdn">引导 ${g.i+1}/${GUIDE.length}</span><b>${t}</b>${u?`<span class="gdc">${Math.min(c,n)} / ${n} ${u}</span>`:''}<button class="gdsk" data-gskip="1">跳过入门</button></div>${u?`<div class="gdbar"><span style="width:${Math.min(100,c/n*100)}%"></span></div>`:''}<p>${d}</p><div class="gda">${gGoBtn(pg,ct,GUIDE[g.i][6])}<button class="chip gdx" data-gdx="${g.i}">${open?'收起 ▴':'展开 ▾'}</button></div></div>`}
 /* 引导「前往」：ct 是斩妖页招式配置的子页（eq 装备、fu 丹符），已在那一页就不显示 */
 const gAt=(pg,ct)=>S.view===pg&&(!ct||pg!=='combat'||(cSec==='cfg'&&(S.cfgTab||'zs')===ct));
-const gGoBtn=(pg,ct)=>gAt(pg,ct)?'':`<button class="chip on" data-go="${pg}"${ct?` data-gcfg="${ct}"`:''}>前往 ›</button>`;
+const gGoBtn=(pg,ct,tg)=>{if(tg&&tgRun(tg))return '';if(typeof tg==='string'&&tg.startsWith('ap:'))return `<button class="chip on" data-ap="i:${Object.keys(ALLACT[tg.slice(3)].out)[0]}">${API}安排生产 ›</button>`;
+ return gAt(pg,ct)?tg?'<button class="chip on" data-tgo="1">看这里 ›</button>':'':`<button class="chip on" data-go="${pg}"${ct?` data-gcfg="${ct}"`:''}${tg?' data-tgo="1"':''}>前往 ›</button>`};
+/* ---- 要点的东西亮一圈（v0.220）：入门、上手引导共用。tg 是动作 id、id 数组、「ap:动作」（右栏的安排生产）或选择器 ---- */
+const tgIds=tg=>Array.isArray(tg)?tg:tg.startsWith('ap:')?[tg.slice(3)]:ALLACT[tg]?[tg]:[];
+/* 已经点了：正在做，或已排进队列（安排生产） */
+const tgRun=tg=>{const l=tgIds(tg);if(!l.length)return tg.startsWith('[data-fight')&&!!S.act&&S.act.sk==='combat';return !!S.act&&l.includes(S.act.id)||tg[2]===':'&&[S.goal,...S.queue,...(S.pend||[])].some(x=>x&&l.includes(x.id))};
+const tgNow=()=>gOn()?GUIDE[S.meta.hg.i][6]:typeof sgTg==='function'?sgTg():'';
+const tgEls=tg=>{if(!tg||tgRun(tg))return [];if(tg[2]===':')return [...document.querySelectorAll('[data-ap="pick"]')];const l=tgIds(tg);return [...document.querySelectorAll(l.length?l.map(i=>`#view .cardw[data-aid="${i}"] .card`).join():tg.split(',').map(x=>'#view '+x.trim()).join())]};
+function tgSync(){const L=new Set(tgEls(tgNow()));document.querySelectorAll('[data-tg]').forEach(e=>{if(!L.has(e)){delete e.dataset.tg;e.classList.remove('gdhl')}});L.forEach(e=>{if(!e.classList.contains('gdhl')){e.classList.add('gdhl');e.dataset.tg=1}})}
+/* 滚到要点的那张：被筛选收起来了就先放开筛选 */
+function tgSee(){const tg=tgNow();if(!tg)return;let e=tgEls(tg)[0];if(!e){if(actF[S.view]){actF[S.view]='all'}for(const k of [S.view,S.view+'2'])if(typeof CF!=='undefined'&&CF[k])CF[k]='all';if(S.view==='combat'&&tg.startsWith('[data-fight'))cSec='map';force=dirty=true;render();e=tgEls(tg)[0]}if(!e)return;
+ const r=e.getBoundingClientRect(),y=Math.max(170,(innerHeight-r.height)/2);window.scrollTo({top:Math.max(0,scrollY+r.top-y),behavior:S.meta.rm?'auto':'smooth'})}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-tgo]'))setTimeout(tgSee,90)});
 /* 引导当前要点的地方（法宝囊的兵器格和第一件兵器的「装备」、攻击符栏）加一圈光 */
 function gHl(k){if(gOn()){const st=GUIDE[S.meta.hg.i];return !!st&&(st[0]==='gear'&&k==='weapon'||st[0]==='zs'&&k==='ord')}if(typeof sgOn==='function'&&sgOn()){if(k==='ord')return sgAt('top')&&!sgNow().x.ok;const s=SGS(),g=s.cur&&SGM[s.cur],p=g&&s.p[s.cur],st=p&&g.st[p.i];return !!st&&st[5]==='fu'&&k==='fuA'}return false}
 let GSHK=null;function gShakeApply(){if(!GSHK||performance.now()>GSHK.until){GSHK=null;return}const b=document.querySelector(`#navList [data-go="${GSHK.k}"]`);if(b)b.classList.add('shk');const gb=document.querySelector('.gdb');if(gb)gb.classList.add('shake')}
 function gShake(k){GSHK={k,until:performance.now()+450};dirty=force=true;render();setTimeout(()=>{if(GSHK&&performance.now()>=GSHK.until)GSHK=null},500)}
 function gSkip(){modal('<h3>跳过入门引导？</h3><p>跳过后炼气期的系统直接开放，引导不再出现。</p>',()=>{const g=HG();g.i=GUIDE.length;g.off=true;g.done=true;SGS().off=true;log('已跳过入门引导，炼气期的系统都已开放。','');force=dirty=true;save()},'跳过','取消')}
 const NEXTN=()=>S.bt<4?REALMS[S.bt+1].n:'';
-const SLOTHINT={food:'<p class="tool">去「炼丹」炼'+gI('huichun')+'。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」。</p>',fuD:'<p class="tool">护身符来自「制符」。</p>',sp:'<p class="tool">法术和武技要先学会：秘籍来自宗门宝库、首领掉落，有几本用坊市声望换，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
+const SLOTHINT={food:'<p class="tool">去「炼丹」炼'+gI('huichun')+'。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」。</p>',fuD:'<p class="tool">护身符来自「制符」。</p>',get sp(){return `<p class="tool">法术和武技要先学会：秘籍来自首领掉落${S.bt>0?'、宗门宝库':''}，有几本用坊市声望换，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>`}};
 function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
 guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.hg.i][0];sgStep();if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
@@ -908,7 +921,7 @@ setH($('#age'),`第 <b>${S.meta.lives}</b> 世`);
 
 const n=$('#now');if(!S.act)n.textContent='静候中';else if(S.act.sk==='combat')n.textContent=S.dgRun?`秘境：${DGS.find(d=>d.id===S.dgRun.id).n}`:C.heal>0?`疗伤中 ${Math.ceil(C.heal)} 秒`:`斩妖：${MONM[S.act.id].n}`;else{const a=ALLACT[S.act.id];if(n.__a!==a.id||!document.getElementById('np')){n.__a=a.id;n.innerHTML=`${actName(a)} ${bar(0,'np')}`}}
 if(!S.dead)stageSync();
-if(typeof whoSync==='function')whoSync();if(typeof tipSync==='function')tipSync();litApply();gShakeApply();dirty=false;force=false}
+if(typeof whoSync==='function')whoSync();if(typeof tipSync==='function')tipSync();litApply();gShakeApply();tgSync();dirty=false;force=false}
 /* 进度条逐帧推进：在两次逻辑 tick 之间按已过时间插值 */
 function smoothBars(now){const e=Math.min(.15,Math.max(0,(now-lastTickAt)/1000));
 const w=(id,p)=>{const el=document.getElementById(id);if(el)el.style.width=clamp(p*100,0,100)+'%'};
@@ -1055,7 +1068,7 @@ w.querySelector('.pk-bg').onclick=closePicker;
 box.addEventListener('click',e=>{const tb=e.target.closest('.pk-tab');if(tb){e.stopPropagation();box.querySelectorAll('.pk-tab').forEach(x=>x.classList.toggle('on',x===tb));box.querySelectorAll('.pk-sec').forEach(x=>x.hidden=x.dataset.g!==tb.dataset.g);return}const o=e.target.closest('.pk-o');if(!o||o.disabled)return;const oi=opts[+o.dataset.i],ni=[...sel.options].findIndex(x=>x.value===oi.value);if(ni<0){closePicker();return}sel.selectedIndex=ni;sel._sync();closePicker();/* 下拉打开期间原 select 被重画掉了：临时挂回页面再发 change */const det=!sel.isConnected;if(det)document.body.appendChild(sel);sel.dispatchEvent(new Event('change',{bubbles:true}));if(det)sel.remove()})}
 addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
 addEventListener('resize',closePicker);
-new MutationObserver(()=>enhanceSelects()).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(()=>{enhanceSelects();tgSync()}).observe(document.body,{childList:true,subtree:true});
 enhanceSelects();
 
 /* ---------- 手机抽屉菜单 ---------- */

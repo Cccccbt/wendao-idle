@@ -31,20 +31,20 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  set(1,'火');S.tsg={};S.kills={};const m=MONM[MAPS[1].boss],R0=Math.random;Math.random=()=>.99;const got=[];for(let i=1;i<=7;i++){S.kills[m.id]=i;tsBoss(m);got.push(S.gear.filter(g=>TSBO[m.id].includes(g.b)).length)}Math.random=R0;o.boss=got.join();
  /* 老存档补发，只补一次 */
  set(4,'火');S.tsg=undefined;S.kills={};S.qy={};S.dgc.firsts={};S.kills[MAPS[0].boss]=5;S.kills[MAPS[1].boss]=1;S.kills.yw_lang=1;const c0=tsBackfill(),c1=tsBackfill();o.fill=[c0,c1,S.gear.filter(g=>TSM[g.b]).map(g=>GEAR[g.b].n)];
- /* 一世一件：炼器有了就不能再炼 */
+ /* 能炼的珍藏：有了还能再炼，升品要同件（v0.222） */
  const f=ID.find(k=>ALLACT['f'+k]);S.gear.push({u:S.uid++,b:f,q:1,af:[]});o.dup=canDo(ALLACT['f'+f],1);
  /* 买不到 */
  o.shop=ID.filter(k=>/ts_/.test(JSON.stringify(S.shop||{})));
  /* 单卖先问，一键卖不碰 */
- set(4,'火');S.gear=S.gear.concat([{u:9e6,b:'ts_dayan',q:0,af:[]},{u:9e6+1,b:'tongjie',q:0,af:[]}]);S.view='gear';force=dirty=true;render(true);$('#modal').hidden=true;return o});
+ set(4,'火');S.gear=S.gear.concat([{u:9e6,b:'ts_dayan',q:0,af:[]},{u:9e6+1,b:'tongjie',q:0,af:[]},{u:9e6+2,b:'tongjie',q:0,af:[]}]);S.view='gear';force=dirty=true;render(true);$('#modal').hidden=true;return o});
 ok(R.n.join('|')==='50|10,10,10,10,10|0|0','五十件，每境界十件，没有兵器，都算珍藏',R.n);ok(!R.txt.length,'每件都有说明',R.txt);ok(R.art===50&&R.nm===50,'图标、名字不重复',[R.art,R.nm]);
 ok(R.forge==='5,5,5,5,5','每境界炼器五件',R.forge);ok(!R.src.length,'每件都有来路',R.src);ok(!R.mk.length,'九部位都能铭任意一路',R.mk);
 ok(R.r5[0][0]==='mix'&&R.r5[0][1]===5&&R.r5[1]>0,'五行五种走五行共鸣',R.r5);ok(R.s5[0]==='same','同系五件走同系共鸣',R.s5);ok(R.both[0]==='same'&&R.both[2]==='same','两侧同时生效',R.both);ok(R.r4[2]==='mix'&&R.r4[3]===4,'四门共鸣',R.r4);
 ok(!R.all[1]&&R.all[2]>=2,'九路齐全也没有法武齐鸣了，条上有图标',R.all);ok(R.one[0]!=='mix','只排一系时五行共鸣用不上',R.one);
 ok(R.school[0]&&!R.school[1]&&!R.school[2],'对上流派才起效',R.school);ok(R.boss==='1,1,1,1,2,2,2','首领第一次一件，第五次必得另一件',R.boss);ok(R.fill[0]===4&&R.fill[1]===0&&new Set(R.fill[2]).size===4,'老存档补发一次',R.fill);
-ok(R.dup==='已有一件','有了就不能再炼',R.dup);ok(!R.shop.length,'坊市不卖',R.shop);
+ok(R.dup!=='已有一件','能炼的有了还能再炼，好攒同件',R.dup);ok(!R.shop.length,'坊市不卖',R.shop);
 await pg.locator('[data-gsell="9000000"]').click();const q=await pg.evaluate(()=>[!$('#modal').hidden,/卖掉珍藏/.test($('#modal').innerText),S.gear.some(g=>g.u===9e6)]);ok(q.every(Boolean),'单件卖珍藏先问',q);
-await pg.evaluate(()=>{$('#modal').hidden=true});await pg.locator('[data-gsellall="2"]').click();const w=await pg.evaluate(()=>[S.gear.some(g=>g.u===9e6),S.gear.some(g=>g.u===9e6+1)]);ok(w[0]&&!w[1],'一键卖不碰珍藏',w);
+await pg.evaluate(()=>{$('#modal').hidden=true});await pg.locator('[data-gsellall="2"]').click();const w=await pg.evaluate(()=>[S.gear.some(g=>g.u===9e6),S.gear.filter(g=>g.b==='tongjie').length]);ok(w[0]&&w[1]===1,'一键卖不碰珍藏，别的留一件',w);
 /* 转世：重新挣，见闻录留着 */
 const Z=await pg.evaluate(()=>{S.tsg={ts_dayan:1};S.meta.zcs={ts_dayan:{t:1,bt:4,why:'x'}};S.bt=4;S.jie={0:1,1:1,2:1,3:1,4:1};S.xp.cult=cultCap();S.lhSet=S.lhSet||{sum:0,chal:[]};rebirth({});return [JSON.stringify(S.tsg||{}),!!(S.meta.zcs||{}).ts_dayan,S.gear.some(g=>TSM[g.b])]});ok(Z[0]==='{}'&&Z[1]&&!Z[2],'转世后重新挣，见闻录保留',Z);
 ok(!errs.length,'无报错',errs);await br.close();console.log(bad?bad+' 项不过':'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e);process.exit(1)});

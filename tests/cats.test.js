@@ -1,4 +1,4 @@
-/* 页内分类（v0.166.0）：所有带筛选的页面（v0.167.0 加了制符、布阵、傀儡、御兽、四门修行、法宝囊）。五个境界、两种宽度：每样东西都有归类、不多不少、每格有图标、件数对得上、按等级排、页面不横溢
+/* 页内分类（v0.166.0）：所有带筛选的页面（v0.167.0 加了制符、布阵、傀儡、御兽、四门修行、法宝囊）。五个境界、两种宽度：每样东西都有归类、不多不少、每格有图标、件数对得上、按先后规矩排、页面不横溢
    用法：node tests/cats.test.js   SHOT=目录/ 另存截图 */
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
@@ -11,7 +11,7 @@ for(const bt of [0,1,4]){await p.evaluate(bt=>{for(let i=0,h=setInterval(()=>{},
    o.other=[...document.querySelectorAll('#view .cbars .zchip,#view .cath')].map(e=>e.textContent.trim()).filter(t=>/其他|杂丹|辅助|undefined/.test(t));
    document.querySelectorAll('#view .cbars .zchip,#view .cath').forEach(e=>{if(!e.querySelector('svg'))o.noic.push(e.textContent)});
    if(ACT[v]&&v!=='forge')document.querySelectorAll('#view .grid').forEach(g=>{const l=[...g.querySelectorAll('.cardw')].map(e=>ALLACT[e.dataset.aid].lv);/* 炼丹页炼法、神识两组：同境界里过关用的排在最后（v0.182.1） */
-    const c=[...g.querySelectorAll('.cardw')].map(e=>ALLACT[e.dataset.aid]),want=actSort(c);if(v==='alch'&&c.some(gateUse)?c.some((a,i)=>a!==want[i]):l.some((x,i)=>i&&x<l[i-1]))o.lv.push(l)});
+    const c=[...g.querySelectorAll('.cardw')].map(e=>ALLACT[e.dataset.aid]),want=actSort(c);if(c.some((a,i)=>a!==want[i]))o.lv.push(l)});
    if(v==='alch'){const at=n=>[...document.querySelectorAll('#view .cardw')].findIndex(e=>ALLACT[e.dataset.aid].out?.[n]);if(!(at('kaiqiaodan')>at('yinlingdan')))o.lv.push('开窍丹');const n=[...document.querySelectorAll('#view .cardw')].map(e=>Object.keys(ALLACT[e.dataset.aid].out||{})[0]).filter(i=>['anxiang','rudingxiang','qingxin','dingshendan','shouyixiang'].includes(i)).join();if(n!=='anxiang,qingxin,dingshendan,rudingxiang,shouyixiang')o.lv.push(n)}
    o.ov=document.documentElement.scrollWidth-innerWidth;
    /* 逐格点：显示的件数等于格子上写的；第一排各格加起来等于全部 */
@@ -23,7 +23,7 @@ for(const bt of [0,1,4]){await p.evaluate(bt=>{for(let i=0,h=setInterval(()=>{},
    if(rows[1]){const a=rows[0].slice(1).find(x=>x[1]>1);btn(a[0]).click();CT.draw(v);const R=[...document.querySelectorAll('#view .cbars>*')][1],c=[...R.children].slice(1).find(e=>!e.disabled),n=+c.querySelector('small').textContent;c.click();CT.draw(v);const g=CT.ids(v).length;if(g!==n)o.cnt.push(['两排',a[0],c.dataset.cf,n,g])}
    for(const k in CF)delete CF[k];actF[v]='all';bankF='all';S.gearF='all';CT.draw(v);return o},v);
   const T=`${w} ${['炼气','筑基','','','化神'][bt]} ${v}：`;
-  ck(T+'不多不少',r.all===r.want&&!r.dup,r);ck(T+'每格有图标、没有「其他」',!r.noic.length&&!r.other.length,r);ck(T+'件数和选中后一致',!r.cnt.length,r.cnt);ck(T+'按等级排、不横溢',!r.lv.length&&r.ov<=0,r);
+  ck(T+'不多不少',r.all===r.want&&!r.dup,r);ck(T+'每格有图标、没有「其他」',!r.noic.length&&!r.other.length,r);ck(T+'件数和选中后一致',!r.cnt.length,r.cnt);ck(T+'按先后规矩排、不横溢',!r.lv.length&&r.ov<=0,r);
   if(process.env.SHOT&&bt===4){if(v==='gear')await p.evaluate(()=>{S.gearF='weapon';CT.draw('gear')});await p.waitForTimeout(300);await p.evaluate(()=>{const e=document.querySelector('.cbars');scrollTo(0,e.getBoundingClientRect().top+scrollY-(innerWidth<500?170:90))});await p.waitForTimeout(250);await p.screenshot({path:process.env.SHOT+`${v}-${w}.png`})}}}
  ck(w+' 没有页面报错',!er.length,er)}));
 await b.close();console.log(bad?bad+' 项失败':'全部通过');process.exit(bad?1:0)})();

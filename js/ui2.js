@@ -89,7 +89,7 @@ const mats=a.in||(a.gin&&a.gin.length)?`<span class="ins">${(a.gin||[]).map(b=>{
 /* 剩余可做次数写进熟练度那一行（不另起一行，卡片高度不跳） */
 const got=/已圆满|已过此关|已拥有|已有一件/.test(why);
 const cnd=a.in?(()=>{let n=Infinity;for(const i in a.in)n=Math.min(n,Math.floor((S.bank[i]||0)/a.in[i]));return n>0?` · <span class="cando">可做 ${fmt(n)} 次</span>`:''})():'';
-const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':aLv(a)>1?`${SK[k].n} ${a.lv} 级`:''}</span>`;
+const req=`<span class="req ${lvLk||(hardLk&&!got)?'bad':''}">${lvLk?`还差 ${lack} 级`:hardLk?why:short?'':aLv(a)>1?`${S.bt?RLMIC[rSeg(a.lv)]:''}${SK[k].n} ${a.lv} 级`:''}</span>`;
 const body=`<span class="big">${it.h||icon(it.ic,it.c)}${o?aidMark(o,1):''}</span><b>${it.n}${owned!==null?`<i class="own">${owned}</i>`:''}</b>
 ${req}<span class="meta">${stv('at:'+a.id,bfi('t')+(dur(a)>=100?tFmt(dur(a)):dur(a).toFixed(2)+' 秒'))} ${a.sp?'':stv('ax:'+a.id,`${bfi('x')}${n2(effXpEach(a))} ${unit}`)}${mGain(a)&&!lvLk&&mEach(a)?` <span class="mpl">${bfi('m')}${n2(mEach(a))} 熟练度</span>`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&bfDbl(k)?` ${stv('dbl:'+k,`${bfi('d')}双倍 ${pct(bfDbl(k))}`)}`:''}${(a.out||a.gear||a.pup)&&!noMul(a)&&(bfYld(k)||a.out&&lowAct(a)&&B['low_'+k])?` ${stv('yn:'+a.id,`${bfi('y')}${n2(a.out?outN(a,Object.keys(a.out)[0]):1+bfYld(k))} 件`)}`:''}${k==='alch'&&burnP(a)>0?` · <b class="rate lo stv" data-tipk="st:ab:${a.id}">成功 ${pct(1-burnP(a))}</b>`:''}${lvLk||hardLk?'':burnCapChip(a)+(a.in&&!a.sp?svChip(k):'')}${a.tool||a.stg||a.pup||a.sp?'':`<span class="ph">每小时 ${n2(effXpEach(a)*3600/dur(a))} ${unit}</span>`}</span>
 ${a.gear&&!lvLk&&!hardLk?qlChip(a):''}${fxl?`<span class="afx">${fxl}</span>`:''}${lvLk||hardLk?'':bypChips(a)}${mats}${a.tool||a.pup||lvLk?'':a.sp?`<span class="mast">${cnd.replace(' · ','')}</span>`:`<span class="mast">${bfi('m')}${mastTxt(a.id).replace('熟练度 ','<span class="vh">熟练度 </span>')}${cnd}${bar(mastP(a.id).p,'','ms')}</span>`}
@@ -300,7 +300,7 @@ document.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.c
 
 /* ---- 队列的问号 ---- */
 /* 问号看过没有：存的是看过的那一版。某页说明大改时把 HELPV 加一，看过旧版的人问号会再亮一次 */
-const HELPV={zs:2,gear:2},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
+const HELPV={zs:3,gear:3},helpLit=k=>((S.meta.help||{})[k]||0)<(HELPV[k]||1),helpSee=k=>{(S.meta.help=S.meta.help||{})[k]=HELPV[k]||1};
 const qHelpBtn=()=>`<button type="button" class="shq ${helpLit('queue')?'lit':''}" data-qhelp="1" aria-label="队列怎么用" title="说明"></button>`;
 function qHelp(){helpSee('queue');document.querySelectorAll('.shq.lit[data-qhelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>队列</h3>${QHELP}`,null,'','关闭')}
 const QHELP=`<p>每张动作卡片右上角的 ⏱ 可以设一个停止条件：练到某级（会写出还要做几次、多久、材料够不够）、做几次、凑材料、或剩几个停，再选「马上开始」或「加入队列」。等级还没到的也能先排，轮到它时还不够就停下；前面是不限次数的事时，会一直做到够级再转过去。斩妖也能排：先在斩妖页把妖兽排进战斗队列，再点「加到挂机队列」，轮到「斩妖」就把那条队列斩一轮，斩完接着做下一项。没设目标地做着别的事时，做完手上这一次（斩完这一只）就开始排队的第一项；中途缺材料或打不过，也会接着做下一项。</p><p>队列一项做完自动接下一项，关掉网页也照样离线修行。最多五项（含正在做的），多的进「待排」，前面做完自动补上。底部可选做完后是停下、回去打坐，还是回到原来的事。</p><p>「安排生产」：选一样东西和数量，从采料、斩妖到做成一步步算好，看过再一起排进来，原有的不动。中途斩妖打输了，后面缺料的步骤有多少料做多少。</p>`;
@@ -314,6 +314,8 @@ const rlOrd=()=>[
 [ori('x'),'转化招位','两个挨着的空位，点中间的按钮就变成一个另一类的位，空着的时候能转回去'],
 [ori('hb'),'合并招位',`点一招右边的合并按钮，就把一个空着的同类招位并进来，转化来的位也算；点拆开退回一位。每多一位直接伤害 +${pct(ORD.hb)}，用时、灵力、战意不变；灼烧、中毒这些持续伤害不加，${S.bt>0?'辅助法术不能并':'只有打伤害的招能并'}`],
 [ori('bs'),'基础战法','单独选一种，不进顺序、不耗灵力、自己不带状态。灵力或战意不够放下一招时自动打它，武类的打中还攒战意'],
+[ori('osb'),'两套顺序','平时斩妖一套，打首领和妖王一套，出场自动换、打完换回。首领那套没单独排过时，跟平时的一样'],
+cjGot()&&[ori('dz'),'大招','用首领残卷在招式页参悟，学会后和别的招一样排进顺序'],
 [ori('auto'),'自动排招','穿着现在的装备试几百套排法真打一遍，空位也会并好，两套顺序各换上最好的一套。旁边选打谁：木桩看每秒伤害；首领先看胜率再看快慢，打不过的时候用它'],
 [asi('hp'),'四张图','「战况」里的伤害、气血、蓝量、战意图都是推算，照现在的顺序打一分钟。伤害、蓝量、战意打的是不分五行的木桩，气血图打选中的妖兽，没选就按上次打的那只。上下对着同一刻看，指着图能看数'],
 S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻，不算系，不接环也不断链。学会后要自己排进顺序，每种一轮一次'],
@@ -335,7 +337,7 @@ const rlLose=()=>[
 const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
 [icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],
 [icon('slip','#7fd0b8'),'熟练度',`斩妖时每过 ${BAL.mvs} 秒记 1 点，分给顺序里没满九层的招，占几位拿几份。每层伤害 +${pct(BAL.lay)}、消耗 -${pct(BAL.csl)}，三层起出手用时 -10%${S.bt?'；起手的招九层圆满后进化':''}`]]);
-const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，融掉闲置的同件就升，不花别的：一共 2 件良品、4 件上品、7 件极品。融的那件是几品就抵几件，多的留着算'],[tuI,'升阶','吃一件高一阶的白板，品质直接带过去，铭过的补铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，一次选好祭到第几层，最多十层，也能一身一起祭；能转到同部位的另一件，卖掉融掉自动取回']]:[]),...rlGear()]);
+const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[ori('fit'),'自动搭配','从手上的法宝和学会的招里一起挑最强的一套，看过再换。「满配」看手上这些都养满时哪套最强，只看不换'],[icon('sword','#e8c56a'),'攻击',`兵器、法器、护腕、玉佩、灵戒各自加固定的攻击点数，兵器最多；${S.bt?'品质、祭炼、劫淬各':'升品'}再加一截。哪一路的兵器都行，加得一样`],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，融掉闲置的同件就升，不花别的：一共 2 件良品、4 件上品、7 件极品。融的那件是几品就抵几件，多的留着算'],[tuI,'升阶','吃一件高一阶的白板，品质直接带过去，铭过的补铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，一次选好祭到第几层，最多十层，也能一身一起祭；能转到同部位的另一件，卖掉融掉自动取回']]:[]),...rlGear()]);
 /* 招式配置旁的问号：和招式页同一份说明，看过一处两处都算看过 */
 const cfgHelpBtn=()=>`<button type="button" class="shq ${helpLit('zs')?'lit':''}" data-zshelp="1" aria-label="排招怎么用" title="说明"></button>`;
 function cfgHelp(){helpSee('zs');document.querySelectorAll('.shq.lit[data-zshelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>排招</h3>${zsHelp()}`,null,'','关闭')}
@@ -407,7 +409,7 @@ function pupMenu(p){
 function vPups(){if(!S.pups.length)return '';
  const lab=S.pups.filter(pupWork),war=S.pups.filter(p=>p.kind==='war'),huf=S.pups.filter(p=>p.kind==='hufa'),hel=S.pups.filter(pupFree);
  const busy=lab.filter(p=>p.job).length;
- const grp=(t,sub,tip,list,extra)=>list.length?`<div class="pgh"><b ${tip?`data-tipk="${tip}"`:''}>${t}</b><span>${sub}</span>${extra||''}</div><div class="pgrid">${list.map(pupCard).join('')}</div>`:'';
+ const grp=(t,sub,tip,list,extra)=>list.length?`<div class="pgh"><b ${tip?`data-tipk="${tip}"`:''}>${t}</b><span>${sub}</span>${extra||''}</div><div class="pgrid">${sortBy(list,p=>-(p.tier||0)).map(pupCard).join('')}</div>`:'';
  return `<div class="pupw"><p class="tool">差遣在右栏「同时在做」：每一行末尾的下拉。</p>${grp('干活的傀儡',`在工 ${busy} / ${pupCap()}`,'pupg:lab',lab,busy?'<button class="btn sm" data-pupstop="lab">全部收工</button>':'')}
 ${grp('战傀',`神识 ${shenUsed()} / ${shenCap()}`,'pupg:war',war)}
 ${grp('护法傀儡','渡劫时自动上前挡雷，每次用一具','',huf)}

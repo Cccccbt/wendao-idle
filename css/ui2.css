@@ -173,7 +173,7 @@ div.card.lk .cta{color:var(--mut)}
 .glki{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;margin-left:5px;vertical-align:-1px;flex:none}
 .gdb.shake{animation:gshk .45s}
 .gdb .gdsk{background:none;border:0;color:var(--mut);font:inherit;font-size:12px;cursor:pointer;padding:0 2px;margin-left:10px;text-decoration:underline dotted}.gdb .gdsk:hover{color:var(--ink)}
-.gdb .gdx{display:none}.gdb .gda:not(:has(.on)){display:none}
+.gdb .gdx{display:none}.gdb:not(.fin) .gda:not(:has(.on)){display:none}
 @media(max-width:640px){.gdb .gda:not(:has(.on)){display:flex}.gdb:not(.fin) p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.gdb.gdo p{display:block;-webkit-line-clamp:unset}.gdb .gdx{display:inline-block}.gdb{padding:8px 10px;gap:4px}}
 @media(prefers-reduced-motion:reduce){.gdb.shake,#navList .shk{animation:none}}
 /* ===== v0.108.0 各系统上手引导 ===== */
@@ -594,6 +594,8 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 @media(max-width:520px){.wlbs{width:100%}}
 .wln{display:block}.wln .aouh{margin-bottom:5px}.wlnr{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:13.5px;line-height:1.45}.wlnr>svg,.wlnr>i{width:22px;height:22px;flex:none}.wlnr span svg,.wlnr span i{width:15px;height:15px;vertical-align:-3px;margin:0 2px}
 .wlnx{border-top:1px solid #c9a14a55;margin-top:6px;padding-top:7px;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:14px}.wlnx b{color:#ffe08a}.wlnx small{opacity:.6;cursor:help}
+/* 卡片等级前的境界小图标（v0.221.0） */
+.card .req>svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 /* 升品、祭炼弹窗（v0.220，规格 69） */
 .ups{display:grid;grid-template-columns:1fr 1fr 2fr 3fr;gap:5px;margin:0 0 10px}.upq{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:8px 2px 6px;border:1px solid var(--line);border-radius:10px;background:var(--pan2);color:var(--mut);cursor:pointer}.upq b{display:inline-flex;align-items:center;gap:3px;font-size:13px;font-weight:500;white-space:nowrap}.upq.done b,.upq.on b{color:var(--c)}.upq.on{border-color:var(--c);background:var(--sel)}.upq:disabled{cursor:default}.upq:disabled:not(.done){opacity:.5}
 .upd{display:flex;gap:5px;justify-content:center}.upd i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line);box-sizing:border-box}.upd i.on{background:#7fd0b8;border-color:#7fd0b8}.upd i.nw{background:#ffd76a;border-color:#ffd76a}
@@ -604,3 +606,4 @@ button.gab:not(:disabled):hover,.gacts .sel:hover{border-color:var(--hi)}
 .atbar{display:flex;flex-wrap:wrap;gap:8px}.jxab{display:inline-flex;align-items:center;gap:5px}.jxab .ic{width:18px;height:18px}
 @media(max-width:640px){.jxl9{grid-template-columns:repeat(5,1fr)}.jxc{grid-template-columns:repeat(5,1fr)}}
 .gno{color:#ff9a7a}
+.upr .ttr{display:flex;justify-content:space-between;gap:12px;padding:2px 0;font-variant-numeric:tabular-nums}.upr .ttr>span:first-child{color:var(--mut)}.upr .ttr svg{width:18px;height:18px;margin-right:5px;vertical-align:-4px}.upr .ttr.bad,.upr .ttr.bad>span:first-child{color:#ff8a7a}.upr .tts{margin:4px 0 2px}
