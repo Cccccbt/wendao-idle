@@ -1,11 +1,11 @@
 /* ===================== 专属妖宝的打法（规格 53、58）：共用的规矩，和火修五件 =====================
-   同一路五件是五种打法，数值不随境界变，都在 bal.js 的 BAL.zx。身上戴了两件也只有一件起效（wulei.js 的 zsCur），换了要到下一只妖兽才算。
+   同一路五件是五种打法，数值不随境界变，都在 bal.js 的 BAL.zx。身上戴几件起效几件（法器一件、护腕一件）。
    core.js 只在几个节点上叫这里的 zx 开头的函数，每件做什么写在 ZXH[打法] 里，一个节点一个函数，都是 (z,v,…)：z 是 C.zx，v 是这件在 ZXV 里的数。
      付出：wait 要不要先攒着、cost 灵力战意、time 出手用时；出招：pre 打出去之前改伤害、after 打中以后、end 一招放完（没打中也算）、pad 垫了一下基础战法；
      招牌：frz 冰封、beng 崩解、down 踢倒、jyz 剑意斩、combo 金法连击；挨打：sure 这一下必定闪开、guard 替挨、sh 盾挡下、hurt 打中了你；
      时间：sec 每秒、pois 毒每跳、tick 每一刻、mon 换了一只。wait、cost、time、pre、after 只在轮到本路的招时叫。
    写「伤害 +N%」的用 uqAdd 记进这一招的独特效果，和别的独特效果相加；妖宝自己打出的那几下照样吃五类加成。
-   「上一招」是最近一次打中的本路伤害招式（单修大招不算），没算暴击、元素链和五类加成之前的数，法修记在 C.zx.d、武修记在 C.zx.w。
+   「上一招」是最近一次打中的本路伤害招式（大招也算，五行灭绝、万武归宗每一路都算），没算暴击、元素链和五类加成之前的数，法修记在 C.zx.d、武修记在 C.zx.w。
    给画面的事件是 FX 里 k:'zx' 的几条，e 说是哪一种，画在 js/zsfx.js。 */
 /* 哪一件是哪种打法 */const ZXID={yb_huzhu:'fox',zs_huo2:'crow',yb_huoxin:'blood',zs_huo4:'ghost',zs_huo5:'sun',
 zs_shui1:'ice',zs_shui2:'wave',zs_shui3:'dew',zs_shui4:'frost',zs_shui5:'tide',
@@ -21,10 +21,9 @@ const ZXV=BAL.zx;
 
 /* 打法 → 哪一件、哪一路 */
 const ZXG=Object.fromEntries(Object.entries(ZXID).map(([id,k])=>[k,id])),zxP9=k=>ZSB[ZXG[k]][0],zxWu=k=>!FA5.includes(zxP9(k));
-/* 起效的那一种打法（没有就是空表）。打着时看这只妖兽出场那一刻选的是哪件 */
-let ZXW={l:[]};function zxWorn(){const u=C.mon?C.zxu:(zsCur()||{}).u;if(u==null)return NOZX;const o=ordPlan(),t=uqTg();if(ZXW.u===u&&ZXW.o===o&&ZXW.n===WLN&&ZXW.t===t)return ZXW.l;
- const g=zsWorn().find(x=>x.u===u),on=g&&(g!==zsCur()||uqOn(g.b));return (ZXW={u,o,n:WLN,t,l:on?[ZXID[g.b]]:NOZX}).l}
-const NOZX=[],zx=k=>zxWorn()[0]===k,zxCrit=()=>B.crit||0;
+/* 起效的几种打法（没有就是空表） */
+let ZXW={l:[]};function zxWorn(){const o=ordPlan(),t=uqTg();if(ZXW.o===o&&ZXW.n===WLN&&ZXW.m===MKC&&ZXW.t===t)return ZXW.l;return (ZXW={o,n:WLN,m:MKC,t,l:zsWorn().filter(g=>uqOn(g.b)).map(g=>ZXID[g.b])}).l}
+const zx=k=>zxWorn().includes(k),zxCrit=()=>B.crit||0;
 /* 每件自己的计数。火：fox 每团狐火 {i 编号, t 还有几秒咬, n 还剩几口}，fi 编到几号，sun 日头几格，st 满格后数到几秒，cd 火灵心还要等几秒，pay 这一招是扣气血放的
    水：ice 冰棱几枚，icn 这一招刚冰封，dew 露珠几滴，dcd 露珠还要等几秒，dw 这一招用了露珠，tl 水位几格，tide 潮水还剩几秒　木：bam 竹节，sc 没毒完的 [{d 每秒, n 还有几秒}]，bf 冰蝶，seed 种子里存了多少，sn 第几招
    土：ab 盾挡下多少，soul 石魂在不在　金：fang 狼牙，bone 骨针亮着，mo 天魔替你抢一步
@@ -35,7 +34,7 @@ const zxNew=()=>({d:0,dp:'',w:0,wp:'',fox:[],fi:0,sun:0,st:0,cd:0,pay:0,ice:0,ic
 /* 这件的「上一招」。中途换成别路的妖宝，先前记的不算 */
 const zxD=k=>{const z=zxC(),p=zxP9(k);return zxWu(k)?z.wp&&z.wp!==p?0:z.w:z.dp&&z.dp!==p?0:z.d};
 /* 一招是不是这件管的那一路 */
-const zxMine=(k,sp)=>zxWu(k)?sp.k==='wu'&&sp.men===zxP9(k):sp.k==='fa'&&sp.el===zxP9(k);
+const zxMine=(k,sp)=>isP(sp,zxP9(k));
 /* ---------- 妖宝自己打出的 ---------- */
 const ZXN={fox:'狐火',crow:'火鸦',ghost:'幽火',sun:'金乌',ice:'冰棱',wave:'寒浪',bamboo:'竹刺',snake:'蛇影',scorp:'蝎毒',moth:'蝶群',seed:'种子',stone:'石盾',debt:'还力',lava:'岩浆',soul:'石魂',fang:'狼牙',
  iron:'还拳',quake:'余震',shade:'影拳',tear:'撕甲',palm:'暗劲',taiji:'推圆',sweep:'扫尾',stomp:'踏下',ghosts:'残影',dodge:'雷影',fly:'飞剑',draw:'拔剑',bleed:'渗血'};
@@ -62,7 +61,7 @@ const zxWait=(sp,c)=>zxAsk('wait',sp,false,c,sp),zxCost=(sp,c)=>zxAsk('cost',sp,
 const zxAfter=(sp,r)=>zxAsk('after',sp,0,r,sp),zxEnd=sp=>zxEach('end',sp),zxPad=(b,t)=>zxEach('pad',t,b);
 /* 打中了：先记下这一招，再改这一招的伤害，返回改过的 */
 /* q 是算上这一招另加的独特效果以后的数，记成「上一招」；lm 是吃到的元素链加成，记的时候除掉（武技的破绽本来就没算进去），不然五系戴单修的妖宝白拿一份链 */
-function zxHold(sp,q,d,lm=1){const z=zxC();for(const k of zxWorn())if(zxMine(k,sp)&&!sp.d9){if(zxWu(k)){z.w=q;z.wp=zxP9(k)}else{z.d=q/lm;z.dp=zxP9(k);z.dhb=hbM(C.hb||1)}}return zxAsk('pre',sp,d,d,sp)}
+function zxHold(sp,q,d,lm=1){const z=zxC();for(const k of zxWorn())if(zxMine(k,sp)){if(zxWu(k)){z.w=q;z.wp=zxP9(k)}else{z.d=q/lm;z.dp=zxP9(k);z.dhb=hbM(C.hb||1)}}return zxAsk('pre',sp,d,d,sp)}
 const zxFrz=()=>zxEach('frz'),zxNoFrz=()=>zx('frost'),zxBeng=e=>zxEach('beng',e),zxDown=()=>zxEach('down'),zxSh=a=>zxEach('sh',a),zxHurt=()=>zxEach('hurt'),zxSec=()=>zxEach('sec'),zxMon=()=>zxEach('mon');
 /* 剑意斩这一道伤害多几成 */
 const zxJyz=()=>{let m=0;for(const k of zxWorn()){const f=(ZXH[k]||{}).jyz;if(f)m+=f(zxC(),ZXV[k])}return m};
@@ -81,7 +80,7 @@ function zxJin(sp){for(const k of zxWorn())if(ZXH[k]&&ZXH[k].combo&&zxMine(k,sp)
 const zxCap=()=>zx('ghost')?ZXV.ghost.cap:0;
 /* 幽火 n 层炸开，是攒满那一下的几倍：按层数的平方 */
 const zxGh=n=>(n/ZXV.ghost.n)**2;
-const zxFire=sp=>sp.k==='fa'&&sp.el==='火'&&!sp.aux;
+const zxFire=sp=>isP(sp,'火')&&!sp.aux;
 /* ---------- 狐火珠 ---------- */
 /* 灼爆、引爆一次多一团，满了顶掉最早的那团 */
 function zxBoom(){const z=zxC();if(!zx('fox')||!(z.d>0))return;const v=ZXV.fox,i=++z.fi;z.fox.push({i,t:v.t,n:v.n});if(z.fox.length>v.max)z.fox.shift();zxFx('foxin',{i})}
@@ -95,12 +94,12 @@ function zxPay(sp,cost){if(!zxFire(sp)||S.mp>=cost||!zxHeart())return false;cons
 const zxMul=sp=>{if(zxC().pay&&zxFire(sp))uqAdd(ZXV.blood.v)};
 /* 幽火叠满了，红莲业火的第二遍炸几成 */const zxGh2=()=>zx('ghost')?ZXV.ghost.x:1;
 /* ---------- 幽泉火珠、金乌炎珠：看放的是火法还是别的 ---------- */
-/* 一出手：放别的（别系法术、武技、任何辅助招）就把攒够的幽火炸掉 */
-function zxCast(sp){const n=C.burn||0;if(!zx('ghost')||zxFire(sp)||n<ZXV.ghost.n||!(zxC().d>0))return;C.burn=0;/* 只按一格的威力算：合并七位的火法配一招别的，不然一炸顶十招 */const v=zxBlow('ghost',zxGh(n)/(zxC().dhb||1));S.st.det=(S.st.det||0)+1;mkHeal('火');zxFx('ghost',{n,v})}
+/* 一出手：放别的（别系法术、五行灭绝、武技、任何辅助招）就把攒够的幽火炸掉 */
+function zxCast(sp){const n=C.burn||0;if(!zx('ghost')||zxFire(sp)&&!sp.dz||n<ZXV.ghost.n||!(zxC().d>0))return;C.burn=0;/* 只按一格的威力算：合并七位的火法配一招别的，不然一炸顶十招 */const v=zxBlow('ghost',zxGh(n)/(zxC().dhb||1));S.st.det=(S.st.det||0)+1;mkHeal('火');zxFx('ghost',{n,v})}
 /* 妖兽身上的灼烧不少于日头格数。新妖兽要等对它放出头一招才点着，开场不白送 */
 const zxFloor=()=>zx('sun')?zxC().sun:0;
-/* 一招放完，返回它是不是扣气血放的。没打中的（miss）日头不升也不落，但照样点着 */
-function zxDone(sp,miss){const z=zxC(),p=z.pay;z.pay=0;if(zx('sun')&&!sp.aux){const v=ZXV.sun;if(!miss)z.sun=zxFire(sp)?Math.min(v.n,z.sun+1):Math.max(0,z.sun-v.dn);{const f=Math.min(z.sun,v.fl);if(C.mon&&C.mhp>0&&C.burn<f)C.burn=f}}return p}
+/* 一招放完，返回它是不是扣气血放的。没打中的（miss）日头不升，但照样点着；放别的招日头不落 */
+function zxDone(sp,miss){const z=zxC(),p=z.pay;z.pay=0;if(zx('sun')&&!sp.aux){const v=ZXV.sun;if(!miss&&zxFire(sp))z.sun=Math.min(v.n,z.sun+1);{const f=Math.min(z.sun,v.fl);if(C.mon&&C.mhp>0&&C.burn<f)C.burn=f}}return p}
 ZXH.sun={mon(z){z.st=0}};
 
 /* ===================== 每一刻 ===================== */
@@ -122,7 +121,7 @@ ZXH.ice={frz(z,v){z.ice=Math.min(v.max,z.ice+v.n);z.icn=1},pre(z,v,d){z.icn=0;re
 /* 蛟涎珠：抗控那几秒里，水法把寒气全化成浪 */
 ZXH.wave={after(){const n=C.chill||0;if(n>0&&C.ccImm>0&&C.frozen<=0)zxHit('wave',n)}};
 /* 赤蚁露珠：冰封一次一滴；灵力不够时用一滴白放一招，这一招更痛 */
-ZXH.dew={after(z,v){if(C.chill>=stCap('水')&&C.ccImm>0)z.dew=Math.min(v.max,z.dew+1)},frz(z,v){z.dew=Math.min(v.max,z.dew+1)},cost(z,v,c,sp){if(!z.dew||z.dcd>0||sp.aux||sp.d9)return c;z.dew--;z.dcd=v.cd;z.dw=1;return 0},pre:(z,v,d)=>z.dw?(uqAdd(ZXV.dew.v),d):d,end(z){z.dw=0}};
+ZXH.dew={after(z,v){if(C.chill>=stCap('水')&&C.ccImm>0)z.dew=Math.min(v.max,z.dew+1)},frz(z,v){z.dew=Math.min(v.max,z.dew+1)},cost(z,v,c,sp){if(!z.dew||z.dcd>0||sp.aux)return c;z.dew--;z.dcd=v.cd;z.dw=1;return 0},pre:(z,v,d)=>z.dw?(uqAdd(ZXV.dew.v),d):d,end(z){z.dw=0}};
 /* 冰魄水珠：不再冰封（zxNoFrz），每层寒气让水法出手更快 */
 ZXH.frost={time:(z,v,t)=>t/(1+v.v*(C.chill||0))};
 /* 虚空水珠：放三招水法（辅助招也算）攒满，涨潮几秒；潮里不再攒 */
@@ -171,8 +170,8 @@ ZXH.mo={combo:z=>({end(n){if(n)z.mo=1}}),cost:(z,v,c)=>z.mo?c*(1-v.v):c,time(z,v
 /* ---------- 拳 ---------- */
 /* 铁背拳扣：妖兽打中你一次，还上一拳 */
 ZXH.iron={hurt(z){z.irn=1},after(z){if(z.irn&&zxUp()){z.irn=0;zxHit('iron')}}};
-/* 灰鬃拳扣：连着放拳法越放越快越省；放别的招清零，垫基础战法减半 */
-ZXH.mane={cost:(z,v,c)=>c*(1-v.v*z.mane),time:(z,v,t)=>t/(1+v.v*z.mane),end(z,v,sp){z.mane=zxMine('mane',sp)?Math.min(v.max,z.mane+1):0},pad(z){z.mane=Math.floor(z.mane/2)}};
+/* 灰鬃拳扣：拳法越放越快越省；夹着放别的招、垫基础战法都不掉 */
+ZXH.mane={cost:(z,v,c)=>c*(1-v.v*z.mane),time:(z,v,t)=>t/(1+v.v*z.mane),end(z,v,sp){if(zxMine('mane',sp))z.mane=Math.min(v.max,z.mane+1)}};
 /* 炎魔拳扣：崩解之后每秒再震一次，一次比一次重；又崩解就从头震，没震完的作废 */
 ZXH.quake={mon(z){z.qk=[]},beng(z,v,e){z.qk=Array.from({length:v.n},(_,i)=>({t:i+1,d:e*ZXV.quake.v*(i+1)}))},tick(z,v,dt){if(!z.qk.length)return;for(const x of z.qk){x.t-=dt;if(x.t<=0)zxRaw('quake',x.d)}z.qk=z.qk.filter(x=>x.t>0)}};
 /* 冰甲拳扣：攒够两拳的战意并成一拳；每只妖兽打中头一拳之前不用攒，有多少战意花多少 */
