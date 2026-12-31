@@ -30,7 +30,7 @@ ${tBox(['flag','#2f8f7a'],'宗门',tRow(...SECTS.map(s=>tB('sect:'+s.id,s.n,S.se
 </div>
 <h4>技艺等级</h4><div class="fig"><div class="tsk">${Object.keys(SK).map(k=>`<label title="${SK[k].n}">${icon(SK[k].ic,SK[k].c)}<span>${SK[k].n}</span><input id="tl_${k}" aria-label="${SK[k].n}等级" type="number" min="1" max="99" value="${TV['tl_'+k]??L(k)}"></label>`).join('')}</div>
 ${tRow(tB('lvset','应用','pri'),`<span class="tool">全部设为</span>`,...[1,20,40,60,80,99].map(n=>tB('lvall:'+n,n)))}</div>
-<h4>灵根与体质</h4><div class="fig"><p>当前：${rootHtml()} ${rootName()}</p>${tRow('<button class="btn sm" data-retest="root">重测灵根</button>','<button class="btn sm" data-retest="body">重验体质</button>')}
+<h4>灵根与体质</h4><div class="fig"><p>当前：${rootHtml()} ${rootName()}</p>${tRow('<button class="btn sm" data-rd="again">重新入道</button>')}
 <div class="trs">${ELS.map(e=>`<label>${e}灵根 ${tSel('tr_'+e,[[0,'无'],[1,'有'],['m','变异 · '+MUT[e].n]],!S.root.includes(e)?0:S.mut[e]?'m':1)}</label>`).join('')}
 <label>混沌灵根 ${tSel('tr_hd',[[0,'否'],[1,'是（五系齐全）']],S.hd?1:0)}</label>
 ${MENS.map(m=>`<label>根骨·${m} ${tSel('tr_gu_'+m,[[0,'不通'],[1,'通']],guHas(m)?1:0)}</label>`).join('')}

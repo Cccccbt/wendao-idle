@@ -342,11 +342,11 @@ const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格�
 const cfgHelpBtn=()=>`<button type="button" class="shq ${helpLit('zs')?'lit':''}" data-zshelp="1" aria-label="排招怎么用" title="说明"></button>`;
 function cfgHelp(){helpSee('zs');document.querySelectorAll('.shq.lit[data-zshelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>排招</h3>${zsHelp()}`,null,'','关闭')}
 
-/* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索 */
-function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(k=>secOf(k));
-if(!ks.length)return '<h4>天机录</h4><p>道号有时会泄露天机。</p>';
-const desc=c=>{const o=[];if(c.root)o.push('灵根 '+c.root.join(''));if(c.gu)o.push('根骨 '+c.gu.join('、'));if(c.g1)o.push('根骨只通一门（随机）');if(c.ni==='身无长物')o.push('灵石归零，不带前世遗泽与传承');if(c.ni)o.push(((S.meta.chal||{})[c.ni==='天弃之人'?'ni1':'ni2'])?'逆命已渡，奖励已领':'逆命奖励待渡过圆满劫');return o.join('；')};
-return `<h4>天机录</h4><p class="tool">这个存档历世用过的天机道号。</p><ul class="tl">${ks.map(k=>`<li><b>「${esc(k)}」</b>：${desc(secOf(k))}<small class="tool">（第 ${T[k].l} 世起用过 ${T[k].n} 次）</small></li>`).join('')}</ul>`}
+/* 天机录：只记这个存档历世用过的密令，不列没用过的，不给线索；停用的旧密令照旧写当年给过什么 */
+function tjLu(){const T=S.meta.tj||{},ks=Object.keys(T).filter(tjOf);
+if(!ks.length)return '<h4>天机录</h4><p>入道时写下的话，偶尔会得天机回应。</p>';
+const desc=c=>{const o=[];if(c.root)o.push('灵根 '+c.root.join(''));if(c.gu)o.push('根骨 '+c.gu.join('、'));if(c.ni)o.push('灵根根骨由天定，引灵、通脉的材料加倍');if(c.ni==='身无长物')o.push('灵石归零，不带前世遗泽与传承');if(c.ni)o.push(((S.meta.chal||{})[c.ni==='天弃之人'?'ni1':'ni2'])?'逆命已渡，奖励已领':'逆命奖励待渡过圆满劫');else o.push('如今不再回应');return o.join('；')};
+return `<h4>天机录</h4><p class="tool">这个存档历世用过的天机。</p><ul class="tl">${ks.map(k=>`<li><b>「${esc(k)}」</b>：${desc(tjOf(k))}<small class="tool">（第 ${T[k].l} 世起用过 ${T[k].n} 次）</small></li>`).join('')}</ul>`}
 /* ---- 玉简「修行指南」：按左栏分组，每个系统一行；默认收起 ---- */
 const SYSLINK={combat:'兵器、丹药、招式 → 斩妖 → 妖丹、材料、灵石、器谱',dg:'秘境令符 ← 制符 ← 寻灵草、掘灵矿；→ 首破宝藏、宝箱灵石',yw:'同阶配装与对症准备 → 妖王 → 首破道心、见闻录',sect:'差事、贡献 → 宗门 → 传承、宝库、弟子代劳',dong:'灵石、材料 → 洞府 → 静室、丹房、聚灵阵',gf:'秘境首破、藏经阁、感悟 → 功法 → 永久小幅加成',zs:'秘籍 → 招式 → 斩妖输出、法武联动',dao:'特定经历 → 道果 → 永久加成',life:'化神圆满劫 → 轮回 → 道心天赋、传承、来世身份',bank:'各系统的产出汇到这里，各系统的用料从这里取',gear:'炼器与掉落 → 法宝囊 → 穿戴',shop:'采的、做的 → 收购单 → 灵石、声望 → 换独有的货',ledger:'记录灵石的收入与去向',ach:'达成条件 → 成就 → 名号与奖励',codex:'见过、得过的一切都记在这里',opt:'存档、设置、本指南'};
 /* 各门技艺的上下游从配方现算：上游＝这门配方的材料从哪来，下游＝做出的东西给谁用，只列用得多的；FLOWEND 是配方之外的去处 */
@@ -362,7 +362,7 @@ function guideSec(){const shown=k=>k==='opt'||k==='bank'||k==='gear'||k==='shop'
  let g='',rows='',gh='';for(const [k,n] of NAV){if(k==='#'||k==='!'){if(rows)g+=`<div class="gsg"><h5>${gh}</h5>${rows}</div>`;gh=n;rows='';continue}
   if(!shown(k))continue;const nm=n||(SK[k]&&SK[k].n)||k;rows+=`<div class="gsr"><span class="gsn">${sysIcon(k)}${nm}</span><span class="gsw">${guideWhen(k)}</span><span class="gsd">${sysLine(k)}<br><small>${sysLink(k)}</small></span></div>`}
  if(rows)g+=`<div class="gsg"><h5>${gh}</h5>${rows}</div>`;
- const lh=!navVis('life')?'':`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及熟练度层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（重新测灵验骨）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
+ const lh=!navVis('life')?'':`<h4>轮回会带走什么</h4><p>带走：道心与道心天赋、全部功法及熟练度层数、见闻录（妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数）、圆满劫的下一世奖励、自建宗门（建筑降级、弟子库银减半）。清掉：境界与修为、技艺等级（「前世记忆」决定起始等级）、物品与灵石（「遗物」「宿世积蓄」照旧）、灵根根骨的培养进度（来世重新挑一系一门）、夺来的宗门传承。化神大圆满并渡过圆满劫才能轮回，转世页会列出全部清单再确认。</p>`;
  const open=S.meta.gsOpen;return `<details class="fig gsec" data-gs="1" ${open?'open':''}><summary><b>修行指南</b><span class="tool"> · 想查才看；每个系统一句话、何时出现、和谁联动（上游 → 下游）</span></summary>${g}<h4>五行克制</h4><p>金克木、木克土、土克水、水克火、火克金。出手五行克制对方：伤害 +30%、法术更容易命中；被对方克制：伤害 -20%。妖兽卡片上的「弱点」就是克它的五行。</p><h4>出招</h4>${rlHtml(rlOrd())}<h4>流派</h4>${rlHtml(rlLu())}<h4>铭刻与共鸣</h4>${rlHtml(rlGear())}<h4>战败</h4>${rlHtml(rlLose())}<h4>队列</h4>${QHELP}${lh}${tjLu()}</details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.gs)S.meta.gsOpen=d.open},true);
 

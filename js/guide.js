@@ -102,7 +102,7 @@ const SG=[
  ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},
 {k:'zsb',n:'专属妖宝',nav:'forge',cond:1,open:()=>!S.gear.some(g=>ZSB[g.b])&&!!zspFull(),snap:()=>[0],st:[
  ['forge','用碎片合一件妖宝',()=>{const i=zspFull(),M=i&&isZspM(i)&&ZSBY[i.slice(4)],t=!i?-1:M?M.t:+i[3]-1;return `${i?ITEMS[i].n+`${M&&(S.bank[i]||0)<ZSNEED?'加上通用的':''}攒够 ${ZSNEED} 片了${M?`${(S.bank[i]||0)<ZSNEED?'，先用通用的合成差的几片':''}，能合${M.g.map(b=>`「${GEAR[b].n}」`).join('或')}`:''}。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就多一样打法。${M?'别的几件要斩别的妖兽攒碎片。':'挑你常用的那一路，先用通用碎片合成那只妖兽的碎片。'}`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
-/* v0.218 三段一步的短引导，用得上时才出；做过的不出（nw） */
+/* v0.220 三段一步的短引导，用得上时才出；做过的不出（nw） */
 {k:'fit',n:'自动搭配',nw:1,nav:'gear',pg:['gear'],open:()=>SLOTS.some(sl=>S.gear.filter(g=>GEAR[g.b].slot===sl).length>1),snap:()=>[0],st:[
  ['gear','看看哪套最强','同一个部位有几件可挑了。点亮着的「自动搭配」，它拿手上的法宝和招式真打着比，先给你看，点「换上」才换。',()=>[gc0('fit')?1:0,1],'']]},
 {k:'two',n:'首领那套招',nw:1,nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.tu&&MAPS.some(mp=>mp.boss&&S.bt>=mp.req&&bossOk(mp)),snap:()=>[0],st:[

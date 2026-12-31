@@ -17,7 +17,7 @@ function whoRoot(){const gw=S.gw||{},hd=isHundun();
  const el=S.root.map(e=>{const n=(S.rootP||{})[e]||0,m=(S.mut||{})[e];return `<span class="whr"${tipA(`${m?'变异':''}${e}灵根${S.bt>0||n?`\n提纯 ${n} 次`:''}${(gw.ry||{})[e]?'\n灵根圆满：'+gwFull(e):''}`)}>${elDot(e)}<b>${m?MUT[e].n:e}</b>${vPips(n,3,ELHEX[e])}${(gw.ry||{})[e]?'<em>圆满</em>':''}</span>`}).join('');
  const gu=(S.gu||[]).map(m=>{const n=(S.guP||{})[m]||0;return `<span class="whr"${tipA(`${m}门根骨${S.bt>0||n?`\n淬骨 ${n} 次`:''}${(gw.gy||{})[m]?'\n根骨圆满：'+gwFull(m):''}`)}>${mvi({拳:'fist',掌:'palm',腿:'kick',剑:'sword'}[m],SIGN[m][1])}<b>${m}</b>${vPips(n,3,SIGN[m][1])}${(gw.gy||{})[m]?'<em>圆满</em>':''}</span>`}).join('');
  const tz=[S.body,S.body2].filter(b=>b&&TIZHIM[b]).map(b=>`<span class="whr"${tipA(TIZHIM[b].d||fxText(TIZHIM[b].b||{}))}>${icon('body','#8fc0a0')}<b>${TIZHIM[b].n}</b></span>`).join('');
- return `<div class="whrs">${hd?`<span class="whr">${rootHtml(1)}<b>混沌灵根</b></span>`:el||'<span class="whr">未测灵</span>'}</div><div class="whrs">${gu}${tz}</div>`}
+ return `<div class="whrs">${hd?`<span class="whr">${rootHtml(1)}<b>混沌灵根</b></span>`:el||'<span class="whr">未入道</span>'}</div><div class="whrs">${gu}${tz}</div>`}
 
 /* 总览 */
 function whoAll(){const p=whoP('cult'),lp=mainPath(),sc=inSect()?curSect():null,a=S.act&&ALLACT[S.act.id];
