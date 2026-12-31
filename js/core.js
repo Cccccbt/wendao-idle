@@ -155,6 +155,8 @@ const TRUNK={火:'huoqiu',水:'bingzhui',木:'tengfu',土:'luoshi',金:'gengjin'
 function ordFix(){const l=ordPlan();const df=(S.spells||[]).join()==='huoqiu,bengquan';if(!l.some(x=>x.lk)||!df&&l.some(x=>x.on))return;
  const mine=k=>k.filter(ownPath).map(p=>{let id=TRUNK[p];while(SPLM[id].evo&&S.spl.includes(SPLM[id].evo))id=SPLM[id].evo;return id}).filter(id=>S.spl.includes(id)).slice(0,1),add=[...mine(ELS),...mine(MENS)];if(!add.length)return;
  if(df)S.spells=[];add.forEach(ordPut)}
+/* 测完灵根、验完根骨、还没斩过妖：顺序照这次测出来的重排，一法一武，不留上次测的 */
+function ordSeed(){if(Object.keys(S.kills||{}).length)return;S.spells=['huoqiu','bengquan'];S.spn=[1,1];ordFix()}
 const layerOf=x=>{x=x||0;let l=0;while(l<9&&x>=LAYERXP[l+1])l++;return l};
 const splLv=id=>{const x=S.shm[id]||0;let l=0;while(l<9&&x>=MOVEXP[l+1])l++;return l};
 const kindN=x=>x.k==='wu'?'武技':'法术';
@@ -708,16 +710,16 @@ if(sec.gu||sec.g1){let g=sec.gu?[...sec.gu]:[MENS[Math.floor(Math.random()*MENS.
 S.gu=g;mi.g=t;if(gsw)mi.gn=`前世因果未了，${S.fixGP.m}门随你而来`}
 tjRec(t);if(sec.ni){S.ni=sec.ni;if(sec.ni==='身无长物'){wipeInherit();S.gold=0}}}
 else applyRoot(t?rollRootOnly(sec?Math.random:seedRng(t,'root'),textBias(t)):rollRootOnly());/* 密令没定灵根时照常随机（字义感应照常），不按道号定死 */
-fateFix();save();rootReveal()}
+fateFix();ordSeed();save();rootReveal()}
 /* 验骨（验骨台）。定了根骨的密令不能重验 */
 function bodyTest(t){const mi=MI(),lock=!!mi.g;
-if(lock){S.tested|=2;fateFix();save();bodyReveal();return}
+if(lock){S.tested|=2;fateFix();ordSeed();save();bodyReveal();return}
 let sec=secOf(t);if(sec&&sec.ni)sec=null;
 if(S.tested&2){if(!canRe('rb'))return;S.rb--}S.tested|=2;if(t)S.daohao=t;
 if(sec&&sec.gu){let g=[...sec.gu],sw=false;if(S.fixGP){const f=secFit(g,S.fixGP.m);g=MENS.filter(m=>f.l.includes(m));sw=f.sw}
 S.gu=g;mi.g=t;mi.gn=sw?`前世因果未了，${S.fixGP.m}门随你而来`:'';tjRec(t)}
 else S.gu=t&&!sec?rollGu(seedRng(t,'gu')):rollGu();
-fateFix();save();bodyReveal()}
+fateFix();ordSeed();save();bodyReveal()}
 function applyRoot(o){S.root=o.root;S.mut=o.mut;S.hd=!!o.hd;S.rootP=o.rootP||{};if('body' in o)S.body=o.body;if(o.gu)S.gu=[...o.gu];recalc()}
 function tryAwaken(el){if(isHundun()||!S.root.includes(el)||(S.mut||{})[el])return;S.mut=S.mut||{};S.mut[el]=1;recalc();log(`灵根异变！${el}灵根觉醒为${MUT[el].n}灵根。`,'good');modal(`<h3>灵根觉醒</h3><p>体内${el}灵根翻涌异变，化作<b style="color:${MUT[el].c}">${MUT[el].n}灵根</b>。</p><p>${mutD(el)}；${SK[ELEMSK[el][0]].n}等同系技艺加成提升一半。</p>`)}
 

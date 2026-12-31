@@ -248,7 +248,7 @@ return `<div class="fig bst${b.role!=='idle'?' on':''}"><div class="bsh"><span c
 <div class="bse">${top?`<span class="done">${icon('paw',tc)}已至神兽</span>`:`<button class="btn${ok?' gold':''}" data-bevo="${b.u}" data-tipk="bst:${b.u}" aria-label="进化为${nx[0]}" ${ok?'':'disabled'}><span class="nx">${bSprite(b.sp,b.tier+1)}</span><span>进化</span><span class="cost${has('shoudan',need)?'':' bad'}">${icon(ITEMS.shoudan.ic,ITEMS.shoudan.c)}${need}</span></button>`}</div></div>`}
 /* v0.113 每路唯一招牌，一句话说明（数字取自 WUK，调数后自动跟着变） */
 const SIGN={火:['灼烧','#ff7a4a'],水:['冰封','#8fd3ff'],木:['中毒','#7fd46a'],土:['护盾','#d9b07a'],金:['连击','#f2d36b'],拳:['崩解','#e8b06a'],掌:['破甲','#e89a7a'],腿:['倒地','#e8c56a'],剑:['剑意斩','#cfe8ff']};
-function sigText(p){const W=WUK,P=pct,M=stCap(p);return ({
+function sigText(p){const W=new Proxy(WUK,{get:(o,k)=>balV(o[k])}),P=pct,M=stCap(p);return ({
 火:`叠灼烧（每场第一次多叠 ${W.burn0} 层），每秒烧血，满 ${M} 层自爆；引爆招每层再 +${P(W.det)}`,
 水:`打中叠寒气，出手用时每秒叠 ${BAL.hy} 层，慢招叠得多；每层让妖兽出手慢 ${P(W.chill)}，满 ${M} 层（每场第一次 ${W.chill0} 层）冰封 ${n2(W.frz)} 秒，之后 ${W.frzImm} 秒抗性；冰封结束时炸开，打一下威力 ${n2(balV(BAL.bz))} 的水法`,
 木:`叠中毒，毒不消退，最多 ${M} 层；每层毒让木法伤害 +${P(W.dushi)}`,
@@ -848,13 +848,13 @@ const GUIDE=[
 ['herb',`寻${gI('ningl')}`,`去「寻灵草」寻${gI('ningl')} ${gHerb+3} 株：炼 3 炉${gI('huichun')}要 ${gHerb} 株，多备 3 株。`,()=>[GA('h1'),gHerb+3],'株'],
 ['wood',`取${gI('zhu')}`,`「取灵木」取${gI('zhu')} 5 根：打剑、炼丹要用。`,()=>[GA('w1'),5],'根'],
 ['alch',`炼${gI('huichun')}`,`「炼丹」用 ${gNd('a1','ningl')} 株${gI('ningl')}炼一炉，出 ${ALLACT.a1.out.huichun} 颗。炸炉不算，缺料回去再采。`,()=>[(S.st.ok||{}).a1||0,3],'炉'],
-['combat','第一次斩妖',`打开「斩妖」，点${MAPS[0].n}，挑一只${MONM[MAPS[0].mons[0]].n}开打。`,()=>[S.meta.st.kills,1],'只'],
+['combat','第一次斩妖',`打开「斩妖」，在「地点」里点${MONM[MAPS[0].mons[0]].n}开打。`,()=>[S.meta.st.kills,1],'只'],
 ['combat',`攒${gI('yd1')}`,`气血低时会自动服${gI('huichun')}；掉落直接进储物袋，妖丹之后炼化要用。`,()=>[Math.min(3,(S.bank.yd1||0)+(S.st.acts.x2||0)),3],'颗'],
 ['cult','炼化妖丹',`回「修炼」，点「${gA('x2')}」，每次耗 ${gNd('x2','yd1')} 颗妖丹，比静坐快得多。`,()=>[GA('x2'),3],'次'],
 ['cult',`修炼到 ${ALLACT.xb1.lv} 级`,`妖丹用完就「${gA('x1')}」。到 ${ALLACT.xb1.lv} 级能「${gA('xb1')}」，丹药在「炼丹」练到 ${ALLACT.b2.lv} 级就能炼。`,()=>[L('cult'),ALLACT.xb1.lv],'级'],
 ['mine',`掘${gI('chitong')}`,`「掘灵矿」掘${gI('chitong')} ${gOre} 块，炼一块${gI('tongding')}要 ${gNd('f1','chitong')} 块。`,()=>[GA('m1'),gOre],'块'],
 ['forge',`炼${gI('tongding')}`,`在「炼器」把${gI('chitong')}炼成 ${gBar} 块${gI('tongding')}：打剑用 ${gNd('f2','tongding')} 块，做${gI('tongshadai')}用 ${gNd('fb1','tongding')} 块。${gI('tongshadai')}放进炼体页的加成格，炼体经验更多。`,()=>[GA('f1'),gBar],'块'],
-['forge',`打一把${GEAR[ALLACT.f2.gear].n}`,`用${gIn('f2')}，打造${GEAR[ALLACT.f2.gear].n}。`,()=>[ACT.forge.reduce((n,a)=>n+(a.gear?GA(a.id):0),0),1],'件'],
+['forge',`打一把${GEAR[ALLACT.f2.gear].n}`,`用${gIn('f2')}，打造${GEAR[ALLACT.f2.gear].n}。`,()=>[ACT.forge.reduce((n,a)=>n+(a.gear&&GEAR[a.gear].slot==='weapon'?GA(a.id):0),0),1],'件'],
 ['gear','装备兵器','打开「法宝囊」，点亮着的「兵器」格，穿上打好的剑，斩妖更快。',()=>[S.eq.weapon?1:0,1],'件'],
 ['ti','打熬肉身',`去「炼丹」炼几颗${gI('tongpidan')}（每颗要${gIn('pt1')}），到「炼体」点「${gA('tb1')}」，比「${gA('t1')}」快得多。炼体涨气血和减伤，渡劫全靠它。`,()=>[L('ti'),4],'级'],
 ['zs','排一招',`斩妖时照「出招顺序」从左到右轮着出手。点亮着的空格，挑一招排进去；同一招也能再排一次。`,()=>[ordUsed()?1:0,1],'招'],
@@ -885,7 +885,7 @@ let GSHK=null;function gShakeApply(){if(!GSHK||performance.now()>GSHK.until){GSH
 function gShake(k){GSHK={k,until:performance.now()+450};dirty=force=true;render();setTimeout(()=>{if(GSHK&&performance.now()>=GSHK.until)GSHK=null},500)}
 function gSkip(){modal('<h3>跳过入门引导？</h3><p>跳过后炼气期的系统直接开放，引导不再出现。</p>',()=>{const g=HG();g.i=GUIDE.length;g.off=true;g.done=true;SGS().off=true;log('已跳过入门引导，炼气期的系统都已开放。','');force=dirty=true;save()},'跳过','取消')}
 const NEXTN=()=>S.bt<4?REALMS[S.bt+1].n:'';
-const SLOTHINT={food:'<p class="tool">去「炼丹」炼'+gI('huichun')+'。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」。</p>',fuD:'<p class="tool">护身符来自「制符」。</p>',sp:'<p class="tool">法术和武技要先学会：秘籍来自宗门宝库、首领掉落，有几本用坊市声望换，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>'};
+const SLOTHINT={food:'<p class="tool">去「炼丹」炼'+gI('huichun')+'。<a href="#" data-go="alch">前往炼丹</a></p>',fuA:'<p class="tool">攻击符来自「制符」。</p>',fuD:'<p class="tool">护身符来自「制符」。</p>',get sp(){return `<p class="tool">法术和武技要先学会：秘籍来自首领掉落${S.bt>0?'、宗门宝库':''}，有几本用坊市声望换，学过的都在「招式」页。<a href="#" data-go="zs">前往招式</a></p>`}};
 function lockedView(k){return `<div class="rlm cmp"><div class="row"><h3>${(SK[k]&&SK[k].n)||({sect:'宗门',dong:'洞府',dg:'秘境',dao:'道果'}[k])} · 尚未解锁</h3></div><p>${GATEDESC[k]||''}</p><p>踏入 <b>${REALMS[GATE[k]].n}</b> 境界后开放。</p></div>`}
 function render(){if(document.body.dataset.realm!==String(Math.min(S.bt,4)))document.body.dataset.realm=Math.min(S.bt,4);
 guideStep();if(!gAllow(S.view))S.view=GUIDE[S.meta.hg.i][0];sgStep();if(!['opt','bank','gear','shop','ach','codex','gf','zs','life','combat','test'].includes(S.view)&&!navVis(S.view))S.view='cult';
