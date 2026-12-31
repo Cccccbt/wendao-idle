@@ -48,8 +48,8 @@ function d9Pre(sp,wu){const q=sp.d9,z=d9S(),o={burn:C.burn||0,hold:0};D9X=1;D9JI
  if(isP(sp,'木')&&!sp.aux&&d9A('teng'))z.teng+=BAL.d9.木.feed;
  if(z.zhang&&z.zhang.left>0&&isP(sp,'掌')){o.hold=D9H=1;z.zhang.stk=0}return o}
 /* 攒着时：掌法先不打，这一招打出的都记进去，破甲照叠一层。别的招不进这里 */
-function d9Hold(d,src){const z=d9S().zhang;if(z){z.acc+=d;if(HITMEN==='掌'&&HITCAT==='武技'&&!z.stk){z.stk=1;wuStack('掌',C.mon,1,0)}}return 0}
-function d9Pai(m){const z=d9S(),a=z.zhang.acc*d9V('掌');z.zhang=null;if(a>0&&C.mon===m&&C.mhp>0){HITMEN='掌';HITCAT='大手印';const r=hitMon(a,'ti',{});HITMEN='';HITCAT='';fxHit('大手印','d9t_掌',r)}}
+function d9Hold(d,src,s){const z=d9S().zhang;if(z){z.acc+=d;if(s){z.zx=(z.zx||0)+d*s.zs;z.zk=s.zk}/* 攒着的有几成是妖宝的 */if(HITMEN==='掌'&&HITCAT==='武技'&&!z.stk){z.stk=1;wuStack('掌',C.mon,1,0)}}return 0}
+function d9Pai(m){const z=d9S(),q=z.zhang,a=q.acc*d9V('掌'),kw=q.zx?{zs:q.zx/q.acc,zk:q.zk}:{};z.zhang=null;if(a>0&&C.mon===m&&C.mhp>0){HITMEN='掌';HITCAT='大手印';const r=hitMon(a,'ti',kw);HITMEN='';HITCAT='';fxHit('大手印','d9t_掌',r)}}
 /* 出手后：h0 是出手前妖兽的气血。打死了妖兽也照样挂上，留给下一只 */
 function d9Post(sp,o,m,h0){D9X=1;D9JIN=0;D9H=0;const z=d9S();if(o.hold){if(z.zhang&&!--z.zhang.left)d9Pai(m);return}
  if(z.tuUse)z.tuN=z.tuUse=0;const q=sp.d9;if(!q)return;const t=C.ft||0,dead=C.mon!==m||C.mhp<=0,P=BAL.d9[q];
@@ -59,7 +59,7 @@ function d9Post(sp,o,m,h0){D9X=1;D9JIN=0;D9H=0;const z=d9S();if(o.hold){if(z.zha
  else if(q==='土')z.tu=t+P.t;/* 再放一次只续时间，攒着的势不清 */
  else if(q==='金')z.jin=P.n;
  else if(q==='拳')z.quan=t+P.t;
- else if(q==='掌'){/* 还没攒够又放一次：先把攒着的拍出去，不白丢 */const a=dead&&z.zhang?z.zhang.acc:0;if(z.zhang&&!dead)d9Pai(m);z.zhang={left:P.n,acc:a}}
+ else if(q==='掌'){/* 还没攒够又放一次：先把攒着的拍出去，不白丢 */const o=dead&&z.zhang?{acc:z.zhang.acc,zx:z.zhang.zx,zk:z.zhang.zk}:{acc:0};if(z.zhang&&!dead)d9Pai(m);z.zhang={...o,left:P.n}}
  else if(q==='腿')z.tui=t+P.t;
  else z.jian={n:wsOf('剑'),left:P.n}}
 /* 水、土：这一招法术多打几成。五行灭绝、基础战法都吃。土法打出去就把攒的势用掉，土系基础战法也用掉（v0.220.1，C 2026-12-31「gai」：原来不用掉，只排磐石势时势一直涨）；只有磐石势自己那一下不用掉，留给下一招 */

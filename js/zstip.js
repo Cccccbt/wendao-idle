@@ -119,7 +119,7 @@ sweep:'换了妖兽接着数，没用掉的留到下一只',dodge:'合并的一�
 shadow:'换了妖兽接着数',fly:'剑意斩把剑意用光，飞剑也跟着慢回来。要持剑才有',draw:'没打中的那一剑不算，留给下一剑',bleed:'剑痕换了妖兽就没了',star:'换了妖兽，星光照样亮着'};
 /* 这一件的百分数怎么算：hit 自己打一下，raw 不再暴击，add 加在一招上，其余写多少就是多少 */
 const ZXKD={blood:'add',dew:'add',tide:'add',scorp:'add',core:'add',bone:'add',eagle:'add',armor:'add',gecko:'add',deep:'add',swift:'add',shadow:'mul',seed:'raw',quake:'raw',frost:'flat',ao:'flat',mo:'flat',mane:'flat',star:'flat',dodge:'flat'};
-const zxHow=k=>({add:'算独特效果，和别的独特效果相加，再和别类相乘',raw:'百分数按打出的伤害算',flat:'写多少就是多少，别处的加成不影响它',mul:'这一道剑意斩单独乘',hit:`百分数按打中的那招${zxP9(k)}法算，会暴击，五类加成照样算`})[ZXKD[k]||'hit'];
+const zxHow=k=>({add:'算独特效果，和别的独特效果相加，再和别类相乘',raw:'百分数按打出的伤害算',flat:'写多少就是多少，别处的加成不影响它',mul:'这一道剑意斩单独乘',hit:`百分数按打中的那招${zxP9(k)}法算，会暴击，五类加成照样算`})[ZXKD[k]||'hit']+(ZXFAST[k]?'。多打的都算在招式里，伤害图不单独算':'');
 TIPS.zx=k=>{const id=ZXG[k];if(!id)return '';return tpH(`${gArtIc(id)} ${GEAR[id].n}`,'独门效果')+ZXRW[k](ZXV[k]).map(r=>zxRow(...r)).join('')+tpP(zxHow(k),'dim')+tpP(ZXHT[k],'hint')};
 
 /* ===================== 战斗里的状态标签 ===================== */
