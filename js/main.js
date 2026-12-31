@@ -10,10 +10,10 @@ if(S.sect.missionPay&&S.time>=S.sect.mission){S.sect.missionPay=0;const c=80+S.b
 if(S.time%30<.11)checkDao();
 }
 const NEWSAVE=!S.root.length;
-if(NEWSAVE){applyRoot(rollFull());GOTM=false}
+if(NEWSAVE){newFate();GOTM=false}
 else{const away=(Date.now()-S.last)/1000;if(away>10&&!S.dead)offline(away,away>60);if(!document.hidden)awayShow();if(!S.dead)tsBackfill()}
-/* 测灵、验骨仪式：对应位没置上就重新弹出（刷新或关页不会丢）；老档只有刚开局时才补，免得误改已成型的灵根 */
-{const fresh=NEWSAVE||(S.bt===0&&S.time<3600&&!S.dead);if(!(S.tested&1)){if(fresh)rootModal(true)}else if(!(S.tested&2)&&fresh)bodyModal()}
+/* 入道那一页没走完就重新弹出（刷新或关页不会丢）；没有 S.rdo 的老档只有刚开局时才补，免得误改已成型的灵根 */
+if((S.tested&3)!==3&&!S.dead&&(S.rdo||NEWSAVE||S.bt===0&&S.time<3600))rudao();
 /* 按住鼠标或手指时先不重绘，免得按钮在按下和松开之间被换掉、点击丢失 */
 let PDOWN=false;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#view,#modal'))PDOWN=true},true);
 ['pointerup','pointercancel'].forEach(k=>document.addEventListener(k,()=>setTimeout(()=>PDOWN=false,0),true));

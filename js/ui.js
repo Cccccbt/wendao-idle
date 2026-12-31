@@ -1,7 +1,7 @@
 /* ===================== 界面 ===================== */
 const $=s=>document.querySelector(s);
 let sel=null,mOk=null,mCancel=null;
-function modal(html,ok,okL='确定',noL='取消',onNo){$('#mbody').innerHTML=html;mOk=ok||null;mCancel=onNo||null;const own=/class="(acts|sll2|eql)/.test(html),flow=/data-(palm|bodytest|bodyroll|rebody|reroll)=/.test(html);$('#mbtn').innerHTML=ok?`<button class="btn" data-x="mno">${noL}</button><button class="btn pri" data-x="mok">${okL}</button>`:own?'':'<button class="btn pri" data-x="mclose">好</button>';$('#mx').hidden=!!ok||!own||flow;$('#modal').hidden=false}
+function modal(html,ok,okL='确定',noL='取消',onNo){$('#mbody').innerHTML=html;mOk=ok||null;mCancel=onNo||null;const own=/class="(acts|sll2|eql)|data-rdx/.test(html),flow=/data-rdx=/.test(html);$('#mbtn').innerHTML=ok?`<button class="btn" data-x="mno">${noL}</button><button class="btn pri" data-x="mok">${okL}</button>`:own?'':'<button class="btn pri" data-x="mclose">好</button>';$('#mx').hidden=!!ok||!own||flow;$('#modal').hidden=false}
 const bar=(p,id,cls='')=>`<span class="bar ${cls}"><i ${id?`id="${id}"`:''} style="width:${clamp(p,0,100)}%"></i></span>`;
 const itn=(id,n)=>`${icon(ITEMS[id].ic,ITEMS[id].c)} ${ITEMS[id].n}${n?' ×'+fmt(n):''}`;
 const NAV=[['#','修行'],['cult'],['ti'],['fa'],['shen'],['gen','根骨灵根','root'],['#','历练'],['combat','斩妖','cross'],['dg','秘境','portal'],['yw','妖王','horn'],['#','采集'],['herb'],['wood'],['mine'],['farm'],['#','百艺'],['alch'],['forge'],['fu'],['zhen'],['kui'],['yushou'],['#','宗门'],['sect','宗门','flag'],['dong','洞府','house'],['#','道途'],['gf','功法','book'],['zs','招式','sword'],['dao','道果','fruit'],['life','轮回','wheel'],['#','行囊'],['bank','储物袋','bag'],['gear','法宝囊','gear'],['shop','坊市','coin'],
@@ -84,7 +84,7 @@ const self=ACT[k].filter(a=>a.self&&rAct(a)).map(a=>a.lv);if(!hs.length&&!tip&&!
 return `<div class="rlm cmp"><div class="row"><b>差遣</b><span class="tool">${tip}${self.length?` ${self[0]} 级以上的材料须亲自出手，以神识感应。`:''}</span></div>${hs.map(p=>{const jobs=pupJobs(p).filter(a=>a.sk===k);const cur=p.job&&ALLACT[p.job];return `<div class="row"><span>${pupName(p)}<span class="tool">（${stv('pe:'+p.u,'效率 '+pct(pupEff(p)))}${cur&&cur.sk!==k?` · 正在${SK[cur.sk].n}`:''}）</span></span><span class="tool">${cur?actName(cur):'闲置'}</span></div>`}).join('')||''}${hs.length?'<p class="tool">差遣在右栏「同时在做」。</p>':''}</div>`}
 const TOPS={herb:()=>helperPanel('herb'),wood:()=>helperPanel('wood'),mine:()=>helperPanel('mine'),
 cult:()=>{const cs=checks(),ok=cs.filter(c=>c.ok).length,all=cs.length&&ok===cs.length;
-return `<div class="rlm cmp"><div class="row"><h3${S.ni?` data-tip="逆命：${S.ni}。${S.ni==='身无长物'?'灵石归零，不带前世遗泽与传承':'五灵根，根骨只通一门'}；渡过化神圆满劫时道心与成就各发一次"`:''}>${realmName()}${S.ni?' <small class="tj">逆命</small>':''}</h3>${S.daohao?`<span class="dhn">「${esc(S.daohao)}」</span>`:''}<span>${stv('rm','伤害 ×'+rm().toFixed(2))} · ${stv('hp','气血 '+maxHp())} · ${stv('mp','灵力 '+maxMp())} · ${stv('power','战力 '+power())}</span></div>
+return `<div class="rlm cmp"><div class="row"><h3${S.ni?` data-tip="逆命：${S.ni}。${niTxt()}；渡过化神圆满劫时道心与成就各发一次"`:''}>${realmName()}${S.ni?' <small class="tj">逆命</small>':''}</h3>${S.daohao?`<span class="dhn">「${esc(S.daohao)}」</span>`:''}<span>${stv('rm','伤害 ×'+rm().toFixed(2))} · ${stv('hp','气血 '+maxHp())} · ${stv('mp','灵力 '+maxMp())} · ${stv('power','战力 '+power())}</span></div>
 <div class="row"><div class="steps">${REALMS.slice(0,S.bt+2).map((r,i)=>`<span class="${i<S.bt?'d':i===S.bt?'c':''}">${r.n}</span>`).join('')}</div>
 ${!cs.length?'<span>圆满劫已渡，可去轮回页轮回转世</span>':all?`<button class="btn gold sm" data-bt="pre">渡${TRIB[S.bt].n}${S.bt<4?' · '+REALMS[S.bt+1].n:''} ›</button>`:`<span class="tool">修为圆满后可渡${TRIB[S.bt].n}</span>`}</div>
 ${gradeRow()}</div>`},
@@ -612,13 +612,13 @@ const seen=new Set();for(let i=0;i<inhSlots();i++){const v=okv(LHP['inh'+i]||'',
 function lhConfirm(){const G=lhGain(),t4=jieT(4),g=t4!=null?JIE[4].g[t4]:[0,0],m=S.meta,rows=yuanRows(),o=lhOpts();
 const pick=[];if(o.relic){const r=S.gear.find(x=>String(x.u)===o.relic);if(r)pick.push(`遗物：${gName(r)}`)}if(o.ident&&IDM[o.ident])pick.push(`来世身份：${IDM[o.ident].n}`);if(o.qc){const q=qcOpts().find(x=>x.k===o.qc);if(q)pick.push(q.n)}o.inh.forEach(k=>{const q=inhOpts().find(x=>x.k===k);if(q)pick.push(`遗泽：${q.n}`)});
 const take=[`道心与道心天赋（现有道心 ${m.daoxin}，这一世所得 +${G.sum} 已入账）`,`全部功法及熟练度层数（${gfCnt()}）`,'见闻录：妖兽、灵根圆满、根骨圆满、妖王首破、各次劫的最高档、宗门传承份数',g[0]||g[1]?`圆满劫${JIE[4].names[t4]}：下一世开局伤害 +${pct(g[0])}、全部经验 +${pct(g[1])}`:`圆满劫${t4!=null?JIE[4].names[t4]:''}：第一档没有下一世奖励`,...(pick.length?pick:['（没有选遗物、身份、前世传承或遗泽）']),'转世身份解锁、跨世挑战'];
-const drop=['境界与修为','技艺等级（「前世记忆」决定起始等级）','物品与灵石（「遗物」「宿世积蓄」照旧）','灵根、根骨及其提纯淬骨等培养进度（重新测灵验骨）','夺来的宗门传承（镇派兵器、招式、丹方、专属玩法）'];
+const drop=['境界与修为','技艺等级（「前世记忆」决定起始等级）','物品与灵石（「遗物」「宿世积蓄」照旧）','灵根、根骨及其提纯淬骨等培养进度（来世重新挑一系一门）','夺来的宗门传承（镇派兵器、招式、丹方、专属玩法）'];
 if(m.town)drop.push(`自建宗门「${esc(m.town.name)}」保留，但建筑各降 1 级、弟子与库银减半、气运回到 40`);else drop.push('拜入他宗的身份不保留');
 return `<h3>确认转世？</h3><p class="tool">这一世所得道心 +${G.sum}，已入账。</p>
 <h4>带走</h4><ul class="tl">${take.map(x=>`<li>${x}</li>`).join('')}</ul>
 <h4>清掉</h4><ul class="tl">${drop.map(x=>`<li>${x}</li>`).join('')}</ul>
 <h4>这一世的「第一次」</h4><table class="lht"><tr><th></th><th>本世</th><th>历世累计</th></tr>${rows.map(r=>`<tr><td>${r.n}</td><td>${r.life==null?'—':r.life}</td><td>${r.t||`${r.x} / ${r.y}`}${r.x>=r.y?' ✓':''}</td></tr>`).join('')}</table>
-<p class="tool">确定后转世，重新测灵。</p>`}
+<p class="tool">确定后转世，重新入道。</p>`}
 /* 第二步：结算明细 + 转世准备 */
 function vRebirth(){const m=S.meta,G=lhSettle()||lhGain(),o=lhOpts(),sel=(a,b)=>a===b?' selected':'';
 const relics=(m.perks.relic?S.gear:[]);
@@ -744,8 +744,8 @@ const more=rest.length?`<div class="rwb"><div class="tkcs">${rest.join('')}</div
 return cards||king||more?`<h4>${S.bt>=4||rk?'人王剑合成树':'合铸谱'} <span class="tool">· 合铸料 ${swN}${LF?'/25':' 样'}（得到过即算）</span></h4><div class="rwt">${cards}${more}${king}</div>`:''}
 function vCodex(){dexSync();const LF=rLife(),c=S.meta.codex,ni=Object.keys(ITEMS).filter(k=>!ITEMS[k].old||c.items[k]).length+Object.keys(GEAR).filter(b=>!GEAR[b].old||c.items['g_'+b]).length,hi=Object.keys(c.items).length,nm=MON.filter(m=>!m.qy).length,hm=Object.keys(c.mons).length,hf=Object.keys(c.forms).length,ng=GF.length,hg=S.gf.length,nd=DAO.length,hd=S.dao.length;
 const rows=colRows().filter(r=>r[2]>0||({form:1,dao:2,pu:1,hz:2,rw:1,qy:1,dgt:3,zb:4,df:0}[r[0]]||0)<=S.bt),cc=S.meta.colc||{},tot=S.meta.colTot||0,cm=S.meta.colm||0;
-/* 三样要逆命开局的东西，道号游戏里不写明：见过化神或轮回后，差哪样给哪句线索 */
-const hint=k=>!LF?'':[['dao',!(c.dao||{}).nitian,'「逆天而行」藏在道号里：初入仙途时立下一个走逆路的名号，再一路修上去。'],['ach',!S.meta.ach.niming1,'「人定胜天」：有人立道号时，四个字认了自己是苍天不要的人，偏要走到最后。'],['ach',!S.meta.ach.niming2,'「白手问道」：也有人的道号四个字说尽了一无所有，前世之物一样不带。']].filter(x=>x[0]===k&&x[1]).map(x=>`<p class="tool cxhint">${icon('eye','#c890ff')} ${x[2]}</p>`).join('');
+/* 三样要逆命开局的东西，那几个字游戏里不写明：见过化神或轮回后，差哪样给哪句线索 */
+const hint=k=>!LF?'':[['dao',!(c.dao||{}).nitian,'「逆天而行」藏在天机里：入道时在「天机」写下一个走逆路的名号，再一路修上去。'],['ach',!S.meta.ach.niming1,'「人定胜天」：有人在天机里写下四个字，认了自己是苍天不要的人，偏要走到最后。'],['ach',!S.meta.ach.niming2,'「白手问道」：也有人写下的四个字说尽了一无所有，前世之物一样不带。']].filter(x=>x[0]===k&&x[1]).map(x=>`<p class="tool cxhint">${icon('eye','#c890ff')} ${x[2]}</p>`).join('');
 const row=r=>{const nd=Math.ceil(r[3]*r[4]),x=COLG[r[0]],done=cc[r[0]];return `<div class="fig"><h3>${r[1]}</h3><p>${r[2]}${LF?` / ${r[3]}`:''}${r[5]!=null?` <span class="tool">· 本世 ${r[5]}</span>`:''}</p>${LF?bar(Math.min(1,r[2]/nd)*100):''}<p class="tool">${!LF&&!done?'':done?`<span class="tok">✓ 圆满</span> ${fxText(x.b)}`:`圆满（${r[4]<1?`${nd} 种`:'集齐'}）：道心 ${x.dx}，永久 ${fxText(x.b)}`}</p>${hint(r[0])}</div>`};
 return `<div class="sh"><span class="big">${icon('codex','#7fd0b8')}</span><div><h2>见闻录</h2><p>人界总收集 <b>${pct(tot)}</b> ${LF?`· 圆满 ${Object.keys(cc).length}/${rows.length} 项`:''}</p>${bar(tot*100)}<ul class="tl">${LF?'<li>每项按历世累计，转世不清零；小字是本世的数量</li><li>每项圆满一次性得道心和永久加成；总收集到 25%、50%、75%、100% 另有奖励</li>':'<li>得到过、见过的都记在这里</li>'}<li>任一方子点右上角 ⏱ 可以「追踪」，缺什么、去哪找会列在每个页面顶部</li></ul></div></div>
 <div class="tabs" role="tablist"><button role="tab" class="${CXPG==='sum'?'on':''}" data-cxpg="sum">总览</button><button role="tab" class="${CXPG==='dex'?'on':''}" data-cxpg="dex">物品图鉴 <small>${dexList().filter(x=>dexGot(x.k)).length}/${dexList().length}</small></button></div>${CXPG==='dex'?vDex():`
@@ -967,7 +967,7 @@ else if(d.lawinfo){const steps=`<ul class="chk">${LAWSTEP.map(([t,f],i)=>`<li cl
 if(!S.law||d.lawinfo==='change'){modal(`<h3>${S.law?'改换大道':'参悟大道雏形'}</h3><p>金丹得大道雏形，领悟第一层；元婴时道心定向，之后不能再改；化神掌握法则。${S.law?`现在修的是${LAWM[S.law].n}，改道不损失层数。`:''}</p>${steps}<div class="sll2">${LAWS.filter(l=>l.id!==S.law).map(l=>`<button class="slc" data-law="${l.id}"><span class="slic lawsl">${lawIcon(l.id,44)}</span><span class="slb"><b>${l.n}<i>${l.d}</i></b><small>${l.nodes.map((n,i)=>`${i+1}. ${n.d}`).join('<br>')}</small></span><em>${S.law?'改修':'参悟'}</em></button>`).join('')}</div>`);return}
 const l=LAWM[S.law];modal(`<h3 class="lawh">${lawIcon(l.id,52)}${l.n}</h3><ul class="chk">${l.nodes.map((n,i)=>`<li class="${i<lawPts()?'ok':''}"><i>${i<lawPts()?'✓':''}</i>第 ${i+1} 层（${LAWSTEP[i][0]}）：${n.d}</li>`).join('')}</ul><p class="tool">${lawLocked()?'道心已定，不能再改。':'元婴之前还可以改道。'}</p>${lawLocked()?'':'<div class="acts"><button class="btn" data-lawinfo="change">改换大道</button></div>'}`);return}
 else if(d.law){if(LAWM[d.law]&&(!S.law||!lawLocked())){const old=S.law;S.law=d.law;recalc();log(old?`你转修${LAWM[d.law].n}。`:`你悟得${LAWM[d.law].n}雏形。`,'good')}$('#modal').hidden=true}
-else if(d.palm){rootTest(($('#dhIn')?.value||'').trim());return}else if(d.nigo){rootTest(PENDT,{ok:1});return}else if(d.nono){rootTest(PENDT,{plain:1});return}else if(d.reroll){if(canRe('rr'))rootModal(true);return}else if(d.bodytest){bodyModal();return}else if(d.bodyroll){bodyTest(($('#dhIn')?.value||'').trim());return}else if(d.rebody){if(canRe('rb'))bodyModal();return}else if(d.retest){if(d.retest==='root')rootModal(true);else bodyModal();return}else if(d.mclose){$('#modal').hidden=true}
+else if(d.mclose){$('#modal').hidden=true}
 else if(d.rootinfo){gwOpen('root')}
 else if(d.body2!==undefined){S.body2=d.body2||null;recalc();$('#modal').hidden=true;log(S.body2?`开始运转后天体质「${TIZHIM[S.body2].n}」`:'停下了后天体质','');force=true}
 else if(d.xiling){const e=d.xiling;if(has('xilingguo')&&S.root.length>1){add('xilingguo',-1);S.root=S.root.filter(x=>x!==e);if(S.mut)delete S.mut[e];if(S.rootP)delete S.rootP[e];recalc();log(`${e}灵根已去，如今是${rootName()}。`,'good')}$('#modal').hidden=true}else if(d.stab)S.sectTab=d.stab;else if(d.ttab)S.townTab=d.ttab;
@@ -1004,7 +1004,7 @@ else if(d.daoeq){const id=d.daoeq;if(S.daoe.includes(id))S.daoe=S.daoe.filter(x=
 else if(d.perk)buyPerk(d.perk);
 else if(d.jzz){$('#modal').hidden=true;S.view='cult';if(!(S.act&&S.act.id==='x1'))start('x1');force=true;render()}
 else if(d.rebirth){if(!canAsc())return;modal(lhStart(),()=>{if(!canAsc())return;lhSettle();force=true;render()},'结算本世')}
-else if(d.reborn){if(!canAsc()){S.dead=false;S.lhSet=null;force=true;render();return}modal(lhConfirm(),()=>{if(!canAsc())return;const o=lhOpts();rebirth({relic:o.relic?+o.relic:null,ident:o.ident||null,qc:o.qc||null,inh:o.inh});for(const x in LHP)delete LHP[x];S.view='cult';rootModal(true)},'转世')}
+else if(d.reborn){if(!canAsc()){S.dead=false;S.lhSet=null;force=true;render();return}modal(lhConfirm(),()=>{if(!canAsc())return;const o=lhOpts();rebirth({relic:o.relic?+o.relic:null,ident:o.ident||null,qc:o.qc||null,inh:o.inh});for(const x in LHP)delete LHP[x];S.view='cult';rudao()},'转世')}
 
 else if(d.dzrec!==undefined&&d.dzrec!==''){dzRecruit(+d.dzrec)}else if(d.dzpill){dzPick('pill',+d.dzpill);return}else if(d.dzgear){dzPick('gear',+d.dzgear);return}else if(d.dzgf){dzPick('gf',+d.dzgf);return}else if(d.dzgp){const[a,b]=d.dzgp.split(':');dzGivePill(+a,b);dzPick('pill',+a);return}else if(d.dzgg){const[a,b]=d.dzgg.split(':');dzGiveGear(+a,+b);$('#modal').hidden=true}else if(d.dzgt){const[a,b]=d.dzgt.split(':');dzTeach(+a,b);$('#modal').hidden=true}else if(d.dzheir){(S.meta.town.dz||[]).forEach(x=>x.heir=x.id===+d.dzheir?!x.heir:false);force=true}else if(d.wargo){const[v,m]=d.wargo.split(':');warGo(v,m,WARFU);$('#modal').hidden=true;return}else if(d.marchx){marchBack();return}else if(d.jzin){jzToggle();return}else if(d.jzgo){jzFight();return}else if(d.warpick){warResModal(d.warpick);return}else if(d.warres){const[v,k]=d.warres.split(':');$('#modal').hidden=true;const t0=S.meta.town,g0=t0.gold,l0=S.bank.lingjing||0,d0=t0.disc;warRes(v,k);warDone(k,v,{g:t0.gold-g0,l:(S.bank.lingjing||0)-l0,d:t0.disc-d0});return}else if(d.wvclose){const o=document.getElementById('warv');if(o)o.remove();return}else if(d.zf){const[k,v]=d.zf.split(':');const nm=$('#zfName')?$('#zfName').value:'';ZF[k]=v;zilModal();if($('#zfName'))$('#zfName').value=nm;return}else if(d.zfgo){const nm=$('#zfName').value;$('#modal').hidden=true;selfFound({name:nm,suf:ZF.suf,site:ZF.site,idea:ZF.idea});render();return}
 else if(d.x==='mclose'){$('#modal').hidden=true;return}
@@ -1013,7 +1013,7 @@ else if(d.x==='mno'){$('#modal').hidden=true;const f=mCancel;mCancel=null;if(f)f
 else if(d.x==='copy'){const t=$('#exp');t.value=enc();navigator.clipboard.writeText(t.value).then(()=>log('存档码已复制','good')).catch(()=>{t.select();log('请手动复制')});return}
 else if(d.x==='load'){svImport($('#imp').value);return}/* 导入先校验、备份当前存档，再刷新走读档迁移（save.js） */
 else if(d.x==='tquit'){setMode(false);return}
-else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度都会清空。清空前会自动备份一份，可在下面「存档保护」还原。</p>',()=>{backupPush(JSON.stringify(S),VERSION,'重来前');S=freshLife(freshMeta());applyRoot(rollFull());resetC();LOG=[];save();recalc();rootModal(true)});return}
+else if(d.x==='reset'){modal('<h3>彻底重来？</h3><p>所有进度都会清空。清空前会自动备份一份，可在下面「存档保护」还原。</p>',()=>{backupPush(JSON.stringify(S),VERSION,'重来前');S=freshLife(freshMeta());newFate();resetC();LOG=[];save();recalc();rudao()});return}
 else return;
 dirty=true;force=true;save()});
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset,v=t.value||null;if(d.ospn!==undefined){ordV(()=>ordSpan(+d.ospn,+t.value));mvdSync();return}
@@ -1023,54 +1023,7 @@ else if(d.gfs){const[sl,i]=d.gfs.split(':');if(v)['main','aux','move'].forEach(s
 else if(d.zyst){S.zyStrat=t.value==='full'?'full':'now';C.zyBurst=false;force=true}else if(d.potout){potC().out=t.value;force=true}else if(d.pot){const p=potC();p[d.pot]=+t.value}else if(d.gsellq){S.meta.gsell=+t.value}else if(d.mk){mkAsk(+d.mk,t.value);render()}else if(d.rwf){rwForm(+d.rwf,t.value);render()}else if(d.warfu){WARFU=t.checked;const v=document.querySelector('[data-wargo]');if(v)warModal(v.dataset.wargo.split(':')[0])}else if(d.dzrole){const x=(S.meta.town.dz||[]).find(q=>q.id===+d.dzrole);if(x)x.role=t.value}else if(d.brole)setRole(+d.brole,v||'idle');else if(d.pjob&&v==='__rep'||d.pwar&&v==='__rep'){const p=S.pups.find(x=>x.u===+(d.pjob||d.pwar));if(p&&has('tieding')){add('tieding',-1);p.dur=100;log(`${pupName(p)}修好了`,'good')}force=true}
 else if(d.pjob)setJob(+d.pjob,v);else if(d.kl){if(v){const [n,id]=v.split(':');klPut(id,+n)}}else if(d.pwar)setPupFight(+d.pwar,v==='1');else if(d.pseed&&v)plant(+d.pseed,v);
 else return;dirty=force=true;save()});
-const ROOTODDS=()=>{return `<details class="dhint"><summary>几率</summary><div class="oddg">${[['天灵根','5%'],['双灵根','15%'],['三灵根','40%'],['四灵根','30%'],['五行伪灵根','10%'],['每系变异','3%'],['混沌灵根','0.50%']].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('')}</div></details>`};
-const BODYODDS=()=>`<details class="dhint"><summary>几率</summary><div class="oddg"><span>通一门</span><b>50%</b><span>通两门</span><b>35%</b><span>通三门</span><b>15%</b></div><p class="tool">四门：拳、掌、腿、剑，哪几门随机。特殊体质不再天生，要靠后天培养。</p></details>`;
-const ROOTHINT=()=>`<details class="dhint"><summary>字义如何影响灵根</summary><div class="hintg">${ELS.map(e=>`<span class="el" style="background:${ELC[e]}">${e}</span><span>${HINT.el[e]}</span>`).join('')}</div>
-<ul class="tl tool"><li>含哪一系的字，那一系越容易出现</li><li>只含一系意象，灵根更纯</li><li>同一段文字，结果永远相同</li></ul></details>`;
-const BODYHINT=()=>`<details class="dhint"><summary>根骨有什么用</summary><ul class="tl tool"><li>武技分四门：拳、掌、腿、剑（身法已归入功法）</li><li>根骨里通的门，该门武技伤害 +15%</li><li>灵根只管法术，根骨只管武技</li><li>写下心念：同一段文字，结果永远相同</li></ul></details>`;
-const canRe=k=>(S[k]||0)>0&&(TESTMODE||(S.bt===0&&S.time<600));
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function rootDesc(){const rows=isHundun()?`<div class="rline"><span class="el hd">${rootHtml(true).replace(/^<span class="el hd"[^>]*>|<\/span>$/g,'')}</span><span>所有技艺</span><b>+${pct(RB[1])}</b></div>`:S.root.map(e=>{const m=(S.mut||{})[e];return `<div class="rline"><span class="el ${m?'mu':''}" style="background:${m?MUT[e].c:ELC[e]}">${m?MUT[e].n:e}</span><span>${ELEMSK[e].map(k=>SK[k].n).join('、')}</span><b>+${pct(rootB(ELEMSK[e][0]))}</b></div>`}).join('');
-const extra=[`同系法术伤害 +${pct(RTB)}`];if(isHundun())extra.push('渡劫雷威 -10%');if(isHundun())extra.push('五行伤害全部 +30%');
-return `<div class="rres">${rootHtml(true)}<b>${rootName()}</b></div><div class="rlines">${rows}</div><p class="tool rx">${extra.join(' · ')}</p>${Object.keys(S.mut||{}).map(e=>`<p class="rmut"><b style="color:${MUT[e].c}">${MUT[e].n}灵根</b>${mutOld(e)?'<i class="oldtag" title="异变灵根已取消，老存档保留原效果，下一世不再带">旧</i>':''}${mutD(e)}</p>`).join('')}`}
-const bodyDesc=()=>bodyDesc0()+(body2On()?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body2].c};color:${TIZHIM[S.body2].c};font-size:16px">${TIZHIM[S.body2].n}</span>${tzOld(S.body2)&&!TZBAIYI.includes(S.body2)?'<i class="oldtag">旧</i>':''}<small class="tool"> 后天 · 运转中</small></div><p>${tzD(S.body2)}</p>`:'');
-const guDesc=()=>`<div class="rres">${MENS.map(m=>`<span class="tz" style="${guHas(m)?'border-color:#e8c56a;color:#e8c56a':'opacity:.35'}">${m}</span>`).join('')}<b>根骨 · 通${['','一','两','三','四','五'][(S.gu||[]).length]}门</b></div><p>通的门，该门武技伤害 +${pct(GUB)}，每淬骨一次再 +${Math.round(GROW.per*100)}%。</p>`;
-const bodyDesc0=()=>S.body?`<div class="rres"><span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c};font-size:16px">${TIZHIM[S.body].n}</span>${tzOld(S.body)?'<i class="oldtag" title="特殊体质已取消，老存档保留原效果，下一世不再带">旧</i>':''}</div><p>${tzD(S.body)}</p>`:'';
-/* 测灵碑：玉碑 + 五行灵珠，按掌后灵光自下而上，命中的灵珠依次点亮 */
-const OPOS={土:[120,20],金:[34,96],木:[206,96],水:[198,200],火:[42,200]};const PENTA=ELS.map(e=>[e,...OPOS[e]]);
-function steleSvg(lit){const on=e=>lit&&hasEl(e),col=e=>(S.mut||{})[e]&&!isHundun()?MUT[e].c:ELC[e];
-const orbs=PENTA.map(([e,x,y],i)=>`<g class="orb ${on(e)?'on':''}" style="--d:${1.5+i*.18}s;--c:${col(e)}"><circle cx="${x}" cy="${y}" r="17" class="ob"/><circle cx="${x}" cy="${y}" r="26" class="oh"/><text x="${x}" y="${y+6}" text-anchor="middle">${lit&&(S.mut||{})[e]&&!isHundun()?MUT[e].n:e}</text></g>`).join('');
-const runes=['天','地','玄','黄','宇','宙'].map((r,i)=>`<text x="${i%2?146:94}" y="${112+i*15}" class="rn" style="--d:${.7+i*.12}s">${r}</text>`).join('');
-return `<svg viewBox="0 0 240 250" class="stl ${lit?'go':''}" aria-hidden="true"><defs>
-<linearGradient id="sjade" x1="0" x2="1"><stop offset="0" stop-color="#1c3a36"/><stop offset=".5" stop-color="#2f5a52"/><stop offset="1" stop-color="#18302d"/></linearGradient>
-<linearGradient id="sbeam" x1="0" x2="0" y1="1" y2="0"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#7fe0c0" stop-opacity="0"/></linearGradient>
-<clipPath id="sclip"><path d="M80 214V86q40-38 80 0v128z"/></clipPath>
-<filter id="sblur"><feGaussianBlur stdDeviation="5"/></filter></defs>
-<ellipse cx="120" cy="222" rx="80" ry="12" fill="#0b1717"/><path d="M58 222q14-16 62-16t62 16" fill="#22403c"/>
-<path d="M80 214V86q40-38 80 0v128z" fill="url(#sjade)" stroke="#9fd8c8" stroke-width="2"/>
-<path d="M88 208V90q32-28 64 0v118z" fill="none" stroke="#9fd8c8" stroke-opacity=".35" stroke-dasharray="2 4"/>
-<text x="120" y="90" text-anchor="middle" class="sttl">测灵</text>${runes}
-<g clip-path="url(#sclip)"><rect class="beam" x="80" y="48" width="80" height="170" fill="url(#sbeam)"/></g>
-<g class="palm"><path d="M110 196q-2-14 2-22l2 10 1-16 3 16 2-17 3 17 2-14 2 14 3-9q2 12-4 21z" fill="#ffe9a8"/><circle cx="120" cy="190" r="16" fill="#ffe9a8" filter="url(#sblur)" class="ring"/></g>
-${orbs}${lit&&isHundun()?`<circle cx="120" cy="120" r="100" fill="none" stroke="#6fe0c8" stroke-width="3" class="hdr"/>`:''}</svg>`}
-function rootModal(first){if(!first){modal(`<h3>灵根与体质</h3>${rootDesc()}${bodyDesc()}`);return}
-modal(`<h3>测灵碑 · 测灵根</h3><div class="stele2">${steleSvg(false)}</div><label class="dh">写下你的道号，或一句心念<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label>${ROOTHINT()}${ROOTODDS()}<div class="acts"><button class="btn pri" data-palm="1">按下手掌</button></div>`)}
-function rootReveal(){modal(`<h3>测灵碑 · 测灵根</h3><div class="stele2">${steleSvg(true)}</div><div class="reveal dl">${S.daohao?`<p class="dhq">「${esc(S.daohao)}」</p><p class="tool dhb">${secOf(MI().r)?`<b class="tj">天机感应：${secOf(MI().r).msg}</b>${MI().rn?`<br>${MI().rn}`:''}${S.ni?`<br><span class="tj">逆命：${S.ni}</span>`:''}`:biasTxt(S.daohao,'root')}</p>`:''}${rootDesc()}</div>
-<div class="acts reveal dl">${canRe('rr')?`<button class="btn" data-reroll="1">重测灵根（还剩 ${S.rr} 次）</button>`:''}<button class="btn pri" data-bodytest="1">前往验骨台 ›</button></div>`)}
-/* 验骨台：人形经脉图，灵力沿经脉游走，体质点亮周天 */
-function boneSvg(lit){const c=lit&&S.body?TIZHIM[S.body].c:'#8fb1a8';
-const mer=['M120 58V170','M120 92L92 120 84 150','M120 92L148 120 156 150','M120 170L104 214','M120 170L136 214'];
-return `<svg viewBox="0 0 240 250" class="stl bone ${lit?'go':''}" style="--c:${c}" aria-hidden="true"><defs><filter id="bblur"><feGaussianBlur stdDeviation="6"/></filter></defs>
-<ellipse cx="120" cy="226" rx="86" ry="14" fill="#0b1717"/><ellipse cx="120" cy="222" rx="74" ry="11" fill="none" stroke="#c890ff" stroke-opacity=".5"/>
-<circle cx="120" cy="120" r="96" fill="none" stroke="#c890ff" stroke-opacity=".18" stroke-dasharray="3 6" class="spin"/>
-<circle cx="120" cy="46" r="15" fill="#1f2f2d" stroke="#9fb8b0"/><path d="M100 64h40l10 52-8 58-8 44h-28l-8-44-8-58z" fill="#1f2f2d" stroke="#9fb8b0"/><path d="M100 66l-22 50 6 40M140 66l22 50-6 40" stroke="#9fb8b0" stroke-width="10" fill="none" stroke-linecap="round" opacity=".5"/>
-${mer.map((d,i)=>`<path d="${d}" class="mer" style="--d:${.4+i*.25}s" pathLength="1"/>`).join('')}
-${[[120,92],[120,130],[120,170]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="6" class="dt" style="--d:${1.2+i*.3}s"/>`).join('')}
-<circle cx="120" cy="120" r="60" class="bglow" filter="url(#bblur)"/></svg>`}
-function bodyModal(){if(MI().g){S.tested|=2;bodyReveal();return}modal(`<h3>验骨台 · 验根骨</h3><div class="stele2">${boneSvg(false)}</div><label class="dh">以何心念运转灵力<input id="dhIn" maxlength="24" placeholder="留空则听天由命" value="${esc(S.daohao||'')}"></label>${BODYHINT()}${BODYODDS()}<div class="acts"><button class="btn pri" data-bodyroll="1">运转灵力，探查经脉</button></div>`)}
-function bodyReveal(){modal(`<h3>验骨台 · 验根骨</h3><div class="stele2">${boneSvg(true)}</div><div class="reveal dl">${S.daohao?`<p class="dhq">「${esc(S.daohao)}」</p><p class="tool dhb">${secOf(MI().g)?`<b class="tj">天机感应：${secOf(MI().g).msg}</b>${MI().gn?`<br>${MI().gn}`:''}`:biasTxt(S.daohao,'body')}</p>`:''}${guDesc()}${bodyDesc()}</div>
-<div class="acts reveal dl">${canRe('rb')&&!MI().g?`<button class="btn" data-rebody="1">重验根骨（还剩 ${S.rb} 次）</button>`:''}<button class="btn pri" data-x="mclose">踏上仙途</button></div>`)}
-
 /* ---------- 自绘下拉选单：替换浏览器自带的选择器（手机上是底部弹出面板，电脑上是贴着按钮的浮层） ---------- */
 function enhanceSelects(root=document){root.querySelectorAll('select:not([data-ui])').forEach(sel=>{sel.dataset.ui='1';
 if(false){/* 平铺按钮已停用：选项少也用下拉菜单（C 要求） *//* 选项少：平铺成一排按钮 */

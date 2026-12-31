@@ -17,7 +17,7 @@ function freshLife(meta){
 const xp={};for(const k in SK)xp[k]=0;
 return {v:5,sv:VERSION,meta,gold:20,xp,bt:0,root:[],bank:{huichun:25},gear:[],eq:{weapon:null,armor:null},benming:null,
 mxp:{},pool:{},yf:{},tools:{herb:0,wood:0,mine:0},act:null,prog:0,hp:100,mp:50,food:'huichun',kills:{},view:'cult',
-pets:{},loot:null,fights:[],retreat:0,queue:[],fq:{l:[],on:0,end:'stay',bf:1},goal:null,qEnd:'back',qBack:null,pend:[],presets:[null,null,null,null,null],os:{w:null,b:null},osc:'w',osl:'w',mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,rr:TESTMODE?99:2,rb:TESTMODE?99:2,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,aid:{},aidT:{},zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
+pets:{},loot:null,fights:[],retreat:0,queue:[],fq:{l:[],on:0,end:'stay',bf:1},goal:null,qEnd:'back',qBack:null,pend:[],presets:[null,null,null,null,null],os:{w:null,b:null},osc:'w',osl:'w',mut:{},hd:false,body:null,rootP:{},guP:{},gw:{jp:{},sui:0,awk:{},old:{mut:{},body:{}}},daohao:'',tested:0,grade:{},jie:{},jieV:1,law:null,spells:['huoqiu','bengquan'],spl:['huoqiu','bingzhui','tengfu','luoshi','gengjin','bengquan','kaishan','liuyun','saotang','youshen'],shm:{},fuA:null,fuD:null,aid:{},aidT:{},zl:[],zc:[],buffs:{wudao:0,juling:0,shenxing:0},
 farm:[],beasts:[],pups:[],uid:1,tame:false,stg:{ti:0,shen:0},
 gf:[],gfe:{main:[null],aux:[null,null],move:[null]},gfm:{},dao:[],daoe:[],
 dong:{g:0,b:{jingshi:0,danfang:0,qishi:0,fushi:0,zhentai:0,tian:0,shouyuan:0,kuifang:0,lingquan:0,chuwu:0}},
@@ -155,6 +155,8 @@ const TRUNK={火:'huoqiu',水:'bingzhui',木:'tengfu',土:'luoshi',金:'gengjin'
 function ordFix(){const l=ordPlan();const df=(S.spells||[]).join()==='huoqiu,bengquan';if(!l.some(x=>x.lk)||!df&&l.some(x=>x.on))return;
  const mine=k=>k.filter(ownPath).map(p=>{let id=TRUNK[p];while(SPLM[id].evo&&S.spl.includes(SPLM[id].evo))id=SPLM[id].evo;return id}).filter(id=>S.spl.includes(id)).slice(0,1),add=[...mine(ELS),...mine(MENS)];if(!add.length)return;
  if(df)S.spells=[];add.forEach(ordPut)}
+/* 入道挑完灵根根骨、还没斩过妖：顺序照挑的重排，一法一武 */
+function ordSeed(){if(Object.keys(S.kills||{}).length)return;S.spells=['huoqiu','bengquan'];S.spn=[1,1];ordFix()}
 const layerOf=x=>{x=x||0;let l=0;while(l<9&&x>=LAYERXP[l+1])l++;return l};
 const splLv=id=>{const x=S.shm[id]||0;let l=0;while(l<9&&x>=MOVEXP[l+1])l++;return l};
 const kindN=x=>x.k==='wu'?'武技':'法术';
@@ -649,7 +651,7 @@ if(it.use==='elaff'){add(id,-1);S.st.elKills=S.st.elKills||{};S.st.elKills[it.el
 if(it.use==='aid'){aidSet(it.aid.k,id);return}
 if(it.use==='buff'){add(id,-1);S.buffs[it.bf]=(S.buffs[it.bf]||0)+it.uses;recalc();log(`使用了${it.n}`,'good')}
 else if(it.use==='egg'){eggPick(id);return}
-else if(it.use==='xisui'){log('洗髓丹如今不再重测灵根，只用于「易筋」换一门根骨（金丹起，在「根骨灵根」页）。','warn');return}
+else if(it.use==='xisui'){log('洗髓丹只用于「易筋」换一门根骨（金丹起，在「根骨灵根」页）。','warn');return}
 else if(it.use==='xiling'){if(S.root.length<=1||isHundun()){log('灵根已经精纯到极致。','warn');return}modal(`<h3>洗灵果</h3><p>去掉哪一系灵根？</p><div class="acts">${S.root.map(e=>`<button class="btn" data-xiling="${e}">去掉${S.mut[e]?MUT[e].n:e}灵根</button>`).join('')}</div>`);return}
 else if(it.use==='jingpo'){gwOpen('root');return}
 else if(it.use==='mutate'){gwOpen('root');return}
@@ -658,31 +660,22 @@ force=true}
 const actName=a=>a.n||(a.out?ITEMS[Object.keys(a.out)[0]].n:a.gear?GEAR[a.gear].n:a.tool?TOOLN[a.tool.sk][a.tool.t]:a.pup?(a.pup.kind==='avatar'?'身外化身':a.pup.corpse?'炼尸傀':PUPN[a.pup.tier]+(PUPK[a.pup.kind]||'')):SK[a.sk].n);
 const rootHtml=(nb)=>(isHundun()?`<span class="el hd" title="混沌灵根"><svg viewBox="0 0 24 24" class="hdsv"><path d="M12.84 1.53A10.5 10.5 0 0 1 21.69 7.97" stroke="#f2e2a0" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M22.21 9.56A10.5 10.5 0 0 1 18.83 19.97" stroke="#7fcf7a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M17.47 20.96A10.5 10.5 0 0 1 6.53 20.96" stroke="#7fb8f0" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M5.17 19.97A10.5 10.5 0 0 1 1.79 9.56" stroke="#ff7a5a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M2.31 7.97A10.5 10.5 0 0 1 11.16 1.53" stroke="#d9b07a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="7.2" fill="#10181a"/><path d="M12 4.8a7.2 7.2 0 0 1 0 14.4a3.6 3.6 0 0 1 0-7.2a3.6 3.6 0 0 0 0-7.2z" fill="#ffe9a8"/><circle cx="12" cy="8.4" r="1.2" fill="#10181a"/><circle cx="12" cy="15.6" r="1.2" fill="#ffe9a8"/></svg></span>`:S.root.map(e=>S.mut&&S.mut[e]?`<span class="el mu" style="background:${MUT[e].c}">${MUT[e].n}</span>`:`<span class="el" style="background:${ELC[e]}">${e}${(S.rootP||{})[e]?'<sup>'+'+'.repeat(S.rootP[e])+'</sup>':''}</span>`).join(''))+(S.body&&!nb?`<span class="tz" style="border-color:${TIZHIM[S.body].c};color:${TIZHIM[S.body].c}">${TIZHIM[S.body].n}</span>`:'')+(body2On()&&!nb?`<span class="tz" title="后天体质" style="border-color:${TIZHIM[S.body2].c};color:${TIZHIM[S.body2].c}">${TIZHIM[S.body2].n}</span>`:'');
 const rootName=()=>isHundun()?'混沌灵根':(Object.keys(S.mut||{}).length?'变异':'')+RN[S.root.length];
-function textBias(t){const b={el:{},n:0};if(!t)return b;const cnt=str=>[...t].filter(c=>str.includes(c)).length;
-for(const e in HINT.el){b.el[e]=cnt(HINT.el[e]);b.n+=b.el[e]}
-b.pure=Object.values(b.el).filter(v=>v>0).length===1;return b}
-function rollRoot(R=Math.random,bias){const n0=()=>{const r=R();return r<.05?1:r<.2?2:r<.6?3:r<.9?4:5};let n=5;const tries=(bias&&bias.pure?1:0);/* v0.95 灵根改良作废（不再影响测灵） */for(let i=0;i<=tries;i++)n=Math.min(n,n0());
-const pool=[...ELS],out=[];for(let k=0;k<n;k++){const w=pool.map(e=>1+3*((bias&&bias.el[e])||0));let r=R()*w.reduce((a,b)=>a+b,0),idx=0;for(;idx<pool.length-1;idx++){r-=w[idx];if(r<=0)break}out.push(pool.splice(idx,1)[0])}return out}
-/* v0.86：测灵只定灵根的系，不再出异变、混沌（改由培养线后天获得） */
-function rollRootOnly(R=Math.random,bias){return {root:rollRoot(R,bias),mut:{},hd:false}}
-/* 验骨：通一门 50%、两门 35%、三门 15% */
+/* 每一世开局一系灵根、一门根骨（规格 68）。先随手定一个垫着，入道那一页（js/rudao.js）挑完再换；S.rdo=这一页还没走完 */
+const pick1=l=>l[Math.floor(Math.random()*l.length)];
+const rollFull=()=>({root:[pick1(ELS)],mut:{},hd:false,body:null,gu:[pick1(MENS)],rootP:{}});
+function newFate(){applyRoot(rollFull());S.rdo=1}
+/* v0.86～0.218 的验骨：通一门 50%、两门 35%、三门 15%。只给更早的老存档补根骨用（save.js） */
 function rollGu(R=Math.random){const r=R();const n=r<GU_ODDS[0]?1:r<GU_ODDS[0]+GU_ODDS[1]?2:3;const pool=[...MENS],out=[];for(let k=0;k<n;k++)out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);return MENS.filter(m=>out.includes(m))}
-const biasTxt=(t,kind)=>{if(!t||kind!=='root')return '';const b=textBias(t);const es=ELS.filter(e=>b.el[e]);
-return es.length?`心念感应：偏向${es.join('、')}${b.pure?'（心念专一，灵根更纯）':''}`:'心念平和，未引动天地异象'};
-/* 以文字为种：同一段文字永远测出同样的结果 */
+/* 以文字为种的随机数，老存档补根骨时用 */
 function seedRng(text,salt){let h1=0xdeadbeef^salt.length,h2=0x41c6ce57;const t=text+'|'+salt;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);let a=h1>>>0;
 return ()=>{a|=0;a=a+0x6D2B79F5|0;let t2=Math.imul(a^a>>>15,1|a);t2=t2+Math.imul(t2^t2>>>7,61|t2)^t2;return((t2^t2>>>14)>>>0)/4294967296}}
-function rollFull(){return {...rollRootOnly(),body:null,gu:rollGu(),rootP:{}}}
-/* 前世传承（测灵根/测体质后也要套上） */
-function fateFix(){/* v0.95 前世传承：测出前世那一系/通前世那一门，就带上前世的提纯/淬骨次数 */const RP=S.fixRP,GP=S.fixGP;if(RP&&!isHundun()&&S.root.includes(RP.e)){S.rootP=S.rootP||{};S.rootP[RP.e]=Math.max(S.rootP[RP.e]||0,RP.n)}if(GP&&(S.gu||[]).includes(GP.m)){S.guP=S.guP||{};S.guP[GP.m]=Math.max(S.guP[GP.m]||0,GP.n)}if(S.fixTi&&MENS.includes(S.fixTi)){const g=gwS();if(guHas(S.fixTi))g.gy[S.fixTi]=1}else if(S.fixTi&&TIZHIM[S.fixTi]){const g=gwS();if(S.fixTi==='daoti'){g.dt=1;S.gu=[...MENS]}else{S.bodies=S.bodies||[];if(!S.bodies.includes(S.fixTi))S.bodies.push(S.fixTi);S.body2=S.fixTi}}recalc()}
-/* ---------- v0.101 灵根根骨密令（规格 18） ----------
-   SECRET 里整句匹配的道号。root=定灵根，gu=定根骨，g1=根骨只通一门（随机），ni=逆命。
-   S.mi={r,g}：这一世的灵根、根骨各由哪条密令定下（测灵碑/验骨台显示「天机感应」依据它；g 有值时不能重验）。S.ni=本世逆命名。 */
+/* 前世传承：挑中前世那一系、那一门就带上；入道时套用 */
+function fateFix(){const RP=S.fixRP,GP=S.fixGP;if(RP&&!isHundun()&&S.root.includes(RP.e)){S.rootP=S.rootP||{};S.rootP[RP.e]=Math.max(S.rootP[RP.e]||0,RP.n)}if(GP&&(S.gu||[]).includes(GP.m)){S.guP=S.guP||{};S.guP[GP.m]=Math.max(S.guP[GP.m]||0,GP.n)}if(S.fixTi&&MENS.includes(S.fixTi)){const g=gwS();if(guHas(S.fixTi))g.gy[S.fixTi]=1}else if(S.fixTi&&TIZHIM[S.fixTi]){const g=gwS();if(S.fixTi==='daoti'){g.dt=1;S.gu=[...MENS]}else{S.bodies=S.bodies||[];if(!S.bodies.includes(S.fixTi))S.bodies.push(S.fixTi);S.body2=S.fixTi}}recalc()}
+/* ---------- 天机与逆命（规格 18，规格 68 改） ----------
+   SECRET 只剩两条逆命；TJOLD 是停用的旧密令，只给天机录和老存档迁移查。S.ni=本世逆命名，S.nb=这一世引灵、通脉材料的倍数（老存档的逆命没有，照旧） */
 const secOf=t=>t&&Object.prototype.hasOwnProperty.call(SECRET,t)?SECRET[t]:null;
-const MI=()=>S.mi=S.mi||{r:'',g:'',rn:'',gn:''};
+const tjOf=t=>secOf(t)||(t&&Object.prototype.hasOwnProperty.call(TJOLD,t)?TJOLD[t]:null);
 function tjRec(name){const M=S.meta;M.tj=M.tj||{};const o=M.tj[name]=M.tj[name]||{l:M.lives||1,n:0};o.n++}
-/* 前世传承的那一系/那一门必须在密令结果里：不在就换掉最后一项 */
-function secFit(list,need){if(!need||list.includes(need))return {l:list,sw:false};const l=[...list];l[l.length-1]=need;return {l,sw:true}}
 const hasInh=()=>!!(S.inhU||S.fixRP||S.fixGP||S.fixTi);
 /* 「身无长物」：撤掉这一世带来的遗物、遗泽和前世传承（灵石另归零） */
 function wipeInherit(){const U=S.inhU||{};
@@ -695,29 +688,6 @@ else if(t==='bs'){S.beasts=S.beasts.filter(b=>b.u!==v)}
 else if(t==='it'){add(v,-1)}});
 if(S.fixTi){const v=S.fixTi;S.bodies=(S.bodies||[]).filter(x=>x!==v);if(S.body2===v)S.body2=null;if(v==='daoti'&&S.gw)S.gw.dt=0}
 delete S.fixRP;delete S.fixGP;delete S.fixTi;S.rootP={};S.guP={};S.inhU=null;recalc()}
-let PENDT='';
-/* 测灵根（测灵碑按下手掌）。opt.ok=已确认「身无长物」，opt.plain=取消确认，当普通道号 */
-function rootTest(t,opt){opt=opt||{};let sec=opt.plain?null:secOf(t);
-if(sec&&sec.ni&&S.bt>0){log('逆命只能在初入仙途时立下，这一世已过炼气，天机不应。','warn');sec=null}
-if(sec&&sec.ni==='身无长物'&&hasInh()&&!opt.ok){PENDT=t;modal(`<h3>身无长物</h3><p>这一世不带前世之物：已选的遗物、遗泽与前世传承作废（道心不退），开局灵石归零。</p><div class="acts"><button class="btn gold" data-nigo="1">确认逆命</button><button class="btn" data-nono="1">取消，当作普通道号</button></div>`);return}
-if(S.tested&1){if(!canRe('rr'))return;S.rr--}S.tested|=1;S.daohao=t;
-const mi=MI();mi.r=mi.rn='';S.ni='';
-if(sec&&sec.root){let rl=[...sec.root],sw=false;if(S.fixRP&&!sec.ni){const f=secFit(rl,S.fixRP.e);rl=f.l;sw=f.sw}
-applyRoot({root:rl,mut:{},hd:false});mi.r=t;if(sw)mi.rn=`前世因果未了，${S.fixRP.e}一系随你而来`;
-if(sec.gu||sec.g1){let g=sec.gu?[...sec.gu]:[MENS[Math.floor(Math.random()*MENS.length)]],gsw=false;if(S.fixGP&&!sec.ni){const f=secFit(g,S.fixGP.m);g=MENS.filter(m=>f.l.includes(m));gsw=f.sw}else if(S.fixGP&&sec.g1&&!g.includes(S.fixGP.m)){g=[S.fixGP.m];gsw=true}
-S.gu=g;mi.g=t;if(gsw)mi.gn=`前世因果未了，${S.fixGP.m}门随你而来`}
-tjRec(t);if(sec.ni){S.ni=sec.ni;if(sec.ni==='身无长物'){wipeInherit();S.gold=0}}}
-else applyRoot(t?rollRootOnly(sec?Math.random:seedRng(t,'root'),textBias(t)):rollRootOnly());/* 密令没定灵根时照常随机（字义感应照常），不按道号定死 */
-fateFix();save();rootReveal()}
-/* 验骨（验骨台）。定了根骨的密令不能重验 */
-function bodyTest(t){const mi=MI(),lock=!!mi.g;
-if(lock){S.tested|=2;fateFix();save();bodyReveal();return}
-let sec=secOf(t);if(sec&&sec.ni)sec=null;
-if(S.tested&2){if(!canRe('rb'))return;S.rb--}S.tested|=2;if(t)S.daohao=t;
-if(sec&&sec.gu){let g=[...sec.gu],sw=false;if(S.fixGP){const f=secFit(g,S.fixGP.m);g=MENS.filter(m=>f.l.includes(m));sw=f.sw}
-S.gu=g;mi.g=t;mi.gn=sw?`前世因果未了，${S.fixGP.m}门随你而来`:'';tjRec(t)}
-else S.gu=t&&!sec?rollGu(seedRng(t,'gu')):rollGu();
-fateFix();save();bodyReveal()}
 function applyRoot(o){S.root=o.root;S.mut=o.mut;S.hd=!!o.hd;S.rootP=o.rootP||{};if('body' in o)S.body=o.body;if(o.gu)S.gu=[...o.gu];recalc()}
 function tryAwaken(el){if(isHundun()||!S.root.includes(el)||(S.mut||{})[el])return;S.mut=S.mut||{};S.mut[el]=1;recalc();log(`灵根异变！${el}灵根觉醒为${MUT[el].n}灵根。`,'good');modal(`<h3>灵根觉醒</h3><p>体内${el}灵根翻涌异变，化作<b style="color:${MUT[el].c}">${MUT[el].n}灵根</b>。</p><p>${mutD(el)}；${SK[ELEMSK[el][0]].n}等同系技艺加成提升一半。</p>`)}
 
@@ -1940,9 +1910,9 @@ Object.keys(S.bank).filter(id=>S.bank[id]>0&&ITEMS[id]&&/^(pu|df)_/.test(id)).fo
 return o}
 /* v0.95 前世传承（三选一）：只影响下一世的培养进度。灵根传承 = 前世提纯过的一系；根骨传承 = 前世淬骨过的一门；体质传承 = 前世炼成过的一种特殊体质 */
 function qcOpts(){const pk=S.meta.perks,o=[];
-if(pk.lgcc)ELS.filter(e=>((S.rootP||{})[e]||0)>0).forEach(e=>o.push({k:'lg:'+e,n:`灵根传承·${e}（来世测出${e}灵根即带提纯 ${S.rootP[e]} 次）`}));
-if(pk.ggcc)MENS.filter(m=>((S.guP||{})[m]||0)>0).forEach(m=>o.push({k:'gg:'+m,n:`根骨传承·${m}（来世通${m}门即带淬骨 ${S.guP[m]} 次）`}));
-if(pk.dingti){MENS.filter(m=>((S.gw||{}).gy||{})[m]).forEach(m=>o.push({k:'tz:'+m,n:`根骨圆满传承·${m}（来世通${m}门即已圆满）`}));if(S.gw&&S.gw.dt)o.push({k:'tz:daoti',n:'体质传承·先天道体（来世开局即已炼成）'})}
+if(pk.lgcc)ELS.filter(e=>((S.rootP||{})[e]||0)>0).forEach(e=>o.push({k:'lg:'+e,n:`灵根传承·${e}（来世挑${e}灵根即带提纯 ${S.rootP[e]} 次）`}));
+if(pk.ggcc)MENS.filter(m=>((S.guP||{})[m]||0)>0).forEach(m=>o.push({k:'gg:'+m,n:`根骨传承·${m}（来世挑${m}门即带淬骨 ${S.guP[m]} 次）`}));
+if(pk.dingti){MENS.filter(m=>((S.gw||{}).gy||{})[m]).forEach(m=>o.push({k:'tz:'+m,n:`根骨圆满传承·${m}（来世挑${m}门即已圆满）`}));if(S.gw&&S.gw.dt)o.push({k:'tz:daoti',n:'体质传承·先天道体（来世开局即已炼成）'})}
 return o}
 function qcPrep(k){if(!k||!qcOpts().some(x=>x.k===k))return {};const t=k.slice(0,2),v=k.slice(3);
 if(t==='lg')return {fixRP:{e:v,n:S.rootP[v]}};if(t==='gg')return {fixGP:{m:v,n:S.guP[v]}};if(t==='tz')return {fixTi:v};return {}}
@@ -1972,7 +1942,7 @@ if(!S.lhSet&&!lhSettle())return false;const chNew=(S.lhSet.chal||[]).map(x=>x.n)
 const relic=opts.relic?S.gear.find(g=>g.u===opts.relic):null;const inh=inhPrep(opts.inh);const qc=qcPrep(opts.qc);/* 功法跨世保留（含熟练度层数） */const gfK=S.gf.slice(),gfmK={...(S.gfm||{})};
 if(meta.town){const t=meta.town;for(const k in t.b)t.b[k]=Math.max(0,t.b[k]-1);t.b.juchu=Math.max(1,t.b.juchu);t.qy=40;t.disc=Math.min(Math.floor(t.disc/2),10+t.b.juchu*10);t.gold=Math.floor((t.gold||0)/2);t.rk=Math.max(0,(t.rk||0)-1);dzRebirth(t)}
 GOTM=true;/* 转世带来的东西不算新得 */S=freshLife(meta);
-S.gf=gfK;S.gfm=gfmK;Object.assign(S,qc);applyRoot(rollFull());fateFix();
+S.gf=gfK;S.gfm=gfmK;Object.assign(S,qc);newFate();fateFix();
 const mem=meta.perks.memory||0;if(mem)for(const k in S.xp)if(k!=='cult')S.xp[k]=XPT[mem*3];
 S.gold+=(meta.perks.gold||0)*500;
 if(relic){relic.u=S.uid++;S.gear.push(relic);S.inhU=S.inhU||{relic:null,undo:[]};S.inhU.relic=relic.u}(meta.zt||[]).forEach(id=>{if(ZBM[id])add(ZBM[id].pu,1)});
