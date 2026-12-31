@@ -74,7 +74,7 @@ function tsBackfill(){const o=[],K=S.kills||{};S.tsg=S.tsg||{};const p=(b,why)=>
  for(const y in TSYW)if(K[y]>=1)p(TSYW[y],`早先击败过${MONM[y].n}`);
  for(const d in TSDGS)if(S.dgc&&S.dgc.firsts&&S.dgc.firsts[d])TSDGS[d].forEach(b=>p(b,`早先通关过${DGS.find(x=>x.id===d).n}`));
  for(const q in ZCQY)if(GEAR[ZCQY[q]].ts&&S.qy&&S.qy[q]&&S.qy[q].done)p(ZCQY[q],`早先走完奇缘「${QYCM[q].n}」`);
- o.forEach(([b,why])=>{S.tsg[b]=1;S.meta.zcs=S.meta.zcs||{};if(!S.meta.zcs[b])S.meta.zcs[b]={t:Date.now(),bt:S.bt,why};cxSee('g_'+b);gearAdd({u:S.uid++,b,q:2,af:[]});log(`★ 得珍藏「${GEAR[b].n}」（${why}）`,'good')});return o.length}
+ o.forEach(([b,why])=>{S.tsg[b]=1;S.meta.zcs=S.meta.zcs||{};if(!S.meta.zcs[b])S.meta.zcs[b]={t:Date.now(),bt:S.bt,why};cxSee('g_'+b);gearAdd({u:S.uid++,b,q:3,af:[]});log(`★ 得珍藏「${GEAR[b].n}」（${why}）`,'good')});return o.length}
 
 /* ===================== 界面 ===================== */
 /* 流派徽记：[名, 什么时候起效, 图]；共鸣另有五行（wx）、四门（sm）两个 */

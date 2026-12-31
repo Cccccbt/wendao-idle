@@ -1,5 +1,5 @@
 /* ===================== 五类加成（v0.210.0，规格 58、66） =====================
-   你打出的每一下 = 威力 × 境界的底 × 修行 × 熟练 × 大道 ×（1+装备本身）×（1+灵根根骨）×（1+铭刻共鸣）×（1+独特效果）×（1+功法和其他）［× 人王剑］。
+   你打出的每一下 = 威力 × 境界的底 × 修行 × 熟练 × 大道 ×（攻击 ÷ 境界自带的攻击）×（1+灵根根骨）×（1+铭刻共鸣）×（1+独特效果）×（1+功法和其他）［× 人王剑］。
    同一类里相加，类和类相乘。招式、招牌打出的、灼烧中毒、反踢反震、战法、大招、攻击符都吃；灵兽、战傀自己打的不吃。
    写「本系法术」「本门武技」的看这一下是哪一路；五行灭绝、万武归宗这种没有自己那一路的，按你排了的几系、几门取平均。
    recalc 时来源按大类归到这五类里（WLC），没归类的伤害条目会记进 WLBAD，tests/wulei.test.js 查它是空的：以后加新来源要先归类。
@@ -27,12 +27,18 @@ const wlFit=(q,p,fa)=>{if(p)return q===p?1:0;const l=wlOwn(fa);return l.includes
 function wlK(k,fa,p,m){if(k==='dmg')return 1;if(k==='spell')return fa?1:0;if(k==='melee'||k==='wuElDmg')return fa?0:1;if(k==='soul')return p==='魂'?1:0;
  if(k==='bossDmg')return m&&m.boss?1:0;if(k==='mobDmg')return m&&!m.boss&&!m.pile?1:0;const q=k.slice(k.indexOf('_')+1);return fa===FA5.includes(q)?wlFit(q,p,fa):0}
 
-/* ---------- 一、装备本身 ---------- */
+/* ---------- 一、装备本身：攻击（规格 70） ---------- */
+/* 攻击 = 境界自带的 + 法宝点数；总攻击 ÷ 境界自带的就是这一类的倍数。法术攻击算兵器、法器、玉佩，武技攻击算兵器、护腕、灵戒。和 gStat 里的 atk（渡劫斩雷、战力用）不是一回事 */
 const wlSlots=fa=>['weapon',...(fa?['off','neck']:['hand','ring'])];
-/* 每件自己有一份伤害（本境凡品就有），另外看三样：升了几品、比本境高几阶、祭炼加劫淬几层 */
-const wlG3=g=>[g.q||0,clamp(GEAR[g.b].rw===2?1:gT(g)-(S.bt+1),-2,1),Math.min(10,(g.jx||0)+(g.jl||0))];
-const wlG=g=>{const w=BAL.wl.gear[GEAR[g.b].slot];if(!w)return 0;const a=wlG3(g);const v=w[3]+a[0]*w[0]+a[1]*w[1]+a[2]*w[2];return v>1e-6?v:0};
-const wlGear=fa=>wlSlots(fa).reduce((a,sl)=>{const g=eqG(sl);return a+(g?wlG(g):0)},0);
+const atkB=()=>BAL.wl.atk.base[balB()];
+/* 算攻击时看几阶：现在这件的阶；人王剑是境界加二 */
+const atkT=g=>GEAR[g.b].rw===2?balB()+2:clamp(gT(g),1,6);
+/* 一件给多少点：凡品自己有的、升品、祭炼加劫淬（劫淬另算，不占祭炼的十层） */
+const wlG3=g=>[g.q||0,Math.min(10,g.jx||0),Math.min(3,g.jl||0)];
+const wlG=g=>{const w=BAL.wl.atk.gear[GEAR[g.b].slot];if(!w)return 0;const t=atkT(g)-1,a=wlG3(g);return w.b[t]+a[0]*w.q[t]+(a[1]+a[2])*w.j[t]};
+const wlPt=fa=>wlSlots(fa).reduce((a,sl)=>{const g=eqG(sl);return a+(g?wlG(g):0)},0),wlGear=fa=>wlPt(fa)/atkB();
+/* 这一件的攻击叫什么 */
+const gAtkN=g=>({weapon:'攻击',off:'法术攻击',neck:'法术攻击',hand:'武技攻击',ring:'武技攻击'})[GEAR[g.b].slot];
 
 /* ---------- 二、灵根根骨 ---------- */
 /* 提纯、淬骨每次 per，圆满 full，都只管自己那一路；旧的特殊体质并进来 */

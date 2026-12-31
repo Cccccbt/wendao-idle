@@ -13,10 +13,10 @@ await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)clearInter
 let r=await pg.evaluate(()=>{const o={bad:[...WLBAD]};for(let b=0;b<5;b++){set(b,'火','火火火火火火火火火');WLBAD.forEach(x=>o.bad.push(x))}return o});ck('加伤害的来源都归进五类，没有漏的',!r.bad.length,r.bad);
 /* 九件全满：装备本身、灵根根骨、铭刻共鸣各一类 */
 r=await pg.evaluate(()=>{const o={},W=BAL.wl;set(4,'火','火火火火火火火火火',{q:3,t:2,jx:10});S.rootP={火:3};S.rf=S.rf||{};recalc();const x=wlSt(true,'火',PILE);
- o.g=[x.g,Object.entries(W.gear).filter(([sl])=>gHasD(eqG(sl).b)&&!MELEESL(sl)).reduce((a,[,v])=>a+v[0]*3+v[1]+v[2]*10,0)];o.r=[x.r,W.rt.per*3];
+ o.g=[x.g,['weapon','off','neck'].reduce((a,sl)=>{const w=W.atk.gear[sl];return a+w.b[5]+w.q[5]*3+w.j[5]*10},0)/W.atk.base[4]];o.r=[x.r,W.rt.per*3];
  o.k=[x.k,SLOTS.length*W.mk.each+Object.values(W.mk.add).reduce((a,b)=>a+b,0)+W.mk.r3+(W.mk.r5.火||0)];set(4,'金水木火土','金水木火土金水木火');o.mix=[wlSt(true,'火',PILE).k,SLOTS.length*W.mk.each+Object.values(W.mk.add).reduce((a,b)=>a+b,0)+W.mk.f[5]];
- set(4,'火','水水水水水水水水水');o.off=wlSt(true,'火',PILE).k;return o;function MELEESL(){return false}}).catch(e=>({err:e.message}));
-ck('灵根根骨、铭刻共鸣加起来和表上一样，铭了没排的路不算',!r.err&&Math.abs(r.r[0]-r.r[1])<1e-9&&Math.abs(r.k[0]-r.k[1])<1e-9&&Math.abs(r.mix[0]-r.mix[1])<1e-9&&r.off===0,r);console.log('     装备本身',r.g);
+ set(4,'火','水水水水水水水水水');o.off=wlSt(true,'火',PILE).k;return o}).catch(e=>({err:e.message}));
+ck('灵根根骨、铭刻共鸣加起来和表上一样，铭了没排的路不算',!r.err&&Math.abs(r.r[0]-r.r[1])<1e-9&&Math.abs(r.k[0]-r.k[1])<1e-9&&Math.abs(r.mix[0]-r.mix[1])<1e-9&&r.off===0,r);ck('装备本身 = 三件的攻击点数 ÷ 境界底',!r.err&&Math.abs(r.g[0]-r.g[1])<1e-9,r.g);
 /* 界面写的 = 打出去的 */
 /* 这里只对招式本身，妖宝打起来才加的那份先关掉 */r=await pg.evaluate(()=>{const o=[],zw=zxWorn;zxWorn=()=>[];let n=0;for(const bt of [1,3,4])for(const p of P9){const on=[ZSG[bt][p]],l=SPL.filter(x=>!x.gone&&!x.aux&&!x.dodge&&!x.dz&&!x.d9&&!x.demon&&!x.tong&&x.dmg&&(x.k==='wu'?x.men:x.el)===p&&rSpl(x.id)<=bt);for(const x of l){set(bt,p,p.repeat(9),{q:3,jx:5,on,ord:[x.id]});const R=Math.random;Math.random=()=>.5;C.mon=PILE;C.mhp=1e13;C.bm={};S.mp=1e9;C.zy=(x.zy||0);const a=splDmg(x);const h0=hitMon;let first=0;hitMon=(d,s,k)=>{const m=C.mhp,v=h0(d,s,k);if(!first)first=m-C.mhp;return v};try{spCast(x.id,x,x.k==='wu',0,PILE)}catch(e){o.push([x.id,e.message])}hitMon=h0;Math.random=R;C.mon=null;n++;if(first&&Math.abs(first/a-1)>.01)o.push([bt,x.id,+(first/a).toFixed(3)])}}zxWorn=zw;return {n,o}});ck(`${r.n} 招：界面写的伤害和打木桩的一下差不到 1%`,r.n>40&&!r.o.length,r.o);
 /* 四十五件都真起效 */

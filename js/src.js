@@ -33,6 +33,8 @@ const sCalc=o=>{let x=(o.base?sSum(o.base):1)*(o.sumOnly?1:1+sSum(o.add));if(o.s
 const sPct=(n,rows,o={})=>({n,add:[...rows].sort((a,b)=>b.v-a.v),sumOnly:1,v:sp1(o.cap!=null?Math.min(o.cap,sSum(rows)):sSum(rows)),...o});
 const sPt=(n,rows,o={})=>({n,base:rows,v:sn1(sSum(rows)),...o});
 const sLv=(k,m,f)=>sR(k!=='cult'&&!gateOk(k)?'本底':SK[k].n,L(k)*m,`${L(k)} 级${f?'，'+f:''}`);
+/* 每件法宝给的攻击点数 */
+const sAtk=fa=>wlSlots(fa).map(eqG).filter(Boolean).map(g=>({n:GSLOTN[GEAR[g.b].slot],v:wlG(g),s:gName(g)})),sAtkT=fa=>sPt(wlSN(fa)+'攻击',[{n:'境界自带',v:atkB(),s:realmName()+'，不穿法宝也有'},...sAtk(fa)],{real:atkB()+wlPt(fa),note:`${wlSN(fa)}打多少按它算：总攻击是境界自带的几倍，伤害就是几倍，现在 ×${(1+wlGear(fa)).toFixed(2)}。`});
 const sRealm=v=>sR('境界',v,realmName());
 /* 灵力、武技准头由境界给的那一份 */const sBt=k=>sR('境界底子',balV(BAL.wl[k]),realmName());
 /* 五类加成的倍率行：法术、武技各一边 */const sWl=(fa,p)=>typeof wlMulRows==='function'?wlMulRows(fa,p==null?wlP1(fa):p):[];
@@ -46,6 +48,8 @@ mp:()=>({n:'灵力上限',v:fmt(maxMp()),round:1,real:maxMp(),base:[{n:'本底',
 zy:()=>sPt('战意上限',[{n:'本底',v:100},...sR('肉身',bodyIdx()*20,`${bodyIdx()} 重，每重 20`)],{real:zyMax()}),
 rm:()=>{const s=wlSide(),l=s.map(f=>di(f));return {n:'本境界的招式伤害',v:[...new Set(l)].map(v=>'×'+n2(v)).join(' / '),base:sRealm(l[0]),real:l[0],note:'一招实际打多少 = 招上写的威力 × 这个数 × 修行等级 × 熟练 × 五类加成。九路都用这一个数。'}},
 spell:()=>sSide(true),wu:()=>sSide(false),
+/* 攻击：境界自带的，加法宝点数（规格 70） */
+atkf:()=>sAtkT(true),atkw:()=>sAtkT(false),
 dmg:()=>sPct('全伤害',sRows('dmg'),{real:B.dmg||0,note:`法术、武技${S.bt>0?'、灵兽、符箓':''}${S.bt>2?'、战傀':''}都吃。`}),
 red:()=>sPct('减伤',[...sLv('ti',.003,'每级 0.30%'),...sRows('red'),...sAff('redp')],{cap:.65,real:redT()}),
 /* 命中：acc:fa|wu 你的准头；hit:fa|wu:妖兽:克制的系；foehit:妖兽。显示的数都已折好，准头 ÷（准头 + 身法）就是命中率 */
@@ -53,8 +57,8 @@ acc:k=>{const fa=k==='fa';return sPt(fa?'法术准头':'武技准头',[...(fa?[{
 hit:s=>{const [k,id,el]=s.split(':'),m=MONM[id],fa=k==='fa',a=hitAcc(fa),e=foeEva(m),p=hitCh(m,fa,el),o=SX.acc(k);return {...o,n:`${fa?'法术':'武技'}打中${m.n}`,v:pct(p),bn:o.n,tot:1,note:`准头 ${hN(a)} ÷（准头 ${hN(a)} + ${m.n}的身法 ${hN(e)}）= ${pct(a/(a+e))}。${el?`${el}克${m.el}，命中另加 10%。`:''}${p>=.95?'最高 95%，已到顶。':''}${(x=>x.length?x.join('、')+'必中。':'')([gateOk('yushou')&&'灵兽',S.bt>2&&'战傀',gateOk('fu')&&'符箓'].filter(Boolean))}`}},
 foehit:id=>{const m=MONM[id],r=dodgeR(),a=foeAcc(m),e=myEva(),p0=clamp(a/(a+e),.1,.95),t=tsEva(),mul=[...(C.dodgeT>0?[{n:'身法招',v:.35,s:'生效期间'}]:[]),...(r<1?[{n:'闪避',v:r,s:r<=.4?'最多削六成，已到顶':'装备和加成给的百分比'}]:[]),...(t?[{n:'特殊装备',v:1-t}]:[])];return {n:`${m.n}打中你`,v:pct(monCh(m)),bn:'你的身法',tot:1,base:SX.eva().base,mul,muln:`先比出 ${pct(p0)}，再乘`,real:e,calc:e,note:`它的准头 ${hN(a)} ÷（它的准头 ${hN(a)} + 你的身法 ${hN(e)}）= ${pct(p0)}。${S.beasts.some(b=>b.role==='fight')?'灵兽替你挡时也按这个算。':''}`}},
 def:()=>sPt('防御',sGear('def'),{real:aDef(),note:`挨打时按比例减伤：对${REALMS[Math.min(4,S.bt)].n}的妖兽，现在减 ${pct(1-defR(Math.min(4,S.bt)))}。防御越高减得越多，但减不到零；每点还加 ${n2(1.5*EVK)} 身法，妖兽更难打中你。`}),
-eva:()=>sPt('身法',[{n:'本底',v:10*EVK},...sLv('cult',EVK,`每级 ${n2(EVK)}`),...sR('防御',aDef()*1.5*EVK,`每点 ${n2(1.5*EVK)}`),...sRealm(S.bt*10*EVK),...sRows('eva',v=>sn1(v*EVK)).map(r=>({...r,v:r.v*EVK}))],{real:myEva(),note:'妖兽打中你的几率 = 它的准头 ÷（它的准头 + 你的身法），之后再乘闪避。'}),
-dodge:()=>sPct('闪避',[...sRows('dodge'),...sGear('dodge')],{real:(B.dodge||0)+gSum('dodge'),note:'直接削妖兽的命中率，最多削六成；身法另算。'}),
+eva:()=>sPt('身法',[{n:'本底',v:10*EVK},...sLv('cult',EVK,`每级 ${n2(EVK)}`),...sR('防御',aDef()*1.5*EVK,`每点 ${n2(1.5*EVK)}`),...sRealm(S.bt*10*EVK),...sGear('eva').map(r=>({...r,v:r.v*EVK})),...sRows('eva',v=>sn1(v*EVK)).map(r=>({...r,v:r.v*EVK}))],{real:myEva(),note:'妖兽打中你的几率 = 它的准头 ÷（它的准头 + 你的身法），之后再乘闪避。'}),
+dodge:()=>sPct('闪避',[...sRows('dodge')],{real:(B.dodge||0),note:'直接削妖兽的命中率，最多削六成；身法另算。'}),
 crit:()=>sPct('暴击',sRows('crit'),{real:B.crit||0,note:'招式自带的暴击另加。'}),
 critDmg:()=>({n:'暴击伤害',v:'×'+(1.8+(B.critDmg||0)).toFixed(2),base:[{n:'本底',v:1.8},...sRows('critDmg')],pctBase:1,real:1.8+(B.critDmg||0)}),
 steal:()=>sPct('吸血',[...sRows('steal'),...sAff('steal')],{real:(B.steal||0)+aff('steal')}),
@@ -93,13 +97,13 @@ ab:id=>{const a=ALLACT[id],d=burnBase(a),r=Math.min(BURN.redMax,B.burnRed||0),mu
 ba:u=>{const b=S.beasts.find(x=>x.u===+u),q=1+(ylqOn(b.sp,1)?.1:0)+(ylqOn(b.sp,4)?.15:0);return {n:`${bName(b)} · 攻`,v:n2(bAtk(b)),base:[{n:'本底',v:6},{n:'妖兽原本的攻击',v:(MONM[b.sp].ba||MONM[b.sp].atk)*.3,s:'取三成'}],add:sRows('beast'),mul:[{n:'等级',v:1+b.lv*.08,s:`${b.lv} 级`},...(b.tier?[{n:'进化',v:1+b.tier*.6,s:['凡兽','灵兽','妖兽','圣兽','神兽'][b.tier]}]:[]),{n:'境界',v:balV(BAL.beast),s:realmName()},...(b.old&&b.old.atk?[{n:'雷劫血脉',v:b.old.atk,s:'以前进化所得'}]:[]),...(q>1?[{n:'契约',v:q}]:[])].filter(m=>m.v!==1),real:bAtk(b)}},
 bh:u=>{const b=S.beasts.find(x=>x.u===+u);return {n:`${bName(b)} · 血`,v:fmt(bMaxHp(b)),round:1,base:[{n:'本底',v:40},{n:'妖兽原本的气血',v:(MONM[b.sp].bh||MONM[b.sp].hp)*.15,s:'取一成五'}],mul:[{n:'等级',v:1+b.lv*.1,s:`${b.lv} 级`},...(b.tier?[{n:'进化',v:1+b.tier*.6,s:['凡兽','灵兽','妖兽','圣兽','神兽'][b.tier]}]:[]),...(ylqOn(b.sp,2)?[{n:'契约',v:1.15}]:[])],real:bMaxHp(b)}},
 pe:u=>{const p=S.pups.find(x=>x.u===+u),t=pupEff(p),nm=p.kind==='dz'?'亲传弟子修为':p.kind==='yy'?'元婴品阶':p.kind==='avatar'?'身外化身':'傀儡品阶',own=!['dz','yy','avatar'].includes(p.kind);return sPct(`${pupName(p)} · 效率`,[{n:nm,v:own?PUPE[p.tier]:t,s:own?PUPN[p.tier]:''},...(own?sRows('pupEff'):[]),...(klMul(p)>1?[{n:'口粮',v:pupEff0(p)*KLB,s:'出活 +25%'}]:[])],{v:pct(t),real:t,note:'本体出活速度的倍数。'})},
-g:u=>{const g=gearOf(+u),b=GEAR[g.b],tb=tierBase(g),st=gStat(g),N=[...(/^(weapon|hand|ring)$/.test(b.slot)?[['atk','斩雷']]:[]),['def','防'],['hp','血'],['dodge','闪避']],f=(k,v)=>k==='dodge'?sp1(v):sn1(v);
+g:u=>{const g=gearOf(+u),b=GEAR[g.b],tb=tierBase(g),st=gStat(g),N=[...(/^(weapon|hand|ring)$/.test(b.slot)?[['atk','斩雷']]:[]),['def','防'],['hp','血'],['eva','身法']],f=(k,v)=>k==='eva'?hN(v*EVK):sn1(v);
  const mul=[...(g.q?[{n:'品质',v:1+.1*g.q,s:QN[g.q]}]:[]),...(b.rw===2?[{n:'随境界成长',v:.3+.175*S.bt,s:realmName()}]:[]),...(g.jl?[{n:'劫淬',v:1+.08*g.jl,s:`${g.jl} 次`}]:[]),...(g.jx?[{n:'祭炼',v:1+jxK()*g.jx,s:`${g.jx} 层，每层 ${sp1(jxK())}`}]:[])],m=mul.reduce((a,x)=>a*x.v,1);
- return {n:gName(g),v:`${GSLOTN[b.slot]} · ${['','一','二','三','四','五','六'][gT(g)]}阶`,free:1,rows:N.filter(([k])=>st[k]).map(([k,n])=>({n,h:`${f(k,st[k]/m)} → <b>${f(k,st[k])}</b>`})),dmg:gHasD(g.b)?[wlG(g),gDmgRows(g)]:null,bn:'本底 → 现在',mul,muln:N.some(([k])=>st[k])?'倍率（防御、气血、斩雷这些都乘）':'倍率',calc:m,real:(()=>{const k=N.find(([k])=>st[k]&&tb[k]);return k?st[k[0]]/tb[k[0]]:m})(),mk:gMkRows(g),acc:gAccRows(g),note:g.t&&g.t!==b.tier?`升到${['','一','二','三','四','五','六'][g.t]}阶，本底已换成新阶的。`:''}},
+ return {n:gName(g),v:`${GSLOTN[b.slot]} · ${['','一','二','三','四','五','六'][gT(g)]}阶`,free:1,rows:N.filter(([k])=>st[k]).map(([k,n])=>({n,h:`${f(k,st[k]/m)} → <b>${f(k,st[k])}</b>`})),dmg:gHasD(g.b)?[wlG(g),gDmgRows(g),gAtkI(g)+gAtkN(g)]:null,bn:'本底 → 现在',/* 只加攻击点数的（兵器）没有别的项可乘，不写倍率 */mul:N.some(([k])=>st[k])?mul:[],muln:'倍率（防御、气血、斩雷这些都乘）',calc:N.some(([k])=>st[k])?m:1,real:(()=>{const k=N.find(([k])=>st[k]&&tb[k]);return k?st[k[0]]/tb[k[0]]:1})(),mk:gMkRows(g),acc:gAccRows(g),note:g.t&&g.t!==b.tier?`升到${['','一','二','三','四','五','六'][g.t]}阶，本底已换成新阶的。`:''}},
 /* 装备合计 */
 gs:k=>{if(k==='accfa'||k==='accwu'){const fa=k==='accfa',r=gAccSum(fa);return sPt('装备 · '+wlSN(fa)+'准头',r,{real:sSum(r),note:`发冠两种准头都加，法器加法术，护腕加武技。升品、升阶${S.bt?'、祭炼':''}往上加。`})}
- if(k==='fa'||k==='wu'){const fa=k==='fa';return sPct('装备 · '+wlSN(fa)+'伤害',wlSlots(fa).map(eqG).filter(Boolean).map(g=>({n:GSLOTN[GEAR[g.b].slot],v:wlG(g),s:gName(g)})),{real:wlGear(fa),note:`九路一样多。升品、升阶${S.bt?'、祭炼':''}往上加。`})}
- const N={atk:'斩雷',def:'防御',hp:'气血',dodge:'闪避'}[k],p=k==='dodge',r=sGear(k),real=gSum(k);return p?sPct('装备 · '+N,r,{real}):sPt('装备 · '+N,r,{real})},
+ if(k==='fa'||k==='wu'){const fa=k==='fa';return sPt('装备 · '+wlSN(fa)+'攻击',sAtk(fa),{real:wlPt(fa),note:`九路一样多。${wlSN(fa)}看${fa?'兵器、法器、玉佩':'兵器、护腕、灵戒'}，升品、升阶${S.bt?'、祭炼':''}往上加。`})}
+ const N={atk:'斩雷',def:'防御',hp:'气血',eva:'身法'}[k],m=k==='eva'?EVK:1;return sPt('装备 · '+N,sGear(k).map(r=>({...r,v:r.v*m})),{real:gSum(k)*m})},
 /* 一招的单次伤害（和招式页显示的估算同一套） */
 mv:id=>{const x=SPLM[id],lv=splLv(id),wu=x.k==='wu',mul=[{n:'境界',v:di(!wu),s:realmName()+'，九路同一个数'},{n:wu?'炼体':'炼法',v:wu?tiLv():faLv(),s:`${L(wu?'ti':'fa')} 级，每级 +3%`},{n:'熟练度',v:layK(lv),s:`${LAYERN[lv]}，每层 +${pct(BAL.lay)}`}],
  base=[{n:x.d9==='火'?'每层灼烧的威力':x.dz?'只接过一种时的威力':'招上写的威力',v:x.dmg}],add=wu?sRows('melee'):[...sRows('spell'),...(x.soul?sRows('soul'):[])];
@@ -113,7 +117,7 @@ mv:id=>{const x=SPLM[id],lv=splLv(id),wu=x.k==='wu',mul=[{n:'境界',v:di(!wu),s
 /* 这件法宝让准头、身法变多少（已折好） */
 /* 发冠两种都加，法器加法术，护腕加武技 */const ACCI={head:'hit',off:'hitfa',hand:'hitwu'},gAccN=g=>({head:'准头',off:'法术准头',hand:'武技准头'})[GEAR[g.b].slot];
 /* 身上法宝给的准头，连特殊法宝自带的 */const gAccSum=fa=>SLOTS.flatMap(sl=>{const g=eqG(sl);if(!g)return [];const b=GEAR[g.b];return sR(GSLOTN[sl],(sl==='head'||sl===(fa?'off':'hand')?gAcc(g):0)+((b.yb||{}).acc||0)+((b.fx||{}).acc||0),gName(g))});
-const gAccRows=g=>{const st=gStat(g),b=GEAR[g.b],q=gAcc(g),x=((b.yb||{}).acc||0)+((b.fx||{}).acc||0),e=(st.def||0)*1.5+((fxTier(g,b.yb)||{}).eva||0)+((fxTier(g,b.fx)||{}).eva||0);return [...(q?[[asi(ACCI[b.slot])+gAccN(g),'+'+hN(q)]]:[]),...(x?[[asi('hit')+'自带准头','+'+hN(x)]]:[]),...(e?[[asi('eva')+'身法','+'+hN(e*EVK)]]:[])]};
+const gAccRows=g=>{const st=gStat(g),b=GEAR[g.b],q=gAcc(g),x=((b.yb||{}).acc||0)+((b.fx||{}).acc||0),e=(st.def||0)*1.5+(st.eva||0)+((fxTier(g,b.yb)||{}).eva||0)+((fxTier(g,b.fx)||{}).eva||0);return [...(q?[[asi(ACCI[b.slot])+gAccN(g),'+'+hN(q)]]:[]),...(x?[[asi('hit')+'自带准头','+'+hN(x)]]:[]),...(e?[[asi('eva')+'身法','+'+hN(e*EVK)]]:[])]};
 /* 铭刻两行：高级法宝自带的那一路，和现在铭的那一路；改铭后自带的不丢 */
 const gMkRows=g=>{const sl=GEAR[g.b].slot,own=mkOwn(g),now=gMk(g),d=p=>`${sigIc(p)} ${p} · ${mkTxt(sl,p)}${knowPath(p)?mkUsed().has(p)?'':`（顺序里没有${p}${FA5.includes(p)?'系法术':'门武技'}，没生效）`:`（${ownPath(p)?'还不会这一路的招':'没有这一路的灵根根骨'}，没生效）`}`;return [...(own&&now!==own?[['自带',`${sigIc(own)} ${own}，随时切回`]]:[]),...(now?[[now===own?'自带':'现铭',d(now)]]:[])]};
 /* 画出来：每行右边是数值，底下一条细线是占比 */
@@ -121,7 +125,7 @@ function stRow(r,f,mx,cls){const w=mx?Math.max(3,Math.abs(r.v)/mx*100):0;return 
 function stSec(t,rows,f,right,max=12){if(!rows.length)return '';let L=rows;if(rows.length>max){const c=[...rows].sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)),k=new Set(c.slice(0,max-1)),rest=c.slice(max-1);L=rows.filter(r=>k.has(r)).concat({n:`其余 ${rest.length} 项`,v:sSum(rest),s:rest.map(r=>r.n).join('、')})}
  const mx=L.length>1?Math.max(...L.map(r=>Math.abs(r.v))):0;return `<div class="tts srh"><span>${t}</span>${right?`<b>${right}</b>`:''}</div>${L.map(r=>stRow(r,f,mx)).join('')}`}
 function stHtml(o){const pb=o.pctBase?v=>sp1(v).replace('+',''):v=>sn1(v)+(o.unit||'');let h=tpH(o.n,`<b class="srv">${o.v}</b>`);
- if(o.dmg)h+=`<div class="tts srh"><span>${wli('g')}伤害</span><b>${wlP(o.dmg[0])}</b></div>${o.dmg[1].map(r=>tpR(r[0],wlP(r[1]),r[1]<0?'bad':'')).join('')}`;
+ if(o.dmg)h+=`<div class="tts srh"><span>${o.dmg[2]}</span><b>${atP(o.dmg[0])}</b></div>${o.dmg[1].map(r=>tpR(r[0],atP(r[1]))).join('')}`;
  if(o.rows&&o.rows.length)h+=`<div class="tts srh"><span>${o.bn}</span></div>${o.rows.map(r=>`<div class="srr"><span>${r.n}</span><span>${r.h}</span></div>`).join('')}`;
  if(o.base)h+=stSec(o.bn||(o.add||o.mul?'底数':'来源'),o.base,pb,o.base.length>1&&(o.add||o.mul||o.tot)?pb(sSum(o.base)):'');
  if(o.add&&o.add.length)h+=stSec(o.sumOnly?'来源':'加成',o.add,sp1,!o.sumOnly&&o.add.length>1?sp1(sSum(o.add)):'');
@@ -150,6 +154,8 @@ red:'<path d="M2 4h12M2 8h12M2 12h12" stroke="#8fb0a8" stroke-width="3"/><path d
 hit:'<circle cx="8" cy="8" r="5.6" fill="none" stroke="#f2b632" stroke-width="1.5"/><path d="M8 .8v4M8 11.2v4M.8 8h4M11.2 8h4" stroke="#f2b632" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="8" r="1.4" fill="#ff7a5a"/>',
 /* 你的两种准头：准星里一颗法星、一把剑，和总的准头分得开 */hitfa:'<circle cx="8" cy="8" r="5.6" fill="none" stroke="#b99aff" stroke-width="1.5"/><path d="M8 .8v3M8 12.2v3M.8 8h3M12.2 8h3" stroke="#b99aff" stroke-width="1.5" stroke-linecap="round"/><path d="M8 4.4l1 2.600 2.600 1-2.600 1-1 2.600-1-2.600-2.600-1 2.600-1z" fill="#f0e6ff"/>',
 hitwu:'<circle cx="8" cy="8" r="5.6" fill="none" stroke="#f2b632" stroke-width="1.5"/><path d="M8 .8v3M8 12.2v3M.8 8h3M12.2 8h3" stroke="#f2b632" stroke-width="1.5" stroke-linecap="round"/><path d="M10.800 5.200L6.600 9.400" stroke="#e4eef2" stroke-width="1.700" stroke-linecap="round"/><path d="M5.400 8.400l2.200 2.200M6 10l-1 1" stroke="#c9a46a" stroke-width="1.400" stroke-linecap="round"/>',
+/* 法术攻击、武技攻击（v0.222）：一把往上指的法杖、一把往上指的剑，都带向上的小箭头，和准头、伤害分得开 */atkf:'<path d="M3 14.500L8.600 7.200" stroke="#a8763a" stroke-width="1.900" stroke-linecap="round"/><circle cx="9.900" cy="5" r="3.100" fill="#b99aff" stroke="#f0e6ff" stroke-width="1"/><path d="M13.600 14V9.400M11.900 11l1.700-1.900 1.700 1.900" stroke="#ffd76a" stroke-width="1.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+atkw:'<path d="M9.600 1.200l1.200 2-5.600 7.300-1.500-1.200z" fill="#e4eef2" stroke="#5f7f8f" stroke-width=".7"/><path d="M2.600 8.300l3.800 3" stroke="#e2483a" stroke-width="1.700" stroke-linecap="round"/><path d="M4 10.500l-2.200 3" stroke="#a8763a" stroke-width="1.900" stroke-linecap="round"/><path d="M13.200 14V8.600M11.300 10.300l1.900-2 1.900 2" stroke="#ffd76a" stroke-width="1.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
 eva:'<path d="M4 2h4.5v6l4.5 2.2c.8.4 1 1 1 2.3H4z" fill="#7fd0b8"/><path d="M4 14h10" stroke="#cfeee4" stroke-width="1.3" stroke-linecap="round"/>',
 dodge:'<path d="M1.5 5.5h8a2 2 0 1 0-2-2M1.5 8.5h11a2 2 0 1 1-2 2M1.5 11.5h5.5a1.6 1.6 0 1 1-1.6 1.6" stroke="#9fe0f0" stroke-width="1.4" fill="none" stroke-linecap="round"/>',
 crit:'<path d="M8 .8l1.7 3.9 3.9-1.7-1.6 3.9L15.5 8l-3.5 1.4 1.6 3.7-3.9-1.6L8 15.2l-1.6-3.7-3.9 1.6 1.6-3.7L.5 8l3.6-1.1L2.5 3l3.9 1.7z" fill="#ffc94a"/><path d="M8 5v3.8M8 10.3v.9" stroke="#7a3a10" stroke-width="1.7" stroke-linecap="round"/>',
@@ -173,7 +179,7 @@ function statsPanel(){const T=(k,ic,n,v,z)=>`<div class="gdt${z?' z':''}" data-t
  const G=(n,c)=>`<div class="gdg"><h4>${n}</h4><div class="gdts">${c.join('')}</div></div>`;
  return `<div class="cfg gd"><div class="cfgh"><b>根底</b>${stv('power','战力 '+power())}</div>
 ${G('护身',[A('hp'),A('red'),A('def'),T('eva',asi('eva'),'身法',hN(myEva())),A('dodge'),A('steal')])}
-${G('出手',[A('dmg'),T('rm',asi('rm'),'本境界',SX.rm().v),A('wu'),A('spell'),T('acc:fa',asi('hitfa'),'法术准头',hN(hitAcc(true))),T('acc:wu',asi('hitwu'),'武技准头',hN(hitAcc(false))),A('crit'),A('critDmg'),A('bossDmg'),A('mobDmg','斩妖增伤')])}
+${G('出手',[A('atkf'),A('atkw'),A('dmg'),T('rm',asi('rm'),'本境界',SX.rm().v),A('wu'),A('spell'),T('acc:fa',asi('hitfa'),'法术准头',hN(hitAcc(true))),T('acc:wu',asi('hitwu'),'武技准头',hN(hitAcc(false))),A('crit'),A('critDmg'),A('bossDmg'),A('mobDmg','斩妖增伤')])}
 ${G('运转',[A('mp'),A('flow'),A('mpSave'),A('zy'),A('cdr'),...(gateOk('shen')?[A('shen')]:[]),A('trib'),A('drop'),dunTile(),svTile(),...(B.dbl_kill?[T('dblk',bfi('d'),'斩妖双倍',pct(B.dbl_kill))]:[])])}
 ${G('五行与武门',[...els,...men])}${kws.length?G('附带效果',kws):''}</div>`}
 const KWG={burn:['ball','#ff8a3a'],freeze:['shard','#bfe6ff'],thunder:['bolt','#ffe07a'],poison:['vine','#7fcf7a'],reflect:['ring','#7fb8f0'],combo:['thread','#f2d36b'],stun:['soul','#c890ff'],devour:['blood','#e2483a'],pierce:['palm','#d9b07a']};

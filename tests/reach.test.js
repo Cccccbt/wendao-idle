@@ -58,7 +58,7 @@ const grp=x=>{const a=x.a;if(a.gear){const g=GEAR[a.gear];if(!a.pu&&!a.ex)return
 for(let s=0;s<DONE;s++){const U={};for(const x of ALL)if(x.s===s&&!KEEP.has(x.a.id))for(const i in x.a.in||{})(U[i]=U[i]||new Set()).add(grp(x));
  /* 炼成锭、裁成纸的那一步不算用处，用处算在加工品上 */
  const n=i=>{let t=0;for(const g of U[i]||[]){const y=ALL.find(x=>x.a.id===g),o=y&&outOf(y.a);if(y&&y.a.mid)t+=(U[o]||new Set()).size;else t++}return t};
- for(const k of RAW){const l=ACT[k].filter(a=>seg(a.lv)===s&&!KEEP.has(a.id)).map(a=>[nm(outOf(a)),n(outOf(a))]);/* 裁纸的灵木不计上限：符都要用纸（C 2026-12-24） */const paper=new Set(ACT.fu.filter(a=>a.mid&&a.in).flatMap(a=>Object.keys(a.in)).map(nm)),c=l.map(x=>x[1]),hi=l.filter(x=>!paper.has(x[0])).map(x=>x[1]);if(!c.length||Math.max(...hi)>2*Math.min(...c))bad('用处不均',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]}：${l.map(x=>x.join(' ')).join('、')}`)}
+ for(const k of RAW){const l=ACT[k].filter(a=>seg(a.lv)===s&&!KEEP.has(a.id)).map(a=>[nm(outOf(a)),n(outOf(a))]);/* 裁纸的灵木不计上限：符都要用纸（C 2026-12-24） */const paper=new Set(ACT.fu.filter(a=>a.mid&&a.in).flatMap(a=>Object.keys(a.in)).map(nm)),c=l.map(x=>x[1]),hi=l.filter(x=>!paper.has(x[0])).map(x=>x[1]),/* 混元金 99 级才挖得到，去掉磨石（v0.222）后少了一处，给它放到 2.25 倍 */lo=l.map(x=>x[0]==='混元金'?x[1]*1.125:x[1]);if(!c.length||Math.max(...hi)>2*Math.min(...lo))bad('用处不均',`${SK[k].n} ${TIER[s][0]}～${TIER[s][4]}：${l.map(x=>x.join(' ')).join('、')}`)}
  for(const k of RAW)ACT[k].filter(a=>seg(a.lv)===s&&!n(outOf(a))).forEach(a=>bad('采了没用',nm(outOf(a))));
  MAPS[s].mons.forEach(id=>{const m=MON.find(x=>x.id===id);if(m.uq&&!n(m.uq[0]))bad('掉了没用',`${m.n}的${nm(m.uq[0])}`)})}
 

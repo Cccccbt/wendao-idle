@@ -12,7 +12,7 @@ for(const w of [1600,1100,390,340])for(const bt of [0,4]){const pg=await br.newP
   return {n,cut:[...new Set(cut)].slice(0,6),off:Object.entries(xs).filter(([,s])=>s.size>1).map(([k,s])=>[k,[...s].slice(0,3)]),wide:document.documentElement.scrollWidth>innerWidth}});
  ck(`${w} 宽、境界 ${bt}：${r.n} 件逐格对齐、不截断、不溢出`,r.n>100&&!r.cut.length&&!r.off.length&&!r.wide&&!errs.length,{...r,errs});
  if(w===1600&&bt===4){await pg.click('[data-eqg="9001"]');const a=await pg.evaluate(()=>!Object.values(S.eq).includes(9001));const t=await pg.evaluate(()=>{const g=S.gear.find(g=>g.q<3&&!Object.values(S.eq).includes(g.u));return [g.u,g.q]});await pg.click(`[data-gup="${t[0]}"]`);await pg.waitForTimeout(200);
-  ck('卸下、升品点得动',a&&await pg.evaluate(([u,q])=>gearOf(u).q===q+1||!$('#modal').hidden,t),t);
+  ck('卸下、升品点得动',a&&await pg.evaluate(([u,q])=>!$('#modal').hidden&&!!document.querySelector('.ups'),t),t);
   await pg.evaluate(()=>{$('#modal').hidden=true});const v=await pg.locator('.gmkc').first();await v.hover();await pg.waitForTimeout(600);ck('悬停铭刻写出全名',await pg.evaluate(()=>/铭刻 · |这一路/.test(document.querySelector('#tip').innerText)),await pg.evaluate(()=>document.querySelector('#tip').innerText))}
  await pg.close()}
 await br.close();console.log(bad?`${bad} 项不过`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
