@@ -8,9 +8,9 @@ const LRM={金:['gengjin','jinren','qianren'],水:['bingzhui','hanbing','bingpo'
 const labR=p=>{const x=SPLM[LRM[p][Math.min(2,labB())]],t=x.cd/ORD.d;return {r:x.dmg/t,t,c:x.k==='wu'?x.zy:x.cost,id:x.id}};
 /* 一句话说清怎么打：{m} 是主数，{m%} 写成百分数，别的是 LABV.d9p 里的名字。游戏里的说明和页面上的悬停都用它，数跟着左边改。{w} 是主数乘主力招一秒的威力，和招上写的威力同一个单位 */
 const LD9T={火:'把妖兽身上的灼烧全炸掉，每层炸出威力 {w}；叠满或只差 {火near} 层时炸两遍。炸完灼烧清零',
- 水:'之后 {水t} 秒，每一招水法（基础战法不算）按寒气层数加伤，每层 +{m%}。这段时间不冻眼前这只妖兽、寒气也不拖慢它，换下一只就照常',
+ 水:'之后 {水t} 秒，每一招水法（基础战法、五行灭绝不算）按寒气层数加伤，每层 +{m%}。这段时间不冻眼前这只妖兽、寒气也不拖慢它，换下一只就照常',
  木:'种一根藤，活 {木t} 秒，每放一招木法多活 {木feed} 秒。每秒抽一下，妖兽中几层毒就抽几份，每份威力 {w}',
- 土:'起势 {土t} 秒，护盾每挡下一击，下一招土法就加重 {m%}，盾越厚加得越多。别路的招一出手，势就散了',
+ 土:'起势 {土t} 秒，护盾每挡下一击，下一招土法就加重 {m%}，盾越厚加得越多，五行灭绝不算。别路的招一出手，势就散了',
  金:'紧接着 {金n} 招里的金法，连击几率加 {m%}。夹了别的招也占一招的名额',
  拳:'{拳t} 秒内拳法快到 {m} 倍，战意消耗同比少；这段时间每打出一次崩解再续 {拳ext} 秒',
  掌:'紧接着 {掌n} 招先不打出去，掌法的伤害攒起来，乘 {m} 倍一次拍出，破甲照叠。没攒够就又放一次大手印，先把攒着的拍出去。夹了别路的招，那一下就白放了',
@@ -30,7 +30,7 @@ let LD9X=1,LD9H=0,LD9K=0;
 const labWuD=(n,p)=>n*(1+L('ti')*.03)*labL9(labLv(p,true),p)*rmP(false,p)*wuP()*guMen(p)*(1+(B.wuElDmg||0)+(B['men_'+p]||0)),labD9Fx=(p,v)=>{LABDZ.d9+=v/(C.mon?C.mon.hp:1);labFx(LD9[p],'d9_'+p,v)};
 /* 每一下打出去之前 */
 {const o=hitMon;hitMon=(d,src,kw)=>{if(LD9H){/* 大手印：先不打，掌法那一下攒着，破甲照叠一层 */const z=labD9C().zhang;if(z&&HITMEN==='掌'&&src==='ti'){z.acc+=d;if(!HITBS&&HITCAT==='武技'&&!z.stk){z.stk=1;wuStack('掌',C.mon,1,0)}}return 0}
- if(src==='fa'&&HITSP&&HITSP.k==='fa'&&!HITSP.aux&&!(HITBS&&LABV.d9bs)/* 基础战法不吃大招的效果，也不清磐石势攒的势 */){if(HITSP.el==='水'&&labD9A('shui'))d*=1+labD9V('水')*(C.chill||0);if(HITSP.el==='土'&&!HITSP.d9&&labD9A('tu')&&C.d9.tuN>0){d*=1+C.d9.tuN;C.d9.tuUse=1}}
+ if(src==='fa'&&HITSP&&HITSP.k==='fa'&&!HITSP.aux&&!HITSP.dz&&!(HITBS&&LABV.d9bs)/* 五行灭绝、基础战法不吃凝冰成刃和磐石势，也不把势用掉 */){if(HITSP.el==='水'&&labD9A('shui'))d*=1+labD9V('水')*(C.chill||0);if(HITSP.el==='土'&&!HITSP.d9&&labD9A('tu')&&C.d9.tuN>0){d*=1+C.d9.tuN;C.d9.tuUse=1}}
  return o(d,src,kw)}}
 {const o=spCast;spCast=(sid,sp,wu,cost,m)=>{const q=sp.d9,p=labPath(sp),P=LABV.d9p,z=labD9C(),h0=C.mhp;let jin=0,hold=0;
  if(!q){/* 磐石势只留给紧接着的土法 */if(P.土tight&&(wu||sp.el!=='土')&&(z.tuN>0||labD9A('tu')))z.tuN=z.tu=0;
