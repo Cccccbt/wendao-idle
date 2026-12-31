@@ -21,12 +21,13 @@ function dpBox(seed,run,m=dpFoe()){const hd=MONM[m.id],S0=S,B0=B,C0={...C},g0=ga
 const dpIn=()=>{resetC();C.sh=C.fsh=C.jy=0;C.carry=null;C.resp=0;S.hp=maxHp();S.mp=maxMp();for(let i=0;i<40&&!C.mon;i++)combat(.05);return !!C.mon};
 /* 打 T 秒伤害：返回每个招位、收尾、余下（灼烧中毒等）各打出多少 */
 /* pre：开打前改复制存档上的顺序、战法（自动排招用）；dt 每步多少秒 */
-function dpFight(seed,T=DPT,pre,dt=.1){return dpBox(seed,m=>{if(pre)pre();const oG=ordGo,oF=lianFin,by={},cs={},sum=()=>{let t=0;for(const k in C.fd)t+=C.fd[k];return t};
+/* tar：不打平常的木桩，打给的这个（满配照首领挑时，把木桩当首领） */
+function dpFight(seed,T=DPT,pre,dt=.1,tar){return dpBox(seed,m=>{if(pre)pre();const oG=ordGo,oF=lianFin,by={},cs={},sum=()=>{let t=0;for(const k in C.fd)t+=C.fd[k];return t};
   S.beasts=[];S.pups=[];S.fuA=S.fuD=null;m.hp=1e15;if(!dpIn())return null;
   const M0={...S.shm},M1={...S.bsm};let fin=0;/* 专属妖宝自己打出的另算一份，不记在招位上 */const zs=()=>Object.values(ZXN).reduce((a,k)=>a+(C.fd[k]||0),0);
   ordGo=x=>{const l=ordOn(),e=l.length?l[C.oi%l.length]:null,b=sum(),f=fin,z=zs(),t=oG(x),k=C.pad||!e?'pad':e.i,v=sum()-b-(fin-f)-(zs()-z);by[k]=(by[k]||0)+v;(cs[k]=cs[k]||[]).push([v,fin-f]);return t};lianFin=x=>{const b=sum();oF(x);fin+=sum()-b};
   for(let t=0;t<T;t+=dt){S.hp=maxHp();C.mhp=m.hp*.99;C.msh=0;C.pfz=0;Object.assign(S.shm,M0);Object.assign(S.bsm,M1);combat(dt)}
-  const d=sum();by.fin=fin;by.zx=zs();let s=0;for(const k in by)s+=by[k];by.dot=Math.max(0,d-s);return {d:d/T,cs,by:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,v/T]))}},dpPile())}
+  const d=sum();by.fin=fin;by.zx=zs();let s=0;for(const k in by)s+=by[k];by.dot=Math.max(0,d-s);return {d:d/T,cs,by:Object.fromEntries(Object.entries(by).map(([k,v])=>[k,v/T]))}},tar||dpPile())}
 /* 现在这套的结果；没算好先返回上一份同类的，算好自动重画 */
 function ordDpsNow(){const k=dpKey();if(DPC.k===k)return DPC.r;if(!DPJ||DPJ.k!==k){DPJ={k,os:S.osc,n:0,d:0,by:{},cs:{}};setTimeout(dpStep,30,DPJ)}return null}
 function dpStep(J){if(DPJ===J)ordWith(J.os,()=>dpStep0(J))}

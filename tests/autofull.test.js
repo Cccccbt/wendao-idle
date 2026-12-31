@@ -1,0 +1,28 @@
+/* 自动搭配的「满配」页（v0.216.0）：假设本境界的法宝都有、都养满，招都练满，挑最强的一套，只看不换。
+   查：不动存档、不动随机数；挑的法宝和招本境界都得得到；每件都养满；比现在强；化神五系四门全开时挑出来的是带大招的五系或四门（C：五行、四门必须是最强的）；
+   界面：边算边摆、能停、算好记住、写着有了要养还缺、点开看来路、首领那套另算、没换任何东西、手机不溢出。
+   用法：仓库根目录 python3 -m http.server 8765 &  然后 node tests/autofull.test.js；BIG=0 跳过化神那一项（它最慢，一分多钟）；SHOT=目录/ 存截图 */
+const {chromium}=require('playwright');const URL=process.env.URL||'http://localhost:8765/index.html';let bad=0;const ok=(c,n,x)=>{console.log((c?'通过 ':'失败 ')+n+(c?'':' '+JSON.stringify(x)));if(!c)bad++};
+(async()=>{const b=await chromium.launch(),errs=[];
+const mk=([bt,root,gu])=>{NOSAVE=true;$('#modal').hidden=true;S.tested=3;loseGear=()=>null;learnSpell=()=>false;gotIt=()=>{};(S.meta.sg=S.meta.sg||{}).off=true;tSetup(bt,root[0]);S.root=root.split('');S.gu=gu.split('');S.gear=[];S.eq={};
+ SLOTS.forEach(sl=>{const b=BLKID(sl,bt+1,root[0]);if(b)tMkGear(b,{q:0,mk:root[0],eq:1})});S.bs='pugong';S.act=null;recalc();OSV='w';osUse('w')};
+const open=async(w,h,a)=>{const ph=w<500,p=await(await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:process.env.SHOT?2:1,hasTouch:ph,isMobile:ph})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(URL+'?test=1');await p.waitForTimeout(600);await p.evaluate(()=>{if(!TESTMODE)setMode(true)});await p.waitForTimeout(400);await p.evaluate(mk,a);return p};
+const run=(p,k)=>p.evaluate(k=>{const st=()=>JSON.stringify([S.eq,S.gear,S.spells,S.spn,S.bs,S.spl,S.shm,S.xp,S.stg,S.hp,S.bank,S.gold]),a=st(),rr=Math.random,V0=S,r=afRun(k),g=r.g.filter(Boolean),b=afBase(k);let q;do q=b.next();while(!q.done);
+ return {keep:[st()===a,Math.random===rr,S===V0],far:[...g.filter(x=>rOf('g:'+x.b)>S.bt).map(x=>GEAR[x.b].n),...r.l.filter(i=>rSpl(i)>S.bt).map(i=>SPLM[i].n)],
+  low:g.filter(x=>x.q<3||S.bt>0&&x.jx!==10||GEAR[x.b].rw!==2&&gT(x)<afTier(GEAR[x.b].slot,GEAR[x.b].slot==='weapon'?wtOf(x):null)).map(x=>GEAR[x.b].n),n:g.length,lk:r.l.filter(i=>!mvOpen(SPLM[i])),d:r.d,cur:q.value.d,dz:r.l.map(i=>SPLM[i].dz).filter(Boolean),l:r.l.map((i,j)=>SPLM[i].n+'×'+r.s[j]).join(' ')}},k);
+const calc=async(a,k)=>{const p=await open(1000,700,a),R=await run(p,k),n=['炼气','筑基','金丹','元婴','化神'][a[0]]+(k==='b'?'首领':'');console.log('     '+n,R.l,'现在',R.cur|0,'满配',R.d|0);
+ ok(R.keep.every(Boolean),n+' 不动存档、不动随机数',R.keep);ok(!R.far.length&&!R.lk.length,n+' 只有本境界得得到、用得了的',[R.far,R.lk]);ok(R.n===9&&!R.low.length,n+' 九件都养满',R.low);ok(R.d>R.cur*2,n+' 比现在强',[R.cur,R.d]);if(a[0]===4)ok(R.dz.length>0,n+' 五系四门全开，挑出来的带五行灭绝或万武归宗',R.l);await p.close()};
+const ui=async(w,h)=>{const q=await open(w,h,[0,'火','拳']),n=x=>w+' '+x,shot=async s=>process.env.SHOT&&q.screenshot({path:`${process.env.SHOT}${s}-${w}.png`}),st=()=>q.evaluate(()=>JSON.stringify([S.eq,S.gear,osGet('w'),osGet('b'),S.spl]));
+ await q.evaluate(()=>{S.view='combat';cSec='cfg';S.cfgTab='zs';force=dirty=true});await q.waitForTimeout(400);const s0=await st();
+ await q.locator('[data-at=open]').first().click();await q.locator('[data-at=vfull]').click();await q.waitForFunction(()=>AFJ&&AFJ.top,null,{timeout:60000});await q.waitForTimeout(200);
+ ok(await q.evaluate(()=>document.querySelectorAll('#atm .afgs button.ats').length===9&&!!document.querySelector('#atm .afp i')&&/眼下最好/.test(document.querySelector('#atm').innerText)),n('边算边摆出眼下最好的'));await shot('满配1正在算');
+ await q.locator('#atm [data-at=stop]').click();ok(await q.evaluate(()=>!AFJ&&!afGot('w')),n('能停下'));await q.locator('#atm [data-at=go]').click();await q.waitForFunction(()=>!AFJ&&afGot('w'),null,{timeout:120000});await q.waitForTimeout(300);await shot('满配2算好了');
+ ok(await q.evaluate(()=>{const x=document.querySelector('#modal .box'),t=x.innerText;return /是现在的 [\d.]+ 倍/.test(t)&&/还缺/.test(t)&&!/undefined|NaN/.test(t)&&x.scrollWidth<=x.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1&&[...document.querySelectorAll('#atm button,#atm .vch')].every(b=>b.querySelector('svg'))}),n('写明是现在的几倍、还缺哪几件，都有图标，不溢出'));
+ ok(await q.evaluate(()=>SLOTS.every(sl=>{const t=TIPS.afg(sl);return /来处/.test(t)&&!/没生效|undefined|NaN/.test(t)})),n('悬停写来处，铭刻照这一套写'));
+ /* 拿到手、养满了，标记跟着变 */ok(await q.evaluate(()=>{const g=afGot('w').g[0],a=afHas(afG(g)).k,n=S.gear.length;S.gear.push({u:9e6,b:g.b,q:0,af:[]});const b=afHas(afG(g));S.gear[n]={...afG(g),u:9e6};const c=afHas(afG(g)).k;S.gear.length=n;return a==='no'&&b.k==='up'&&b.l.length>0&&c==='ok'}),n('还缺、要养、有了，跟着手上的变'));
+ await q.locator('#atm .afgs .ats').first().click();await q.waitForTimeout(300);ok(await q.evaluate(()=>{const m=document.querySelector('#maio');return !!m&&!m.hidden&&!$('#modal').hidden}),n('点一件看来路，窗还留着'));await shot('满配3来路');await q.evaluate(()=>{document.querySelector('#maio').hidden=true});
+ await q.evaluate(()=>{$('#modal').hidden=true});await q.locator('[data-at=open]').first().click();await q.waitForTimeout(200);ok(await q.evaluate(()=>!AFJ&&document.querySelectorAll('#atm .afgs button.ats').length===9),n('算好了记着，再开不用重算'));
+ await q.locator('#atm [data-at=b]').click();await q.waitForTimeout(200);ok(await q.evaluate(()=>!!AFJ&&AFJ.k==='b'),n('首领那套另算'));await q.locator('#atm [data-at=vown]').click();ok(await q.evaluate(()=>!AFJ&&!!document.querySelector('#atm [data-at=go]')&&!document.querySelector('#atm .afgs')),n('切回手上的'));
+ ok(await st()===s0,n('什么都没换'));await q.close()};
+await Promise.all([calc([0,'火','拳'],'w').then(()=>calc([1,'水','剑'],'b')),ui(1600,1000).then(()=>ui(390,844)),process.env.BIG==='0'?0:calc([4,'火水木金土','拳掌腿剑'],'w')]);
+ok(!errs.length,'没有报错',[...new Set(errs)].slice(0,3));await b.close();console.log(bad?`${bad} 项失败`:'全部通过');process.exit(bad?1:0)})().catch(e=>{console.log('失败',e.message);process.exit(1)});
