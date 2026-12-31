@@ -3,7 +3,7 @@
 const LF=['金','水','木','火','土'],LW=['拳','掌','腿','剑'];
 const LROWS=[...LF,...LW,'fa2','fa3','fa4','fa5','wu2','wu3','wu4','du','top'];
 /* 五行亲和按第一世的累计斩妖数 */
-const LAFF=[200,1100,4000,7000,14000],/* 打首领、量掉血带的丹：本境界有方子、主线的人炼得出的疗伤丹（总设计 2026-12-30 定；培元丹、九转还魂丹已经没有方子） */LFOOD=['huichun','huiyuan','shengsheng','dahuan','taiyidan'];
+const LAFF=[200,1100,4000,7000,14000],/* 打首领、量掉血带的丹：本境界有方子、主线的人炼得出的疗伤丹（总设计 2026-12-30 定；培元丹、九转还魂丹已经没有方子；化神主线炼不出太乙回春丹，带大还丹） */LFOOD=['huichun','huiyuan','shengsheng','dahuan','dahuan'];
 /* 替身首领：气血倍数取到单修中位三十秒上下 */
 const LHX=[60,25,10,5,5],LHXG=50;
 const labRoots=k=>k==='du'?[LF,LW]:k.slice(0,2)==='fa'?[LF,[]]:k.slice(0,2)==='wu'?[[],LW]:[LF.includes(k)?[k]:[],LW.includes(k)?[k]:[]];
@@ -111,13 +111,13 @@ function labDps(sd,A,T=40){const bt=S.bt,m=MONM[MAPS[bt].boss],h=m.hp,bk=labStri
  try{labSeed(sd+700001);stop();S.goal=null;S.queue=[];S.retreat=0;S.zo={[bt]:3};const fd=LFOOD[bt];S.food=fd;S.bank={[fd]:99};labStand(m.id);let d=0;for(let q=0;q<T;q+=.1){if(S.hp<maxHp()*.7)S.hp=maxHp();labTick(0);if(!S.act)break;if(C.heal>0){C.heal=0}}
   if(C.mon)d=m.hp-C.mhp;return d/T}finally{m.hp=h;bk()}}
 function labCaps(c,A){const out=[];let p=0;LABV.cut=1;for(let st=0;st<=6;st++){labSet({...c,st});let d=0;for(let i=0;i<8;i++)d+=labDps(i,A);if(st)out.push(p>0?+(d/p).toFixed(4):1);p=d}return out}
-/* 妖王：照验证线程的量法，考什么就带什么（符、阵、灵兽战傀），十颗丹 */
+/* 妖王：照验证线程的量法，考什么就带什么（符、阵、灵兽战傀），二十颗丹 */
 function labYwSet(){const bt=S.bt,y=YW.find(y=>y.map===bt),c=LVCAP[bt];S.xp.shen=XPT[c-1];['fu','zhen','yushou','kui'].forEach(k=>S.xp[k]=XPT[c-1]);S.zc=[];S.food=LFOOD[bt];S.bank={};S.beasts=[];S.pups=[];
  if(y.kao==='符'){S.fuA=['fu_lei','fu_wl','fu_jiutian','fu_taishang','fu_zhanxian'][bt];S.fuD=['fu_jin','fu_xw','fu_taiyi','fu_mingwang','fu_jingang'][bt];S.bank[S.fuA]=S.bank[S.fuD]=999}
  if(y.kao==='阵')for(const z of [[null,null,'z_liangyi','z_liangyi','z_hunyuan'][bt],[null,'z_sha','z_wanjian','z_dutian','z_zhuxian'][bt]])if(z)S.zc.push({id:z,ch:999});
  if(y.kao==='灵兽与傀儡'){for(let i=0;i<1+Math.floor(c/25);i++){const x={u:S.uid++,sp:['wolf','jiao','leiying','haishou','jinwu'][bt],lv:(bt+1)*10,xp:0,tier:bt,br:null,hp:0,inj:0,role:'fight'};S.beasts.push(x);x.hp=bMaxHp(x)}for(let i=0;i<2;i++)S.pups.push({u:S.uid++,kind:'war',tier:Math.min(4,Math.max(1,Math.floor(c/20))),corpse:0,dur:100,job:null,prog:0,fight:true})}
  recalc();recalc()}
-function labYw(sd){const y=YW.find(y=>y.map===S.bt);labSeed(sd+500009);stop();S.goal=null;S.queue=[];S.retreat=0;S.dgRun=null;S.bank[S.food]=10;labStand(y.id);const k=S.kills[y.id]||0;let t=0;while(t<400){t+=.1;labTick(0);if((S.kills[y.id]||0)>k)return [1,t];if(!S.act||C.heal>0)break}return [0,t]}
+function labYw(sd){const y=YW.find(y=>y.map===S.bt);labSeed(sd+500009);stop();S.goal=null;S.queue=[];S.retreat=0;S.dgRun=null;/* 和打首领一样带 20 颗本境的疗伤丹 */S.food=LFOOD[S.bt];S.bank={[S.food]:20};labStand(y.id);const k=S.kills[y.id]||0;let t=0;while(t<400){t+=.1;labTick(0);if((S.kills[y.id]||0)>k)return [1,t];if(!S.act||C.heal>0)break}return [0,t]}
 /* 刷哪一处：0 是最后两处，1 到 4 是第几处 */let LABZ=0;const labLast=()=>{const z=MAPS[S.bt].zs;return LABZ?z[LABZ-1].mons:[...z[2].mons,...z[3].mons]};
 /* 刷怪：本境最后两处（或选中那一处）各种妖兽轮着刷，气血锁满。返回每种的 ln(每小时斩妖数) */
 function labFarm(sd,T=100){return labLast().map((id,z)=>{labSeed(sd*10+z+100001);labStand(id);const k0=S.st.kills;for(let t=0;t<T;t+=.1){labTick(1);if(!S.act||S.act.id!==id)S.act={sk:'combat',id}}
