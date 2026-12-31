@@ -3,7 +3,7 @@
    游戏改了写法、一处都对不上时，LABV.miss 记下名字，对应的数不出现在左边；tests/lab.test.js 会报出来。
    LABV 里的数全是「线上没有、或线上写死」的，开头的值就是线上现在的规矩；怎么用见 rules.js */
 const L5=()=>[0,0,0,0,0];
-var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},dza:0,dzt:12,d9bs:0,tkn:0,tg:0,jin:0,d9:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9b:{金:L5(),水:L5(),木:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9c:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9p:{cd:1,火near:1,水t:8,木t:4,木feed:2,土t:6,土thick:1,土tight:1,金n:3,拳t:6,拳ext:1,掌n:2,腿t:6,腿kick:2,腿st:1,剑n:3},rg:-1,pz:-1,mq:.35,mq0:1,csl:0,za:0,zf:1,zw:1,zf2:1,zw2:1,k9:0,gj:0,bn:0,sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
+var LABV={lay:.15,weak:25,cut:1,l9o:0,own:0,ax:0,tj:0,evo:[3,3,3,3,3],wq:.0063,jf:.004,cap:L5(),di:L5(),dz:{wx:L5(),ww:L5()},dzm:{wx:2,ww:2},dza:0,dzt:12,d9bs:0,tkn:0,tg:0,jin:0,d9:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9b:{金:L5(),水:L5(),木:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9c:{金:L5(),水:L5(),木:L5(),火:L5(),土:L5(),拳:L5(),掌:L5(),腿:L5(),剑:L5()},d9p:{cd:1,火near:1,水t:8,木t:4,木feed:2,土t:6,土thick:1,土tight:1,金n:3,拳t:6,拳ext:1,掌n:2,腿t:6,腿kick:2,腿st:1,剑n:3},rg:-1,pz:-1,mq:.35,mq0:1,csl:0,za:0,zf:1,zw:1,zf2:1,zw2:1,k9:0,gj:0,bn:0,tx:.08,sui:L5(),hy:L5(),bz:L5(),tk:L5(),zs:.05,fh:1,sn:{},jy:{},lc:{},miss:[]};
 const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根同系',[/^const (RTB)=/m,'let $1=']],['法武齐鸣',[/^const RESG=/m,'let RESG=']],['根骨同门',[/^const (GUB)=/m,'let $1=']]],
 'lian.js':[['辅助不算系',['if(!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L=','if(LABV.ax&&sp.aux||!(x.k===\'fa\'?FA5:MENS).includes(p))return;const L='],["if(sp.aux||!(x.k==='fa'"]],['一次叠几层',['const deepOn=','let deepOn=']],
  /* 相克那一环：「相克必暴击加伤」填 0 就是整条去掉，规矩在 rules.js，这里收拾说明和五行环里面的线。打妖兽的五行克制不动 */
@@ -16,8 +16,9 @@ const LABPS={'data.js':[['九层倍数',[/^const (L9B?)=/m,'let $1=']],['灵根�
 'tsgear.js':[['特殊装备起没起效',["const s=TSM[id].sc,u=tsUp(s),t=TSUI[s];","const s=TSM[id].sc,no=labTsNo(id),u=tsUp(s)&&!no,t=TSUI[s];"],["'照现在的出招顺序，不起效'","no||'照现在的出招顺序，不起效'"]]],
 'ui2.js':[['首领本事的小条（斩妖页）',['${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw"','${BOSSM[x.id]&&(BOSSM[x.id].cn||labNB(x))?`<div id="mcw"']],['战法页的相克',["[ori('ke'),'链里相克',","LIAN.keCr>0&&[ori('ke'),'链里相克',"]]],
 'guide.js':[['五行环的引导',["'亮着的是你排的几系。顺着外圈箭头接是相生，这一环加倍；沿里面的线接是相克，后一招必定暴击。拖动换先后就能改。'","()=>'亮着的是你排的几系。顺着外圈箭头接是相生，这一环加倍'+(LIAN.keCr>0?'；沿里面的线接是相克，后一招必定暴击':'')+'。拖动换先后就能改。'"]]],
+'hpmap.js':[['斩妖回气血（气血图）',['maxHp()*TIAOXI','maxHp()*LABV.tx'],['，打死一只调息回一点`',"${LABV.tx>0?'，打死一只调息回一点':''}`"],["'没带疗伤丹，气血只靠招式、装备和调息回'","'没带疗伤丹，气血只靠招式'+(LABV.tx>0?'、装备和调息回':'和装备回')"]]],
 'order.js':[['元素链的小签',["\\n相克相接的那一招必定暴击${A.ke?`，一轮 ${n2(A.ke)} 次`:''}","${LIAN.keCr>0?`\\n相克相接的那一招必定暴击${A.ke?`，一轮 ${n2(A.ke)} 次`:''}`:''}"]],['专精的小签',['else if(f.length===1)h+=','else if(f.length===1&&deepOn(f[0]))h+='],['else if(w.length===1)h+=','else if(w.length===1&&deepOn(w[0]))h+=']]],
-'core.js':[['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['持剑给法术加成',['wAtk()*.004*(1+jzB().sp)','wAtk()*LABV.jf*(1+jzB().sp)']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],
+'core.js':[['斩妖回气血',['maxHp()*TIAOXI','maxHp()*LABV.tx']],['弱招补底',['Math.max(0,25*','Math.max(0,LABV.weak*']],['持剑给法术加成',['wAtk()*.004*(1+jzB().sp)','wAtk()*LABV.jf*(1+jzB().sp)']],['每层熟练',['(1+lv*.15)','(1+lv*LABV.lay)']],
  ['加成上限',['d*=gearPen(m).out','d*=gearPen(m).out*LABV.cut']],['加成上限（持续伤害）',['function mDir(e){','function mDir(e){e*=LABV.cut;']],
  ['不分路的招九层',[/\(L9B\[(sp\.el|menOf\(sp\))\]\|\|0\)/g,'(L9B[$1]??LABV.l9o)'],['?L9:1.3:1','?L9:1.3*(1+LABV.l9o):1']],
  ['本境界的底',['const rmP=','let rmP=']],['武技加成',['const wuP=','let wuP=']],['持续伤害的底',['const meleeMax=','let meleeMax=']],

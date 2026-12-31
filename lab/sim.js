@@ -3,7 +3,7 @@
 const LF=['金','水','木','火','土'],LW=['拳','掌','腿','剑'];
 const LROWS=[...LF,...LW,'fa2','fa3','fa4','fa5','wu2','wu3','wu4','du','top'];
 /* 五行亲和按第一世的累计斩妖数 */
-const LAFF=[200,1100,4000,7000,14000],/* 打首领、量掉血带的丹：本境界有方子、主线的人炼得出的疗伤丹（总设计 2026-12-30 定；培元丹、九转还魂丹已经没有方子） */LFOOD=['huichun','huiyuan','shengsheng','dahuan','taiyidan'];
+const LAFF=[200,1100,4000,7000,14000],/* 打首领、量掉血带的丹：本境界有方子、主线的人炼得出的疗伤丹（总设计 2026-12-30 定；培元丹、九转还魂丹已经没有方子；化神主线炼不出太乙回春丹，带大还丹） */LFOOD=['huichun','huiyuan','shengsheng','dahuan','dahuan'];
 /* 替身首领：气血倍数取到单修中位三十秒上下 */
 const LHX=[60,25,10,5,5],LHXG=50;
 const labRoots=k=>k==='du'?[LF,LW]:k.slice(0,2)==='fa'?[LF,[]]:k.slice(0,2)==='wu'?[[],LW]:[LF.includes(k)?[k]:[],LW.includes(k)?[k]:[]];
