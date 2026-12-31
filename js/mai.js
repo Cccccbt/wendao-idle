@@ -263,7 +263,7 @@ function maiDraw(){const V=MAIV;if(!V)return;const mob=MOB.matches,dp=mob?2:3,L0
    const x=t.closest('[data-maix]');if(x){MAIV.ex[x.dataset.maix]=1;maiDraw();return}if(t.closest('[data-maib]')&&MAIV.hist.length){MAIV.c=MAIV.hist.pop();MAIV.ex={};MAIV.msg='';maiDraw()}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&MAIV)maiClose()});addEventListener('resize',()=>{if(MAIV)maiLines()})}
  o.hidden=false;
- o.innerHTML=`<div class="mpan ${mob?'v':''}"><div class="mhd"><button class="btn sm" data-maib="1" ${V.hist.length?'':'disabled'}>← 返回上一个</button><b>脉络 · ${maiName(V.c)}</b><span class="mmsg">${V.msg||''}</span><button class="x" data-maiq="1" aria-label="关闭">${crossI}</button></div>
+ o.innerHTML=`<div class="mpan ${mob?'v':''}"><div class="mhd"><button class="btn sm" data-maib="1" ${V.hist.length?'':'disabled'}>← 返回上一个</button><b>脉络 · ${maiName(V.c)}</b>${apMai(V.c)}<span class="mmsg">${V.msg||''}</span><button class="x" data-maiq="1" aria-label="关闭">${crossI}</button></div>
  <div class="mlab"><span>${mob?'↑ 来处':'← 来处'}</span>${MAILEG}<span>${mob?'↓ 去处':'去处 →'}</span></div>
  <div class="mgr"><svg class="mln"></svg>${left||'<div class="mcol mnone"><span class="tool">没有来处</span></div>'}<div class="mcol mctr">${maiBox(V.c,'ctr')}</div>${right||'<div class="mcol mnone"><span class="tool">没有去处</span></div>'}</div></div>`;
  requestAnimationFrame(maiLines)}
