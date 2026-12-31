@@ -68,7 +68,7 @@ M('pozT',LIAN,'pozT','破绽（多门武技）',ori('poz'),'破绽留几秒','s'
 const G=(id,o,k,s,ic,n,u,tip,x={})=>K(id,o,k,{g:'gear',s,ic,n,u,tip,...x});
 if(!LABV.miss.includes('灵根同系'))G('rt',{get v(){return RTB},set v(x){RTB=x}},'v','灵根根骨',ori('ring'),'有这系灵根','%','有这一系的灵根，这一系法术多痛多少',{hi:1});if(!LABV.miss.includes('根骨同门'))G('gu',{get v(){return GUB},set v(x){GUB=x}},'v','灵根根骨',ori('wu'),'有这门根骨','%','有这一门的根骨，这一门武技多痛多少',{hi:1});if(ex(()=>GROW.per))G('grow',GROW,'per','灵根根骨',ori('ring'),'每提纯、淬骨一次','%','灵根提纯一次、根骨淬炼一次，那一路再多痛多少',{hi:.4});
 /* 五类加成（js/bal.js 的 wl） */{const W=BAL.wl,ks=Object.keys(W.gear),wl=(id,o,k,s,n,tip,x={})=>G('wl.'+id,o,k,s,wli({装备本身:'g',铭刻共鸣:'k',灵根根骨:'r',独特效果:'u',功法和其他:'o',大道:'d'}[s]),n,'%',tip,{hi:.6,st:.005,...x});
- ks.forEach(sl=>[['每升一品','升一品加多少'],['比本境高一阶','高一阶加多少，低一阶扣多少'],['每层祭炼','祭炼、劫淬每层加多少']].forEach(([n,t],i)=>wl('gear.'+sl+'.'+i,W.gear[sl],i,'装备本身',GSLOTN[sl]+'：'+n,t,{st:.001})));
+ ks.forEach(sl=>[['每升一品','升一品加多少'],['比本境高一阶','高一阶加多少，低一阶扣多少'],['每层祭炼','祭炼、劫淬每层加多少'],['自己的伤害','本境界的凡品就有的']].forEach(([n,t],i)=>wl('gear.'+sl+'.'+i,W.gear[sl],i,'装备本身',GSLOTN[sl]+'：'+n,t,{st:.001})));
  wl('rt.per',W.rt,'per','灵根根骨','每提纯、淬骨一次','那一路加多少');wl('rt.full',W.rt,'full','灵根根骨','圆满','那一路加多少');wl('dao',W,'dao','大道','每一步','全部伤害，单独一乘');
  wl('mk.each',W.mk,'each','铭刻共鸣','每件都有的','铭的路在出招顺序里才算');Object.keys(W.mk.add).forEach(sl=>wl('mk.add.'+sl,W.mk.add,sl,'铭刻共鸣',GSLOTN[sl]+'另加','这一格另外多加的'));wl('mk.r3',W.mk,'r3','铭刻共鸣','同一路三件','本路伤害');
  N9.forEach(p=>wl('mk.r5.'+p,W.mk.r5,p,'铭刻共鸣',p+'：五件再加','本路伤害',{p}));[3,4,5].forEach(i=>wl('mk.f.'+i,W.mk.f,i,'铭刻共鸣','铭'+i+'系','全部法术伤害'));[3,4].forEach(i=>wl('mk.w.'+i,W.mk.w,i,'铭刻共鸣','铭'+i+'门','全部武技伤害'))}

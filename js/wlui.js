@@ -19,15 +19,15 @@ const SLT=['','一','二','三','四','五','六'];
 /* 这个部位加不加伤害 */
 const gHasD=b=>!!BAL.wl.gear[GEAR[b].slot];
 /* 一件的三样各给多少：[名, 数] */
-const gDmgRows=g=>{const w=BAL.wl.gear[GEAR[g.b].slot],a=wlG3(g),n=(g.jx||0)+(g.jl||0);return !w?[]:[[qIc(g.q||0)+QN[g.q||0],a[0]*w[0]],[tuI+`${SLT[gT(g)]||''}阶，${a[1]?`比本境${a[1]>0?'高一':'低'+(a[1]<-1?'两':'一')}阶`:'和本境一样'}`,a[1]*w[1]],...(n?[[icon('ding','#f2b632')+(g.jl?`祭炼 ${g.jx||0} 层，劫淬 ${g.jl} 次`:`祭炼 ${n} 层`),a[2]*w[2]]]:[])]};
-const gDmgH=g=>{if(!gHasD(g.b))return '';const v=wlG(g);return `<span class="gdm${v<0?' neg':''}">${wli('g')}伤害 ${v<0?'-'+pct(-v):'+'+pct(v)}</span>`};
+const gDmgRows=g=>{const w=BAL.wl.gear[GEAR[g.b].slot],a=wlG3(g),n=(g.jx||0)+(g.jl||0);return !w?[]:[[wli('g')+'本身',w[3]],[qIc(g.q||0)+QN[g.q||0],a[0]*w[0]],[tuI+`${SLT[gT(g)]||''}阶，${a[1]?`比本境${a[1]>0?'高一':'低'+(a[1]<-1?'两':'一')}阶`:'和本境一样'}`,a[1]*w[1]],...(n?[[icon('ding','#f2b632')+(g.jl?`祭炼 ${g.jx||0} 层，劫淬 ${g.jl} 次`:`祭炼 ${n} 层`),a[2]*w[2]]]:[])].filter(r=>r[1])};
+const gDmgH=g=>{if(!gHasD(g.b))return '';const v=wlG(g);return `<span class="gdm${v?'':' neg'}">${wli('g')}${v?'伤害 +'+pct(v):'阶太低，不加伤害'}</span>`};
 /* 升品、升阶以后这一件的伤害 */
 const wlGto=(g,o)=>wlG({...g,...o});
 
 /* ---------- 五条 ---------- */
 const wlSide=()=>{const o=[];if(lianEls().length)o.push(true);if(wuMens().length)o.push(false);return o.length?o:[true,false]},wlP1=fa=>{const l=wlOwn(fa);return l.length===1?l[0]:''},wlSN=fa=>fa?'法术':'武技';
 /* 本境界做满是多少 */
-const wlMax=k=>{const b=balB(),W=BAL.wl;if(k==='g'){const s=['weapon','off','neck'].map(x=>W.gear[x]);return s.reduce((a,w)=>a+3*w[0]+w[1]+(b?10*w[2]:0),0)}
+const wlMax=k=>{const b=balB(),W=BAL.wl;if(k==='g'){const s=['weapon','off','neck'].map(x=>W.gear[x]);return s.reduce((a,w)=>a+w[3]+3*w[0]+w[1]+(b?10*w[2]:0),0)}
  return k==='k'?9*W.mk.each+Object.values(W.mk.add).reduce((a,v)=>a+v,0)+.14:k==='d'?W.dao*LAWSTEP.length:k==='w'?W.rw.ci*2:W.max[k][b]};
 /* 一类在一边现在是多少；独特效果按现在的对手是首领还是小妖 */
 const uqM=()=>({boss:uqTg()==='boss'}),wlV=(k,fa)=>wlSt(fa,wlP1(fa),k==='u'?uqM():null)[k];
@@ -55,7 +55,7 @@ const WLT0='同一类里相加，类和类相乘。';
 const WLTIP={
 all:()=>tpP('这几条乘起来，就是你打出的每一下另外乘多少。招式、战法、灼烧中毒、反踢反震、大招、攻击符都吃'+(S.bt>2?'；灵兽、战傀不吃':S.bt?'；灵兽不吃':'')+'。')+[...wlShown(),...wlMore()].map(k=>tpR(wli(k)+WLI[k][0],wlSide().map(f=>{return '×'+(1+wlV(k,f)).toFixed(2)}).filter((v,i,a)=>a.indexOf(v)===i).join(' / '),'fxe')).join('')+tpP('打起来才有的几条（要看连到第几环、放到第几招的）不在这里，招式详情和战斗日志里写。','dim'),
 g:()=>{const L=[...new Set(wlSide().flatMap(wlSlots))].map(eqG).filter(Boolean),b=balB();let q=0,t=0,j=0,e=0;for(const sl of new Set(wlSide().flatMap(wlSlots))){const g=eqG(sl);if(!g){e++;continue}const a=wlG3(g);q+=3-a[0];if(a[1]<1)t++;if(b)j+=10-a[2]}
- return tpP(WLT0+'法术看兵器、法器、玉佩，武技看兵器、护腕、灵戒。')+L.map(g=>wlRow(gIc(g,GEAR[g.b].slot),gName(g),gDmgRows(g).filter(r=>r[1]).map(r=>`${r[0].replace(/<svg.*?<\/svg>|<i class="ic".*?<\/i>/g,'')} ${wlP(r[1])}`).join('　')||'本境凡品',wlP(wlG(g)),wlG(g)<0?'neg':'')).join('')+wlLeft('g',[e&&`${e} 件没穿`,t&&`${t} 件能升到高一阶`,q&&`再升 ${q} 品`,j&&`再祭炼 ${j} 层`].filter(Boolean).join('，'))},
+ return tpP(WLT0+'法术看兵器、法器、玉佩，武技看兵器、护腕、灵戒。每件自己就有伤害，低一阶少一截，高一阶多一截。')+L.map(g=>wlRow(gIc(g,GEAR[g.b].slot),gName(g),gDmgRows(g).map(r=>`${r[0].replace(/<svg.*?<\/svg>|<i class="ic".*?<\/i>/g,'')} ${wlP(r[1])}`).join('　'),wlP(wlG(g)),'')).join('')+[...new Set(wlSide().flatMap(wlSlots))].filter(sl=>!eqG(sl)).map(sl=>wlRow(gIc(null,sl),GSLOTN[sl]+'没穿',`少了本境凡品的 +${pct(BAL.wl.gear[sl][3])}`,'—','off')).join('')+wlLeft('g',[e&&`${e} 件没穿`,t&&`${t} 件能升到高一阶`,q&&`再升 ${q} 品`,j&&`再祭炼 ${j} 层`].filter(Boolean).join('，'))},
 r:()=>tpP(WLT0+'提纯、淬骨、圆满只管自己那一路，出招顺序里排了几路就取平均。')+(wlList(wlRtRows()).map(r=>wlRow(wli('r'),r.nm,r.v?'':'顺序里没有这一路的招',r.v?wlP(r.v):'—',r.v?'':'off')).join('')||tpP('还没有提纯、淬骨','dim'))+wlLeft('r','到「根骨灵根」提纯、淬骨'),
 k:()=>{const u=mkUsed(),L=SLOTS.map(eqG).filter(g=>g&&gMk(g)),R=resoCalc();return tpP(WLT0+'铭的是出招顺序里有的路才算，九路一样多。')+L.map(g=>{const p=gMk(g),ok=u.has(p)&&knowPath(p),sl=GEAR[g.b].slot;return wlRow(gIc(g,sl),gName(g),ok?'':knowPath(p)?`顺序里没有${p}${FA5.includes(p)?'系法术':'门武技'}`:'还不会这一路的招',ok?wlP(wlMkSlot(sl)):'—',ok?'':'off')}).join('')
  +wlSide().map(f=>{const v=wlReso(f,wlP1(f)),r=R[f?'f':'w'];return v?wlRow(tsi(f?'wx':'sm'),r.on==='mix'?`${f?'五行':'四门'}共鸣`:`${f?'同系':'同门'}共鸣`,r.on==='mix'?`铭了 ${r.n} 种`:'',wlP(v)):''}).join('')+wlLeft('k','九件都铭在用的路上，再凑齐共鸣')},

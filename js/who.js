@@ -34,7 +34,7 @@ ${whoH('历次突破')}${jieMarks()}`}
 const resoTxt=()=>[resoCalc().f.on==='mix'&&'五行共鸣',resoCalc().w.on==='mix'&&'四门共鸣',...P9.filter(p=>MKC[p]>=3&&resoSame(p)).map(p=>`${p} ${MKC[p]>=5?'五':'三'}件共鸣`)].filter(Boolean).join(' · ');
 
 /* 装备 */
-function whoGear(){return `<div class="cfg">${dollHtml()}</div>${whoH('逐件','gear')}<div class="whl">${SLOTS.map(sl=>{const g=eqG(sl);return g?`<div class="whi" data-tipk="st:g:${g.u}">${gIc(g,sl)}<div><b style="color:${QC[g.q]}">${gName(g)}</b><small>${gStatH(g)}</small></div><span>${g.jx?`<span class="vch"${tipA('祭炼层数')}>${icon('ding','#f2b632')}${g.jx}</span>`:''}${gMk(g)?`<span class="vch"${tipA('铭刻')}>${sigIc(gMk(g))}${gMk(g)}</span>`:''}</span></div>`:`<button class="whi emp" data-eqslot="${sl}">${gIc(null,sl)}<div><b>${GSLOTN[sl]}</b><small>空</small></div></button>`}).join('')}</div>`}
+function whoGear(){return `<div class="cfg">${dollHtml()}</div>${whoH('逐件','gear')}<div class="whl">${SLOTS.map(sl=>{const g=eqG(sl);return g?`<div class="whi" data-tipk="st:g:${g.u}">${gIc(g,sl)}<div><b style="color:${QC[g.q]}">${gName(g)}</b><small>${gStatH(g)}</small></div><span>${g.jx?`<span class="vch"${tipA('祭炼层数')}>${icon('ding','#f2b632')}${g.jx}</span>`:''}${gMk(g)?`<span class="vch"${tipA('铭刻')}>${sigIc(gMk(g))}${gMk(g)}</span>`:''}</span></div>`:`<button class="whi emp" data-eqslot="${sl}">${gIc(null,sl)}<div><b>${GSLOTN[sl]}</b><small>空${BAL.wl.gear[sl]&&wlSide().some(f=>wlSlots(f).includes(sl))?`，少 ${pct(BAL.wl.gear[sl][3])} 伤害`:''}</small></div></button>`}).join('')}</div>`}
 
 /* 招式与功法：带着的在前，其余按系与门 */
 const whoMv=(id,on)=>{const o=SPLM[id]?spCardO(id):bsCardO(id),n=SPLM[id]?splLv(id):bsLv(id);return `<div class="whv${on?' on':''}" data-tipk="mv:${id}">${o.ic}<b>${o.n}</b>${vPips(n,9,n>=9?'#f2b632':'')}</div>`};
