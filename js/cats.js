@@ -54,7 +54,16 @@ function danCat(o){const it=ITEMS[o];if(!it)return '奇丹';if(it.heal)return '�
 const forgePart=a=>{if(a.sp)return '碎片';forgeMat(a);return {0:'锭石',1:'兵器',2:'防具',3:'饰物',4:'器具',5:'工具',6:'锭石',7:'至宝'}[forgeOrd(a)]};
 /* 炼丹页「炼法」「神识」两组：过关隘才用的丹和香排在同境界平时服的后面，和两门修行页关隘排最后一致 */
 const gateUse=a=>{const o=Object.keys(a.out||{})[0];return a.sk==='alch'&&['炼法','神识'].includes(danCat(o))&&consOf(o).every(x=>x.stg)?1:0};
-const actSort=l=>[...l].sort((a,b)=>rSeg(a.lv)-rSeg(b.lv)||gateUse(a)-gateUse(b)||a.lv-b.lv);
+/* ---------- 卡片先后（v0.221.0，所有系统页共用） ----------
+   一段 = 一个境界的等级。技艺页：你这门技艺正练到的那段在最前，往下是更早的各段，等级还没到的那几段垫底；同一段里从低到高。
+   过完的关、有了的工具和至宝不会再做，排在本组最后。没有技艺等级的页（储物袋、秘境、宝库、招式）按境界从新到旧。 */
+const segK=(s,c)=>s<=c?c-s:9+s,segR=(s,k)=>segK(s,rSeg(L(k)));
+const actDone=a=>/已圆满|已过此关|已拥有|已有一件/.test(canDo(a,1)||'')?1:0;
+const sortBy=(l,...f)=>l.map(x=>[x,f.map(g=>g(x))]).sort((x,y)=>{for(let i=0;i<f.length;i++)if(x[1][i]!==y[1][i])return x[1][i]-y[1][i];return 0}).map(x=>x[0]);
+/* 每组各看各的：以这组里眼下做得了的最高一样定「正练到的那段」，刚进新一段、这组还没有做得了的，头几张就仍是上一段的。关隘要一关接一关过，没过的一律从低到高，头一张就是下一关 */
+const actSort=l=>{const T={};l.forEach(a=>{const c=catOf(a);if(L(a.sk)>=aLv(a))T[c]=Math.max(T[c]||0,rSeg(a.lv))});return sortBy(l,actDone,a=>a.stg?0:segK(rSeg(a.lv),T[catOf(a)]||0),gateUse,a=>a.lv)};
+/* 采集和灵田没有用途可分，按段分组，每组一个境界小标题；炼气只有一段，不摆标题 */
+const segGrid=(l,lv,sk,card)=>{const G=[...new Set(l.map(x=>rSeg(lv(x))))].sort((a,b)=>segR(a,sk)-segR(b,sk));return G.map(s=>`${G.length>1?catH(RLMIC[s],REALMS[s].n):''}<div class="grid">${sortBy(l.filter(x=>rSeg(lv(x))===s),lv).map(card).join('')}</div>`).join('')};
 /* 两排都选过之后的动作页；k 是技艺，炼器第二排按部位，其余按境界 */
 function catActs(k,acts){const forge=k==='forge';if(forge){forgeMat(acts[0]);acts=forgeSort(acts)}else acts=actSort(acts);
  const has1=[...new Set(acts.map(catOf))],T=ACTC[k],cats=forge?has1:Object.keys(T).filter(c=>has1.includes(c)),f=cats.includes(actF[k])?actF[k]:'all';
@@ -73,7 +82,7 @@ function bagCat(i){const it=ITEMS[i],c=itemCat(i);if(i==='yanshou')return '丹�
  if(['xiling','jingpo','mutate'].includes(it.use)||GROWI.includes(i)||/^by_/.test(i))return '培养';if(BOSSI.includes(i))return '妖材';
  if(c==='炼材')return ['paper','ink'].includes(it.ic)?'纸墨':/锭$|磨石$|石$|砂$/.test(it.n)&&['ingot','whet','sand','ore','leiwen'].includes(it.ic)?'锭石':'器具';return BAGC[c]?c:'珍宝'}
 /* 筛选条加格子；slot(id) 画一格 */
-function bagHtml(ks,slot){const L=[...ks].sort((a,b)=>ITEMS[a].v-ITEMS[b].v),of=i=>rlmOf('i:'+i),cats=Object.keys(BAGC).filter(c=>L.some(i=>bagCat(i)===c)),f=cats.includes(bankF)?bankF:'all',s=rlmCur('bank2');
+function bagHtml(ks,slot){const of=i=>rlmOf('i:'+i),L=sortBy(ks,i=>-of(i),i=>ITEMS[i].v),cats=Object.keys(BAGC).filter(c=>L.some(i=>bagCat(i)===c)),f=cats.includes(bankF)?bankF:'all',s=rlmCur('bank2');
  const L1=s==='all'?L:L.filter(i=>of(i)===+s),L2=f==='all'?L:L.filter(i=>bagCat(i)===f),A=L1.filter(i=>f==='all'||bagCat(i)===f);
  const val=l=>`<span class="tool"> · ${l.length} 种 · 值 ${fmt(l.reduce((a,k)=>a+ITEMS[k].v*S.bank[k],0))} 灵石</span>`,grid=l=>`<div class="bank">${l.map(slot).join('')}</div>`;
  const body=cats.map(c=>{const l=A.filter(i=>bagCat(i)===c);if(!l.length)return '';
