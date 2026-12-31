@@ -107,6 +107,7 @@ if(ex(()=>BUFFB))['leiming','hanpo','qingmu','lieyang','houtu','chihe'].forEach(
 function slotSafe(s){return ex(()=>slotIc(s))||asi('dmg')}
 /* ---------- 妖兽首领 ---------- */
 const NAB=typeof LABAB!=='undefined'&&!labNo('妖兽准头','首领的召唤','首领的新本事','首领本事的小条','首领本事的小条（斩妖页）');
+if(ex(()=>TIAOXI)&&!labNo('斩妖回气血')){LABV.tx=TIAOXI;K('tiaoxi',LABV,'tx',{g:'mon',s:'小怪（全部共用）',p:'',n:'斩一只回气血',ic:asi('hp'),u:'%',lo:0,hi:.3,st:.01,tip:'野外每斩一只普通妖兽，回气血上限的这么多。线上是 8%，新方案去掉了。看效果选「掉血」'})}
 if(NAB)K('bossN',LABV,'bn',{g:'mon',s:'首领的新本事（五只共用）',p:'',n:'新本事',ic:icon('horn','#e07a5a'),u:'sw',lo:0,hi:1,st:1,tip:'开着时：首领的本事到点就放，不蓄力、不停手，身法和无影都闪不开，护盾能挡；冰封、震魂只能往后推，一解控马上放。白骨甲、玄甲、开场护盾照旧。关着是线上的老本事：蓄力，能打断，召唤和魔影能闪。替身首领没有本事，要打「真首领」才看得出来'});
 MAPS.forEach((mp,b)=>{if(b>4)return;const B=MONM[mp.boss],l=[...mp.zs[2].mons,...mp.zs[3].mons].map(i=>MONM[i]),R=(o,k,n,u,ic,tip,x)=>K(`mon.${b}.b.${k}`,o,k,{g:'mon',s:'首领 · '+B.n,bt:b,ic,n,u,tip,...x});
  R(B,'hp','气血','',asi('hp'),'首领有多少气血。「替身首领」也跟着按倍数变');R(B,'atk','攻击','',asi('atk'),'首领一下打多痛。只影响「真首领」，替身首领的攻击是固定的，免得改了首领，九路之间的比较跟着变');if((BOSSM[B.id]||{}).armor&&!labNo('一招打中'))K('gujia',LABV,'gj',{g:'mon',s:'首领 · '+B.n,bt:b,ic:asi('def'),n:'白骨甲：几次碎一层',u:'n',lo:0,hi:8,st:1,z:'只有掌法能碎',tip:'它每层白骨甲让你少打一成伤害。掌法打中多半会碎一层，别的招式和基础战法每打中这么多次碎一层，一次出手连打几下只算一次。0 是只有掌法能碎。替身首领没有白骨甲，要打「真首领」才看得出来'});

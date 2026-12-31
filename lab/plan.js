@@ -1,7 +1,7 @@
 /* 新方案：一组改过的数，页面顶上「线上 / 新方案」一键切换。没有就写 null。
    {n:'名字', d:'日期', hxg:10,hx:[替身首领五个境界各加厚几倍，打三十来秒], hxg:毕业的人打时加厚几倍, ha:[替身首领的攻击，五个境界], hs:[替身首领几秒出一次手]（不写就用 sim.js 的 LABSUB）, kn:{数的 id:值}, kits:{boss:{'4|火':['火 招*占位 …']},farm:{},low:{},grad:{}}}
    id 见 /mnt/project-files/lab/旋钮清单.json；kits 是在新数下重搜出来的排法，写法同 kits.js，和原有的合在一起挑最快的 */
-var LABPLAN={n:"新方案第八版",d:"2026-12-30",hxg:10,hx:[2.0664080100125157, 2.2583333333333333, 1.575221238938053, 2.8380952380952382, 1.6608695652173913],ha:[91, 274, 593, 1525, 2296],hs:[2.2, 2, 2.2, 2.4, 2],
+var LABPLAN={n:"新方案第八版",d:"2026-12-30",hxg:10,hx:[2.0664080100125157, 2.2583333333333333, 1.575221238938053, 2.150368, 1.2640878260869566],ha:[91, 274, 593, 1525, 2296],hs:[2.2, 2, 2.2, 2.4, 2],
 kn:{
 "own":1,"tj":1,"ax":1,"jf":0,"fw":0,"weak":0,"l9.o":1,"lay":0.05,"l9.金":1,"l9.水":1,"l9.木":1,"l9.火":1,"l9.土":1,"l9.拳":1,"l9.掌":1,"l9.腿":1,"l9.剑":1,"mv.zhenshan.hp":0,"mv.fuhuo.fu":0,"mv.fuhuo.st":3,"di.0":0.5197,"evo.0":1,"hy.0":2,
 "tfh.0":0,"ke2.0":1,"bsf.0":1,"ke.金.0":1,"ke.水.0":1,"ke.木.0":1,"ke.火.0":1,"ke.土.0":1,"kd.拳.0":1,"kd.掌.0":1,"kd.腿.0":1,"kd.剑.0":1,"duf.0.0":1,"lf.0.0":1,"lw.0.0":1,"lw.1.0":1,"lw.2.0":1,"mv.huoqiu.dmg.0":46.86,
@@ -73,7 +73,7 @@ kn:{
 "bs.guizang.mul.4":0.9,"bs.fenguang.mul.4":0.2,"bs.bengyue.mul.4":0.66,"bs.lingbaozhu.mul.4":0.78,"bs.yanbao.mul.4":0.84,"bs.hanpozhen.mul.4":0.3,"bs.jiuxiao.mul.4":0.96,"bs.wanmuci.mul.4":0.39,"bs.shanyue.mul.4":1.08,
 "wk.comboP.4":0.4612,"bz.4":283.1,"wk.poisK.4":1.079,"wk.dushi.4":0.1007,"wk.burnK.4":0.3758,"wk.det.4":0.1503,"wk.tuRf.4":0.6027,"wk.zhen.4":0.03506,"wk.beng.4":1.753,"wk.pojia.4":0.05657,"tk.4":268,"wk.jyzK.4":0.389,
 "dz.wx.4":29,"dz.ww.4":178,"dz.wx.cost.4":1793,"mon.0.b.hp":2397,"mon.0.b.atk":91,"mon.0.b.spd":2.2,"mon.1.b.hp":35100,"mon.1.b.atk":248,"mon.1.b.spd":2,"mon.2.b.hp":485900,"mon.2.b.atk":470,"mon.2.b.spd":2.2,
-"mon.3.b.hp":1288056,"mon.3.b.atk":1540,"mon.3.b.spd":2.4,"mon.4.b.hp":7002120,"mon.4.b.atk":2250,"mon.4.b.spd":2,"gujia":3,"bossN":1,"mv.lingbao.dmg.1":96,"mv.lingbao.dmg.2":96,"mv.lingbao.dmg.3":96,"mv.lingbao.dmg.4":96,"mv.lingbao.cost.1":325,"mv.lingbao.cost.2":512,"mv.lingbao.cost.3":933,"mv.lingbao.cost.4":1104,"zj.all":1,"zj.f":1,"zj.w":1,"ring":0.1,"poz":0.1,"dz.wx.cd":1,"dz.ww.cd":1,"zj.f2":1,
+"mon.3.b.hp":1700000,"mon.3.b.atk":1540,"mon.3.b.spd":2.4,"mon.4.b.hp":9200000,"mon.4.b.atk":1550,"mon.4.b.spd":2,"gujia":3,"bossN":1,"tiaoxi":0,"mv.lingbao.dmg.1":96,"mv.lingbao.dmg.2":96,"mv.lingbao.dmg.3":96,"mv.lingbao.dmg.4":96,"mv.lingbao.cost.1":325,"mv.lingbao.cost.2":512,"mv.lingbao.cost.3":933,"mv.lingbao.cost.4":1104,"zj.all":1,"zj.f":1,"zj.w":1,"ring":0.1,"poz":0.1,"dz.wx.cd":1,"dz.ww.cd":1,"zj.f2":1,
 "zj.w2":1,"kw9":1,"dz.ww.zy":30,"csl":0.03,"mv.hunbao.dmg.2":146.25,"mv.hunbao.cost.2":750,"mv.hunbao.dmg.3":146.25,"mv.hunbao.cost.3":1364,"mv.hunbao.dmg.4":146.25,"mv.hunbao.cost.4":1614,"mv.shehun.dmg.0":61.9,
 "mv.shehun.cost.0":95,"mv.shehun.dmg.1":61.9,"mv.shehun.cost.1":219,"mv.shehun.dmg.2":61.9,"mv.shehun.cost.2":345,"mv.shehun.dmg.3":61.9,"mv.shehun.cost.3":628,"mv.shehun.dmg.4":61.9,"mv.shehun.cost.4":743,
 "mv.jinren.lc":0.7,"dz.ww.t":0,"d9.bs":1,"tk.n":2,"d9.腿.st":0,"keCr":0,"ts.ts_nike":0.1,"ts.ts_shengke":0.05,"tg":1,"dz.all":1,"d9.cd":1,"d9.金.0":0.37,"d9b.金.0":1.49,"d9c.金.0":2,"d9.水.0":0.281,"d9b.水.0":0.3,"d9c.水.0":1.4,"d9.木.0":0.191,"d9b.木.0":0.3,
@@ -226,4 +226,4 @@ if(LABPLAN){const z={jf:0,fw:0};for(let b=0;b<5;b++){z['tfh.'+b]=0;for(const p o
 if(LABPLAN&&LABPLAN.kits&&typeof LABK!=='undefined')for(const t in LABPLAN.kits)if(t!=='main'&&t!=='top')for(const k in LABPLAN.kits[t])LABK[t][k]=[...LABPLAN.kits[t][k],...(LABK[t][k]||[])];
 /* 九层倍数写成一个数、辅助不算系、升阶新算法已经进了游戏的那一版，这几个数在那里没有或换了写法 */
 if(LABPLAN&&typeof L9B==='undefined'){const k=LABPLAN.kn;if('l9.金' in k)k.l9=k['l9.金'];for(const p of '金水木火土拳掌腿剑')delete k['l9.'+p]}
-if(LABPLAN&&typeof lianSp!=='undefined')delete LABPLAN.kn.ax;if(LABPLAN&&typeof TJWAS!=='undefined')delete LABPLAN.kn.tj;
+if(LABPLAN&&typeof lianSp!=='undefined')delete LABPLAN.kn.ax;if(LABPLAN&&typeof TJWAS!=='undefined')delete LABPLAN.kn.tj;if(LABPLAN&&typeof TIAOXI==='undefined')delete LABPLAN.kn.tiaoxi;
