@@ -118,6 +118,6 @@
 /* 满配（v0.216） */
 #atm .afs{margin-left:auto;margin-right:34px;font-family:inherit;font-size:14px}#atm .afs button{display:inline-flex;align-items:center;gap:5px}#atm .afs svg{width:18px;height:18px}
 .afc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#atm .afc svg,#atm .aft svg{width:15px;height:15px;flex:none}
-button.ats{font:inherit;color:inherit;cursor:pointer}button.ats:hover,button.ats:focus-visible{border-color:#e8c56a}.aft{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:11.5px;color:var(--mut)}.aft.g{color:#7fcf7a}.aft.y{color:#e8c56a}.afgs .ats{justify-content:flex-start}.afgs .aft{margin-top:auto}
-.ats.af-no{border-style:dashed}.ats.af-no .atg{opacity:.75}.ats.af-ok{border-color:#7fcf7a88}.atv.af-no{border-style:dashed}.atv.af-ok{border-color:#7fcf7a88}#maio{z-index:90}
+.aft{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:11.5px;color:var(--mut)}.aft.g{color:#7fcf7a}.aft.y{color:#e8c56a}.afgs .ats{justify-content:flex-start}.afgs .aft{margin-top:auto}
+.ats.af-no{border-style:dashed}.ats.af-no .atg{opacity:.75}.ats.af-ok{border-color:#7fcf7a88}.atv.af-no{border-style:dashed}.atv.af-ok{border-color:#7fcf7a88}
 @media(max-width:760px){#atm .afs{margin:0}#atm h3{padding-right:34px}}
