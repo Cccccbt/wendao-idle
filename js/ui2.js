@@ -2,7 +2,7 @@
    悬停浮层、技艺页卡片模板、斩妖页三栏模板、消息里的物品图标。不改数值和玩法。 */
 
 /* ---------- 悬停浮层的内容（main.js 的 #tip 来取） ---------- */
-const TIPS={};
+const TIPS={};TIPS.boab=boTip;
 /* v0.98.1 秘境入口：上次结果（通关，或败于哪只、它剩几成气血），让玩家自己判断再不再进 */
 TIPS.dg=id=>{const d=DGS.find(x=>x.id===id);if(!d)return '';const L0=((S.dgc||{}).last||{})[id],ago=L0?Math.max(0,S.time-(L0.t||0)):0,agoT=ago<60?'刚才':ago<3600?`${Math.floor(ago/60)} 分钟前`:`${Math.floor(ago/3600)} 小时前`;
 return tpH(d.n,`需${REALMS[d.req].n} · 已通关 ${fmt(S.dgc.clears[id]||0)} 次`)+(!L0?tpP('这一世还没闯过。'):L0.ok?tpR('上次',`<b class="tok">通关</b>（${agoT}）`):tpR('上次',`<b class="tno">败于第 ${L0.i} / ${L0.n} 关 ${L0.m}${L0.boss?'（首领）':''}</b>`)+tpR('它还剩',`${pct(L0.mhp)} 气血`)+tpP(`${agoT}。${L0.mhp<=.25?'差一点就过了。':L0.mhp>=.7?'差得还远，先把配装练上去。':''}`))+tpP(`入场令符 ${ITEMS['lf'+(d.req+1)].n} ×${S.bank['lf'+(d.req+1)]||0}，战败撤离不退。`)};
@@ -70,7 +70,7 @@ TIPS.mon=id=>{const x=MONM[id];if(!x)return '';const t=mstat(id);
  let h=tpH(x.n,`${x.el}属${x.boss?' · 首领':''}`);
  h+=tpR('气血',fmt(x.hp))+tpR('攻击',fmt(x.atk))+tpR('防御',fmt(x.def))+tpR(asi('hit')+'准头',`${hN(foeAcc(x))}${x.acc==null?'<small>攻击 + 10</small>':''}`,'acr')+tpR(asi('eva')+'身法',`${hN(foeEva(x))}${x.eva==null?'<small>防御的七成</small>':''}`,'acr')+tpR('间隔',n2(x.spd)+' 秒');
  if(MONT[x.id]!=null)h+=mxTip(x);
- const dc=(TSBO[x.id]||[]).map((b,i)=>tsDch(b,i?'再胜，最迟第五次':'首胜')).join('')+dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`+(B.drop?tpP('几率已经算上你现在的掉落加成和妖兽研究。','dim'):'');
+ const dc=cjDch(x.id)+(TSBO[x.id]||[]).map((b,i)=>tsDch(b,i?'再胜，最迟第五次':'首胜')).join('')+dropChips(x);if(dc)h+=`<div class="tts">掉落</div><div class="dchs">${dc}</div>`+(B.drop?tpP('几率已经算上你现在的掉落加成和妖兽研究。','dim'):'');
  h+=tpR('灵石',`${x.gold[0]}~${x.gold[1]}`);if(x.yw)h+=tpP(monInfo(x));
  if(t)h+=tpR('最近实测',`约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}`);
  const dz=dzTag(x);if(dz)h+=dz;const pn=penTag(x);if(pn)h+=pn;
@@ -207,11 +207,11 @@ const row=(k,n,v,t)=>`<div class="fst"${tipA(t||n)}>${k==='hit'||k==='eva'?asi(k
 return `<div class="fig foe${live?'':' wait'}"><div class="top"${live?' data-tipk="fxs:m"':''}><span class="spr">${sprite(x)}</span><div><h3>${x.n}</h3><p class="tool">${elDot(x.el)}属${clsTag(x)}${S.act&&x.id===S.act.id?fbkChip():''}${live?'':`<em class="fwt">${inC?'逼近中':'未开战'}</em>`}</p></div></div>
 <div${live?' data-tipk="fxs:m"':''}><div class="row"><span>${asi('hp')}气血</span><span id="mhpt">${live?'':`${fmt(x.hp)} / ${fmt(x.hp)}`}</span></div>${bar(live?C.mhp/x.hp*100:100,'mhp','hp')}</div>
 <div class="row"><span>${asi('spd')}出手</span><span id="mivt">间隔 ${n2(x.spd||2.5)} 秒</span></div>${bar(0,'mt','tm')}
+${boAb(x).length?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
 ${MONM[x.id]?`<div class="hits">${hitRow('打中你',foeAcc(x),myEva(),monCh(x),'foehit:'+x.id)}</div>`:''}
 <div class="fsts">${row('atk','攻击',fmt(x.atk))}${row('def','防御',fmt(x.def))}${row('hit','准头',hN(foeAcc(x)),FACT(x)[0])}${row('eva','身法',hN(foeEva(x)),FACT(x)[1])}${wk?row('weak','弱点',elDot(wk)):''}</div>
 <div class="pst" id="mst"></div>
-${BOSSM[x.id]&&BOSSM[x.id].cn?`<div id="mcw" class="mcw" hidden><div class="row"><span id="mcn"></span><span id="mcs"></span></div>${bar(0,'mcb','cast')}</div>`:''}
-<p class="tool">${monInfo(x)}</p>${dropList(x).length?`<div class="dchs fdc">${dropChips(x)}</div>`:''}${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · <span class="stv" data-tipk="sv:shen">${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</span></p><div class="vchips">${kxChips(x)}</div>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
+${resSee(x)?boChips(x):''}<p class="tool">${monInfo(x,1)}</p>${dropList(x).length?`<div class="dchs fdc">${dropChips(x)}</div>`:''}${killXpN(x)?`<p class="tool kxp">${icon(SK.cult.ic,SK.cult.c)} 每只 修为 ${killXpS(x)?'+'+n2(killXpS(x)):'已圆满'} · <span class="stv" data-tipk="sv:shen">${icon(SK.shen.ic,SK.shen.c)} 神识 +${n2(killShS(x))}</span></p><div class="vchips">${kxChips(x)}</div>`:''}${(()=>{const t=mstat(x.id);return t?`<p class="tool">最近实测：约 ${t.sec.toFixed(2)} 秒一只${t.ph>0?`，每小时耗丹约 ${n2(t.ph)} 颗`:''}</p>`:''})()}</div>`}
 function lootCol(cm){const L0=S.loot,it=L0&&L0.it?Object.entries(L0.it):[];
  const t=cm&&MSTAT[cm.id]&&MSTAT[cm.id].length>=5?mstat(cm.id):null;const ph=t&&!cm.boss?(()=>{const n=3600/t.sec,g=(cm.gold[0]+cm.gold[1])/2*n;return `按最近实测，一小时约 ${n2(n)} 只，灵石约 ${n2(g)}${killXpS(cm)?`，修为约 ${n2(killXpS(cm)*n)}`:''}，经验约 ${fmt(Math.round(cm.xp*n))}`})():(cm&&!cm.boss?'一小时估算：暂无数据':'');
  return `<div class="fig loot3"><h3>战利品</h3><p class="tool">斩杀 ${L0?L0.n:0} · 灵石 ${fmt(L0?L0.g:0)}<br>掉落已自动入袋</p><div class="lg">${it.length?it.map(([id,n])=>`<span class="cell" data-tipk="item:${id}">${icon(ITEMS[id].ic,ITEMS[id].c)}<b>${fmt(n)}</b></span>`).join(''):'<span class="tool">还没有掉落物</span>'}</div>${ph?`<p class="tool">${ph}</p>`:''}</div>`}
@@ -314,29 +314,28 @@ const rlOrd=()=>[
 [ori('x'),'转化招位','两个挨着的空位，点中间的按钮就变成一个另一类的位，空着的时候能转回去'],
 [ori('hb'),'合并招位',`点一招右边的合并按钮，就把一个空着的同类招位并进来，转化来的位也算；点拆开退回一位。每多一位直接伤害 +${pct(ORD.hb)}，用时、灵力、战意不变；灼烧、中毒这些持续伤害不加，${S.bt>0?'辅助法术不能并':'只有打伤害的招能并'}`],
 [ori('bs'),'基础战法','单独选一种，不进顺序、不耗灵力、自己不带状态。灵力或战意不够放下一招时自动打它，武类的打中还攒战意'],
-[ori('auto'),'自动排招','穿着现在的装备试几百套排法真打一遍，空位也会并好，换上最好的一套。旁边选打谁：木桩看每秒伤害；首领先看胜率再看快慢，打不过的时候用它'],
+[ori('auto'),'自动排招','穿着现在的装备试几百套排法真打一遍，空位也会并好，两套顺序各换上最好的一套。旁边选打谁：木桩看每秒伤害；首领先看胜率再看快慢，打不过的时候用它'],
 [asi('hp'),'四张图','「战况」里的伤害、气血、蓝量、战意图都是推算，照现在的顺序打一分钟。伤害、蓝量、战意打的是不分五行的木桩，气血图打选中的妖兽，没选就按上次打的那只。上下对着同一刻看，指着图能看数'],
-S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻。学会后要自己排进顺序，每种一轮一次'],
+S.bt>0&&[asi('mp'),'辅助法术','炼法破关悟出，不打伤害，回灵、回血、护身或助攻，不算系，不接环也不断链。学会后要自己排进顺序，每种一轮一次'],
 S.bt>0&&[ori('lock'),'未通','有哪系灵根、哪门根骨才能用哪一路的招；缺的到「根骨灵根」补上']];
 const rlLu=()=>[
-[ori('ring'),'元素链',`排两系以上法术，换一系出手接一环，法术 +${pct(LIAN.ring)}；顺着相生接的一环 +${pct(LIAN.sheng)}`],
-[ori('ke'),'链里相克','相克的两系挨着放，后一招必定暴击。这和打妖兽的五行克制是两回事，可以同时有'],
+[ori('ring'),'元素链',`排两系以上打伤害的法术，换一系出手接一环，法术 +${pct(lianV('ring'))}；顺着相生接的一环 +${pct(lianV('sheng'))}。排几系最多接几环`],
 S.bt>0&&[ori('sheng'),'五行圆转','五系顺着金水木火土接满一圈，补一击，再从头接'],
-[ori('poz'),'破绽',`排两门以上武技，妖兽 ${LIAN.pozT} 秒里挨过的门数越多，武技越痛，正在打的这一门也算，与先后无关`],
-[ori('deep'),'专精',`法术只排一系，或武技只排一门：招牌状态每次多叠 ${LIAN.deepN} 层，上限高 ${LIAN.deepC} 层`]];
+[ori('poz'),'破绽',`排两门以上武技，妖兽 ${LIAN.pozT} 秒里挨过的门数越多，每多一门武技 +${pct(BAL.poz)}，正在打的这一门也算，与先后无关`],
+[ori('deep'),'专精',`整个顺序只排一路，招牌状态每次多叠 ${LIAN.deepN} 层，上限高 ${LIAN.deepC} 层${S.bt>0?"。辅助法术不算":""}`]];
 const rlGear=()=>[
 [icon('gear','#7fd0b8'),'铭刻','每件法宝可铭一路自己会的招，自带的也能改；铭过的路切回不花钱'],
 [ori('deep'),'同路共鸣','同一路穿满三件、五件，那一路变强'],
 [tsi('wx'),'五行、四门共鸣','铭满三种不同的系或门也有共鸣，和同路共鸣取强的一种；法术、武技两边各算各的'],
-S.bt>2&&[tsi('fw'),'法武齐鸣','九件各铭一路，九路齐全，而且都排进了顺序，全部伤害再加'],
-[tsi('all'),'特殊装备','珍藏里带流派小签的，每件一条固定效果；出招顺序对上那个流派，小签亮了才起效']];
+[tsi('all'),'特殊装备','珍藏里带流派小签的，每件一条固定效果；出招顺序对上那个流派，小签亮了才起效'],
+[wli('u'),'独特效果',`专属妖宝和特殊装备各占一份分量，一身合计最多 ${pct(BAL.wl.uq.cap)}，放不下的那件变灰，点一下能换它起效`]];
 const rlLose=()=>[
 [icon('cross','#ff8a7a'),'战败','野外斩妖输一次就停手，疗伤 20 秒回满；队列里排着别的会接着做。换好装备、招式或丹药再来'],
 [LSICO('#e0584a'),'夺宝','对手会夺走身上随机一个部位的法宝，空部位没事，同时最多丢一件。斩了它就夺回，铭刻强化都在']];
 const zsHelp=()=>rlHtml([[ori('fa'),'法术','耗灵力，威力看炼法'],[ori('wu'),'武技','耗战意，威力看炼体；战意靠命中、挨打、闪避积累，每场清零'],...rlOrd(),...rlLu(),
 [icon('star','#8fe0b0'),'招牌状态','火灼烧、水冰封、木中毒、土护盾、金连击；拳崩解、掌破甲、腿倒地、剑剑意斩'],
-[icon('slip','#7fd0b8'),'熟练度','三层出手用时 -10%，六层消耗 -25%，九层伤害 ×1.30；基础招式九层圆满自动进化']]);
-const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，用磨石必定升一品；有闲置的同一件，融掉它磨石减半'],[tuI,'升阶','吃一件高一阶的白板，再补磨石、铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，每层全属性再加；能转到同部位的另一件，卖掉融掉自动取回'],]:[]),...rlGear()]);
+[icon('slip','#7fd0b8'),'熟练度',`斩妖时每过 ${BAL.mvs} 秒记 1 点，分给顺序里没满九层的招，占几位拿几份。每层伤害 +${pct(BAL.lay)}、消耗 -${pct(BAL.csl)}，三层起出手用时 -10%${S.bt?'；起手的招九层圆满后进化':''}`]]);
+const gearHelp=()=>rlHtml([[icon('body','#d9b07a'),'换装','点人形上的格子'],[icon('hammer','#d9b07a'),'升品','炼出来都是凡品，每升一品伤害、防御、气血都再多一截。用磨石必定升一品；有闲置的同一件，融掉它磨石减半'],[tuI,'升阶','吃一件高一阶的白板，再补磨石、铭刻材料的差'],...(S.bt>0?[[icon('ding','#f2b632'),'祭炼','耗灵石和灵晶，每层伤害、防御、气血再加，和劫淬合起来最多十层；能转到同部位的另一件，卖掉融掉自动取回'],]:[]),...rlGear()]);
 /* 招式配置旁的问号：和招式页同一份说明，看过一处两处都算看过 */
 const cfgHelpBtn=()=>`<button type="button" class="shq ${helpLit('zs')?'lit':''}" data-zshelp="1" aria-label="排招怎么用" title="说明"></button>`;
 function cfgHelp(){helpSee('zs');document.querySelectorAll('.shq.lit[data-zshelp]').forEach(x=>x.classList.remove('lit'));modal(`<h3>排招</h3>${zsHelp()}`,null,'','关闭')}
@@ -373,7 +372,7 @@ const PJSK={};/* 每具傀儡在「技艺」下拉里选中的技艺，只是界
 const pupFree=p=>['avatar','yy','dz'].includes(p.kind);
 const pupIc=p=>p.kind==='dz'?icon('flag','#7fd0b8'):p.kind==='yy'?icon('lotus','#c890ff'):p.kind==='avatar'?icon('body','#f2b632'):icon('puppet',p.corpse?'#b3261e':PUPC[p.tier]||'#d9b07a');
 const actIt=a=>{const o=a.out&&Object.keys(a.out)[0];return o&&ITEMS[o]?{ic:ITEMS[o].ic,c:ITEMS[o].c}:{ic:SK[a.sk].ic,c:SK[a.sk].c}};
-const pupHit=p=>p.tier*20*(1+L('kui')*.03)*rm()*PUPM[Math.min(4,S.bt)]*(p.corpse?1.5:1)*(1+(B.war||0));
+const pupHit=p=>p.tier*20*(1+L('kui')*.03)*rm()*balV(BAL.pup)*(p.corpse?1.5:1)*(1+(B.war||0));
 const pupShen=p=>p.corpse?15:p.tier*5;
 function pupCard(p){
  const tp=`data-tipk="pup:${p.u}"`;
@@ -420,9 +419,9 @@ shigui:K=>[`替你挡下 ${pct(K.cut)} 伤害`,[['你挨打时',`它替你挡下
 yaoqin:K=>[`残血追猎 +${pct(K.m-1)}`,[[`妖兽气血低于 ${pct(K.hp)}`,`每击 +${pct(K.m-1)}`]],'盘旋在天上，专挑快倒下的扑。'],
 chan:K=>[`每 ${K.every} 击给你回血`,[[`每第 ${K.every} 击`,`你回气血上限的 ${pct(K.heal)}`]],'口中寒珠能温养气血。'],
 hunya:K=>['每击给你回灵力',[['每击',`你回灵力上限的 ${pct(K.mp)}`],['同类','几只一起出战也只算一只']],'衔来的魂光都化作你的灵力。'],
-fox:K=>[`每击灼烧 ${K.kw.burn} 层`,[['每击',`灼烧 +${K.kw.burn} 层`],['满层',`${5+(B.burnCap||0)} 层，灼爆一次`],...(K.m?[['妖兽灼烧时',`每击伤害 +${pct(K.m-1)}`]]:[])],'妖兽身上有灼烧时每秒掉血，层数越多越疼。'],
+fox:K=>[`每击灼烧 ${K.kw.burn} 层`,[['每击',`灼烧 +${K.kw.burn} 层`],['满层',`${5+(B.burnCap||0)} 层，灼爆一次`],...(K.m?[['妖兽灼烧时',`每击伤害 +${pct(K.m-1)}`]]:[])],`妖兽身上有灼烧时每秒掉血，层数越多越疼。灵兽给的这几层，照它自己攻击的 ${pct(BAL.pet.burn)} 算。`],
 wolf:K=>[`${pct(K.p)} 再咬一口`,[['几率',pct(K.p)],['再咬一口',`威力 ${pct(K.m)}`]],''],
-snake:K=>['每击中毒 1 层',[['每击','中毒 +1 层'],['最多',`${WUK.poisCap+(B.poisonCap||0)} 层`],['妖兽中毒时',`每击伤害 +${pct(K.m-1)}`]],'妖兽中毒时每秒掉血，层数越多越疼。'],
+snake:K=>['每击中毒 1 层',[['每击','中毒 +1 层'],['最多',`${WUK.poisCap+(B.poisonCap||0)} 层`],['妖兽中毒时',`每击伤害 +${pct(K.m-1)}`]],`妖兽中毒时每秒掉血，层数越多越疼。灵兽给的这几层，照它自己攻击的 ${pct(BAL.pet.poison)} 算。`],
 skel:K=>['挨打时扎回去',[['弹回','所受的全部伤害'],['再加',`自身攻击的 ${pct(K.m)}`]],'妖兽打到白骨魔时触发。'],
 jiao:K=>[`每击推迟妖兽 ${n2(K.t)} 秒`,[['每击',`妖兽晚 ${n2(K.t)} 秒出手`],['打首领','减半']],'一浪接一浪，妖兽近不了身。'],
 huoling:K=>[`越打越旺，最多 +${pct(K.x*K.max)}`,[['每击后',`伤害 +${pct(K.x)}`],['最多',`${K.max} 层，+${pct(K.x*K.max)}`],['挨打','熄一层']],'换了普通对手，火也不会灭。'],

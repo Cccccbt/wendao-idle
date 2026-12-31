@@ -48,6 +48,10 @@ function maiBuild(){
  /* 3. 妖王：引子 → 妖王 → 本源、灵髓、器谱 */
  YW.forEach(y=>{const Y=maiN('y:'+y.id,{k:'y',x:y.id});(y.yin||[]).forEach(([i,n])=>maiE(mI(i),Y.id,n));
   [y.sui,y.pu,'by_'+MAPS[y.map].boss].forEach(i=>maiE(Y.id,mI(i),1))});
+ /* 3b. 残卷：首领、妖王头一回打赢 → 残卷 → 参悟大招 */
+ for(const m in CJM)CJM[m].forEach(i=>maiE((ywOf(m)?'y:':'m:')+m,mI(i),1));
+ maiE('i:cj_jx',mFx('dz:jx',{sys:'zs',lab:()=>'参悟一路的大招'}),1);
+ ['wx','ww'].forEach(k=>maiE('i:cj_'+k,mFx('dz:'+k,{sys:'zs',lab:()=>`参悟学会「${SPLM['dz_'+k].n}」`}),1));
  /* 4. 秘境：令符、钥匙 → 秘境 → 宝箱、残兵 */
  DGS.forEach(d=>{const D=maiN('d:'+d.id,{k:'d',x:d.id});maiE(mI('lf'+(d.req+1)),D.id,1);if(d.key)maiE(mI(d.key),D.id,0);
   (d.loot||[]).forEach(l=>maiE(D.id,mI(l[0]||l),l[2]||1));((d.hidden||{}).loot||[]).forEach(l=>maiE(D.id,mI(l[0]),l[2]||1));
@@ -64,18 +68,18 @@ function maiBuild(){
  /* 8. 培养：提纯、淬骨、凝精魄、凝灵髓、引灵、易筋、通脉、异变、特殊体质、混沌、道体 */
  {const P=(key,n,ins,lab)=>{const s=mSys('gw:'+key,{sys:'gen',n,ic:['lotus','#c890ff'],grow:1});ins.forEach(([i,c])=>maiE(mI(i),s,c));if(lab)maiE(s,mFx('gw:'+key,{sys:'gen',lab:()=>lab}));return s};
   GROW.lc.slice(0,3).forEach((m,i)=>P('puri'+i,`第 ${i+1} 次提纯灵根`,[[m,GROW.n[i]],...Object.values(JPOF).map(j=>[j,1])],'该系法术 +5%'));
-  GROW.gc.slice(0,3).forEach((m,i)=>P('cui'+i,`第 ${i+1} 次淬骨`,[[m,GROW.n[i]],[GROW.yd[i],5]],'该门武技增强'));
+  GROW.gc.slice(0,3).forEach((m,i)=>P('cui'+i,`第 ${i+1} 次淬骨`,[[m,GROW.n[i]],[GROW.yd[i],5]],'该门武技 +5%'));
   const jc=mSys('gw:jpc',{sys:'gen',n:'凝炼精魄',ic:['lotus','#c890ff']}),sc=mSys('gw:suic',{sys:'gen',n:'凝炼灵髓',ic:['lotus','#c890ff']});
   GROW.lc.forEach(m=>{maiE(mI(m),jc,GROW.jpCraft);maiE(mI(m),sc,GROW.suiCraft)});Object.values(JPOF).forEach(j=>maiE(jc,mI(j),1));Object.values(SUIOF).forEach(j=>maiE(sc,mI(j),1));
   P('yinling','添一系灵根',[[GROW.lc[1],GROW.yinling.n],...Object.values(JPOF).map(j=>[j,GROW.yinling.jp])]);
   P('yijin','易筋',[[GROW.yijin.m,GROW.yijin.n],['xisui',1]]);P('tongmai','添一门根骨',[[GROW.gc[1],GROW.tongmai.n],[GROW.tmBy[0],1]]);
-  P('mut','灵根圆满',Object.values(SUIOF).map(j=>[j,1]),'本系招牌加强一档');P('tz','根骨圆满',MENS.map(m=>['by_'+TZREQ[GYTZ[m]][1],GROW.tzBy]).filter(x=>ITEMS[x[0]]),'本门招牌加强一档');
+  P('mut','灵根圆满',Object.values(SUIOF).map(j=>[j,1]),'本系法术伤害 +25%');P('tz','根骨圆满',MENS.map(m=>['by_'+TZREQ[GYTZ[m]][1],GROW.tzBy]).filter(x=>ITEMS[x[0]]),'本门武技伤害 +25%');
   P('hd','混沌灵根',[[GROW.hd.m,GROW.hd.n]]);P('dt','先天道体',[[GROW.dt.m,GROW.dt.n],[GROW.dt.by,GROW.dt.byn]])}
  /* 9. 祭炼、渡劫、洞府与宗门建造、对症、至宝 */
  {const up=mSys('up',{sys:'gear',n:'法宝升品、升阶',ic:['whet','#ffd76a']});['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi'].forEach(i=>maiE(mI(i),up,1));maiE(up,mFx('up',{sys:'gear',lab:()=>'品质升一档'}),0);
   const tm=mSys('tame',{sys:'combat',n:'收服妖兽',ic:['paw','#7fcf7a']});['fu_ys1','fu_ys2','fu_ys3','fu_ys4','fu_ys5','fu_yushou'].forEach(i=>maiE(mI(i),tm,1));
   const kl=mSys('kl',{sys:'kui',n:'帮手的口粮',ic:['grain','#f2d36b']});GATHER.forEach(k=>ACT[k].forEach(a=>{if(a.lv<=80)maiE(mI(Object.keys(a.out)[0]),kl,1)}));maiE(kl,mFx('kl',{sys:'kui',lab:()=>'弟子和干活的傀儡出活 +25%'}),0);
-  const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层属性 +2.50%'}),0);
+  const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层伤害、防御、气血都加'}),0);
  {const mkn=mSys('mk',{sys:'gear',n:'铭刻法宝',ic:['gear','#f2d36b']});MKMAT.flat().forEach(i=>maiE(mI(i),mkn,1));maiE(mkn,mFx('mk',{sys:'gear',lab:()=>'铭一路：本路加成，三件、五件共鸣'}),0)}
   const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
   const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});

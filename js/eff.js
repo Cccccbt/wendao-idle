@@ -28,7 +28,7 @@ function effA(a,w){if(!a)return null;const k=a.sk,spd=w?pupEff(w):1,d=dur(a)/Mat
 /* 现在做一次得多少熟练度（到顶后含多出来的经验折的） */
 const mEach=a=>mlv(a.id)>=MLMAX?0:effA(a).mE;
 /* 斩妖：最近实测（不足 5 只时只说还要打几只） */
-function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.length<5)return {m,need:5-a.length};const t=mstat(id),kph=3600/t.sec,dm=1+(B.drop||0)+((typeof resB==='function'?resB(m).drop:0)||0),drops={};
+function effM(id){const m=MONM[id];if(!m)return null;const a=MSTAT[id]||[];if(a.length<5)return {m,need:5-a.length};const t=mstat(id),kph=3600/t.sec,dm=1+dropK(m)+((typeof resB==='function'?resB(m).drop:0)||0),drops={};
  (m.drops||[]).forEach(([i,p,q])=>drops[i]=(drops[i]||0)+p*q*dm*(1+killD(i))*kph);const food=S.food&&ITEMS[S.food]?S.food:null;
  return {m,kph,sec:t.sec,xpH:m.xp*kph,goldH:(m.gold[0]+m.gold[1])/2*kph,drops,pillH:t.ph,food,foodT:food&&t.ph>0?(S.bank[food]||0)/t.ph*3600:Infinity}}
 

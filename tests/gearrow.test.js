@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');
 const URL=process.env.URL||'http://localhost:8765/index.html';
 const setup=bt=>{NOSAVE=true;$('#modal').hidden=true;S.root=['火'];S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=bt;for(const k in SK)S.xp[k]=XPT[50];S.gold=1e9;for(const p of P9){const x=SPL.find(s=>!s.gone&&(s.k==='wu'?s.men===p:s.el===p));if(x&&!S.spl.includes(x.id))S.spl.push(x.id)}
- S.gear=[];S.eq={};let u=9001;for(const b in GEAR){if(!MKCAT[GEAR[b].slot])continue;const g={u:u++,b,q:u%4,af:[],jx:bt>1?[0,3,9,10][u%4]:0};fmShape(g);S.gear.push(g)}for(const k in ITEMS)S.bank[k]=12345;S.eq[GEAR[S.gear[0].b].slot]=9001;recalc();S.view='gear';force=true;render(true)};
+ S.gear=[];S.eq={};let u=9001;for(const b in GEAR){if(!wlMkSlot(GEAR[b].slot))continue;const g={u:u++,b,q:u%4,af:[],jx:bt>1?[0,3,9,10][u%4]:0};fmShape(g);S.gear.push(g)}for(const k in ITEMS)S.bank[k]=12345;S.eq[GEAR[S.gear[0].b].slot]=9001;recalc();S.view='gear';force=true;render(true)};
 (async()=>{const br=await chromium.launch();let bad=0;const ck=(n,ok,x)=>{if(!ok)bad++;console.log(ok?'ok  ':'FAIL',n,ok?'':JSON.stringify(x))};
 for(const w of [1600,1100,390,340])for(const bt of [0,4]){const pg=await br.newPage({viewport:{width:w,height:1000}}),errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(URL);await pg.waitForTimeout(500);await pg.evaluate(setup,bt);await pg.waitForTimeout(300);
  const r=await pg.evaluate(()=>{const cut=[],xs={};let n=0;document.querySelectorAll('#view .glist').forEach((L,li)=>L.querySelectorAll('.gacts').forEach(A=>{n++;const a=A.getBoundingClientRect();

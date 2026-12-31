@@ -17,16 +17,16 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  /* 九个部位都能铭任意一路 */
  o.mk=SLOTS.filter(sl=>P9.some(p=>!MKSL[sl].includes(p)));
  /* 共鸣两侧 */
- const rs=()=>{const r=resoCalc();return [r.f.on,r.f.n,r.w.on,r.w.n,resoFW()]};
- set(4,'金水木火土','金水木火土');o.r5=[rs(),resoF().ring];
+ const rs=()=>{const r=resoCalc();return [r.f.on,r.f.n,r.w.on,r.w.n]};
+ set(4,'金水木火土','金水木火土');o.r5=[rs(),wlSt(true,'火',{pile:1}).k];
  set(4,'火','火火火火火');o.s5=rs();
  set(4,'火拳','火火火火火拳拳拳');o.both=rs();
  set(4,'拳掌腿剑','拳掌腿剑');o.r4=rs();
- set(4,'金水木火土拳掌腿剑','金水木火土拳掌腿剑');o.all=[rs(),/齐鸣/.test(resoBar()),(resoMix().match(/<svg/g)||[]).length];
- set(4,'金水木火土拳掌腿剑','金水木火土拳掌腿腿');o.miss=resoFW();
+ set(4,'金水木火土拳掌腿剑','金水木火土拳掌腿剑');o.all=[rs(),/齐鸣/.test(resoBar()+resoMix()),(resoMix().match(/<svg/g)||[]).length];
+ set(4,'金水木火土拳掌腿剑','金水木火土拳掌腿腿');
  set(4,'火','金水木火土');o.one=rs();
  /* 对上流派才起效 */
- set(4,'火','火火火火火火火火火',['ts_shouyi','ts_taiji']);const a=ts('ts_shouyi'),b=tsAll();set(4,'火水','火火火火火火火火火',['ts_shouyi']);o.school=[a,b,ts('ts_shouyi')];
+ set(4,'火','火火火火火火火火火',['ts_shouyi','ts_taiji']);const a=ts('ts_shouyi'),b=ts('ts_taiji');set(4,'火水','火火火火火火火火火',['ts_shouyi']);o.school=[a,b,ts('ts_shouyi')];
  /* 首领：第一次必得一件，另一件最迟第五次；不重复 */
  set(1,'火');S.tsg={};S.kills={};const m=MONM[MAPS[1].boss],R0=Math.random;Math.random=()=>.99;const got=[];for(let i=1;i<=7;i++){S.kills[m.id]=i;tsBoss(m);got.push(S.gear.filter(g=>TSBO[m.id].includes(g.b)).length)}Math.random=R0;o.boss=got.join();
  /* 老存档补发，只补一次 */
@@ -39,8 +39,8 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  set(4,'火');S.gear=S.gear.concat([{u:9e6,b:'ts_dayan',q:0,af:[]},{u:9e6+1,b:'tongjie',q:0,af:[]}]);S.view='gear';force=dirty=true;render(true);$('#modal').hidden=true;return o});
 ok(R.n.join('|')==='50|10,10,10,10,10|0|0','五十件，每境界十件，没有兵器，都算珍藏',R.n);ok(!R.txt.length,'每件都有说明',R.txt);ok(R.art===50&&R.nm===50,'图标、名字不重复',[R.art,R.nm]);
 ok(R.forge==='5,5,5,5,5','每境界炼器五件',R.forge);ok(!R.src.length,'每件都有来路',R.src);ok(!R.mk.length,'九部位都能铭任意一路',R.mk);
-ok(R.r5[0][0]==='mix'&&R.r5[0][1]===5&&R.r5[1]>0,'五行五种走五行共鸣',R.r5);ok(R.s5[0]==='same','同系五件走同系共鸣',R.s5);ok(R.both[0]==='same'&&R.both[2]==='same'&&!R.both[4],'两侧同时生效，不够九路没有齐鸣',R.both);ok(R.r4[2]==='mix'&&R.r4[3]===4,'四门共鸣',R.r4);
-ok(R.all[0][4]>0&&R.all[1]&&R.all[2]>=3,'九路齐全有法武齐鸣，条上有图标',R.all);ok(!R.miss,'差一路没有齐鸣',R.miss);ok(R.one[0]!=='mix','只排一系时五行共鸣用不上',R.one);
+ok(R.r5[0][0]==='mix'&&R.r5[0][1]===5&&R.r5[1]>0,'五行五种走五行共鸣',R.r5);ok(R.s5[0]==='same','同系五件走同系共鸣',R.s5);ok(R.both[0]==='same'&&R.both[2]==='same','两侧同时生效',R.both);ok(R.r4[2]==='mix'&&R.r4[3]===4,'四门共鸣',R.r4);
+ok(!R.all[1]&&R.all[2]>=2,'九路齐全也没有法武齐鸣了，条上有图标',R.all);ok(R.one[0]!=='mix','只排一系时五行共鸣用不上',R.one);
 ok(R.school[0]&&!R.school[1]&&!R.school[2],'对上流派才起效',R.school);ok(R.boss==='1,1,1,1,2,2,2','首领第一次一件，第五次必得另一件',R.boss);ok(R.fill[0]===4&&R.fill[1]===0&&new Set(R.fill[2]).size===4,'老存档补发一次',R.fill);
 ok(R.dup==='已有一件','有了就不能再炼',R.dup);ok(!R.shop.length,'坊市不卖',R.shop);
 await pg.locator('[data-gsell="9000000"]').click();const q=await pg.evaluate(()=>[!$('#modal').hidden,/卖掉珍藏/.test($('#modal').innerText),S.gear.some(g=>g.u===9e6)]);ok(q.every(Boolean),'单件卖珍藏先问',q);

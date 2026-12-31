@@ -60,10 +60,10 @@ else if(k==='sui'){const e=a;c=suiCraftCost();if(!ELS.includes(e)||!gwCan(c))ret
 else if(k==='yinling'){const e=a;if(!ELS.includes(e)||S.root.includes(e)||isHundun())return;c=yinlingCost(e);if(!gwCan(c))return;gwPay(c);S.root=ELS.filter(x=>S.root.includes(x)||x===e);log(`引灵入体，添了${e}灵根，如今是${rootName()}`,'good')}
 else if(k==='yijin'){const f=a,t=b;if(!guHas(f)||guHas(t)||!MENS.includes(t))return;c=yijinCost();if(!gwCan(c))return;gwPay(c);S.gu=MENS.filter(m=>(m!==f&&guHas(m))||m===t);delete S.guP[f];log(`易筋换骨：${f}门换成${t}门`,'good')}
 else if(k==='tongmai'){const t=a;if(!MENS.includes(t)||guHas(t))return;c=tongmaiCost();if(!gwCan(c))return;gwPay(c);S.gu=MENS.filter(m=>guHas(m)||m===t);log(`打通${t}门经脉，根骨通${S.gu.length}门`,'good')}
-else if(k==='mut'){if(!ryOk(a))return;gwPay(mutCost(a));g.ry[a]=1;S.meta.ryHad=S.meta.ryHad||[];if(!S.meta.ryHad.includes(a))S.meta.ryHad.push(a);log(`${a}灵根圆满：${YMB[a].d}`,'good');if(!gains)FX.push({k:'insight',t:insT()})}
-else if(k==='gy'){if(!gyyOk(a))return;gwPay(gyyCost(a));g.gy[a]=1;S.meta.gyHad=S.meta.gyHad||[];if(!S.meta.gyHad.includes(a))S.meta.gyHad.push(a);log(`${a}门根骨圆满：${GYB[a].d}`,'good');if(!gains)FX.push({k:'insight',t:insT()})}
+else if(k==='mut'){if(!ryOk(a))return;gwPay(mutCost(a));g.ry[a]=1;S.meta.ryHad=S.meta.ryHad||[];if(!S.meta.ryHad.includes(a))S.meta.ryHad.push(a);log(`${a}灵根圆满：${gwFull(a)}`,'good');if(!gains)FX.push({k:'insight',t:insT()})}
+else if(k==='gy'){if(!gyyOk(a))return;gwPay(gyyCost(a));g.gy[a]=1;S.meta.gyHad=S.meta.gyHad||[];if(!S.meta.gyHad.includes(a))S.meta.gyHad.push(a);log(`${a}门根骨圆满：${gwFull(a)}`,'good');if(!gains)FX.push({k:'insight',t:insT()})}
 else if(k==='tz'){if(!tzOk(a))return;gwPay(tzCost(a));S.bodies=S.bodies||[];S.bodies.push(a);if(!body2On())S.body2=a;log(`炼成特殊体质「${TIZHIM[a].n}」：${tzD(a)}`,'good');if(!gains)FX.push({k:'insight',t:insT()})}
-else if(k==='hd'){if(S.hd||!hdConds().every(x=>x[1])||!gwCan(hdCost()))return;gwPay(hdCost());S.hd=true;S.root=[...ELS];S.meta.hdHad=1;log('五行归一，灵根化为混沌灵根！','good');modal(`<h3>混沌灵根</h3><p>五系灵根交融归一，化作混沌灵根：所有技艺 +${pct(RB[1])}，五行伤害全部 +30%，渡劫雷威 -10%。</p>`)}
+else if(k==='hd'){if(S.hd||!hdConds().every(x=>x[1])||!gwCan(hdCost()))return;gwPay(hdCost());S.hd=true;S.root=[...ELS];S.meta.hdHad=1;log('五行归一，灵根化为混沌灵根！','good');modal(`<h3>混沌灵根</h3><p>五系灵根交融归一，化作混沌灵根：所有技艺 +${pct(RB[1])}，渡劫雷威 -10%。五系都算修着，哪一系的法术都能放。</p>`)}
 else if(k==='dt'){if(g.dt||!dtConds().every(x=>x[1])||!gwCan(dtCost()))return;gwPay(dtCost());g.dt=1;S.gu=[...MENS];log('肉身蜕变，炼成先天道体！','good');modal(`<h3>先天道体</h3><p>${TZB2.daoti.d}。</p>`)}
 else return;recalc();force=dirty=true;save()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-gw]');if(!b||b.disabled)return;e.preventDefault();e.stopPropagation();const inModal=!!b.closest('#modal');growAct(b.dataset.gw);if(inModal)$('#modal').hidden=true;render()},true);
@@ -109,31 +109,32 @@ const gwCard=(cls,c,ic,n,st,body)=>`<div class="gwcd ${cls}" style="--c:${c}"><d
 function gwPick(k,c,full,n,lab,fb=2){const a=c&&S.bt>=c.bt,f=!full&&n>=2&&S.bt>=fb;if(a&&f){const on=!!GWF[k];return [on?'f':'a',`<button class="gwgo" data-gwx="${k}">${on?lab:'圆满'} ›</button>`]}return [a?'a':f?'f':c?'w':full?'z':'w2','']}
 
 /* ---------- 灵根 ---------- */
+/* 圆满给什么（v0.210.0：不再是招牌加强一档） */const gwFull=p=>FA5.includes(p)?`${p}系法术伤害 +${pct(BAL.wl.rt.full)}`:`${p}门武技伤害 +${pct(BAL.wl.rt.full)}`;
 function gwRootCard(e){const hd=isHundun(),own=S.root.includes(e),n=own?(S.rootP||{})[e]||0:0,full=!!gwS().ry[e]&&own,c=ELC[e],m=own&&(S.mut||{})[e],t=elAffT(e),k=(S.st.elKills||{})[e]||0,nx=ELAFF[t],ic=elDot(e);
  const aff=`<div class="gwaf"${tipA(`五行亲和：用${e}系招式斩妖越多，${e}系伤害越高，每档 +4%，没有这系灵根也算\n五档：${ELAFF.join(' / ')} 只`)}><span>亲和 +${t*4}%</span><b>${fmt(k)}${nx?' / '+fmt(nx):''}</b><i class="vbar"><i style="width:${nx?(k/nx*100).toFixed(1):100}%;background:${c}"></i></i></div>`;
  const pr=mutProg(e),nd=mutNeed(e),tips=[0,1,2].map(i=>`第${CN3[i]}次提纯：${e}系法术 +${pct(GROW.per)}\n用${ITEMS[GROW.lc[i]].n} ${GROW.n[i]} 与${ITEMS[JPOF[e]].n} 1${i<n?'\n已完成':''}`);
- tips.push(`灵根圆满：${YMB[e].d}\n先提纯两次\n${MUTAW[e].d} ${fmt(pr)} / ${fmt(nd)}${full?'\n已圆满':''}`);
- const inf=gwInfo([['招牌',`<b style="color:${SIGN[e][1]}">${SIGN[e][0]}${full?' · 强':''}</b>`,`${e}系法术的招牌效果${full?'\n圆满：'+YMB[e].d:''}`],['技艺',`${ELEMSK[e].filter(gateOk).map(x=>icon(SK[x].ic,SK[x].c)).join('')}<b>${own||hd?'+'+pct(rootB(ELEMSK[e][0])):''}</b>`,`${ELEMSK[e].filter(gateOk).map(x=>SK[x].n).join('、')}的经验加成`]]);
+ tips.push(`灵根圆满：${gwFull(e)}\n先提纯两次\n${MUTAW[e].d} ${fmt(pr)} / ${fmt(nd)}${full?'\n已圆满':''}`);
+ const inf=gwInfo([['招牌',`<b style="color:${SIGN[e][1]}">${SIGN[e][0]}</b>`,`${e}系法术的招牌效果`],['技艺',`${ELEMSK[e].filter(gateOk).map(x=>icon(SK[x].ic,SK[x].c)).join('')}<b>${own||hd?'+'+pct(rootB(ELEMSK[e][0])):''}</b>`,`${ELEMSK[e].filter(gateOk).map(x=>SK[x].n).join('、')}的经验加成`]]);
  const wrap=(cls,nm,st,b)=>gwCard(cls,c,ic,nm,st,inf+gwTrack(hd?3:n,hd||full,'提纯',c,tips,mutBt(e))+b+aff);
  if(hd)return wrap('full',`${e}灵根`,'归一',gwLater('已归入混沌灵根','','已养到头'));
  if(!own){const y=yinlingCost(e);return wrap('off',`${e}灵根`,'未有',gwStep('引灵 · 添这一系','各系加成各算各的，系多不吃亏；已有几系，材料就付几倍','',gwNeeds(y),'yinling:'+e,'引灵',gwCan(y)))}
  const pc=puriCost(e),mc=mutCost(e),[w,side]=gwPick('r'+e,pc,full,n,'提纯',mutBt(e));
  const b=w==='a'?gwStep(`第${CN3[n]}次提纯`,`${e}系法术 +${pct(GROW.per)}`,side,gwNeeds(pc),'puri:'+e,`提纯 · 法术 +${pct(GROW.per)}`,gwCan(pc))
-  :w==='f'?gwStep('求圆满',YMB[e].d,side,gwDeed([MUTAW[e].d,pr/nd,`${fmt(pr)}<small>/${fmt(nd)}</small>`])+gwNeeds(mc),'mut:'+e,'圆满 · 招牌加强',ryOk(e))
+  :w==='f'?gwStep('求圆满',gwFull(e),side,gwDeed([MUTAW[e].d,pr/nd,`${fmt(pr)}<small>/${fmt(nd)}</small>`])+gwNeeds(mc),'mut:'+e,`圆满 · 伤害 +${pct(BAL.wl.rt.full)}`,ryOk(e))
   :w==='z'?gwLater('这一系已养到头','','已圆满'):gwLater(n?`已提纯 ${n} 次`:'尚未提纯','','本境界已养足');
  return wrap(full?'full':'',m?`${MUT[e].n}灵根`:`${e}灵根`,`<span${tipA(m?'旧 · 异变：'+mutD(e):'')}>+${pct(RTB+GROW.per*n)}</span>`,b)}
 
 /* ---------- 根骨 ---------- */
 function gwGuCard(m){const own=guHas(m),n=own?(S.guP||{})[m]||0:0,full=!!gwS().gy[m]&&own,c=SIGN[m][1],ic=mvi(MENIC[m],c),p=gyyNeedP(m),H=HOUTZ[GYTZ[m]];
  const tips=[0,1,2].map(i=>`第${CN3[i]}次淬骨：${m}门武技 +${pct(GROW.per)}\n用${ITEMS[GROW.gc[i]].n} ${GROW.n[i]} 与${ITEMS[GROW.yd[i]].n} 5${i<n?'\n已完成':''}`);
- tips.push(`根骨圆满：${GYB[m].d}\n先淬骨两次\n${H.d}（${Math.floor(p*100)}%）${full?'\n已圆满':''}`);
- const wrap=(cls,st,b)=>gwCard(cls,c,ic,`${m}门`,st,gwInfo([['招牌',`<b style="color:${c}">${SIGN[m][0]}${full?' · 强':''}</b>`,`${m}门武技的招牌效果${full?'\n圆满：'+GYB[m].d:''}`]])+gwTrack(n,full,'淬骨',c,tips)+b);
+ tips.push(`根骨圆满：${gwFull(m)}\n先淬骨两次\n${H.d}（${Math.floor(p*100)}%）${full?'\n已圆满':''}`);
+ const wrap=(cls,st,b)=>gwCard(cls,c,ic,`${m}门`,st,gwInfo([['招牌',`<b style="color:${c}">${SIGN[m][0]}</b>`,`${m}门武技的招牌效果`]])+gwTrack(n,full,'淬骨',c,tips)+b);
  if(!own){const y=tongmaiCost();return wrap('off','未通',gwStep('通脉 · 添这一门','各门加成各算各的；已通几门，材料就付几倍',S.bt>=2?`<button class="gwgo" data-gwyj="${m}"${tipA('易筋：拿已通的一门换成这一门，那一门的淬骨次数作废')}>拿一门换 ›</button>`:'',gwNeeds(y),'tongmai:'+m,'通脉',gwCan(y)))}
  const cc=cuiCost(m),gc=gyyCost(m),[w,side]=gwPick('g'+m,cc,full,n,'淬骨');
  const b=w==='a'?gwStep(`第${CN3[n]}次淬骨`,`${m}门武技 +${pct(GROW.per)}`,side,gwNeeds(cc),'cui:'+m,`淬骨 · 武技 +${pct(GROW.per)}`,gwCan(cc))
-  :w==='f'?gwStep('求圆满',GYB[m].d,side,gwDeed([H.d,p,Math.floor(p*100)+'%'])+gwNeeds(gc),'gy:'+m,'圆满 · 招牌加强',gyyOk(m))
+  :w==='f'?gwStep('求圆满',gwFull(m),side,gwDeed([H.d,p,Math.floor(p*100)+'%'])+gwNeeds(gc),'gy:'+m,`圆满 · 伤害 +${pct(BAL.wl.rt.full)}`,gyyOk(m))
   :w==='z'?gwLater('这一门已养到头','','已圆满'):gwLater(n?`已淬骨 ${n} 次`:'尚未淬骨','','本境界已养足');
- return wrap(full?'full':'',`+${pct(guMen(m)-1)}`,b)}
+ return wrap(full?'full':'',`+${pct(GUB+GROW.per*n)}`,b)}
 function gwYijinModal(t){const c=yijinCost();modal(`<h3>易筋 · 换成${t}门</h3><p>选一门换掉，它的淬骨次数作废。</p><div class="gwns">${gwNeeds(c)}</div><div class="acts">${MENS.filter(guHas).map(f=>`<button class="btn" data-gw="yijin:${f}:${t}" ${gwCan(c)?'':'disabled'}>${mvi(MENIC[f],SIGN[f][1])}换掉${f}门（淬骨 ${(S.guP||{})[f]||0} 次）</button>`).join('')}</div>`)}
 
 /* ---------- 尽头：混沌灵根、先天道体 ---------- */

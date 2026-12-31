@@ -32,7 +32,7 @@ function blClose(r){BH=r._bh;BL.st.pop();const drop=r._m-C.mhp-r._in,p=blTop();i
 const blFh=()=>C.mon?clamp(C.mhp/C.mon.hp,0,1):0;
 function blDealt(r,v){const f=BL.cur;f.dealt+=v;const h=Math.max(...r.hits.map(x=>x.v),r.x||0);if(h>f.max){f.max=h;f.maxI=r.i}}
 /* 同一件事别说两遍：飘字和倍数、状态、追加的那一击重名的去掉 */
-const BLDUP={碎冰:'sui',引爆:'det',冰封:'mfrozen',五行克制:'ke',被克制:'bk'};
+const BLDUP={引爆:'det',冰封:'mfrozen',五行克制:'ke',被克制:'bk'};
 function blTidy(r){if(!r.tx)return;const nm=new Set(r.hits.map(h=>h.n).filter(Boolean)),has=k=>r.hits.some(h=>h.f.some(x=>x[0]===k))||(r.up||[]).some(x=>x[0]===k);
  r.tx=r.tx.filter(([v])=>{const n=v.replace(/[ ×\d,.]+$/,'');return !nm.has(n)&&!nm.has(n.replace('盾碎',''))&&!(BLDUP[n]&&has(BLDUP[n]))});if(!r.tx.length)delete r.tx}
 
@@ -67,7 +67,7 @@ hitMon=(d,src,kw)=>{if(!BH||!C.mon||!BL.cur)return o.hitMon(d,src,kw);
  if(!sub&&!r.bs){if(r.b0==null)r.b0=h.b;else if(h.b<r.b0*.999&&r.ico!=='ring'){h.f.unshift(['lj',h.b/r.b0]);h.b=r.b0}}
  const ab=ms-(C.msh||0);if(ab>.5)h.ab=Math.round(ab);if(Y&&ys>Y.sh)h.ys=Math.round(ys-Y.sh);
  const ls=(C.stA||0)-(C.capS===cs?sa:0),rf=(C.rfA||0)-(C.capS===cs?ra:0);if(ls>0)r.ls=(r.ls||0)+ls;if(rf>0){r.rf=(r.rf||0)+rf;BL.cur.taken+=rf}
- if(h.f.some(x=>x[0]==='crit'||x[0]==='kec'))h.c=1;
+ if(h.f.some(x=>x[0]==='crit'))h.c=1;
  r.hits.push(h);if(own)blClose(own);return v};
 /* 战傀一齐出手，合成一行 */
 function blPup(){return blOpen('pet',{ico:'pup',n:'战傀'})}
@@ -81,8 +81,8 @@ bStrike=(b,m,k)=>{if(!BH||!BL.cur)return o.bStrike(b,m,k);const r=blOpen('pet',{
  try{return o.bStrike(b,m,k)}finally{const x=FX[FX.length-1];if(x&&x.k==='beast'&&x.t)r.say=x.t;const h=S.hp-h0-(r.ls||0)+(r.rf||0);if(h>.5)r.heal=h;blClose(r)}};
 bTaker=()=>{const t=o.bTaker(),r=BH&&blTop();if(r&&t){r.pet=t.sp;r.petN=bName(t)}return t};
 bHurt=(b,m,d)=>{const h0=b.hp,v=o.bHurt(b,m,d),r=BH&&blTop();if(r){r.pd=h0-b.hp;r.down=b.hp<=0}return v};
-monHit=(m,k,tag)=>{if(!BH||!BL.cur)return o.monHit(m,k,tag);const f=BL.cur,r=blOpen('foe',{tag:tag||'',ch:monCh(m)});
- try{return o.monHit(m,k,tag)}finally{r.f=BH.filter(x=>!['b0'].includes(x[0]));const b=BH.find(x=>x[0]==='b0');if(b)r.b=b[1];if(!r.in&&!r.pd)r.miss=1;if(r.hp==null)r.hp=blHp();const w=BL.cur;BL.cur=f;blClose(r);BL.cur=w}};
+monHit=(m,k,tag,ab)=>{if(!BH||!BL.cur)return o.monHit(m,k,tag,ab);const f=BL.cur,r=blOpen('foe',{tag:tag||'',ch:ab?1:monCh(m),...(ab?{bo:ab}:{})});
+ try{return o.monHit(m,k,tag,ab)}finally{r.f=BH.filter(x=>!['b0'].includes(x[0]));const b=BH.find(x=>x[0]==='b0');if(b)r.b=b[1];if(!r.in&&!r.pd)r.miss=1;if(r.hp==null)r.hp=blHp();const w=BL.cur;BL.cur=f;blClose(r);BL.cur=w}};
 /* 流血、落雷这些不经 monHit 的 */
 ywHurt=(e,tag,c)=>{if(!BH||!BL.cur)return o.ywHurt(e,tag,c);const q=BL.cur.rows[BL.cur.rows.length-1],r=blOpen('foe',{tag,yw:1}),t0=C.taken,s0=(C.sh||0)+(C.fsh||0),h0=S.hp;
  try{return o.ywHurt(e,tag,c)}finally{const v=C.taken-t0,a=s0-(C.sh||0)-(C.fsh||0);r.in=[[v,'']];r.hp=clamp((h0-v)/maxHp(),0,1);if(a>.5)r.ab=a;BL.cur.taken+=v;blClose(r)}};
@@ -101,20 +101,21 @@ stop=()=>{if(!gains&&BL.cur&&!BL.cur.end)blEnd('off');return o.stop()};
 /* ===================== 界面 ===================== */
 /* 每个倍数的 [图标, 名字, 行里的小签怎么写（没有就只在悬停里列）, 坏的] */
 const BLF={roll:[()=>ori('pie'),'出手浮动'],lj:[()=>ori('hb'),'连击',()=>'连击'],
- zhu:[()=>fxIc('zhu'),'助燃',()=>'助燃'],zyf:[()=>asi('zy'),'满战意',()=>'满战意'],ts:[()=>asi('def'),'特殊装备',()=>'装备'],
+ zhu:[()=>fxIc('zhu'),'助燃',()=>'助燃'],zyf:[()=>asi('zy'),'满战意',()=>'满战意'],ts:[()=>tsi('all'),'特殊装备',()=>'装备'],
  ke:[()=>ori('ke'),'五行克制',()=>'克制'],bk:[()=>asi('red'),'被它克制',()=>'被克',1],hm:[()=>fxIc('env'),'秘境火脉'],
- lian:[()=>ori('ring'),'元素链',n=>n+' 环'],lf:[()=>ori('plain'),'多系同修'],hb:[()=>ori('hb'),'合并招位',n=>n+' 位'],
+ /* 五类加成（规格 58）：每一类一个倍数 */wg:[()=>wli('g'),'装备本身'],wr:[()=>wli('r'),'灵根根骨'],wk:[()=>wli('k'),'铭刻共鸣'],wu:[()=>wli('u'),'独特效果',()=>'独特'],wo:[()=>wli('o'),'功法和其他'],wd:[()=>wli('d'),'大道'],ww:[()=>wli('w'),'人王剑'],cx:[()=>wli('c'),'满足条件',()=>'满足条件'],
+ lian:[()=>ori('ring'),'元素链',n=>n+' 环'],hb:[()=>ori('hb'),'合并招位',n=>n+' 位'],
  pen:[()=>asi('wu'),'法宝威压',()=>'压制',1],rift:[()=>fxIc('rift'),'裂隙',()=>'裂隙'],ar:[()=>fxIc('armor'),'白骨甲',n=>'骨甲 '+n,1],shell:[()=>fxIc('shell'),'玄甲',()=>'玄甲',1],
- sui:[()=>fxIc('frozen'),'碎冰',()=>'碎冰'],du:[()=>fxIc('poison'),'毒蚀',n=>'毒 '+n],det:[()=>fxIc('burn'),'引爆灼烧',n=>'引爆 '+n],
+ du:[()=>fxIc('poison'),'毒蚀',n=>'毒 '+n],det:[()=>fxIc('burn'),'引爆灼烧',n=>'引爆 '+n],
  jh:[()=>fxIc('jianhen'),'这一招的独门加成'],
- crit:[()=>asi('crit'),'暴击',()=>'暴击'],kec:[()=>asi('crit'),'相克必暴',()=>'相克必暴'],poz:[()=>ori('poz'),'破绽',n=>n+' 门'],wf:[()=>ori('plain'),'多门同修'],
- zhen:[()=>fxIc('zhen'),'震伤',n=>'震伤 '+n],pj:[()=>fxIc('pojia'),'破甲',n=>'破甲 '+n],tf:[()=>asi('tf'),'体法合一'],all:[()=>asi('dmg'),'全部伤害'],dmg:[()=>asi('dmg'),'伤害加成与研究'],
+ crit:[()=>asi('crit'),'暴击',()=>'暴击'],poz:[()=>ori('poz'),'破绽',n=>n+' 门'],
+ zhen:[()=>fxIc('zhen'),'震伤',n=>'震伤 '+n],pj:[()=>fxIc('pojia'),'破甲',n=>'破甲 '+n],d9:[()=>ori('dz'),'大招加成',()=>'大招'],all:[()=>asi('dmg'),'全部伤害'],dmg:[()=>asi('dmg'),'伤害加成与研究'],
  th:[()=>fxIc('shock'),'雷击',()=>'雷击'],pc:[()=>asi('wu'),'破防'],dual:[()=>fxIc('chain'),'法武交加',()=>'法武交加'],hun:[()=>fxIc('stun'),'分魂护体',()=>'分魂',1],
  /* 它打你 */mul:[()=>fxIc('cast'),'这一下的分量'],weak:[()=>fxIc('weak'),'噬元'],def:[()=>asi('def'),'你的防御'],rage:[()=>fxIc('rage'),'狂暴与护势'],inn:[()=>asi('def'),'法衣差阶'],red:[()=>asi('red'),'减伤'],
  res:[()=>icon('book','#e8c56a'),'妖兽研究'],dz:[()=>icon('seal','#ffd76a'),'对症'],gui:[()=>asi('def'),'帮手石壳'],ao:[()=>asi('def'),'帮手护主'],dust:[()=>fxIc('dust'),'迷粉'],cap:[()=>asi('hp'),'单次六成封顶']};
 /* 状态名：键去掉头一个字母（m 它身上，p 你身上） */
 const BLS={burn:'灼烧',poison:'中毒',shock:'感电',chill:'寒气',frozen:'冰封',stun:'震魂',down:'倒地',zhen:'震伤',pojia:'破甲',shiheng:'失衡',jianhen:'剑痕',weak:'噬元',sh:'护盾',jy:'剑意',step:'身法',pburn:'灼身',pfz:'被控住'},BLSI={pburn:'burn',pfz:'frozen'},BLNOL=new Set(['frozen','stun','down','step','pfz','weak','pburn']);
-const BLTX=[[/骨甲/,'armor'],[/玄甲/,'shell'],[/蓄力|打断/,'cast'],[/狂暴|解体|魔影|血河/,'rage'],[/水盾/,'sh'],[/落雷/,'bolt'],[/魂/,'stun'],[/灼|焰|火/,'burn'],[/回春|吸血/,'heal'],[/兽/,'weak'],[/封/,'frozen'],[/崩解|拳/,'zhen'],[/剑/,'jianhen'],[/倒/,'down'],[/雷|电/,'shock'],[/毒/,'poison'],[/反/,'sh']];
+const BLTX=[[/骨甲/,'armor'],[/玄甲/,'shell'],[/狂暴|解体|魔影|血河/,'rage'],[/水盾/,'sh'],[/落雷/,'bolt'],[/魂/,'stun'],[/灼|焰|火/,'burn'],[/回春|吸血/,'heal'],[/兽/,'weak'],[/封/,'frozen'],[/崩解|拳/,'zhen'],[/剑/,'jianhen'],[/倒/,'down'],[/雷|电/,'shock'],[/毒/,'poison'],[/反/,'sh']];
 const blTxI=v=>{const x=BLTX.find(([r])=>r.test(v));return fxIc(x?x[1]:'cast')};
 const blN=v=>fmt(Math.round(v)),blX=v=>'×'+v.toFixed(2),blT=t=>t.toFixed(1);
 
@@ -127,7 +128,7 @@ const BU={pin:0,flt:'all',lim:{},hold:0,wait:0,sc:0,el:null,vis:0};
 const BLSHOW=4,BLLIM=60;
 
 function blIco(r,f){const m=f.m;
- if(r.k==='foe'||r.k==='ev'&&!r.ico)return r.k==='ev'?blTxI(r.tx?r.tx[0][0]:''):sprite(m);
+ if(r.k==='foe'||r.k==='ev'&&!r.ico)return r.k==='ev'?blTxI(r.tx?r.tx[0][0]:''):r.bo?fxIc(r.bo):sprite(m);
  if(r.k==='dot')return Object.keys(r.p).map(k=>fxIc(k)).join('');
  if(r.ico==='mv')return moveIcon(SPLM[r.id]);if(r.ico==='bs')return moveIcon(BSM[r.id]);if(r.ico==='mon')return sprite(MONM[r.id]);
  if(r.ico==='item'){const I=ITEMS[r.id];return I?icon(I.ic,I.c):fxIc('pill')}if(r.ico==='pup')return icon('puppet','#d9b07a');if(r.ico==='ring')return ori('ring');

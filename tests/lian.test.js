@@ -7,15 +7,17 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  const set=(bt,r,g,l)=>{S.tested=3;S.meta.hg={i:99,off:true,done:true};SGS().off=true;S.bt=bt;for(const k in SK)S.xp[k]=xpT(k)[LVCAP[bt]-1];S.root=[...r];S.gu=[...g];S.beasts=[];S.pups=[];S.fuA=S.fuD=null;SPL.forEach(x=>x.gone||S.spl.includes(x.id)||S.spl.push(x.id));S.shm={};recalc();resetC();ordSet(l);S.hp=maxHp();S.mp=maxMp()};
  const chain=(els)=>{const ln=lianNew();return els.map(e=>{const s=lianStep(ln,e);return [+s.m.toFixed(2),s.ke?1:0,s.fin?1:0]})};
  /* 链 */
- set(4,ELS,[],[...['金','水','木','火','土'].map(e=>T[e])]);o.c5=chain([...'金水木火土金水']);
+ set(4,ELS,[],[...['金','水','木','火','土'].map(e=>T[e])]);S.bt=2;recalc();o.c5=chain([...'金水木火土金水']);S.bt=4;recalc();
  set(4,['水','火'],[],[T.水,T.火]);o.c2=chain([...'水火水火火']);
  set(4,['金','水'],[],[T.金,T.水]);o.cs=chain([...'金水金水']);
  set(4,['火'],[],['huoqiu']);o.c1=chain([...'火火火']);o.deep=[deepN('火'),deepC('火'),deepN('水'),stCap('火')];
  set(4,['火','水'],['拳'],['huoqiu','bengquan','bingzhui']);o.deepMix=[deepN('火'),deepN('拳')];
- /* 收尾一击：普通招触发、最后一环是辅助招也触发 */
- const cast=(l,n)=>{set(4,ELS,[],l);S.act={sk:'combat',id:MAPS[4].boss};while(!C.mon)combat(.05);const f0=S.st.lianFin||0;for(let i=0;i<n;i++){S.mp=maxMp();C.mhp=C.mon.hp;ordGo(C.mon)}return (S.st.lianFin||0)-f0};
- const cy=[T.金,T.水,T.木,T.火,T.土];o.fin=[cast(cy,12),cast([T.金,T.水,T.木,T.火,'aux_tu'],12),cast([T.金,T.木,T.水,T.火,T.土],12)];
- /* 相克必暴击 */
+ /* 辅助法术不算系：带别系辅助仍是专精、没有链；夹在两系中间不接环也不断链 */
+ set(4,ELS,[],['aux_shui','aux_jin',T.火]);o.auxEl=[lianEls().join(''),lianMax(),deepN('火')];set(4,ELS,[],[T.火,'aux_shui',T.土]);o.auxLk=[lianEls().join(''),JSON.stringify(lianLinks())];
+ /* 收尾一击：中间夹着辅助招照样触发；五系里有一系只有辅助招就没有 */
+ const cast=(l,n,bt=2)=>{set(4,ELS,[],l);S.bt=bt;recalc();ordSet(l);S.act={sk:'combat',id:MAPS[bt].boss};while(!C.mon)combat(.05);const f0=S.st.lianFin||0;for(let i=0;i<n;i++){S.mp=maxMp();C.mhp=C.mon.hp;ordGo(C.mon)}return (S.st.lianFin||0)-f0};
+ const cy=[T.金,T.水,T.木,T.火,T.土];o.fin4=[2,3,4].map(b=>cast(cy,12,b)).join();o.fin=[cast(cy,12),cast([T.金,'aux_tu',T.水,T.木,T.火,T.土],14),cast([T.金,T.水,T.木,T.火,'aux_tu'],12),cast([T.金,T.木,T.水,T.火,T.土],12)];
+ /* 相克不再必暴击（v0.210） */
  {set(4,['水','火'],[],[T.水,T.火]);S.act={sk:'combat',id:MAPS[4].boss};while(!C.mon)combat(.05);let n=0,c=0;ordGo(C.mon);for(let i=0;i<40;i++){S.mp=maxMp();C.mhp=C.mon.hp;FX.length=0;ordGo(C.mon);const e=FX.find(x=>x.k==='spell');if(!e||e.miss)continue;n++;if(e.crit)c++}o.ke=[n,c]}
  /* 破绽：打中才算，过 12 秒消，只数排进顺序的门 */
  set(4,[],MENS,['bengquan','kaishan','saotang','liuyun']);C.ft=100;C.wm={拳:99,掌:95,腿:80,剑:89};o.poz=[pozN(),pozL().join(''),pozM(2),pozM(3),pozM(4)];
@@ -36,30 +38,26 @@ const R=await pg.evaluate(()=>{for(let i=0,h=setInterval(()=>{},1e9);i<=h;i++)cl
  o.know=[knowPath('水'),knowPath('火')];
  /* 每秒伤害推算不动存档、不动战斗 */
  set(3,ELS.slice(0,3),['拳'],['huoqiu','bingzhui','bengquan']);S.act={sk:'combat',id:MAPS[3].mons[0]};while(!C.mon)combat(.05);combat(1);const a=JSON.stringify([S,C]),fx=FX.length,rr=Math.random,m0=JSON.stringify(MONM[MAPS[3].mons[0]]);const d=dpFight(17,20),d2=dpFight(17,20);o.dp=[!!d&&d.d>0,JSON.stringify([S,C])===a,FX.length===fx,Math.random===rr,JSON.stringify(MONM[MAPS[3].mons[0]])===m0,d&&d2&&d.d===d2.d];
- /* 体法兼修（v0.176）：没有十级门槛，按另一路占的出手时间平滑生效，不加灵耗 */
- {const lv=(k,n)=>S.xp[k]=xpT(k)[n-1],one=(bt,l,r=['火'],g=['剑'])=>{set(bt,r,g,l);return [duMix(),duF()]};
- o.du1=[one(4,['huoqiu']),one(4,['liuyun'])];o.duQ=[one(2,['huoqiu','liuyun'])];const cap=RMKE.火[2]*RMKD.剑[2];o.duQ.push(cap);
- const c0=spCost(SPLM.huoqiu);S.spells=['huoqiu'];recalc();o.duC=[c0,spCost(SPLM.huoqiu)];
- set(2,['火'],['剑'],['huoqiu','liuyun']);o.duG=[0,5,9,10,11,12,20,40].map(d=>{lv('ti',60-d);lv('fa',60);recalc();return duF()});
- const sh=[1,2,3,4].map(n=>one(2,['liuyun',...Array(n).fill('huoqiu')])[0]);o.duS=sh;o.duOld=[typeof isDual,typeof MPB.du,typeof LIAN.du]}
  /* 按相生排 */
  set(4,ELS,[],[T.火,T.金,T.土,T.木,T.水]);o.sort=lianSorted().map(i=>SPLM[i].el).join('');
+ o.tab={ring:lianV('ring'),sheng:lianV('sheng'),poz:[0,1,2,3,4].map(n=>pozM(n))};
  return o});
-ok(JSON.stringify(R.c5.map(x=>x[0]))==='[0,0.08,0.16,0.24,0.32,0.4,0.08]'&&R.c5[5][2]===1&&R.c5.filter(x=>x[2]).length===1,'顺相生每环 +8%，满五环收尾一次后重接',R.c5);
-ok(JSON.stringify(R.c2)==='[[0,0,0],[0.04,1,0],[0.08,1,0],[0.08,1,0],[0.08,0,0]]','相克每环 +4%、必暴击，环数不超过系数，同系连放不断也不加',R.c2);
-ok(R.cs[1][0]===.08&&R.cs[2][0]===.12&&R.cs[2][1]===0,'逆着相生接一环只算 4%',R.cs);
+{const e=(a,b)=>Math.abs(a-b)<1e-9,g=R.tab;ok(e(g.ring,.1)&&e(g.sheng,.2)&&g.poz.every((v,i)=>e(v,.1*Math.max(0,i-1))),'每环一成、相生两成、破绽每多一门一成，不分境界',g);
+R.c5q=R.c5.every((x,i)=>e(x[0],+([0,1,2,3,4,5,1][i]*g.sheng).toFixed(2)))}
+ok(R.c5q&&R.c5[5][2]===1&&R.c5.filter(x=>x[2]).length===1,'顺相生每环是换系的两倍，满五环收尾一次后重接',R.c5);ok(R.fin4==='2,2,2','「五行圆转」五系摆得下的境界都有，学了五行灭绝也照有',R.fin4);
+const n2=x=>+x.toFixed(2),u2=R.tab.ring;ok(JSON.stringify(R.c2)===JSON.stringify([[0,0,0],[n2(u2),0,0],[n2(u2*2),0,0],[n2(u2*2),0,0],[n2(u2*2),0,0]]),'相克的一环只当普通一环：不暴击、不多加，环数不超过系数，同系连放不断也不加',R.c2);
+ok(R.cs[1][0]===n2(u2*2)&&R.cs[2][0]===n2(u2*3)&&R.cs[2][1]===0,'逆着相生接一环只算一份',R.cs);
 ok(R.c1.every(x=>!x[0])&&R.deep[0]===1&&R.deep[1]===2&&R.deep[2]===0&&R.deep[3]>=7,'单系没有链，有专精：多叠一层、上限高两层',[R.c1,R.deep]);
-ok(R.deepMix[0]===0&&R.deepMix[1]===1,'两系法术没有专精，单门武技照有',R.deepMix);
-ok(R.fin[0]===2&&R.fin[1]===2&&R.fin[2]===0,'五行圆转：满圈一次，末环是辅助招也算，不顺相生没有',R.fin);
-ok(R.ke[0]>10&&R.ke[1]===R.ke[0],'相克接的每一招都暴击',R.ke);
-ok(R.pozR.join()==='2,1,true,true','破绽：正在打的这一门也算（基础战法不算）、被控住不计时、打在护盾上也算',R.pozR);ok(R.poz[0]===3&&R.poz[1]==='拳掌剑'&&R.poz.slice(2).join()==='0.33,0.64,1'&&R.poz1===0,'破绽只数 12 秒里挨过的门，单门没有',[R.poz,R.poz1]);
+ok(R.deepMix[0]===0&&R.deepMix[1]===0,'整个顺序只排一路才有专精，掺了别路两边都没有',R.deepMix);
+ok(R.auxEl[0]==='火'&&R.auxEl[1]===0&&R.auxEl[2]>0&&R.auxLk[0]==='火土'&&!JSON.parse(R.auxLk[1])[1]&&JSON.parse(R.auxLk[1])[2]==='sheng','辅助法术不算系：带别系辅助仍是专精，夹在两系中间不断链',[R.auxEl,R.auxLk]);
+ok(R.fin[0]===2&&R.fin[1]===2&&R.fin[2]===0&&R.fin[3]===0,'五行圆转：满圈一次，中间夹辅助招也算；有一系只有辅助招、不顺相生都没有',R.fin);
+ok(R.ke[0]>10&&R.ke[1]<R.ke[0]*.7,'相克接的招不再必定暴击，日志、伤害里也没有这一项',R.ke);
+ok(R.pozR.join()==='2,1,true,true','破绽：正在打的这一门也算（基础战法不算）、被控住不计时、打在护盾上也算',R.pozR);ok(R.poz[0]===3&&R.poz[1]==='拳掌剑'&&R.poz.slice(2).join()===R.tab.poz.slice(2).join()&&R.poz1===0,'破绽只数 12 秒里挨过的门，单门没有',[R.poz,R.poz1]);
 {const [mp,v,hp,sh,mx,z,zv,f,fv]=R.aux,q=(a,b)=>Math.abs(a-b)<.01;ok(q(mp,v)&&hp>.05&&q(sh,mx)&&q(z[0],1+zv)&&q(z[1],1+zv)&&z[2]===1&&q(f[0],1-fv)&&q(f[1],1-fv)&&q(f[3],1-fv)&&f[4]===1,'五招辅助法术的效果和次数',R.aux)}
 ok(R.auxAll.length===5&&R.auxAll.every(x=>x[1]===4&&x[2]===0&&x[3]),'五系各一招，不耗灵力，有说明',R.auxAll);
 ok(R.du[0]==='110'&&/只能排一次/.test(R.du[1]),'同一种辅助招一轮只排一次',R.du);ok(R.sim,'灵力推算带辅助招不坏',R.sim);
 ok(R.lk[0]==='0101'&&R.lk[1]==='huoqiu,bengquan'&&R.lk[2]&&R.lk[3]==='','没有灵根根骨的招标未通、不出手',R.lk);
 ok(R.lk2==='bingzhui,kaishan','补了别的灵根根骨立刻通，原来的关上',R.lk2);ok(R.fix==='水剑','开局两招不对路就换成自己的',R.fix);
-ok(R.du1.every(x=>x[0]===0&&x[1]===1),'只排一路不乘兼修系数',R.du1);ok(R.duQ[0][0]>.5&&Math.abs(R.duQ[0][1]-(1+(R.duQ[1]-1)*R.duQ[0][0]))<1e-9,'兼修系数按另一路的出手时间生效',R.duQ);
-ok(new Set(R.duG).size===1,'炼体炼法差几级都一样，没有十级门槛',R.duG);ok(R.duC[0]===R.duC[1],'兼修法术不加灵耗',R.duC);ok(R.duS.every((x,i)=>!i||x<=R.duS[i-1]||R.duS[i-1]<1&&x>R.duS[i-1])&&R.duS.every(x=>x>0&&x<=1)&&R.duOld.join()==='undefined,undefined,undefined','另一路占得越少，系数越靠近 1',[R.duS,R.duOld]);
 ok(R.know[0]&&!R.know[1],'铭刻只能铭自己有的路',R.know);
 ok(R.dp.every(Boolean),'每秒伤害推算不动存档和战斗，同样的种子同样的数',R.dp);
 ok(R.sort==='金水木火土','按相生排',R.sort);

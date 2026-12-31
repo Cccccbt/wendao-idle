@@ -88,7 +88,7 @@ const SG=[
  [pzs,'看懂气血图','照现在这一套打一分钟，气血怎么掉。虚线是吃丹线，圆点是服丹，线掉到底就是会倒下。挑妖兽、备丹之前看它。',sgOk,'','',{at:'hp',ok:1}]]},
 {k:'lian',n:'元素链',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.hpt&&sgFaN()>1,snap:()=>[0],st:[
  [pzs,'排进第二系法术',()=>`你会 ${sgFaN()} 系法术。排两系以上，换一系出手就接一环，法术更痛；只排一系是专精，状态叠得更高。法位满了就点一招「换招」。`,()=>[lianEls().length,2],'系','zs',{at:'top'}],
- [pzs,'看懂五行环','亮着的是你排的几系。顺着外圈箭头接是相生，这一环加倍；沿里面的线接是相克，后一招必定暴击。拖动换先后就能改。',sgOk,'','zs',{at:'top',ok:1}],
+ [pzs,'看懂五行环','亮着的是你排的几系。顺着箭头接是相生，这一环加倍；不顺着接也算一环，只是不加倍。拖动换先后就能改。',sgOk,'','zs',{at:'top',ok:1}],
  ['combat','打出一环',()=>sgGo()+'换了一系出手，五行环就亮起一环，中间的数字是现在几环。',sgOk,'','',{at:'ring',do:'ring'}]]},
 {k:'poz',n:'破绽',nav:'combat',pg:['combat','zs'],open:()=>!!SGS().d.hpt&&(!!SGS().d.lian||sgFaN()<2)&&sgWuN()>1,snap:()=>[0],st:[
  [pzs,'排进第二门武技',()=>`你会 ${sgWuN()} 门武技。排两门以上，妖兽身上就有破绽，武技更痛；只排一门是专精，状态叠得更高。武位满了就点一招「换招」。`,()=>[wuMens().length,2],'门','zs',{at:'top'}],
@@ -99,7 +99,7 @@ const SG=[
  [pzs,'把它排进顺序',()=>`${sgAux().map(id=>`「${SPLM[id].n}」${auxTxt(SPLM[id])}`).join('；')}。辅助法术不打伤害，学会后要自己排，每种一轮一次。`,()=>[ordOn().some(e=>e.k==='fa'&&SPLM[e.id].aux)?1:0,1],'招','zs',{at:'top'}],
  ['combat','放出一次',()=>sgGo()+'轮到它时会自己放，放出时写着它给了什么。',sgOk,'','',{at:'ring',do:'aux'}]]},
 {k:'zsb',n:'专属妖宝',nav:'forge',cond:1,open:()=>!S.gear.some(g=>ZSB[g.b])&&!!zspFull(),snap:()=>[0],st:[
- ['forge','用碎片合一件妖宝',()=>{const i=zspFull(),M=i&&isZspM(i)&&ZSBY[i.slice(4)],t=!i?-1:M?M.t:+i[3]-1;return `${i?ITEMS[i].n+`${M&&(S.bank[i]||0)<ZSNEED?'加上通用的':''}攒够 ${ZSNEED} 片了${M?`${(S.bank[i]||0)<ZSNEED?'，先用通用的合成差的几片':''}，能合${M.g.map(b=>`「${GEAR[b].n}」`).join('或')}`:''}。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就更痛${t>=0?` ${pct(ZSPC[t])}`:''}。${M?'别的几件要斩别的妖兽攒碎片。':'挑你常用的那一路，先用通用碎片合成那只妖兽的碎片。'}`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
+ ['forge','用碎片合一件妖宝',()=>{const i=zspFull(),M=i&&isZspM(i)&&ZSBY[i.slice(4)],t=!i?-1:M?M.t:+i[3]-1;return `${i?ITEMS[i].n+`${M&&(S.bank[i]||0)<ZSNEED?'加上通用的':''}攒够 ${ZSNEED} 片了${M?`${(S.bank[i]||0)<ZSNEED?'，先用通用的合成差的几片':''}，能合${M.g.map(b=>`「${GEAR[b].n}」`).join('或')}`:''}。`:''}炼器里九路各有一件专属妖宝，戴上哪件，哪一路的招就多一样打法。${M?'别的几件要斩别的妖兽攒碎片。':'挑你常用的那一路，先用通用碎片合成那只妖兽的碎片。'}`},()=>[S.gear.some(g=>ZSB[g.b])?1:0,1],'件']]},
 {k:'mk',n:'铭刻',nav:'gear',pg:['gear'],cond:0,open:()=>!!sgMk()||S.gear.some(g=>g.mk),snap:()=>[0],st:[
  ['gear','给法宝铭一路',()=>{const g=sgMk();return `铭上你常用的那一路，这件法宝就帮那一路的招。点亮着的「铭刻」挑一路${g?`，${gName(g)}要${ITEMS[mkCost(g).k].n} ×${mkCost(g).n}、${fmt(mkCost(g).gold)} 灵石`:''}。铭过的路切回不花钱。`},()=>[S.gear.some(g=>g.mk)?1:0,1],'件','',{at:'mk'}],
  ['gear','看懂共鸣','每一路一条，数的是穿着的件数。同一路满三件亮起一档，满五件再亮一档，那一路就变强。光标停在上面（手机长按）看加多少。',(b,p)=>Object.keys(MKC).length?sgOk(b,p):[0,1],'','',{at:'reso',ok:1}]]},

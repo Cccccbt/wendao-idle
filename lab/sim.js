@@ -9,7 +9,7 @@ const LHX=[60,25,10,5,5],LHXG=50;
 const labRoots=k=>k==='du'?[LF,LW]:k.slice(0,2)==='fa'?[LF,[]]:k.slice(0,2)==='wu'?[[],LW]:[LF.includes(k)?[k]:[],LW.includes(k)?[k]:[]];
 const labParse=o=>o.split(' ').filter(Boolean).map(x=>{const [i,n]=x.split('*');return [i,+n||1]});
 const labDep=id=>{let d=0,p;while(p=SPL.find(y=>y.evo===id)){d++;id=p.id}return d};
-/* 能用到第几式，看「招式进化」那一格（线上不限）；还不能用的那一式，换成它进化前的 */const labEvo=bt=>LABV.evo[bt]-1;
+/* 能用到第几式，看「招式进化」那一格（线上不限）；还不能用的那一式，换成它进化前的 */const labEvo=bt=>BAL.evo[bt]-1,labD9On=(p,b)=>BAL.d9[p].v[b]>0;
 const labDown=(id,bt)=>{const mx=labEvo(bt);while(labDep(id)>mx)id=SPL.find(y=>y.evo===id).id;return id};
 /* 基础战法：排法字符串最后写「bs:战法id」就用那一种，不写用这一路默认的。剑修持剑，别的武修拳用撼山、掌腿用归元，法修用本系那一种 */
 const labBs0=(k,bt,wp)=>{const [f,w]=labRoots(k);return f.length&&!w.length?BASIC.find(x=>x.el===f[0]).id:wp==='剑'?bt?'pojunj':'jifeng':f.length||!bt?'pugong':w.includes('拳')?'hanshan':'guiyuan'};
@@ -17,11 +17,11 @@ const labBs0=(k,bt,wp)=>{const [f,w]=labRoots(k);return f.length&&!w.length?BASI
 /* 「兵器 招*占几位 … bs:战法」拆开 */const labKit=s=>{const [wp,...l]=s.split(' '),b=l.find(i=>i.startsWith('bs:'));return {wp,o:l.filter(i=>i!==b).join(' '),...(b?{bs:b.slice(3)}:{})}};
 /* 主线快照的那个人；招式还不许进化到那一式的，换成进化前的，占的位子并到一起 */
 /* 新规矩开着时，另备一套同一个人照新规矩重排的（新方案的 kits.main），两套取快的；线上一侧只用原来那套 */
-const labMain=(bt,k)=>{const z=LABK.main[bt+'|'+k];if(!z)return [];const re=LABV.own&&LABPLAN&&((LABPLAN.kits||{}).main||{})[bt+'|'+k]||[];
+const labMain=(bt,k)=>{const z=LABK.main[bt+'|'+k];if(!z)return [];const re=LABPLAN&&((LABPLAN.kits||{}).main||{})[bt+'|'+k]||[];
  return [z,...re.map(s=>({...z,...labKit(s)}))].map(y=>{const M=new Map(),lays={};labParse(y.o).forEach(([i,n])=>{const j=labDown(i,bt);M.set(j,(M.get(j)||0)+n);lays[j]=Math.max(lays[j]||0,z.lays[i]||0)});return {...y,o:[...M].map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),lays}}).filter((y,i,A)=>A.findIndex(x=>x.o===y.o&&x.bs===y.bs)===i)};
 /* 这一格有哪几套排法可试。lay：9 是练满，0 是照主线快照（只有那一套，多系多门没有）；kit 装备档 */
 /* 不许用的招（页面上点灭的）：带着它的排法一律不试 */const labBan=(o,ban)=>(ban||[]).some(i=>labParse(o).some(x=>x[0]===i));
-/* 这一行能用哪个大招（这一组数里有、又凑得出两种以上才备） */const labDzQ=(k,bt)=>(/^fa\d/.test(k)?['wx']:/^wu\d/.test(k)?['ww']:k==='du'?['wx','ww']:[]).filter(q=>LABV.dz[q][bt]>0);
+/* 这一行能用哪个大招（这一组数里有、又凑得出两种以上才备） */const labDzQ=(k,bt)=>(/^fa\d/.test(k)?['wx']:/^wu\d/.test(k)?['ww']:k==='du'?['wx','ww']:[]).filter(q=>BAL.dz[q].v[bt]>0);
 /* 九路单修大招：九路那九行必带自己的（炼气以不带的为准，两套都打），别的行带得上哪几路的就随便带：五系能带五系的，四门能带四门的（C 2026-12-29「五行 四门必须是最强的」，总设计定）。返回这一行能带哪几个 */const labD9Q=(k,bt)=>labRoots(k).flat().filter(p=>labD9On(p,bt)),labHas9=o=>/(^| )d9_/.test(o);
 /* 给一套排法带上大招：招位有空就放在最后，没空就让出一格——多占的招少占一位，或拿掉一招（那一系、那一门还得剩着别的招）。一套变成好几套，打了再比 */
 function labCarry(x,q,bt,k,kit,lay){const id='dz_'+q,l=labParse(x.o),str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),path=i=>{const y=SPLM[i];return y.aux||y.dz?'':y.k==='wu'?y.men:y.el},fits=l=>{labSet({bt,k,kit,lay,...x,o:str([...l,[id,1]])});return ordPlan().every((y,j)=>y.on&&(y.n||1)>=(l[j]||[0,1])[1])};
@@ -29,9 +29,9 @@ function labCarry(x,q,bt,k,kit,lay){const id='dz_'+q,l=labParse(x.o),str=l=>l.ma
  let L=cut(l);for(let d=0;d<2&&!out.length;d++){L.forEach(y=>{if(out.length<4&&fits(y))out.push({...x,o:str([...y,[id,1]])})});if(!out.length)L=L.flatMap(cut).slice(0,12)}return out}
 /* 备好的排法：这一组数里没有大招就把它拿掉；有就把带的、不带的都备上 */
 /* 最强排法那一行：新方案里备的「什么都能带」时最强的几套，每套自己写着照哪一行摆人；这一组数里没有的大招就不算 */
-const labTop=(bt,kit,lay,m,ban)=>kit!=='std'||!lay||m!=='boss'?[]:(((LABPLAN||{}).kits||{}).top||[])[bt]?.filter(([,s])=>[...s.matchAll(/d9_(.)/g)].every(x=>labD9On(x[1],bt))&&[...s.matchAll(/dz_(w.)/g)].every(x=>LABV.dz[x[1]][bt]>0)&&/d[z9]_/.test(s)).map(([k,s])=>({k:LROWS.includes(k)?k:'du',...labKit(s)})).filter(x=>!labBan(x.o,ban))||[];
-/* 五系齐又带五行灭绝、四门齐又带万武归宗的，不管另外带了什么，都算五系、四门那一边，不算兼修（总设计 2026-12-29 定；只在大招算系算门时） */
-const labFull=o=>{if(!LABV.dza)return false;const l=o.split(' ').map(i=>i.split('*')[0]),q=new Set(l.map(i=>SPLM[i]).filter(x=>x&&!x.aux&&!x.dz).map(labPath));return l.includes('dz_wx')&&LF.every(p=>q.has(p))||l.includes('dz_ww')&&LW.every(p=>q.has(p))};
+const labTop=(bt,kit,lay,m,ban)=>kit!=='std'||!lay||m!=='boss'?[]:(((LABPLAN||{}).kits||{}).top||[])[bt]?.filter(([,s])=>[...s.matchAll(/d9_(.)/g)].every(x=>labD9On(x[1],bt))&&[...s.matchAll(/dz_(w.)/g)].every(x=>BAL.dz[x[1]].v[bt]>0)&&/d[z9]_/.test(s)).map(([k,s])=>({k:LROWS.includes(k)?k:'du',...labKit(s)})).filter(x=>!labBan(x.o,ban))||[];
+/* 五系齐又带五行灭绝、四门齐又带万武归宗的，不管另外带了什么，都算五系、四门那一边，不算兼修（总设计 2026-12-29 定） */
+const labFull=o=>{const l=o.split(' ').map(i=>i.split('*')[0]),q=new Set(l.map(i=>SPLM[i]).filter(x=>x&&!x.aux&&!x.dz).map(labPath));return l.includes('dz_wx')&&LF.every(p=>q.has(p))||l.includes('dz_ww')&&LW.every(p=>q.has(p))};
 function labCands(bt,k,kit,lay,m,ex,ban){if(k==='top')return labTop(bt,kit,lay,m,ban);if(!lay)return labMain(bt,k).filter(z=>!labBan(z.o,ban));
  const Q=labDzQ(k,bt),out=[],put=x=>{const j=JSON.stringify(x);if(!out.some(y=>JSON.stringify(y)===j))out.push(x)};
  labCands0(bt,k,kit,lay,m,(ex||[]).map(s=>s.split(' ').filter(i=>!/^dz_/.test(i)||Q.some(q=>i.startsWith('dz_'+q))).join(' ')),ban).forEach(x=>{put(x);if(/5|4/.test(k))Q.forEach(q=>labCarry(x,q,bt,k,kit,lay).forEach(put))});/* 用的是哪种战法写明，页面好显示 */return out.filter(x=>k!=='du'||!labFull(x.o)).map(x=>({...x,bs:x.bs||(x.P||{}).bs||labBs0(k,bt,x.wp)}))}
@@ -55,7 +55,7 @@ function labSet(c){LABZ=c.z||0;const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,
  const P=c.P||{};if(gr){S.hd=0;S.gw=null;const g=gwS();
   if(has(4)){S.root=[...ELS];S.gu=[...MENS];const m=Math.min(3,bt);ELS.forEach(e=>S.rootP[e]=m);MENS.forEach(e=>S.guP[e]=m);if(bt>=2){ELS.forEach(e=>g.ry[e]=1);MENS.forEach(e=>g.gy[e]=1)}if(bt>=4){S.hd=1;g.dt=1}}
   if(has(6)){S.gf=GF.filter(x=>!x.gone&&!x.demon&&rGf(x)<=bt).map(x=>x.id);S.gf.forEach(i=>S.gfm[i]=LAYERXP[9])}}
- const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all&&!c.lays?SPL.filter(x=>!x.gone&&(!x.d9||labD9On(x.d9,bt))&&!x.dodge&&!x.demon&&!x.tong&&rSpl(x.id)<=bt&&labDep(x.id)<=labEvo(bt)&&(x.k==='wu'?(G?LW:w).includes(x.men):(G?LF:f).includes(x.el))).map(x=>x.id):[];
+ const l=labParse(c.o),ids=l.map(x=>x[0]),mine=c.all&&!c.lays?SPL.filter(x=>!x.gone&&(!x.d9||labD9On(x.d9,bt))&&!x.dodge&&!x.demon&&(!x.tong||x.d9)&&rSpl(x.id)<=bt&&labDep(x.id)<=labEvo(bt)&&(x.k==='wu'?(G?LW:w).includes(x.men):(G?LF:f).includes(x.el))).map(x=>x.id):[];
  S.spl=[...new Set([...ids,...mine,...(c.all?labDzQ(k,bt).map(q=>'dz_'+q):[])])];/* 九层的招早就进化过了，进阶后的也算学会，不然一出手就当场换成零层的新招 */
  const ly=i=>c.lays?c.lays[i]||0:lay;for(let i=0;i<S.spl.length;i++){const e=(SPLM[S.spl[i]]||{}).evo;if(e&&ly(S.spl[i])>=9&&!S.spl.includes(e))S.spl.push(e)}
  S.shm={};S.spl.forEach(i=>S.shm[i]=MOVEXP[ly(i)]);S.bsl=BASIC.map(x=>x.id);S.bsm={};S.bsl.forEach(i=>S.bsm[i]=BSXP[c.bl??lay]);
@@ -76,11 +76,10 @@ function labSet(c){LABZ=c.z||0;const {bt,k,kit,lay}=c,[f,w]=labRoots(k),wp=c.wp,
    从备好的几套和随手排的几十套起步，好的留下，换一招、换个先后、多占少占一位，再打，时间到了把最好的几套多打几场。
    几个后台线程各用一个种子同时搜，页面把结果合起来。c：{bt,k,kit,lay,m,X,seed,ms} */
 function labPool(c){const [f,w]=labRoots(c.k),dp=labEvo(c.bt),up=x=>rSpl(x.id)<=c.bt&&labDep(x.id)<=dp&&!(c.ban||[]).includes(x.id);
- return SPL.filter(x=>!x.gone&&!x.dz&&(!x.d9||labD9Q(c.k,c.bt).includes(x.d9))&&!x.dodge&&!x.demon&&!x.tong&&(x.aux||x.dmg>0)&&(x.k==='wu'?w.includes(x.men):f.includes(x.el))&&up(x)&&!(x.evo&&SPLM[x.evo]&&up(SPLM[x.evo]))).map(x=>({id:x.id,p:x.k==='wu'?x.men:x.el,wu:x.k==='wu',aux:!!x.aux,...(x.d9?{d9:1}:{})})).concat(labDzQ(c.k,c.bt).map(q=>({id:'dz_'+q,p:'',wu:q==='ww',aux:false,dz:1})).filter(x=>!(c.ban||[]).includes(x.id)))}
+ return SPL.filter(x=>!x.gone&&!x.dz&&(!x.d9||labD9Q(c.k,c.bt).includes(x.d9))&&!x.dodge&&!x.demon&&(!x.tong||x.d9)&&(x.aux||x.d9||x.dmg>0)&&(x.k==='wu'?w.includes(x.men):f.includes(x.el))&&up(x)&&!(x.evo&&SPLM[x.evo]&&up(SPLM[x.evo]))).map(x=>({id:x.id,p:x.k==='wu'?x.men:x.el,wu:x.k==='wu',aux:!!x.aux,...(x.d9?{d9:1}:{})})).concat(labDzQ(c.k,c.bt).map(q=>({id:'dz_'+q,p:'',wu:q==='ww',aux:false,dz:1})).filter(x=>!(c.ban||[]).includes(x.id)))}
 function labSearch(c){if(!c.lay)return [];const {bt,k,kit,lay,m,X}=c,P=labPool(c),PM=Object.fromEntries(P.map(x=>[x.id,x])),S1=labCands(bt,k,kit,lay,m),S0=S1.filter(x=>!labBan(x.o,c.ban)),base=kit==='grad'?(S1[0]||{}).P:null;let a=c.seed*7919+13|0;
  const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},ri=n=>Math.floor(rnd()*n),pick=l=>l[ri(l.length)],multi=/^(fa|wu)(\d)$/.exec(k),wps=multi?multi[1]==='fa'?['土']:LW:k==='du'?[...LW,...LF]:[k],hit=P.filter(x=>!x.aux&&!x.dz&&!x.d9);if(!hit.length)return [];/* 九路那几行筑基起必带自己的大招，炼气必不带 */const nd=multi||k==='du'||!P.some(x=>x.d9)?null:bt>0;
- /* 辅助法术算不算一系，看现在的规矩 */const axN=!LABV.ax&&typeof lianSp==='undefined';
- const okRow=l=>{const q=new Set(l.map(x=>PM[x[0]]).filter(x=>x&&!x.dz&&(axN||!x.aux)).map(x=>x.p)),L=l.map(x=>PM[x[0]]);if(L.some(x=>!x)||!q.size||L.every(x=>x.d9||x.aux||x.dz)||nd!=null&&L.some(x=>x.d9)!==nd)return false;return multi?q.size===+multi[2]&&L.some(x=>!x.aux&&!x.dz):k==='du'?L.some(x=>x.wu&&!x.aux&&!x.dz)&&L.some(x=>!x.wu&&!x.aux&&!x.dz)&&!labFull(l.map(x=>x[0]).join(' ')):true};
+ const okRow=l=>{const q=new Set(l.map(x=>PM[x[0]]).filter(x=>x&&!x.dz&&!x.aux).map(x=>x.p)),L=l.map(x=>PM[x[0]]);if(L.some(x=>!x)||!q.size||L.every(x=>x.d9||x.aux||x.dz)||nd!=null&&L.some(x=>x.d9)!==nd)return false;return multi?q.size===+multi[2]&&L.some(x=>!x.aux&&!x.dz):k==='du'?L.some(x=>x.wu&&!x.aux&&!x.dz)&&L.some(x=>!x.wu&&!x.aux&&!x.dz)&&!labFull(l.map(x=>x[0]).join(' ')):true};
  const str=l=>l.map(([i,n])=>i+(n>1?'*'+n:'')).join(' '),seen=new Map(),DZ=P.filter(x=>x.dz||x.d9&&nd!==false),BS={},/* 每种兵器下能用的战法 */bsL=wp=>BS[wp]||(labSet({bt,k,kit,lay,wp,o:hit[0].id,P:base}),BS[wp]=labBsL()),kOf=(wp,o,bs)=>wp+' '+o+' bs:'+bs,put=(wp,l,bs)=>{const o=str(l),L=bsL(wp);if(!L.includes(bs))bs=L.includes(labBs0(k,bt,wp))?labBs0(k,bt,wp):L[0];const key=kOf(wp,o,bs);if(l.length&&l.length<9&&okRow(l)&&!seen.has(key)){const x={wp,o,bs,l,n:0,s:0,w:0,v:0};seen.set(key,x);return x}return null};
  const go=(x,n)=>{labSet({bt,k,kit,lay,wp:x.wp,o:x.o,bs:x.bs,P:base});const pl=ordPlan();if(pl.some(y=>!y.on)){x.v=1e9;return}/* 多占的位子放不下会被压掉，照真排上的写 */if(!x.n){x.o=str(x.l=pl.map(y=>[y.id,y.n||1]));const q=kOf(x.wp,x.o,x.bs);if(seen.has(q)&&seen.get(q)!==x){x.v=1e9;return}seen.set(q,x)}for(let i=0;i<n;i++){if(m==='farm'){const l=labFarm(700+x.n,20);x.s-=l.reduce((p,q)=>p+q,0)/l.length}else{const [w,t]=labBoss(61000+c.seed*97+x.n,X,c.A);x.w+=w;if(w)x.s+=t}x.n++}x.v=m==='farm'?x.s/x.n:x.w?x.s/x.w/Math.max(.2,x.w/x.n):1e6};
  const one=()=>{let l;if(multi){const E=multi[1]==='fa'?['木','火','土','金','水']:[...LW],n=+multi[2],st=ri(E.length),ps=rnd()<.7?Array.from({length:n},(_,i)=>E[(st+i)%E.length]):E.map(e=>[rnd(),e]).sort((x,y)=>x[0]-y[0]).slice(0,n).map(x=>x[1]);l=ps.map(p=>{const h=hit.filter(x=>x.p===p);return h.length?[pick(h).id,1+ri(2)]:null}).filter(Boolean)}
@@ -136,5 +135,5 @@ function labGo(){LC0=JSON.stringify(C);labApply(LABP.kn);const w=LABP.who,fd=LFO
  window.labStat={t:[],k:0,down:0};LFT=S.time;const again=()=>{const l=labStat;l.k++;l.t.unshift(S.time-LFT);l.t.length=Math.min(l.t.length,5);LFT=S.time};
  bossKill=()=>{again()};const bc=bossCount;bossCount=m=>{if(LABP.mob)labStat.k++;else bc(m)};
  S.act={sk:'combat',id:LABP.mob?labLast()[Math.min(1,labLast().length-1)]:boss};resetC();C.fl=0;
- setInterval(()=>{if(C.heal>0)labStat.down=1;labStat.el=S.time-LFT;labStat.zj=LABV.za||LABV.zf!==1||LABV.zw!==1||LABV.zf2!==1||LABV.zw2!==1?{p:[...labPaths()],f:labZj('火'),w:labZj('拳'),a:LABV.za}:null;labStat.dz=S.spells.filter(i=>SPLM[i]&&SPLM[i].dz).map(i=>{const q=SPLM[i].dz,k=C.mon?labDzS(q).size:0;return {q,k,x:labDzX(q,k),l:(C.dzL||{})[q]||0}});labStat.d9=S.spells.filter((i,j,a)=>SPLM[i]&&SPLM[i].d9&&a.indexOf(i)===j).map(i=>({...labD9S(SPLM[i].d9),d:labD9T(SPLM[i].d9)}));labStat.on=!!(S.act&&S.act.sk==='combat')},300);
+ setInterval(()=>{if(C.heal>0)labStat.down=1;labStat.el=S.time-LFT;labStat.zj={p:lianOf().p,f:1,w:1,a:1};labStat.dz=S.spells.filter(i=>SPLM[i]&&SPLM[i].dz).map(i=>{const q=SPLM[i].dz,k=C.mon?dzS(q).size:0;return {q,k,x:Math.pow(BAL.dz[q].m,Math.max(0,k-1)),l:C.dzL||0}});labStat.d9=S.spells.filter((i,j,a)=>SPLM[i]&&SPLM[i].d9&&a.indexOf(i)===j).map(i=>({...labD9S(SPLM[i].d9),d:SPLM[i].d}));labStat.on=!!(S.act&&S.act.sk==='combat')},300);
  LABV.cut=LABP.cut||1;window.labLive=(o,cut,th,A)=>{const x=th&&!LABP.mob&&LABP.th>1?th:LTH;LABV.cut=cut||1;labThick(1);labApply(o);labThick(x);if(LABP.th>1)[MONM[boss].atk,MONM[boss].spd]=A||labSub(w.bt);recalc();force=dirty=true};force=dirty=true;render()}

@@ -300,7 +300,7 @@ const MIGS=[
  for(const k in S.aidT||{}){const x=S.aidT[k];if(x&&x.left>0){x.left=c(x.left);n=1}}
  if(n)note('正在起效的丹符、器具已按剩下的时间折成次数，只多不少。')}],
 ['0.169.0',(S,note)=>{/* 四到六个招位各走各的冷却 → 一条出招顺序：原来的招位照原样排在前面，基础战法补在最后（'@bs'）；配装方案同样处理 */
- if(S.v169)return;S.v169=1;const n=2+(S.bt||0),f=l=>{l=(Array.isArray(l)?l:[]).filter(x=>x!=='@bs').slice(0,n).filter(x=>x&&SPLM[x]&&!SPLM[x].gone);l.push('@bs');return l};
+ if(S.v169)return;S.v169=1;const n=2+(S.bt||0),f=l=>{l=(Array.isArray(l)?l:[]).map(x=>x==='wuxingmie'?'dz_wx':x/* 五行灭绝 v0.210 换了 id，不先换会当成没有的招删掉 */).filter(x=>x!=='@bs').slice(0,n).filter(x=>x&&SPLM[x]&&!SPLM[x].gone);l.push('@bs');return l};
  S.spells=f(S.spells);(S.presets||[]).forEach(P=>{if(P&&Array.isArray(P.spells))P.spells=f(P.spells)})}],
 ['0.184.0',(S,note)=>{/* 基础战法移出出招顺序，只选一种：排得最多的那一招留下当选中的（一样多取排在前面的），其余从顺序和配装方案里删去，法术武技的先后不动 */
  const f=o=>{if(!Array.isArray(o.spells))return 0;const n={};let b='';o.spells.forEach(x=>{if(!String(x).startsWith('@bs'))return;const id=x==='@bs'?o.bs:x.slice(4);if(BSM[id])n[id]=(n[id]||0)+1});for(const id in n)if(!b||n[id]>n[b])b=id;
@@ -325,8 +325,21 @@ const MIGS=[
  S.orders=[];delete S.ordT;
  if(got.length)note(`疗伤丹一炉改出多颗，手里的按同样倍数折算：${got.join('、')}。保留颗数、差事和目标也一起折了。`);
  if(back>0)note(`拍卖会取消，出价时冻结的 ${back.toLocaleString('en-US')} 灵石已退回。`)}],
-['0.208.3',migLw]
+['0.208.3',migLw],
+/* 升阶改算法（规格 54）：升过阶的法宝要写明气血、伤害从多少到多少，读档时还算不了，先记下来，main.js 启动时由 tjUp 去算 */
+['0.210.0',(S,note)=>{if(S.v210)return;S.v210=1;mig210(S,note);S.wlq=1;if((S.gear||[]).some(g=>g&&g.t&&GEAR[g.b]&&g.t!==GEAR[g.b].tier))S.tjq=1}]
 ];
+/* 0.210：旧的五行灭绝换成大招「五行灭绝」，熟练照留；这一世打赢过的首领、妖王按只数补残卷；没学的五行灭绝秘籍换成五行灭绝残卷。只做一次 */
+function mig210(S,note){{const t=S.tg||{};if(t.lei>0||t.fa>0){S.tgn=S.tgn||{};if(t.lei>0)S.tgn.lei=1;if(t.fa>0)S.tgn.fa=1}}
+ const O='wuxingmie',N='dz_wx',b=S.bank=S.bank||{},mv=a=>Array.isArray(a)?a.map(x=>x===O?N:x):a;
+ if(Array.isArray(S.spl)&&S.spl.includes(O))S.spl=[...new Set(mv(S.spl))];if(S.shm&&S.shm[O]!=null){S.shm[N]=Math.max(S.shm[N]||0,S.shm[O]);delete S.shm[O]}
+ S.spells=mv(S.spells);/* 首领那套照现有顺序抄一份。读档后还要替他并空位、重新排招的（hbq、aoq）先空着，跟着平时那套走，不然只改到一套 */{const l=(S.hbq||S.aoq?[]:S.spells||[]).map((x,i)=>[x,(Array.isArray(S.spn)&&S.spn[i])||1]).filter(x=>x[0]&&SPLM[x[0]]);S.osc=S.osl='w';S.os={w:null,b:l.length?{sp:l.map(x=>x[0]),sn:l.map(x=>x[1]),bs:S.bs,ocv:S.ocv|0}:null}}(S.presets||[]).forEach(P=>{if(P)P.spells=mv(P.spells)});((S.meta||{}).got||[]).forEach(e=>{if(e.k==='sp'&&e.x===O)e.x=N;if(e.k==='i'&&e.x==='mj_'+O)e.x='cj_wx'});
+ const K=S.kills||{},own=(S.spl||[]).includes(N),g={};S.cj=S.cj||{};
+ for(const m in CJM)if(K[m]>0&&!S.cj[m]){S.cj[m]=1;CJM[m].forEach(i=>{if(i==='cj_wx'&&own)return;g[i]=(g[i]||0)+1})}
+ if(b['mj_'+O]>0){if(!own)g.cj_wx=1;delete b['mj_'+O]}
+ {const c=S.meta&&S.meta.codex&&S.meta.codex.items;if(c&&c['mj_'+O])delete c['mj_'+O]}
+ for(const i in g){b[i]=(b[i]||0)+g[i];if(S.meta&&S.meta.codex&&S.meta.codex.items)S.meta.codex.items[i]=1}
+ if(own)note(`你学会的五行灭绝换成了新的大招「五行灭绝」，熟练照留。`);const l=Object.keys(g);if(l.length)note(`大招要用残卷参悟：这一世打赢过的首领、妖王，残卷补给你了：${l.map(i=>`${ITEMS[i].n} ×${g[i]}`).join('、')}。去招式页看哪几路能悟。`)}
 function runMigs(S,from,note){for(const [ver,fn] of MIGS)if(vcmp(ver,from)>0)fn(S,t=>note(ver,t))}
 
 /* ---------- 只和这个存档有关的变更说明：按读档前的样子判断 ---------- */
@@ -334,6 +347,16 @@ const hasWu=o=>(o.spl||[]).some(x=>SPLM[x]&&SPLM[x].k==='wu');
 const played=o=>((o.meta.st||{}).kills||0)>0||((o.st||{}).kills||0)>0;
 /* 第四项为 1：影响这份存档的东西（身上的东西变了或被替换、给了补偿、正在进行的事改了规则），放上层；其余收进「其他变更」 */
 const MIGNOTE=[
+['0.210.0',o=>(o.spl||[]).length>0,'招式的威力、消耗、出手用时都重新定过，练到第几层不变。排好的顺序照旧能用；想更快，可以在出招顺序里点一次「自动排招」。',1],
+['0.210.0',o=>(o.spells||[]).length>0,'出招顺序分成了两套：平时斩妖、打首领和妖王。首领那套现在和平时一样，要分开排，在顺序上方的下拉里换过去改。',1],
+['0.210.0',o=>Object.keys(((o.gw||{}).ry)||{}).length+Object.keys(((o.gw||{}).gy)||{}).length>0,'灵根、根骨圆满改成那一路伤害 +25%，不再是招牌加强一档。养到圆满的都算数，不用重来。',1],
+['0.210.0',o=>!!o.hd,'混沌灵根不再加五行伤害，五系法术都能放、渡劫雷威 -10% 照旧。',1],
+['0.210.0',o=>!!o.law,'大道换了：每走一步全部伤害 +4%，单独再乘一次，四步共 +16%。已经走的步数照算。',1],
+['0.210.0',o=>((o.tg||{}).lei||0)+((o.tg||{}).fa||0)>0,o=>`「引雷入体」「燃灵御雷」不再加伤害，改成下一次渡劫天雷伤害少几成：你${[[(o.tg||{}).lei,'引雷入体（-5%）'],[(o.tg||{}).fa,'燃灵御雷（-3%）']].filter(x=>x[0]).map(x=>x[1]).join('、')}得过，下一次渡劫生效一次，用掉就没。`,1],
+['0.210.0',o=>['poxie','zhanyao','yw_wanhun'].some(x=>(o.gf||[]).includes(x)),'破邪诀、斩妖诀、万魂归一经不再加伤害：破邪诀让首领掉落和灵石 +3%，另外两部各让小妖掉落和灵石 +3%（九层圆满）。',1],
+['0.210.0',o=>(o.beasts||[]).length>0||(o.pups||[]).some(p=>p.kind==='war'),'灵兽、战傀的伤害重新定过：带满时合计各约占你伤害的一成二。炼气的战傀变弱，金丹往后的都变强。',1],
+['0.210.0',played,'斩一只野外普通妖兽不再回 8% 气血。挂机的话，疗伤丹多带一些。',1],
+['0.210.0',o=>(o.gear||[]).some(g=>{const b=g&&GEAR[g.b];return b&&g.t&&g.t!==b.tier&&(b.fx||b.yb||b.nr||b.rw||b.arch)}),'妖宝、高级法宝升阶换了算法：新一阶普通法宝的属性，加上它原来比同阶普通法宝多出的那一点。你升过阶的那几件，属性多数会变小，少数略涨；独门效果、铭刻、祭炼都没动。',1],
 ['0.208.0',o=>[1,2,3,4,5].some(t=>(o.bank||{})['zsp'+t]>0),o=>`手里的妖宝碎片都算通用碎片了，一片不少：${[1,2,3,4,5].filter(t=>(o.bank||{})['zsp'+t]>0).map(t=>`${'一二三四五'[t-1]}阶 ${fmt(o.bank['zsp'+t])} 片`).join('、')}。炼器里一片合成一片专用碎片，本境界哪只妖兽的都行。`,1],
 ['0.208.0',played,'专属妖宝各对一只妖兽：普通妖兽只掉自己那种碎片，想合哪件就去斩哪只，炼器的用料里写着是谁的碎片。已经合好的不变。',1],
 ['0.207.0',o=>Object.values(o.stg||{}).some(n=>n>0),'关隘的加成换了，已过的不用重过：每境界第一道只给气血、灵力上限或暴击，大头挪到了每境界最后一道，所以第三、五、七、九道比以前薄。',1],
@@ -454,6 +477,7 @@ function normalize(S){
  const f=freshLife(S.meta);for(const k in f)if(S[k]===undefined)S[k]=f[k];for(const k in f.xp)if(S.xp[k]===undefined)S.xp[k]=0;for(const k in f.st)if(S.st[k]===undefined)S.st[k]=f.st[k];for(const k in f.dong.b)if(S.dong.b[k]===undefined)S.dong.b[k]=0;
  S.ocv=clamp(S.ocv|0,-9,9)||0;
  if(!S.spl)S.spl=['huoqiu'];{const l=Array.isArray(S.spells)?S.spells:['huoqiu'],n=Array.isArray(S.spn)&&S.spn.length===l.length?S.spn:[];S.spn=l.map((_,i)=>clamp(Math.floor(+n[i])||1,1,9)).filter((_,i)=>SPLM[l[i]]);S.spells=l.filter(x=>SPLM[x])}
+ {const o=isObj(S.os)?S.os:{},cl=x=>{if(!isObj(x)||!Array.isArray(x.sp))return null;const n=Array.isArray(x.sn)&&x.sn.length===x.sp.length?x.sn:[];return {sp:x.sp.filter(i=>SPLM[i]),sn:x.sp.map((_,i)=>clamp(Math.floor(+n[i])||1,1,9)).filter((_,i)=>SPLM[x.sp[i]]),bs:BSM[x.bs]?x.bs:'pugong',ocv:clamp(x.ocv|0,-9,9)||0}};S.os={w:cl(o.w),b:cl(o.b)};for(const k of ['osc','osl'])if(S[k]!=='b'||!S.os.w)S[k]='w'}
  for(let b=1;b<=Math.min(S.bt,3);b++)if(S.grade[b]===undefined)S.grade[b]=0;
  if(S.body==='hundun'){S.body=null;S.hd=true;S.root=[...ELS]}
  if(TESTMODE){S.rr=Math.max(S.rr||0,99);S.rb=Math.max(S.rb||0,99)}
@@ -529,7 +553,7 @@ function vSave(){const bk=bakList();const N=S.meta.migNote;
 ${bk.length?`<table class="tl svbak"><tbody>${bk.map((b,i)=>`<tr><td>${bakWhen(b.t)}</td><td>v${b.ver}</td><td>${b.why||''}</td><td class="tool">${Math.ceil(b.raw.length/1024)} KB</td><td><button class="btn sm" data-sv="bakres:${i}">还原</button> <button class="btn sm" data-sv="bakexp:${i}">导出</button></td></tr>`).reverse().join('')}</tbody></table>`:'<p class="tool">还没有备份。</p>'}${(L=>L?`<p class="tool">放弃的原存档：${bakWhen(L.t)} · ${Math.ceil(L.raw.length/1024)} KB（${L.err||'读不出'}） <button class="btn sm" data-sv="bakres:lost">还原</button> <button class="btn sm" data-sv="bakexp:lost">导出</button></p>`:'')(lostGet())}
 <div class="acts">${N?`<button class="btn" data-sv="note">再看变更说明（v${N.from} → v${N.to}）</button>`:''}<button class="btn" data-sv="dl">把当前存档下载为文件</button></div></div>`}
 function noteHtml(N){const li=r=>`<li><span class="tool">v${r[0]}</span> ${r[1]}</li>`,me=N.rows.filter(r=>r[2]),ot=N.rows.filter(r=>!r[2]);
- return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后的变化（旧存档可以直接继续；读档前已自动备份原存档，可在玉简页「存档保护」还原）：</p><div class="mignote" style="max-height:62vh;overflow:auto"><div id="aou">${aouHtml()}</div>${me.length?`<h4>影响你这份存档的</h4><ul class="tl">${me.map(li).join('')}</ul>`:'<p class="tool">没有影响你这份存档的改动。</p>'}${ot.length?`<details><summary>其他变更（${ot.length} 条）</summary><ul class="tl">${ot.map(li).join('')}</ul></details>`:''}</div><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
+ return `<h3>变更说明</h3><p class="tool">这份存档上次在 v${N.from} 玩，之后的变化（旧存档可以直接继续；读档前已自动备份原存档，可在玉简页「存档保护」还原）：</p><div class="mignote" style="max-height:62vh;overflow:auto">${wlHtml(N)}${tjHtml(N)}<div id="aou">${aouHtml()}</div>${me.length?`<h4>影响你这份存档的</h4><ul class="tl">${me.map(li).join('')}</ul>`:'<p class="tool">没有影响你这份存档的改动。</p>'}${ot.length?`<details><summary>其他变更（${ot.length} 条）</summary><ul class="tl">${ot.map(li).join('')}</ul></details>`:''}</div><p class="tool">完整的更新日志在玉简里，这份说明以后也可以在玉简页「存档保护」再看。</p>`}
 function svRestore(i){const bk=bakList(),b=i==='lost'?lostGet():bk[i];if(!b)return;
  const p=tryParse(b.raw),bad=p?checkSave(p):'数据不完整';const nv=p&&vcmp(saveVer(p),VERSION)>0;
  if(bad||nv){modal(`<h3>这份备份读不了</h3><p>${bad?'备份里的'+bad:'备份来自更新的版本'}。</p>`);return}

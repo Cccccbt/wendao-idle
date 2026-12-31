@@ -69,8 +69,8 @@
 #tip .ttr .ori,#tip .ttr svg.msi,#tip .ttr .asi{width:15px;height:15px;margin-right:4px;vertical-align:-3px}
 
 /* 伤害图：每次出手一根柱 */
-.omp{--m-fa:light-dark(#2a78d6,#5aa8ee);--m-wu:light-dark(#b8561a,#f0a05a);--m-bs:light-dark(#8a7a4a,#c9bb8a);--m-pad:light-dark(#8d9298,#7d868c);--m-fin:light-dark(#c79200,#ffd34d);--m-dot:light-dark(#b8323a,#ff6b5a)}
-.m-fa{--m:var(--m-fa)}.m-wu{--m:var(--m-wu)}.m-bs{--m:var(--m-bs)}.m-pad{--m:var(--m-pad)}.m-fin{--m:var(--m-fin)}.m-dot{--m:var(--m-dot)}
+.omp{--m-fa:light-dark(#2a78d6,#5aa8ee);--m-wu:light-dark(#b8561a,#f0a05a);--m-bs:light-dark(#8a7a4a,#c9bb8a);--m-pad:light-dark(#8d9298,#7d868c);--m-fin:light-dark(#c79200,#ffd34d);--m-dot:light-dark(#b8323a,#ff6b5a);--m-zx:light-dark(#c26a12,#ffa24a)}
+.m-fa{--m:var(--m-fa)}.m-wu{--m:var(--m-wu)}.m-bs{--m:var(--m-bs)}.m-pad{--m:var(--m-pad)}.m-fin{--m:var(--m-fin)}.m-dot{--m:var(--m-dot)}.m-zx{--m:var(--m-zx)}
 .dmb{display:flex;flex-direction:column;justify-content:flex-end;padding:0 1px}.dmb u{display:block;background:var(--m);text-decoration:none;min-height:1px}.dmb u:first-child{border-radius:3px 3px 0 0}.dmb u.m-fin+u{margin-top:1px}.dmb:hover u{filter:brightness(1.2)}
 .dmk .dsw{display:inline-grid;place-items:center;border-bottom:3px solid var(--m);border-radius:1px;padding-bottom:1px;margin-right:2px}.dmk .dsw svg{width:17px;height:17px;margin:0}
 
@@ -96,6 +96,10 @@
 /* 老存档升级时替他排一次：变更说明顶上那一块 */
 .aou{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 12px;margin:0 0 10px;border:1px solid #c9a14a;border-radius:10px;background:#ffd76a1c}.aou .ori{width:22px;height:22px;flex:none}.aou small{color:var(--mut)}.aoun{display:inline-flex;align-items:center;gap:6px}.aoun b{font-size:16px;font-variant-numeric:tabular-nums}.aoup{flex:1 1 100%}.aoup svg{width:20px;height:20px;flex:none}.aoub{display:inline-flex;gap:8px;margin-left:auto}
 .aouh{flex:1 1 100%;display:flex;align-items:center;gap:8px}.aoub .btn .ori{width:16px;height:16px;margin-right:4px}
+/* 升阶重算提示里的法宝格子 */
+.tjl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.tjg{display:inline-flex;align-items:center;gap:6px;padding:3px 9px 3px 4px;border:1px solid #c9a14a66;border-radius:9px;cursor:help}.tjg .gic>svg{width:28px;height:28px}.tjg small{color:inherit}.tjn .qic{width:22px;height:22px;flex:none;vertical-align:-5px;margin-right:4px}
 /* 自动排招打谁（v0.202） */
 .sel.aos{display:inline-flex;align-items:center;gap:5px;min-height:0;margin:0;padding:4px 9px}.aos b{display:inline-flex;align-items:center;gap:5px;font-weight:500;font-size:13px}.aos span{display:inline-flex;align-items:center}.aos small:empty{display:none}.aos b svg{width:22px;height:22px;flex:none;margin:0}
 .aor .vch svg{width:16px;height:16px;flex:none}.aor .vch small{color:var(--mut)}
+/* 大招参悟条件 */
+.dzq svg.sic{width:15px;height:15px;flex:none}[data-dzwu]{display:inline-flex;align-items:center;gap:5px}[data-dzwu] .ori{width:17px;height:17px}

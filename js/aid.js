@@ -33,7 +33,8 @@ function aidFill(k,over=0){const id=S.aid[k];if(!S.aidT[k]&&id&&has(id)&&aidFit(
 function aidTick(){for(const k of AIDKS){const c=S.aidT[k];if(c&&!ITEMS[c.id])delete S.aidT[k];aidFill(k)}aidSync()}
 /* 本体做完一次：对得上的加成各扣一次。t 是这一次的基础用时，超过十秒的每十秒算一次；A 是刚做完的那件事（做完可能已经停手） */
 function cntUse(sk,t,A){if(!A)return;const w=Math.max(1,Math.ceil(t/10)),X={sk,id:A.id};
- for(const k in S.buffs)if(S.buffs[k]>0&&buffFit(k,sk)){S.buffs[k]=Math.max(0,S.buffs[k]-w);if(!S.buffs[k]){log(`${bufIt(k).n}的药效用完了`,'warn');force=true}}
+ /* 六种斗法丹同服：斩一只只扣剩得最多的那一种，一样多照 DOUF 的次序 */const dm=sk==='combat'?DOUF.reduce((a,k)=>(S.buffs[k]||0)>(a?S.buffs[a]:0)?k:a,''):'';
+ for(const k in S.buffs)if(S.buffs[k]>0&&buffFit(k,sk)&&(sk!=='combat'||!DOUF.includes(k)||k===dm)){S.buffs[k]=Math.max(0,S.buffs[k]-w);if(!S.buffs[k]){log(`${bufIt(k).n}的药效用完了`,'warn');force=true}}
  for(const k of AIDKS){const c=S.aidT[k];if(!c||!ITEMS[c.id]||!aidFit(c.id,X))continue;c.left-=w;if(c.left<=0){delete S.aidT[k];if(S.aid[k]&&!has(S.aid[k]))log(`${ITEMS[S.aid[k]].n}用完了，这份加成停了`,'warn');aidFill(k,c.left)}}
  aidSync()}
 /* 从储物袋「使用」：放进它那一格 */
