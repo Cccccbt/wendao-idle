@@ -531,7 +531,7 @@ hanjingzhuang:{n:'寒晶桩',ic:'post',c:'#a8e4ff',v:260,d:'寒气透骨的晶�
 mofengsha:{n:'磨锋砂',ic:'sand',c:'#c8a860',v:50,d:'一阶、二阶法宝升品、升阶时用'},xingshamoshi:{n:'星砂磨石',ic:'whet',c:'#ffd76a',v:130,d:'三阶法宝升品、升阶时用'},
 /* 符与阵 */
 fu_ys1:{n:'一阶御兽符',ch:'驯',ic:'fu',c:'#d9b07a',v:14,d:'斩杀炼气境的妖兽时有几率收服'},fu_ys2:{n:'二阶御兽符',ch:'御',ic:'fu',c:'#a8c86a',v:46,d:'斩杀妖兽时有几率收服，筑基境的妖兽要用它'},fu_yinqi:{n:'引气符',ch:'引',ic:'fu',c:'#7fc8e8',v:34,d:'贴身运气，修炼法力时消耗'},fu_tongmai:{n:'通脉符',ch:'脉',ic:'fu',c:'#5aa8d8',v:43,d:'过炼法关隘「通脉」时用'},fu_yinlei:{n:'引雷符',ch:'雷',ic:'fu',c:'#8a7aff',v:136,d:'引天雷淬炼法力，修炼法力时消耗'},fu_zhumai:{n:'筑脉符',ch:'筑',ic:'fu',c:'#4a78c8',v:209,d:'过炼法关隘「筑脉」时用'},
-z_kunshou:{n:'困兽阵盘',ic:'pan',c:'#c89a6a',v:70,zl:'war',zb:{red:.08},d:'战斗阵：减伤 8%（占 5 神识）'},z_juyuan:{n:'聚元阵盘',ic:'pan',c:'#7fb8f0',v:150,zl:'life',zb:{xp_ti:.1,xp_fa:.1},d:'生活阵：炼体、炼法经验 +10%'}});
+z_kunshou:{n:'困兽阵盘',ic:'pan',c:'#c89a6a',v:70,zl:'war',zb:{red:.08},d:'战斗阵：减伤 8%，法术、武技准头各加一截，境界越高加得越多（占 5 神识）'},z_juyuan:{n:'聚元阵盘',ic:'pan',c:'#7fb8f0',v:150,zl:'life',zb:{xp_ti:.1,xp_fa:.1},d:'生活阵：炼体、炼法经验 +10%'}});
 Object.assign(ITEMS.nilin,{n:'逆鳞',d:'黑水蛟掉落。织星辰捕网{3|、二阶战傀}，也作铭刻与妖王引子'});ITEMS.langya.d='旧材料，如今的黑风妖狼不再掉落，可以卖掉';
 ITEMS.lingmo.d='朱砂调成，画高一等的符要用';ITEMS.lingjing.d='掘矿时偶得。祭炼、升品高阶法宝用，也能当灵石使';ITEMS.huiyuan.heal=250;
 Object.assign(ITEMS,{xiaomao:{n:'山魈毛',ic:'fur',c:'#8a6242',v:8,d:'山魈背上的硬毛{1|，画一阶御兽符}'},huhao:{n:'狐尾毫',ic:'tailhair',c:'#e2682a',v:10,d:'赤焰狐尾尖的细毫{2|，画游山令}'},langchi:{n:'狼牙',ic:'fang',c:'#e8e2d0',v:10,d:'黑风妖狼的獠牙，炼啸月狼牙坠'},youlin:{n:'幽磷',ic:'phos',c:'#6fe0b8',v:25,d:'游魂散去后飘着的磷火，点青磷魂灯'}});
@@ -1652,7 +1652,7 @@ const GF=[
 {id:'danxin',n:'丹心诀',slot:'aux',src:'master',m:'dan',p:{xp_alch:.01},d:'丹峰独门'},
 {id:'jiugong',n:'九宫阵诀',slot:'aux',src:'master',m:'zhen',p:{xp_zhen:.015,xp_fu:.01},d:'阵峰独门'},
 {id:'yufeng',n:'御风步',slot:'move',src:'dungeon',dg:'luoxia',p:{dodge:.005},d:'闪避'},
-{id:'baigu',n:'白骨观',slot:'aux',src:'dungeon',dg:'wangu',p:{xp_shen:.015},d:'万骨冢首破'},
+{id:'baigu',n:'白骨观',slot:'aux',src:'dungeon',dg:'wangu',p:{xp_shen:.015,acc:5},d:'万骨冢首破'},
 {id:'sanmei',n:'三昧火诀',slot:'main',src:'dungeon',dg:'fentian',p:{'el_火':.005},d:'焚天秘境首破'},
 {id:'xuanming',n:'玄冥真经',slot:'main',src:'dungeon',dg:'hanyuan',p:{'el_水':.005},d:'寒渊秘境首破'},
 {id:'taishang',n:'太上忘情',slot:'main',src:'dungeon',dg:'tianwai',p:{xp_all:.01875},d:'天外魔域首破'},
@@ -1662,7 +1662,7 @@ const GF=[
 {id:'tiangong',n:'天工开物',slot:'aux',src:'insight',isk:'forge',need:600,p:{cuts_forge:.05},d:'炼器感悟'},
 {id:'xingdou',n:'周天星斗图',slot:'aux',src:'insight',isk:'zhen',need:400,p:{cuts_zhen:.05},d:'布阵感悟'},
 {id:'wanshou',n:'万兽通灵篇',slot:'aux',src:'insight',isk:'yushou',need:500,p:{cuts_yushou:.05},d:'御兽感悟'},
-{id:'jinggang2',n:'铁骨铮铮',slot:'main',src:'insight',isk:'ti',need:1000,p:{hpp:.015},d:'炼体感悟'}];
+{id:'jinggang2',n:'铁骨铮铮',slot:'main',src:'insight',isk:'ti',need:1000,p:{hpp:.015,acc_wu:5},d:'炼体感悟'}];
 GF.push({id:'dingxin',n:'鼎心诀',slot:'aux',src:'master',m:'dd_dan',p:{xp_alch:.01},d:'丹鼎谷独门'},
 {id:'tianjian',n:'天剑诀',slot:'aux',src:'master',m:'tj_jian',p:{melee:.0075},d:'天剑阁独门'},
 {id:'wanfu',n:'万符真解',slot:'aux',src:'master',m:'wf_fu',p:{xp_fu:.01},d:'万符门独门'},
@@ -1691,7 +1691,7 @@ GF.push(
 {id:'kaishan',n:'开山诀',slot:'aux',src:'insight',isk:'mine',need:800,p:{spd_mine:.025,low_mine:.025},d:'掘灵矿'},
 {id:'qianji',n:'千机傀儡经',slot:'aux',src:'insight',isk:'kui',need:500,p:{cuts_kui:.05},d:'傀儡术'},
 {id:'fulu',n:'符箓真形',slot:'aux',src:'insight',isk:'fu',need:600,p:{xp_fu:.01},d:'制符'},
-{id:'lianfa',n:'炼法心诀',slot:'aux',src:'insight',isk:'fa',need:800,p:{cuts_fa:.05},d:'炼法'},
+{id:'lianfa',n:'炼法心诀',slot:'aux',src:'insight',isk:'fa',need:800,p:{cuts_fa:.05,acc_fa:5},d:'炼法'},
 {id:'guanxiang',n:'观想图',slot:'aux',src:'insight',isk:'shen',need:800,p:{cuts_shen:.05},d:'神识'},
 {id:'tuna',n:'吐纳法',slot:'main',src:'insight',isk:'cult',need:1500,p:{xp_cult:.015},d:'修炼'});
 /* v0.90 五次突破渡过第三档的劫各得一部（突破与经验类），记入见闻录 */
@@ -1836,8 +1836,9 @@ const VBASE=[['zhuji',60],['jinyuan',250],['ningying',700],['huashen',2000],['qi
 /* 版本号：每次更新时改这里 */
 /* 方子的叫法：按系统叫丹方、器谱、符谱、阵图、傀儡图，其余泛称方子（规格 24） */
 const recN=k=>({alch:'丹方',forge:'器谱',fu:'符谱',zhen:'阵图',kui:'傀儡图'})[k]||'方子';
-const VERSION='0.210.0',VDATE='2026-12-31';
+const VERSION='0.211.0',VDATE='2026-12-31';
 const CHANGELOG=[
+  ['0.211.0','2026-12-31',['准头多了好些来路，原来等级和境界给的一点没少。发冠两种准头都加，法器加法术准头，护腕加武技准头：阶越高加得越多，每升一品再多 10%，祭炼每层再多 2.5%','九尾狐裘、雷鹰羽冠、洞天镜另加准头，原来的效果照旧','灵根提纯加法术准头，根骨淬骨加武技准头，每次 +5，圆满再 +15，几路里只算最高的一路','《炼法心诀》加法术准头，《铁骨铮铮》加武技准头，《白骨观》两种都加，各 +5，练满九层 +10','布着困兽阵时两种准头都加，境界越高加得越多','每一样加了多少，悬停角色页的准头就看得到；法宝那一行也写着']],
   ['0.210.0','2026-12-31',['招式重新定过：页面上写的威力就是打出来的底数，再乘本境界的底和看得见的加成，没有别的系数了。每练一层都是伤害 +5%、消耗 -3%，九路一样','招牌都拿全额。多系法术每接一环 +10%，顺着相生接的一环翻倍；妖兽身上每多带一门武技的伤，武技 +10%。五行相克的一环不再必定暴击；打妖兽的五行克制照旧','新招：每一路各有一门绝学。头一回打赢首领、妖王得残卷，本路一招练到五层，就能在招式页参悟','出招顺序存两套：平时斩妖一套，打首领和妖王一套，对手换了自动换；「自动排招」点一次两套都排。熟练按两套一起算，都用上的招不会少涨','首领重新定过：出手放慢，每只各有自己的本事，到点就放、闪不开，用护盾挡，冰封震魂只能往后推。战况里写着下一次还有几秒','斩一只野外普通妖兽不再回 8% 气血，挂机回血靠疗伤丹、招式和装备','绝学挂在身上时，战况里有带图标的小标，悬停看还剩多久、现在多打几成','伤害加成合成五类：装备本身、灵根根骨、铭刻共鸣、独特效果、功法和其他。同一类里相加，类和类相乘。法宝囊里五条写着现在多少、最多多少，悬停看每一份从哪来、还差什么','法宝都写成「伤害 +N%」。灵力上限和武技准头改由境界给','独特效果一身最多占 30%：专属妖宝全身只算一件，占 15%；别的特殊装备占 5% 到 15%。戴多了可以自己点哪件先算','四十五件专属妖宝的打法重新定过，十一件换了做法，看法宝说明','五只妖王重新定过，约一分钟一场，要带足疗伤丹。灵兽、战傀的攻击跟着境界涨，后期不再白带','斩妖诀、破邪诀、万魂归一经和妖兽研究改成多掉东西；引雷入体、燃灵御雷改成下一次渡劫天雷少伤几成']],
   ['0.208.3','2026-12-29',['修正：掘灵矿 50 级挖的矿和雷鹰掉的灵材「雷晶」原来混成了同一样东西。矿改叫「雷纹石」，「雷晶锭」改叫「雷纹锭」、「雷晶淬脉环」改叫「雷纹淬脉环」，雷鸣丹、五雷正法符、雷池、几件兵器和雷泽宝箱用的是雷纹石；灵材「雷晶」只从雷鹰身上来。手里已有的雷晶全部按灵材保留。']],
   ['0.208.2','2026-12-29',['见闻录的道果、成就两张卡上，多了几句线索。']],
@@ -2489,7 +2490,7 @@ put({zc_luoxia:0,rw_wanyao:{steal:.03},zhanyao:0},M);
 put({rw_hongchen:{xp_all:.05},yb_langya:0,yb_xingzhao:0,sw_tj:0},F);
 put({rw_wuxing:0,yb_guzhu:0,yb_hunyu:{steal:.03},yb_bingjie:0,sw_wf:{fu:.15},huanyue:{eva:5}},P);
 put({yb_yw5:0},{spell:.05,melee:.05});
-put({yb_yingguan:{eva:3},yb_yw3:{eva:4}},{crit:.06});
+put({yb_yingguan:{eva:3,acc:15},yb_yw3:{eva:4}},{crit:.06});GEAR.yb_huqiu.yb.acc=5;GEAR.zc_dongtian.fx.acc=30;
 put({yb_jiaoxue:0,yb_yw2:{red:.04}},{el_水:.05});put({yb_wuyu:0,sw_dd:{burnRed:.1}},{el_火:.05});put({sw_ql:{xp_all:.03}},{el_木:.05});put({zc_xuehe:{steal:.03},sw_xh:{steal:.04}},{men_掌:.05});
 GEAR.rw_renwang.fx={xp_all:.05};
 /* 专属妖宝：底子和同阶白板一样，打法在 zhuanshu.js（数在 ZXV） */

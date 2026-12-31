@@ -79,7 +79,7 @@ function maiBuild(){
  {const up=mSys('up',{sys:'gear',n:'法宝升品、升阶',ic:['whet','#ffd76a']});['mofengsha','xingshamoshi','chiyangmoshi','xingsuimoshi','hunyuanmoshi'].forEach(i=>maiE(mI(i),up,1));maiE(up,mFx('up',{sys:'gear',lab:()=>'品质升一档'}),0);
   const tm=mSys('tame',{sys:'combat',n:'收服妖兽',ic:['paw','#7fcf7a']});['fu_ys1','fu_ys2','fu_ys3','fu_ys4','fu_ys5','fu_yushou'].forEach(i=>maiE(mI(i),tm,1));
   const kl=mSys('kl',{sys:'kui',n:'帮手的口粮',ic:['grain','#f2d36b']});GATHER.forEach(k=>ACT[k].forEach(a=>{if(a.lv<=80)maiE(mI(Object.keys(a.out)[0]),kl,1)}));maiE(kl,mFx('kl',{sys:'kui',lab:()=>'弟子和干活的傀儡出活 +25%'}),0);
-  const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层伤害、防御、气血都加'}),0);
+  const jx=mSys('jx',{sys:'gear',n:'祭炼法宝',ic:['gear','#7fd0b8']});['lingjing','cuifeng'].forEach(i=>maiE(mI(i),jx,1));maiE(jx,mFx('jx',{sys:'gear',lab:()=>'每层伤害、防御、气血、准头都加'}),0);
  {const mkn=mSys('mk',{sys:'gear',n:'铭刻法宝',ic:['gear','#f2d36b']});MKMAT.flat().forEach(i=>maiE(mI(i),mkn,1));maiE(mkn,mFx('mk',{sys:'gear',lab:()=>'铭一路：本路加成，三件、五件共鸣'}),0)}
   const tb=mSys('trib',{sys:'cult',n:'渡劫',ic:['bolt','#9cc8ff']});BTPILL.forEach(i=>maiE(mI(i),tb,1));['fu_hufa','z_hufa'].forEach(i=>maiE(mI(i),tb,1));
   const dg=mSys('dong',{sys:'dong',n:'洞府建造',ic:['house','#d9b07a']});DONGMAT.forEach(([a,b])=>{maiE(mI(a),dg,0);maiE(mI(b),dg,0)});DONG.forEach(f=>{if(f.x)maiE(mI(f.x),dg,0)});
