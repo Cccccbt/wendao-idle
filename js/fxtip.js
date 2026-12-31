@@ -49,9 +49,9 @@ return o}
 
 /* 大招：挂在自己身上还没完的，和两个合招现在凑了几种。k 就是招式 id，图标、颜色都跟着它 */
 function d9Fx(){const o=[],z=C.d9||{},t=C.ft||0,n=v=>fmt(Math.round(v)),P=BAL.d9,A=(p,x)=>o.push({k:'d9_'+p,n:D9N[p],good:!x.bad,from:'你放的'+D9N[p],...x}),L=k=>(z[k]||0)-t;
-if(d9A('shui'))A('水',{left:L('shui'),dur:P.水.t,rows:[['水法伤害','+'+pct(d9V('水')*(C.chill||0))],['每层寒气','+'+pct(d9V('水'))]],d:z.sw?'这段时间不冻眼前这只妖兽，寒气也不拖慢它；基础战法不算':'基础战法不算'});
+if(d9A('shui'))A('水',{left:L('shui'),dur:P.水.t,rows:[['水法伤害','+'+pct(d9V('水')*(C.chill||0))],['每层寒气','+'+pct(d9V('水'))]],d:z.sw?'这段时间不冻眼前这只妖兽，寒气也不拖慢它；基础战法'+d9Wx()+'不算':'基础战法'+d9Wx()+'不算'});
 if(d9A('teng'))A('木',{left:L('teng'),dur:Math.max(P.木.t,L('teng')),rows:[['每秒抽几份',`${C.poison||0} 份（几层毒几份）`],['每份威力',n2(d9V('木')*d9R('木'))]],d:`再放一招木法多活 ${n2(P.木.feed)} 秒`});
-if(d9A('tu')||z.tuN>0)A('土',{...(d9A('tu')?{left:L('tu'),dur:P.土.t}:{v:'+'+pct(z.tuN),keep:'下一招土法用掉'}),rows:[['下一招土法','+'+pct(z.tuN||0)]],d:'护盾每挡一下再攒一份；别路的招一出手就散'});
+if(d9A('tu')||z.tuN>0)A('土',{...(d9A('tu')?{left:L('tu'),dur:P.土.t}:{v:'+'+pct(z.tuN),keep:'下一招土法用掉'}),rows:[['下一招土法','+'+pct(z.tuN||0)]],d:'护盾每挡一下再攒一份；别路的招一出手就散'+(d9Wx()?'；五行灭绝不吃这一份':'')});
 if(z.jin>0)A('金',{v:z.jin+' 招',bar:[z.jin,P.金.n],bn:'还管几招',keep:'再出这么多招为止',rows:[['金法连击几率','+'+pct(d9V('金'))]],d:'别的招也占名额'});
 if(d9A('quan'))A('拳',{left:L('quan'),dur:Math.max(P.拳.t,L('quan')),rows:[[ori('clk')+'拳法出手','快到 '+n2(d9V('拳'))+' 倍'],[asi('zy')+'战意消耗','-'+pct(1-1/Math.max(.1,d9V('拳')))]],d:`每打出一次崩解再续 ${n2(P.拳.ext)} 秒`});
 if(z.zhang&&z.zhang.left>0)A('掌',{v:`再攒 ${z.zhang.left} 招`,bar:[P.掌.n-z.zhang.left,P.掌.n],bn:'攒了几招',keep:'攒够就一次拍出去',rows:[['已经攒下',n(z.zhang.acc)],['拍出去是','×'+n2(d9V('掌'))]],d:'攒着时只收掌法的伤害，破甲照叠'});

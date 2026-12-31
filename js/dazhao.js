@@ -4,12 +4,13 @@
    · 五行灭绝：看上一次放完以后接上过几系（出过手就算），每多一系再乘一次；放完重新数。排了它就当五系都排了，出手时顺着上一招相生接一环，后面接哪一系都接得上。
    · 万武归宗：看打中过几门，同样每多一门再乘一次。排了它就当四门都排了，自己那一下吃满四门的破绽。
    · 单修大招给自己挂一个状态。普通妖兽一只接一只打时接着算（赶路也算时间），换目标、战败、首领出场就清。 */
+/* 说明里那半句「五行灭绝不算」：有这一招的境界才写 */const d9Wx=()=>balV(BAL.dz.wx.v)>0?'、五行灭绝':'';
 const D9N={金:'千刃连环',水:'凝冰成刃',木:'噬妖藤',火:'红莲业火',土:'磐石势',拳:'怒涛连拳',掌:'大手印',腿:'无影',剑:'悬剑阵'};
 /* 一句话说清怎么打：{m} 主数，{m%} 写成百分数，{w} 主数乘主力招一秒的威力（和招上写的威力同一个单位），别的是 BAL.d9 那一行里的名字 */
 const D9T={火:'把妖兽身上的灼烧全炸掉，每层炸出威力 {w}；叠满或只差 {near} 层时炸两遍。炸完灼烧清零',
- 水:'之后 {t} 秒，每一招水法（基础战法不算）按寒气层数加伤，每层 +{m%}。这段时间不冻眼前这只妖兽、寒气也不拖慢它，换下一只就照常',
+ 水:'之后 {t} 秒，每一招水法（基础战法{wx}不算）按寒气层数加伤，每层 +{m%}。这段时间不冻眼前这只妖兽、寒气也不拖慢它，换下一只就照常',
  木:'种一根藤，活 {t} 秒，每放一招木法多活 {feed} 秒。每秒抽一下，妖兽中几层毒就抽几份，每份威力 {w}',
- 土:'起势 {t} 秒，护盾每挡下一击，下一招土法就加重 {m%}，盾越厚加得越多。别路的招一出手，势就散了',
+ 土:'起势 {t} 秒，护盾每挡下一击，下一招土法{wt}就加重 {m%}，盾越厚加得越多。别路的招一出手，势就散了',
  金:'紧接着 {n} 招里的金法，连击几率加 {m%}。夹了别的招也占一招的名额',
  拳:'{t} 秒内拳法快到 {m} 倍，战意消耗同比少；这段时间每打出一次崩解再续 {ext} 秒',
  掌:'紧接着 {n} 招先不打出去，掌法的伤害攒起来，乘 {m} 倍一次拍出，破甲照叠。没攒够就又放一次大手印，先把攒着的拍出去。夹了别路的招，那一下就白放了',
@@ -17,7 +18,7 @@ const D9T={火:'把妖兽身上的灼烧全炸掉，每层炸出威力 {w}；叠
  剑:'妖兽身上几层剑痕就悬几把飞剑。之后每出一次剑意斩，飞剑齐射一轮，每把威力 {w}，射 {n} 轮散'};
 /* 本路主力招：看境界定死（炼气一式、筑基二式、金丹起三式），d9R 是它一秒的威力 */
 const d9M=p=>SPLM[BAL.d9[p].main[Math.min(2,balB())]],d9R=p=>{const x=d9M(p);return x.dmg*ORD.d/x.cd},d9V=p=>balV(BAL.d9[p].v),
- d9Txt=p=>D9T[p].replace(/\{(m%?|[a-z]+)\}/g,(_,k)=>k==='w'?+(d9V(p)*d9R(p)).toFixed(1):k==='m'?+d9V(p).toFixed(2):k==='m%'?+(d9V(p)*100).toFixed(1)+'%':BAL.d9[p][k]);
+ d9Txt=p=>D9T[p].replace(/\{(m%?|[a-z]+)\}/g,(_,k)=>k==='w'?+(d9V(p)*d9R(p)).toFixed(1):k==='m'?+d9V(p).toFixed(2):k==='wx'?d9Wx():k==='wt'?(d9Wx()?'（五行灭绝不算）':''):k==='m%'?+(d9V(p)*100).toFixed(1)+'%':BAL.d9[p][k]);
 const DZD=Object.fromEntries([['wx','接上过一种五行','五种','排了它就当五系都排了，前后接哪一系都接得上',4],['ww','打中过一门武道','四门','排了它就当四门都排了，自己这一下吃满四门的破绽',3]].map(([q,a,b,c,n])=>[q,()=>`放完重新数：${a}是招上写的威力，再多一${q==='wx'?'种':'门'}就乘 ${BAL.dz[q].m}，${b}齐了是 ${BAL.dz[q].m**n} 倍；一${q==='wx'?'种':'门'}都没有就打不出伤害。${c}`]));
 {const G=(x,o)=>{for(const k in o)Object.defineProperty(x,k,{get:o[k],set(){},enumerable:true,configurable:true});SPL.push(x);SPLM[x.id]=x};
 for(const p in BAL.d9){const o=BAL.d9[p],wu=MENS.includes(p),x={id:'d9_'+p,n:D9N[p],k:wu?'wu':'fa',el:wu?'':p,cd:ORD.d,kw:{},src:'dz',d9:p,tong:1};if(wu)x.men=p;if(p==='剑')x.wq=1;
@@ -64,8 +65,8 @@ function d9Post(sp,o,m,h0){D9X=1;D9JIN=0;D9H=0;const z=d9S();if(o.hold){if(z.zha
  else if(q==='掌'){/* 还没攒够又放一次：先把攒着的拍出去，不白丢 */const a=dead&&z.zhang?z.zhang.acc:0;if(z.zhang&&!dead)d9Pai(m);z.zhang={left:P.n,acc:a}}
  else if(q==='腿')z.tui=t+P.t;
  else z.jian={n:wsOf('剑'),left:P.n}}
-/* 水、土：这一招法术多打几成。基础战法不吃，也不清磐石势攒的势 */
-function d9Up(src){if(src!=='fa'||!C.d9||!HITSP||HITSP.k!=='fa'||HITSP.aux||HITBS)return 1;let k=1;if(HITSP.el==='水'&&d9A('shui'))k*=1+d9V('水')*(C.chill||0);if(HITSP.el==='土'&&!HITSP.d9&&d9A('tu')&&C.d9.tuN>0){k*=1+C.d9.tuN;C.d9.tuUse=1}return k===1?1:bm('d9',k)}
+/* 水、土：这一招法术多打几成。基础战法、五行灭绝不吃，也不把磐石势攒的势用掉（五行灭绝出手时当成某一系，但大招的放大只管普通法术，C 2026-12-30「可以」） */
+function d9Up(src){if(src!=='fa'||!C.d9||!HITSP||HITSP.k!=='fa'||HITSP.aux||HITSP.dz||HITBS)return 1;let k=1;if(HITSP.el==='水'&&d9A('shui'))k*=1+d9V('水')*(C.chill||0);if(HITSP.el==='土'&&!HITSP.d9&&d9A('tu')&&C.d9.tuN>0){k*=1+C.d9.tuN;C.d9.tuUse=1}return k===1?1:bm('d9',k)}
 /* 凝冰成刃开着：寒气不拖慢放出时的那一只 */const d9Shui=()=>d9A('shui')&&C.d9.sw;
 /* 噬妖藤：每秒抽一下 */
 function d9Teng(dt){if(!C.mon||C.mhp<=0||!d9A('teng'))return;const z=C.d9;z.tk+=dt;if(z.tk<1)return;z.tk-=1;const n=C.poison||0;if(!n)return;HITCAT='噬妖藤';const r=hitMon(faDmg(d9V('木')*d9R('木')*n,pathLv('木',false)),'fa',{});HITCAT='';fxHit('噬妖藤','d9t_木',r)}
