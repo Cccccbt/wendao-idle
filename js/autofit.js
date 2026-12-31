@@ -17,16 +17,20 @@ function atWith(e,l,f){const s=[S.eq,S.spells,S.spn];try{S.eq={...e};if(l){S.spe
 const atSp=b=>{const G=GEAR[b];return !!(G.ts||G.yb||G.fx||G.rw||G.nr||G.bsb||ZSB[b])};
 /* 每个部位能换的。同名同铭刻、或都是没效果的同一种铭刻，留伤害、阶、品、祭炼最高的 */
 function atPool(){const P={};for(const sl of SLOTS){const m=new Map();for(const g of S.gear){if(GEAR[g.b].slot!==sl)continue;const k=(atSp(g.b)?g.b:sl==='weapon'?wtOf(g):'')+'|'+(gMk(g)||''),v=[wlG(g),gT(g),g.q||0,(g.jx||0)+(g.jl||0)],o=m.get(k),i=o?v.findIndex((x,i)=>Math.abs(x-o.v[i])>1e-9):0;if(!o||(i>=0?v[i]>o.v[i]:S.eq[sl]===g.u))m.set(k,{g,v})}P[sl]=[...m.values()].map(x=>x.g.u)}return P}
-/* m 照哪只排，空着是木桩 */
-function atKit(m,w){const P=atPool(),M=m||dpPile(),kind=m?m.boss||w==='b'?'boss':'mob':'pile',a=AT.def[kind],e0={...S.eq},F=new Map(),Z=new Map();
+/* 这一身、这个顺序大约多强（满配 autofull.js 也用） */
+function atEst(m,w,tar){const M=m||tar||dpPile(),kind=m?m.boss||w==='b'?'boss':'mob':'pile',a=AT.def[kind];
  const ehp=()=>maxHp()/Math.max(.02,(1-redT())*defR(Math.min(4,S.bt))*monCh(M));
  /* 这会儿这一身、这个顺序大约多强：各招的加成平均，乘暴击；要打起来才看得出加多少的，先按写着的一半估，后面真打再比 */
  const val=()=>{const l=ordOn(),t=kind==='boss'?'boss':'mob',U=uqPlan();let s=0,n=0;for(const e of l){const x=SPLM[e.id];if(!x.dmg)continue;const fa=e.k==='fa';s+=wlShow(fa,x.dz?'':fa?x.el||'':menOf(x),M);n++}if(!n)s=wlShow(false,'',M),n=1;
   let v=s/n*(1+clamp(B.crit||0,0,1)*(.8+(B.critDmg||0)));for(const x of U.L)if(!x.why&&U[t].has(x.b)&&!TSST[x.b]){if(uqOf(x.b).zs)v*=1+AT.zs;else if(GEAR[x.b].ts)v*=1+Math.min(.15,Math.abs(+tv(x.b)||.1)*.5)}
   return v*Math.pow(ehp(),a)};
+ /* 走的路一样的排法，合身的法宝也一样 */
+ const sig=l=>{const s=new Set(l.map(id=>{const x=SPLM[id];return x.aux?'':x.dz||(x.k==='wu'?x.men:x.el)||x.k}));return [...s].sort().join()};
+ return {ehp,val,sig}}
+/* m 照哪只排，空着是木桩 */
+function atKit(m,w){const P=atPool(),{ehp,val,sig}=atEst(m,w),e0={...S.eq},F=new Map(),Z=new Map();
  /* 每个部位换成哪件好，从头到尾过到不再变；lean 先偏向铭在用的路上的，好凑共鸣 */
  const climb=(e,lean)=>{const use=mkUsed(),bonus=()=>lean?1+lean*SLOTS.filter(sl=>use.has(gMk(eqG(sl)))).length:1;S.eq=e;for(let r=0;r<3;r++){let ch=0;for(const sl of SLOTS){let b=null,bv=-1;for(const u of new Set([e[sl],...P[sl]])){if(!u)continue;e[sl]=u;recalc0();const v=val()*bonus()*(u===e0[sl]?1+AT.stay:1);if(v>bv*(1+1e-6)){bv=v;b=u}}if(b!=null&&b!==e['_'+sl])ch++;e[sl]=b;e['_'+sl]=b}if(!ch)break;ch=0}for(const sl of SLOTS)delete e['_'+sl];recalc0();return [e,val()]};
- const sig=l=>{const s=new Set(l.map(id=>{const x=SPLM[id];return x.aux?'':x.dz||(x.k==='wu'?x.men:x.el)||x.k}));return [...s].sort().join()};
  return {g:AT.gear,e0,P,
   /* 这个顺序最合身的一身 */fit(l){const k=sig(l);if(!F.has(k))F.set(k,atWith(e0,l,()=>{const A=climb({...S.eq},0),B2=climb({...S.eq},.06);return (B2[1]>A[1]*(1+1e-6)?B2:A)[0]}));return F.get(k)},
   /* 这个部位值得真打着比的几件：估出来最好的几件、有自己效果又起效的、原来穿着的 */
@@ -44,7 +48,7 @@ const atEqOn=()=>Object.fromEntries(SLOTS.map(sl=>[sl,S.eq[sl]||null]));
 /* 等级涨了不要紧，换了装备、招式、境界、招位数就作废 */
 const atSig=()=>[S.bt,atK(S.eq),JSON.stringify([osGet('w'),osGet('b')]),S.spl.length,(S.root||[]).join(''),(S.gu||[]).join(''),faSlots(),wuSlots()].join('|');
 const atStop=()=>{ATJ=null;atSync()};
-function atGo(k){if(AOJ)AOJ=null;aoUpEnd();ATR=null;const o=aoOth(k),foe=k=>ordWith(k,aoFoe);ATJ={k,sig:atSig(),e0:atEqOn(),mk:foe(k),mo:foe(o),p:0,n:0,st:0,g:null};force=dirty=true;atSync();setTimeout(atStep,30,ATJ)}
+function atGo(k){if(AOJ)AOJ=null;afStop();aoUpEnd();ATR=null;const o=aoOth(k),foe=k=>ordWith(k,aoFoe);ATJ={k,sig:atSig(),e0:atEqOn(),mk:foe(k),mo:foe(o),p:0,n:0,st:0,g:null};force=dirty=true;atSync();setTimeout(atStep,30,ATJ)}
 /* 现在这身、这套顺序真打一批，给「换之前」用 */
 function* atBase(m,w){const L=[],N=foe=>foe?160:92,bag=[S.food,S.fuA,S.fuD].filter(Boolean).map(i=>[i,S.bank[i]||0]),b=!!m&&osWant(m)==='b',K=N(b),pre=()=>{for(const [i,k] of bag)S.bank[i]=k;recalc()};
  for(let i=0;i<K;i++){const sd=i*104729+500009;if(!m){const r=dpFight(sd,DPT,pre,.1);L.push(r?r.d:0)}else if(b){const r=hpFight(sd,AOB.T,{m,pre});if(r)L.push(r)}else{const r=hpFight(sd,AOB.F,{m,pre});L.push(r?r.kn/AOB.F:0)}yield {n:i+1,p:(i+1)/K}}
@@ -67,11 +71,11 @@ function atPut(){const R=ATR;if(!R||R.bad)return;if(atSig()!==R.sig||SLOTS.some(
 
 /* ---------- 界面 ---------- */
 /* 按钮：出招顺序下面一个，法宝囊穿戴上方一个（gear=1，撤回也放这里） */
-function atBtn(gear){if(!S.gear.length)return '';const J=ATJ,un=gear&&AOR&&!AOR.bad&&AOR.eq&&atK(S.eq)===atK(AOR.eq[1])?`<button class="chip" data-ao="undo"${tipA('法宝和两套顺序都换回刚才的样子')}>${ori('undo')}撤回</button>`:'';
- return `<span class="atbx"><button class="chip aog" data-at="open"${tipA(J?'正在搭配，点开看':'从现有的法宝和学会的招里，一起挑出最强的一套\n先给你看换哪几件、换哪些招、强多少，点「换上」才换\n不花灵石，不改铭刻，不卖东西')}>${ori('fit')}${J?`搭配中<span class="aob atp"><i style="width:${(J.p*100).toFixed(1)}%"></i></span>`:ATR&&!ATR.bad?'搭好了，看看':'自动搭配'}</button>${un}</span>`}
-function atClick(k){if(k==='open')atOpen();else if(k==='go')atGo(OSV);else if(k==='stop')atStop();else if(k==='put')atPut();else if(k==='no'){ATR=null;$('#modal').hidden=true;force=dirty=true}else if(k==='w'||k==='b'){OSV=k;ATR=null;force=dirty=true;atSync()}}
-function atOpen(){if(ATR&&(ATR.bad||atSig()!==ATR.sig))ATR=null;modal('<div id="atm" class="acts0"></div>');$('#mbtn').innerHTML='';$('#mx').hidden=false;atSync()}
-function atSync(){const h=document.getElementById('atm');if(h&&!$('#modal').hidden)setH(h,atBody())}
+function atBtn(gear){const J=ATJ,un=gear&&AOR&&!AOR.bad&&AOR.eq&&atK(S.eq)===atK(AOR.eq[1])?`<button class="chip" data-ao="undo"${tipA('法宝和两套顺序都换回刚才的样子')}>${ori('undo')}撤回</button>`:'';
+ return `<span class="atbx"><button class="chip aog" data-at="open"${tipA(J?'正在搭配，点开看':'从现有的法宝和学会的招里，一起挑出最强的一套\n先给你看换哪几件、换哪些招、强多少，点「换上」才换\n不花灵石，不改铭刻，不卖东西\n也能看手上的法宝、招式都养满时，哪一套最强')}>${ori('fit')}${J?`搭配中<span class="aob atp"><i style="width:${(J.p*100).toFixed(1)}%"></i></span>`:ATR&&!ATR.bad?'搭好了，看看':'自动搭配'}</button>${un}</span>`}
+function atClick(k){if(afClick(k))return;if(k==='open')atOpen();else if(k==='go')atGo(OSV);else if(k==='stop')atStop();else if(k==='put')atPut();else if(k==='no'){ATR=null;$('#modal').hidden=true;force=dirty=true}else if(k==='w'||k==='b'){OSV=k;ATR=null;force=dirty=true;atSync()}}
+function atOpen(){if(ATR&&(ATR.bad||atSig()!==ATR.sig))ATR=null;modal('<div id="atm" class="acts0"></div>');$('#mbtn').innerHTML='';$('#mx').hidden=false;atSync();if(ATV==='full')afAuto()}
+function atSync(){const h=document.getElementById('atm');if(h&&!$('#modal').hidden)setH(h,ATV==='full'?afBody():atBody())}
 const atFoeN=m=>m?m.n:'木桩',atFace=m=>m?sprite(m):ori('pile');
 /* 一套的强弱前后：照首领的胜率用时、照妖兽的每只几秒、木桩的每秒伤害 */
 function atRes(v,m){const R={...v,foe:m&&m.id,mob:m&&m.id,gain:v.cur?v.d/v.cur-1:0};if(v.A)return aoBossRes(R);if(m)return aoMobRes(R);
@@ -90,7 +94,7 @@ function atBody(){const J=ATJ,R=ATR,k=R&&!R.bad?R.k:J?J.k:OSV,o=aoOth(k),foe=k=>
  seg=`<div class="atk"><span class="seg" role="tablist">${['w','b'].map(x=>`<button role="tab" aria-selected="${x===k}" class="${x===k?'on':''}" data-at="${x}"${J?' disabled':''}${tipA(`法宝只有一身，照这一套来配\n另一套也会穿着新的这身重排`)}>${ori(OSN[x][1])}${OSN[x][0]}</button>`).join('')}</span>${J||ok?`<span class="vch"${tipA('照它来挑')}>${atFace(mk)}${atFoeN(mk)}</span>`:ordWith(k,aoSel)}</div>`,
  mid=J?`<div class="atr">${ori('fit')}<span class="aob atp"><i style="width:${(J.p*100).toFixed(1)}%"></i></span><small${tipA('在复制出来的存档上真打，不动你的东西\n可以关掉这个窗，算好了按钮上会写')}>已试打 <b class="atn">${fmt(J.n)}</b> 场</small></div>`
   :R&&R.bad?`<div class="atr"><span class="vch y"${tipA('算到一半换了装备、招式或境界')}>${ori('off')}中途有变，再搭一次</span></div>`:ok&&R.none?`<div class="atr"><span class="vch g"${tipA(`试打了 ${fmt(R.v.n+R.o.n)} 场，没找到更强的`)}>${ori('ok')}现在这套已是最好</span></div>`:'';
- return `<h3>${ori('fit')}自动搭配</h3>${seg}${mid}<h4>${icon('gear','#7fd0b8')}法宝${ok&&!R.none?`<span class="vch ${n?'g':''}">${ori('swap')}${n?`换 ${n} 件`:'不用换'}</span>`:''}</h4><div class="atgs">${SLOTS.map(sl=>atSlot(sl,e0,ok?R.e:null)).join('')}</div>
+ return `${afTop()}${seg}${mid}<h4>${icon('gear','#7fd0b8')}法宝${ok&&!R.none?`<span class="vch ${n?'g':''}">${ori('swap')}${n?`换 ${n} 件`:'不用换'}</span>`:''}</h4><div class="atgs">${SLOTS.map(sl=>atSlot(sl,e0,ok?R.e:null)).join('')}</div>
 ${atOrd(k,ok?R.v:null,mk)}${atOrd(o,ok?R.o:null,mo)}<div class="acts">${J?`<button class="btn" data-at="stop">${ori('out')}停下</button>`:ok&&!R.none?`<button class="btn" data-at="no">${ori('out')}不换</button><button class="btn pri" data-at="put">${ori('ok')}换上</button>`:`<button class="btn pri" data-at="go"${tipA('大约要半分钟到一分钟，战斗照常进行')}>${ori('fit')}${ok||R?'再搭一次':'开始搭配'}</button>`}</div>`}
 /* 窗开着时跟着顺序、对手变 */
 setInterval(()=>{if(!ATJ&&document.getElementById('atm')&&!PDOWN)atSync()},900);
