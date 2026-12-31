@@ -10,7 +10,7 @@ const D9N={金:'千刃连环',水:'凝冰成刃',木:'噬妖藤',火:'红莲业�
 const D9T={火:'把妖兽身上的灼烧全炸掉，每层炸出威力 {w}；叠满或只差 {near} 层时炸两遍。炸完灼烧清零',
  水:'之后 {t} 秒，每一招水法按寒气层数加伤，每层 +{m%}。这段时间不冻眼前这只妖兽、寒气也不拖慢它，换下一只就照常',
  木:'种一根藤，活 {t} 秒，每放一招木法多活 {feed} 秒。每秒抽一下，妖兽中几层毒就抽几份，每份威力 {w}',
- 土:'起势 {t} 秒，护盾每挡下一击，下一招土法就加重 {m%}，盾越厚加得越多。攒着的势等到下一招土法才用掉',
+ 土:'起势 {t} 秒，护盾每挡下一击，下一招土法就加重 {m%}，盾越厚加得越多。攒着的势，下一招土法打出去就用掉，土系的基础战法也算',
  金:'接下来 {n} 招金法，连击几率加 {m%}',
  拳:'{t} 秒内拳法快到 {m} 倍，战意消耗同比少；这段时间每打出一次崩解再续 {ext} 秒',
  掌:'接下来 {n} 招掌法先不打出去，伤害攒起来，乘 {m} 倍一次拍出，破甲照叠；别的招照常打。没攒够就又放一次大手印，先把攒着的拍出去',
@@ -62,8 +62,8 @@ function d9Post(sp,o,m,h0){D9X=1;D9JIN=0;D9H=0;const z=d9S();if(o.hold){if(z.zha
  else if(q==='掌'){/* 还没攒够又放一次：先把攒着的拍出去，不白丢 */const a=dead&&z.zhang?z.zhang.acc:0;if(z.zhang&&!dead)d9Pai(m);z.zhang={left:P.n,acc:a}}
  else if(q==='腿')z.tui=t+P.t;
  else z.jian={n:wsOf('剑'),left:P.n}}
-/* 水、土：这一招法术多打几成。五行灭绝、基础战法都吃；基础战法和磐石势自己不把攒的势用掉，留给下一招 */
-function d9Up(src){if(src!=='fa'||!C.d9||!HITSP||HITSP.k!=='fa'||HITSP.aux)return 1;let k=1;if(isP(HITSP,'水')&&d9A('shui'))k*=1+d9V('水')*(C.chill||0);if(isP(HITSP,'土')&&C.d9.tuN>0){k*=1+C.d9.tuN;if(!HITBS&&!HITSP.d9)C.d9.tuUse=1}return k===1?1:bm('d9',k)}
+/* 水、土：这一招法术多打几成。五行灭绝、基础战法都吃。土法打出去就把攒的势用掉，土系基础战法也用掉（v0.219.1，C 2026-12-31「gai」：原来不用掉，只排磐石势时势一直涨）；只有磐石势自己那一下不用掉，留给下一招 */
+function d9Up(src){if(src!=='fa'||!C.d9||!HITSP||HITSP.k!=='fa'||HITSP.aux)return 1;let k=1;if(isP(HITSP,'水')&&d9A('shui'))k*=1+d9V('水')*(C.chill||0);if(isP(HITSP,'土')&&C.d9.tuN>0){k*=1+C.d9.tuN;if(!HITSP.d9)C.d9.tuUse=1}return k===1?1:bm('d9',k)}
 /* 凝冰成刃开着：寒气不拖慢放出时的那一只 */const d9Shui=()=>d9A('shui')&&C.d9.sw;
 /* 噬妖藤：每秒抽一下 */
 function d9Teng(dt){if(!C.mon||C.mhp<=0||!d9A('teng'))return;const z=C.d9;z.tk+=dt;if(z.tk<1)return;z.tk-=1;const n=C.poison||0;if(!n)return;HITCAT='噬妖藤';const r=hitMon(faDmg(d9V('木')*d9R('木')*n,pathLv('木',false)),'fa',{});HITCAT='';fxHit('噬妖藤','d9t_木',r)}
